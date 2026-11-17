@@ -4,8 +4,9 @@
 // measures the blur from the far field of a circular pupil, sweeps D for the finest resolvable
 // angle, and is read against D* = √(cλR), with c from Bessel's series, which it never computes.
 
-/** Trapezoid nodes over one period of the pupil integral: spectrally exact for u ≤ 20. */
-export const PUPIL_NODES = 48;
+/** Trapezoid nodes over one period of the pupil integral: the error is of the order of J₄₈(u),
+ * below rounding for every u up to 8, past the second dark ring. */
+export const PUPIL_NODES = 24;
 
 /**
  * The far-field amplitude of a circular pupil, relative to its centre, at u = πDθ/λ. Summing
@@ -34,21 +35,27 @@ export const CRITERIA: { id: Criterion; label: string }[] = [
  * The blur of a facet of diameter `d` at wavelength `lambda` (same unit), in radians, measured
  * from the pupil's far field in θ: the angle of the first zero of the amplitude, or the full
  * width where the intensity falls to half. The root is bracketed by stepping a quarter of λ/d
- * out from the centre, then bisected to the last bit.
+ * out from the centre, then closed in on by regula falsi with the Illinois modification, which
+ * converges superlinearly and never leaves the bracket, to the last bit.
  */
 export function blurAngle(d: number, lambda: number, criterion: Criterion, pupil = circularPupil): number {
   const target = criterion === 'zero' ? 0 : Math.SQRT1_2;
   const f = (theta: number) => pupil((Math.PI * d * theta) / lambda) - target;
   const step = lambda / (4 * d);
-  let lo = 0;
-  let hi = step;
-  while (f(hi) > 0) { lo = hi; hi += step; }
-  for (let i = 0; i < 200 && hi - lo > 1e-17 * hi; i++) {
-    const mid = 0.5 * (lo + hi);
-    if (f(mid) > 0) lo = mid; else hi = mid;
+  let a = 0; let fa = f(a);
+  let b = step; let fb = f(b);
+  while (fb > 0) { a = b; fa = fb; b += step; fb = f(b); }
+  let c = b; let side = 0;
+  for (let i = 0; i < 100; i++) {
+    const next = (a * fb - b * fa) / (fb - fa);
+    const fc = f(next);
+    const done = Math.abs(next - c) <= 1e-16 * next || fc === 0;
+    c = next;
+    if (done) break;
+    if (fc > 0) { a = c; fa = fc; if (side === 1) fb /= 2; side = 1; }
+    else { b = c; fb = fc; if (side === -1) fa /= 2; side = -1; }
   }
-  const theta = 0.5 * (lo + hi);
-  return criterion === 'zero' ? theta : 2 * theta;
+  return criterion === 'zero' ? c : 2 * c;
 }
 
 /** The angle between neighbouring facets' axes on an eye of radius `r`. */

@@ -23,7 +23,7 @@ tags:
   - Airy pattern
   - optimisation
   - Bessel function
-complexity: O(sizes × bisection steps × pupil nodes), 121 facet sizes and a golden-section refinement, each blur a 48-node pupil sum bisected to the last bit
+complexity: O(sizes × root steps × pupil nodes), 121 facet sizes and a golden-section refinement, each blur a 24-node pupil sum closed in on by regula falsi
 interaction: The sliders set the eye's radius, the wavelength and a facet size of your own; the menus pick how the blur is measured and how it is combined with the spacing.
 motivation: An insect's eye is a mosaic of tiny lenses, and how big each should be is a trade between two blurs that pull opposite ways; the best size, D ≈ √(λR), is a rare piece of biology that a line of optics predicts.
 relations:
@@ -44,8 +44,8 @@ pedagogy:
 algorithm:
   paradigm: search
 bounds:
-  model: a log-spaced sweep, a golden-section refinement, and a bisection per blur
-  worst: '121 + about 70 blur measurements per change of the controls, each about 55 bisection steps of a 48-node sum'
+  model: a log-spaced sweep, a golden-section refinement, and a bracketed root per blur
+  worst: '121 + about 175 blur measurements per change of the controls, each a few bracketing steps and about ten regula falsi steps of a 24-node sum'
 experiments:
   - id: honeybee
     title: A honeybee's eye
@@ -54,7 +54,7 @@ experiments:
   - id: tiny-eye
     title: A tiny eye
     params: { radius: 0.2, lambda: 300 }
-    observe: A fifth of a millimetre of eye can do no better than facets about 8 µm wide, and its finest angle is coarse, several degrees.
+    observe: A fifth of a millimetre of eye can do no better than facets about 8.6 µm wide, and its finest angle is coarse, about 3.5°.
   - id: half-intensity
     title: Blur as half intensity
     params: { criterion: fwhm }
@@ -137,6 +137,6 @@ Each facet of an insect's eye is a tiny lens with a light-sensitive cell behind 
 
 The plate measures each facet's blur from the far field of its circular opening, a sum over strips of the disk, and bisects for the first dark ring or for half intensity. It sweeps the facet size from 1 µm to half a millimetre, combines the spacing and the blur by the rule you choose, and refines the best size by golden section. Three checks read it: the measured Airy constant against Bessel's first zero over π from J₁'s power series, the sweep's best facet against √(cλR) of the controls, and the finest angle against its closed form.
 
-**A still.** Nothing in it moves: the sweep runs once when a control changes and is drawn as it stands, a section of the eye with your facets and their blur cones on the left, and the finest angle against the facet size on the right.
+**A still.** Nothing in it moves: the sweep runs once when a control changes and is drawn as it stands, a section of the eye with your facets and their blur cones on the left, and the finest angle against the facet size on the right. The radius runs from 0.2 mm to 10 mm, the eyes of the smallest insects to those of the largest dragonflies, and the wavelength from 300 nm to 700 nm, from the near ultraviolet that bees see to red.
 
 **Data.** The plate takes no data of a reader's: its inputs are three numbers, all on the sliders; a table of measured eyes would be a set of presets, and the honeybee is one.

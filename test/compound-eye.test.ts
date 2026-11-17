@@ -95,7 +95,7 @@ async function heldUnder(slip: (m: typeof import('../src/plates/compound-eye/eye
 describe('compound-eye: planted slips fail every claim between them', () => {
   it('a slit\'s pupil for the circle\'s (cos t for cos² t) fails all but the balance of blur and spacing', async () => {
     const slit = (u: number) => {
-      const n = 48; const h = Math.PI / n; let s = 0;
+      const n = 24; const h = Math.PI / n; let s = 0;
       for (let k = 0; k < n; k++) { const t = -Math.PI / 2 + (k + 0.5) * h; s += Math.cos(u * Math.sin(t)) * Math.cos(t); }
       return (s * h) / 2;
     };

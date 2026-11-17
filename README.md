@@ -2309,7 +2309,7 @@ Light through an opening, seen far away: a slit, a grating, a round hole or a re
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/compound-eye">352 · How Big Should a Facet Be?</a></b><br>
 A compound eye resolves an angle no finer than its facets allow, and the plate finds the facet size that makes that angle least.<br>
-<sub>Optics · O(sizes × bisection steps × pupil nodes), 121 facet sizes and a golden-section refinement, each blur a 48-node pupil sum bisected to the last bit · compound eye, diffraction, Airy pattern, optimisation, Bessel function</sub>
+<sub>Optics · O(sizes × root steps × pupil nodes), 121 facet sizes and a golden-section refinement, each blur a 24-node pupil sum closed in on by regula falsi · compound eye, diffraction, Airy pattern, optimisation, Bessel function</sub>
 <br><sub>Pointer: The sliders set the eye's radius, the wavelength and a facet size of your own; the menus pick how the blur is measured and how it is combined with the spacing.</sub>
 </td>
 </tr>
