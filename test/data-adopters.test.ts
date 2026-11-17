@@ -16,6 +16,14 @@ import { installBrowserStubs, p5Stub } from './support/p5-stub';
 installBrowserStubs();
 
 const entry = (id: string) => ENTRIES.find((e) => e.id === id)!;
+
+/**
+ * A column whose unit is `id` names things rather than measuring them (a graph's vertices): it is
+ * drawn as small whole numbers that repeat, so an edge list of n rows shares about n / 4 vertices
+ * and is connected the way a reader's is, rather than every row naming two vertices of its own.
+ */
+const ID = 'id';
+const ident = (rnd: () => number, n: number) => Math.floor(rnd() * Math.max(2, Math.round(n / 4)));
 const tableFor = (id: string, rows: number[][]): DataTable => {
   const decl = entry(id).data[0];
   const r = parseData(decl, rows.map((r) => r.join(',')).join('\n'));
@@ -127,6 +135,7 @@ describe('a reader\'s data composes with every control', () => {
     const rnd = mulberry32(31);
     // a rising first column and a spread second, each moved inside its declared bounds when it falls out
     return tableFor(id, Array.from({ length: n }, (_, k) => d.columns.map((c, j) => {
+      if (c.unit === ID) return ident(rnd, n);
       const v = j === 0 ? k + rnd() : 100 * rnd();
       const lo = c.min ?? -Infinity;
       const hi = c.max ?? Infinity;
@@ -209,6 +218,7 @@ describe('a reader\'s data reaches every adopter\'s readouts', () => {
     const n = Math.min(d.rows.max, Math.max(d.rows.min, 40));
     const rnd = mulberry32(seed);
     return tableFor(id, Array.from({ length: n }, (_, k) => d.columns.map((c, j) => {
+      if (c.unit === ID) return ident(rnd, n);
       const v = j === 0 && d.columns.length > 1 ? k + rnd() : spread * (rnd() - 0.25);
       const lo = c.min ?? -Infinity;
       const hi = c.max ?? Infinity;
