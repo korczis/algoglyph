@@ -70,7 +70,7 @@ export function other(g: Graph, e: number, v: number): number {
   return g.eu[e] === v ? g.ev[e] : g.eu[e];
 }
 
-type Edge = [number, number, number];
+export type Edge = [number, number, number];
 
 /** The longest task duration a vertex weight may have, unless the kernel's own control sets it. */
 export const MAX_DURATION = 9;
