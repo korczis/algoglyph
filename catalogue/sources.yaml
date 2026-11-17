@@ -1463,6 +1463,17 @@ sources:
     publisher: Wiley
     year: 1999
     kind: book
+  - id: london-london-1935
+    title: The electromagnetic equations of the supraconductor (Proceedings of the Royal Society A 149, 71–88)
+    author: Fritz London, Heinz London
+    year: 1935
+    kind: paper
+  - id: tinkham-1996
+    title: Introduction to Superconductivity (second edition)
+    author: Michael Tinkham
+    publisher: McGraw-Hill
+    year: 1996
+    kind: book
   - id: rindler-2006
     title: 'Relativity: Special, General, and Cosmological (second edition)'
     author: Wolfgang Rindler
