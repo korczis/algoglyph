@@ -73,6 +73,10 @@ export const magnetismOfMatter: PlateCode = {
     let classicalCurve: [number, number][] = [];
     let tSweep: [number, number][] = [];
     let xMax = 8;
+    let curvesFor = -1;
+    let sweepSig = '';
+    /** Drawn curves to a thousandth of a pixel at most; the readouts never read them. */
+    const DRAW_TOL = 1e-9;
     return {
       setup() {},
       draw() {
@@ -80,18 +84,29 @@ export const magnetismOfMatter: PlateCode = {
         if (now !== sig) {
           sig = now;
           s = magnetOf(str(params, 'model'), str(params, 'j'), num(params, 'g'), num(params, 'field'), num(params, 'temperature'), num(params, 'lambda'));
-          xMax = Math.max(8, Math.min(60, s.x * 1.3));
-          const xs = Array.from({ length: 161 }, (_, i) => (xMax * i) / 160);
-          curves = JS.map((j) => ({ j, pts: xs.map((x) => [x, brillouin(Number(j), x).m] as [number, number]) }));
-          classicalCurve = xs.map((x) => [x, langevin(x).m]);
-          // right panel: the spontaneous magnetisation against T/T_c, or 1/χ against T for none
-          tSweep = [];
-          if (s.weiss && s.weiss.tc > 0) {
-            for (let i = 1; i <= 60; i++) {
-              const tt = (s.weiss.tc * 1.4 * i) / 60;
-              tSweep.push([tt / s.weiss.tc, selfConsistent(s.f, s.xOf(s.field, tt), s.aOf(tt))]);
+          // the left panel's x range in steps of 8, so the curves are redrawn only when it changes
+          xMax = 8 * Math.max(1, Math.min(8, Math.ceil((s.x * 1.3) / 8)));
+          if (xMax !== curvesFor) {
+            curvesFor = xMax;
+            const xs = Array.from({ length: 161 }, (_, i) => (xMax * i) / 160);
+            curves = JS.map((j) => ({ j, pts: xs.map((x) => [x, brillouin(Number(j), x).m] as [number, number]) }));
+            classicalCurve = xs.map((x) => [x, langevin(x).m]);
+          }
+          // right panel: the magnetisation against T/T_c, or 1/χ against T for none; neither
+          // depends on the temperature control, which only moves the marker
+          const key = ['model', 'j', 'g', 'field', 'lambda'].map((k) => String(params[k])).join('|');
+          if (key === sweepSig) {
+            // nothing on the right to recompute
+          } else if (s.weiss && s.weiss.tc > 0) {
+            sweepSig = key;
+            tSweep = [];
+            for (let i = 1; i <= 40; i++) {
+              const tt = (s.weiss.tc * 1.4 * i) / 40;
+              tSweep.push([tt / s.weiss.tc, selfConsistent(s.f, s.xOf(s.field, tt), s.aOf(tt), DRAW_TOL)]);
             }
           } else {
+            sweepSig = key;
+            tSweep = [];
             for (let i = 1; i <= 40; i++) {
               const tt = (400 * i) / 40;
               const db = (X_SMALL * tt) / (s.g * s.j * MU_B_OVER_K);

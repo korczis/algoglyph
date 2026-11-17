@@ -94,9 +94,10 @@ export type Mag = (x: number) => number;
 /**
  * The self-consistent mean-field magnetisation: m = f(xB + a·m), with xB the reduced external
  * field and a the molecular field's reduced strength, by bisection on m. For xB > 0 the root is
- * the one in (0, 1); with no field it is the largest, zero when no other exists.
+ * the one in (0, 1); with no field it is the largest, zero when no other exists. `tol` is the
+ * bracket's final width: the readouts take it to the last bit, the drawn curve to a pixel.
  */
-export function selfConsistent(f: Mag, xB: number, a: number): number {
+export function selfConsistent(f: Mag, xB: number, a: number, tol = 1e-18): number {
   const g = (m: number) => f(xB + a * m) - m;
   let lo = 0; let hi = 1;
   if (xB === 0) {
@@ -104,7 +105,7 @@ export function selfConsistent(f: Mag, xB: number, a: number): number {
     lo = 1e-9;
     if (g(lo) <= 0) return 0;
   }
-  for (let i = 0; i < 200 && hi - lo > 1e-18; i++) {
+  for (let i = 0; i < 200 && hi - lo > tol; i++) {
     const mid = 0.5 * (lo + hi);
     if (g(mid) > 0) lo = mid; else hi = mid;
   }
