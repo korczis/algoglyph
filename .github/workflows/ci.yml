@@ -99,7 +99,12 @@ jobs:
     # for the whole job, run 43297581949). The browser gate is now the browser job below, in
     # parts on a hosted runner; without it this job is steps 1-12 (20 min hosted, run
     # 43298143648), and 90 min leaves the budget gate on lundra its room.
-    timeout-minutes: 90
+    # Re-measured on lundra, 417 plates: run 45662340166 took 56 min (unit 15.6, budget 33.9), and
+    # run 47608072531 was cut at 90 min twice with every step 1.5-2x slower (unit 27.5, budget
+    # 50.8, pacing 4.1; lundra at load 23 on 8 cores, shared with other builds) and ~95 min
+    # needed. The same tree takes 33 min on a hosted runner (run 47598166032). 150 min keeps
+    # room over the loaded measurement and still stops a hang long before the 6 h default.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
