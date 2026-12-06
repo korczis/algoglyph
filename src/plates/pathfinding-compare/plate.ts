@@ -11,6 +11,15 @@ import { FRONTIER, PROCESSED, Replay } from './replay';
 import { GOAL_X, HEIGHT, MAPS, request, START, WIDTH, type Heuristic, type MapKind } from './scenario';
 
 /** Canvases narrower than this stack the two grids; wider ones put them side by side. */
+/**
+ * The factor a panel's title and counter are drawn at so that both, with a gap of half a title
+ * height between them, fit `width`: 1 when they already fit, never below 0.5.
+ */
+export function headerScale(titleWidth: number, counterWidth: number, titleH: number, width: number): number {
+  const need = titleWidth + counterWidth + titleH * 0.5;
+  return need <= width ? 1 : Math.max(0.5, width / need);
+}
+
 export const STACK_BELOW = 640;
 const WIDE = 2.3;
 const TALL = 0.78;
@@ -80,12 +89,19 @@ export const pathfindingCompare: PlateCode = {
       const ring: RGB = ramp(pal, 0.95);
       p.noStroke();
       p.fill(...ctx.fg);
-      p.textAlign(p.LEFT, p.TOP);
+      // the title and the counter share one line: both shrink together until they fit the grid's
+      // width (a stacked phone layout overlapped them at 390 px)
+      const counter = `processed ${r.processed} · queue ${r.frontier}`;
       p.textSize(titleH * 0.8);
+      const tw = p.textWidth(title);
+      p.textSize(titleH * 0.62);
+      const k = headerScale(tw, p.textWidth(counter), titleH, gw);
+      p.textAlign(p.LEFT, p.TOP);
+      p.textSize(titleH * 0.8 * k);
       p.text(title, ox, y0);
       p.textAlign(p.RIGHT, p.TOP);
-      p.textSize(titleH * 0.62);
-      p.text(`processed ${r.processed} · queue ${r.frontier}`, ox + gw, y0 + titleH * 0.15);
+      p.textSize(titleH * 0.62 * k);
+      p.text(counter, ox + gw, y0 + titleH * 0.15);
       for (let y = 0; y < HEIGHT; y++) {
         for (let x = 0; x < WIDTH; x++) {
           const i = y * WIDTH + x;

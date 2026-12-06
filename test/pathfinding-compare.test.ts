@@ -13,7 +13,7 @@ import type { Outcome, Params, PlateCode, PlateContext, Stat } from '../src/core
 import { mulberry32 } from '../src/core/random';
 import { compare, CONTRACT_VERSION, respond, type CompareResult } from '../src/plates/pathfinding-compare/engine';
 import { outcome, QUESTIONS } from '../src/plates/pathfinding-compare/explain';
-import plate, { STACK_BELOW } from '../src/plates/pathfinding-compare/plate';
+import plate, { headerScale, STACK_BELOW } from '../src/plates/pathfinding-compare/plate';
 import { FRONTIER, PROCESSED, Replay } from '../src/plates/pathfinding-compare/replay';
 import { HEIGHT, request, START, WIDTH, type Cell, type CompareRequest } from '../src/plates/pathfinding-compare/scenario';
 import { Search } from '../src/plates/pathfinding-terrain/search';
@@ -322,6 +322,13 @@ describe('pathfinding-compare: the plate', () => {
     const [lo, hi] = PACING.kinds.replay.run_s;
     expect(seconds).toBeGreaterThanOrEqual(lo);
     expect(seconds).toBeLessThanOrEqual(hi);
+  });
+
+  it('shrinks a panel\'s title and counter together until they share the line', () => {
+    expect(headerScale(100, 80, 20, 400)).toBe(1);
+    const k = headerScale(200, 150, 20, 300);
+    expect((200 + 150) * k + 20 * 0.5 * k).toBeLessThanOrEqual(300 + 1e-9);
+    expect(headerScale(2000, 2000, 20, 100)).toBe(0.5);
   });
 
   it('starts from the fixed start cell for every map', () => {
