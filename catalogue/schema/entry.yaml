@@ -27,6 +27,7 @@ fields:
   complexity: { type: string, doc: One line of cost, shown on cards. }
   interaction: { type: string, doc: What the pointer does. }
   motivation: { type: string, doc: Why it is in the collection, generic and public. }
+  capability: { type: string, doc: "The id of the runtime capability the plate computes with (public/capabilities.json, crates/algoglyph-runtime); the manifest must list this entry back." }
   order: { type: integer, doc: Position within its shelf. }
   related: { type: list, unique: true, of: { type: entry }, doc: "v1 form of relations: each id reads as related_to." }
   relations:

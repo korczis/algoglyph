@@ -6,10 +6,13 @@ import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, figu
   type Chapter, type Collection, type Entry, type Figure, type Lab, type Status, type TaxNode } from './core/catalogue';
 import { type Claim, expectationText, setupText } from './core/claims';
 import { factCards, facts, pick, spread } from './core/facts';
-import { defaults, type Chart, type ParamDef, type Params, type Plate, type Stat, type Theme } from './core/plate';
+import {
+  defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
+} from './core/plate';
 import { freshSeed } from './core/random';
 import { parseRoute } from './core/route';
 import { optionValue, parseData, type DataError } from './core/data';
+import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
 import { DataStore, readFile } from './core/upload';
 import { ThumbQueue } from './core/thumbs';
@@ -85,6 +88,15 @@ const hashWriter = new HashWriter(250);
 let thumbObserver: IntersectionObserver | null = null;
 // the gallery's queue: renders only while the collection is shown (src/core/thumbs.ts)
 let thumbs: ThumbQueue | null = null;
+
+/**
+ * What makes two mounts the same scenario for a guess: the seed and every parameter except the
+ * pace and the purely cosmetic ones, which change how a run looks, never what it answers.
+ */
+function scenarioOf(plate: Plate, params: Params, seed: number): string {
+  const keys = plate.params.filter((d) => d.key !== PACE_KEY && !d.cosmetic).map((d) => d.key);
+  return JSON.stringify([seed, ...keys.map((k) => params[k])]);
+}
 
 function currentTheme(): Theme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
@@ -162,6 +174,13 @@ Alpine.data('app', () => ({
   charts: [] as Chart[],
   chartViews: {} as Record<string, 'chart' | 'table'>,
   running: false,
+  // a plate's prediction (its `predict`): the reader's guesses stay in this tab, never in a link;
+  // a new scenario clears them, every new run clears the outcome
+  predictQs: [] as Question[],
+  guesses: {} as Record<string, string>,
+  outcome: null as Outcome | null,
+  runStarted: false,
+  scenarioKey: '',
   loading: false,
   error: '',
   paused: reducedMotion,
@@ -391,6 +410,10 @@ Alpine.data('app', () => ({
     if (changed) {
       this.currentId = r.id;
       this.canReset = false;
+      this.predictQs = [];
+      this.guesses = {};
+      this.outcome = null;
+      this.scenarioKey = '';
       this.stats = [];
       this.resetChart();
       this.defs = [];
@@ -445,6 +468,7 @@ Alpine.data('app', () => ({
         if (!p) throw new Error(view === 'lab' ? `this lab needs at least ${CATALOGUE.labMin} live plates` : 'not runnable');
         plateCode = p;
         this.defs = p.params;
+        this.predictQs = p.predict ?? [];
         store = view === 'plate' ? new DataStore(entry(id)?.data ?? []) : null;
         store?.fromLink(dataTokens(pendingQuery));
         this.params = { ...defaults(p), ...this.base(), ...parseShared(p.params, pendingQuery).params };
@@ -488,6 +512,15 @@ Alpine.data('app', () => ({
       if (attempt < 60) requestAnimationFrame(() => void this.mount(attempt + 1));
       return;
     }
+    // a plate that asks for a guess starts each new scenario paused, so the guess comes first
+    const key = scenarioOf(plateCode, this.params, this.seed);
+    if (key !== this.scenarioKey) {
+      this.scenarioKey = key;
+      this.guesses = {};
+      if (plateCode.predict?.length) this.paused = true;
+    }
+    this.outcome = null;
+    this.runStarted = !this.paused && !plateCode.predict?.length;
     stage.mount(plateCode, {
       params: this.params,
       seed: this.seed,
@@ -496,6 +529,11 @@ Alpine.data('app', () => ({
       onStats: (rows) => { this.stats = rows; },
       onChart: (c) => { this.putChart(c); },
       onLoopChange: (running) => { this.running = running; },
+      onOutcome: (o) => {
+        this.outcome = o;
+        // the result appears under the map: bring it into view once, as the answer to Run both
+        if (o) requestAnimationFrame(() => this.bring('[data-outcome]'));
+      },
       data: (id) => store?.table(id) ?? null,
     });
     this.canReset = stage.canReset();
@@ -589,8 +627,55 @@ Alpine.data('app', () => ({
     this.writeHash();
     void this.mount();
   },
-  togglePause() { this.paused = !this.paused; stage?.setPaused(this.paused); },
-  step() { this.paused = true; stage?.step(); },
+  togglePause() {
+    this.paused = !this.paused;
+    if (!this.paused) this.runStarted = true;
+    stage?.setPaused(this.paused);
+  },
+  step() { this.paused = true; this.runStarted = true; this.bring('#stage-card'); stage?.step(); },
+  /**
+   * Scroll an element into view as little as needed. A plate runs only while its stage is on
+   * screen (src/core/stage.ts), so Run both must not start a run the reader cannot see.
+   */
+  bring(selector: string) {
+    document.querySelector(selector)?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+  },
+  /** Run the scenario: from where it stands, or again from the start once it has finished. */
+  runBoth() {
+    this.bring('#stage-card');
+    if (this.outcome) {
+      this.paused = false;
+      void this.mount();
+      this.runStarted = true;
+      return;
+    }
+    this.paused = false;
+    this.runStarted = true;
+    stage?.setPaused(false);
+  },
+  /** The same scenario from its first step, paused: the guess and the map stay. */
+  resetRun() {
+    this.paused = true;
+    void this.mount();
+  },
+  /** A question's option label for a value; '' for none. */
+  optionLabel(q: Question, value: string): string {
+    return q.options.find((o) => o.value === value)?.label ?? '';
+  },
+  /** How the reader's guess compares with what the run measured. */
+  verdict(q: Question): { right: boolean | null; text: string } {
+    if (!this.outcome) return { right: null, text: '' };
+    const measured = this.optionLabel(q, this.outcome.answers[q.id] ?? '');
+    const guess = this.guesses[q.id];
+    if (!guess) return { right: null, text: `No guess. Measured: ${measured}.` };
+    const right = guess === this.outcome.answers[q.id];
+    return { right, text: `${right ? 'Right' : 'Not this time'}: you said ${this.optionLabel(q, guess)}; measured: ${measured}.` };
+  },
+  /** The capability a plate computes with, as the manifest of this build describes it. */
+  capabilityOf(e: Entry | undefined): { id: string; contract_version: number } | undefined {
+    return e?.capability ? CATALOGUE.capabilities.find((c) => c.id === e.capability) : undefined;
+  },
+  capabilitiesUrl: `${import.meta.env.BASE_URL}capabilities.json`,
   reseed() { this.seed = freshSeed(); this.writeHash(); void this.mount(); },
   resetParams() {
     if (!plateCode) return;
