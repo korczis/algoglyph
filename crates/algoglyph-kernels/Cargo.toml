@@ -16,10 +16,19 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["sorting"]
+default = ["sorting", "pathfinding"]
 # The sorting kernels (src/sorting/), ported from the sorting atlas.
 sorting = []
+# Dijkstra and A* on a grid (src/pathfinding/): the capability algoglyph.pathfinding.compare.
+# JSON in and out, so the browser and every native client share one entry point.
+pathfinding = ["dep:serde", "dep:serde_json"]
+# JSON Schemas derived from the contract's types, for the native tooling (algoglyph-runtime);
+# never in the wasm build.
+schema = ["pathfinding", "dep:schemars"]
 
 [dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+schemars = { version = "1", optional = true }
 
 # [profile.release] lives in the workspace root (Cargo.toml): a member's profile is ignored.

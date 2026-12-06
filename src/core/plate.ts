@@ -58,6 +58,23 @@ export interface Stat {
   value: string;
 }
 
+/** One question a reader answers before a run (a plate's `predict`): the page adds "Not sure". */
+export interface Question {
+  id: string;
+  prompt: string;
+  options: { value: string; label: string }[];
+}
+
+/**
+ * What a finished run says, published by the plate (`ctx.outcome`): for each question of its
+ * `predict` the option the run measured, and sentences derived from that run alone. The page
+ * holds a reader's guesses against it; they never travel in a link.
+ */
+export interface Outcome {
+  answers: Record<string, string>;
+  lines: string[];
+}
+
 /** A declarative chart of measured values (rendered with ECharts, one y-axis, ADR 0004). */
 export interface Chart {
   title: string;
@@ -91,6 +108,11 @@ export interface PlateContext {
    * that never carry data (thumbnails, claims, pacing).
    */
   data?(id: string): DataTable | null;
+  /**
+   * Publish what the finished run answers to the plate's `predict` questions; null withdraws
+   * it. Absent where nobody guesses (thumbnails, claims, pacing).
+   */
+  outcome?(o: Outcome | null): void;
 }
 
 /** What a plate hands the stage: one frame of work and optional pointer handlers. */
@@ -102,6 +124,11 @@ export interface Sim {
   dragged?(x: number, y: number): void;
   /** Return to the starting view without rebuilding (e.g. undo zooms); the stage offers it. */
   reset?(): void;
+  /**
+   * Advance exactly one unit of the run (the stage's Step); the draw that follows renders it
+   * without advancing again. Without it a Step draws one frame at the plate's pace.
+   */
+  step?(): void;
   /** The run's pace as it stands (src/core/pace.ts): every paced plate reports it. */
   pace?(): PaceReport;
 }
@@ -114,6 +141,13 @@ export interface PlateCode {
   mode: Mode;
   /** Width / height of the canvas. */
   aspect: number;
+  /**
+   * Width / height at a given canvas width, when the layout changes with it (two panels side by
+   * side on a wide canvas, stacked on a narrow one); `aspect` otherwise.
+   */
+  aspectAt?(width: number): number;
+  /** Questions a reader may answer before the run; the page then starts the plate paused. */
+  predict?: Question[];
   params: ParamDef[];
   /** Frames rendered for the gallery thumbnail. */
   thumbnailFrames?: number;

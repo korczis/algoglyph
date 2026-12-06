@@ -14,6 +14,12 @@
 //   - every documented field an entry declares is on its page (dark desktop pass, every plate):
 //     its objectives, prerequisites, paradigm, bounds model and difficulty, and one card per
 //     claim (ADR 0007; that a claim's readout exists is test/claims.test.ts's to prove)
+//   - every plate that asks for a guess (a predict card) is an experiment the gate walks through,
+//     in the dark theme at both widths: reached from its shelf, it opens paused and still, takes a
+//     guess, runs both searches to an outcome with a verdict per question, changes one condition
+//     (the old outcome and guess cleared), runs again without a guess, resets the run, restores
+//     the default scenario, and its shared link, opened again, restores the scenario and the same
+//     outcome; axe passes in the guess and the outcome states
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
@@ -43,9 +49,9 @@ const opt = (name, fallback) => {
 const DIST = resolve(opt('--dist', 'dist'));
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow: run those sections alone (each still
-// in both themes and both widths). The default runs every section; CI and verify never pass it.
-const SECTIONS = ['collection', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow'];
+// --only collection,wings,planned,plates,data,labs,figures,flow,experiments: run those sections alone
+// (each still in both themes and both widths). The default runs every section; CI and verify never pass it.
+const SECTIONS = ['collection', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -155,6 +161,8 @@ if (errors.length) {
   process.exit(2);
 }
 const live = model.entries.filter((e) => e.status === 'live');
+// the experiments: live plates that compute with a runtime capability and ask for a guess first
+const experiments = live.filter((e) => e.capability);
 const planned = model.entries.filter((e) => e.status === 'planned');
 const labs = model.labs.filter((l) => l.entries.filter((id) => live.some((e) => e.id === id)).length >= 2);
 // figure pages exist only once their chapter is reviewed and their plate is live and tested
@@ -345,6 +353,9 @@ try {
         await p.waitForTimeout(PREVIEWS && desktop ? 6000 : 600);
         await overflow(p, where);
         if (i === 0) await axe(p, where);
+        if (await p.locator('[data-predict]').isVisible() && !experiments.some((x) => x.id === e.id)) {
+          fail(where, 'asks for a guess, but its entry names no capability, so the experiment walkthrough skips it');
+        }
         if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `plate-${theme}-${e.id}.png`), fullPage: false });
         if (PREVIEWS && desktop) {
           const canvas = p.locator('#stage canvas');
@@ -353,6 +364,131 @@ try {
             await canvas.first().screenshot({ ...JPEG, path: join(PREVIEWS, `${e.id}${suffix}.jpg`) });
           }
         }
+      }
+
+      // the experiments: predict, run both, compare, change a condition, run again, share
+      for (const e of (section('experiments') && theme === 'dark' ? share(experiments) : [])) {
+        const where = `${label} experiment ${e.id}`;
+        log(where);
+        const readouts = () => p.evaluate(() => [...document.querySelectorAll('#main dl [data-readout]')]
+          .map((d) => `${d.dataset.readout}=${d.querySelector('dd')?.textContent}`).join('|'));
+        // a run is judged by its progress, not by a clock: the wait for its outcome goes on while
+        // the readouts keep changing and fails once they stand still for readout_ms (a run that
+        // never ends) or after 15 min in all. A frame rate sampled once misjudged a loaded machine,
+        // where one run went from 2 frames a second to under one (load 140, swiftshader)
+        const outcomeShown = async () => {
+          const started = Date.now();
+          let last = await readouts();
+          let moved = Date.now();
+          while (Date.now() - started < 900000) {
+            if (await p.locator('[data-outcome]').isVisible()) return true;
+            await p.waitForTimeout(1000);
+            const now = await readouts();
+            if (now !== last) { last = now; moved = Date.now(); } else if (Date.now() - moved > READOUT_MS) return false;
+          }
+          return false;
+        };
+        const outcomeLines = () => p.evaluate(() => [...document.querySelectorAll('[data-outcome] li')].map((l) => l.textContent).join('\n'));
+        // reached the way a reader reaches it: from its shelf
+        await p.goto(`${base}#/c/${e.taxonomy}`, { waitUntil: 'load' });
+        await p.click(`main a[href="#/p/${e.id}"]`);
+        await p.waitForFunction((id) => location.hash.startsWith(`#/p/${id}`), e.id);
+        await readout(p, where, `${base}#/p/${e.id}`);
+        if (!await p.waitForSelector('[data-predict]', { state: 'visible', timeout: READOUT_MS }).then(() => true, () => false)) {
+          fail(where, 'no predict card'); continue;
+        }
+        // a fast pace for the gate (the pace is not part of the scenario, so the guess stage stays)
+        await p.evaluate(() => { location.hash = `${location.hash}&pace=256`; });
+        await p.waitForFunction(() => location.hash.includes('pace=256'));
+        await p.waitForTimeout(400);
+        const still = await readouts();
+        await p.waitForTimeout(1200);
+        if (await readouts() !== still) fail(where, 'the run advanced before the reader pressed Run both');
+        if (await p.locator('[data-outcome]').isVisible()) fail(where, 'an outcome is shown before the run');
+        await axe(p, `${where} guess`);
+        // a guess: the first option of every question
+        const questions = await p.locator('[data-predict] fieldset').count();
+        for (let q = 0; q < questions; q++) await p.locator('[data-predict] fieldset').nth(q).locator('input[type=radio]').first().check();
+        const radio = p.locator('[data-predict] fieldset input[type=radio]').first();
+        const stands = async (what) => {
+          const at = await readouts();
+          await p.waitForTimeout(1200);
+          if (await readouts() !== at) fail(where, `${what}: the run moved on its own`);
+        };
+        // one Step moves the run and leaves it paused (that it moves each search by exactly one
+        // cell is test/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
+        const unstepped = await readouts();
+        await p.click('[data-step]');
+        await p.waitForFunction((b) => [...document.querySelectorAll('#main dl [data-readout]')]
+          .map((d) => `${d.dataset.readout}=${d.querySelector('dd')?.textContent}`).join('|') !== b, unstepped, { timeout: READOUT_MS })
+          .catch(() => fail(where, 'Step once did not move the run'));
+        await stands('after Step once');
+        if (!await radio.isDisabled()) fail(where, 'the guess can still change after a step');
+        await p.click('[data-run-both]');
+        if (!await radio.isDisabled()) fail(where, 'the guess can still change during the run');
+        if (!await outcomeShown()) { fail(where, 'the run reached no outcome'); continue; }
+        const verdicts = (await p.locator('[data-verdict]').allTextContents()).map((v) => v.replace(/\s+/g, ' ').trim());
+        if (verdicts.length !== questions || verdicts.some((v) => !/you said .*measured/.test(v))) fail(where, `verdicts: ${verdicts.join(' / ')}`);
+        const first = await outcomeLines();
+        await axe(p, `${where} outcome`);
+        await overflow(p, `${where} outcome`);
+        const link = await p.evaluate(() => location.href);
+        // a remount of the same scenario (a width change; a theme change is the same path) never
+        // starts the run by itself and never reopens the guess the outcome judged
+        await p.setViewportSize({ width: w + 120, height: h });
+        await p.waitForTimeout(1500);
+        await stands('after a width change');
+        if (!await radio.isDisabled() || await p.locator('[data-predict] input[type=radio]:checked').count() !== questions) {
+          fail(where, 'a width change reopened or dropped the guess');
+        }
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(1500);
+        // the remount replays from the start on request; the locked guess is judged again
+        await p.click('[data-run-both]');
+        if (!await outcomeShown()) { fail(where, 'after a width change the run reached no outcome'); continue; }
+        if (await outcomeLines() !== first) fail(where, 'after a width change the same scenario gave another outcome');
+        // change one condition: the outcome and the guess are cleared, the link moves
+        const change = p.locator('[data-change]').first();
+        if (!await change.isVisible()) { fail(where, 'no condition to change beside the outcome'); continue; }
+        await change.click();
+        await p.waitForFunction((l) => location.href !== l, link);
+        if (await p.locator('[data-outcome]').isVisible()) fail(where, 'the old outcome survived a change of the map');
+        if (await p.locator('[data-predict] input[type=radio]:checked').count()) fail(where, 'the old guess survived a change of the map');
+        await p.click('[data-run-both]');
+        if (!await outcomeShown()) fail(where, 'the changed scenario reached no outcome');
+        const unguessed = (await p.locator('[data-verdict]').allTextContents()).map((v) => v.replace(/\s+/g, ' ').trim());
+        if (unguessed.some((v) => !v.startsWith('No guess'))) fail(where, `without a guess the verdicts read: ${unguessed.join(' / ')}`);
+        // Reset run: the same scenario from its first step, paused, no outcome
+        await p.click('[data-reset-run]');
+        await p.waitForSelector('[data-outcome]', { state: 'hidden', timeout: 5000 }).catch(() => fail(where, 'Reset run left the outcome'));
+        await stands('after Reset run');
+        if (!await radio.isDisabled()) fail(where, 'Reset run reopened the guess of a scenario already run');
+        // Restore default scenario: the first map and a fresh, open guess
+        await p.click('[data-restore-default]');
+        await p.waitForFunction(() => !location.hash.includes('pace=') && !/[?&](map|gap|goal|heuristic)=/.test(location.hash))
+          .catch(() => fail(where, `Restore default scenario left ${p.url()}`));
+        await stands('after Restore default scenario');
+        if (await radio.isDisabled() || await p.locator('[data-predict] input[type=radio]:checked').count()) {
+          fail(where, 'Restore default scenario did not give a fresh guess');
+        }
+        // pressed on the default map itself (the same scenario), it still clears a guess
+        await radio.check();
+        await p.click('[data-restore-default]');
+        await p.waitForTimeout(800);
+        if (await p.locator('[data-predict] input[type=radio]:checked').count()) fail(where, 'Restore default scenario kept a guess on the default map');
+        await stands('after Restore default scenario on the default map');
+        // the shared link, opened again (a reload, not about:blank, where the theme's init script
+        // has no storage), is the same scenario and gives the same outcome
+        await p.goto(link, { waitUntil: 'load' });
+        await p.reload({ waitUntil: 'load' });
+        await readout(p, where, link);
+        if (await p.evaluate(() => location.href) !== link) fail(where, `the shared link reopened as ${p.url()}`);
+        await p.click('[data-run-both]');
+        if (!await outcomeShown()) fail(where, 'the shared link reached no outcome');
+        else if (await outcomeLines() !== first) fail(where, 'the shared link gave a different outcome');
+        // a picture for the run's artefacts, not a check: the viewport like every other screenshot
+        // here (a full-page capture timed out on a loaded machine and ended the whole run)
+        if (SHOTS) await p.screenshot({ path: join(SHOTS, `experiment-${theme}-${w}-${e.id}.png`), fullPage: false });
       }
 
       // a reader's own data (ADR 0010): refused with its row named, attached, run on, announced as

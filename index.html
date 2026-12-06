@@ -604,16 +604,83 @@
         <!-- A running plate or lab -->
         <div x-show="!(current && current.status === 'planned')" class="grid grid-cols-1 gap-4 xl:grid-cols-3">
           <div class="xl:col-span-2">
+            <!-- A plate that asks for a guess (its predict): guess, run, compare, change; guesses stay in this tab -->
+            <section x-show="view === 'plate' && predictQs.length" x-cloak data-predict class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="predict-title">
+              <ol class="flex flex-wrap items-center w-full gap-x-4 gap-y-1 mb-3 text-xs font-medium text-gray-500 sm:text-sm dark:text-gray-400" aria-label="Steps of the experiment">
+                <li class="flex items-center" :class="!guessLocked() ? 'text-primary-700 dark:text-primary-400' : ''"><span class="mr-1.5 font-mono">1</span>Predict</li>
+                <li class="flex items-center" :class="runStarted && !outcome ? 'text-primary-700 dark:text-primary-400' : ''"><span class="mr-1.5 font-mono">2</span>Run both</li>
+                <li class="flex items-center" :class="outcome ? 'text-primary-700 dark:text-primary-400' : ''"><span class="mr-1.5 font-mono">3</span>Compare and change the map</li>
+              </ol>
+              <h2 id="predict-title" class="mb-2 text-xl font-bold leading-none text-gray-900 dark:text-white" x-text="outcome ? 'Your guess' : (runStarted ? 'Both are searching' : (guessLocked() ? 'Your guess' : 'What do you expect?'))"></h2>
+              <p x-show="!guessLocked()" class="mb-4 text-sm text-gray-600 dark:text-gray-300">Both searches get the same map, shown below: start S, goal G and the walls. Guess first, or skip straight to the run; a guess is optional, stays in this tab and is never put in a link.</p>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <template x-for="q in predictQs" :key="currentId + ':q:' + q.id">
+                  <fieldset :aria-describedby="'verdict-' + q.id">
+                    <legend class="mb-2 text-sm font-medium text-gray-900 dark:text-white" x-text="q.prompt"></legend>
+                    <template x-for="o in q.options.concat([{ value: '', label: 'Not sure' }])" :key="q.id + ':' + (o.value || 'unsure')">
+                      <div class="flex items-center mb-2">
+                        <input type="radio" :id="'guess-' + q.id + '-' + (o.value || 'unsure')" :name="'guess-' + q.id" :value="o.value" :checked="guesses[q.id] === o.value" @change="guesses[q.id] = o.value" :disabled="guessLocked()" class="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
+                        <label :for="'guess-' + q.id + '-' + (o.value || 'unsure')" class="text-sm font-medium text-gray-900 ms-2 dark:text-gray-300" x-text="o.label"></label>
+                      </div>
+                    </template>
+                  </fieldset>
+                </template>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-4" role="group" aria-label="Run controls">
+                <button type="button" data-run-both @click="runBoth()" x-show="!runStarted || outcome || paused" class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                  <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"></path></svg>
+                  <span x-text="outcome ? 'Run again' : (runStarted ? 'Resume' : 'Run both')"></span>
+                </button>
+                <button type="button" data-pause @click="togglePause()" x-show="runStarted && !outcome && !paused" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Pause</button>
+                <button type="button" data-step @click="step()" :disabled="!!outcome" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700 disabled:opacity-50">Step once</button>
+                <button type="button" data-reset-run @click="resetRun()" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Reset run</button>
+                <button type="button" data-restore-default @click="resetParams()" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Restore default scenario</button>
+              </div>
+              <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Step once moves each search by at most one processed cell. Reset run replays this map from the start; Restore default scenario brings back the first map and clears your guess.</p>
+            </section>
             <div id="stage-card" class="overflow-hidden bg-white rounded-lg shadow dark:bg-gray-800">
               <div id="stage" class="w-full stage bg-gray-950"></div>
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
                 <p class="text-sm text-gray-500 dark:text-gray-400" x-text="current ? current.summary : (currentLab ? currentLab.summary : '')"></p>
+                <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
                 <span class="inline-flex items-center gap-1.5 font-mono text-xs" :class="running ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'">
                   <span class="w-2 h-2 rounded-full" :class="running ? 'bg-green-500' : 'bg-gray-400'"></span>
                   <span x-text="loading ? 'loading' : (error ? 'error' : (running ? 'running' : (paused ? 'paused' : 'off screen')))"></span>
                 </span>
               </div>
             </div>
+            <!-- The outcome of a guessed run, under the map it was measured on: each guess against the measurement, then what the run shows -->
+            <section x-show="view === 'plate' && predictQs.length && outcome" x-cloak data-outcome class="p-4 mt-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="outcome-title">
+              <h2 id="outcome-title" class="mb-3 text-xl font-bold leading-none text-gray-900 dark:text-white">What happened</h2>
+              <div role="status" aria-live="polite">
+              <template x-for="q in predictQs" :key="currentId + ':v:' + q.id">
+                <div>
+                  <p class="text-xs font-medium text-gray-500 dark:text-gray-400" x-text="q.prompt"></p>
+                  <p :id="'verdict-' + q.id" data-verdict class="flex items-start gap-1.5 mb-2 text-sm font-medium" :class="verdict(q).right === true ? 'text-green-700 dark:text-green-400' : (verdict(q).right === false ? 'text-yellow-800 dark:text-yellow-300' : 'text-gray-700 dark:text-gray-300')">
+                      <svg x-show="verdict(q).right === true" class="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 011.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" clip-rule="evenodd"></path></svg>
+                      <svg x-show="verdict(q).right === false" class="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3a1 1 0 102 0V7zm-1 7a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
+                      <span x-text="verdict(q).text"></span>
+                    </p>
+                </div>
+              </template>
+              <ul class="pt-3 mt-3 space-y-2 text-sm text-gray-700 list-disc list-inside border-t border-gray-200 dark:border-gray-700 dark:text-gray-300">
+                <template x-for="(l, i) in (outcome ? outcome.lines : [])" :key="'ol' + i"><li x-text="l"></li></template>
+              </ul>
+              </div>
+              <div>
+                <template x-if="current && current.experiments.length">
+                  <div class="mt-4">
+                    <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">Change one condition and guess again</h3>
+                    <div class="flex flex-wrap gap-2">
+                      <template x-for="x in current.experiments" :key="'pc' + x.id">
+                        <button type="button" data-change :data-experiment="x.id" @click="applyPreset(x)" :title="x.observe" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700" x-text="x.title"></button>
+                      </template>
+                    </div>
+                    <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Or move the passage, the goal or the estimate under Parameters. A change starts a new scenario: the old result and your guess are cleared.</p>
+                  </div>
+                </template>
+              </div>
+            </section>
             <!-- What the plate measures, over time or over n: one panel per chart it publishes, as ECharts or as the same data in a table -->
             <template x-for="(c, ci) in charts" :key="c.title">
             <div class="p-4 mt-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800">

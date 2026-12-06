@@ -28,6 +28,8 @@ export interface Entry {
   complexity: string;
   interaction: string;
   motivation: string;
+  /** The runtime capability the plate computes with (crates/algoglyph-runtime), or null. */
+  capability: string | null;
   summary: string;
   notes: string[];
   /** Entries this one names as related, and the entries that name it (derived). */
@@ -150,6 +152,8 @@ export interface Catalogue {
    * measured rebuild cost bounds it (ArrayKernel.maxN).
    */
   sidecar?: Record<string, { sidecar: string; adapter: string; kernel: string; maxN?: number }>;
+  /** The capabilities of this build's runtime manifest (public/capabilities.json). */
+  capabilities: { id: string; contract_version: number; title: string; catalogue: string[] }[];
   /** Figure collections and their chapters (ADR 0009). */
   collections: Collection[];
   chapters: Chapter[];

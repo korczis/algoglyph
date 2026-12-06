@@ -1,0 +1,237 @@
+//! Every public interface of algoglyph.pathfinding.compare against one committed reference: the
+//! native outputs in crates/algoglyph-kernels/fixtures/pathfinding, which test/pathfinding-compare.test.ts
+//! also holds the wasm build to, byte for byte. Here the real binary is run as a client would run
+//! it: `invoke`, a Rhai script, the HTTP host over a raw socket and the MCP server over stdio. The
+//! transport envelopes differ; the results inside them must not.
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+
+use serde_json::{json, Value};
+
+const BIN: &str = env!("CARGO_BIN_EXE_algoglyph");
+const ID: &str = "algoglyph.pathfinding.compare";
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn fixture(name: &str) -> Value {
+    let text = std::fs::read_to_string(root().join("crates/algoglyph-kernels/fixtures/pathfinding").join(name)).unwrap();
+    serde_json::from_str(&text).unwrap()
+}
+
+fn reference(detail: &str) -> Value {
+    let mut r = fixture("reference.json");
+    r["detail"] = detail.into();
+    r
+}
+
+/// What every interface must answer for the reference request: the native envelope's result.
+fn expected(detail: &str) -> Value {
+    fixture(&format!("reference.{detail}.json"))["result"].clone()
+}
+
+fn algoglyph(args: &[&str], stdin: &str) -> (i32, String) {
+    let mut child = Command::new(BIN)
+        .args(args)
+        .current_dir(root())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(stdin.as_bytes()).unwrap();
+    let out = child.wait_with_output().unwrap();
+    (out.status.code().unwrap_or(-1), String::from_utf8(out.stdout).unwrap())
+}
+
+#[test]
+fn invoke_answers_the_reference_and_refuses_with_the_domain_code() {
+    for detail in ["summary", "trace"] {
+        let (code, out) = algoglyph(&["capabilities", "invoke", ID, "-"], &reference(detail).to_string());
+        assert_eq!(code, 0);
+        assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), expected(detail), "{detail}");
+    }
+    let (code, out) = algoglyph(&["capabilities", "invoke", ID, "-"], "{\"grid\":1}");
+    assert_eq!(code, 1);
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["error"]["code"], "invalid_input");
+    let (code, out) = algoglyph(&["capabilities", "invoke", "algoglyph.none", "-"], "{}");
+    assert_eq!(code, 1);
+    assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["error"]["code"], "unknown_capability");
+}
+
+/// The kernel's request cap, as the manifest publishes it.
+fn algoglyph_runtime_cap() -> usize {
+    let m: Value = serde_json::from_str(&std::fs::read_to_string(root().join("public/capabilities.json")).unwrap()).unwrap();
+    m["capabilities"][0]["limits"]["max_request_bytes"].as_u64().unwrap() as usize
+}
+
+#[test]
+fn invoke_refuses_unreadable_and_oversized_input_with_the_domain_codes() {
+    let dir = std::env::temp_dir().join(format!("algoglyph-input-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let bad = dir.join("bad.json");
+    std::fs::write(&bad, [0xFFu8, b'{', b'}']).unwrap();
+    let (code, out) = algoglyph(&["capabilities", "invoke", ID, bad.to_str().unwrap()], "");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!((code, v["error"]["reason"].as_str()), (1, Some("malformed_request")));
+    let mut cut = vec![b' '; algoglyph_runtime_cap()];
+    cut.extend_from_slice("é".as_bytes());
+    let (code, out) = algoglyph(&["capabilities", "invoke", ID, "-"], &String::from_utf8(cut).unwrap());
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!((code, v["error"]["reason"].as_str()), (1, Some("request_too_large")));
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn the_rhai_example_reads_both_heuristics() {
+    let (code, out) = algoglyph(
+        &[
+            "capabilities",
+            "rhai",
+            "examples/pathfinding/compare-heuristics.rhai",
+            "--input",
+            "crates/algoglyph-kernels/fixtures/pathfinding/reference.json",
+        ],
+        "",
+    );
+    assert_eq!(code, 0, "{out}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    let want = expected("summary");
+    assert_eq!(v["manhattan"]["processed"], want["astar"]["processed"]);
+    assert_eq!(v["zero"]["processed"], want["dijkstra"]["processed"]);
+    assert_eq!(v["same_cost"], true);
+    assert_eq!(v["zero_matches_dijkstra"], true);
+}
+
+#[test]
+fn the_manifest_in_git_is_what_the_registry_derives() {
+    let (code, _) = algoglyph(&["capabilities", "export", "--check"], "");
+    assert_eq!(code, 0, "public/capabilities.json is stale: run `just capabilities`");
+    let dir = std::env::temp_dir().join(format!("algoglyph-manifest-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let stale = dir.join("capabilities.json");
+    let mut m: Value = serde_json::from_str(&std::fs::read_to_string(root().join("public/capabilities.json")).unwrap()).unwrap();
+    m["capabilities"][0]["contract_version"] = json!(0);
+    std::fs::write(&stale, serde_json::to_string_pretty(&m).unwrap() + "\n").unwrap();
+    let (code, _) = algoglyph(&["capabilities", "export", "--check", "--out", stale.to_str().unwrap()], "");
+    assert_eq!(code, 1, "a changed contract is caught as stale");
+    std::fs::write(&stale, "{\"schema\":\"other/v0\"}").unwrap();
+    let (code, _) = algoglyph(&["capabilities", "export", "--check", "--out", stale.to_str().unwrap()], "");
+    assert_eq!(code, 1, "a manifest of another shape is refused");
+    std::fs::remove_dir_all(dir).ok();
+}
+
+struct Host(Child, String);
+impl Drop for Host {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn http_host() -> Host {
+    let mut child = Command::new(BIN)
+        .args(["capabilities", "http", "--addr", "127.0.0.1:0"])
+        .current_dir(root())
+        .stderr(Stdio::piped())
+        .stdout(Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut line = String::new();
+    BufReader::new(child.stderr.take().unwrap()).read_line(&mut line).unwrap();
+    let addr = line.split("http://").nth(1).unwrap().split_whitespace().next().unwrap().to_owned();
+    Host(child, addr)
+}
+
+/// A raw HTTP/1.1 exchange, written by hand: an independent client of the host.
+fn http(addr: &str, method: &str, path: &str, body: &str) -> (u16, Value) {
+    let mut s = TcpStream::connect(addr).unwrap();
+    write!(
+        s,
+        "{method} {path} HTTP/1.1\r\nHost: {addr}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )
+    .unwrap();
+    let mut raw = String::new();
+    s.read_to_string(&mut raw).unwrap();
+    let status: u16 = raw.split_whitespace().nth(1).unwrap().parse().unwrap();
+    let body = &raw[raw.find("\r\n\r\n").unwrap() + 4..];
+    (status, serde_json::from_str(body).unwrap())
+}
+
+#[test]
+fn the_http_host_serves_the_manifest_and_the_same_results() {
+    let host = http_host();
+    let (status, m) = http(&host.1, "GET", "/capabilities", "");
+    assert_eq!(status, 200);
+    let file: Value = serde_json::from_str(&std::fs::read_to_string(root().join("public/capabilities.json")).unwrap()).unwrap();
+    assert_eq!(m, file, "GET /capabilities is the published manifest");
+    let invoke = format!("/capabilities/{ID}/invoke");
+    for detail in ["summary", "trace"] {
+        let (status, v) = http(&host.1, "POST", &invoke, &reference(detail).to_string());
+        assert_eq!((status, &v), (200, &expected(detail)), "{detail}");
+    }
+    let (status, v) = http(&host.1, "POST", &invoke, "{not json");
+    assert_eq!((status, v["error"]["code"].as_str()), (400, Some("invalid_input")));
+    let mut big = reference("summary");
+    big["grid"]["width"] = json!(65);
+    let (status, v) = http(&host.1, "POST", &invoke, &big.to_string());
+    assert_eq!((status, v["error"]["code"].as_str()), (413, Some("limit_exceeded")));
+    // a body cut inside a character just past the cap is still too large, never malformed
+    let mut cut = " ".repeat(algoglyph_runtime_cap() - 1);
+    cut.push('é');
+    assert_eq!(cut.len(), algoglyph_runtime_cap() + 1);
+    let (status, v) = http(&host.1, "POST", &invoke, &cut);
+    assert_eq!((status, v["error"]["reason"].as_str()), (413, Some("request_too_large")));
+    let (status, v) = http(&host.1, "POST", "/capabilities/algoglyph.none/invoke", "{}");
+    assert_eq!((status, v["error"]["code"].as_str()), (404, Some("unknown_capability")));
+    let (status, doc) = http(&host.1, "GET", "/openapi.json", "");
+    assert_eq!(status, 200);
+    assert_eq!(doc["paths"][&invoke]["post"]["requestBody"]["content"]["application/json"]["schema"],
+        file["capabilities"][0]["input_schema"]);
+}
+
+#[test]
+fn the_mcp_server_lists_the_tool_and_answers_the_same_results() {
+    let mut child = Command::new(BIN)
+        .args(["capabilities", "mcp"])
+        .current_dir(root())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+    let mut ask = |msg: Value| -> Option<Value> {
+        writeln!(stdin, "{msg}").unwrap();
+        stdin.flush().unwrap();
+        msg.get("id").map(|_| serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap())
+    };
+    let init = ask(json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"0"}}})).unwrap();
+    assert_eq!(init["result"]["serverInfo"]["name"], "algoglyph");
+    assert!(ask(json!({"jsonrpc":"2.0","method":"notifications/initialized"})).is_none());
+    let list = ask(json!({"jsonrpc":"2.0","id":2,"method":"tools/list"})).unwrap();
+    let file: Value = serde_json::from_str(&std::fs::read_to_string(root().join("public/capabilities.json")).unwrap()).unwrap();
+    let tools = list["result"]["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), file["capabilities"].as_array().unwrap().len(), "tools/list is what the registry holds");
+    assert_eq!(tools[0]["name"], "algoglyph_pathfinding_compare");
+    assert_eq!(tools[0]["inputSchema"], file["capabilities"][0]["input_schema"]);
+    assert_eq!(tools[0]["outputSchema"], file["capabilities"][0]["output_schema"]);
+    for (id, detail) in [(3, "summary"), (4, "trace")] {
+        let r = ask(json!({"jsonrpc":"2.0","id":id,"method":"tools/call","params":{"name":"algoglyph_pathfinding_compare","arguments":reference(detail)}})).unwrap();
+        assert_eq!(r["result"]["isError"], false);
+        assert_eq!(r["result"]["structuredContent"], expected(detail), "{detail}");
+        let text: Value = serde_json::from_str(r["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(text, expected(detail));
+    }
+    let r = ask(json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"algoglyph_pathfinding_compare","arguments":{"grid":"x"}}})).unwrap();
+    assert_eq!(r["result"]["isError"], true);
+    let err: Value = serde_json::from_str(r["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(err["error"]["code"], "invalid_input");
+    drop(stdin);
+    assert!(child.wait().unwrap().success());
+}

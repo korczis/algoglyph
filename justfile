@@ -114,6 +114,16 @@ facts-rs *args:
     cargo run --quiet -p algoglyph-cli -- facts "$@"
 
 [group('rust')]
+[doc('The runtime capabilities (crates/algoglyph-runtime): export public/capabilities.json by default; list, describe, invoke, rhai, http, mcp, export --check')]
+capabilities *args='export':
+    cargo run --quiet -p algoglyph-cli -- capabilities {{args}}
+
+[group('rust')]
+[doc('Rewrite the pathfinding reference outputs (crates/algoglyph-kernels/fixtures/pathfinding) after changing the engine')]
+pathfinding-fixtures:
+    cargo test --quiet -p algoglyph-kernels --lib pathfinding::tests::write_fixtures -- --ignored
+
+[group('rust')]
 [doc("Every crate's tests, the CLI's equivalence with the Node gate included")]
 test-rs *args:
     cargo test --workspace "$@"

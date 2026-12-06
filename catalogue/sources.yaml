@@ -55,6 +55,12 @@ sources:
     author: Tamar Flash, Neville Hogan
     year: 1985
     kind: paper
+  - id: dijkstra-1959
+    title: 'A Note on Two Problems in Connexion with Graphs (Numerische Mathematik 1, 269–271)'
+    author: E. W. Dijkstra
+    year: 1959
+    kind: paper
+    url: https://doi.org/10.1007/BF01386390
   - id: hart-nilsson-raphael-1968
     title: 'A Formal Basis for the Heuristic Determination of Minimum Cost Paths (IEEE Transactions on Systems Science and Cybernetics 4(2), 100–107)'
     author: P. E. Hart, N. J. Nilsson, B. Raphael

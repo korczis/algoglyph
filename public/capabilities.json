@@ -1,0 +1,768 @@
+{
+  "capabilities": [
+    {
+      "catalogue": [
+        "pathfinding-compare"
+      ],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why, within the class: also stable.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape (a missing field, a negative or unknown value).",
+                "type": "string"
+              },
+              {
+                "const": "empty_grid",
+                "description": "A side of the grid is 0.",
+                "type": "string"
+              },
+              {
+                "const": "grid_too_large",
+                "description": "A side of the grid is larger than `MAX_SIDE`.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "out_of_bounds",
+                "description": "A cell lies outside the grid.",
+                "type": "string"
+              },
+              {
+                "const": "start_on_wall",
+                "description": "The start is a wall.",
+                "type": "string"
+              },
+              {
+                "const": "goal_on_wall",
+                "description": "The goal is a wall.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "empty_grid"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "grid_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_bounds"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "start_on_wall"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "goal_on_wall"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "contract_version": 1,
+            "detail": "summary",
+            "goal": [
+              18,
+              6
+            ],
+            "grid": {
+              "height": 13,
+              "walls": [
+                [
+                  10,
+                  0
+                ],
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  10,
+                  6
+                ],
+                [
+                  10,
+                  7
+                ],
+                [
+                  10,
+                  8
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  10,
+                  10
+                ],
+                [
+                  10,
+                  11
+                ],
+                [
+                  10,
+                  12
+                ]
+              ],
+              "width": 21
+            },
+            "heuristic": "manhattan",
+            "start": [
+              2,
+              6
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "contract_version": 1,
+            "detail": "summary",
+            "goal": [
+              18,
+              6
+            ],
+            "grid": {
+              "height": 13,
+              "walls": [
+                [
+                  10,
+                  0
+                ],
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  10,
+                  6
+                ],
+                [
+                  10,
+                  7
+                ],
+                [
+                  10,
+                  8
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  10,
+                  10
+                ],
+                [
+                  10,
+                  11
+                ],
+                [
+                  10,
+                  12
+                ]
+              ],
+              "width": 21
+            },
+            "heuristic": "zero",
+            "start": [
+              2,
+              6
+            ]
+          },
+          "name": "reference-h-zero"
+        },
+        {
+          "input": {
+            "contract_version": 1,
+            "detail": "summary",
+            "goal": [
+              18,
+              6
+            ],
+            "grid": {
+              "height": 13,
+              "walls": [
+                [
+                  10,
+                  0
+                ],
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  10,
+                  6
+                ],
+                [
+                  10,
+                  7
+                ],
+                [
+                  10,
+                  8
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  10,
+                  10
+                ],
+                [
+                  10,
+                  11
+                ],
+                [
+                  10,
+                  12
+                ],
+                [
+                  10,
+                  2
+                ]
+              ],
+              "width": 21
+            },
+            "heuristic": "manhattan",
+            "start": [
+              2,
+              6
+            ]
+          },
+          "name": "reference-no-path"
+        }
+      ],
+      "id": "algoglyph.pathfinding.compare",
+      "input_schema": {
+        "$defs": {
+          "Cell": {
+            "description": "A cell, `[x, y]`.",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "Detail": {
+            "description": "How much of each run the result carries.",
+            "oneOf": [
+              {
+                "const": "summary",
+                "description": "Status, cost, path and counts: what automation reads.",
+                "type": "string"
+              },
+              {
+                "const": "trace",
+                "description": "The same, plus every queue event in order, enough to replay the search.",
+                "type": "string"
+              }
+            ]
+          },
+          "GridSpec": {
+            "additionalProperties": false,
+            "description": "The grid: its size and its impassable cells (duplicates are allowed and mean the same).",
+            "properties": {
+              "height": {
+                "description": "Rows, 1 to 64.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "walls": {
+                "default": [],
+                "description": "Impassable cells, `[x, y]` each.",
+                "items": {
+                  "$ref": "#/$defs/Cell"
+                },
+                "type": "array"
+              },
+              "width": {
+                "description": "Columns, 1 to 64.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ],
+            "type": "object"
+          },
+          "Heuristic": {
+            "description": "A*'s estimate of the distance left.",
+            "oneOf": [
+              {
+                "const": "manhattan",
+                "description": "`|dx| + |dy|` to the goal: never more than the true distance on this grid.",
+                "type": "string"
+              },
+              {
+                "const": "zero",
+                "description": "`h = 0`: A*'s priority is then `g` alone, Dijkstra's.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.pathfinding.compare`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "detail": {
+            "$ref": "#/$defs/Detail",
+            "default": "summary",
+            "description": "`summary` when absent."
+          },
+          "goal": {
+            "$ref": "#/$defs/Cell"
+          },
+          "grid": {
+            "$ref": "#/$defs/GridSpec"
+          },
+          "heuristic": {
+            "$ref": "#/$defs/Heuristic",
+            "default": "manhattan",
+            "description": "A*'s estimate; `manhattan` when absent."
+          },
+          "start": {
+            "$ref": "#/$defs/Cell"
+          }
+        },
+        "required": [
+          "grid",
+          "start",
+          "goal"
+        ],
+        "title": "CompareRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_request_bytes": 1048576,
+        "max_side": 64,
+        "max_trace_events_per_run": 32770,
+        "trace": "complete: every queue event of the run, never truncated within these limits"
+      },
+      "output_schema": {
+        "$defs": {
+          "Algorithm": {
+            "description": "Which search a run is.",
+            "enum": [
+              "dijkstra",
+              "astar"
+            ],
+            "type": "string"
+          },
+          "Cell": {
+            "description": "A cell, `[x, y]`.",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "Detail": {
+            "description": "How much of each run the result carries.",
+            "oneOf": [
+              {
+                "const": "summary",
+                "description": "Status, cost, path and counts: what automation reads.",
+                "type": "string"
+              },
+              {
+                "const": "trace",
+                "description": "The same, plus every queue event in order, enough to replay the search.",
+                "type": "string"
+              }
+            ]
+          },
+          "Event": {
+            "description": "One queue event of a run, in the order it happened.",
+            "oneOf": [
+              {
+                "description": "The cell entered the queue (it joins the frontier) with this cost so far and priority.",
+                "properties": {
+                  "cell": {
+                    "$ref": "#/$defs/Cell"
+                  },
+                  "g": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "priority": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "type": {
+                    "const": "open",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "cell",
+                  "g",
+                  "priority"
+                ],
+                "type": "object"
+              },
+              {
+                "description": "The cell left the queue and was processed.",
+                "properties": {
+                  "cell": {
+                    "$ref": "#/$defs/Cell"
+                  },
+                  "g": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "priority": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "type": {
+                    "const": "process",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "cell",
+                  "g",
+                  "priority"
+                ],
+                "type": "object"
+              },
+              {
+                "description": "A stale entry of an already processed cell left the queue and was skipped.",
+                "properties": {
+                  "cell": {
+                    "$ref": "#/$defs/Cell"
+                  },
+                  "priority": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "type": {
+                    "const": "skip",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "cell",
+                  "priority"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "Fewer": {
+            "description": "Which search processed fewer cells.",
+            "enum": [
+              "dijkstra",
+              "astar",
+              "equal"
+            ],
+            "type": "string"
+          },
+          "Findings": {
+            "description": "What follows from the two runs, read off their counts and never assumed.",
+            "properties": {
+              "both_found": {
+                "description": "Both searches found a path.",
+                "type": "boolean"
+              },
+              "fewer_processed": {
+                "$ref": "#/$defs/Fewer",
+                "description": "Which processed fewer cells on this grid."
+              },
+              "processed_difference": {
+                "description": "Dijkstra's processed cells minus A*'s.",
+                "type": "integer"
+              },
+              "same_cost": {
+                "description": "Both found a path of the same cost; null unless both found one.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "both_found",
+              "same_cost",
+              "fewer_processed",
+              "processed_difference"
+            ],
+            "type": "object"
+          },
+          "Heuristic": {
+            "description": "A*'s estimate of the distance left.",
+            "oneOf": [
+              {
+                "const": "manhattan",
+                "description": "`|dx| + |dy|` to the goal: never more than the true distance on this grid.",
+                "type": "string"
+              },
+              {
+                "const": "zero",
+                "description": "`h = 0`: A*'s priority is then `g` alone, Dijkstra's.",
+                "type": "string"
+              }
+            ]
+          },
+          "Run": {
+            "description": "One search's result.",
+            "properties": {
+              "algorithm": {
+                "$ref": "#/$defs/Algorithm"
+              },
+              "cost": {
+                "description": "Moves along `path`; null when there is no path.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "path": {
+                "description": "The cells from the start to the goal, both included; empty when there is no path.",
+                "items": {
+                  "$ref": "#/$defs/Cell"
+                },
+                "type": "array"
+              },
+              "processed": {
+                "description": "Accepted pops: cells taken from the queue and processed, the start and the goal included.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pushed": {
+                "description": "Pushes onto the queue, the start's included.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "stale_skipped": {
+                "description": "Pops of cells already processed (stale entries), not counted as processed.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "status": {
+                "$ref": "#/$defs/Status"
+              },
+              "trace": {
+                "description": "Every queue event in order; present only for `detail: trace`.",
+                "items": {
+                  "$ref": "#/$defs/Event"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "algorithm",
+              "status",
+              "cost",
+              "path",
+              "processed",
+              "stale_skipped",
+              "pushed"
+            ],
+            "type": "object"
+          },
+          "Status": {
+            "description": "How a search ended. Not finding a path is a valid result, not an error.",
+            "enum": [
+              "found",
+              "no_path"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.pathfinding.compare`.",
+        "properties": {
+          "astar": {
+            "$ref": "#/$defs/Run"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "detail": {
+            "$ref": "#/$defs/Detail"
+          },
+          "dijkstra": {
+            "$ref": "#/$defs/Run"
+          },
+          "findings": {
+            "$ref": "#/$defs/Findings"
+          },
+          "heuristic": {
+            "$ref": "#/$defs/Heuristic"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "heuristic",
+          "detail",
+          "dijkstra",
+          "astar",
+          "findings"
+        ],
+        "title": "CompareResult",
+        "type": "object"
+      },
+      "rules": {
+        "coordinates": "[x, y] from the top-left cell: x counts columns to the right, y rows downwards, both from 0",
+        "movement": "four edge neighbours, tried north, east, south, west; every move costs 1",
+        "priority": "Dijkstra: g, the cost so far; A*: g + h, h Manhattan distance to the goal or 0",
+        "processed": "an accepted pop: the start and the goal count; a pop of a cell already processed is a stale entry, skipped and counted apart",
+        "stop": "when the goal is processed or the queue is empty; no path is cost null, never 0; start = goal costs 0 and processes 1 cell",
+        "tie_break": "equal priorities pop in push order (first pushed, first popped); a cell is pushed again when its g improves"
+      },
+      "summary": "Run Dijkstra and A* (Manhattan or h = 0) on the same 4-connected grid with unit moves; return each one's status, path, cost and processed cells, the trace on request, and what follows from comparing them.",
+      "title": "Dijkstra and A* on one grid"
+    }
+  ],
+  "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",
+  "schema": "algoglyph.capabilities/v1"
+}
