@@ -150,7 +150,8 @@ processed (valid pops; stale queue entries counted apart) and, on request, a det
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
   capability, `structuredContent` checked against the advertised `outputSchema`) and Rhai
   (`rhai_host.rs`, `invoke(id, map)` and one function per capability, sandboxed: no modules,
-  operation and size limits).
+  operation limits, collection limits derived from the largest result the contract allows, and
+  at most `MAX_CALLS` capability calls per script, since operations do not count kernel time).
 - **Derived artefacts**: `public/capabilities.json` (schema `algoglyph.capabilities/v1`) is the
   registry's manifest, published with the site; `just capabilities` writes it and
   `capabilities export --check` refuses a stale one in CI. The catalogue entry and the manifest

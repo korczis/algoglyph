@@ -6,8 +6,9 @@
 //!   prefix and with dots made underscores: `pathfinding_compare(input)`.
 //! - `capabilities()` lists the registered ids.
 //!
-//! The script runs inside the same limits as the facts gate's checks (operations, call depth,
-//! string, array and map sizes) and cannot import other scripts.
+//! The script runs inside bounds (operations, call depth, string, array and map sizes, and a
+//! number of capability calls) and cannot import other scripts.
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
 use rhai::{Dynamic, Engine, EvalAltResult, Map, Position};
@@ -18,7 +19,25 @@ use crate::Registry;
 /// still bounded, so a runaway loop ends with an error rather than a hung process.
 pub const MAX_OPERATIONS: u64 = 5_000_000;
 
-fn run(reg: &Registry, id: &str, input: Dynamic) -> Result<Dynamic, Box<EvalAltResult>> {
+/// Capability calls one script may make. The operation count does not see the time a call
+/// spends in the kernel, so a loop of calls is bounded by number: a largest trace request takes
+/// tens of milliseconds natively, and this many stay within seconds.
+pub const MAX_CALLS: u32 = 256;
+
+/// The largest collection a capability result holds, derived from the kernel's bounds: Rhai
+/// checks a native function's result against the array and map limits, so a limit below this
+/// would refuse a valid trace with an error outside the contract. Each run of a largest grid
+/// has at most `max_trace_events(MAX_SIDE²)` events and a path of at most MAX_SIDE² cells.
+pub fn result_items() -> usize {
+    use algoglyph_kernels::pathfinding::{max_trace_events, MAX_SIDE};
+    let cells = MAX_SIDE * MAX_SIDE;
+    2 * (max_trace_events(cells) as usize + cells as usize) + 64
+}
+
+fn run(reg: &Registry, calls: &AtomicU32, id: &str, input: Dynamic) -> Result<Dynamic, Box<EvalAltResult>> {
+    if calls.fetch_add(1, Ordering::Relaxed) >= MAX_CALLS {
+        return Err(format!("more than {MAX_CALLS} capability calls in one script").into());
+    }
     let json: serde_json::Value = rhai::serde::from_dynamic(&input)?;
     match reg.invoke(id, &json.to_string()) {
         Ok(v) => rhai::serde::to_dynamic(v),
@@ -36,12 +55,14 @@ pub fn engine(reg: Arc<Registry>) -> Engine {
     engine.set_max_call_levels(32);
     engine.set_max_expr_depths(64, 32);
     engine.set_max_string_size(1 << 22);
-    engine.set_max_array_size(1 << 20);
-    engine.set_max_map_size(1 << 16);
+    let items = result_items().max(1 << 16);
+    engine.set_max_array_size(items);
+    engine.set_max_map_size(items);
     engine.set_module_resolver(rhai::module_resolvers::DummyModuleResolver::new());
+    let calls = Arc::new(AtomicU32::new(0));
     {
-        let reg = reg.clone();
-        engine.register_fn("invoke", move |id: &str, input: Dynamic| run(&reg, id, input));
+        let (reg, calls) = (reg.clone(), calls.clone());
+        engine.register_fn("invoke", move |id: &str, input: Dynamic| run(&reg, &calls, id, input));
     }
     {
         let reg = reg.clone();
@@ -51,8 +72,8 @@ pub fn engine(reg: Arc<Registry>) -> Engine {
     }
     for d in reg.descriptors() {
         let name = crate::tool_name(d.id.strip_prefix("algoglyph.").unwrap_or(&d.id));
-        let (reg, id) = (reg.clone(), d.id.clone());
-        engine.register_fn(name, move |input: Dynamic| run(&reg, &id, input));
+        let (reg, id, calls) = (reg.clone(), d.id.clone(), calls.clone());
+        engine.register_fn(name, move |input: Dynamic| run(&reg, &calls, &id, input));
     }
     engine
 }
@@ -111,6 +132,28 @@ mod tests {
         assert_eq!(out["ids"][0], "algoglyph.pathfinding.compare");
         let e = eval(reg, "invoke(\"x.y\", #{})", None).unwrap_err();
         assert!(e.contains("unknown_capability"), "{e}");
+    }
+
+    #[test]
+    fn the_largest_trace_a_request_may_ask_for_reaches_the_script_whole() {
+        // 64 x 64, open, corner to corner: the most events the contract allows a run
+        let input = serde_json::json!({
+            "grid": { "width": 64, "height": 64, "walls": [] },
+            "start": [0, 0], "goal": [63, 63], "detail": "trace",
+        });
+        let direct = Registry::builtin().invoke("algoglyph.pathfinding.compare", &input.to_string()).unwrap();
+        let out = eval(Arc::new(Registry::builtin()), "let r = pathfinding_compare(input); r.dijkstra.trace.len()", Some(input)).unwrap();
+        assert_eq!(out, direct["dijkstra"]["trace"].as_array().unwrap().len());
+        assert!(result_items() >= 2 * direct["dijkstra"]["trace"].as_array().unwrap().len());
+    }
+
+    #[test]
+    fn a_loop_of_capability_calls_is_bounded_by_number() {
+        let script = "let n = 0; loop { pathfinding_compare(input); n += 1; }";
+        let e = eval(Arc::new(Registry::builtin()), script, Some(reference())).unwrap_err();
+        assert!(e.contains(&format!("more than {MAX_CALLS} capability calls")), "{e}");
+        // the bound is per script: a fresh evaluation calls again
+        assert!(eval(Arc::new(Registry::builtin()), "pathfinding_compare(input).heuristic", Some(reference())).is_ok());
     }
 
     #[test]

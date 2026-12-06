@@ -41,14 +41,29 @@ pub enum Action {
     Mcp,
 }
 
-fn read(input: &str) -> Result<String, String> {
-    if input == "-" {
-        let mut s = String::new();
-        std::io::stdin().read_to_string(&mut s).map_err(|e| format!("standard input: {e}"))?;
-        Ok(s)
+/// A request's text, read up to one byte past the kernel's cap. Past the cap it is decoded
+/// lossily, so the capability refuses the length (`request_too_large`) as every transport does;
+/// under it, bytes that are not UTF-8 are the refusal `malformed_request`.
+fn read(input: &str) -> Result<Result<String, algoglyph_runtime::InvokeError>, String> {
+    let cap = algoglyph_runtime::MAX_REQUEST_BYTES as u64 + 1;
+    let mut bytes = Vec::new();
+    let read = if input == "-" {
+        std::io::stdin().take(cap).read_to_end(&mut bytes).map_err(|e| format!("standard input: {e}"))
     } else {
-        std::fs::read_to_string(input).map_err(|e| format!("{input}: {e}"))
+        std::fs::File::open(input)
+            .and_then(|f| f.take(cap).read_to_end(&mut bytes))
+            .map_err(|e| format!("{input}: {e}"))
+    };
+    read?;
+    if bytes.len() as u64 >= cap {
+        return Ok(Ok(String::from_utf8_lossy(&bytes).into_owned()));
     }
+    Ok(String::from_utf8(bytes).map_err(|_| algoglyph_runtime::InvokeError::malformed(format!("{input}: not UTF-8"))))
+}
+
+fn refusal(e: &algoglyph_runtime::InvokeError) -> ExitCode {
+    println!("{}", serde_json::to_string_pretty(&serde_json::json!({ "error": e })).expect("serialises"));
+    ExitCode::from(1)
 }
 
 pub fn manifest_text(reg: &Registry) -> String {
@@ -86,19 +101,22 @@ pub fn run(action: &Action) -> Result<ExitCode, String> {
             }
         }
         Action::Invoke { id, input } => {
-            let text = read(input)?;
+            let text = match read(input)? {
+                Ok(text) => text,
+                Err(e) => return Ok(refusal(&e)),
+            };
             match reg.invoke(id, &text) {
                 Ok(v) => println!("{}", serde_json::to_string_pretty(&v).expect("serialises")),
-                Err(e) => {
-                    println!("{}", serde_json::to_string_pretty(&serde_json::json!({ "error": e })).expect("serialises"));
-                    return Ok(ExitCode::from(1));
-                }
+                Err(e) => return Ok(refusal(&e)),
             }
         }
         Action::Rhai { script, input } => {
             let source = std::fs::read_to_string(script).map_err(|e| format!("{}: {e}", script.display()))?;
             let input = match input {
-                Some(path) => Some(serde_json::from_str(&read(path)?).map_err(|e| format!("{path}: {e}"))?),
+                Some(path) => match read(path)? {
+                    Ok(text) => Some(serde_json::from_str(&text).map_err(|e| format!("{path}: {e}"))?),
+                    Err(e) => return Ok(refusal(&e)),
+                },
                 None => None,
             };
             let out = rhai_host::eval(Arc::new(reg), &source, input)?;

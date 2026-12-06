@@ -539,15 +539,45 @@ pub fn compare(req: &CompareRequest) -> Result<CompareResult, ContractError> {
 /// The one textual entry point: cap the size, parse, validate and run.
 pub fn handle(input: &str) -> Result<CompareResult, ContractError> {
     if input.len() > MAX_REQUEST_BYTES {
-        return Err(ContractError::new(
-            Reason::RequestTooLarge,
-            None,
-            format!("the request is {} bytes; at most {MAX_REQUEST_BYTES} are read", input.len()),
-        ));
+        return Err(too_large(input.len()));
     }
-    let req: CompareRequest = serde_json::from_str(input)
-        .map_err(|e| ContractError::new(Reason::MalformedRequest, None, e.to_string()))?;
+    let malformed = |e: serde_json::Error| ContractError::new(Reason::MalformedRequest, None, e.to_string());
+    let value: serde_json::Value = serde_json::from_str(input).map_err(malformed)?;
+    // the version is read before the shape: a request of another version may carry fields this
+    // one does not know, and is refused as unsupported_version, not as malformed
+    if let Some(v) = value.get("contract_version") {
+        if v.as_u64() != Some(u64::from(CONTRACT_VERSION)) && v.is_number() {
+            return Err(ContractError::new(
+                Reason::UnsupportedVersion,
+                Some("contract_version"),
+                format!("contract version {v} is not implemented; this build implements {CONTRACT_VERSION}"),
+            ));
+        }
+    }
+    let req: CompareRequest = serde_json::from_value(value).map_err(malformed)?;
     compare(&req)
+}
+
+/// The refusal of a request of `len` bytes past [`MAX_REQUEST_BYTES`], whoever measured it: the
+/// kernel on a string, a transport on bytes it would not decode (HTTP, the wasm ABI, the CLI).
+pub fn too_large(len: usize) -> ContractError {
+    ContractError::new(
+        Reason::RequestTooLarge,
+        None,
+        format!("the request is {len} bytes; at most {MAX_REQUEST_BYTES} are read"),
+    )
+}
+
+/// [`respond`] for raw bytes: past the cap refused as too large before any decoding, then
+/// refused as malformed when not UTF-8, so where a transport cuts a body never changes the code.
+pub fn respond_bytes(bytes: &[u8], len: usize) -> String {
+    if len > MAX_REQUEST_BYTES {
+        return envelope(Err(too_large(len)));
+    }
+    match std::str::from_utf8(bytes) {
+        Ok(text) => respond(text),
+        Err(e) => envelope(Err(ContractError::new(Reason::MalformedRequest, None, format!("the request is not UTF-8: {e}")))),
+    }
 }
 
 /// The result envelope every in-process client can read: `{"ok":true,"result":…}` or
@@ -560,7 +590,11 @@ enum Envelope {
 }
 
 pub fn respond(input: &str) -> String {
-    let env = match handle(input) {
+    envelope(handle(input))
+}
+
+fn envelope(r: Result<CompareResult, ContractError>) -> String {
+    let env = match r {
         Ok(result) => Envelope::Ok { ok: true, result },
         Err(error) => Envelope::Err { ok: false, error },
     };

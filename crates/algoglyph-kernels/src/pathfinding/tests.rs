@@ -321,6 +321,33 @@ fn refusals_carry_stable_codes_and_fields() {
 }
 
 #[test]
+fn a_request_of_another_version_is_refused_as_unsupported_even_with_fields_this_one_lacks() {
+    let v2 = r#"{"contract_version":2,"grid":{"width":3,"height":3,"walls":[]},"start":[0,0],"goal":[2,2],"diagonal":true}"#;
+    let e = handle(v2).unwrap_err();
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::UnsupportedVersion, Some("contract_version")));
+    // the same unknown field under this version is a malformed request
+    let v1 = v2.replace("\"contract_version\":2", "\"contract_version\":1");
+    assert_eq!(handle(&v1).unwrap_err().reason, Reason::MalformedRequest);
+    // a version that is not a number is the shape's to refuse
+    let text = v1.replace("\"contract_version\":1", "\"contract_version\":\"1\"");
+    assert_eq!(handle(&text).unwrap_err().reason, Reason::MalformedRequest);
+}
+
+#[test]
+fn bytes_are_refused_by_length_before_they_are_decoded() {
+    let reason = |text: &str| serde_json::from_str::<serde_json::Value>(text).unwrap()["error"]["reason"].clone();
+    // a cut inside a character past the cap is still a request past the cap
+    let mut cut = vec![b' '; MAX_REQUEST_BYTES];
+    cut.push(0xC3);
+    assert_eq!(reason(&respond_bytes(&cut, cut.len())), "request_too_large");
+    // the wasm ABI gives no buffer past the cap and passes the length alone
+    assert_eq!(reason(&respond_bytes(&[], MAX_REQUEST_BYTES + 1)), "request_too_large");
+    assert_eq!(reason(&respond_bytes(&[0xFF, b'{'], 2)), "malformed_request");
+    let ok = with_detail("summary");
+    assert_eq!(respond_bytes(ok.as_bytes(), ok.len()), respond(&ok));
+}
+
+#[test]
 fn the_largest_grid_runs_and_its_trace_stays_within_the_bound() {
     let side = MAX_SIDE;
     let req = CompareRequest {

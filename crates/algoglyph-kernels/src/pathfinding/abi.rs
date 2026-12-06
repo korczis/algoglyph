@@ -3,7 +3,8 @@
 //! [`super::respond`] returns: the same entry point, limits and refusals as every native client.
 //!
 //! ```text
-//!   ag_path_input(len) -> *u8     room for len bytes of request JSON (UTF-8); null past the cap
+//!   ag_path_input(len) -> *u8     room for len bytes of request JSON (UTF-8); null past the cap,
+//!                                 and ag_path_run(len) then refuses it as request_too_large
 //!   ag_path_run(len) -> u32       run the request in the first len bytes; the envelope's length
 //!   ag_path_output() -> *u8       the envelope `{"ok":…}`, valid until the next ag_path_run
 //!   ag_path_contract() -> u32     CONTRACT_VERSION
@@ -11,7 +12,7 @@
 //! ```
 use std::cell::RefCell;
 
-use super::{respond, CONTRACT_VERSION, MAX_REQUEST_BYTES, MAX_SIDE};
+use super::{respond_bytes, CONTRACT_VERSION, MAX_REQUEST_BYTES, MAX_SIDE};
 
 thread_local! {
     static INPUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -35,12 +36,8 @@ pub extern "C" fn ag_path_input(len: usize) -> *mut u8 {
 pub extern "C" fn ag_path_run(len: usize) -> usize {
     let out = INPUT.with(|b| {
         let b = b.borrow();
-        let bytes = &b[..len.min(b.len())];
-        match std::str::from_utf8(bytes) {
-            Ok(text) => respond(text),
-            // not UTF-8 is not JSON: the same refusal the parser gives
-            Err(_) => respond("\u{0}"),
-        }
+        // len past the cap was given no buffer: refused by its length, as every native client is
+        respond_bytes(&b[..len.min(b.len())], len)
     });
     OUTPUT.with(|o| {
         *o.borrow_mut() = out;

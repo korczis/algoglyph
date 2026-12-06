@@ -63,6 +63,29 @@ fn invoke_answers_the_reference_and_refuses_with_the_domain_code() {
     assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["error"]["code"], "unknown_capability");
 }
 
+/// The kernel's request cap, as the manifest publishes it.
+fn algoglyph_runtime_cap() -> usize {
+    let m: Value = serde_json::from_str(&std::fs::read_to_string(root().join("public/capabilities.json")).unwrap()).unwrap();
+    m["capabilities"][0]["limits"]["max_request_bytes"].as_u64().unwrap() as usize
+}
+
+#[test]
+fn invoke_refuses_unreadable_and_oversized_input_with_the_domain_codes() {
+    let dir = std::env::temp_dir().join(format!("algoglyph-input-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let bad = dir.join("bad.json");
+    std::fs::write(&bad, [0xFFu8, b'{', b'}']).unwrap();
+    let (code, out) = algoglyph(&["capabilities", "invoke", ID, bad.to_str().unwrap()], "");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!((code, v["error"]["reason"].as_str()), (1, Some("malformed_request")));
+    let mut cut = vec![b' '; algoglyph_runtime_cap()];
+    cut.extend_from_slice("é".as_bytes());
+    let (code, out) = algoglyph(&["capabilities", "invoke", ID, "-"], &String::from_utf8(cut).unwrap());
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!((code, v["error"]["reason"].as_str()), (1, Some("request_too_large")));
+    std::fs::remove_dir_all(dir).ok();
+}
+
 #[test]
 fn the_rhai_example_reads_both_heuristics() {
     let (code, out) = algoglyph(
@@ -158,6 +181,12 @@ fn the_http_host_serves_the_manifest_and_the_same_results() {
     big["grid"]["width"] = json!(65);
     let (status, v) = http(&host.1, "POST", &invoke, &big.to_string());
     assert_eq!((status, v["error"]["code"].as_str()), (413, Some("limit_exceeded")));
+    // a body cut inside a character just past the cap is still too large, never malformed
+    let mut cut = " ".repeat(algoglyph_runtime_cap() - 1);
+    cut.push('é');
+    assert_eq!(cut.len(), algoglyph_runtime_cap() + 1);
+    let (status, v) = http(&host.1, "POST", &invoke, &cut);
+    assert_eq!((status, v["error"]["reason"].as_str()), (413, Some("request_too_large")));
     let (status, v) = http(&host.1, "POST", "/capabilities/algoglyph.none/invoke", "{}");
     assert_eq!((status, v["error"]["code"].as_str()), (404, Some("unknown_capability")));
     let (status, doc) = http(&host.1, "GET", "/openapi.json", "");

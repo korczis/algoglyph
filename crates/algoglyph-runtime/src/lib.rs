@@ -25,6 +25,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 /// The shape of the manifest this crate writes; a reader refuses any other.
+/// The largest request a transport reads for any registered capability: the one capability's
+/// own cap. A transport reads at most one byte more, so it can tell a request past the cap.
+pub const MAX_REQUEST_BYTES: usize = algoglyph_kernels::pathfinding::MAX_REQUEST_BYTES;
+
 pub const MANIFEST_SCHEMA: &str = "algoglyph.capabilities/v1";
 
 /// What a capability says about itself: everything a client needs to call it.

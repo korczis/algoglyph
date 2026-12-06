@@ -64,10 +64,10 @@ export const CONTRACT_VERSION = wasm.ag_path_contract();
 export function respond(text: string): string {
   const bytes = new TextEncoder().encode(text);
   const at = wasm.ag_path_input(bytes.length);
-  // past the kernel's request cap the module gives no buffer; the kernel then refuses the
-  // empty request, so the page shows a refusal rather than writing out of bounds
+  // past the kernel's request cap the module gives no buffer, and ag_path_run refuses the length
+  // as request_too_large, the code every native client gives; nothing is written out of bounds
   if (at) new Uint8Array(wasm.memory.buffer, at, bytes.length).set(bytes);
-  const len = wasm.ag_path_run(at ? bytes.length : 0);
+  const len = wasm.ag_path_run(bytes.length);
   // a fresh view: the module's memory may have grown and moved during the run
   return new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, wasm.ag_path_output(), len));
 }

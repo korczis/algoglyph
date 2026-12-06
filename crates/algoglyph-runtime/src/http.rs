@@ -22,7 +22,7 @@ use crate::{InvokeError, Registry};
 
 /// The largest body read: the pathfinding capability's request cap, plus one byte so that a
 /// body past it reaches the capability and is refused there with its own code.
-pub const MAX_BODY: usize = algoglyph_kernels::pathfinding::MAX_REQUEST_BYTES + 1;
+pub const MAX_BODY: usize = crate::MAX_REQUEST_BYTES + 1;
 
 pub fn status_of(e: &InvokeError) -> u16 {
     match e.code.as_str() {
@@ -106,8 +106,15 @@ fn respond(mut req: Request, reg: &Registry) {
     } else {
         Ok(())
     };
+    // past the cap the body is decoded lossily: a cut inside a character must not turn the
+    // capability's request_too_large (413) into a malformed body (400); U+FFFD is never shorter
+    // than the bytes it replaces, so the capability still sees a request past its cap
     let (status, value) = match read.map_err(|e| e.to_string()).and_then(|_| {
-        String::from_utf8(body).map_err(|_| "the body is not UTF-8".to_owned())
+        if body.len() > crate::MAX_REQUEST_BYTES {
+            Ok(String::from_utf8_lossy(&body).into_owned())
+        } else {
+            String::from_utf8(body).map_err(|_| "the body is not UTF-8".to_owned())
+        }
     }) {
         Ok(text) => answer(reg, &method, &path, &text),
         Err(msg) => (400, json!({ "error": InvokeError::malformed(msg) })),
