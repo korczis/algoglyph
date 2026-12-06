@@ -181,6 +181,11 @@ Alpine.data('app', () => ({
   outcome: null as Outcome | null,
   runStarted: false,
   scenarioKey: '',
+  // the scenario a run has started on: its guess stays locked until the scenario changes or the
+  // default is restored, so a reset or a remount (theme, width) never reopens it after the fact
+  ranKey: '',
+  // only Run both starts the next mount of a predict plate playing; every other mount is paused
+  playNext: false,
   loading: false,
   error: '',
   paused: reducedMotion,
@@ -410,7 +415,11 @@ Alpine.data('app', () => ({
     if (changed) {
       this.currentId = r.id;
       this.canReset = false;
+      // the pause a guess imposed belongs to that plate: the next one starts as any plate does
+      if (this.predictQs.length) this.paused = reducedMotion;
       this.predictQs = [];
+      this.ranKey = '';
+      this.playNext = false;
       this.guesses = {};
       this.outcome = null;
       this.scenarioKey = '';
@@ -512,15 +521,18 @@ Alpine.data('app', () => ({
       if (attempt < 60) requestAnimationFrame(() => void this.mount(attempt + 1));
       return;
     }
-    // a plate that asks for a guess starts each new scenario paused, so the guess comes first
+    // a plate that asks for a guess mounts paused (a new scenario, a reset, a theme or width
+    // change alike) unless Run both asked for this mount, so a run never starts unasked
     const key = scenarioOf(plateCode, this.params, this.seed);
     if (key !== this.scenarioKey) {
       this.scenarioKey = key;
       this.guesses = {};
-      if (plateCode.predict?.length) this.paused = true;
+      this.ranKey = '';
     }
+    if (plateCode.predict?.length) this.paused = !this.playNext;
+    this.playNext = false;
     this.outcome = null;
-    this.runStarted = !this.paused && !plateCode.predict?.length;
+    this.runStarted = !this.paused;
     stage.mount(plateCode, {
       params: this.params,
       seed: this.seed,
@@ -629,10 +641,20 @@ Alpine.data('app', () => ({
   },
   togglePause() {
     this.paused = !this.paused;
-    if (!this.paused) this.runStarted = true;
+    if (!this.paused) { this.runStarted = true; this.ranKey = this.scenarioKey; }
     stage?.setPaused(this.paused);
   },
-  step() { this.paused = true; this.runStarted = true; this.bring('#stage-card'); stage?.step(); },
+  step() {
+    this.paused = true;
+    this.runStarted = true;
+    this.ranKey = this.scenarioKey;
+    this.bring('#stage-card');
+    stage?.step();
+  },
+  /** A guess is locked once a run of this scenario has started, until the scenario changes. */
+  guessLocked(): boolean {
+    return this.runStarted || !!this.outcome || (this.ranKey !== '' && this.ranKey === this.scenarioKey);
+  },
   /**
    * Scroll an element into view as little as needed. A plate runs only while its stage is on
    * screen (src/core/stage.ts), so Run both must not start a run the reader cannot see.
@@ -643,10 +665,10 @@ Alpine.data('app', () => ({
   /** Run the scenario: from where it stands, or again from the start once it has finished. */
   runBoth() {
     this.bring('#stage-card');
+    this.ranKey = this.scenarioKey;
     if (this.outcome) {
-      this.paused = false;
+      this.playNext = true;
       void this.mount();
-      this.runStarted = true;
       return;
     }
     this.paused = false;
@@ -679,6 +701,9 @@ Alpine.data('app', () => ({
   reseed() { this.seed = freshSeed(); this.writeHash(); void this.mount(); },
   resetParams() {
     if (!plateCode) return;
+    // Restore default scenario: the first map and a fresh guess, even when the map already is it
+    this.guesses = {};
+    this.ranKey = '';
     Object.assign(this.params, defaults(plateCode), this.base());
     this.syncData();
     void this.mount();

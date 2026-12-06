@@ -55,9 +55,12 @@ export const pathfindingCompare: PlateCode = {
     const titles = ['Dijkstra', `A* (${ESTIMATE[heuristic]})`];
     const pacer = new Pacer('replay', 'shared steps', 1);
     pacer.start(result ? Math.max(Replay.length(result.dijkstra, WIDTH, HEIGHT), Replay.length(result.astar, WIDTH, HEIGHT)) : 0);
-    // the first frame shows the start: p5 draws once after setup even when the stage is paused,
-    // and a run that moved before the reader pressed Run both would answer the guess unasked
-    let manual = true;
+    // draws that show the state without advancing it. The first frame shows the start: p5 draws
+    // once after setup even when the stage is paused, and a run that moved before Run both would
+    // answer the guess unasked. A step holds two: the stage's redraw and the frame p5 had already
+    // scheduled, which still draws after noLoop() (p5 2 skips its frame timing when not looping),
+    // so Step pressed during play moves each search by one processed cell, not two
+    let manual = 1;
     let told = false;
 
     const done = () => replays.every((r) => r.done);
@@ -184,10 +187,10 @@ export const pathfindingCompare: PlateCode = {
       setup() {},
       step() {
         advance();
-        manual = true;
+        manual = 2;
       },
       draw() {
-        if (manual) manual = false;
+        if (manual > 0) manual--;
         else {
           const k = ctx.thumbnail ? 1 : done() ? 0 : pacer.take(params);
           for (let s = 0; s < k; s++) advance();

@@ -409,8 +409,23 @@ try {
         // a guess: the first option of every question
         const questions = await p.locator('[data-predict] fieldset').count();
         for (let q = 0; q < questions; q++) await p.locator('[data-predict] fieldset').nth(q).locator('input[type=radio]').first().check();
+        const radio = p.locator('[data-predict] fieldset input[type=radio]').first();
+        const stands = async (what) => {
+          const at = await readouts();
+          await p.waitForTimeout(1200);
+          if (await readouts() !== at) fail(where, `${what}: the run moved on its own`);
+        };
+        // one Step moves the run and leaves it paused (that it moves each search by exactly one
+        // cell is test/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
+        const unstepped = await readouts();
+        await p.click('[data-step]');
+        await p.waitForFunction((b) => [...document.querySelectorAll('#main dl [data-readout]')]
+          .map((d) => `${d.dataset.readout}=${d.querySelector('dd')?.textContent}`).join('|') !== b, unstepped, { timeout: READOUT_MS })
+          .catch(() => fail(where, 'Step once did not move the run'));
+        await stands('after Step once');
+        if (!await radio.isDisabled()) fail(where, 'the guess can still change after a step');
         await p.click('[data-run-both]');
-        if (!await p.locator('[data-predict] fieldset input[type=radio]').first().isDisabled()) fail(where, 'the guess can still change during the run');
+        if (!await radio.isDisabled()) fail(where, 'the guess can still change during the run');
         if (!await outcomeShown()) { fail(where, 'the run reached no outcome'); continue; }
         const verdicts = (await p.locator('[data-verdict]').allTextContents()).map((v) => v.replace(/\s+/g, ' ').trim());
         if (verdicts.length !== questions || verdicts.some((v) => !/you said .*measured/.test(v))) fail(where, `verdicts: ${verdicts.join(' / ')}`);
@@ -418,9 +433,23 @@ try {
         await axe(p, `${where} outcome`);
         await overflow(p, `${where} outcome`);
         const link = await p.evaluate(() => location.href);
+        // a remount of the same scenario (a width change; a theme change is the same path) never
+        // starts the run by itself and never reopens the guess the outcome judged
+        await p.setViewportSize({ width: w + 120, height: h });
+        await p.waitForTimeout(1500);
+        await stands('after a width change');
+        if (!await radio.isDisabled() || await p.locator('[data-predict] input[type=radio]:checked').count() !== questions) {
+          fail(where, 'a width change reopened or dropped the guess');
+        }
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(1500);
+        // the remount replays from the start on request; the locked guess is judged again
+        await p.click('[data-run-both]');
+        if (!await outcomeShown()) { fail(where, 'after a width change the run reached no outcome'); continue; }
+        if (await outcomeLines() !== first) fail(where, 'after a width change the same scenario gave another outcome');
         // change one condition: the outcome and the guess are cleared, the link moves
         const change = p.locator('[data-change]').first();
-        if (!await change.count()) { fail(where, 'no condition to change'); continue; }
+        if (!await change.isVisible()) { fail(where, 'no condition to change beside the outcome'); continue; }
         await change.click();
         await p.waitForFunction((l) => location.href !== l, link);
         if (await p.locator('[data-outcome]').isVisible()) fail(where, 'the old outcome survived a change of the map');
@@ -432,9 +461,22 @@ try {
         // Reset run: the same scenario from its first step, paused, no outcome
         await p.click('[data-reset-run]');
         await p.waitForSelector('[data-outcome]', { state: 'hidden', timeout: 5000 }).catch(() => fail(where, 'Reset run left the outcome'));
+        await stands('after Reset run');
+        if (!await radio.isDisabled()) fail(where, 'Reset run reopened the guess of a scenario already run');
+        // Restore default scenario: the first map and a fresh, open guess
         await p.click('[data-restore-default]');
         await p.waitForFunction(() => !location.hash.includes('pace=') && !/[?&](map|gap|goal|heuristic)=/.test(location.hash))
           .catch(() => fail(where, `Restore default scenario left ${p.url()}`));
+        await stands('after Restore default scenario');
+        if (await radio.isDisabled() || await p.locator('[data-predict] input[type=radio]:checked').count()) {
+          fail(where, 'Restore default scenario did not give a fresh guess');
+        }
+        // pressed on the default map itself (the same scenario), it still clears a guess
+        await radio.check();
+        await p.click('[data-restore-default]');
+        await p.waitForTimeout(800);
+        if (await p.locator('[data-predict] input[type=radio]:checked').count()) fail(where, 'Restore default scenario kept a guess on the default map');
+        await stands('after Restore default scenario on the default map');
         // the shared link, opened again (a reload, not about:blank, where the theme's init script
         // has no storage), is the same scenario and gives the same outcome
         await p.goto(link, { waitUntil: 'load' });
@@ -444,7 +486,9 @@ try {
         await p.click('[data-run-both]');
         if (!await outcomeShown()) fail(where, 'the shared link reached no outcome');
         else if (await outcomeLines() !== first) fail(where, 'the shared link gave a different outcome');
-        if (SHOTS) await p.screenshot({ path: join(SHOTS, `experiment-${theme}-${w}-${e.id}.png`), fullPage: true });
+        // a picture for the run's artefacts, not a check: the viewport like every other screenshot
+        // here (a full-page capture timed out on a loaded machine and ended the whole run)
+        if (SHOTS) await p.screenshot({ path: join(SHOTS, `experiment-${theme}-${w}-${e.id}.png`), fullPage: false });
       }
 
       // a reader's own data (ADR 0010): refused with its row named, attached, run on, announced as

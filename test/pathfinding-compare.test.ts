@@ -116,8 +116,10 @@ describe('pathfinding-compare: the wasm kernel is the native one', () => {
     expect(refusal(JSON.stringify({ ...reference, grid: { ...reference.grid, width: 65 } }))).toBe('limit_exceeded/grid_too_large');
     expect(refusal(JSON.stringify({ ...reference, start: [10, 0] }))).toBe('invalid_input/start_on_wall');
     expect(refusal(JSON.stringify({ ...reference, contract_version: 2 }))).toBe('unsupported_version/unsupported_version');
-    // past the request cap the module gives no buffer, and the empty request is refused
-    expect(refusal(' '.repeat(manifest.capabilities[0].limits.max_request_bytes + 1))).toBe('invalid_input/malformed_request');
+    // past the request cap the module gives no buffer and refuses the length, as natives do
+    expect(refusal(' '.repeat(manifest.capabilities[0].limits.max_request_bytes + 1))).toBe('limit_exceeded/request_too_large');
+    // a request of another version carrying a field this one lacks is unsupported, not malformed
+    expect(refusal(JSON.stringify({ ...reference, contract_version: 2, diagonal: true }))).toBe('unsupported_version/unsupported_version');
   });
 
   it('every field the page reads is in the output schema the runtime derives', () => {
@@ -249,6 +251,19 @@ describe('pathfinding-compare: the plate', () => {
     h.sim.draw();
     expect(h.told).toHaveLength(1);
     expect(h.told[0]!.answers).toEqual({ length: 'same', fewer: 'astar' });
+  });
+
+  it('Step pressed during play moves each search by one cell, even with a frame already scheduled', () => {
+    const h = mount({ pace: PACING.pace.max });
+    h.sim.draw();
+    h.sim.draw();
+    const before = Number(readout(h.rows(), 'A*: processed cells'));
+    // the stage: noLoop, sim.step(), redraw(); then the frame p5 had scheduled still draws
+    h.sim.step!();
+    h.sim.draw();
+    h.sim.draw();
+    expect(Number(readout(h.rows(), 'A*: processed cells'))).toBe(before + 1);
+    expect(Number(readout(h.rows(), 'Dijkstra: processed cells'))).toBe(before + 1);
   });
 
   it('a search that finished keeps its final state while the other runs on', () => {
