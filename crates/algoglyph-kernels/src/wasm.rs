@@ -9,7 +9,8 @@
 //! ```
 //!
 //! The sorting kernels' half of the ABI (`ag_sort_*`) lives in `sorting/abi.rs`, behind the
-//! `sorting` feature.
+//! `sorting` feature. The pathfinding capability's half (`ag_path_*`) lives in
+//! `pathfinding/abi.rs`, behind the `pathfinding` feature.
 
 #[cfg(feature = "sorting")]
 #[path = "sorting/abi.rs"]

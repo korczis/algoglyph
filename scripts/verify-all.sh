@@ -17,6 +17,11 @@ node scripts/check-facts.mjs
 step "Rust kernels (native tests, wasm32 build)"
 scripts/wasm.sh
 
+step "Rust runtime and CLI (every capability on every interface; the manifest current)"
+cargo test -p algoglyph-cli -p algoglyph-runtime --locked
+cargo run --quiet --locked -p algoglyph-cli -- capabilities export --check
+node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
+
 step "typecheck"
 npx tsc --noEmit
 

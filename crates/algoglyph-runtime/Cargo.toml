@@ -1,0 +1,17 @@
+[package]
+name = "algoglyph-runtime"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version = "1.85"
+description = "algoglyph's capabilities as a registry with generic transports: Rhai, HTTP and MCP over stdio, all over the same validated entry point."
+
+[dependencies]
+algoglyph-kernels = { path = "../algoglyph-kernels", features = ["schema"] }
+# Pinned exactly, as in algoglyph-cli: a script's language is part of the repository's contract.
+rhai = { version = "=1.27.0", features = ["serde"] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny_http = "0.12"
