@@ -47,13 +47,13 @@ experiments:
     observe: Now the line keeps up without any beta. What did that cost while the pointer rests?
   - id: slow-move
     title: A slow move
-    params: { speed: 50 }
-    observe: At this speed beta adds little to the cutoff. Does the filter still keep up?
+    params: { speed: 50, noise: 0 }
+    observe: A twelfth of the speed, with the noise off so that one run can tell. The cutoff still opens, only less. Is the lag nearer the default move's or the plain low-pass's?
 claims:
   - id: plain-low-pass-lags-one-time-constant
     statement: >-
-      With beta = 0 the filter is a first-order low-pass, which follows a ramp one time constant
-      late: 1/(2π · 1 Hz) = 159.2 ms, whatever the speed. Without noise the moves read that within
+      With beta = 0 the filter is a first-order low-pass, which follows a long ramp one time
+      constant late: 1/(2π · 1 Hz) = 159.2 ms, whatever the speed. Without noise the moves read that within
       2 ms, the rest of the settling.
     readout: Lag on moves
     expect: { value: 159.2, tolerance: 2 }
@@ -69,6 +69,16 @@ claims:
     expect: { value: 16.9, tolerance: 1 }
     setup:
       params: { noise: 0 }
+    source: casiez-roussel-vogel-2012
+  - id: a-slow-move-opens-the-cutoff-less
+    statement: >-
+      At 50 px/s the same equation gives 60.7 ms: the cutoff opens from 1 Hz to 2.6 Hz, so even a
+      slow move is followed well ahead of the plain low-pass's 159.2 ms, and well behind the fast
+      move's 16.9.
+    readout: Lag on moves
+    expect: { value: 60.7, tolerance: 1 }
+    setup:
+      params: { speed: 50, noise: 0 }
     source: casiez-roussel-vogel-2012
   - id: one-hertz-keeps-a-fourteenth-of-the-jitter
     statement: >-
@@ -87,14 +97,23 @@ claims:
     expect: { range: [10.3, 15.4] }
     setup:
       params: { beta: 0, min_cutoff: 2 }
+  - id: beta-costs-jitter-at-rest
+    statement: >-
+      Noise reads as speed, so beta opens the cutoff a little even at rest: the default run keeps
+      about 10.2 % of the jitter (the mean of 1000 seeds, all between 8.6 and 12.8) where beta = 0
+      keeps 6.9 %.
+    readout: Jitter kept
+    expect: { range: [8.6, 12.8] }
 ---
 
 A noisy pointer smoothed by a low-pass whose cutoff rises with its speed: steady while it rests, quick when it moves.
 
-A plain low-pass has one cutoff for everything. Low, it calms the jitter of a resting pointer and drags behind a moving one; high, it keeps up and lets the jitter through. The One Euro filter estimates the speed, smooths that estimate with a low-pass of its own, and uses the cutoff min_cutoff + beta · |speed|. At rest the cutoff is near min_cutoff; in a fast move it opens.
+A plain low-pass has one cutoff for everything. Low, it calms the jitter of a resting pointer and drags behind a moving one; high, it keeps up and lets the jitter through. The One Euro filter estimates the speed, smooths that estimate with a low-pass of its own, and uses the cutoff min_cutoff + beta · |speed|. At rest the cutoff is near min_cutoff; in a fast move it opens. The price is paid at rest: the sensor's noise reads as a little speed, so a larger beta also lets more of the jitter through.
 
 The recording is synthetic: the truth stands still, moves at one constant speed and stands still again, and Gaussian noise is added to every sample. The dashed line is the truth, the dots are the raw samples and the solid line is the filter's output. The lower panel shows the same samples with the truth subtracted.
 
 Lag is how far the output trails the truth divided by the speed, over the last quarter second of each move. Jitter is the RMS change from one sample to the next over the last half second of each rest; with a very low cutoff it also counts the line still creeping towards its target.
+
+Two limits of the lag readout. Noise moves it by a distance, and a distance is more time at a lower speed: at the defaults one run reads within about 4 ms of the mean, but at 50 px/s with 8 px of noise it can be off by 40 ms and more, so compare slow moves with the noise off. And a move lasts about a second: with beta = 0 and a cutoff below 1 Hz the line does not settle before the move ends, and the readout is less than the time constant, about 580 ms at 0.1 Hz where the time constant is 1592.
 
 The filter runs in the Rust kernel of the capability algoglyph.filter.one-euro, the same code the command line, scripts, the local HTTP host and the MCP server call. It takes the speed from the last output, as the paper's algorithm does, so a line that trails far behind reads as fast and opens the cutoff further.

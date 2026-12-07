@@ -50,6 +50,9 @@ describe('one-euro-filter: the wasm kernel is the native one', () => {
     };
     expect(refusal('not json')).toBe('invalid_input/malformed_request');
     expect(refusal(JSON.stringify({ ...reference, min_cutoff: 0 }))).toBe('invalid_input/invalid_parameter');
+    // both once answered null with ok: true, from inf/inf
+    expect(refusal('{"min_cutoff":5e-324,"t_ms":[-1.7e308,1.7e308,1.75e308],"channels":[[1,2,3]]}')).toBe('invalid_input/invalid_parameter');
+    expect(refusal('{"d_cutoff":1e-310,"t_ms":[-1e308,1e308],"channels":[[1,2]]}')).toBe('invalid_input/invalid_parameter');
     expect(refusal(JSON.stringify({ ...reference, contract_version: 2 }))).toBe('unsupported_version/unsupported_version');
     expect(refusal(' '.repeat(capability.limits.max_request_bytes + 1))).toBe('limit_exceeded/request_too_large');
   });
@@ -78,6 +81,45 @@ describe('one-euro-filter: lag and jitter against their closed forms', () => {
       expect(got).toBeLessThan(last);
       last = got;
     }
+  });
+
+  it('opens the cutoff on a slow move too, only less', () => {
+    const rec = record(7, 50, 0);
+    const slow = lag(rec, smooth(rec, { beta: 0.007 }), rec.t.length, 50);
+    // 2π(1 + βv(1 + L·rate))·L = 1 at v = 50: 131.95 L² + 8.48 L − 1 = 0
+    expect(slow).toBeCloseTo(60.7, 0);
+    // the cutoff that lag stands for, 1/(2πL), is 2.6 Hz
+    expect(1000 / (2 * Math.PI * slow)).toBeCloseTo(2.6, 1);
+    expect(slow).toBeLessThan(lag(rec, smooth(rec, { beta: 0 }), rec.t.length, 50) / 2);
+  });
+
+  it('pays for beta at rest: noise reads as speed and keeps more jitter', () => {
+    const kept = (beta: number) => {
+      let sum = 0;
+      for (let seed = 1; seed <= 200; seed++) {
+        const rec = record(seed, 600, 8);
+        sum += (100 * jitter(rec, smooth(rec, { beta }), rec.t.length)) / jitter(rec, rec.raw, rec.t.length);
+      }
+      return sum / 200;
+    };
+    expect(kept(0)).toBeCloseTo(6.9, 0);
+    expect(Math.abs(kept(0.007) - 10.2)).toBeLessThan(0.2);
+  });
+
+  it('states what the lag readout cannot resolve: a noisy slow move, and a line that never settles', () => {
+    const spread = (v: number) => {
+      const got = Array.from({ length: 200 }, (_, k) => {
+        const rec = record(k + 1, v, 8);
+        return lag(rec, smooth(rec, { beta: 0.007 }), rec.t.length, v);
+      }).sort((a, b) => a - b);
+      return (got[195] - got[4]) / 2;
+    };
+    expect(spread(600)).toBeLessThan(4);
+    expect(spread(50)).toBeGreaterThan(25);
+    const rec = record(7, 600, 0);
+    const at = (f: number) => lag(rec, smooth(rec, { min_cutoff: f }), rec.t.length, 600) * ((2 * Math.PI * f) / 1000);
+    expect(at(1)).toBeGreaterThan(0.99);
+    expect(at(0.1)).toBeLessThan(0.4);
   });
 
   it('keeps α/√(2 − α) of white noise at rest, so a lower cutoff keeps less', () => {
