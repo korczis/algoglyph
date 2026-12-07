@@ -52,18 +52,22 @@ fn fnv(mut h: u64, bytes: &[u8]) -> u64 {
     h
 }
 
+/// This script, from the package root, where Cargo looks: `file!()` starts at the workspace root,
+/// names nothing there, and a missing path reruns the script on every build.
+const SELF: &str = "cargo:rerun-if-changed=src/sorting/build.rs";
+
 fn main() {
     // without the sorting feature there is no registry to write: another kernel taken alone
     // (default-features = false) reads none of the plugins
     if env::var_os("CARGO_FEATURE_SORTING").is_none() {
-        println!("cargo:rerun-if-changed={}", file!());
+        println!("{SELF}");
         return;
     }
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let sorting = manifest.join("src").join("sorting");
     let dir = sorting.join("algorithms");
     println!("cargo:rerun-if-changed={}", dir.display());
-    println!("cargo:rerun-if-changed={}", file!());
+    println!("{SELF}");
 
     let mut plugins: Vec<(String, PathBuf)> = Vec::new();
     if let Ok(entries) = fs::read_dir(&dir) {
