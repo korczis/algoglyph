@@ -2802,7 +2802,7 @@ A surface given by a formula for its distance, stepped along by that distance: e
 
 ### Human motion
 
-<sub>The body as a camera sees it — landmarks and the angles between them, the noise they carry, a movement filtered, counted, timed and graded, and the mechanics of sequencing, balance and impact behind it. 7 live plates, 0 planned.</sub>
+<sub>The body as a camera sees it — landmarks and the angles between them, the noise they carry, a movement filtered, counted, timed and graded, and the mechanics of sequencing and impact behind it. 7 live plates, 0 planned.</sub>
 
 <table>
 <tr>

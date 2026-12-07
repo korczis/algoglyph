@@ -109,12 +109,6 @@ sources:
     year: 1996
     kind: paper
     url: https://doi.org/10.1016/0021-9290(95)00178-6
-  - id: winter-1995-balance
-    title: Human balance and posture control during standing and walking (Gait & Posture 3(4), 193–214)
-    author: David A. Winter
-    year: 1995
-    kind: paper
-    url: https://doi.org/10.1016/0966-6362(96)82849-9
   - id: putnam-1993
     title: 'Sequential motions of body segments in striking and throwing skills: descriptions and explanations (Journal of Biomechanics 26, supplement 1, 125–135)'
     author: Carol A. Putnam
