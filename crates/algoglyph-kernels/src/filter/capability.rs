@@ -19,9 +19,20 @@ pub const CONTRACT_VERSION: u32 = 1;
 pub const MAX_SAMPLES: usize = 4096;
 /// The most values of one recording, samples times channels.
 pub const MAX_VALUES: usize = 32768;
-/// The shortest step forward in time, in milliseconds. A speed is a difference divided by it, so
-/// a shorter step could overflow; a step of 0 or backwards is allowed and repeats the output.
-pub const MIN_STEP_MS: f64 = 1e-3;
+/// The cutoffs a request may ask for, in Hz, both ends included.
+pub const CUTOFF_HZ: (f64, f64) = (1e-6, 1e6);
+/// The largest beta, in Hz per (unit per second).
+pub const MAX_BETA: f64 = 1e6;
+/// The largest time, either side of 0, in milliseconds: room for any epoch time.
+pub const MAX_ABS_T_MS: f64 = 1e15;
+/// The shortest step forward in time, in milliseconds: below a microsecond, so that samples a
+/// microsecond apart are accepted at epoch times, where rounding alone can take a quarter off. A
+/// step of 0 or backwards is allowed and repeats the output.
+///
+/// With the bounds above, nothing in the filter leaves the finite numbers: τ lies in
+/// [1.5e-7, 1.6e5] s and dt in [5e-7, 2e12] s, so τ/dt is finite; a speed is at most
+/// 6.8e38/5e-7 ≈ 1.4e45, and the cutoff it opens at most about 1.4e51.
+pub const MIN_STEP_MS: f64 = 5e-4;
 
 /// The rules of version 1 in words, for the capability's descriptor.
 pub const RULES: [(&str, &str); 6] = [
@@ -49,16 +60,17 @@ pub struct FilterRequest {
     /// The contract version the caller speaks; 1 when absent.
     #[serde(default = "default_version")]
     pub contract_version: u32,
-    /// The cutoff at rest, in Hz, above 0; 1 when absent.
+    /// The cutoff at rest, in Hz, from 1e-6 to 1e6; 1 when absent.
     #[serde(default = "one")]
     pub min_cutoff: f64,
-    /// How much the cutoff rises with speed, in Hz per (unit per second), at least 0; 0 when absent.
+    /// How much the cutoff rises with speed, in Hz per (unit per second), from 0 to 1e6; 0
+    /// when absent.
     #[serde(default)]
     pub beta: f64,
-    /// The cutoff of the speed's own low-pass, in Hz, above 0; 1 when absent.
+    /// The cutoff of the speed's own low-pass, in Hz, from 1e-6 to 1e6; 1 when absent.
     #[serde(default = "one")]
     pub d_cutoff: f64,
-    /// Each sample's time, in milliseconds.
+    /// Each sample's time, in milliseconds, at most 1e15 either side of 0.
     pub t_ms: Vec<f64>,
     /// One list per channel, as long as `t_ms`; null is a missing value.
     pub channels: Vec<Vec<Option<f64>>>,
@@ -93,9 +105,9 @@ pub enum Reason {
     TooManySamples,
     /// A channel is not as long as `t_ms`.
     LengthMismatch,
-    /// A cutoff is not above 0, or beta is below 0.
+    /// A cutoff lies outside `CUTOFF_HZ`, or beta outside 0 to `MAX_BETA`.
     InvalidParameter,
-    /// A value does not fit a 32-bit float.
+    /// A value does not fit a 32-bit float, or a time lies beyond `MAX_ABS_T_MS`.
     ValueOutOfRange,
     /// Time advances by less than `MIN_STEP_MS`.
     StepTooSmall,
@@ -144,12 +156,12 @@ pub fn validate(req: &FilterRequest) -> Result<(), ContractError> {
         return Err(ContractError::unsupported(req.contract_version, CONTRACT_VERSION));
     }
     for (name, v) in [("min_cutoff", req.min_cutoff), ("d_cutoff", req.d_cutoff)] {
-        if !v.is_finite() || v <= 0.0 {
-            return refuse(Reason::InvalidParameter, name, format!("{v} is not a cutoff above 0 Hz"));
+        if !(CUTOFF_HZ.0..=CUTOFF_HZ.1).contains(&v) {
+            return refuse(Reason::InvalidParameter, name, format!("{v} Hz is not from {} to {} Hz", CUTOFF_HZ.0, CUTOFF_HZ.1));
         }
     }
-    if !req.beta.is_finite() || req.beta < 0.0 {
-        return refuse(Reason::InvalidParameter, "beta", format!("{} is not a number of at least 0", req.beta));
+    if !(0.0..=MAX_BETA).contains(&req.beta) {
+        return refuse(Reason::InvalidParameter, "beta", format!("{} is not from 0 to {MAX_BETA}", req.beta));
     }
     let (n, c) = (req.t_ms.len(), req.channels.len());
     if n == 0 || c == 0 {
@@ -175,8 +187,8 @@ pub fn validate(req: &FilterRequest) -> Result<(), ContractError> {
     // the filter's clock stands at the latest time it accepted: a step is measured from there
     let mut clock = req.t_ms[0];
     for (k, &t) in req.t_ms.iter().enumerate() {
-        if !t.is_finite() {
-            return refuse(Reason::ValueOutOfRange, &format!("t_ms[{k}]"), "a time is a finite number".into());
+        if !(-MAX_ABS_T_MS..=MAX_ABS_T_MS).contains(&t) {
+            return refuse(Reason::ValueOutOfRange, &format!("t_ms[{k}]"), format!("{t} ms lies beyond {MAX_ABS_T_MS} ms"));
         }
         if t > clock {
             if t - clock < MIN_STEP_MS {
@@ -294,6 +306,10 @@ mod tests {
         is(refused(|r| r.min_cutoff = 0.0), Reason::InvalidParameter, "min_cutoff");
         is(refused(|r| r.d_cutoff = f64::NAN), Reason::InvalidParameter, "d_cutoff");
         is(refused(|r| r.beta = -0.1), Reason::InvalidParameter, "beta");
+        is(refused(|r| r.beta = MAX_BETA * 1.001), Reason::InvalidParameter, "beta");
+        is(refused(|r| r.min_cutoff = CUTOFF_HZ.0 * 0.999), Reason::InvalidParameter, "min_cutoff");
+        is(refused(|r| r.d_cutoff = CUTOFF_HZ.1 * 1.001), Reason::InvalidParameter, "d_cutoff");
+        is(refused(|r| r.t_ms[0] = -MAX_ABS_T_MS * 1.001), Reason::ValueOutOfRange, "t_ms[0]");
         is(refused(|r| r.t_ms.clear()), Reason::EmptyRecording, "t_ms");
         is(refused(|r| r.channels.clear()), Reason::EmptyRecording, "channels");
         is(refused(|r| r.channels[1].truncate(2)), Reason::LengthMismatch, "channels[1]");
@@ -321,19 +337,46 @@ mod tests {
 
     #[test]
     fn the_extremes_the_contract_admits_stay_finite() {
+        // every corner of the parameters, over the longest and the shortest steps, between the
+        // largest values and from rest
         let big = f64::from(f32::MAX);
-        for (cut, beta) in [(f64::MIN_POSITIVE, 0.0), (f64::MAX, f64::MAX), (1.0, f64::MAX)] {
-            let r = FilterRequest {
-                min_cutoff: cut,
-                d_cutoff: cut,
-                beta,
-                t_ms: vec![0.0, MIN_STEP_MS, 1.0, 1e300, f64::MAX],
-                channels: vec![vec![Some(big), Some(-big), Some(big), Some(-big), Some(0.0)]],
-                ..req(1, 1)
-            };
-            let out = filter(&r).unwrap();
-            assert!(out.channels[0].iter().all(|v| v.is_finite()), "{cut} {beta}: {:?}", out.channels[0]);
+        let t = MAX_ABS_T_MS;
+        let clocks = [vec![-t, t, t], vec![0.0, MIN_STEP_MS, 2.0 * MIN_STEP_MS], vec![0.0, MIN_STEP_MS, t], vec![-t, 0.0, MIN_STEP_MS]];
+        let values = [[big, -big, big], [0.0, big, -big], [big, big, 0.0], [0.0, 0.0, big]];
+        for min_cutoff in [CUTOFF_HZ.0, CUTOFF_HZ.1] {
+            for d_cutoff in [CUTOFF_HZ.0, CUTOFF_HZ.1] {
+                for beta in [0.0, f64::MIN_POSITIVE, MAX_BETA] {
+                    for t_ms in &clocks {
+                        let channels = values.iter().map(|v| v.iter().map(|x| Some(*x)).collect()).collect();
+                        let r = FilterRequest { min_cutoff, beta, d_cutoff, t_ms: t_ms.clone(), channels, ..req(1, 1) };
+                        let out = filter(&r).unwrap();
+                        assert!(out.channels.iter().flatten().all(|v| v.is_finite()), "{r:?}: {:?}", out.channels);
+                    }
+                }
+            }
         }
+    }
+
+    #[test]
+    fn requests_that_once_answered_nan_are_refused() {
+        // τ and dt both overflowed, and inf/inf is not a number
+        for (text, field) in [
+            (r#"{"min_cutoff":5e-324,"t_ms":[-1.7e308,1.7e308,1.75e308],"channels":[[1,2,3]]}"#, "min_cutoff"),
+            (r#"{"d_cutoff":1e-310,"t_ms":[-1e308,1e308],"channels":[[1,2]]}"#, "d_cutoff"),
+        ] {
+            let e = handle(text).unwrap_err();
+            assert_eq!((e.code, e.reason, e.field.as_deref()), (ErrorCode::InvalidInput, Reason::InvalidParameter, Some(field)));
+        }
+        let e = handle(r#"{"t_ms":[-1.7e308,1.7e308],"channels":[[1,2]]}"#).unwrap_err();
+        assert_eq!((e.reason, e.field.as_deref()), (Reason::ValueOutOfRange, Some("t_ms[0]")));
+    }
+
+    #[test]
+    fn samples_a_microsecond_apart_are_accepted_at_epoch_times() {
+        let start = 1.8e12;
+        let t_ms: Vec<f64> = (0..1000).map(|k| start + f64::from(k) * 1e-3).collect();
+        assert!(t_ms.windows(2).any(|w| w[1] - w[0] < 1e-3), "rounding takes some steps below a microsecond");
+        assert!(filter(&FilterRequest { t_ms, ..req(1000, 1) }).is_ok());
     }
 
     #[test]

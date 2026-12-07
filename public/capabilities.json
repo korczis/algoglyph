@@ -824,12 +824,12 @@
               },
               {
                 "const": "invalid_parameter",
-                "description": "A cutoff is not above 0, or beta is below 0.",
+                "description": "A cutoff lies outside `CUTOFF_HZ`, or beta outside 0 to `MAX_BETA`.",
                 "type": "string"
               },
               {
                 "const": "value_out_of_range",
-                "description": "A value does not fit a 32-bit float.",
+                "description": "A value does not fit a 32-bit float, or a time lies beyond `MAX_ABS_T_MS`.",
                 "type": "string"
               },
               {
@@ -1245,7 +1245,7 @@
         "properties": {
           "beta": {
             "default": 0.0,
-            "description": "How much the cutoff rises with speed, in Hz per (unit per second), at least 0; 0 when absent.",
+            "description": "How much the cutoff rises with speed, in Hz per (unit per second), from 0 to 1e6; 0\nwhen absent.",
             "format": "double",
             "type": "number"
           },
@@ -1271,18 +1271,18 @@
           },
           "d_cutoff": {
             "default": 1.0,
-            "description": "The cutoff of the speed's own low-pass, in Hz, above 0; 1 when absent.",
+            "description": "The cutoff of the speed's own low-pass, in Hz, from 1e-6 to 1e6; 1 when absent.",
             "format": "double",
             "type": "number"
           },
           "min_cutoff": {
             "default": 1.0,
-            "description": "The cutoff at rest, in Hz, above 0; 1 when absent.",
+            "description": "The cutoff at rest, in Hz, from 1e-6 to 1e6; 1 when absent.",
             "format": "double",
             "type": "number"
           },
           "t_ms": {
-            "description": "Each sample's time, in milliseconds.",
+            "description": "Each sample's time, in milliseconds, at most 1e15 either side of 0.",
             "items": {
               "format": "double",
               "type": "number"
@@ -1298,11 +1298,17 @@
         "type": "object"
       },
       "limits": {
+        "cutoff_hz": [
+          1e-6,
+          1000000.0
+        ],
+        "max_abs_t_ms": 1000000000000000.0,
+        "max_beta": 1000000.0,
         "max_channels": 256,
         "max_request_bytes": 1048576,
         "max_samples": 4096,
         "max_values": 32768,
-        "min_step_ms": 0.001
+        "min_step_ms": 0.0005
       },
       "output_schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
