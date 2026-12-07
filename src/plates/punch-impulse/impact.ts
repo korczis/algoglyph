@@ -1,7 +1,8 @@
 // A punch landing, as two bodies and a contact: the fist with the effective mass behind it, a
 // free target, and between them a linear spring and damper (Kelvin–Voigt) standing for the glove
-// and the tissue. The contact is integrated with RK4 and checked against its closed forms: the
-// contact lasts π/ω_d, passes the impulse (1 + e)·μ·v and, undamped, peaks at v·√(k·μ). A camera
+// and the tissue. A glove does not stick, so the contact ends when the force falls to zero, not
+// when the overlap does. It is integrated with RK4 and checked against its closed forms: it lasts
+// (π − 2·asin ζ)/ω_d, passes the impulse (1 + e)·μ·v and, undamped, peaks at v·√(k·μ). A camera
 // that sees only positions estimates the force from them. Nothing here draws.
 
 export interface Contact {
@@ -14,11 +15,19 @@ export interface Contact {
 /** The reduced mass: what the contact feels of two free bodies. */
 export const reduced = (m: number, M: number): number => (m * M) / (m + M);
 
-/** The damping ratio of a linear contact whose restitution is e: e = exp(−ζπ/√(1 − ζ²)). */
+/**
+ * The restitution of a linear contact of damping ratio ζ < 1 released at zero force:
+ * exp(−ζ·(π − 2·asin ζ)/√(1 − ζ²)), from 1 undamped down to e⁻² ≈ 0.135 at critical damping.
+ */
+export const restitution = (zeta: number): number =>
+  Math.exp((-zeta * (Math.PI - 2 * Math.asin(zeta))) / Math.sqrt(1 - zeta * zeta));
+
+/** The damping ratio that gives the restitution e (above e⁻²), by bisection. */
 export function zetaOf(e: number): number {
   if (e >= 1) return 0;
-  const l = Math.log(e);
-  return -l / Math.sqrt(Math.PI * Math.PI + l * l);
+  let lo = 0; let hi = 1 - 1e-9;
+  for (let i = 0; i < 60; i++) { const z = (lo + hi) / 2; if (restitution(z) > e) lo = z; else hi = z; }
+  return (lo + hi) / 2;
 }
 
 export interface Closed {
@@ -35,7 +44,7 @@ export function closedForm(c: Contact): Closed {
   const wn = Math.sqrt(c.k / mu); const wd = wn * Math.sqrt(1 - zeta * zeta);
   const J = (1 + c.e) * mu * c.v;
   return {
-    mu, zeta, wn, wd, tc: Math.PI / wd, J, peak0: c.v * Math.sqrt(c.k * mu),
+    mu, zeta, wn, wd, tc: (Math.PI - 2 * Math.asin(zeta)) / wd, J, peak0: c.v * Math.sqrt(c.k * mu),
     fistAfter: c.v - J / c.m, targetAfter: J / c.M, lost: 0.5 * mu * c.v * c.v * (1 - c.e * c.e),
   };
 }
@@ -53,8 +62,8 @@ export const STEPS = 4000;
 
 /**
  * The contact from the first touch (the fist at 0 moving at v, the target at rest at 0) to the
- * moment the overlap returns to zero. The spring and damper act only while they overlap; the
- * linear model may pull a little at the very end, which keeps its closed forms exact.
+ * moment the force returns to zero: the surfaces can push and never pull. A damped contact lets
+ * go while still compressed, and the padding recovers after the bodies have parted.
  */
 export function simulate(c: Contact): Impact {
   const cf = closedForm(c);
@@ -77,9 +86,10 @@ export function simulate(c: Contact): Impact {
     const n2 = x2 + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
     const nv1 = v1 + (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
     const nv2 = v2 + (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
-    if (n1 - n2 <= 0) {
-      // the overlap closes inside this step: end where it crosses zero, by linear interpolation
-      const d0 = x1 - x2; const d1 = n1 - n2; const f = d0 / (d0 - d1);
+    const f1 = force(n1 - n2, nv1 - nv2);
+    if (f1 <= 0) {
+      // the force runs out inside this step: end where it crosses zero, by linear interpolation
+      const f0 = force(x1 - x2, v1 - v2); const f = f0 / (f0 - f1);
       const te = t + f * dt;
       const e1 = v1 + f * (nv1 - v1); const e2 = v2 + f * (nv2 - v2);
       T.push(te); Fs.push(0); X1.push(x1 + f * (n1 - x1)); X2.push(x2 + f * (n2 - x2)); V1.push(e1); V2.push(e2);
@@ -87,7 +97,7 @@ export function simulate(c: Contact): Impact {
       return pack(T, Fs, X1, X2, V1, V2, te, J, e1, e2);
     }
     x1 = n1; x2 = n2; v1 = nv1; v2 = nv2; t += dt;
-    T.push(t); Fs.push(force(x1 - x2, v1 - v2)); X1.push(x1); X2.push(x2); V1.push(v1); V2.push(v2);
+    T.push(t); Fs.push(f1); X1.push(x1); X2.push(x2); V1.push(v1); V2.push(v2);
   }
   J = c.m * (c.v - v1);
   return pack(T, Fs, X1, X2, V1, V2, t, J, v1, v2);

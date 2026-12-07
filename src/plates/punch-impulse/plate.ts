@@ -66,7 +66,7 @@ export const punchImpulse: PlateCode = {
       hint: 'About 5 kg for a head the neck does not brace; 30 kg for a heavy bag.' },
     { kind: 'range', key: 'k', label: 'Contact stiffness (kN/m)', min: 5, max: 1000, step: 5, value: 80,
       hint: 'The glove’s padding and the tissue in series; a bare fist on bone is stiffer.' },
-    { kind: 'range', key: 'e', label: 'Coefficient of restitution', min: 0.05, max: 1, step: 0.05, value: 0.5,
+    { kind: 'range', key: 'e', label: 'Coefficient of restitution', min: 0.15, max: 1, step: 0.05, value: 0.5,
       hint: 'The share of the closing speed that comes back as separating speed; 1 loses no energy.' },
     { kind: 'select', key: 'fps', label: 'Camera frame rate', value: '30',
       options: [{ value: '30', label: '30 frames a second' }, { value: '60', label: '60 frames a second' },
@@ -160,7 +160,7 @@ export const punchImpulse: PlateCode = {
         const rt = Math.min(sc.h * 0.34, 0.08 * pxm * Math.cbrt(c.M / 5));
         const cy = sc.y + sc.h * 0.4;
         p.noStroke(); p.fill(...ctx.fg); p.textSize(size); p.textAlign(p.LEFT, p.BOTTOM);
-        p.text(`slow motion: ${((to - from) * 1000).toFixed(0)} ms of contact window over the replay`, sc.x, sc.y - size * 0.2);
+        p.text(`slow motion: ${((to - from) * 1000).toFixed(0)} ms around the contact`, sc.x, sc.y - size * 0.2);
         p.stroke(...dim); p.strokeWeight(1); p.line(sc.x, cy + Math.max(rf, rt) + 4, sc.x + sc.w, cy + Math.max(rf, rt) + 4);
         for (const ft of cam.frames) {
           if (ft > t) break;
@@ -191,8 +191,7 @@ export const punchImpulse: PlateCode = {
           : { x: left, w: W - left - pad, y: fTop + (avail - fTop) * 0.55 + size * 0.4, h: (avail - fTop) * 0.45 - size * 2.8 };
         plots = [fr, vr];
         const fHi = Math.max(im.peak, cam.estimate) * 1.15;
-        const fLo = Math.min(0, ...Array.from(im.F)) * 1.15;
-        const fy = (f: number) => fr.y + fr.h - (fr.h * (f - fLo)) / (fHi - fLo);
+        const fy = (f: number) => fr.y + fr.h - (fr.h * f) / fHi;
         p.stroke(...dim); p.strokeWeight(1);
         p.line(fr.x, fy(0), fr.x + fr.w, fy(0)); p.line(fr.x, fr.y, fr.x, fr.y + fr.h);
         for (const ft of cam.frames) { p.stroke(...mix(ctx.bg, warm, 0.5)); dashed(p, tx(fr, ft), fr.y, tx(fr, ft), fr.y + fr.h, 4); }

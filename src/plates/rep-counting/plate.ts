@@ -205,7 +205,7 @@ export const repCounting: PlateCode = {
         for (const [name, x, y] of nodes) {
           const on = name === state;
           p.stroke(...ink); p.strokeWeight(2);
-          if (on) p.fill(...ink); else p.noFill();
+          p.fill(...(on ? ink : ctx.bg));
           p.circle(x, y, 2 * r);
           p.noStroke(); p.fill(...(on ? ctx.bg : ctx.fg)); p.textSize(size); p.textAlign(p.CENTER, p.CENTER);
           p.text(name.toUpperCase(), x, y);

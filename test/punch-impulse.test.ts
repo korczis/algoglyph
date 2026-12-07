@@ -1,12 +1,12 @@
 // punch-impulse (src/plates/punch-impulse): a punch as two bodies and a Kelvin–Voigt contact.
 // References come from outside the code under test: the damped oscillator's analytic overlap
-// δ(t) = (v/ω_d)·e^(−ζω_n t)·sin(ω_d t), conservation of momentum, the energy balance with the
+// δ(t) = (v/ω_d)·e^(−ζω_n t)·sin(ω_d t), a force that only pushes, conservation of momentum, the energy balance with the
 // restitution's loss, and the camera's bound (it cannot read more than impulse × frame rate).
 import { describe, expect, it } from 'vitest';
 import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import type { Params, PlateContext, Stat, Theme } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
-import { camera, closedForm, forceAt, position, reduced, simulate, speed, zetaOf } from '../src/plates/punch-impulse/impact';
+import { camera, closedForm, forceAt, position, reduced, restitution, simulate, speed, zetaOf } from '../src/plates/punch-impulse/impact';
 import plate, { K_SWEEP, phaseOf, STEPS_SHOWN, stiffnessSweep, windowOf } from '../src/plates/punch-impulse/plate';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
 
@@ -29,7 +29,7 @@ function mount(params: Params = {}, theme: Theme = 'dark', width = 800, thumbnai
 
 describe('punch-impulse: the contact', () => {
   it('follows the damped oscillator’s analytic overlap and force', () => {
-    for (const c of [BASE, { ...BASE, e: 1 }, { ...BASE, e: 0.1, M: 30, k: 20000 }]) {
+    for (const c of [BASE, { ...BASE, e: 1 }, { ...BASE, e: 0.2, M: 30, k: 20000 }]) {
       const cf = closedForm(c); const im = simulate(c);
       const damp = 2 * cf.zeta * Math.sqrt(c.k * cf.mu);
       let peak = 0;
@@ -49,6 +49,9 @@ describe('punch-impulse: the contact', () => {
       }
       expect(im.peak).toBeCloseTo(peak, -1);
       expect(im.tc).toBeCloseTo(cf.tc, 7);
+      // a glove pushes and never pulls, and lets go when it stops pushing
+      expect(Math.min(...im.F)).toBe(0);
+      expect(im.F[im.F.length - 2]).toBeLessThan(0.01 * im.peak);
     }
   });
 
@@ -64,7 +67,8 @@ describe('punch-impulse: the contact', () => {
       expect(before - after).toBeCloseTo(cf.lost, 4);
     }
     expect(zetaOf(1)).toBe(0);
-    expect(Math.exp((-zetaOf(0.5) * Math.PI) / Math.sqrt(1 - zetaOf(0.5) ** 2))).toBeCloseTo(0.5, 12);
+    for (const e of [0.15, 0.5, 0.9]) expect(restitution(zetaOf(e))).toBeCloseTo(e, 9);
+    expect(restitution(1 - 1e-9)).toBeCloseTo(Math.exp(-2), 3);
     expect(reduced(2, 2)).toBe(1);
   });
 
@@ -109,7 +113,7 @@ describe('punch-impulse: the plate', () => {
     m.run(200);
     expect(m.read('Replay')).toMatch(new RegExp(`${STEPS_SHOWN} of ${STEPS_SHOWN} steps$`));
     expect(m.read('Impulse')).toBe('24.78 N·s (closed form 24.78 N·s)');
-    expect(m.read('Contact time')).toBe('15.41 ms (closed form 15.41 ms)');
+    expect(m.read('Contact time')).toBe('13.01 ms (closed form 13.01 ms)');
     expect(m.read('Target peak acceleration')).toMatch(/ g$/);
     expect(m.charts()).toBeGreaterThan(0);
   });
@@ -143,7 +147,7 @@ describe('punch-impulse: the plate', () => {
     const t = mount({}, 'dark', 320, true);
     t.run(40);
     expect(t.read('Replay')).toMatch(/300 of 300/);
-    const n = mount({ M: 60, m: 0.5, e: 0.05, k: 5, fps: '1000' }, 'light', 320);
+    const n = mount({ M: 60, m: 0.5, e: 0.15, k: 5, fps: '1000' }, 'light', 320);
     n.run(30);
     expect(n.read('Target speed after')).toMatch(/m\/s$/);
   });

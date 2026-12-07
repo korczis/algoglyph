@@ -155,7 +155,7 @@ export const reactionTime: PlateCode = {
         const warm: RGB = ctx.theme === 'dark' ? [255, 170, 110] : [190, 70, 20];
         p.background(...ctx.bg);
         const wide = W >= 640; const pad = size * 1.2;
-        const legendH = wide ? size * 2.4 : size * 6.2;
+        const legendH = wide ? size * 4.2 : size * 6.2;
         const avail = H - legendH;
         const lampH = size * 3.2;
         const left = wide ? W * 0.58 : W;
@@ -177,11 +177,13 @@ export const reactionTime: PlateCode = {
         const cutoff = t.cue_s + tLo + reveal * (tHi - tLo);
 
         // the lamps: the choices in play, the cued one lit once the cue has come
-        const lampR = Math.min(size * 1.1, (left - 2 * pad) / 22);
         p.noStroke(); p.fill(...ctx.fg); p.textSize(size); p.textAlign(p.LEFT, p.CENTER);
         const head = `trial ${cur + 1}: ${t.n} choice${t.n > 1 ? 's' : ''}, ${bits(t.n).toFixed(2)} bits`;
         p.text(head, pad, pad + lampH / 2);
-        const lx0 = Math.max(pad + Number(p.textWidth(head) || head.length * size * 0.55) + size * 1.5, left - pad - 8 * lampR * 2.4);
+        // eight lamps in the room the heading leaves, so the last one never leaves the canvas
+        const room = left - 2 * pad - size - (Number(p.textWidth(head)) || head.length * size * 0.55);
+        const lampR = Math.min(size * 1.1, room / (8 * 2.4));
+        const lx0 = left - pad - 8 * lampR * 2.4;
         for (let i = 0; i < 8; i++) {
           const x = lx0 + lampR + i * lampR * 2.4; const y = pad + lampH / 2;
           const lit = i === t.cue && cutoff >= t.cue_s;
