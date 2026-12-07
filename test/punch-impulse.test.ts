@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import type { Params, PlateContext, Stat, Theme } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
-import { camera, closedForm, forceAt, position, reduced, restitution, simulate, speed, zetaOf } from '../src/plates/punch-impulse/impact';
-import plate, { K_SWEEP, phaseOf, STEPS_SHOWN, stiffnessSweep, windowOf } from '../src/plates/punch-impulse/plate';
+import { camera, closedForm, energyTaken, forceAt, position, reduced, restitution, simulate, speed, zetaOf } from '../src/plates/punch-impulse/impact';
+import plate, { K_SWEEP, phaseOf, STEPS_SHOWN, stiffnessSweep } from '../src/plates/punch-impulse/plate';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
 
 installBrowserStubs();
@@ -29,7 +29,7 @@ function mount(params: Params = {}, theme: Theme = 'dark', width = 800, thumbnai
 
 describe('punch-impulse: the contact', () => {
   it('follows the damped oscillator’s analytic overlap and force', () => {
-    for (const c of [BASE, { ...BASE, e: 1 }, { ...BASE, e: 0.2, M: 30, k: 20000 }]) {
+    for (const c of [BASE, { ...BASE, e: 1 }, { ...BASE, e: 0.35, M: 30, k: 20000 }]) {
       const cf = closedForm(c); const im = simulate(c);
       const damp = 2 * cf.zeta * Math.sqrt(c.k * cf.mu);
       let peak = 0;
@@ -65,6 +65,7 @@ describe('punch-impulse: the contact', () => {
       const before = 0.5 * c.m * c.v ** 2;
       const after = 0.5 * c.m * im.fistAfter ** 2 + 0.5 * c.M * im.targetAfter ** 2;
       expect(before - after).toBeCloseTo(cf.lost, 4);
+      expect(energyTaken(c, im)).toBeCloseTo(before - after, 9);
     }
     expect(zetaOf(1)).toBe(0);
     for (const e of [0.15, 0.5, 0.9]) expect(restitution(zetaOf(e))).toBeCloseTo(e, 9);
@@ -91,19 +92,36 @@ describe('punch-impulse: the contact', () => {
 });
 
 describe('punch-impulse: the camera', () => {
-  it('reads no more than impulse × frame rate, and the whole peak when its frames are fine', () => {
-    const im = simulate(BASE);
-    for (const fps of [30, 60, 120]) {
-      for (const ph of [0, 0.3, 0.7]) {
-        const [from, to] = windowOf(im.tc, fps);
-        const cam = camera(im, BASE, fps, ph, from, to);
-        expect(cam.estimate).toBeLessThanOrEqual(im.J * fps + 1e-6);
-        expect(cam.estimate).toBeLessThan(im.peak);
-        expect(cam.frames.length).toBeGreaterThan(2);
+  it('reads between half and all of impulse × frame rate when the contact is shorter than a frame', () => {
+    // at every place the frames can fall, at the stiffnesses where the old window missed the contact
+    for (const k of [20000, 80000, 320000, 1e6]) {
+      const c = { ...BASE, k }; const im = simulate(c);
+      for (let i = 0; i < 400; i++) {
+        const cam = camera(im, c, 30, i / 400);
+        expect(im.tc).toBeLessThan(1 / 30);
+        expect(cam.estimate).toBeGreaterThanOrEqual((im.J * 30) / 2 * (1 - 1e-6));
+        expect(cam.estimate).toBeLessThanOrEqual(im.J * 30 * (1 + 1e-6));
       }
     }
-    const [from, to] = windowOf(im.tc, 20000);
-    expect(camera(im, BASE, 20000, 0.5, from, to).estimate / im.peak).toBeCloseTo(1, 1);
+  });
+
+  it('sees two whole intervals either side of the contact, and the peak when its frames are fine', () => {
+    const im = simulate(BASE);
+    for (const fps of [30, 240, 1000]) {
+      for (const ph of [0, 0.5, 0.999]) {
+        const { frames, estimate } = camera(im, BASE, fps, ph);
+        expect(frames[0]).toBeLessThanOrEqual(-2 / fps);
+        expect(frames[frames.length - 1]).toBeGreaterThanOrEqual(im.tc + 2 / fps);
+        expect(estimate).toBeLessThan(im.peak);
+      }
+    }
+    expect(camera(im, BASE, 1000, 0.5).estimate / im.peak).toBeGreaterThan(0.98);
+  });
+
+  it('never starts with the damper’s jump as the peak, at any restitution the slider offers', () => {
+    const e = plate.params.find((d) => d.key === 'e')!;
+    const im = simulate({ ...BASE, e: e.kind === 'range' ? e.min : 1 });
+    expect(im.peak).toBeGreaterThan(im.F[1] * 1.02);
   });
 });
 
@@ -115,6 +133,7 @@ describe('punch-impulse: the plate', () => {
     expect(m.read('Impulse')).toBe('24.78 N·s (closed form 24.78 N·s)');
     expect(m.read('Contact time')).toBe('13.01 ms (closed form 13.01 ms)');
     expect(m.read('Target peak acceleration')).toMatch(/ g$/);
+    expect(m.read('Energy the contact takes')).toBe('55.8 J (closed form 55.8 J)');
     expect(m.charts()).toBeGreaterThan(0);
   });
 
@@ -147,7 +166,7 @@ describe('punch-impulse: the plate', () => {
     const t = mount({}, 'dark', 320, true);
     t.run(40);
     expect(t.read('Replay')).toMatch(/300 of 300/);
-    const n = mount({ M: 60, m: 0.5, e: 0.15, k: 5, fps: '1000' }, 'light', 320);
+    const n = mount({ M: 60, m: 0.5, e: 0.35, k: 5, fps: '1000' }, 'light', 320);
     n.run(30);
     expect(n.read('Target speed after')).toMatch(/m\/s$/);
   });

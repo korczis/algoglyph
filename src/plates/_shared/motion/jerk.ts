@@ -1,5 +1,5 @@
-// The minimum-jerk profile (Flash and Hogan): the smoothest way from rest to rest, the shape a
-// reaching hand and a punch's extension follow closely. Position, speed and acceleration of the
+// The minimum-jerk profile (Flash and Hogan): the smoothest way from rest to rest, which they
+// found in reaching movements. The motion plates assume it for a punch; that is a model. Position, speed and acceleration of the
 // normalised profile, for u in [0, 1]; outside it the hand rests at an end. Nothing here draws.
 
 /** Fraction of the way covered at fraction u of the time: 10u³ − 15u⁴ + 6u⁵. */

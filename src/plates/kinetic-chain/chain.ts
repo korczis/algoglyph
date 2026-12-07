@@ -10,12 +10,13 @@
 export const SEGMENTS = ['hips', 'trunk', 'upper arm', 'forearm'] as const;
 /** Joint to joint lengths (m): the pelvis turns in place, the trunk carries the shoulder. */
 export const LENGTH = [0, 0.2, 0.3, 0.36];
-/** Masses that move with the arm (kg), after de Leva's shares of a 75 kg body. */
-export const MASS = [0, 0, 2.03, 2.23];
+/** Masses that move with the arm (kg): de Leva's shares of a 75 kg man, 2.71 % for the upper arm
+ * and 2.23 % for the forearm and hand together (1.62 + 0.61). */
+export const MASS = [0, 0, 2.03, 1.67];
 /** Each segment's centre of mass from its proximal joint (m). */
 export const COM = [0, 0, 0.173, 0.185];
 /** Moments of inertia about each centre of mass, or about the spine for the pelvis and trunk (kg m²). */
-export const INERTIA = [0.4, 0.8, 0.0135, 0.031];
+export const INERTIA = [0.4, 0.8, 0.0135, 0.0233];
 /** Each joint's maximal torque (N m) and the joint speed at which it falls to zero (rad/s). */
 export const TORQUE = [120, 80, 60, 40];
 export const MAX_SPEED = [15, 15, 20, 25];
@@ -54,6 +55,8 @@ export interface Run {
   fx: number[]; fy: number[]; speed: number[];
   /** Kinetic energy, and the work the joint torques have done (J). */
   energy: number[]; work: number[];
+  /** The work each joint's muscle has done (J); the rest of `work` is the range stops'. */
+  muscle: number[][];
   /** Locked out (true), or stopped at MAX_T. */
   lockedOut: boolean;
   onsets: number[];
@@ -66,13 +69,15 @@ export function onsets(d: Drive): number[] {
 /** The relative angles (joint angles) and speeds from absolute ones. */
 const rel = (a: ArrayLike<number>, i: number) => (i ? a[i] - a[i - 1] : a[i]);
 
-/** The joint torques at time t: muscle, after its onset and force–velocity, plus the range stops. */
-export function torques(t: number, phi: ArrayLike<number>, w: ArrayLike<number>, on: number[], d: Drive, out: Float64Array): void {
+/** The joint torques at time t: muscle, after its onset and force–velocity, plus the range stops.
+ * `muscle`, when given, receives the muscles' share alone. */
+export function torques(t: number, phi: ArrayLike<number>, w: ArrayLike<number>, on: number[], d: Drive, out: Float64Array, muscle?: Float64Array): void {
   for (let i = 0; i < N; i++) {
     const act = Math.min(1, Math.max(0, (t - on[i]) / RISE_S)) * (i < 2 ? d.drive : 1);
     const v = rel(w, i) / MAX_SPEED[i];
     const fv = v <= 0 ? 1 : Math.max(0, (1 - v) / (1 + v / HILL_K));
     let tq = act * TORQUE[i] * fv;
+    if (muscle) muscle[i] = tq;
     const q = rel(phi, i); const qd = rel(w, i);
     const [lo, hi] = RANGE[i];
     if (q > hi * RAD) tq -= STOP_K * (q - hi * RAD) + STOP_C * Math.max(0, qd);
@@ -102,12 +107,13 @@ export function kinetic(phi: ArrayLike<number>, w: ArrayLike<number>): number {
 }
 
 const tau = new Float64Array(N);
+const mus = new Float64Array(N);
 const A = Array.from({ length: N }, () => new Float64Array(N + 1));
 
-/** The state's rate of change: s = [φ₀..φ₃, ω₀..ω₃, work]. */
+/** The state's rate of change: s = [φ₀..φ₃, ω₀..ω₃, work, muscle work₀..₃]. */
 function deriv(t: number, s: Float64Array, on: number[], d: Drive, out: Float64Array): void {
   const phi = s.subarray(0, N); const w = s.subarray(N, 2 * N);
-  torques(t, phi, w, on, d, tau);
+  torques(t, phi, w, on, d, tau, mus);
   let power = 0;
   for (let i = 0; i < N; i++) power += tau[i] * rel(w, i);
   for (let i = 0; i < N; i++) {
@@ -136,6 +142,7 @@ function deriv(t: number, s: Float64Array, on: number[], d: Drive, out: Float64A
   }
   for (let i = 0; i < N; i++) out[i] = w[i];
   out[2 * N] = power;
+  for (let i = 0; i < N; i++) out[2 * N + 1 + i] = mus[i] * rel(w, i);
 }
 
 /** The fist: the end of the chain, and its speed. */
@@ -151,18 +158,19 @@ export function fist(phi: ArrayLike<number>, w: ArrayLike<number>): [number, num
 /** One punch, from the guard until the elbow locks out. */
 export function punch(d: Drive, dt = DT, sample = SAMPLE): Run {
   const on = onsets(d);
-  const s = new Float64Array(2 * N + 1);
+  const s = new Float64Array(3 * N + 1);
   let acc = 0;
   for (let i = 0; i < N; i++) { acc += START[i] * RAD; s[i] = acc; }
   const k1 = new Float64Array(s.length); const k2 = new Float64Array(s.length);
   const k3 = new Float64Array(s.length); const k4 = new Float64Array(s.length); const tmp = new Float64Array(s.length);
-  const run: Run = { t: [], phi: [], omega: [], fx: [], fy: [], speed: [], energy: [], work: [], lockedOut: false, onsets: on };
+  const run: Run = { t: [], phi: [], omega: [], fx: [], fy: [], speed: [], energy: [], work: [], muscle: [], lockedOut: false, onsets: on };
   const e0 = kinetic(s.subarray(0, N), s.subarray(N, 2 * N));
   const keep = (t: number) => {
     const phi = Array.from(s.subarray(0, N)); const w = Array.from(s.subarray(N, 2 * N));
     const [x, y, v] = fist(phi, w);
     run.t.push(t); run.phi.push(phi); run.omega.push(w); run.fx.push(x); run.fy.push(y); run.speed.push(v);
     run.energy.push(kinetic(phi, w) - e0); run.work.push(s[2 * N]);
+    run.muscle.push(Array.from(s.subarray(2 * N + 1)));
   };
   keep(0);
   let t = 0;

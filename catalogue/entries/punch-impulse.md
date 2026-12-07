@@ -30,7 +30,7 @@ tags:
   - seeded
 complexity: O(steps) for the contact, 4000 RK4 steps of a two-body system; O(frames) for the camera
 interaction: The sliders set the fist's speed and effective mass, the target's mass, the contact's stiffness and restitution, and the camera's frame rate. Every change lands the punch again, in slow motion. Click or drag across either plot to scrub the replay to that moment.
-motivation: Trainers and apps report a punch's force in newtons, but a camera sees only positions, a frame at a time, and a punch's contact is over in about 13 ms, less than half a 30 Hz frame. The plate lands the punch as physics (two bodies, a spring and a damper between them), checks the simulation against its closed forms, and then lets a camera try to read the force from the positions it sees. What a camera can measure is the momentum the fist brings and the impulse it passes; the peak force needs a much faster eye.
+motivation: Trainers and apps report a punch's force in newtons, but a camera sees only positions, a frame at a time, and a punch's contact is over in about 13 ms, less than half a 30 Hz frame. The plate lands the punch as physics (two bodies, a spring and a damper between them), checks the simulation against its closed forms, and then lets a camera try to read the force from the positions it sees. What a camera measures is the hand's speed. Momentum, impulse and force all need an effective mass it cannot see, and the peak force needs a much faster eye as well.
 relations:
   - type: related_to
     target: collisions
@@ -51,7 +51,7 @@ pedagogy:
   misconceptions:
     - A heavier fist does not simply hit harder; the contact feels the reduced mass μ = m·M/(m + M), which a light target caps.
     - Impulse and peak force are different measures; padding spreads the same impulse over a longer time.
-    - A camera's "punch force" is not a force measurement; it is an impulse divided by the frame interval, whatever the contact did inside it.
+    - A camera's "punch force" is not a force measurement; it is a change of speed, times an assumed mass, divided by the frame interval, whatever the contact did inside it.
   questions:
     - Make the contact four times softer (20 kN/m). By what factor does the contact time change, and the peak force? Why the square root?
     - Raise the target's mass to 30 kg, a heavy bag. Why does the impulse grow while the target's acceleration falls to a fifth?
@@ -66,7 +66,7 @@ algorithm:
   limitations:
     - The linear spring and damper are a model of a glove and tissue; real contacts stiffen as they compress (a Hertzian contact), which sharpens the peak.
     - The linear damper acts at full speed from the first touch, so the force starts with a jump, 1763 N at the defaults; a real glove's force starts from zero.
-    - The contact ends when the force does, with the padding still 11 mm compressed at the defaults; it recovers after the bodies have parted, which the plate does not draw. A linear contact released this way cannot restore less than about 0.135 of the closing speed without overdamping, so the slider stops at 0.15.
+    - The contact ends when the force does, with the padding still 11 mm compressed at the defaults; it recovers after the bodies have parted, which the plate does not draw. Below a restitution of about 0.30 the damper's jump at the touch becomes the peak and the model says nothing about a glove, so the slider stops at 0.35; there the jump is already 2888 N of the 3038 N peak.
     - The target is free; a head on a braced neck, or a bag on its chain, takes some of the impulse into the body behind it, which the effective target mass only approximates.
 experiments:
   - id: no-loss
@@ -102,22 +102,24 @@ claims:
   - id: undamped-peak
     statement: >-
       With no damping the force is a half sine peaking at v·√(k·μ) = 9 × √(80 000 × 1.835) =
-      3449 N, close to the 3427 N Walilko and colleagues measured for Olympic boxers' punches.
+      3449 N. Walilko and colleagues measured 3427 N (standard deviation 811) for Olympic boxers;
+      the match is no evidence for the model, because it follows from the chosen 80 kN/m.
     readout: Peak force
     expect: { value: 3449, tolerance: 1 }
     setup:
       params: { e: 1 }
   - id: camera-cannot-see-the-peak
     statement: >-
-      A camera at 30 frames a second reads 600 N from the fist's positions, a fifth of the 2795 N
-      peak: its frames are 33 ms apart and the contact lasts 13 ms, so it can read no more than
-      the impulse times its frame rate, 743 N.
+      A camera at 30 frames a second reads between 372 and 687 N from the fist's positions,
+      depending on where its frames fall (452 N at the claim's seed), against a peak of 2795 N. Its
+      frames are 33 ms apart and the contact lasts 13 ms, so it can never read more than the
+      impulse times its frame rate, 743 N.
     readout: Camera’s force estimate
     expect: { against: 'Peak force', below: -2000 }
   - id: fast-camera-sees-it
     statement: >-
-      At 240 frames a second the camera's frames fall inside the contact and it reads 2619 N,
-      94 % of the peak.
+      At 240 frames a second the camera's frames fall inside the contact and it reads 83 to
+      94 % of the peak, depending on where they fall (2339 N at the claim's seed).
     readout: Camera’s force estimate
     expect: { above: 2000 }
     setup:
@@ -141,8 +143,8 @@ claims:
       params: { M: 30 }
   - id: energy-taken
     statement: >-
-      The contact takes ½·μ·v²·(1 − e²) = 55.8 J of the 117 J the fist brings, whatever its
-      stiffness.
+      From the speeds the simulated contact ends with, it takes 55.8 J of the 117 J the fist
+      brings, the closed form ½·μ·v²·(1 − e²).
     readout: Energy the contact takes
     expect: { value: 55.8, tolerance: 0.1 }
 ---
@@ -151,10 +153,10 @@ A punch landing, in slow motion: the fist and a free target as two bodies, the g
 
 Two bodies meeting through a contact behave, for the contact, like one body of the reduced mass μ = m·M/(m + M) on a spring. With a stiffness k and a damper chosen to give a coefficient of restitution e, the overlap is the start of a damped oscillation, with ω_n = √(k/μ) and ω_d = ω_n·√(1 − ζ²). A glove pushes and never pulls, so the contact ends when the force falls to zero, (π − 2·asin ζ)/ω_d after the touch, and the damping ratio ζ is the one for which e = exp(−ζ·(π − 2·asin ζ)/√(1 − ζ²)). The impulse it passes is (1 + e)·μ·v, by momentum alone: the contact's details decide how the impulse is spread in time, not how large it is. Without damping the force is a half sine peaking at v·√(k·μ). The plate integrates the two bodies with RK4 in 4000 steps and ends the contact where the force returns to zero; the readouts set the measured contact time, impulse and peak beside the closed forms.
 
-The defaults follow Walilko, Viano and Bir's measurements of Olympic boxers: a straight punch at 9 m/s with an effective mass of 2.9 kg, on a head of about 5 kg that the neck does not brace in the first milliseconds. The contact stiffness of 80 kN/m and the restitution of 0.5, half the closing speed coming back, are this plate's choices, not their measurements; they give a contact of about 13 ms. The peak force comes out at 2795 N and the target's peak acceleration at 57 g, the order of what they measured.
+The speed and the effective mass follow Walilko, Viano and Bir's measurements of Olympic boxers: 9.14 m/s (standard deviation 2.06) and 2.9 kg (2.0), here 9 m/s and 2.9 kg. The free 5 kg head, the contact stiffness of 80 kN/m and the restitution of 0.5, half the closing speed coming back, are this plate's choices, not their measurements; they give a contact of about 13 ms. The peak force comes out at 2795 N and the target's peak acceleration at 57 g, against the 3427 N (811) and 58 g (13) they measured; with a stiffness chosen freely, that agreement shows the defaults are reasonable, not that the model is right.
 
 The scene at the top draws both bodies where they are at the replay's moment, the fist's position at each camera frame as a ring, and a mark on the target while the contact lasts. The plot below it draws the force against time, its area shaded: the area is the impulse. The vertical dashes are the camera's frames, and the dashed line in the camera's colour is the largest force the camera reads: the fist's mass times the change between two speeds it computes from consecutive positions. The plot beside it draws both bodies' speeds. Click or drag across either plot to move to a moment. The chart sweeps the stiffness from 5 to 1000 kN/m and plots the peak force, the camera's estimate and the camera's ceiling.
 
-What a camera can read. Momentum is conserved, so the fist's speed before and after the contact gives the impulse exactly, at any frame rate. The force is another matter: a camera computes speeds from frames 1/fps apart and accelerations from speeds 1/fps apart, so the largest force it can report is the fist's whole change of momentum divided by one frame interval, the impulse times the frame rate. At 30 frames a second that ceiling is 743 N, about a quarter of the true peak, whatever the punch did inside the frame. Only when the frames are much shorter than the contact does the estimate approach the peak: 94 % at 240 frames a second, 99 % at 1000. A trainer that reports newtons from a phone camera reports a scaled momentum; it should say so, or report the impulse.
+What a camera can read. It measures the hand's speed, before the contact and after it. Everything else is that speed times an effective mass the camera cannot see: 2.9 kg on average in those boxers, with a standard deviation of 2.0, so momentum and impulse carry that uncertainty whatever the frame rate. This plate's camera is told the mass, and the force still escapes it: a camera computes speeds from frames 1/fps apart and accelerations from speeds 1/fps apart, so the largest force it can report is the fist's whole change of momentum divided by one frame interval, the impulse times the frame rate. At 30 frames a second that ceiling is 743 N, about a quarter of the true peak, whatever the punch did inside the frame. Only when the frames are much shorter than the contact does the estimate approach the peak: 83 to 94 % at 240 frames a second, 99 % at 1000. A trainer that reports newtons from a phone camera reports a hand speed times an assumed mass and its own frame rate; it should report the speed.
 
-What padding does. A softer contact lasts longer as one over the square root of the stiffness and peaks lower by the same factor, passing the same impulse: the glove protects by spreading the momentum in time. A heavier target takes more impulse, because the reduced mass grows towards the fist's effective mass, yet it accelerates less, because its own mass grows faster. The contact is deterministic; the seed sets only where the camera's first frame falls.
+What padding does. A softer contact lasts longer as one over the square root of the stiffness and peaks lower by the same factor, passing the same impulse: the glove protects by spreading the momentum in time. A heavier target takes more impulse, because the reduced mass grows towards the fist's effective mass, yet it accelerates less, because its own mass grows faster. The contact is deterministic; the seed sets only where the camera's frames fall against the touch.

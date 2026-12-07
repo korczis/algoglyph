@@ -93,6 +93,26 @@ describe('kinetic-chain: the model', () => {
     }
   });
 
+  it('carries de Leva’s arm: 2.71 % and 1.62 + 0.61 % of a 75 kg man', () => {
+    expect(MASS[2]).toBeCloseTo(0.0271 * 75, 2);
+    expect(MASS[3]).toBeCloseTo((0.0162 + 0.0061) * 75, 2);
+    // the forearm and hand about their common centre, from de Leva's lengths, centres and radii
+    const f = { m: 0.0162 * 75, x: 0.4574 * 0.2689, r: 0.276 * 0.2689 }; const h = { m: 0.0061 * 75, x: 0.2689 + 0.79 * 0.0862, r: 0.628 * 0.0862 };
+    const I = f.m * f.r ** 2 + h.m * h.r ** 2 + ((f.m * h.m) / (f.m + h.m)) * (h.x - f.x) ** 2;
+    expect(INERTIA[3]).toBeCloseTo(I, 3);
+  });
+
+  it('splits the work by muscle: in sequence the hips and trunk get time to do far more', () => {
+    const end = (delay: number) => { const r = punch(driveOf(delay, 'proximal', 100)); return { m: r.muscle[r.t.length - 1], w: r.work[r.t.length - 1] }; };
+    const once = end(0); const seq = end(100);
+    // no joint reaches its stop when everything starts at once: the muscles' work is all of it
+    expect(once.m.reduce((a, b) => a + b, 0)).toBeCloseTo(once.w, 6);
+    expect(seq.m[0] + seq.m[1]).toBeGreaterThan(2.5 * (once.m[0] + once.m[1]));
+    expect(seq.m[2] + seq.m[3]).toBeLessThan(once.m[2] + once.m[3]);
+    // the stops only take energy out
+    expect(seq.m.reduce((a, b) => a + b, 0)).toBeGreaterThan(seq.w);
+  });
+
   it('converges: halving the step changes the fist speed by less than a thousandth', () => {
     const d = driveOf(100, 'proximal', 100);
     const a = punch(d, 0.0005); const b = punch(d, 0.00025, 8);

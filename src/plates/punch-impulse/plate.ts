@@ -8,7 +8,7 @@ import { Pacer, paceParam } from '../../core/pace';
 import { mulberry32 } from '../../core/random';
 import { dashed, legend, typeSize } from '../_shared/motion/draw';
 import { fixed } from '../_shared/motion/stats';
-import { camera, closedForm, forceAt, position, simulate, speed, type Camera, type Closed, type Contact, type Impact } from './impact';
+import { camera, closedForm, energyTaken, forceAt, position, simulate, speed, type Camera, type Closed, type Contact, type Impact } from './impact';
 
 const KEYS = ['v', 'm', 'M', 'k', 'e', 'fps'];
 /** Replay steps across the time window. */
@@ -26,7 +26,7 @@ export function windowOf(tc: number, fps: number): [number, number] {
   return [-Math.max(0.015, 1.2 / fps), Math.max(3 * tc, tc + 1.5 / fps)];
 }
 
-/** The camera's first frame, as a share of an interval: the camera's clock runs on its own. */
+/** When a frame falls after the touch, as a share of an interval: the camera's clock is its own. */
 export const phaseOf = (seed: number): number => mulberry32(seed)();
 
 /** Peak force, the camera's estimate of it and the camera's ceiling, against the stiffness. */
@@ -35,9 +35,8 @@ export function stiffnessSweep(c: Contact, fps: number, seed: number): Chart {
   for (const k of K_SWEEP) {
     const cc = { ...c, k: 1000 * k };
     const im = simulate(cc);
-    const [from, to] = windowOf(im.tc, fps);
     peak.push([k, Math.round(im.peak)]);
-    cam.push([k, Math.round(camera(im, cc, fps, phaseOf(seed), from, to).estimate)]);
+    cam.push([k, Math.round(camera(im, cc, fps, phaseOf(seed)).estimate)]);
     ceil.push([k, Math.round(im.J * fps)]);
   }
   return {
@@ -59,14 +58,14 @@ export const punchImpulse: PlateCode = {
   thumbnailFrames: 60,
   params: [
     { kind: 'range', key: 'v', label: 'Fist speed at contact (m/s)', min: 2, max: 14, step: 0.5, value: 9,
-      hint: 'Olympic boxers’ straight punches land at about 6 to 12 m/s.' },
+      hint: 'Olympic boxers’ punches measured 9.14 m/s on average, with a standard deviation of 2.06 (Walilko and colleagues).' },
     { kind: 'range', key: 'm', label: 'Effective mass of the fist (kg)', min: 0.5, max: 10, step: 0.1, value: 2.9,
-      hint: 'The fist and the share of the arm and body that moves with it at the moment of contact.' },
+      hint: 'The fist and the share of the body that moves with it. Measured at 2.9 kg with a standard deviation of 2.0: a camera cannot see it.' },
     { kind: 'range', key: 'M', label: 'Target mass (kg)', min: 1, max: 60, step: 0.5, value: 5,
-      hint: 'About 5 kg for a head the neck does not brace; 30 kg for a heavy bag.' },
+      hint: 'A round 5 kg for a head the neck does not brace; 30 kg for a heavy bag.' },
     { kind: 'range', key: 'k', label: 'Contact stiffness (kN/m)', min: 5, max: 1000, step: 5, value: 80,
       hint: 'The glove’s padding and the tissue in series; a bare fist on bone is stiffer.' },
-    { kind: 'range', key: 'e', label: 'Coefficient of restitution', min: 0.15, max: 1, step: 0.05, value: 0.5,
+    { kind: 'range', key: 'e', label: 'Coefficient of restitution', min: 0.35, max: 1, step: 0.05, value: 0.5,
       hint: 'The share of the closing speed that comes back as separating speed; 1 loses no energy.' },
     { kind: 'select', key: 'fps', label: 'Camera frame rate', value: '30',
       options: [{ value: '30', label: '30 frames a second' }, { value: '60', label: '60 frames a second' },
@@ -89,7 +88,7 @@ export const punchImpulse: PlateCode = {
       c = contactOf(params); fps = Number(params.fps);
       cf = closedForm(c); im = simulate(c);
       [from, to] = windowOf(im.tc, fps);
-      cam = camera(im, c, fps, phaseOf(ctx.seed), from, to);
+      cam = camera(im, c, fps, phaseOf(ctx.seed));
       chart = stiffnessSweep(c, fps, ctx.seed);
       shown = 0;
       pacer.start(STEPS_SHOWN);
@@ -107,7 +106,7 @@ export const punchImpulse: PlateCode = {
         { label: 'Momentum the fist brings', value: fixed(c.m * c.v, 2, 'N·s') },
         { label: 'Target speed after', value: done ? fixed(im.targetAfter, 2, 'm/s') : '—' },
         { label: 'Target peak acceleration', value: fixed(im.peak / c.M / G, 0, 'g') },
-        { label: 'Energy the contact takes', value: fixed(cf.lost, 1, 'J') },
+        { label: 'Energy the contact takes', value: done ? `${energyTaken(c, im).toFixed(1)} J (closed form ${cf.lost.toFixed(1)} J)` : '—' },
         { label: 'Camera’s force estimate', value: `${Math.round(cam.estimate)} N, ${Math.round((100 * cam.estimate) / im.peak)} % of the peak` },
         { label: 'Replay', value: `${(1000 * t).toFixed(1)} ms, ${shown} of ${STEPS_SHOWN} steps` },
         pacer.row(params),
@@ -162,7 +161,11 @@ export const punchImpulse: PlateCode = {
         p.noStroke(); p.fill(...ctx.fg); p.textSize(size); p.textAlign(p.LEFT, p.BOTTOM);
         p.text(`slow motion: ${((to - from) * 1000).toFixed(0)} ms around the contact`, sc.x, sc.y - size * 0.2);
         p.stroke(...dim); p.strokeWeight(1); p.line(sc.x, cy + Math.max(rf, rt) + 4, sc.x + sc.w, cy + Math.max(rf, rt) + 4);
-        for (const ft of cam.frames) {
+        // frames closer than a few pixels are thinned, so a fast camera stays cheap to draw
+        const every = Math.max(1, Math.ceil((6 * (to - from) * fps) / (wide ? W * 0.5 : W * 0.85)));
+        const drawn: number[] = [];
+        for (let k = Math.ceil((from - cam.frames[0]) * fps); cam.frames[0] + k / fps <= to; k += every) drawn.push(cam.frames[0] + k / fps);
+        for (const ft of drawn) {
           if (ft > t) break;
           p.noFill(); p.stroke(...mix(ctx.bg, warm, 0.45)); p.strokeWeight(1);
           p.circle(mx(position(im, 'fist', ft, c.v)) - rf, cy, 2 * rf);
@@ -194,7 +197,7 @@ export const punchImpulse: PlateCode = {
         const fy = (f: number) => fr.y + fr.h - (fr.h * f) / fHi;
         p.stroke(...dim); p.strokeWeight(1);
         p.line(fr.x, fy(0), fr.x + fr.w, fy(0)); p.line(fr.x, fr.y, fr.x, fr.y + fr.h);
-        for (const ft of cam.frames) { p.stroke(...mix(ctx.bg, warm, 0.5)); dashed(p, tx(fr, ft), fr.y, tx(fr, ft), fr.y + fr.h, 4); }
+        for (const ft of drawn) { p.stroke(...mix(ctx.bg, warm, 0.5)); dashed(p, tx(fr, ft), fr.y, tx(fr, ft), fr.y + fr.h, 4); }
         p.noStroke(); p.fill(...ctx.fg); p.textAlign(p.LEFT, p.BOTTOM); p.textSize(size);
         p.text('force between fist and target (N)', fr.x, fr.y - size * 0.3);
         p.fill(...dim); p.textSize(size * 0.85); p.textAlign(p.RIGHT, p.CENTER);
@@ -215,9 +218,9 @@ export const punchImpulse: PlateCode = {
         p.line(tx(fr, from), fy(0), tx(fr, Math.min(0, t)), fy(0));
         for (let i = 8; i < n; i += 8) { if (im.t[i] > t) break; p.line(tx(fr, im.t[i - 8]), fy(im.F[i - 8]), tx(fr, im.t[i]), fy(im.F[i])); }
         if (t > im.tc) p.line(tx(fr, im.tc), fy(0), tx(fr, t), fy(0));
-        if (cam.worst > 0 && t >= cam.frames[cam.worst + 1]) {
+        if (t >= Math.min(to, cam.frames[cam.worst + 1])) {
           p.stroke(...warm); p.strokeWeight(2);
-          dashed(p, tx(fr, cam.frames[cam.worst - 1]), fy(cam.estimate), tx(fr, cam.frames[cam.worst + 1]), fy(cam.estimate), 6);
+          dashed(p, tx(fr, Math.max(from, cam.frames[cam.worst - 1])), fy(cam.estimate), tx(fr, Math.min(to, cam.frames[cam.worst + 1])), fy(cam.estimate), 6);
           p.noStroke(); p.fill(...warm); p.textAlign(p.LEFT, p.BOTTOM); p.textSize(size * 0.85);
           p.text(`camera: ${Math.round(cam.estimate)} N`, Math.min(tx(fr, cam.frames[cam.worst]), fr.x + fr.w - size * 9), fy(cam.estimate) - 2);
         }

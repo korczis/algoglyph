@@ -60,7 +60,7 @@ pedagogy:
     - The Kalman filter is not automatically best; its process noise is a setting like any other, and the default here keeps more jitter than the One Euro filter to lag far less.
   questions:
     - Drag the moving average's weight until it keeps as much jitter as the One Euro filter. What does it lose?
-    - Lower the Kalman filter's process noise until its jitter matches the One Euro filter's. Which of the two lags less there?
+    - Lower the Kalman filter's process noise to the bottom of its slider. It still keeps more jitter than the One Euro filter; what has happened to its lag?
     - Why does the raw signal report more than all of the peak speed?
 algorithm:
   properties:
@@ -150,7 +150,7 @@ The recording is synthetic and seeded: six jabs, each pushing the wrist 40 to 60
 
 The upper strip is the wrist's forward position, the lower one its speed taken frame to frame (the difference of two frames times 30). The thin dashed line is the truth, the dots are the raw samples, the thin solid line is the moving average, the thick solid line is the One Euro filter and the dashed coloured line is the Kalman filter. The select brings one of them to the front and dims the others; the readouts do not change with it.
 
-Each filter's readout holds three numbers. The lag is how much later than the truth the filter crosses half of each jab's extension on the way out, interpolated between frames and averaged over the jabs. The jitter kept is the root mean square of the frame-to-frame change over the last half second of each rest, as a share of the raw samples' own. The peak speed is the fastest frame-to-frame speed during each jab as a share of the jab's true peak, 1.875 times its mean speed for a minimum-jerk move. The raw samples report more than all of it: the noise adds its own speed.
+Each filter's readout holds three numbers. The lag is how much later than the truth the filter crosses half of each jab's extension on the way out, interpolated between frames and averaged over the jabs; a filter so heavy that it never gets there (the moving average at a weight of 0.05) has no lag to report, and the readout says in how many jabs it did. The jitter kept is the root mean square of the frame-to-frame change over the last half second of each rest, as a share of the raw samples' own. The peak speed is the fastest frame-to-frame speed during each jab as a share of the jab's true peak, 1.875 times its mean speed for a minimum-jerk move. The raw samples report more than all of it: the noise adds its own speed.
 
 The moving average moves its output a fixed fraction α of the way to each new sample. Its trade is fixed by that one number: it keeps α/√(2 − α) of the jitter and trails a steady ramp by (1 − α)/α samples, so making it calmer always makes it later. The One Euro filter is a moving average whose weight follows the speed, through a cutoff min_cutoff + beta · |speed| (its own plate explains it); at rest it is calm, in a jab it opens. The Kalman filter models the wrist as moving at a constant speed shaken by random accelerations of size q, and weighs each sample against that prediction with the noise variance it is told; because it carries a speed, it predicts where a jab is going and need not trail it.
 

@@ -38,6 +38,10 @@ export interface Closed {
   fistAfter: number; targetAfter: number; lost: number;
 }
 
+/** The kinetic energy the simulated contact took (J), from the speeds it ended with. */
+export const energyTaken = (c: Contact, im: Impact): number =>
+  0.5 * c.m * c.v * c.v - 0.5 * c.m * im.fistAfter ** 2 - 0.5 * c.M * im.targetAfter ** 2;
+
 export function closedForm(c: Contact): Closed {
   const mu = reduced(c.m, c.M);
   const zeta = zetaOf(c.e);
@@ -148,19 +152,23 @@ export function forceAt(im: Impact, t: number): number {
 }
 
 export interface Camera {
-  /** The frame times (s) in the window, and the largest force read off them (N) with its frame. */
+  /** The frame times (s from the touch), and the largest force read off them (N) with its frame. */
   frames: number[]; estimate: number; worst: number;
 }
 
 /**
  * What a camera that sees only the fist's position makes of the force: speeds from consecutive
  * frames, an acceleration from consecutive speeds, the fist's mass times the largest of them.
- * The first frame falls at `phase` (a share of one interval) after the window's start.
+ * A frame falls `phase` of an interval after the touch, and the frames reach at least two whole
+ * intervals before the touch and after the release, so the whole change of speed is always seen.
  */
-export function camera(im: Impact, c: Contact, fps: number, phase: number, from: number, to: number): Camera {
+export function camera(im: Impact, c: Contact, fps: number, phase: number): Camera {
   const dt = 1 / fps;
   const frames: number[] = [];
-  for (let t = from + phase * dt; t <= to; t += dt) frames.push(t);
+  for (let k = -3; ; k++) {
+    frames.push((k + phase) * dt);
+    if (frames[frames.length - 1] >= im.tc + 2 * dt) break;
+  }
   let estimate = 0; let worst = -1;
   for (let i = 2; i < frames.length; i++) {
     const va = (position(im, 'fist', frames[i - 1], c.v) - position(im, 'fist', frames[i - 2], c.v)) / dt;

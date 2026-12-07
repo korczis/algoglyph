@@ -2836,7 +2836,7 @@ A punch landing, in slow motion: the fist and a free target as two bodies, the g
 <tr>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/kinetic-chain">426 · The kinetic chain of a punch</a></b><br>
-A straight punch as a chain of four bodies seen from above (pelvis, trunk, upper arm, forearm and fist), each joint turned by a muscle that switches on at its own moment. Switched on from the hips outwards with the right rhythm, the same muscles throw the fist a quarter faster than all at once; in the wrong order, or at the wrong rhythm, they throw it slower.<br>
+A straight punch as a chain of four bodies seen from above (pelvis, trunk, upper arm, forearm and fist), each joint turned by a muscle that switches on at its own moment. Switched on from the hips outwards with the right rhythm, the same muscles throw the fist 30 % faster than all at once; in the wrong order, or at the wrong rhythm, they throw it slower.<br>
 <sub>Sequencing and impact · O(steps) a punch, each step a 4 × 4 linear solve, four times for RK4 · human motion, biomechanics, kinetic chain, multibody dynamics, Lagrangian mechanics, Hill muscle model, RK4, punch</sub>
 <br><sub>Pointer: The slider sets the delay between one joint's muscle switching on and the next one's, the select picks which end of the chain starts, and the second slider scales the hips' and trunk's torque (0 is an arm punch). Each change recomputes the punch; the chart then measures one punch a frame across every delay.</sub>
 </td>

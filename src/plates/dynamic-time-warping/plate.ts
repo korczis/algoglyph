@@ -111,7 +111,8 @@ export const dynamicTimeWarping: PlateCode = {
         const cw = mat.w / N; const ch = mat.h / M;
         const filled = Math.min(shown, N);
         const band = num(params, 'band');
-        // the accumulated cost, darker where it is larger; columns not yet filled stay empty
+        // the accumulated cost, further along the palette where it is larger; columns not yet
+        // filled stay empty
         p.noStroke();
         for (let j = 0; j < filled; j++) {
           for (let i = 0; i < M; i++) {
@@ -125,9 +126,12 @@ export const dynamicTimeWarping: PlateCode = {
         p.rect(mat.x, mat.y, mat.w, mat.h);
         const mx = (j: number) => mat.x + (j + 0.5) * cw; const my = (i: number) => mat.y + mat.h - (i + 0.5) * ch;
         // the band's edges and the true warp
-        if (band < Math.max(M, N)) {
+        if (band < M - 1) {
           p.stroke(...dim); p.strokeWeight(1);
-          for (const s of [-1, 1]) dashed(p, mx(0), my(s * band), mx(N - 1), my((M - 1) + s * band), 5);
+          // each edge runs parallel to the diagonal; only the part inside the matrix is drawn
+          const cut = Math.min(1, band / (M - 1));
+          dashed(p, mx(0), my(band), mx((N - 1) * (1 - cut)), my(M - 1), 5);
+          dashed(p, mx((N - 1) * cut), my(0), mx(N - 1), my(M - 1 - band), 5);
         }
         p.stroke(...warm); p.strokeWeight(2);
         for (let j = 1; j < N; j++) if (j % 2 === 0) p.line(mx(j - 1), my(q.truth[j - 1]), mx(j), my(q.truth[j]));

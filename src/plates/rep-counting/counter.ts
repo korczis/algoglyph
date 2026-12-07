@@ -54,10 +54,12 @@ export function record(seed: number, o: SetOptions): Recording {
   hold(1);
   const N = clean.length;
   const raw = new Float64Array(N); const lost = new Uint8Array(N);
-  // lost frames come in bursts of five, started at a rate that loses `dropouts` % of the frames
+  // lost frames come in bursts of five; a burst starting at a free frame with probability p loses
+  // 5p / (1 + 4p) of the frames, so p = d / (5 − 4d) loses the share d asked for
+  const d = o.dropouts / 100; const start = d / (5 - 4 * d);
   let burst = 0;
   for (let k = 0; k < N; k++) {
-    if (burst === 0 && k > 0 && rnd() < o.dropouts / 100 / 5) burst = 5;
+    if (burst === 0 && k > 0 && rnd() < start) burst = 5;
     const noise = o.noise * gaussian(rnd);
     if (burst > 0) { burst--; lost[k] = 1; raw[k] = raw[k - 1]; } else raw[k] = clean[k] + noise;
   }

@@ -112,6 +112,15 @@ describe('landmark-filters: the filters against references', () => {
 });
 
 describe('landmark-filters: the plate', () => {
+  it('says why a filter too heavy to reach half extension has no lag', () => {
+    const r = record(4242, 1.5);
+    expect(measure(r, ema(r.raw, 0.05)).crossed).toBe(0);
+    expect(measure(r, r.raw).crossed).toBe(JABS);
+    const m = mount({ alpha: 0.05 });
+    m.run(600);
+    expect(m.read('Moving average (EMA)')).toMatch(/^lag undefined, it passes half extension in 0 of 6 jabs/);
+  });
+
   it('measures every filter on the run and draws the frontier of each', () => {
     const m = mount();
     m.run(600);

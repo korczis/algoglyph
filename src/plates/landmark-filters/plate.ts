@@ -38,7 +38,7 @@ export function frontier(o: Outputs, noise: number, minCutoff: number): Chart {
   const point = (y: ArrayLike<number> | null): [number, number] | null => {
     if (!y) return null;
     const m = measure(o.rec, y);
-    return raw > 0 ? [(100 * m.jitter) / raw, m.lag] : null;
+    return raw > 0 && Number.isFinite(m.lag) ? [(100 * m.jitter) / raw, m.lag] : null;
   };
   const keep = (pts: ([number, number] | null)[]) => pts.filter((q): q is [number, number] => q !== null);
   return {
@@ -54,7 +54,8 @@ export function frontier(o: Outputs, noise: number, minCutoff: number): Chart {
 }
 
 const row = (m: Measures, raw: number, digits = 1): string => {
-  const lag = Number.isFinite(m.lag) ? `${m.lag.toFixed(digits)} ms lag` : '— lag';
+  const lag = Number.isFinite(m.lag) ? `${m.lag.toFixed(digits)} ms lag`
+    : m.jabs ? `lag undefined, it passes half extension in ${m.crossed} of ${m.jabs} jabs` : '— lag';
   const kept = raw > 0 && Number.isFinite(m.jitter) ? `${((100 * m.jitter) / raw).toFixed(1)} % jitter kept` : '— jitter kept';
   const peak = Number.isFinite(m.peak) ? `${m.peak.toFixed(1)} % of peak speed` : '— of peak speed';
   return `${lag} · ${kept} · ${peak}`;

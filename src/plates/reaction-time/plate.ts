@@ -54,8 +54,8 @@ export const reactionTime: PlateCode = {
   aspectAt: (width) => (width < 640 ? 4 / 5 : 16 / 10),
   thumbnailFrames: 60,
   params: [
-    { kind: 'range', key: 'a', label: 'Hick intercept, the simplest reaction (ms)', min: 100, max: 400, step: 5, value: 200,
-      hint: 'The reaction time to a single cue that always asks for the same punch.' },
+    { kind: 'range', key: 'a', label: 'Hick intercept, a (ms)', min: 100, max: 400, step: 5, value: 200,
+      hint: 'Where the line meets zero bits. A single cue is one bit, so the simple reaction is a + b.' },
     { kind: 'range', key: 'b', label: 'Hick slope (ms a bit)', min: 0, max: 250, step: 5, value: 150,
       hint: 'How much longer each doubling of the choices, counted as log2(N + 1), makes the reaction.' },
     { kind: 'range', key: 'spread', label: 'Spread from trial to trial (ms)', min: 0, max: 100, step: 5, value: 40 },

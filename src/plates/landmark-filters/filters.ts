@@ -109,8 +109,8 @@ export interface Measures {
   jitter: number;
   /** Mean of each jab's peak frame-to-frame speed over its true peak speed (%). */
   peak: number;
-  /** Jabs measured. */
-  jabs: number;
+  /** Jabs measured, and how many of them x followed past half extension. */
+  jabs: number; crossed: number;
 }
 
 /** When x first rises through `level` after frame `from`, interpolated between frames (s). */
@@ -123,7 +123,7 @@ function crossing(t: ArrayLike<number>, x: ArrayLike<number>, from: number, to: 
 
 /** The measures of x over the jabs and rests finished by frame `shown`. */
 export function measure(rec: Recording, x: ArrayLike<number>, shown = rec.t.length): Measures {
-  let lag = 0; let peak = 0; let jabs = 0;
+  let lag = 0; let peak = 0; let jabs = 0; let crossed = 0;
   for (const j of rec.jabs) {
     const from = Math.floor(j.t0 * RATE);
     const to = Math.min(rec.t.length, Math.ceil((j.t0 + j.out + j.hold + j.back) * RATE) + 1);
@@ -132,6 +132,7 @@ export function measure(rec: Recording, x: ArrayLike<number>, shown = rec.t.leng
     const c = crossing(rec.t, x, from, to, j.reach / 2);
     let fast = 0;
     for (let k = from + 1; k < to; k++) fast = Math.max(fast, (x[k] - x[k - 1]) * RATE);
+    if (Number.isFinite(c)) crossed++;
     lag += 1000 * (c - truthHalf);
     peak += (100 * fast) / ((PEAK_RATIO * j.reach) / j.out);
     jabs++;
@@ -141,5 +142,5 @@ export function measure(rec: Recording, x: ArrayLike<number>, shown = rec.t.leng
     if (b > shown) break;
     for (let k = Math.max(1, a); k < b; k++) { sum += (x[k] - x[k - 1]) ** 2; n++; }
   }
-  return { lag: jabs ? lag / jabs : NaN, jitter: n ? Math.sqrt(sum / n) : NaN, peak: jabs ? peak / jabs : NaN, jabs };
+  return { lag: jabs ? lag / jabs : NaN, jitter: n ? Math.sqrt(sum / n) : NaN, peak: jabs ? peak / jabs : NaN, jabs, crossed };
 }

@@ -109,19 +109,21 @@ claims:
       params: { noise: 0 }
   - id: a-narrow-band-chatters
     statement: >-
-      Two lines 2° apart, at 126° and 124°, are one line again for a 4° noise: the trigger counts
-      9 where 6 were done (seeds 1 to 11 count 8 to 14).
+      Two lines 2° apart, at 126° and 124°, are one line again for a 4° noise. The two shallow
+      repetitions cross so narrow a band, so without noise the trigger counts 8; the noise makes it
+      9 (over 1000 seeds 8 to 18, 12 on average).
     readout: Schmitt trigger count
-    expect: { above: 6 }
+    expect: { above: 8 }
     setup:
       params: { up: 126, down: 124 }
   - id: smoothing-is-not-enough
     statement: >-
-      An exponential moving average of weight 0.5 calms the single line but does not cure it: it
-      still counts 9 for 6 repetitions done (seeds 1 to 11 count 8 to 11), while the trigger on
-      the same smoothed angle still counts 6.
+      An exponential moving average of weight 0.5 calms the single line but does not cure it:
+      without noise it counts 8, the 6 full repetitions and the 2 shallow ones, and with 4° of
+      noise 9 (over 1000 seeds 8 to 15, 9.3 on average), while the trigger on the same smoothed
+      angle counts 6 at all 1000.
     readout: Naive count
-    expect: { range: [8, 11] }
+    expect: { range: [9, 15] }
     setup:
       params: { ema: 0.5 }
 ---

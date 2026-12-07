@@ -21,7 +21,7 @@ export const REFRACTORY_S = 0.2;
 /** The shortest reaction a body produces (s): a draw below it is clipped. */
 export const FLOOR_S = 0.1;
 
-/** Hick–Hyman: the information in a choice among N equally likely ones, counting "no cue yet". */
+/** Hick's form: the bits in a choice among N equally likely cues, counting "no cue yet" as one more. */
 export const bits = (n: number): number => Math.log2(n + 1);
 
 export interface SessionOptions {

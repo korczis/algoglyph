@@ -97,9 +97,9 @@ describe('rep-counting: the set', () => {
       for (let k = 1; k < r.raw.length; k++) if (r.lost[k]) expect(r.raw[k]).toBe(r.raw[k - 1]);
       lost += r.lost.reduce((a, b) => a + b, 0); n += r.raw.length;
     }
-    // a burst of five starts at 4 % of the free frames: 5p / (1 + 5p) of them are lost, p = 0.04
-    expect(lost / n).toBeGreaterThan(0.16 * 0.9);
-    expect(lost / n).toBeLessThan(0.2 * 1.05);
+    // forty sets of some 670 frames: the share asked for, within a tenth of it
+    expect(lost / n).toBeGreaterThan(0.18);
+    expect(lost / n).toBeLessThan(0.22);
   });
 });
 
