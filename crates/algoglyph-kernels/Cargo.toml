@@ -16,15 +16,26 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["sorting", "pathfinding"]
+default = ["fluids", "sorting", "pathfinding", "one-euro-capability"]
+# Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
+fluids = []
 # The sorting kernels (src/sorting/), ported from the sorting atlas.
 sorting = []
-# Dijkstra and A* on a grid (src/pathfinding/): the capability algoglyph.pathfinding.compare.
+# The One Euro filter (src/filter/one_euro.rs) and nothing else: no dependency, no C ABI. What
+# another crate takes with default-features = false.
+one-euro = []
+# What the capabilities share (src/contract.rs): the request cap, refusals and the envelope.
 # JSON in and out, so the browser and every native client share one entry point.
-pathfinding = ["dep:serde", "dep:serde_json"]
-# JSON Schemas derived from the contract's types, for the native tooling (algoglyph-runtime);
+contract = ["dep:serde", "dep:serde_json"]
+# Dijkstra and A* on a grid (src/pathfinding/): the capability algoglyph.pathfinding.compare.
+pathfinding = ["contract"]
+# The filter as the capability algoglyph.filter.one-euro (src/filter/capability.rs). Its numbers
+# are fractions, so they are parsed exactly: the same request gives the same bits however often
+# a transport reads and writes it again.
+one-euro-capability = ["one-euro", "contract", "serde_json?/float_roundtrip"]
+# JSON Schemas derived from the contracts' types, for the native tooling (algoglyph-runtime);
 # never in the wasm build.
-schema = ["pathfinding", "dep:schemars"]
+schema = ["pathfinding", "one-euro-capability", "dep:schemars"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"], optional = true }

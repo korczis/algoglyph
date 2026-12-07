@@ -13,22 +13,23 @@
 //! ```
 //!
 //! A transport knows the registry's interface, serialisation and how a refusal maps onto its
-//! own envelope; it knows nothing of grids. Adding a capability is implementing [`Capability`]
+//! own envelope; it knows nothing of grids or filters. Adding a capability is implementing [`Capability`]
 //! and registering it in [`Registry::builtin`]; no transport changes.
 
 pub mod http;
 pub mod mcp;
+pub mod one_euro;
 pub mod pathfinding;
 pub mod rhai_host;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-/// The shape of the manifest this crate writes; a reader refuses any other.
-/// The largest request a transport reads for any registered capability: the one capability's
-/// own cap. A transport reads at most one byte more, so it can tell a request past the cap.
-pub const MAX_REQUEST_BYTES: usize = algoglyph_kernels::pathfinding::MAX_REQUEST_BYTES;
+/// The largest request a transport reads for any registered capability: the cap the kernels'
+/// contracts share. A transport reads at most one byte more, so it can tell a request past it.
+pub const MAX_REQUEST_BYTES: usize = algoglyph_kernels::contract::MAX_REQUEST_BYTES;
 
+/// The shape of the manifest this crate writes; a reader refuses any other.
 pub const MANIFEST_SCHEMA: &str = "algoglyph.capabilities/v1";
 
 /// What a capability says about itself: everything a client needs to call it.
@@ -101,6 +102,18 @@ impl std::fmt::Display for InvokeError {
 
 impl std::error::Error for InvokeError {}
 
+/// The word a unit enum serialises to (a refusal's class or reason).
+pub(crate) fn word<T: Serialize>(x: T) -> String {
+    serde_json::to_value(x).ok().and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default()
+}
+
+/// Every kernel's refusal, whatever its reasons, is the same refusal here.
+impl<R: Serialize> From<algoglyph_kernels::contract::ContractError<R>> for InvokeError {
+    fn from(e: algoglyph_kernels::contract::ContractError<R>) -> Self {
+        InvokeError { code: word(e.code), reason: word(e.reason), field: e.field, message: e.message }
+    }
+}
+
 /// A computation the runtime can serve.
 pub trait Capability: Send + Sync {
     fn descriptor(&self) -> Descriptor;
@@ -123,6 +136,7 @@ impl Registry {
     pub fn builtin() -> Self {
         let mut r = Registry::empty();
         r.register(Box::new(pathfinding::Compare));
+        r.register(Box::new(one_euro::OneEuro));
         r
     }
 
@@ -168,8 +182,9 @@ pub fn read_manifest(text: &str) -> Result<Vec<Descriptor>, String> {
         .map_err(|e| format!("the manifest's capabilities do not read: {e}"))
 }
 
-/// The name a capability takes where dots are not allowed (an MCP tool, a Rhai function):
-/// `algoglyph.pathfinding.compare` becomes `algoglyph_pathfinding_compare`.
+/// The name a capability takes where dots are not allowed (an MCP tool, an OpenAPI operation):
+/// `algoglyph.pathfinding.compare` becomes `algoglyph_pathfinding_compare`. A hyphen stays; the
+/// Rhai host, whose identifiers have none, replaces it too.
 pub fn tool_name(id: &str) -> String {
     id.replace('.', "_")
 }

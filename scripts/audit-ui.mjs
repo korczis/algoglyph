@@ -161,8 +161,9 @@ if (errors.length) {
   process.exit(2);
 }
 const live = model.entries.filter((e) => e.status === 'live');
-// the experiments: live plates that compute with a runtime capability and ask for a guess first
-const experiments = live.filter((e) => e.capability);
+// the experiments: live plates that ask for a guess first, which their entry tags `experiment`;
+// a capability alone does not make one (one-euro-filter computes with one and asks nothing)
+const experiments = live.filter((e) => e.tags.includes('experiment'));
 const planned = model.entries.filter((e) => e.status === 'planned');
 const labs = model.labs.filter((l) => l.entries.filter((id) => live.some((e) => e.id === id)).length >= 2);
 // figure pages exist only once their chapter is reviewed and their plate is live and tested
@@ -354,7 +355,7 @@ try {
         await overflow(p, where);
         if (i === 0) await axe(p, where);
         if (await p.locator('[data-predict]').isVisible() && !experiments.some((x) => x.id === e.id)) {
-          fail(where, 'asks for a guess, but its entry names no capability, so the experiment walkthrough skips it');
+          fail(where, 'asks for a guess, but its entry is not tagged experiment, so the experiment walkthrough skips it');
         }
         if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `plate-${theme}-${e.id}.png`), fullPage: false });
         if (PREVIEWS && desktop) {

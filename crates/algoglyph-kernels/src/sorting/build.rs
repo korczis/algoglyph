@@ -53,6 +53,12 @@ fn fnv(mut h: u64, bytes: &[u8]) -> u64 {
 }
 
 fn main() {
+    // without the sorting feature there is no registry to write: another kernel taken alone
+    // (default-features = false) reads none of the plugins
+    if env::var_os("CARGO_FEATURE_SORTING").is_none() {
+        println!("cargo:rerun-if-changed={}", file!());
+        return;
+    }
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let sorting = manifest.join("src").join("sorting");
     let dir = sorting.join("algorithms");

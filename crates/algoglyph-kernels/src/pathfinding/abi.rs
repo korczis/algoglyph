@@ -10,44 +10,26 @@
 //!   ag_path_contract() -> u32     CONTRACT_VERSION
 //!   ag_path_max_side() -> u32     MAX_SIDE
 //! ```
-use std::cell::RefCell;
-
-use super::{respond_bytes, CONTRACT_VERSION, MAX_REQUEST_BYTES, MAX_SIDE};
+use super::{respond_bytes, CONTRACT_VERSION, MAX_SIDE};
+use crate::contract::Buffers;
 
 thread_local! {
-    static INPUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
-    static OUTPUT: RefCell<String> = const { RefCell::new(String::new()) };
+    static IO: Buffers = const { Buffers::new() };
 }
 
 #[no_mangle]
 pub extern "C" fn ag_path_input(len: usize) -> *mut u8 {
-    if len > MAX_REQUEST_BYTES {
-        return std::ptr::null_mut();
-    }
-    INPUT.with(|b| {
-        let mut b = b.borrow_mut();
-        b.clear();
-        b.resize(len, 0);
-        b.as_mut_ptr()
-    })
+    IO.with(|io| io.input(len))
 }
 
 #[no_mangle]
 pub extern "C" fn ag_path_run(len: usize) -> usize {
-    let out = INPUT.with(|b| {
-        let b = b.borrow();
-        // len past the cap was given no buffer: refused by its length, as every native client is
-        respond_bytes(&b[..len.min(b.len())], len)
-    });
-    OUTPUT.with(|o| {
-        *o.borrow_mut() = out;
-        o.borrow().len()
-    })
+    IO.with(|io| io.run(len, respond_bytes))
 }
 
 #[no_mangle]
 pub extern "C" fn ag_path_output() -> *const u8 {
-    OUTPUT.with(|o| o.borrow().as_ptr())
+    IO.with(|io| io.output())
 }
 
 #[no_mangle]

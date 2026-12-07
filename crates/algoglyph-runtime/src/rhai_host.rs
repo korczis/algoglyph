@@ -3,7 +3,7 @@
 //! - `invoke(id, input)` runs any registered capability on a map and returns its result map;
 //!   a refusal throws the refusal map (`try { … } catch (e) { e.code }`).
 //! - every capability is also a function of its own, named by its id without the `algoglyph.`
-//!   prefix and with dots made underscores: `pathfinding_compare(input)`.
+//!   prefix and with dots and hyphens made underscores: `pathfinding_compare(input)`.
 //! - `capabilities()` lists the registered ids.
 //!
 //! The script runs inside bounds (operations, call depth, string, array and map sizes, and a
@@ -27,11 +27,14 @@ pub const MAX_CALLS: u32 = 256;
 /// The largest collection a capability result holds, derived from the kernel's bounds: Rhai
 /// checks a native function's result against the array and map limits, so a limit below this
 /// would refuse a valid trace with an error outside the contract. Each run of a largest grid
-/// has at most `max_trace_events(MAX_SIDE²)` events and a path of at most MAX_SIDE² cells.
+/// has at most `max_trace_events(MAX_SIDE²)` events and a path of at most MAX_SIDE² cells; a
+/// filtered recording has at most MAX_VALUES values in MAX_CHANNELS lists.
 pub fn result_items() -> usize {
+    use algoglyph_kernels::filter::capability::{MAX_CHANNELS, MAX_VALUES};
     use algoglyph_kernels::pathfinding::{max_trace_events, MAX_SIDE};
     let cells = MAX_SIDE * MAX_SIDE;
-    2 * (max_trace_events(cells) as usize + cells as usize) + 64
+    let paths = 2 * (max_trace_events(cells) as usize + cells as usize);
+    paths.max(MAX_VALUES + MAX_CHANNELS) + 64
 }
 
 fn run(reg: &Registry, calls: &AtomicU32, id: &str, input: Dynamic) -> Result<Dynamic, Box<EvalAltResult>> {
@@ -71,7 +74,7 @@ pub fn engine(reg: Arc<Registry>) -> Engine {
         });
     }
     for d in reg.descriptors() {
-        let name = crate::tool_name(d.id.strip_prefix("algoglyph.").unwrap_or(&d.id));
+        let name = crate::tool_name(d.id.strip_prefix("algoglyph.").unwrap_or(&d.id)).replace('-', "_");
         let (reg, id, calls) = (reg.clone(), d.id.clone(), calls.clone());
         engine.register_fn(name, move |input: Dynamic| run(&reg, &calls, &id, input));
     }
@@ -145,6 +148,14 @@ mod tests {
         let out = eval(Arc::new(Registry::builtin()), "let r = pathfinding_compare(input); r.dijkstra.trace.len()", Some(input)).unwrap();
         assert_eq!(out, direct["dijkstra"]["trace"].as_array().unwrap().len());
         assert!(result_items() >= 2 * direct["dijkstra"]["trace"].as_array().unwrap().len());
+    }
+
+    #[test]
+    fn a_filtered_recording_reaches_the_script_bit_for_bit() {
+        let input: serde_json::Value = serde_json::from_str(crate::one_euro::REFERENCE).unwrap();
+        let direct = Registry::builtin().invoke("algoglyph.filter.one-euro", &input.to_string()).unwrap();
+        let out = eval(Arc::new(Registry::builtin()), "filter_one_euro(input)", Some(input)).unwrap();
+        assert_eq!(out, direct);
     }
 
     #[test]

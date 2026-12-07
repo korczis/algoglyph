@@ -761,6 +761,596 @@
       },
       "summary": "Run Dijkstra and A* (Manhattan or h = 0) on the same 4-connected grid with unit moves; return each one's status, path, cost and processed cells, the trace on request, and what follows from comparing them.",
       "title": "Dijkstra and A* on one grid"
+    },
+    {
+      "catalogue": [
+        "one-euro-filter"
+      ],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "empty_recording",
+                "description": "No samples, or no channels.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_channels",
+                "description": "More than `MAX_CHANNELS` channels.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_samples",
+                "description": "More than `MAX_SAMPLES` samples, or more than `MAX_VALUES` values in all.",
+                "type": "string"
+              },
+              {
+                "const": "length_mismatch",
+                "description": "A channel is not as long as `t_ms`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A cutoff is not above 0, or beta is below 0.",
+                "type": "string"
+              },
+              {
+                "const": "value_out_of_range",
+                "description": "A value does not fit a 32-bit float.",
+                "type": "string"
+              },
+              {
+                "const": "step_too_small",
+                "description": "Time advances by less than `MIN_STEP_MS`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "empty_recording"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_channels"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_samples"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "length_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "value_out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "step_too_small"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "beta": 0.007,
+            "channels": [
+              [
+                2.1,
+                -1.4,
+                2.8,
+                -3.5,
+                0.7,
+                -2.1,
+                3.5,
+                -2.8,
+                1.4,
+                -0.7,
+                2.1,
+                -1.4,
+                2.8,
+                16.5,
+                40.7,
+                57.9,
+                83.5,
+                97.2,
+                121.4,
+                139.3,
+                162.1,
+                178.6,
+                202.8,
+                216.5,
+                240.7,
+                257.9,
+                283.5,
+                297.2,
+                321.4,
+                339.3,
+                362.1,
+                358.6,
+                362.8,
+                356.5,
+                360.7,
+                357.9,
+                363.5,
+                357.2,
+                361.4,
+                359.3,
+                362.1,
+                358.6,
+                362.8,
+                356.5,
+                360.7,
+                357.9,
+                363.5,
+                357.2
+              ],
+              [
+                -1.2,
+                2.0,
+                -2.0,
+                0.4,
+                -1.6,
+                1.2,
+                -0.8,
+                0.8,
+                -0.4,
+                1.6,
+                -1.2,
+                2.0,
+                -2.0,
+                10.4,
+                18.4,
+                31.2,
+                39.2,
+                50.8,
+                59.6,
+                71.6,
+                null,
+                92.0,
+                98.0,
+                110.4,
+                118.4,
+                131.2,
+                139.2,
+                150.8,
+                159.6,
+                171.6,
+                178.8,
+                182.0,
+                178.0,
+                180.4,
+                178.4,
+                181.2,
+                179.2,
+                180.8,
+                179.6,
+                181.6,
+                178.8,
+                182.0,
+                178.0,
+                180.4,
+                178.4,
+                181.2,
+                179.2,
+                180.8
+              ]
+            ],
+            "contract_version": 1,
+            "d_cutoff": 1,
+            "min_cutoff": 1,
+            "t_ms": [
+              0,
+              20,
+              40,
+              60,
+              80,
+              100,
+              120,
+              140,
+              160,
+              180,
+              200,
+              220,
+              240,
+              260,
+              280,
+              300,
+              320,
+              340,
+              360,
+              380,
+              400,
+              420,
+              440,
+              460,
+              480,
+              500,
+              520,
+              540,
+              560,
+              580,
+              600,
+              620,
+              640,
+              660,
+              680,
+              700,
+              720,
+              740,
+              760,
+              780,
+              780,
+              820,
+              840,
+              860,
+              880,
+              900,
+              920,
+              940
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "beta": 0,
+            "channels": [
+              [
+                2.1,
+                -1.4,
+                2.8,
+                -3.5,
+                0.7,
+                -2.1,
+                3.5,
+                -2.8,
+                1.4,
+                -0.7,
+                2.1,
+                -1.4,
+                2.8,
+                16.5,
+                40.7,
+                57.9,
+                83.5,
+                97.2,
+                121.4,
+                139.3,
+                162.1,
+                178.6,
+                202.8,
+                216.5,
+                240.7,
+                257.9,
+                283.5,
+                297.2,
+                321.4,
+                339.3,
+                362.1,
+                358.6,
+                362.8,
+                356.5,
+                360.7,
+                357.9,
+                363.5,
+                357.2,
+                361.4,
+                359.3,
+                362.1,
+                358.6,
+                362.8,
+                356.5,
+                360.7,
+                357.9,
+                363.5,
+                357.2
+              ],
+              [
+                -1.2,
+                2.0,
+                -2.0,
+                0.4,
+                -1.6,
+                1.2,
+                -0.8,
+                0.8,
+                -0.4,
+                1.6,
+                -1.2,
+                2.0,
+                -2.0,
+                10.4,
+                18.4,
+                31.2,
+                39.2,
+                50.8,
+                59.6,
+                71.6,
+                null,
+                92.0,
+                98.0,
+                110.4,
+                118.4,
+                131.2,
+                139.2,
+                150.8,
+                159.6,
+                171.6,
+                178.8,
+                182.0,
+                178.0,
+                180.4,
+                178.4,
+                181.2,
+                179.2,
+                180.8,
+                179.6,
+                181.6,
+                178.8,
+                182.0,
+                178.0,
+                180.4,
+                178.4,
+                181.2,
+                179.2,
+                180.8
+              ]
+            ],
+            "contract_version": 1,
+            "d_cutoff": 1,
+            "min_cutoff": 1,
+            "t_ms": [
+              0,
+              20,
+              40,
+              60,
+              80,
+              100,
+              120,
+              140,
+              160,
+              180,
+              200,
+              220,
+              240,
+              260,
+              280,
+              300,
+              320,
+              340,
+              360,
+              380,
+              400,
+              420,
+              440,
+              460,
+              480,
+              500,
+              520,
+              540,
+              560,
+              580,
+              600,
+              620,
+              640,
+              660,
+              680,
+              700,
+              720,
+              740,
+              760,
+              780,
+              780,
+              820,
+              840,
+              860,
+              880,
+              900,
+              920,
+              940
+            ]
+          },
+          "name": "reference-beta-zero"
+        }
+      ],
+      "id": "algoglyph.filter.one-euro",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.filter.one-euro`.",
+        "properties": {
+          "beta": {
+            "default": 0.0,
+            "description": "How much the cutoff rises with speed, in Hz per (unit per second), at least 0; 0 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "channels": {
+            "description": "One list per channel, as long as `t_ms`; null is a missing value.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "d_cutoff": {
+            "default": 1.0,
+            "description": "The cutoff of the speed's own low-pass, in Hz, above 0; 1 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "min_cutoff": {
+            "default": 1.0,
+            "description": "The cutoff at rest, in Hz, above 0; 1 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "t_ms": {
+            "description": "Each sample's time, in milliseconds.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "t_ms",
+          "channels"
+        ],
+        "title": "FilterRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_channels": 256,
+        "max_request_bytes": 1048576,
+        "max_samples": 4096,
+        "max_values": 32768,
+        "min_step_ms": 0.001
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.filter.one-euro`.",
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "channels": {
+            "description": "The filtered values, laid out as the input.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "samples": {
+            "description": "Samples filtered, the length of every channel.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "samples",
+          "channels"
+        ],
+        "title": "FilterResult",
+        "type": "object"
+      },
+      "rules": {
+        "cutoff": "min_cutoff + beta·|dx̂|, where dx̂ is (x − the last output)/dt low-passed at d_cutoff",
+        "first": "the first sample passes through; a null there reads as 0",
+        "layout": "channels[c][k] is channel c's value at t_ms[k]; the output has the same layout",
+        "precision": "values are rounded to 32-bit floats on the way in and out; the filter's state is 64-bit",
+        "repeat": "a null value, or a sample whose time does not advance, repeats the last output",
+        "smoothing": "a first-order low-pass: x̂ += α(cutoff)·(x − x̂), α(f) = 1/(1 + τ/dt), τ = 1/(2πf), dt in seconds"
+      },
+      "summary": "Smooth a recording of up to 256 channels with the One Euro filter, a low-pass whose cutoff rises with speed: steady at rest, quick in motion.",
+      "title": "The One Euro filter over a recording"
     }
   ],
   "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",

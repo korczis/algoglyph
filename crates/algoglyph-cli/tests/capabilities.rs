@@ -1,6 +1,6 @@
-//! Every public interface of algoglyph.pathfinding.compare against one committed reference: the
-//! native outputs in crates/algoglyph-kernels/fixtures/pathfinding, which test/pathfinding-compare.test.ts
-//! also holds the wasm build to, byte for byte. Here the real binary is run as a client would run
+//! Every public interface of every capability against its one committed reference: the native
+//! outputs in crates/algoglyph-kernels/fixtures/, which test/pathfinding-compare.test.ts and
+//! test/one-euro-filter.test.ts also hold the wasm build to, byte for byte. Here the real binary is run as a client would run
 //! it: `invoke`, a Rhai script, the HTTP host over a raw socket and the MCP server over stdio. The
 //! transport envelopes differ; the results inside them must not.
 use std::io::{BufRead, BufReader, Read, Write};
@@ -12,6 +12,8 @@ use serde_json::{json, Value};
 
 const BIN: &str = env!("CARGO_BIN_EXE_algoglyph");
 const ID: &str = "algoglyph.pathfinding.compare";
+const EURO: &str = "algoglyph.filter.one-euro";
+const EURO_REFERENCE: &str = "crates/algoglyph-kernels/fixtures/one-euro/reference.json";
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -26,6 +28,14 @@ fn reference(detail: &str) -> Value {
     let mut r = fixture("reference.json");
     r["detail"] = detail.into();
     r
+}
+
+/// The One Euro capability's reference request and the native result every interface must give.
+fn euro() -> (Value, Value) {
+    let read = |name: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(root().join("crates/algoglyph-kernels/fixtures/one-euro").join(name)).unwrap()).unwrap()
+    };
+    (read("reference.json"), read("reference.result.json")["result"].clone())
 }
 
 /// What every interface must answer for the reference request: the native envelope's result.
@@ -108,6 +118,24 @@ fn the_rhai_example_reads_both_heuristics() {
 }
 
 #[test]
+fn the_one_euro_filter_answers_the_same_from_invoke_and_rhai() {
+    let (request, want) = euro();
+    let (code, out) = algoglyph(&["capabilities", "invoke", EURO, EURO_REFERENCE], "");
+    assert_eq!((code, serde_json::from_str::<Value>(&out).unwrap()), (0, want.clone()));
+    let mut bad = request;
+    bad["min_cutoff"] = json!(0);
+    let (code, out) = algoglyph(&["capabilities", "invoke", EURO, "-"], &bad.to_string());
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!((code, v["error"]["reason"].as_str()), (1, Some("invalid_parameter")));
+    let (code, out) = algoglyph(&["capabilities", "rhai", "examples/one-euro/beta-against-lag.rhai", "--input", EURO_REFERENCE], "");
+    assert_eq!(code, 0, "{out}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["filtered"], want["channels"][0]);
+    assert!(v["worst_error"]["beta_zero"].as_f64() > v["worst_error"]["beta"].as_f64(), "{v}");
+    assert_eq!(v["beta_follows_closer"], true);
+}
+
+#[test]
 fn the_manifest_in_git_is_what_the_registry_derives() {
     let (code, _) = algoglyph(&["capabilities", "export", "--check"], "");
     assert_eq!(code, 0, "public/capabilities.json is stale: run `just capabilities`");
@@ -187,6 +215,14 @@ fn the_http_host_serves_the_manifest_and_the_same_results() {
     assert_eq!(cut.len(), algoglyph_runtime_cap() + 1);
     let (status, v) = http(&host.1, "POST", &invoke, &cut);
     assert_eq!((status, v["error"]["reason"].as_str()), (413, Some("request_too_large")));
+    let (request, want) = euro();
+    let euro_path = format!("/capabilities/{EURO}/invoke");
+    assert_eq!(http(&host.1, "POST", &euro_path, &request.to_string()), (200, want));
+    let mut wide = request;
+    wide["channels"] = json!(vec![vec![0]; 257]);
+    wide["t_ms"] = json!([0]);
+    let (status, v) = http(&host.1, "POST", &euro_path, &wide.to_string());
+    assert_eq!((status, v["error"]["reason"].as_str()), (413, Some("too_many_channels")));
     let (status, v) = http(&host.1, "POST", "/capabilities/algoglyph.none/invoke", "{}");
     assert_eq!((status, v["error"]["code"].as_str()), (404, Some("unknown_capability")));
     let (status, doc) = http(&host.1, "GET", "/openapi.json", "");
@@ -232,6 +268,14 @@ fn the_mcp_server_lists_the_tool_and_answers_the_same_results() {
     assert_eq!(r["result"]["isError"], true);
     let err: Value = serde_json::from_str(r["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(err["error"]["code"], "invalid_input");
+    // the tool's name keeps the id's hyphen: MCP allows one, and only the dots are replaced
+    let (request, want) = euro();
+    assert!(tools.iter().any(|t| t["name"] == "algoglyph_filter_one-euro"), "{tools:?}");
+    let r = ask(json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"algoglyph_filter_one-euro","arguments":request}})).unwrap();
+    assert_eq!(r["result"]["structuredContent"], want);
+    let r = ask(json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"algoglyph_filter_one-euro","arguments":{"t_ms":[0],"channels":[[0,1]]}}})).unwrap();
+    let err: Value = serde_json::from_str(r["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(err["error"]["reason"], "length_mismatch");
     drop(stdin);
     assert!(child.wait().unwrap().success());
 }

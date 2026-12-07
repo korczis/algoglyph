@@ -1,25 +1,16 @@
 //! `algoglyph.pathfinding.compare`: Dijkstra and A* on one grid. The computation, validation,
 //! limits and refusals are the kernel's (`algoglyph_kernels::pathfinding`); this file only
 //! describes it to the registry, and every field of the description is read from the kernel.
+use algoglyph_kernels::contract::Refusal;
 use algoglyph_kernels::pathfinding as pf;
 use serde_json::{json, Value};
 
-use crate::{schema_of, Capability, Descriptor, Example, InvokeError};
+use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError};
 
 /// The reference scenario: the web experiment's default map, the fixture every interface runs.
 pub const REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/pathfinding/reference.json");
 
 pub struct Compare;
-
-fn word<T: serde::Serialize>(x: T) -> String {
-    serde_json::to_value(x).ok().and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default()
-}
-
-impl From<pf::ContractError> for InvokeError {
-    fn from(e: pf::ContractError) -> Self {
-        InvokeError { code: word(e.code), reason: word(e.reason), field: e.field, message: e.message }
-    }
-}
 
 impl Capability for Compare {
     fn descriptor(&self) -> Descriptor {

@@ -124,6 +124,11 @@ pathfinding-fixtures:
     cargo test --quiet -p algoglyph-kernels --lib pathfinding::tests::write_fixtures -- --ignored
 
 [group('rust')]
+[doc('Rewrite the One Euro reference output (crates/algoglyph-kernels/fixtures/one-euro) after changing the filter')]
+one-euro-fixtures:
+    cargo test --quiet -p algoglyph-kernels --lib filter::capability::tests::write_fixtures -- --ignored
+
+[group('rust')]
 [doc("Every crate's tests, the CLI's equivalence with the Node gate included")]
 test-rs *args:
     cargo test --workspace "$@"

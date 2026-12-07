@@ -114,9 +114,11 @@ jobs:
       # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
       # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the
       # official MCP SDK, a client that is not ours, runs the reference map through the server.
+      # kernel-alone.sh holds what another crate takes: the One Euro filter with nothing else in it.
       - name: Rust kernels (native tests, wasm32 build; the .wasm is never committed), the runtime and the CLI
         run: |
           scripts/wasm.sh
+          scripts/kernel-alone.sh
           cargo test -p algoglyph-cli -p algoglyph-runtime --locked
           cargo run --quiet --locked -p algoglyph-cli -- capabilities export --check
           node examples/pathfinding/mcp-client.mjs target/debug/algoglyph

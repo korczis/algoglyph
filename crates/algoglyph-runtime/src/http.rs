@@ -20,7 +20,7 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 use crate::{InvokeError, Registry};
 
-/// The largest body read: the pathfinding capability's request cap, plus one byte so that a
+/// The largest body read: the request cap every capability shares, plus one byte so that a
 /// body past it reaches the capability and is refused there with its own code.
 pub const MAX_BODY: usize = crate::MAX_REQUEST_BYTES + 1;
 

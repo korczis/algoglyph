@@ -347,7 +347,7 @@ describe('pathfinding-compare: the catalogue and the manifest name each other', 
   it('the real catalogue and manifest pass, and the model carries the capability', () => {
     const { errors, model } = loadCatalogue(process.cwd()) as { errors: string[]; model: { capabilities: { id: string }[]; entries: E[] } };
     expect(errors).toEqual([]);
-    expect(model.capabilities.map((c) => c.id)).toEqual(['algoglyph.pathfinding.compare']);
+    expect(model.capabilities.map((c) => c.id)).toContain('algoglyph.pathfinding.compare');
     expect(model.entries.find((e) => e.id === 'pathfinding-compare')?.capability).toBe('algoglyph.pathfinding.compare');
   });
 
