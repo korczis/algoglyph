@@ -13,7 +13,7 @@ import type { Outcome, Params, PlateCode, PlateContext, Stat } from '../src/core
 import { mulberry32 } from '../src/core/random';
 import { compare, CONTRACT_VERSION, respond, type CompareResult } from '../src/plates/pathfinding-compare/engine';
 import { outcome, QUESTIONS } from '../src/plates/pathfinding-compare/explain';
-import plate, { headerScale, STACK_BELOW } from '../src/plates/pathfinding-compare/plate';
+import plate, { contrast, headerScale, legible, STACK_BELOW } from '../src/plates/pathfinding-compare/plate';
 import { FRONTIER, PROCESSED, Replay } from '../src/plates/pathfinding-compare/replay';
 import { HEIGHT, request, START, WIDTH, type Cell, type CompareRequest } from '../src/plates/pathfinding-compare/scenario';
 import { Search } from '../src/plates/pathfinding-terrain/search';
@@ -264,6 +264,35 @@ describe('pathfinding-compare: the plate', () => {
     h.sim.draw();
     expect(Number(readout(h.rows(), 'A*: processed cells'))).toBe(before + 1);
     expect(Number(readout(h.rows(), 'Dijkstra: processed cells'))).toBe(before + 1);
+  });
+
+  it('skipped to its end, a run shows and tells what its replay would have', () => {
+    const played = mount();
+    finish(played);
+    const h = mount();
+    h.sim.draw();
+    h.sim.step!();
+    h.sim.finish!();
+    h.sim.draw();
+    expect(h.told).toEqual(played.told);
+    expect(readout(h.rows(), 'Dijkstra: processed cells')).toBe('219');
+    expect(readout(h.rows(), 'A*: processed cells')).toBe('125');
+    // nothing left to do: finishing again changes nothing and tells nothing
+    h.sim.finish!();
+    h.sim.draw();
+    expect(h.told).toHaveLength(1);
+  });
+
+  it('keeps the mark of the queue at least 3:1 off its ground, whatever the palette gives', () => {
+    expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
+    const paper: [number, number, number] = [246, 242, 233];
+    const ink: [number, number, number] = [17, 17, 17];
+    const pale: [number, number, number] = [252, 240, 178];
+    expect(contrast(pale, paper)).toBeLessThan(1.5);
+    expect(contrast(legible(pale, paper, ink), paper)).toBeGreaterThanOrEqual(3);
+    // a colour that already stands out is left alone, and one that never can becomes the ink
+    expect(legible(pale, ink, paper)).toEqual(pale);
+    expect(legible([120, 120, 120], [120, 120, 120], [130, 130, 130])).toEqual([130, 130, 130]);
   });
 
   it('a search that finished keeps its final state while the other runs on', () => {

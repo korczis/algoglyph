@@ -169,6 +169,12 @@ export class Stage {
     this.instance.redraw();
   }
 
+  finish(): void {
+    if (!this.instance || !this.sim?.finish) return;
+    this.sim.finish();
+    this.instance.redraw();
+  }
+
   canReset(): boolean {
     return typeof this.sim?.reset === 'function';
   }

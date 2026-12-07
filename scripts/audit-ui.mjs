@@ -407,6 +407,19 @@ try {
         if (await readouts() !== still) fail(where, 'the run advanced before the reader pressed Run both');
         if (await p.locator('[data-outcome]').isVisible()) fail(where, 'an outcome is shown before the run');
         await axe(p, `${where} guess`);
+        // the map is what the guess is about: on a desktop at least half of it shows beside the
+        // questions, and the card's run controls are the only ones
+        if (desktop) {
+          await p.evaluate(() => scrollTo(0, 0));
+          const shown = await p.evaluate(() => {
+            const r = document.querySelector('#stage').getBoundingClientRect();
+            return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / r.height;
+          });
+          if (shown < 0.5) fail(where, `only ${Math.round(shown * 100)} % of the map shows while the reader guesses`);
+        }
+        if (await p.locator('#main').getByRole('button', { name: /^(Play|Pause|Step|Reseed|Defaults)$/ }).filter({ visible: true }).count()) {
+          fail(where, 'the toolbar repeats the run controls of the predict card');
+        }
         // a guess: the first option of every question
         const questions = await p.locator('[data-predict] fieldset').count();
         for (let q = 0; q < questions; q++) await p.locator('[data-predict] fieldset').nth(q).locator('input[type=radio]').first().check();
@@ -431,6 +444,7 @@ try {
         const verdicts = (await p.locator('[data-verdict]').allTextContents()).map((v) => v.replace(/\s+/g, ' ').trim());
         if (verdicts.length !== questions || verdicts.some((v) => !/you said .*measured/.test(v))) fail(where, `verdicts: ${verdicts.join(' / ')}`);
         const first = await outcomeLines();
+        if (!/finished/.test(await p.locator('#stage-card').innerText())) fail(where, 'a finished run is not shown as finished');
         await axe(p, `${where} outcome`);
         await overflow(p, `${where} outcome`);
         const link = await p.evaluate(() => location.href);
@@ -484,7 +498,9 @@ try {
         await p.reload({ waitUntil: 'load' });
         await readout(p, where, link);
         if (await p.evaluate(() => location.href) !== link) fail(where, `the shared link reopened as ${p.url()}`);
+        // skipped to its end, a run gives the outcome its replay gives
         await p.click('[data-run-both]');
+        await p.click('[data-skip]', { timeout: READOUT_MS }).catch(() => fail(where, 'no Skip to the result during a run'));
         if (!await outcomeShown()) fail(where, 'the shared link reached no outcome');
         else if (await outcomeLines() !== first) fail(where, 'the shared link gave a different outcome');
         // a picture for the run's artefacts, not a check: the viewport like every other screenshot

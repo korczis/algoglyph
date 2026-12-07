@@ -467,18 +467,18 @@
               <span x-show="current && current.status === 'planned'" class="ml-2 align-middle bg-gray-200 text-gray-800 text-xs font-semibold px-2 py-0.5 rounded-md dark:bg-gray-700 dark:text-gray-200">Planned</span>
             </h1>
             <div x-show="!(current && current.status === 'planned')" class="flex flex-wrap items-center gap-2 mt-4 xl:mt-0">
-              <button type="button" @click="togglePause()" class="inline-flex items-center justify-center px-3 py-2.5 text-sm font-medium text-center text-white rounded-lg min-w-24 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+              <button type="button" x-show="!guided()" @click="togglePause()" class="inline-flex items-center justify-center px-3 py-2.5 text-sm font-medium text-center text-white rounded-lg min-w-24 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
                 <svg x-show="!paused" class="w-4 h-4 mr-2" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4h3v12H6zM11 4h3v12h-3z"></path></svg>
                 <svg x-show="paused" class="w-4 h-4 mr-2" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"></path></svg>
                 <span x-text="paused ? 'Play' : 'Pause'"></span>
               </button>
-              <button type="button" @click="step()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Step</button>
-              <button type="button" @click="reseed()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+              <button type="button" x-show="!guided()" @click="step()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Step</button>
+              <button type="button" x-show="!guided()" @click="reseed()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
                 <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A7 7 0 0018.4 15M18.4 9A7 7 0 005.6 9"></path></svg>
                 Reseed
               </button>
               <button type="button" x-show="canReset" x-cloak @click="resetView()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Reset view</button>
-              <button type="button" @click="resetParams()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Defaults</button>
+              <button type="button" x-show="!guided()" @click="resetParams()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Defaults</button>
               <button type="button" @click="save()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
                 <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"></path></svg>
                 PNG
@@ -612,40 +612,43 @@
                 <li class="flex items-center" :class="outcome ? 'text-primary-700 dark:text-primary-400' : ''"><span class="mr-1.5 font-mono">3</span>Compare and change the map</li>
               </ol>
               <h2 id="predict-title" class="mb-2 text-xl font-bold leading-none text-gray-900 dark:text-white" x-text="outcome ? 'Your guess' : (runStarted ? 'Both are searching' : (guessLocked() ? 'Your guess' : 'What do you expect?'))"></h2>
-              <p x-show="!guessLocked()" class="mb-4 text-sm text-gray-600 dark:text-gray-300">Both searches get the same map, shown below: start S, goal G and the walls. Guess first, or skip straight to the run; a guess is optional, stays in this tab and is never put in a link.</p>
-              <div class="grid gap-4 sm:grid-cols-2">
+              <p x-show="!guessLocked()" class="mb-3 text-sm text-gray-600 dark:text-gray-300">Both search the map below from S to G. A guess is optional and stays in this tab.</p>
+              <div class="grid gap-3">
                 <template x-for="q in predictQs" :key="currentId + ':q:' + q.id">
                   <fieldset :aria-describedby="'verdict-' + q.id">
-                    <legend class="mb-2 text-sm font-medium text-gray-900 dark:text-white" x-text="q.prompt"></legend>
+                    <legend class="mb-1 text-sm font-medium text-gray-900 dark:text-white" x-text="q.prompt"></legend>
+                    <div class="flex flex-wrap gap-x-5 gap-y-1">
                     <template x-for="o in q.options.concat([{ value: '', label: 'Not sure' }])" :key="q.id + ':' + (o.value || 'unsure')">
-                      <div class="flex items-center mb-2">
+                      <div class="flex items-center min-h-6">
                         <input type="radio" :id="'guess-' + q.id + '-' + (o.value || 'unsure')" :name="'guess-' + q.id" :value="o.value" :checked="guesses[q.id] === o.value" @change="guesses[q.id] = o.value" :disabled="guessLocked()" class="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
                         <label :for="'guess-' + q.id + '-' + (o.value || 'unsure')" class="text-sm font-medium text-gray-900 ms-2 dark:text-gray-300" x-text="o.label"></label>
                       </div>
                     </template>
+                    </div>
                   </fieldset>
                 </template>
               </div>
-              <div class="flex flex-wrap items-center gap-2 mt-4" role="group" aria-label="Run controls">
+              <div class="flex flex-wrap items-center gap-2 mt-3" role="group" aria-label="Run controls">
                 <button type="button" data-run-both @click="runBoth()" x-show="!runStarted || outcome || paused" class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
                   <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"></path></svg>
                   <span x-text="outcome ? 'Run again' : (runStarted ? 'Resume' : 'Run both')"></span>
                 </button>
                 <button type="button" data-pause @click="togglePause()" x-show="runStarted && !outcome && !paused" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Pause</button>
                 <button type="button" data-step @click="step()" :disabled="!!outcome" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700 disabled:opacity-50">Step once</button>
+                <button type="button" data-skip @click="skip()" x-show="runStarted && !outcome" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Skip to the result</button>
                 <button type="button" data-reset-run @click="resetRun()" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Reset run</button>
                 <button type="button" data-restore-default @click="resetParams()" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Restore default scenario</button>
               </div>
-              <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Step once moves each search by at most one processed cell. Reset run replays this map from the start; Restore default scenario brings back the first map and clears your guess.</p>
+              <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">A step is at most one cell per search. Reset run starts this map over; Restore default scenario brings back the first map and clears your guess.</p>
             </section>
             <div id="stage-card" class="overflow-hidden bg-white rounded-lg shadow dark:bg-gray-800">
               <div id="stage" class="w-full stage bg-gray-950"></div>
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
                 <p class="text-sm text-gray-500 dark:text-gray-400" x-text="current ? current.summary : (currentLab ? currentLab.summary : '')"></p>
                 <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
-                <span class="inline-flex items-center gap-1.5 font-mono text-xs" :class="running ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'">
-                  <span class="w-2 h-2 rounded-full" :class="running ? 'bg-green-500' : 'bg-gray-400'"></span>
-                  <span x-text="loading ? 'loading' : (error ? 'error' : (running ? 'running' : (paused ? 'paused' : 'off screen')))"></span>
+                <span class="inline-flex items-center gap-1.5 font-mono text-xs" :class="running && !outcome ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'">
+                  <span class="w-2 h-2 rounded-full" :class="running && !outcome ? 'bg-green-500' : 'bg-gray-400'"></span>
+                  <span x-text="loading ? 'loading' : (error ? 'error' : (outcome ? 'finished' : running ? 'running' : (paused ? 'paused' : 'off screen')))"></span>
                 </span>
               </div>
             </div>

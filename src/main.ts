@@ -651,6 +651,15 @@ Alpine.data('app', () => ({
     this.bring('#stage-card');
     stage?.step();
   },
+  /** Take a started run to its end at once; its outcome is what the replay would have shown. */
+  skip() {
+    this.bring('#stage-card');
+    stage?.finish();
+  },
+  /** A plate that asks for a guess carries its own run controls, so the toolbar shows none. */
+  guided(): boolean {
+    return this.view === 'plate' && this.predictQs.length > 0;
+  },
   /** A guess is locked once a run of this scenario has started, until the scenario changes. */
   guessLocked(): boolean {
     return this.runStarted || !!this.outcome || (this.ranKey !== '' && this.ranKey === this.scenarioKey);
