@@ -258,6 +258,55 @@ export function twoSidedPairs(entries) {
   return [...out.values()].sort((p, q) => p[0].localeCompare(q[0]) || p[1].localeCompare(q[1]));
 }
 
+/**
+ * The renderer a bespoke plate draws with, read from its code (`mode: '...'` in its plate.ts) and
+ * set on its entry: never authored twice, and an entry that states another one is refused.
+ */
+export function plateMode(e, source, errors) {
+  const m = /^\s*mode:\s*'([a-z0-9]+)'/m.exec(source);
+  if (!m) return;
+  if (e.mode && e.mode !== m[1]) errors.push(`${e.file}: mode ${e.mode}, but its plate.ts draws in ${m[1]}`);
+  e.mode = m[1];
+}
+
+/** First segments of the site's routes (src/core/route.ts): no facet may take one. */
+export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow'];
+
+/**
+ * Facets (catalogue/facets.yaml): sections of the collection across its wings, each the entries
+ * carrying its tag, at the route #/<id>. A facet that names a `mode` also refuses a plate drawn
+ * in that mode without its tag, so a new 3D plate cannot be left out of the 3D section. Its
+ * members are derived, never listed.
+ */
+export function loadFacets(dir, entries, reserved, code, errors) {
+  const file = join(dir, 'facets.yaml');
+  if (!existsSync(file)) return [];
+  const doc = readYaml(file, errors);
+  const out = [];
+  const seen = new Set();
+  for (const [i, f] of (Array.isArray(doc?.facets) ? doc.facets : []).entries()) {
+    const at = `catalogue/facets.yaml facets[${i}]`;
+    if (!ID.test(String(f?.id ?? ''))) { errors.push(`${at}: id ${f?.id} must match ${ID}`); continue; }
+    if (seen.has(f.id)) errors.push(`${at}: duplicate id ${f.id}`);
+    seen.add(f.id);
+    if (reserved.includes(f.id)) errors.push(`${at}: id ${f.id} is already a route of the site`);
+    if (!f.title || !f.summary || !f.tag) { errors.push(`${at}: title, summary and tag are required`); continue; }
+    if (f.mode !== undefined && !MODES.includes(f.mode)) errors.push(`${at}: mode must be one of ${MODES.join(', ')}`);
+    const members = entries.filter((e) => e.tags.includes(f.tag));
+    if (!members.length) errors.push(`${at}: no entry carries the tag ${f.tag}`);
+    if (code && f.mode) {
+      for (const e of entries) {
+        if (e.mode === f.mode && !e.tags.includes(f.tag)) {
+          errors.push(`${e.file}: its plate draws in ${f.mode}, so it carries the tag ${f.tag} and belongs to the facet ${f.id}`);
+        }
+      }
+    }
+    out.push({ id: f.id, title: f.title, summary: f.summary, tag: f.tag, mode: f.mode ?? null,
+      entries: members.map((e) => e.id) });
+  }
+  return out;
+}
+
 /** The manifest of the runtime's capabilities, written by `algoglyph capabilities export`. */
 export const CAPABILITIES = 'public/capabilities.json';
 /** The manifest's shape (crates/algoglyph-runtime, MANIFEST_SCHEMA). */
@@ -588,6 +637,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     for (const p of found.plates) {
       if (!byId.has(p)) errors.push(`src/plates/${p}: no catalogue entry ${p}`);
       else if (byId.get(p).engine !== 'custom') errors.push(`src/plates/${p}: entry names engine ${byId.get(p).engine}`);
+      else plateMode(byId.get(p), readFileSync(join(root, 'src', 'plates', p, 'plate.ts'), 'utf8'), errors);
     }
     for (const k of found.kernels) {
       const e = byId.get(k.id);
@@ -667,10 +717,12 @@ export function loadCatalogue(root, { code = true } = {}) {
   // figure occurrences (ADR 0009): derived after the evidence, which decides what is routed
   for (const e of entries) e.figures = [];
   const figures = loadFigures(root, { entries, sources, errors });
+  const facets = loadFacets(dir, entries, [...RESERVED_ROUTES, ...figures.collections.map((c) => c.id)], code, errors);
   return {
     errors,
     model: {
       labMin: LAB_MIN,
+      facets,
       relationTypes: [...relTypes.values()],
       nodes,
       roots: nodes.filter((n) => n.depth === 1).map((n) => n.key),
@@ -684,6 +736,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       chapters: figures.chapters,
     },
     files: [join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'),
+      ...(existsSync(join(dir, 'facets.yaml')) ? [join(dir, 'facets.yaml')] : []),
       ...files.map((f) => join(dir, 'entries', f)), ...sidecarFiles.map((f) => join(root, f)),
       ...figures.files, ...(existsSync(join(root, CAPABILITIES)) ? [join(root, CAPABILITIES)] : [])],
   };

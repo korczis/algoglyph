@@ -5,6 +5,8 @@
 //     entry, a plate and a lab
 //   - no console error or uncaught exception anywhere
 //   - no horizontal overflow
+//   - every facet (catalogue/facets.yaml) is linked from the sidebar and shown on the landing
+//     page, and its page at #/<id> shows exactly its live entries and passes axe
 //   - every live entry's thumbnail renders on its wing page (dark, desktop; one wait per card)
 //   - every live plate and every runnable lab mounts a canvas of non-zero size and publishes a
 //     readout
@@ -51,7 +53,7 @@ const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
 // --only collection,wings,planned,plates,data,labs,figures,flow,experiments: run those sections alone
 // (each still in both themes and both widths). The default runs every section; CI and verify never pass it.
-const SECTIONS = ['collection', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -289,6 +291,29 @@ try {
           await p.setViewportSize({ width: w, height: h });
         }
       }
+      }
+
+      // the facets (catalogue/facets.yaml): each linked from the sidebar and shown on the landing
+      // page, and its page at #/<id> shows exactly its live entries, audited for overflow and axe
+      for (const f of (section('facets') && first ? model.facets : [])) {
+        const where = `${label} facet ${f.id}`;
+        await p.goto(base, { waitUntil: 'load' });
+        await p.waitForSelector(`[data-facet-home="${f.id}"]`, { timeout: READOUT_MS })
+          .catch(() => fail(where, 'not shown on the landing page'));
+        if (!(await p.locator(`[data-facet-link="${f.id}"]`).count())) fail(where, 'no sidebar link');
+        await p.goto(`${base}#/${f.id}`, { waitUntil: 'load' });
+        await p.waitForFunction((t) => [...document.querySelectorAll('#browse-title')]
+          .some((el) => el.checkVisibility() && el.textContent === t), f.title, { timeout: READOUT_MS })
+          .catch(() => fail(where, `the page is not titled ${f.title}`));
+        const want = f.entries.filter((id) => live.some((e) => e.id === id)).sort();
+        const shown = (await p.locator('main [data-thumb]').evaluateAll((els) => els
+          .filter((el) => el.checkVisibility()).map((el) => el.getAttribute('data-thumb')))).sort();
+        if (JSON.stringify(shown) !== JSON.stringify(want)) {
+          fail(where, `shows ${shown.join(', ')}; its live entries are ${want.join(', ')}`);
+        }
+        await overflow(p, where);
+        await axe(p, where);
+        log(`${where}: ${shown.length} plate(s) shown`);
       }
 
       // the wings: each page audited for overflow; axe on the first; thumbnails proven card by

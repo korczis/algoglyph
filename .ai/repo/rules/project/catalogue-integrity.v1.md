@@ -30,6 +30,13 @@ keeps private names and locators out of it.
 - No entry names a private repository, organisation or filesystem location; the check refuses
   home-directory paths and source-file locators, and an untracked deny-list
   (`~/.config/algoglyph/private-terms`, or `$ALGOGLYPH_PRIVATE_TERMS`) adds names locally.
+- A bespoke plate's drawing mode is read from its `plate.ts`, never authored in its entry; an
+  entry that states another mode is refused.
+- A section across the wings is a facet of `catalogue/facets.yaml` (id, title, summary, tag,
+  optional mode): its members are the entries carrying its tag, never a list; its id takes no
+  route of the site; a facet with a `mode` refuses a plate drawn in that mode without its tag,
+  so a new WebGL plate cannot miss the 3D section (`#/3d`). The site routes it at `#/<id>`,
+  links it from the sidebar and shows it on the landing page, and the README lists it.
 - The milestones `MC-*` and issues `IC-*` of `.ai/repo/project` are derived by
   `npm run catalogue -- plan --write`; Majordomus keeps their plan state, nothing else edits
   their derived keys.
@@ -44,4 +51,6 @@ exits 1 on stale README regions. Each blocks `npm run verify` and CI.
 
 `npm run catalogue -- --check` and `node scripts/build-readme.mjs --check`, both in
 `scripts/verify-all.sh` and `.github/workflows/ci.yml`; `test/registry.test.ts` checks
-numbering, the taxonomy roll-up and that every live entry loads.
+numbering, the taxonomy roll-up and that every live entry loads; `test/facets.test.ts` holds
+the facet refusals, the derived mode and the `#/3d` route, and the browser gate's `facets`
+section (`scripts/audit-ui.mjs`) proves each facet's sidebar link, landing section and page.

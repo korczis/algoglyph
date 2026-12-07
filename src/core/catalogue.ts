@@ -136,8 +136,21 @@ export interface Source {
   url?: string;
 }
 
+/** A section across the wings (catalogue/facets.yaml): every entry carrying its tag. */
+export interface Facet {
+  id: string;
+  title: string;
+  summary: string;
+  tag: string;
+  /** A plate drawn in this mode must carry the tag; the catalogue gate refuses one that does not. */
+  mode: string | null;
+  entries: string[];
+}
+
 export interface Catalogue {
   relationTypes: RelationType[];
+  /** Sections across the wings, at #/<id> (catalogue/facets.yaml). */
+  facets: Facet[];
   /** The fewest live entries a lab runs with (scripts/lib/catalogue.mjs LAB_MIN). */
   labMin: number;
   nodes: TaxNode[];
@@ -191,6 +204,12 @@ export const liveCollections = (): Collection[] =>
   CATALOGUE.collections.filter((c) => routedChapters(CATALOGUE.chapters, c.id).length > 0);
 export const figure = (key: string) => figureAt(CATALOGUE.chapters, key);
 export const node = (key: string): TaxNode | undefined => NODES.get(key);
+export const facet = (id: string): Facet | undefined => CATALOGUE.facets.find((f) => f.id === id);
+/** A facet's entries in catalogue order (wing, shelf, plate number), not in the order found. */
+export const facetEntries = (id: string): Entry[] => {
+  const ids = new Set(facet(id)?.entries ?? []);
+  return ENTRIES.filter((e) => ids.has(e.id));
+};
 export const lab = (id: string): Lab | undefined => LABS.get(id);
 export const source = (id: string): Source | undefined => SOURCES.get(id);
 export const roots = (): TaxNode[] => CATALOGUE.roots.map((k) => NODES.get(k) as TaxNode);

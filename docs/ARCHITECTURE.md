@@ -12,6 +12,7 @@ rules that hold it in place are `project.catalogue-integrity`, `project.viz-comp
 catalogue/                         authored: the only description of the collection
   taxonomy.yaml                    the classification tree, any depth, display order
   labs.yaml                        comparison labs: id, title, summary, engine
+  facets.yaml                      sections across the wings: id, title, summary, tag, mode
   sources.yaml                     cited works and practice areas
   entries/<id>.md                  one algorithm: front matter + summary + reading notes
   figures/collections.yaml         figure collections of cited works (ADR 0009)
@@ -67,6 +68,8 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a bound on per-frame work | `cellWithin` / `stepsWithin` / `bounded` from `src/core/budget.ts` | `test/budget/` |
 | a plate's pace | `pace` on the `PlateCode` and a `Pacer` from `src/core/pace.ts` (an engine's plates have both); the numbers are `config/pacing.yaml` | `test/pacing.test.ts`, `test/pacing/` |
 | a comparison | a `labs.yaml` entry; entries opt in with `labs: [<id>]` | the entries that name it |
+| a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>`, listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
+| a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts` |
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
 | a classification level | a node in `taxonomy.yaml` (any depth) | the tree |
@@ -195,7 +198,11 @@ legend appears from two series, direct labels up to four, and a crosshair toolti
 
 ### Three.js
 
-3D plates run on p5's WEBGL renderer today. The `three` mode is reserved in the catalogue
+3D plates run on p5's WEBGL renderer today, or compute every pixel themselves: the rendering
+wing's plates cast, trace, sample and march rays on the CPU in `src/plates/_shared/raytrace/`
+and paint a `Raster` row by row, coarse rows first, within a fixed amount of work a frame, so
+their counts are exact and the same in a test as on the page. Both kinds are gathered by the
+facet `#/3d`. The `three` mode is reserved in the catalogue
 (`mode: three`) for engines whose scenes outgrow it; adding it means one renderer path in
 `src/core/stage.ts`, which stays the only place a canvas is created.
 
@@ -231,6 +238,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 |-------|------|
 | `#/` | the collection |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
+| `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
 | `#/lab/<id>?seed=<n>&<key>=<value>` | a lab, with the same query |
 | `#/flow?g=<graph>` or `#/flow?preset=<id>` | the flow editor: a typed graph, carried as its canonical document (ADR 0011) |

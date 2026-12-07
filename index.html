@@ -95,7 +95,7 @@
       <div class="space-y-2 divide-y divide-gray-200 dark:divide-gray-700">
         <ul class="pb-2 space-y-1 font-medium">
           <li>
-            <a href="#/" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'browse' && !nodeKey ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'browse' && !nodeKey ? 'page' : null">
+            <a href="#/" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'browse' && !nodeKey && !facetId ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'browse' && !nodeKey && !facetId ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Collection</span>
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="facts.live + ' / ' + (facts.live + facts.planned)"></span>
@@ -107,6 +107,16 @@
               <span class="flex-1 ml-3 whitespace-nowrap">Flow</span>
             </a>
           </li>
+          <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
+          <template x-for="f in facets" :key="'facet-' + f.id">
+            <li>
+              <a :href="'#/' + f.id" :data-facet-link="f.id" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="facetId === f.id ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="facetId === f.id ? 'page' : null">
+                <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v9m0 0 8-4.5M12 12l-8-4.5"></path></svg>
+                <span class="flex-1 ml-3 whitespace-nowrap" x-text="f.title"></span>
+                <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="f.items.length"></span>
+              </a>
+            </li>
+          </template>
           <template x-for="w in wings" :key="w.key">
             <li>
               <div class="flex items-center">
@@ -179,6 +189,14 @@
                 algoglyph
               </a>
             </li>
+            <template x-if="facet">
+              <li aria-current="page">
+                <div class="flex items-center">
+                  <svg class="w-6 h-6 text-gray-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
+                  <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400" x-text="facet.title"></span>
+                </div>
+              </li>
+            </template>
             <template x-for="(t, i) in trail" :key="t.key">
               <li :aria-current="i === trail.length - 1 ? 'page' : null">
                 <div class="flex items-center">
@@ -192,7 +210,7 @@
         </nav>
 
         <!-- Home -->
-        <template x-if="!nodeKey && !query.trim()">
+        <template x-if="!nodeKey && !facetId && !query.trim()">
           <div>
             <!-- Hero: adapted from the Pro marketing hero (illustration + default blocks) -->
             <div class="grid gap-6 p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 lg:grid-cols-12 lg:gap-8 dark:bg-gray-800">
@@ -241,6 +259,32 @@
                 </template>
               </dl>
             </section>
+
+            <!-- Facets: each a section across the wings with a preview of every plate in it -->
+            <template x-for="f in facets" :key="'home-facet-' + f.id">
+              <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" :aria-labelledby="'facet-title-' + f.id" :data-facet-home="f.id">
+                <div class="items-end justify-between gap-4 mb-4 sm:flex">
+                  <div class="max-w-3xl">
+                    <h2 :id="'facet-title-' + f.id" class="mb-1 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white" x-text="f.title"></h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400" x-text="f.summary"></p>
+                  </div>
+                  <a :href="'#/' + f.id" class="inline-flex items-center justify-center px-4 py-2 mt-3 text-sm font-medium text-center text-white rounded-lg shrink-0 sm:mt-0 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                    <span x-text="'All ' + f.items.length + ' plates'"></span>
+                    <svg class="w-4 h-4 ml-2 -mr-1" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"></path></svg>
+                  </a>
+                </div>
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  <template x-for="e in f.items" :key="'home-facet-' + f.id + '-' + e.id">
+                    <a :href="'#/p/' + e.id" class="block overflow-hidden rounded-lg group ring-1 ring-gray-200 hover:ring-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:ring-gray-700 dark:focus:ring-primary-800">
+                      <span class="relative block overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-900" :data-thumb="e.id">
+                        <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
+                      </span>
+                      <span class="block px-2 py-1.5 text-xs font-medium text-gray-900 truncate dark:text-white" x-text="e.title"></span>
+                    </a>
+                  </template>
+                </div>
+              </section>
+            </template>
 
             <!-- Wings: one card per top-level node, with its shelves and how far it is built -->
             <section class="mb-6" aria-labelledby="wings-title">
@@ -295,11 +339,11 @@
         </template>
 
         <!-- A node (wing or shelf), or search results -->
-        <template x-if="nodeKey || query.trim()">
+        <template x-if="nodeKey || facetId || query.trim()">
           <div>
             <div class="mb-4">
-              <h1 id="browse-title" class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : 'Search'"></h1>
-              <p class="max-w-3xl mt-2 text-base text-gray-500 dark:text-gray-400" x-text="node ? node.summary : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
+              <h1 id="browse-title" class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : 'Search'"></h1>
+              <p class="max-w-3xl mt-2 text-base text-gray-500 dark:text-gray-400" x-text="node ? node.summary : facet ? facet.summary : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
             </div>
 
             <!-- Shelves below this node: chips that scroll sideways on a phone -->
