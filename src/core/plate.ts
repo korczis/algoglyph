@@ -129,6 +129,8 @@ export interface Sim {
    * without advancing again. Without it a Step draws one frame at the plate's pace.
    */
   step?(): void;
+  /** Take the run to its end at once (an experiment's Skip to the result); the next draw shows it. */
+  finish?(): void;
   /** The run's pace as it stands (src/core/pace.ts): every paced plate reports it. */
   pace?(): PaceReport;
 }

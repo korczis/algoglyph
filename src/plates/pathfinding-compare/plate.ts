@@ -10,7 +10,6 @@ import { outcome, QUESTIONS } from './explain';
 import { FRONTIER, PROCESSED, Replay } from './replay';
 import { GOAL_X, HEIGHT, MAPS, request, START, WIDTH, type Heuristic, type MapKind } from './scenario';
 
-/** Canvases narrower than this stack the two grids; wider ones put them side by side. */
 /**
  * The factor a panel's title and counter are drawn at so that both, with a gap of half a title
  * height between them, fit `width`: 1 when they already fit, never below 0.5.
@@ -20,11 +19,40 @@ export function headerScale(titleWidth: number, counterWidth: number, titleH: nu
   return need <= width ? 1 : Math.max(0.5, width / need);
 }
 
+/** WCAG relative luminance of an sRGB colour. */
+const luminance = (c: RGB) => {
+  const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/** The WCAG contrast ratio of two colours, 1 to 21. */
+export function contrast(a: RGB, b: RGB): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * `colour` moved towards `fg` until it stands at least 3:1 off `bg` (WCAG 1.4.11): the palette's
+ * bright end, which marks the queue, vanished on the light theme's paper.
+ */
+export function legible(colour: RGB, bg: RGB, fg: RGB): RGB {
+  for (let t = 0; t < 1; t += 0.1) {
+    const c = mix(colour, fg, t);
+    if (contrast(c, bg) >= 3) return c;
+  }
+  return fg;
+}
+
+/** Canvases narrower than this stack the two grids; wider ones put them side by side. */
 export const STACK_BELOW = 640;
 const WIDE = 2.3;
-const TALL = 0.78;
+// tall enough that a phone's grids take the canvas's whole width
+const TALL = 0.64;
+// the widest counter a run can show: the header's size is fixed by it, so it never changes mid-run
+const WIDEST_COUNTER = `processed ${WIDTH * HEIGHT} · queue 99`;
 
 const ESTIMATE: Record<Heuristic, string> = { manhattan: 'Manhattan distance', zero: 'h = 0' };
+const SHORT: Record<Heuristic, string> = { manhattan: 'Manhattan', zero: 'h = 0' };
 
 const costText = (r: Replay) => !r.done ? 'searching…'
   : r.run.status === 'found' ? `${r.run.cost} moves` : 'no path';
@@ -61,7 +89,7 @@ export const pathfindingCompare: PlateCode = {
     const walls = new Uint8Array(WIDTH * HEIGHT);
     for (const [x, y] of req.grid.walls) walls[y * WIDTH + x] = 1;
     const replays = result ? [new Replay(result.dijkstra, WIDTH, HEIGHT), new Replay(result.astar, WIDTH, HEIGHT)] : [];
-    const titles = ['Dijkstra', `A* (${ESTIMATE[heuristic]})`];
+    const titles = ['Dijkstra', `A* (${SHORT[heuristic]})`];
     const pacer = new Pacer('replay', 'shared steps', 1);
     pacer.start(result ? Math.max(Replay.length(result.dijkstra, WIDTH, HEIGHT), Replay.length(result.astar, WIDTH, HEIGHT)) : 0);
     // draws that show the state without advancing it. The first frame shows the start: p5 draws
@@ -86,16 +114,16 @@ export const pathfindingCompare: PlateCode = {
       const free: RGB = mix(ctx.bg, ctx.fg, 0.07);
       const wall: RGB = mix(ctx.bg, ctx.fg, 0.72);
       const seen: RGB = mix(ctx.bg, ramp(pal, 0.55), 0.75);
-      const ring: RGB = ramp(pal, 0.95);
+      const ring = legible(ramp(pal, 0.95), free, ctx.fg);
       p.noStroke();
       p.fill(...ctx.fg);
       // the title and the counter share one line: both shrink together until they fit the grid's
-      // width (a stacked phone layout overlapped them at 390 px)
+      // width, by one factor for the two panels, so their headers match
       const counter = `processed ${r.processed} · queue ${r.frontier}`;
       p.textSize(titleH * 0.8);
-      const tw = p.textWidth(title);
+      const tw = Math.max(...titles.map((t) => p.textWidth(t)));
       p.textSize(titleH * 0.62);
-      const k = headerScale(tw, p.textWidth(counter), titleH, gw);
+      const k = headerScale(tw, p.textWidth(WIDEST_COUNTER), titleH, gw);
       p.textAlign(p.LEFT, p.TOP);
       p.textSize(titleH * 0.8 * k);
       p.text(title, ox, y0);
@@ -156,7 +184,8 @@ export const pathfindingCompare: PlateCode = {
       p.fill(...ctx.fg);
       p.textAlign(p.LEFT, p.TOP);
       p.textSize(titleH * 0.66);
-      p.text(r.done ? (r.run.status === 'found' ? `path: ${r.run.cost} moves` : 'no path') : 'searching…',
+      p.text(r.done ? (r.run.status === 'found' ? `path: ${r.run.cost} moves` : 'no path')
+        : r.processed ? 'searching…' : 'not started',
         ox, oy + gh + titleH * 0.25);
     };
 
@@ -165,11 +194,11 @@ export const pathfindingCompare: PlateCode = {
       const items: [string, (x: number, yy: number, s: number) => void][] = [
         ['wall', (x, yy, s) => { p.noStroke(); p.fill(...mix(ctx.bg, ctx.fg, 0.72)); p.rect(x, yy, s, s); }],
         ['processed', (x, yy, s) => { p.noStroke(); p.fill(...mix(ctx.bg, ramp(pal, 0.55), 0.75)); p.rect(x, yy, s, s); p.fill(...ctx.fg); p.circle(x + s / 2, yy + s / 2, s * 0.2); }],
-        ['in the queue', (x, yy, s) => { p.noFill(); p.stroke(...ramp(pal, 0.95)); p.strokeWeight(1.5); p.rect(x + s * 0.15, yy + s * 0.15, s * 0.7, s * 0.7); }],
+        ['in the queue', (x, yy, s) => { p.noFill(); p.stroke(...legible(ramp(pal, 0.95), ctx.bg, ctx.fg)); p.strokeWeight(1.5); p.rect(x + s * 0.15, yy + s * 0.15, s * 0.7, s * 0.7); }],
         ['path', (x, yy, s) => { p.stroke(...ctx.fg); p.strokeWeight(Math.max(2, s * 0.3)); p.line(x, yy + s / 2, x + s, yy + s / 2); }],
         ['S start · G goal', () => {}],
       ];
-      p.textSize(size * 0.85);
+      p.textSize(size * 0.92);
       let x = 12;
       let yy = y;
       for (const [label, mark] of items) {
@@ -205,6 +234,10 @@ export const pathfindingCompare: PlateCode = {
         advance();
         manual = 2;
       },
+      finish() {
+        while (replays.length && !done()) advance();
+        manual = 2;
+      },
       draw() {
         if (manual > 0) manual--;
         else {
@@ -221,7 +254,7 @@ export const pathfindingCompare: PlateCode = {
           return;
         }
         const stacked = ctx.width < STACK_BELOW;
-        const legendSize = Math.max(10, Math.min(14, ctx.width / 60));
+        const legendSize = Math.max(13, Math.min(15, ctx.width / 55));
         const legendH = (legendSize + 6) * (stacked ? 2 : 1) + 10;
         const m = 10;
         const h = ctx.height - legendH - m;

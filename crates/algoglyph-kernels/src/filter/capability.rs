@@ -157,11 +157,11 @@ pub fn validate(req: &FilterRequest) -> Result<(), ContractError> {
     }
     for (name, v) in [("min_cutoff", req.min_cutoff), ("d_cutoff", req.d_cutoff)] {
         if !(CUTOFF_HZ.0..=CUTOFF_HZ.1).contains(&v) {
-            return refuse(Reason::InvalidParameter, name, format!("{v} Hz is not from {} to {} Hz", CUTOFF_HZ.0, CUTOFF_HZ.1));
+            return refuse(Reason::InvalidParameter, name, format!("{v:?} Hz is not from {} to {} Hz", CUTOFF_HZ.0, CUTOFF_HZ.1));
         }
     }
     if !(0.0..=MAX_BETA).contains(&req.beta) {
-        return refuse(Reason::InvalidParameter, "beta", format!("{} is not from 0 to {MAX_BETA}", req.beta));
+        return refuse(Reason::InvalidParameter, "beta", format!("{:?} is not from 0 to {MAX_BETA}", req.beta));
     }
     let (n, c) = (req.t_ms.len(), req.channels.len());
     if n == 0 || c == 0 {
@@ -188,11 +188,11 @@ pub fn validate(req: &FilterRequest) -> Result<(), ContractError> {
     let mut clock = req.t_ms[0];
     for (k, &t) in req.t_ms.iter().enumerate() {
         if !(-MAX_ABS_T_MS..=MAX_ABS_T_MS).contains(&t) {
-            return refuse(Reason::ValueOutOfRange, &format!("t_ms[{k}]"), format!("{t} ms lies beyond {MAX_ABS_T_MS} ms"));
+            return refuse(Reason::ValueOutOfRange, &format!("t_ms[{k}]"), format!("{t:?} ms lies beyond {MAX_ABS_T_MS} ms"));
         }
         if t > clock {
             if t - clock < MIN_STEP_MS {
-                let message = format!("time advances by {} ms; at least {MIN_STEP_MS}, or not at all", t - clock);
+                let message = format!("time advances by {:?} ms; at least {MIN_STEP_MS}, or not at all", t - clock);
                 return refuse(Reason::StepTooSmall, &format!("t_ms[{k}]"), message);
             }
             clock = t;
