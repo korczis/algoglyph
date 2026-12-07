@@ -8,13 +8,9 @@
 //!   ag_fluid_checksum(h) -> f64                  ag_fluid_free(h)
 //! ```
 //!
-//! The sorting kernels' half of the ABI (`ag_sort_*`) lives in `sorting/abi.rs`, behind the
-//! `sorting` feature. The pathfinding capability's half (`ag_path_*`) lives in
-//! `pathfinding/abi.rs`, behind the `pathfinding` feature.
-
-#[cfg(feature = "sorting")]
-#[path = "sorting/abi.rs"]
-pub mod sorting;
+//! This is the fluid's part, behind the `fluids` feature. Each other kernel keeps its own beside
+//! its code, behind its own feature: `ag_sort_*` in `sorting/abi.rs`, `ag_path_*` in
+//! `pathfinding/abi.rs`, `ag_euro_*` in `filter/abi.rs`.
 
 use crate::fluids::{scenario, Fluid};
 

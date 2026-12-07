@@ -34,12 +34,15 @@ those as a defect.
   registry come `public/capabilities.json` (`just capabilities`), `GET /capabilities`,
   `/openapi.json`, MCP `tools/list` and the Rhai functions. `capabilities export --check` fails
   when the committed manifest differs from what the registry derives.
+- A kernel stands alone: each is behind a cargo feature, and one taken with
+  `default-features = false` brings no other kernel, dependency or export
+  (`scripts/kernel-alone.sh`, for `one-euro`).
 - Dynamic: a host exposes exactly the capabilities its registry holds; an unknown id is refused
   as `unknown_capability` (HTTP 404, MCP -32602, Rhai a thrown map, CLI exit 1).
 - One fixture: a capability's reference request and its native outputs (summary and trace) are
   committed under `crates/algoglyph-kernels/fixtures/<capability>/` and regenerated only by the
   kernel's ignored writer test. The wasm build reproduces them byte for byte
-  (`test/pathfinding-compare.test.ts`); `crates/algoglyph-cli/tests/capabilities.rs` runs the real
+  (`test/pathfinding-compare.test.ts`, `test/one-euro-filter.test.ts`); `crates/algoglyph-cli/tests/capabilities.rs` runs the real
   binary's `invoke`, Rhai, HTTP and MCP against them; the official MCP SDK does too
   (`examples/pathfinding/mcp-client.mjs`).
 - Linked both ways: a catalogue entry names its capability (`capability:`), the manifest lists
@@ -54,5 +57,5 @@ those as a defect.
 
 `cargo test -p algoglyph-kernels -p algoglyph-runtime -p algoglyph-cli`,
 `algoglyph capabilities export --check`, `node examples/pathfinding/mcp-client.mjs`,
-`npx vitest run test/pathfinding-compare.test.ts`, `node scripts/catalogue.mjs --check` and the
+`npx vitest run test/pathfinding-compare.test.ts test/one-euro-filter.test.ts`, `node scripts/catalogue.mjs --check` and the
 browser gate's experiment walkthrough, in `npm run verify` and in CI before every deploy.

@@ -29,6 +29,9 @@ use std::collections::BinaryHeap;
 
 use serde::{Deserialize, Serialize};
 
+pub use crate::contract::{ErrorCode, MAX_REQUEST_BYTES};
+use crate::contract::{self, Refusal};
+
 #[cfg(target_arch = "wasm32")]
 pub mod abi;
 
@@ -38,8 +41,6 @@ pub const CAPABILITY_ID: &str = "algoglyph.pathfinding.compare";
 pub const CONTRACT_VERSION: u32 = 1;
 /// The largest side of the grid, in cells.
 pub const MAX_SIDE: u32 = 64;
-/// The largest request, in bytes, read before parsing.
-pub const MAX_REQUEST_BYTES: usize = 1 << 20;
 
 /// The rules of version 1 in words, for the capability's descriptor; the tests hold the code
 /// to each of them.
@@ -217,19 +218,6 @@ pub struct CompareResult {
     pub findings: Findings,
 }
 
-/// The class of a refusal: stable across versions and identical on every interface.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "snake_case")]
-pub enum ErrorCode {
-    /// The request is not a valid input of this contract.
-    InvalidInput,
-    /// The request is valid in shape but larger than the limits allow.
-    LimitExceeded,
-    /// The request asks for a contract version this build does not implement.
-    UnsupportedVersion,
-}
-
 /// Why, within the class: also stable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -265,9 +253,14 @@ impl Reason {
         Reason::GoalOnWall,
         Reason::UnsupportedVersion,
     ];
+}
 
-    /// The class a reason belongs to.
-    pub fn code(self) -> ErrorCode {
+impl Refusal for Reason {
+    const MALFORMED: Self = Reason::MalformedRequest;
+    const TOO_LARGE: Self = Reason::RequestTooLarge;
+    const UNSUPPORTED: Self = Reason::UnsupportedVersion;
+
+    fn code(self) -> ErrorCode {
         match self {
             Reason::GridTooLarge | Reason::RequestTooLarge => ErrorCode::LimitExceeded,
             Reason::UnsupportedVersion => ErrorCode::UnsupportedVersion,
@@ -276,41 +269,8 @@ impl Reason {
     }
 }
 
-/// A refusal: the class, the reason, the field it concerns and a sentence for a person.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct ContractError {
-    pub code: ErrorCode,
-    pub reason: Reason,
-    /// The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.
-    #[cfg_attr(feature = "schema", schemars(required))]
-    pub field: Option<String>,
-    pub message: String,
-}
-
-impl ContractError {
-    pub fn new(reason: Reason, field: Option<&str>, message: impl Into<String>) -> Self {
-        ContractError {
-            code: reason.code(),
-            reason,
-            field: field.map(str::to_owned),
-            message: message.into(),
-        }
-    }
-}
-
-impl std::fmt::Display for ContractError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let code = serde_json::to_value(self.code).unwrap_or_default();
-        let code = code.as_str().unwrap_or("error");
-        match &self.field {
-            Some(field) => write!(f, "{code}: {field}: {}", self.message),
-            None => write!(f, "{code}: {}", self.message),
-        }
-    }
-}
-
-impl std::error::Error for ContractError {}
+/// A refusal of this contract.
+pub type ContractError = contract::ContractError<Reason>;
 
 /// A validated problem: the grid as a wall mask, with the start and goal inside it and free.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -363,14 +323,7 @@ fn inside(c: Cell, width: u32, height: u32) -> bool {
 /// passes here: a direct call from Rust as much as a request through any transport.
 pub fn validate(req: &CompareRequest) -> Result<Problem, ContractError> {
     if req.contract_version != CONTRACT_VERSION {
-        return Err(ContractError::new(
-            Reason::UnsupportedVersion,
-            Some("contract_version"),
-            format!(
-                "contract version {} is not implemented; this build implements {CONTRACT_VERSION}",
-                req.contract_version
-            ),
-        ));
+        return Err(ContractError::unsupported(req.contract_version, CONTRACT_VERSION));
     }
     let GridSpec { width, height, walls } = &req.grid;
     let (width, height) = (*width, *height);
@@ -538,67 +491,17 @@ pub fn compare(req: &CompareRequest) -> Result<CompareResult, ContractError> {
 
 /// The one textual entry point: cap the size, parse, validate and run.
 pub fn handle(input: &str) -> Result<CompareResult, ContractError> {
-    if input.len() > MAX_REQUEST_BYTES {
-        return Err(too_large(input.len()));
-    }
-    let malformed = |e: serde_json::Error| ContractError::new(Reason::MalformedRequest, None, e.to_string());
-    let value: serde_json::Value = serde_json::from_str(input).map_err(malformed)?;
-    // the version is read before the shape: a request of another version may carry fields this
-    // one does not know, and is refused as unsupported_version, not as malformed
-    if let Some(v) = value.get("contract_version") {
-        if v.as_u64() != Some(u64::from(CONTRACT_VERSION)) && v.is_number() {
-            return Err(ContractError::new(
-                Reason::UnsupportedVersion,
-                Some("contract_version"),
-                format!("contract version {v} is not implemented; this build implements {CONTRACT_VERSION}"),
-            ));
-        }
-    }
-    let req: CompareRequest = serde_json::from_value(value).map_err(malformed)?;
-    compare(&req)
+    compare(&contract::parse(input, CONTRACT_VERSION)?)
 }
 
-/// The refusal of a request of `len` bytes past [`MAX_REQUEST_BYTES`], whoever measured it: the
-/// kernel on a string, a transport on bytes it would not decode (HTTP, the wasm ABI, the CLI).
-pub fn too_large(len: usize) -> ContractError {
-    ContractError::new(
-        Reason::RequestTooLarge,
-        None,
-        format!("the request is {len} bytes; at most {MAX_REQUEST_BYTES} are read"),
-    )
-}
-
-/// [`respond`] for raw bytes: past the cap refused as too large before any decoding, then
-/// refused as malformed when not UTF-8, so where a transport cuts a body never changes the code.
-pub fn respond_bytes(bytes: &[u8], len: usize) -> String {
-    if len > MAX_REQUEST_BYTES {
-        return envelope(Err(too_large(len)));
-    }
-    match std::str::from_utf8(bytes) {
-        Ok(text) => respond(text),
-        Err(e) => envelope(Err(ContractError::new(Reason::MalformedRequest, None, format!("the request is not UTF-8: {e}")))),
-    }
-}
-
-/// The result envelope every in-process client can read: `{"ok":true,"result":…}` or
-/// `{"ok":false,"error":…}`. The wasm module returns exactly this text.
-#[derive(Serialize)]
-#[serde(untagged)]
-enum Envelope {
-    Ok { ok: bool, result: CompareResult },
-    Err { ok: bool, error: ContractError },
-}
-
+/// [`handle`] in the envelope the wasm module returns.
 pub fn respond(input: &str) -> String {
-    envelope(handle(input))
+    contract::envelope(handle(input))
 }
 
-fn envelope(r: Result<CompareResult, ContractError>) -> String {
-    let env = match r {
-        Ok(result) => Envelope::Ok { ok: true, result },
-        Err(error) => Envelope::Err { ok: false, error },
-    };
-    serde_json::to_string(&env).expect("the result types always serialise")
+/// [`respond`] for raw bytes ([`contract::respond_bytes`]).
+pub fn respond_bytes(bytes: &[u8], len: usize) -> String {
+    contract::respond_bytes(bytes, len, handle)
 }
 
 #[cfg(test)]

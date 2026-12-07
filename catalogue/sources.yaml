@@ -50,6 +50,11 @@ sources:
     author: Paul M. Fitts
     year: 1954
     kind: paper
+  - id: casiez-roussel-vogel-2012
+    title: '1 € filter: a simple speed-based low-pass filter for noisy input in interactive systems (Proceedings of CHI 2012, 2527–2530)'
+    author: Géry Casiez, Nicolas Roussel, Daniel Vogel
+    year: 2012
+    kind: paper
   - id: flash-hogan-1985
     title: The coordination of arm movements, an experimentally confirmed mathematical model (Journal of Neuroscience 5(7), 1688–1703)
     author: Tamar Flash, Neville Hogan
