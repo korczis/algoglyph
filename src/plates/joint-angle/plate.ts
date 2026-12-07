@@ -117,7 +117,7 @@ export const jointAngle: PlateCode = {
         // the two panels: the arm, and the histogram of what it reads
         const wide = W >= 640;
         const pad = size * 1.2;
-        const legendH = size * 2.4;
+        const legendH = wide ? size * 2.4 : size * 5.4;
         const armBox = wide ? { x: pad, y: pad, w: W * 0.52 - pad, h: H - legendH - pad }
           : { x: pad, y: pad, w: W - 2 * pad, h: (H - legendH) * 0.55 - pad };
         const histBox = wide ? { x: W * 0.56, y: pad * 2, w: W * 0.44 - pad, h: H - legendH - pad * 3.5 }
@@ -213,7 +213,7 @@ export const jointAngle: PlateCode = {
         p.textAlign(p.RIGHT, p.TOP);
         p.text(`${hi.toFixed(1)}°`, histBox.x + histBox.w, histBox.y + histBox.h + 4);
 
-        const ly = H - legendH / 2 - (wide ? 0 : size * 0.6);
+        const ly = wide ? H - legendH / 2 : H - legendH + size * 1.1;
         legend(p, ctx, pad, ly, W - pad, size, [
           { label: 'the elbow’s angle', mark: (x, y, s) => { p.stroke(...ctx.fg); p.strokeWeight(2); p.line(x + s * 0.9, y - s * 0.6, x + s * 0.9, y + s * 0.6); } },
           { label: 'mean read', mark: (x, y, s) => { p.stroke(...ink); p.strokeWeight(2.5); p.line(x + s * 0.9, y - s * 0.6, x + s * 0.9, y + s * 0.6); } },

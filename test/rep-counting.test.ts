@@ -126,7 +126,7 @@ describe('rep-counting: the plate', () => {
     m.run(5);
     // strip: lo 50°, hi 180°, from y0 to y0 + h; read the geometry back from the upper line's drag
     const W = 390; const H = Math.round(W / plate.aspectAt!(W)); const size = 10; const pad = 12;
-    const y0 = pad + size * 1.6 + size * 5.5; const h = H - size * 4.4 - pad * 2 - size * 3.6 - size * 5.5;
+    const y0 = pad + size * 2.6 + size * 6.8; const h = H - size * 4.4 - pad * 2 - size * 4.6 - size * 6.8;
     const yOf = (v: number) => y0 + h - (h * (v - 50)) / 130;
     m.sim.pressed!(100, yOf(150));
     m.sim.dragged!(100, yOf(160));

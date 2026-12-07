@@ -152,12 +152,13 @@ export const punchImpulse: PlateCode = {
         // the scene: the fist and the target where they are now, the camera's frames as ghosts
         const xs = [position(im, 'fist', from, c.v), position(im, 'target', to, c.v) + 0.1];
         const sx0 = Math.min(...xs) - 0.06; const sx1 = Math.max(...xs) + 0.05;
-        const sc = { x: pad, w: W - 2 * pad, y: pad + size * 1.4, h: sceneH - size * 2 };
+        const sc = { x: pad, w: W - 2 * pad, y: pad + size * 1.4, h: sceneH - size * 2.4 };
         const mx = (v: number) => sc.x + (sc.w * (v - sx0)) / (sx1 - sx0);
         const pxm = sc.w / (sx1 - sx0);
-        const rf = Math.min(sc.h * 0.32, 0.05 * pxm * Math.cbrt(c.m / 2.9));
-        const rt = Math.min(sc.h * 0.45, 0.08 * pxm * Math.cbrt(c.M / 5));
-        const cy = sc.y + sc.h / 2;
+        // the bodies' sizes follow their masses, kept small enough to leave room for their names
+        const rf = Math.min(sc.h * 0.26, 0.05 * pxm * Math.cbrt(c.m / 2.9));
+        const rt = Math.min(sc.h * 0.34, 0.08 * pxm * Math.cbrt(c.M / 5));
+        const cy = sc.y + sc.h * 0.4;
         p.noStroke(); p.fill(...ctx.fg); p.textSize(size); p.textAlign(p.LEFT, p.BOTTOM);
         p.text(`slow motion: ${((to - from) * 1000).toFixed(0)} ms of contact window over the replay`, sc.x, sc.y - size * 0.2);
         p.stroke(...dim); p.strokeWeight(1); p.line(sc.x, cy + Math.max(rf, rt) + 4, sc.x + sc.w, cy + Math.max(rf, rt) + 4);
@@ -175,8 +176,10 @@ export const punchImpulse: PlateCode = {
         }
         p.noStroke(); p.textSize(size * 0.85); p.textAlign(p.CENTER, p.TOP);
         p.fill(...ctx.fg);
-        p.text(`fist ${c.m} kg`, x1 - rf, cy + Math.max(rf, rt) + 6);
-        p.text(`target ${c.M} kg`, x2 + rt, cy + Math.max(rf, rt) + 6 + (Math.abs(x2 + rt - x1 + rf) < size * 7 ? size : 0));
+        const ly = cy + Math.max(rf, rt) + 8;
+        const close = Math.abs(x2 + rt - (x1 - rf)) < size * 8;
+        p.text(`fist ${c.m} kg`, x1 - rf, ly);
+        p.text(`target ${c.M} kg`, x2 + rt + (close ? size * 3 : 0), ly);
 
         // the force against time, the impulse as the area under it, the camera's frames and estimate
         const fTop = sceneH + size * 1.6;

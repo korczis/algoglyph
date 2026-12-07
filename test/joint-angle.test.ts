@@ -144,7 +144,7 @@ describe('joint-angle: the plate', () => {
     // the elbow sits at 55 % across and down the arm panel (type 10 px, padding 12, legend 24);
     // point straight to its right
     const H = Math.round(390 / plate.aspectAt!(390));
-    const ex = 12 + (390 - 24) * 0.55; const ey = 12 + ((H - 24) * 0.55 - 12) * 0.55;
+    const ex = 12 + (390 - 24) * 0.55; const ey = 12 + ((H - 54) * 0.55 - 12) * 0.55;
     m.sim.pressed!(ex + 60, ey);
     m.sim.dragged!(ex + 80, ey);
     expect(m.ctx.params.angle).toBe(160);

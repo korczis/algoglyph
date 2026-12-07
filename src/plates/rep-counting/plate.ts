@@ -146,17 +146,20 @@ export const repCounting: PlateCode = {
         const wide = W >= 640;
         const pad = size * 1.2;
         const legendH = wide ? size * 2.4 : size * 4.4;
-        const diagH = wide ? 0 : size * 5.5;
+        const diagH = wide ? 0 : size * 6.8;
         const span = VIEW_S * RATE;
         const first = Math.max(0, shown - span);
         const sx = pad + size * 2.6;
-        const s: Strip = { x0: sx, y0: pad + size * 1.6 + diagH, w: (wide ? W * 0.74 : W - pad) - sx, h: H - legendH - pad * 2 - size * 3.6 - diagH,
+        const s: Strip = { x0: sx, y0: pad + size * 2.6 + diagH, w: (wide ? W * 0.74 : W - pad) - sx, h: H - legendH - pad * 2 - size * 4.6 - diagH,
           lo: 50, hi: 180, first, span };
         strip = s;
         // the trigger's band, the partial line and the naive counter's line
         p.noStroke(); p.fill(...band);
         p.rect(s.x0, stripY(s, up), s.w, stripY(s, down) - stripY(s, up));
-        stripFrame(p, ctx, s, 'elbow angle, as the camera reports it', size, dim, [60, 90, 120, 150, 180], '°');
+        // the title sits above the row of counts, so the counts never cover it
+        stripFrame(p, ctx, s, '', size, dim, [60, 90, 120, 150, 180], '°');
+        p.noStroke(); p.fill(...ctx.fg); p.textSize(size); p.textAlign(p.LEFT, p.BOTTOM);
+        p.text('elbow angle, as the camera reports it', s.x0, s.y0 - size * 1.4);
         p.stroke(...ink); p.strokeWeight(1.5);
         p.line(s.x0, stripY(s, up), s.x0 + s.w, stripY(s, up));
         p.line(s.x0, stripY(s, down), s.x0 + s.w, stripY(s, down));
@@ -215,8 +218,8 @@ export const repCounting: PlateCode = {
           p.textAlign(p.CENTER, p.TOP);
           p.text(state === 'unknown' ? 'waiting for the arms to lock out' : 'Schmitt trigger', cx, cy + r * 2.9);
         } else {
-          p.textAlign(p.CENTER, p.BOTTOM);
-          p.text(`≤ ${down}° down · ≥ ${up}° up, count`, cx, cy - size * 0.4);
+          p.textAlign(p.CENTER, p.TOP);
+          p.text(`≤ ${down}° down · ≥ ${up}° up, count`, cx, cy + r + size * 0.3);
         }
 
         legend(p, ctx, pad, H - legendH + size * 1.1, W - pad, size, [
