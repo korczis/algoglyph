@@ -1,9 +1,11 @@
 import './styles/app.css';
 import Alpine from 'alpinejs';
 import 'flowbite';
-import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, figure as findFigure, lab as findLab,
+import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, facet as findFacet, facetEntries,
+  figure as findFigure, lab as findLab,
   labsUnder, linkGroups, liveCollections, node, prose, roots, routedChapters, search, source, trail, under,
-  type Chapter, type Collection, type Entry, type Figure, type Lab, type Status, type TaxNode } from './core/catalogue';
+  type Chapter, type Collection, type Entry, type Facet, type Figure, type Lab, type Status, type TaxNode,
+} from './core/catalogue';
 import { type Claim, expectationText, setupText } from './core/claims';
 import { factCards, facts, pick, spread } from './core/facts';
 import {
@@ -158,6 +160,10 @@ Alpine.data('app', () => ({
   // figure collections with a routed page (ADR 0009); none is shown before its source review
   collections: liveCollections(),
   mosaic: spread(LIVE, MOSAIC_SIZE),
+  // sections across the wings (catalogue/facets.yaml), each with its entries in catalogue order
+  facets: CATALOGUE.facets.map((f) => ({ ...f, items: facetEntries(f.id) })),
+  /** The facet the browse view shows, or '' (#/<facet id>). */
+  facetId: '',
   open: Object.fromEntries(CATALOGUE.roots.map((k) => [k, false])) as Record<string, boolean>,
   query: '',
   status: 'all' as Status | 'all',
@@ -232,6 +238,7 @@ Alpine.data('app', () => ({
 
   // ---- catalogue views -------------------------------------------------------------------
   get node(): TaxNode | undefined { return this.nodeKey ? node(this.nodeKey) : undefined; },
+  get facet(): Facet | undefined { return this.facetId ? findFacet(this.facetId) : undefined; },
   get trail(): TaxNode[] { return this.nodeKey ? trail(this.nodeKey) : []; },
   get current(): Entry | undefined {
     return this.view === 'plate' || this.view === 'figure' ? entry(this.currentId) : undefined;
@@ -260,7 +267,8 @@ Alpine.data('app', () => ({
   get currentTrail(): TaxNode[] { return this.current ? trail(this.current.taxonomy) : []; },
   children(key: string): TaxNode[] { return children(key); },
   shelves(): TaxNode[] { return this.nodeKey ? children(this.nodeKey) : []; },
-  labsHere(): Lab[] { return labsUnder(this.nodeKey); },
+  /** Labs of the wing or shelf shown (all of them for the collection); a facet shows none. */
+  labsHere(): Lab[] { return this.facetId ? [] : labsUnder(this.nodeKey); },
   runnable(id: string): boolean { return labRunnable(id); },
   labEntries(l: Lab): Entry[] { return l.entries.map((id) => entry(id)).filter(Boolean) as Entry[]; },
   sourceTitle(id: string): string { return source(id)?.title ?? id; },
@@ -295,12 +303,13 @@ Alpine.data('app', () => ({
   /** The entries the browse view lists: the node's subtree, or every match of a search. */
   shown(): Entry[] {
     const q = this.query.trim();
-    if (!this.nodeKey && !q) return [];
-    const scope = under(this.nodeKey);
-    return search(scope, q).filter((e) => this.status === 'all' || e.status === this.status);
+    if (!this.nodeKey && !this.facetId && !q) return [];
+    return search(this.scope(), q).filter((e) => this.status === 'all' || e.status === this.status);
   },
+  /** What the browse view lists before search and status: a facet's entries, or a node's subtree. */
+  scope(): Entry[] { return this.facetId ? facetEntries(this.facetId) : under(this.nodeKey); },
   scopeCount(s: Status | 'all'): number {
-    const scope = search(under(this.nodeKey), this.query.trim());
+    const scope = search(this.scope(), this.query.trim());
     return s === 'all' ? scope.length : scope.filter((e) => e.status === s).length;
   },
   pct(n: TaxNode): number { return Math.round((100 * n.live) / Math.max(1, n.live + n.planned)); },
@@ -354,6 +363,8 @@ Alpine.data('app', () => ({
     hashWriter.cancel();
     closeDrawer();
     const r = parseRoute(location.hash);
+    // a facet is a browse view of its own; every other route leaves it
+    this.facetId = r.facet ?? '';
     if (r.view !== 'flow') closeStudio();
     if (r.view === 'flow') {
       stage?.unmount();
@@ -400,7 +411,8 @@ Alpine.data('app', () => ({
       this.currentId = '';
       this.status = r.status ?? 'all';
       if (r.key) this.open[r.key.split('/')[0]] = true;
-      document.title = r.key ? `${node(r.key)?.title} · algoglyph` : 'algoglyph';
+      document.title = r.key ? `${node(r.key)?.title} · algoglyph`
+        : r.facet ? `${findFacet(r.facet)?.title} · algoglyph` : 'algoglyph';
       this.$nextTick(() => this.observeThumbs());
       return;
     }

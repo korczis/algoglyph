@@ -1708,3 +1708,58 @@ sources:
     year: 1972
     kind: paper
     url: https://doi.org/10.1086/151823
+  - id: appel-1968-shading
+    title: 'Some techniques for shading machine renderings of solids (AFIPS Spring Joint Computer Conference, 37–45)'
+    author: A. Appel
+    year: 1968
+    kind: paper
+    url: https://doi.org/10.1145/1468075.1468082
+  - id: moller-trumbore-1997
+    title: 'Fast, minimum storage ray-triangle intersection (Journal of Graphics Tools 2(1), 21–28)'
+    author: T. Möller, B. Trumbore
+    year: 1997
+    kind: paper
+    url: https://doi.org/10.1080/10867651.1997.10487468
+  - id: macdonald-booth-1990-sah
+    title: 'Heuristics for ray tracing using space subdivision (The Visual Computer 6(3), 153–166)'
+    author: J. D. MacDonald, K. S. Booth
+    year: 1990
+    kind: paper
+    url: https://doi.org/10.1007/BF01911006
+  - id: wald-2007-bvh
+    title: 'On fast construction of SAH-based bounding volume hierarchies (IEEE Symposium on Interactive Ray Tracing, 33–40)'
+    author: I. Wald
+    year: 2007
+    kind: paper
+    url: https://doi.org/10.1109/RT.2007.4342588
+  - id: whitted-1980
+    title: 'An improved illumination model for shaded display (Communications of the ACM 23(6), 343–349)'
+    author: T. Whitted
+    year: 1980
+    kind: paper
+    url: https://doi.org/10.1145/358876.358882
+  - id: schlick-1994
+    title: 'An inexpensive BRDF model for physically-based rendering (Computer Graphics Forum 13(3), 233–246)'
+    author: C. Schlick
+    year: 1994
+    kind: paper
+    url: https://doi.org/10.1111/1467-8659.1330233
+  - id: kajiya-1986
+    title: 'The rendering equation (SIGGRAPH Computer Graphics 20(4), 143–150)'
+    author: J. T. Kajiya
+    year: 1986
+    kind: paper
+    url: https://doi.org/10.1145/15886.15902
+  - id: pharr-pbrt-4
+    title: 'Physically Based Rendering: From Theory to Implementation (fourth edition)'
+    author: M. Pharr, W. Jakob, G. Humphreys
+    publisher: MIT Press
+    year: 2023
+    kind: book
+    url: https://pbr-book.org/4ed/
+  - id: hart-1996-sphere-tracing
+    title: 'Sphere tracing: a geometric method for the antialiased ray tracing of implicit surfaces (The Visual Computer 12(10), 527–545)'
+    author: J. C. Hart
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1007/s003710050084

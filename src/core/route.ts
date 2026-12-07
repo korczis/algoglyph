@@ -5,14 +5,15 @@
 //   #/p/<id>?seed=…&…      a plate; the query carries its seed and changed parameters
 //   #/lab/<id>?seed=…&…    a lab, the same query format
 //   #/flow?g=…|preset=…     the flow editor (docs/rfc/0001-typed-reactive-dag.md); g is a graph
+//   #/<facet>              a section across the wings (catalogue/facets.yaml), e.g. #/3d
 //   #/<collection>                       a figure collection (ADR 0009), e.g. #/feynman
 //   #/<collection>/<vol>/<ch>            one chapter of it, e.g. #/feynman/III/01
 //   #/<collection>/<vol>/<ch>/<fig>?…    a figure page on its plate, the plate's query format
 // Anything that does not resolve (an unknown id, a malformed percent-encoding, a figure whose
 // page is not routed) is the collection.
 import {
-  CATALOGUE, entry, figureAt, lab as findLab, node, routedChapters, type Chapter, type Collection,
-  type Status,
+  CATALOGUE, entry, facet as findFacet, figureAt, lab as findLab, node, routedChapters, type Chapter,
+  type Collection, type Status,
 } from './catalogue';
 import { parseSeed } from './share';
 
@@ -26,6 +27,8 @@ export interface Route {
   query: string;
   /** The collection's status filter, on the browse views. */
   status?: Status | 'all';
+  /** A facet's id, when the browse view shows one (catalogue/facets.yaml). */
+  facet?: string;
 }
 
 /** What the figure routes resolve against; the catalogue's own by default (tests pass fixtures). */
@@ -55,6 +58,9 @@ export function parseRoute(hash: string,
   if (parts[0] === 'flow' && parts.length === 1) return { view: 'flow', key: '', id: '', query };
   if (parts[0] === 'lab' && parts[1] && findLab(parts[1])) {
     return { view: 'lab', key: '', id: parts[1], seed, query };
+  }
+  if (parts.length === 1 && findFacet(parts[0])) {
+    return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0] };
   }
   const coll = parts[0] && !['p', 'c', 'lab', 'flow'].includes(parts[0])
     ? figures.collections.find((c) => c.id === parts[0]) : undefined;
