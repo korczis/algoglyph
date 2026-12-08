@@ -624,7 +624,8 @@ try {
         if (end.phase !== 'won') fail(where, `the race was not won by keys (${moves} moves, at cell ${end.cell}, way ${end.way})`);
         if (await p.evaluate(() => location.hash) !== hash) fail(where, `a game key reached the page's shortcuts: ${hash} became ${await p.evaluate(() => location.hash)}`);
         if (!(await p.locator('#main dl [data-readout="P1 wins"] dd').textContent().catch(() => ''))?.startsWith('1')) fail(where, 'no win read out for player 1');
-        await p.waitForTimeout(1200);
+        // the next maze opens once the hands have had time off the keys (real time, not frames)
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.next === 'ready')) fail(where, 'the next maze never became ready');
         await p.keyboard.press('Enter');
         if (!await until(() => document.querySelector('#stage canvas')?.dataset.round === '1')) fail(where, 'Enter did not open the next maze');
         if (SHOTS) await p.screenshot({ path: join(SHOTS, `game-${theme}-${w}-${e.id}.png`), fullPage: false });

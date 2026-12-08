@@ -12,8 +12,11 @@ import { MazeScene, playerColour, type Camera } from './scene';
 
 /** Cells down for cells across. */
 export const rows = (width: number): number => Math.max(4, Math.round(width * 0.75));
-/** Seconds after a win before a press opens the next maze: hands are still on the keys. */
-const AFTER_WIN = 0.8;
+/**
+ * Milliseconds after a win before a press opens the next maze: hands are still on the keys.
+ * Real time, not the game's: a slow machine steps the game slower than the clock.
+ */
+export const AFTER_WIN_MS = 800;
 const css = (c: RGB, a = 1) => `rgba(${c.map(Math.round).join(',')},${a})`;
 
 /** The race on screen, kept over a remount (theme, width, full screen) of the same maze. */
@@ -38,7 +41,9 @@ function create(p: p5, ctx: PlateContext): Sim {
   let owed = 0;
   let single = false;
   let seconds = 0;
-  let won = 0;
+  /** When the race was won (performance.now), or null while it is not. */
+  let wonAt: number | null = null;
+  const settled = () => wonAt !== null && performance.now() - wonAt >= AFTER_WIN_MS;
   let canvas: HTMLCanvasElement | null = null;
   /** Unmounted, possibly before p5's setup ran: nothing may open or step after that. */
   let disposed = false;
@@ -52,7 +57,7 @@ function create(p: p5, ctx: PlateContext): Sim {
       if (game.phase === 'ready') {
         scene?.finishCarving();
         game.start();
-      } else if (game.phase === 'won' && enter && won > AFTER_WIN) {
+      } else if (game.phase === 'won' && enter && settled()) {
         game.next();
         scene?.build(game.maze, false);
       }
@@ -238,8 +243,8 @@ function create(p: p5, ctx: PlateContext): Sim {
 
   /**
    * The state a browser test reads off the canvas (scripts/audit-ui.mjs plays the game): the
-   * phase, the round, how it is drawn, and player 1's cell with the way out from it, which is what
-   * a hint shows.
+   * phase, the round, how it is drawn, whether a press opens the next maze yet, and player 1's cell
+   * with the way out from it, which is what a hint shows.
    */
   function tell(): void {
     if (!canvas) return;
@@ -250,7 +255,7 @@ function create(p: p5, ctx: PlateContext): Sim {
       const way = wayOut(m, game.players[0].cell);
       d.way = way.slice(1).map((c, k) => ({ 1: 'R', [-1]: 'L', [m.width]: 'D', [-m.width]: 'U' })[c - way[k]]).join('');
     }
-    Object.assign(d, { phase: game.phase, round: String(game.round), cell, renderer: view ? 'three' : 'map' });
+    Object.assign(d, { phase: game.phase, round: String(game.round), cell, renderer: view ? 'three' : 'map', next: settled() ? 'ready' : 'wait' });
   }
 
   function readouts(): Stat[] {
@@ -291,7 +296,8 @@ function create(p: p5, ctx: PlateContext): Sim {
       const drives = input.drives(live ? navigator.getGamepads?.() : []);
       const before = game.phase;
       for (let k = 0; k < n; k++) game.step(drives, camera() === 'above', num(ctx.params, 'rivalSpeed'));
-      won = game.phase === 'won' ? won + n * DT : 0;
+      if (game.phase !== 'won') wonAt = null;
+      else wonAt ??= performance.now();
       if (before !== game.phase) hold();
       dress();
       picture(n);
