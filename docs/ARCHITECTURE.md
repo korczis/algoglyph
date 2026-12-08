@@ -39,6 +39,7 @@ title: Quicksort, three-way partitioning
 taxonomy: sorting/quicksort        # a leaf of taxonomy.yaml
 status: live                       # live when its code exists, planned otherwise
 engine: array                      # an engine, or custom for a bespoke plate
+schema: algoglyph.entry/v2         # the contract version; absent means v1
 labs: [sorting]                    # labs.yaml ids; the lab's engine must match
 sources: [{ id: sedgewick-aic, ref: 'Part 3: Sorting' }]
 tags: [sorting, quicksort, duplicate keys]
@@ -51,6 +52,10 @@ The first paragraph is the summary (cards, search, social text).
 
 Every further paragraph is a reading note on the plate's page.
 ```
+
+`catalogue new` scaffolds the first five keys, `schema: algoglyph.entry/v2` and one tag: the
+shelf's id or title, lowercased, whichever more of the shelf's live entries carry (the title
+when they carry neither). `test/catalogue-new.test.ts` runs it in a temporary copy of the tree.
 
 Numbering follows the taxonomy (leaf order, then `order`, then title) and changes when the
 taxonomy does; links use ids. A public tree never names a private repository, organisation or
