@@ -1,0 +1,11 @@
+{
+  "contract_version": 1,
+  "width": 12,
+  "height": 8,
+  "algorithm": "wilson",
+  "seed": 4242,
+  "format": "ascii",
+  "solution": true,
+  "cell_size": 8,
+  "wall_size": 2
+}

@@ -270,7 +270,7 @@ export function plateMode(e, source, errors) {
 }
 
 /** First segments of the site's routes (src/core/route.ts): no facet may take one. */
-export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow'];
+export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'workflow'];
 
 /**
  * Facets (catalogue/facets.yaml): sections of the collection across its wings, each the entries
@@ -291,7 +291,8 @@ export function loadFacets(dir, entries, reserved, code, errors) {
     seen.add(f.id);
     if (reserved.includes(f.id)) errors.push(`${at}: id ${f.id} is already a route of the site`);
     if (!f.title || !f.summary || !f.tag) { errors.push(`${at}: title, summary and tag are required`); continue; }
-    if (f.mode !== undefined && !MODES.includes(f.mode)) errors.push(`${at}: mode must be one of ${MODES.join(', ')}`);
+    const modes = [f.mode ?? []].flat();
+    if (!modes.every((m) => MODES.includes(m))) errors.push(`${at}: mode must be one of ${MODES.join(', ')}`);
     const members = entries.filter((e) => e.tags.includes(f.tag));
     if (!members.length) errors.push(`${at}: no entry carries the tag ${f.tag}`);
     for (const e of entries) {
@@ -301,14 +302,14 @@ export function loadFacets(dir, entries, reserved, code, errors) {
         }
       }
     }
-    if (code && f.mode) {
+    if (code) {
       for (const e of entries) {
-        if (e.mode === f.mode && !e.tags.includes(f.tag)) {
-          errors.push(`${e.file}: its plate draws in ${f.mode}, so it carries the tag ${f.tag} and belongs to the facet ${f.id}`);
+        if (modes.includes(e.mode) && !e.tags.includes(f.tag)) {
+          errors.push(`${e.file}: its plate draws in ${e.mode}, so it carries the tag ${f.tag} and belongs to the facet ${f.id}`);
         }
       }
     }
-    out.push({ id: f.id, title: f.title, summary: f.summary, tag: f.tag, mode: f.mode ?? null,
+    out.push({ id: f.id, title: f.title, summary: f.summary, tag: f.tag, modes,
       entries: members.map((e) => e.id) });
   }
   return out;

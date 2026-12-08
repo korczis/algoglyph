@@ -1,0 +1,14 @@
+from,to,cost
+A,B,13
+A,C,2
+A,D,8
+C,D,3
+C,E,9
+D,B,6
+D,E,1
+E,B,4
+E,F,5
+F,B,12
+B,F,11
+C,A,7
+G,B,10

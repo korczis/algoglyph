@@ -35,6 +35,11 @@ hand can no longer disagree with the code, and a family of algorithms shares one
 - Randomness comes only from `ctx.rnd` or a `mulberry32` seeded from `ctx.seed`; a URL with
   `?seed=` reproduces the picture.
 - Colours come from `ctx.palette()`, `ctx.bg` and `ctx.fg` (`src/core/palette.ts`).
+- A three.js scene is a `mode: 'three'` plate: the stage gives it a 2D canvas like any other, and
+  `src/core/three-view.ts` is the only place a `WebGLRenderer` is made. Such a plate renders into
+  rectangles of its own canvas through a `ThreeView`, draws a 2D picture when `ThreeView.open`
+  gives null (no WebGL 2), and implements `Sim.dispose`, which the stage calls on unmount and at
+  a thumbnail's end so the context is given back at once (`test/three-path.test.ts`).
 - `draw()` never relies on `p.frameCount` (thumbnails run several frames per p5 frame), and
   work that would block a frame for long (a lab's scaling runs, a direct-summation force pass,
   the next run of a loop) is spread over frames. A plate fits the main-thread budget of
@@ -107,4 +112,5 @@ without its catalogue entry is a blocking finding.
 `npm run catalogue -- --check` refuses code without an entry and a live entry without code;
 `test/registry.test.ts` loads every live entry; the browser gate mounts every live plate and
 lab. A reviewer checks the rest: `grep -rn "new p5\|createCanvas\|pixelDensity" src --include=*.ts`
-must name only `src/core/stage.ts`.
+must name only `src/core/stage.ts`, and `new WebGLRenderer` only `src/core/three-view.ts`
+(`test/three-path.test.ts` checks both of that and the `dispose` of every three.js plate).

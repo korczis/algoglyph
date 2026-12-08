@@ -28,13 +28,16 @@ pub const MAX_CALLS: u32 = 256;
 /// checks a native function's result against the array and map limits, so a limit below this
 /// would refuse a valid trace with an error outside the contract. Each run of a largest grid
 /// has at most `max_trace_events(MAX_SIDE²)` events and a path of at most MAX_SIDE² cells; a
-/// filtered recording has at most MAX_VALUES values in MAX_CHANNELS lists.
+/// filtered recording has at most MAX_VALUES values in MAX_CHANNELS lists; a maze's links, its largest answer, are two
+/// a passage, each a list of two coordinate pairs (7 items with its own place).
 pub fn result_items() -> usize {
     use algoglyph_kernels::filter::capability::{MAX_CHANNELS, MAX_VALUES};
+    use algoglyph_kernels::maze::capability::MAX_CELLS;
     use algoglyph_kernels::pathfinding::{max_trace_events, MAX_SIDE};
     let cells = MAX_SIDE * MAX_SIDE;
     let paths = 2 * (max_trace_events(cells) as usize + cells as usize);
-    paths.max(MAX_VALUES + MAX_CHANNELS) + 64
+    let links = 2 * 7 * MAX_CELLS as usize;
+    paths.max(MAX_VALUES + MAX_CHANNELS).max(links) + 64
 }
 
 fn run(reg: &Registry, calls: &AtomicU32, id: &str, input: Dynamic) -> Result<Dynamic, Box<EvalAltResult>> {
@@ -156,6 +159,18 @@ mod tests {
         let direct = Registry::builtin().invoke("algoglyph.filter.one-euro", &input.to_string()).unwrap();
         let out = eval(Arc::new(Registry::builtin()), "filter_one_euro(input)", Some(input)).unwrap();
         assert_eq!(out, direct);
+    }
+
+    #[test]
+    fn the_largest_maze_reaches_the_script_whole_in_every_form() {
+        for format in ["ascii", "cells", "links", "png"] {
+            let input = serde_json::json!({
+                "width": 256, "height": 256, "algorithm": "binary", "format": format, "cell_size": 3, "wall_size": 1,
+            });
+            let direct = Registry::builtin().invoke("algoglyph.maze.generate", &input.to_string()).unwrap();
+            let out = eval(Arc::new(Registry::builtin()), "maze_generate(input)", Some(input)).unwrap();
+            assert!(out == direct, "{format}");
+        }
     }
 
     #[test]

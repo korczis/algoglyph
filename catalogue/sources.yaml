@@ -1854,3 +1854,33 @@ sources:
     year: 1996
     kind: paper
     url: https://doi.org/10.1007/s003710050084
+  - id: wilson-1996
+    title: 'Generating random spanning trees more quickly than the cover time (STOC 1996, 296–303)'
+    author: D. B. Wilson
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1145/237814.237880
+  - id: broder-1989
+    title: 'Generating random spanning trees (FOCS 1989, 442–447)'
+    author: A. Broder
+    year: 1989
+    kind: paper
+    url: https://doi.org/10.1109/SFCS.1989.63516
+  - id: aldous-1990
+    title: 'The random walk construction of uniform spanning trees and uniform labelled trees (SIAM Journal on Discrete Mathematics 3(4), 450–465)'
+    author: D. J. Aldous
+    year: 1990
+    kind: paper
+    url: https://doi.org/10.1137/0403039
+  - id: buck-mazes-2015
+    title: 'Mazes for Programmers: Code Your Own Twisty Little Passages'
+    author: J. Buck
+    publisher: Pragmatic Bookshelf
+    year: 2015
+    kind: book
+  - id: maze-rs
+    title: maze-rs — maze generators, Dijkstra distances and renderers in Rust (MIT)
+    author: T. Korcak
+    year: 2017
+    kind: software
+    url: https://github.com/korczis/maze-rs
