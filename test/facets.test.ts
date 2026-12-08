@@ -36,7 +36,7 @@ describe('loadFacets', () => {
     const { facets, errors } = load(FACET(), [cube, flat, entry('ray', '2d', ['3D'])]);
     expect(errors).toEqual([]);
     expect(facets).toEqual([{ id: '3d', title: 'Three dimensions', summary: 'Every plate in three dimensions.',
-      tag: '3D', mode: null, entries: ['cube', 'ray'] }]);
+      tag: '3D', modes: [], entries: ['cube', 'ray'] }]);
   });
 
   it('is empty without a facets file', () => {
@@ -49,6 +49,9 @@ describe('loadFacets', () => {
     const { errors } = load(FACET('    mode: webgl\n'), [cube, entry('sky', 'webgl', ['physics'])]);
     expect(errors).toEqual([
       'catalogue/entries/sky.md: its plate draws in webgl, so it carries the tag 3D and belongs to the facet 3d',
+    ]);
+    expect(load(FACET('    mode: [webgl, three]\n'), [cube, entry('hall', 'three', [])]).errors).toEqual([
+      'catalogue/entries/hall.md: its plate draws in three, so it carries the tag 3D and belongs to the facet 3d',
     ]);
     // without the code (a catalogue-only read) the mode is not derived, so it is not judged
     expect(load(FACET('    mode: webgl\n'), [cube, entry('sky', 'webgl', [])], false).errors).toEqual([]);
@@ -98,9 +101,9 @@ describe('plateMode', () => {
 describe('the 3D facet', () => {
   const f = facet('3d')!;
 
-  it('gathers every plate drawn in WebGL and the four ray tracers', () => {
+  it('gathers every plate drawn in WebGL or three.js and the four ray tracers', () => {
     const ids = f.entries;
-    for (const e of CATALOGUE.entries) if (e.mode === 'webgl') expect(ids).toContain(e.id);
+    for (const e of CATALOGUE.entries) if (e.mode === 'webgl' || e.mode === 'three') expect(ids).toContain(e.id);
     for (const id of ['ray-casting-bvh', 'whitted-ray-tracing', 'path-tracing', 'sphere-tracing']) {
       expect(ids).toContain(id);
     }

@@ -16,7 +16,7 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["fluids", "sorting", "pathfinding", "one-euro-capability"]
+default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "maze"]
 # Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
 fluids = []
 # The sorting kernels (src/sorting/), ported from the sorting atlas.
@@ -33,11 +33,16 @@ pathfinding = ["contract"]
 # are fractions, so they are parsed exactly: the same request gives the same bits however often
 # a transport reads and writes it again.
 one-euro-capability = ["one-euro", "contract", "serde_json?/float_roundtrip"]
+# Mazes (src/maze/), ported from github.com/korczis/maze-rs: the capability algoglyph.maze.generate.
+maze = ["contract", "dep:base64", "dep:csscolorparser", "dep:png"]
 # JSON Schemas derived from the contracts' types, for the native tooling (algoglyph-runtime);
 # never in the wasm build.
-schema = ["pathfinding", "one-euro-capability", "dep:schemars"]
+schema = ["pathfinding", "one-euro-capability", "maze", "dep:schemars"]
 
 [dependencies]
+base64 = { version = "0.23", optional = true }
+csscolorparser = { version = "0.9", optional = true }
+png = { version = "0.18", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 schemars = { version = "1", optional = true }

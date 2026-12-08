@@ -13,6 +13,7 @@ use serde_json::{json, Value};
 const BIN: &str = env!("CARGO_BIN_EXE_algoglyph");
 const ID: &str = "algoglyph.pathfinding.compare";
 const EURO: &str = "algoglyph.filter.one-euro";
+const MAZE: &str = "algoglyph.maze.generate";
 const EURO_REFERENCE: &str = "crates/algoglyph-kernels/fixtures/one-euro/reference.json";
 
 fn root() -> PathBuf {
@@ -133,6 +134,61 @@ fn the_one_euro_filter_answers_the_same_from_invoke_and_rhai() {
     assert_eq!(v["filtered"], want["channels"][0]);
     assert!(v["worst_error"]["beta_zero"].as_f64() > v["worst_error"]["beta"].as_f64(), "{v}");
     assert_eq!(v["beta_follows_closer"], true);
+}
+
+/// The maze capability's reference request and native result, in one form.
+fn maze(format: &str) -> (Value, Value) {
+    let read = |name: String| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(root().join("crates/algoglyph-kernels/fixtures/maze").join(name)).unwrap()).unwrap()
+    };
+    let mut request = read("reference.json".into());
+    request["format"] = format.into();
+    (request, read(format!("reference.{format}.json"))["result"].clone())
+}
+
+#[test]
+fn the_maze_answers_the_same_from_invoke_rhai_and_http() {
+    let host = http_host();
+    for format in ["ascii", "cells", "links", "png"] {
+        let (request, want) = maze(format);
+        let (code, out) = algoglyph(&["capabilities", "invoke", MAZE, "-"], &request.to_string());
+        assert_eq!((code, serde_json::from_str::<Value>(&out).unwrap()), (0, want.clone()), "{format}");
+        assert_eq!(http(&host.1, "POST", &format!("/capabilities/{MAZE}/invoke"), &request.to_string()), (200, want), "{format}");
+    }
+    let (code, out) = algoglyph(&["capabilities", "rhai", "examples/maze/compare-generators.rhai"], "");
+    assert_eq!(code, 0, "{out}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["binary"]["solution_steps"], 62, "a binary tree's route never turns back: 31 + 31");
+    assert_eq!(v["wilson_walks_less"], true, "{v}");
+}
+
+#[test]
+fn the_maze_command_takes_the_flags_of_maze_rs() {
+    let (_, want) = maze("ascii");
+    let same = ["maze", "-x", "12", "-y", "8", "-a", "wilson", "--seed", "4242"];
+    let (code, out) = algoglyph(&[&same[..], &["-s"]].concat(), "");
+    assert_eq!(code, 0);
+    let steps = want["solution_steps"].as_u64().unwrap();
+    let art = want["output"]["text"].as_str().unwrap();
+    assert!(out.contains(&format!("Solution: {steps} steps\n{art}")), "{out}");
+    assert!(out.contains(&format!("Solution (Reversed): {steps} steps\n+---")), "{out}");
+    let (_, out) = algoglyph(&[&same[..], &["-f", "json"]].concat(), "");
+    let mut links = maze("links").1["output"].clone();
+    links.as_object_mut().unwrap().remove("format");
+    assert_eq!(serde_json::from_str::<Value>(&out).unwrap(), links);
+    let dir = std::env::temp_dir().join(format!("algoglyph-maze-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let png = dir.join("m.png");
+    let (code, _) = algoglyph(&[&same[..], &["-f", "png", "-n", "2", "-c", "8", "-w", "2", "-o", png.to_str().unwrap()]].concat(), "");
+    assert_eq!(code, 0);
+    assert_eq!(&std::fs::read(&png).unwrap()[..8], b"\x89PNG\r\n\x1a\n");
+    assert!(dir.join("m.4243.png").exists(), "the second maze has the next seed");
+    std::fs::remove_dir_all(dir).ok();
+    // without a seed the clock gives one; a refusal is the kernel's
+    assert_eq!(algoglyph(&["maze"], "").1.lines().count(), 11);
+    for bad in [["-x", "0"], ["-a", "prim"]] {
+        assert_eq!(algoglyph(&["maze", bad[0], bad[1]], "").0, 2);
+    }
 }
 
 #[test]

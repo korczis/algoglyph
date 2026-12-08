@@ -6,7 +6,8 @@ import type { PaceDecl, PaceReport } from './pace';
 import type { DataTable } from './data';
 import type { Palette, RGB } from './palette';
 
-export type Mode = '2d' | 'webgl';
+/** 'three' draws with three.js through src/core/three-view.ts onto a 2D canvas. */
+export type Mode = '2d' | 'webgl' | 'three';
 export type Theme = 'dark' | 'light';
 
 interface ParamBase {
@@ -139,6 +140,8 @@ export interface Sim {
   finish?(): void;
   /** The run's pace as it stands (src/core/pace.ts): every paced plate reports it. */
   pace?(): PaceReport;
+  /** Let go of what outlives the canvas (a three.js renderer, listeners on the page). */
+  dispose?(): void;
 }
 
 /** What a plate's code provides: behaviour only. Everything a person reads about the plate

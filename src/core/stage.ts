@@ -24,6 +24,7 @@ export interface MountOptions {
 }
 
 const MAX_HEIGHT_FRACTION = 0.72;
+const FULLSCREEN_HEIGHT_FRACTION = 0.92;
 const STATS_EVERY_MS = 200;
 const CHART_EVERY_MS = 600;
 
@@ -103,7 +104,8 @@ export class Stage {
   size(plate: Plate): { width: number; height: number } {
     const width = Math.max(240, Math.floor(this.host.clientWidth));
     let height = Math.round(width / (plate.aspectAt?.(width) ?? plate.aspect));
-    const cap = Math.round(window.innerHeight * MAX_HEIGHT_FRACTION);
+    const cap = Math.round(window.innerHeight
+      * (document.fullscreenElement ? FULLSCREEN_HEIGHT_FRACTION : MAX_HEIGHT_FRACTION));
     if (height > cap) height = cap;
     return { width, height };
   }
@@ -195,6 +197,7 @@ export class Stage {
 
   unmount(): void {
     this.burst = 0;
+    this.sim?.dispose?.();
     this.instance?.remove();
     this.instance = null;
     this.sim = null;
@@ -224,8 +227,10 @@ export function thumbnail(plate: Plate, params: Params, seed: number, theme: The
     const chunk = 15;
     let done = 0;
     let instance: p5 | null = null;
+    let sim: Sim | null = null;
     const finish = (fn: () => void) => {
       queueMicrotask(() => {
+        sim?.dispose?.();
         instance?.remove();
         host.remove();
         fn();
@@ -236,11 +241,12 @@ export function thumbnail(plate: Plate, params: Params, seed: number, theme: The
         ...context(plate, width, height, params, seed, theme, true, () => {}),
         unseen: () => done < frames - 1,
       };
-      const sim = plate.create(p, ctx);
+      const made = plate.create(p, ctx);
+      sim = made;
       p.setup = () => {
         p.createCanvas(width, height, renderer(p, plate));
         p.pixelDensity(1);
-        sim.setup();
+        made.setup();
       };
       p.draw = () => {
         // cut between chunks: a render left running would take the frames of the page shown now
@@ -252,7 +258,7 @@ export function thumbnail(plate: Plate, params: Params, seed: number, theme: The
         try {
           for (let k = 0; k < chunk && done < frames; k++, done++) {
             p.push();
-            sim.draw();
+            made.draw();
             p.pop();
           }
           if (done >= frames) {

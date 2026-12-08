@@ -17,6 +17,7 @@
 //! and registering it in [`Registry::builtin`]; no transport changes.
 
 pub mod http;
+pub mod maze;
 pub mod mcp;
 pub mod one_euro;
 pub mod pathfinding;
@@ -137,6 +138,7 @@ impl Registry {
         let mut r = Registry::empty();
         r.register(Box::new(pathfinding::Compare));
         r.register(Box::new(one_euro::OneEuro));
+        r.register(Box::new(maze::Generate));
         r
     }
 

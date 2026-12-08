@@ -21,6 +21,9 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
 - `scripts/audit-ui.mjs` is the gate; CI runs it in `validate` and `pages.yml` deploys only
   what passed it.
 - A new check is added to the gate, not run by hand once.
+- A game (an entry tagged `game`) is played by the gate, not only mounted: drawn by three.js,
+  started by a key and by a press on the canvas, won by keys alone along the way out, its keys
+  never reaching the page's shortcuts, and the next round opened (the `games` section).
 
 # Failure behaviour
 
