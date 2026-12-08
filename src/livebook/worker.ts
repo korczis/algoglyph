@@ -12,6 +12,9 @@ self.onmessage = async (ev: MessageEvent<{ id: number; req: LabRequest }>) => {
     const ask = await ready;
     (self as unknown as Worker).postMessage({ id, envelope: ask(req) });
   } catch (e) {
-    (self as unknown as Worker).postMessage({ id, failed: e instanceof Error ? e.message : String(e) });
+    // a trap (out of memory, unreachable) leaves the instance unusable: say so and end, so the
+    // client starts a fresh worker instead of asking a dead one
+    (self as unknown as Worker).postMessage({ id, failed: e instanceof Error ? e.message : String(e), trap: true });
+    self.close();
   }
 };

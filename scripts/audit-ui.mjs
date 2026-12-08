@@ -717,6 +717,37 @@ try {
           await bp.keyboard.type(' ');
           await bp.keyboard.press('Control+Enter');
           if (!(await until(() => /computed/.test(document.querySelector('[data-cell="metrics"] [data-cell-origin]')?.textContent ?? '')))) fail(where, 'Ctrl+Enter did not evaluate');
+          // the toolbar: Export and Evidence download, Share opens, Update lock and Cancel leave
+          // nothing running, Reset forgets every result
+          for (const [button, name] of [['[data-export]', /\.livemd$/], ['[data-evidence]', /\.evidence\.json$/]]) {
+            const [dl] = await Promise.all([bp.waitForEvent('download', { timeout: 30000 }), bp.click(button)]);
+            if (!name.test(dl.suggestedFilename())) fail(where, `${button} downloaded ${dl.suggestedFilename()}`);
+          }
+          await bp.click('[data-share-toggle]');
+          if (!(await bp.isVisible('[data-share] form'))) fail(where, 'Share did not open');
+          await bp.click('[data-update-lock]');
+          await bp.click('[data-evaluate-all]');
+          await bp.click('[data-cancel]');
+          if (!(await until(() => ![...document.querySelectorAll('[data-cell]')].some((c) => c.dataset.status === 'running'), null, 30000))) fail(where, 'Cancel left a cell running');
+          await bp.click('[data-reset]');
+          if (!(await until(() => [...document.querySelectorAll('[data-cell]')].every((c) => ['ready', 'not_evaluated'].includes(c.dataset.status)), null, 30000))) fail(where, 'Reset kept results');
+          // Source, Apply: a document with a package, its Smart Cell, and a link that must not survive
+          await bp.goto(`${base}#/book/new`, { waitUntil: 'load' });
+          await until(() => document.querySelector('[data-source-toggle]'), null, 30000);
+          await bp.click('[data-source-toggle]');
+          await bp.fill('[data-source] textarea', [
+            '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Packaged', '',
+            'A [link](javascript:alert(1)) that must render as text.', '', '## Square', '',
+            '<!-- algoglyph:{"cell":"square","kind":"package"} -->', '', '```rhai', '//! # Square', '//!', '//! A number squared.',
+            'fn example() { #{ x: 3 } }', 'fn run(i) { #{ y: i.x * i.x } }', 'fn check(i, o) { o.y == i.x * i.x }', '```', '',
+            '<!-- algoglyph:{"cell":"nine","kind":"smart","capability":"user.square","version":1} -->', '', '```json', '{"x": 9}', '```', '',
+          ].join('\n'));
+          await bp.click('[data-source] button:has-text("Apply")');
+          if (await bp.evaluate(() => document.querySelectorAll('a[href^="javascript"]').length)) fail(where, 'a javascript: link was rendered');
+          await bp.click('[data-evaluate-all]');
+          if (!(await cellsAre('evaluated'))) fail(where, 'the package and its Smart Cell did not evaluate in the browser');
+          if ((await bp.textContent('[data-cell="nine"] [data-readout="y"] dd'))?.trim() !== '81') fail(where, 'user.square(9) is not 81');
+          await bp.click('[data-revert]');
           // the runbook waits for approval, then runs the laboratory and reports
           await bp.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
           await bp.click('[data-run-runbook]');
@@ -757,6 +788,8 @@ try {
             contentType: 'application/json',
             body: JSON.stringify({ id: gid, owner: { login: 'someone' }, history: [{ version: rev }], files: { 'lab.livemd': { filename: 'lab.livemd', content: text, size: text.length } } }),
           }));
+          await bp.goto(`${base}#/book/gist/${gid}/${rev}`, { waitUntil: 'load' });
+          if (!(await until(() => /names no digest/.test(document.querySelector('[data-book-page]')?.textContent ?? ''), null, 30000))) fail(where, 'a link with no digest was not refused');
           await bp.goto(`${base}#/book/gist/${gid}/${rev}?digest=sha256:${'0'.repeat(64)}`, { waitUntil: 'load' });
           if (!(await until(() => /refused/.test(document.querySelector('[data-book-page]')?.textContent ?? ''), null, 30000))) fail(where, 'a wrong digest was not refused');
           await bp.goto(`${base}#/book/gist/${gid}/${rev}?digest=${digest}`, { waitUntil: 'load' });

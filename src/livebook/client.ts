@@ -24,11 +24,12 @@ export function workerClient(): LabClient {
   const waiting = new Map<number, Pending>();
   const start = (): Worker => {
     const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (ev: MessageEvent<{ id: number; envelope?: Envelope<unknown>; failed?: string }>) => {
+    w.onmessage = (ev: MessageEvent<{ id: number; envelope?: Envelope<unknown>; failed?: string; trap?: boolean }>) => {
       const done = waiting.get(ev.data.id);
       waiting.delete(ev.data.id);
       asked++;
-      done?.(ev.data.envelope ?? { ok: false, error: { code: 'unavailable', reason: 'lab_failed', field: null, message: ev.data.failed ?? 'the lab failed' } });
+      done?.(ev.data.envelope ?? { ok: false, error: { code: 'unavailable', reason: 'lab_failed', field: null, message: `the lab stopped: ${ev.data.failed ?? 'unknown failure'}; evaluate again` } });
+      if (ev.data.trap) stop('lab_failed', 'the lab stopped while another request ran; evaluate again');
     };
     w.onerror = (ev) => {
       ev.preventDefault();

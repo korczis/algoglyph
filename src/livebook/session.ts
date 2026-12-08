@@ -18,7 +18,7 @@
 // a branch runs beside the main line and a failed or cancelled branch touches nothing outside it.
 import { sha256Hex } from '../core/data';
 import { cells, type Cell, type Doc, type Lock, serialize } from './format';
-import { closure, downstream, fingerprints, graph, type Graph } from './graph';
+import { closure, downstream, FORBIDDEN_KEYS, fingerprints, graph, safePath, type Graph } from './graph';
 import type { LabClient } from './client';
 import type { ContractError, Envelope } from './lab';
 
@@ -68,6 +68,9 @@ export interface CellState {
   origin?: 'computed' | 'cache';
   error?: ContractError;
   reason?: string;
+  /** The fingerprint the outcome (a failure, a cancellation) is for; a failure of an earlier
+   * definition is not the cell's state now. */
+  fp?: string;
 }
 
 export interface Cache {
@@ -111,16 +114,18 @@ export const digestOf = (v: unknown): string => `sha256:${sha256Hex(stable(v))}`
 /** The value at a dotted path (`grid.width`, `path.0`). */
 export function at(v: unknown, path: string): unknown {
   if (!path) return v;
-  return path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), v);
+  return path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' && !FORBIDDEN_KEYS.has(k) && Object.hasOwn(o, k)
+    ? (o as Record<string, unknown>)[k] : undefined), v);
 }
 
 /** A copy of a map with the value at a dotted path set. */
 export function setAt(v: unknown, path: string, x: unknown): Record<string, unknown> {
+  if (!safePath(path)) throw Object.assign(new Error(`'${path}' is not a path a request may set`), { reason: 'unsafe_path' });
   const root = structuredClone((v && typeof v === 'object' ? v : {}) as Record<string, unknown>);
   const keys = path.split('.');
   let o: Record<string, unknown> = root;
   for (const k of keys.slice(0, -1)) {
-    if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+    if (!Object.hasOwn(o, k) || !o[k] || typeof o[k] !== 'object') o[k] = {};
     o = o[k] as Record<string, unknown>;
   }
   o[keys[keys.length - 1]] = x;
@@ -160,6 +165,8 @@ export class Session {
   fps = new Map<string, string>();
   readonly states = new Map<string, CellState>();
   private lanes = new Map<string, { client: LabClient; chain: Promise<unknown>; installed: Set<string> }>();
+  /** The sessions notebook cells are running now. */
+  private subs = new Set<Session>();
   private gen = 0;
   private listeners = new Set<Listener>();
   trusted: boolean;
@@ -193,6 +200,8 @@ export class Session {
   }
 
   private pin = (capability: string): string => {
+    // an installed package is a cell this one reads: its source is already in the fingerprint
+    if (capability.startsWith('user.')) return 'package';
     const c = this.card(capability);
     return c ? `${c.contract_version}|${c.cell.contract_digest}|${c.cell.origin.digest ?? c.cell.origin.version ?? ''}` : 'missing';
   };
@@ -201,7 +210,9 @@ export class Session {
   setDoc(doc: Doc): void {
     this.doc = doc;
     this.g = graph(doc);
-    this.fps = fingerprints(this.g, this.pin, this.opts.labDigest);
+    // a notebook cell's result is the run of a livebook: that livebook's text is part of it
+    this.fps = fingerprints(this.g, this.pin, this.opts.labDigest, (c) => (c.kind === 'notebook'
+      ? `sha256:${sha256Hex(this.opts.books?.(c.source.trim()) ?? '')}` : ''));
     for (const id of [...this.states.keys()]) if (!this.g.nodes.has(id)) this.states.delete(id);
     this.refresh();
     this.emit(null);
@@ -215,14 +226,19 @@ export class Session {
       const st = this.states.get(id) ?? { status: 'not_evaluated' as Status };
       const fp = this.fps.get(id)!;
       if (st.status === 'running') continue;
-      if (st.result && st.result.fp !== fp && (st.status === 'evaluated' || st.status === 'stale' || st.status === 'failed')) {
-        this.states.set(id, { ...st, status: 'stale', reason: 'its definition, or something it reads, changed since this result' });
+      const current = st.result?.fp === fp;
+      if (st.status === 'evaluated' && current) continue;
+      if ((st.status === 'failed' || st.status === 'cancelled') && (st.fp ?? st.result?.fp) === fp) continue;
+      if (st.status === 'stale' && current) {
+        // the edit was undone: the result is for this definition again
+        this.states.set(id, { status: 'evaluated', result: st.result, origin: st.origin });
         continue;
       }
-      if (st.status === 'evaluated' || st.status === 'failed' || st.status === 'cancelled' || st.status === 'stale') {
-        this.states.set(id, st);
+      if (st.result && !current && ['evaluated', 'stale', 'failed', 'cancelled'].includes(st.status)) {
+        this.states.set(id, { status: 'stale', result: st.result, origin: st.origin, reason: 'its definition, or something it reads, changed since this result' });
         continue;
       }
+      // no outcome for this definition (a failure of an earlier one included): derive it
       const kept = { ...(st.result ? { result: st.result, origin: st.origin } : {}) };
       const why = this.blockedBecause(id);
       if (why) {
@@ -253,6 +269,8 @@ export class Session {
     if (c.kind === 'smart' && c.capability && !c.capability.startsWith('user.')) {
       const card = this.card(c.capability);
       if (!card) return `this build has no capability ${c.capability}`;
+      const unknown = Object.keys(c.bind ?? {}).filter((b) => !card.cell.params.some((p) => p.path === b || p.path.startsWith(`${b}.`)));
+      if (unknown.length) return `binds ${unknown.join(', ')}, which ${unknown.length > 1 ? 'are no parameters' : 'is no parameter'} of ${c.capability}`;
       if (card.contract_version !== c.version) return `${c.capability} is version ${card.contract_version} here; the cell asks for ${c.version}`;
       const pin = this.doc.lock.capabilities[c.capability];
       if (pin && pin.contract_digest !== card.cell.contract_digest) {
@@ -414,10 +432,16 @@ export class Session {
             check: typeof r.check === 'boolean' ? r.check : null,
           };
           if (r.check === false) fail({ code: 'check_failed', reason: 'check_failed', field: null, message: `the result fails ${cap}'s own check` });
+          // a check that could not run is no evidence either way: the result is not shown as checked
+          else if (r.check && typeof r.check === 'object') fail({ code: 'check_failed', reason: 'check_error', field: null, message: `${cap}'s own check did not complete: ${r.check.error}` });
         } else fail(env.error);
       } else if (c.kind === 'rhai' || c.kind === 'assert') {
         const scope: Record<string, unknown> = {};
-        for (const d of node.deps) scope[d] = this.value(d) ?? null;
+        for (const d of node.deps) {
+          // a package it calls is installed into this lane's worker first (a fresh worker has none)
+          if (this.g.nodes.get(d)?.cell.kind === 'package') await this.ensureInstalled(node.lane, d);
+          scope[d] = this.value(d) ?? null;
+        }
         ran.input_digest = digestOf(scope);
         const env = await ask({ op: 'eval', script: c.source, scope });
         if (env.ok) {
@@ -446,9 +470,14 @@ export class Session {
         } else {
           const { parse } = await import('./format');
           const sub = new Session(parse(text), { ...this.opts, trusted: true, cache: this.opts.cache });
+          // cancelled or closed with this session: its workers end with ours
+          this.subs.add(sub);
           await sub.evaluate(sub.g.order);
           const ev = sub.evidence();
           sub.close();
+          this.subs.delete(sub);
+          // cancelled while the livebook ran: nothing more is asked, the state says cancelled
+          if (gen !== this.gen) throw Object.assign(new Error('cancelled'), { reason: 'cancelled' });
           out = { value: { livebook: ev.document.id, title: ev.document.title, digest: ev.document.digest, evidence: digestOf(ev), ...ev.summary }, views: [], prints: [], check: null, evidence: ev };
           const v = await ask({ op: 'views', value: out.value });
           if (v.ok) out.views = v.result as View[];
@@ -459,8 +488,10 @@ export class Session {
     } catch (e) {
       fail({ code: 'invalid_input', reason: (e as { reason?: string }).reason ?? 'bad_source', field: null, message: (e as Error).message });
     }
+    // the worker trapped or ran out of memory: a fresh one has none of the packages installed
+    if (error && (error as ContractError).reason === 'lab_failed') lane.installed.clear();
     if (gen !== this.gen) {
-      this.states.set(id, { status: 'cancelled', result: prev?.result, origin: prev?.origin, reason: 'cancelled while running' });
+      this.states.set(id, { status: 'cancelled', result: prev?.result, origin: prev?.origin, reason: 'cancelled while running', fp });
       this.emit(id);
       return false;
     }
@@ -476,7 +507,7 @@ export class Session {
       }
     }
     if (error && (error as ContractError).code === 'cancelled') {
-      this.states.set(id, { status: 'cancelled', result: prev?.result, origin: prev?.origin, reason: (error as ContractError).message });
+      this.states.set(id, { status: 'cancelled', result: prev?.result, origin: prev?.origin, reason: (error as ContractError).message, fp });
       lane.installed.clear();
       this.emit(id);
       return false;
@@ -487,7 +518,7 @@ export class Session {
       ...(out.evidence ? { evidence: out.evidence } : {}), output_digest: digestOf(out.value), ran,
     } : undefined;
     if (error) {
-      this.states.set(id, { status: 'failed', result, origin: 'computed', error });
+      this.states.set(id, { status: 'failed', result, origin: 'computed', error, fp });
       this.emit(id);
       return false;
     }
@@ -529,6 +560,7 @@ export class Session {
   /** Stop every lane (or one): running cells end cancelled, their workers end. */
   cancel(laneId?: string): void {
     if (laneId === undefined) this.gen++;
+    for (const sub of this.subs) sub.cancel();
     for (const [id, l] of this.lanes) {
       if (laneId !== undefined && id !== laneId) continue;
       l.client.cancel();
@@ -537,7 +569,7 @@ export class Session {
     }
     for (const [id, st] of this.states) {
       if (st.status === 'running' && (laneId === undefined || this.g.nodes.get(id)?.lane === laneId)) {
-        this.states.set(id, { ...st, status: 'cancelled', reason: 'cancelled while running' });
+        this.states.set(id, { ...st, status: 'cancelled', reason: 'cancelled while running', fp: this.fps.get(id) });
       }
     }
     this.emit(null);
@@ -555,6 +587,8 @@ export class Session {
 
   close(): void {
     this.gen++;
+    for (const sub of this.subs) sub.close();
+    this.subs.clear();
     for (const l of this.lanes.values()) l.client.close();
     this.lanes.clear();
     this.listeners.clear();
