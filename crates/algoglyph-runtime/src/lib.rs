@@ -21,6 +21,7 @@ pub mod mcp;
 pub mod one_euro;
 pub mod pathfinding;
 pub mod rhai_host;
+pub mod workflow;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -137,6 +138,7 @@ impl Registry {
         let mut r = Registry::empty();
         r.register(Box::new(pathfinding::Compare));
         r.register(Box::new(one_euro::OneEuro));
+        workflow::register(&mut r);
         r
     }
 

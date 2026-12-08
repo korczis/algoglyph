@@ -2918,6 +2918,13 @@ tool (`just capabilities list|invoke|rhai|http|mcp`), all derived from one regis
 registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
+**From intent to result.** `#/workflow` reads a sentence ("Najdi nejlevnější cestu z A do B",
+"Compare Dijkstra and A* from A to B"), derives a plan of declared steps from the facts of the
+data (a sample map, or your own CSV, where every row is a directed edge), draws the DAG, runs it
+in your browser and exports the plan with its run. The same `search`, `interpret`, `plan` and
+`run` are MCP tools of `algoglyph capabilities mcp`, so Claude Code gets the same plan identity,
+cost and expansions ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#workflow-intent--plan--run)).
+
 **Delivery.** Every push to `main` runs `.github/workflows/pages.yml` on the self-hosted runner
 `lundra-algoglyph` (ADR 0003): the full CI (`ci.yml`), then the deploy to GitHub Pages, then
 `verify.yml`, which polls the live `revision.txt` until production serves that commit. Pull
@@ -2959,6 +2966,7 @@ the Flowbite Pro verifier when present, the browser gate, `majordomus doctor`.
 | Kernels (one algorithm, no drawing) | `src/kernels/<engine>/<id>.ts` |
 | Bespoke plates | `src/plates/<id>/` |
 | Runtime capabilities: contract and engine, registry, HTTP, MCP, Rhai | `crates/algoglyph-kernels/src/{contract.rs,pathfinding/,filter/}`, `crates/algoglyph-runtime/` |
+| Workflow: catalogue, interpreter, planner, runner; the screen | `crates/algoglyph-kernels/src/workflow/`, `src/workflow/` |
 | Registry, discovered from the paths above | `src/registry.ts` |
 | Shell (Flowbite Pro markup, Alpine state) | `index.html`, `src/main.ts`, `src/styles/` |
 | Unit tests (reference values, integrator invariants) | `test/` |

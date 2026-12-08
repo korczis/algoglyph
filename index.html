@@ -107,6 +107,12 @@
               <span class="flex-1 ml-3 whitespace-nowrap">Flow</span>
             </a>
           </li>
+          <li>
+            <a href="#/workflow" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'workflow' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'workflow' ? 'page' : null">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6M4 12h4M4 18h6M14 6l3 6-3 6M17 12h3"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Intent → result</span>
+            </a>
+          </li>
           <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
           <template x-for="f in facets" :key="'facet-' + f.id">
             <li>
@@ -231,6 +237,10 @@
                   <a :href="'#/lab/' + (labs[0] ? labs[0].id : '')" x-show="labs.length" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
                     <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
                     <span x-text="labs[0] ? 'Open the ' + labs[0].title.toLowerCase() : ''"></span>
+                  </a>
+                  <a href="#/workflow" data-landing-workflow class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                    <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h6M4 12h4M4 18h6M14 6l3 6-3 6M17 12h3"></path></svg>
+                    From intent to result
                   </a>
                 </div>
               </div>
@@ -442,6 +452,19 @@
         <h1 id="flow-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Flow</h1>
         <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">Compose the collection's kernels into a typed graph. Every connection is checked, units included: seconds never meet hertz without a conversion. Every value is computed by the same code the plates run, and dragging a point in a view changes the state the graph reads.</p>
         <div id="flow-host" data-flow-host></div>
+      </section>
+
+      <!-- Intent → plan → run (src/workflow): the plan and the computation are the Rust kernel's, in a Web Worker -->
+      <section x-show="view === 'workflow'" x-cloak aria-labelledby="workflow-title">
+        <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
+            <li class="inline-flex items-center"><a href="#/" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">From intent to result</span></div></li>
+          </ol>
+        </nav>
+        <h1 id="workflow-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">From intent to result</h1>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">Say what you want computed. The page reads the intent, derives a plan from the declared steps and the facts of your data, draws it, and runs it in your browser: no server, no key, no model. Every step, binding and number below comes from that plan and that run, and the export reproduces them.</p>
+        <div id="workflow-host" data-workflow-host></div>
       </section>
 
       <!-- A plate, a planned entry or a lab -->

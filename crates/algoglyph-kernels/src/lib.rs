@@ -16,6 +16,8 @@ pub mod fluids;
 pub mod pathfinding;
 #[cfg(feature = "sorting")]
 pub mod sorting;
+#[cfg(feature = "workflow")]
+pub mod workflow;
 
 #[cfg(all(target_arch = "wasm32", feature = "sorting"))]
 #[path = "sorting/abi.rs"]

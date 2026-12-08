@@ -16,7 +16,7 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["fluids", "sorting", "pathfinding", "one-euro-capability"]
+default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "workflow"]
 # Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
 fluids = []
 # The sorting kernels (src/sorting/), ported from the sorting atlas.
@@ -33,9 +33,13 @@ pathfinding = ["contract"]
 # are fractions, so they are parsed exactly: the same request gives the same bits however often
 # a transport reads and writes it again.
 one-euro-capability = ["one-euro", "contract", "serde_json?/float_roundtrip"]
+# Intent → plan → run over weighted directed graphs (src/workflow/): CSV import, Dijkstra, A*,
+# the comparison, the planner and its one plan validator; the capabilities
+# algoglyph.workflow.{search,interpret,plan,run} and the steps algoglyph.graph.*.
+workflow = ["contract"]
 # JSON Schemas derived from the contracts' types, for the native tooling (algoglyph-runtime);
 # never in the wasm build.
-schema = ["pathfinding", "one-euro-capability", "dep:schemars"]
+schema = ["pathfinding", "one-euro-capability", "workflow", "dep:schemars"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"], optional = true }
