@@ -29,6 +29,21 @@ bounds:
   model: edge scans and rounds
   worst: "E minus the target's own holdings scanned per round; the longest chain into the target plus one rounds on an acyclic input"
   space: "O(V)"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: 0, max: 1 }
+    rows: { min: 1, max: 1000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, crossHoldings]
+    url_bytes: 1800
+    note: 'Each row is a holding: the from company holds the share weight of the to company, from 0 to 1, which the column enforces. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 200 of them; edges to ids past the first 200 are left out and the Input readout says how many. The target is your largest id; tap a company to make it the target. A company''s effective share sums the products of the shares along every path of holdings into the target. Holdings that pass on 100 % or more round a cycle (a company held twice over by its holders, say) have no finite answer: the run stops when a value passes every float, or after 5,000 rounds, and the Not converged readout says so; a large table may first stop at the event cap, which the Progress readout says. Readouts name a company by its number. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: largest-owner-is-the-linear-solve
     statement: >-
