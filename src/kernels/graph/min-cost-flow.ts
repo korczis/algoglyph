@@ -13,6 +13,8 @@ export const kernel: GraphKernel<MinCostResult> = {
   goal: 'mincostflow',
   ...FLOW_VIEW,
   n: { min: 4, max: 80, value: 30 },
+  // a reader's edge list (ADR 0010): each row an edge from `from` to `to`, its weight the capacity, every unit cost 1
+  reads: { directed: true },
   names: { frontier: 'Searched', done: 'Source side of the cut', marked: 'Negative cycle' },
   readouts: ['flow', 'rounds', 'flows', 'relaxations'],
   chart: { title: 'Flow value (it stays while the cost falls)', x: 'rounds', y: 'flow', series: ['flow'] },

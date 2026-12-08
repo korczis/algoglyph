@@ -29,6 +29,21 @@ pedagogy:
 bounds:
   model: augmenting paths (rounds), each pushing its bottleneck of at least one unit
   worst: f, the value of the maximum flow, for integer capacities
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: 0, max: 1.0e12 }
+    rows: { min: 1, max: 1000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, maxCapacity]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex, of capacity weight; list an edge both ways to let flow run either way. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 150 of them; edges to ids past the first 150 are left out and the Input readout says how many. The source is your smallest id and the sink your largest; a table that names a single id has its source as its sink, nothing to send, and its run stops at the event cap, which the Progress readout says. No capacity may be negative, which the column refuses. Whole numbers keep the arithmetic exact; with fractions a residual room can be left a rounding error above zero. Depth-first search may take an augmenting path of bottleneck 1 for every unit of a large capacity: a run that passes the event cap stops, and the Progress readout says so. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: max-flow-is-dinics
     statement: >-
