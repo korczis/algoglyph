@@ -127,19 +127,28 @@ export function resultView(cat: Catalogue, type: string, value: unknown): Result
 /** The input as an export carries it: a fixture by reference, a reader's CSV embedded or not. */
 export function exportInput(input: InputSource, plan: Plan, embed: boolean): unknown {
   if (input.kind !== 'csv' || embed) return input;
-  return { kind: 'reference', sha256: plan.input.sha256, edges: plan.input.edges, note: 'the CSV is not embedded: its SHA-256 identifies it; attach the same file to reproduce the run' };
+  return {
+    kind: 'reference',
+    sha256: plan.input.sha256,
+    edges: plan.input.edges,
+    note: 'the CSV is not embedded. Its SHA-256 is of the text without a leading byte-order mark and with CRLF as LF. To reproduce, replace this input with {"kind":"csv","text":<the same file>}.',
+  };
 }
 
 export interface RunMeta { run_id: string; started_at: string; duration_ms: number; where: string }
 
 /**
- * The export: the run request exactly as the runner received it (plan and input, which the MCP
- * tool algoglyph_workflow_run accepts as it is), the run's metadata, and its output.
+ * The export: the run request (plan and input; the MCP tool algoglyph_workflow_run accepts it as
+ * it is, unless a reader's CSV was left out and only its digest stands for it), the run's
+ * metadata, and its output. The output reports every intermediate graph by digest and counts.
  */
 export function exportDoc(plan: Plan, input: InputSource, run: RunResult, meta: RunMeta, embed: boolean) {
+  const reference = input.kind === 'csv' && !embed;
   return {
     format: EXPORT_FORMAT,
-    reproduce: 'call algoglyph.workflow.run with `request` (the MCP tool algoglyph_workflow_run, or the page)',
+    reproduce: reference
+      ? 'call algoglyph.workflow.run with `request`, its input replaced by {"kind":"csv","text":<the same file>}'
+      : 'call algoglyph.workflow.run with `request` (the MCP tool algoglyph_workflow_run, or the page)',
     request: { plan, input: exportInput(input, plan, embed) },
     run: meta,
     output: run,
@@ -182,13 +191,19 @@ export class Tickets {
 }
 
 /** The query a link carries: the intent text, the mode, the endpoints and a fixture; never a CSV. */
+/**
+ * The link of the screen's state. Over a reader's own CSV it carries only the mode and that the
+ * input is the reader's: the intent text and the endpoints name the reader's vertices, and a URL
+ * travels (history, referrers, shared links), so none of them is written (project.user-data-stays-local).
+ */
 export function linkQuery(s: { text: string; mode: string; start: string; target: string; input: string }): string {
   const q = new URLSearchParams();
-  q.set('text', s.text);
+  const own = s.input === 'csv';
+  if (!own) q.set('text', s.text);
   if (s.mode !== 'auto') q.set('mode', s.mode);
-  if (s.start) q.set('start', s.start);
-  if (s.target) q.set('target', s.target);
-  if (s.input !== 'csv') q.set('input', s.input);
+  if (!own && s.start) q.set('start', s.start);
+  if (!own && s.target) q.set('target', s.target);
+  q.set('input', s.input);
   return q.toString();
 }
 

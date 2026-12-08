@@ -11,7 +11,7 @@ export interface Client {
   close(): void;
 }
 
-type Pending = (env: Envelope<unknown>) => void;
+type Pending = { resolve: (env: Envelope<unknown>) => void; reject: (e: Error) => void };
 
 function direct(): Client {
   return {
@@ -37,10 +37,11 @@ export function createClient(): Client {
   const waiting = new Map<number, Pending>();
   const fallback = direct();
   let broken = false;
-  worker.onmessage = (ev: MessageEvent<{ id: number; envelope: Envelope<unknown> }>) => {
+  worker.onmessage = (ev: MessageEvent<{ id: number; envelope: Envelope<unknown> } | { id: number; failed: string }>) => {
     const done = waiting.get(ev.data.id);
     waiting.delete(ev.data.id);
-    done?.(ev.data.envelope);
+    if ('failed' in ev.data) done?.reject(new Error(`the kernel failed: ${ev.data.failed}`));
+    else done?.resolve(ev.data.envelope);
   };
   worker.onerror = (ev) => {
     // a worker that cannot load its module: answer what waits, and everything after, on this thread
@@ -49,15 +50,15 @@ export function createClient(): Client {
     worker.terminate();
     const all = [...waiting.values()];
     waiting.clear();
-    for (const done of all) done({ ok: false, error: { code: 'unavailable', reason: 'worker_failed', field: null, message: 'the worker stopped; run again' } });
+    for (const done of all) done.resolve({ ok: false, error: { code: 'unavailable', reason: 'worker_failed', field: null, message: 'the worker stopped; run again' } });
   };
   return {
     get where() { return broken ? 'main thread' as const : 'worker' as const; },
     call(op, request) {
       if (broken) return fallback.call(op, request);
       const id = next++;
-      return new Promise((resolve) => {
-        waiting.set(id, resolve as Pending);
+      return new Promise((resolve, reject) => {
+        waiting.set(id, { resolve: resolve as Pending['resolve'], reject });
         worker.postMessage({ id, op, request });
       });
     },

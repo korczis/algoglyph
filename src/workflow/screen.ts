@@ -100,7 +100,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   const start = h('input', { id: 'wf-start', class: INPUT, autocomplete: 'off', oninput: () => { endpoints = 'fields'; schedule(); } });
   const target = h('input', { id: 'wf-target', class: INPUT, autocomplete: 'off', oninput: () => { endpoints = 'fields'; schedule(); } });
   const facts = h('div', { class: 'flex flex-wrap gap-1.5 mt-3', role: 'group', 'data-wf-facts': true, 'aria-label': 'Facts read from the data' });
-  const runBtn = h('button', { id: 'wf-run', type: 'button', class: `${BTN_PRIMARY} w-full mt-4`, disabled: true, onclick: () => void runPlan() }, 'Run workflow');
+  const runBtn = h('button', { id: 'wf-run', type: 'button', class: `${BTN_PRIMARY} w-full mt-4`, disabled: true, onclick: () => void runPlan().catch(crashed) }, 'Run workflow');
 
   const left = h('section', { class: CARD, 'aria-labelledby': 'wf-intent-title' },
     h('h2', { id: 'wf-intent-title', class: H2 }, 'Intent'),
@@ -156,6 +156,12 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     errorBox.classList.toggle('hidden', !m);
     errorBox.replaceChildren(...(m ? [h('span', { class: 'font-medium' }, 'Error: '), m] : []));
   };
+  // a kernel that failed (the client rejects the request): said, the inputs kept, Run enabled
+  function crashed(e: unknown): void {
+    fail(e instanceof Error ? e.message : String(e));
+    phase('error');
+    runBtn.disabled = !plan;
+  }
   const envError = (e: Envelope<unknown>): string => (e.ok ? '' : `${e.error.message}${e.error.field ? ` (${e.error.field})` : ''}`);
 
   // ---- the catalogue, once -------------------------------------------------------------------
@@ -233,7 +239,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     clearTimeout(timer);
     tickets.change();
     staleRun();
-    timer = window.setTimeout(() => void refresh(), ms);
+    timer = window.setTimeout(() => void refresh().catch(crashed), ms);
   }
 
   /** The previous run no longer answers the inputs shown: hide its result and node states. */
@@ -507,7 +513,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  void load().catch((e: unknown) => { fail(String(e)); phase('error'); });
+  void load().catch(crashed);
 
   return {
     unmount() {

@@ -5,7 +5,7 @@
 // (public/capabilities.json) for every declared step, and the catalogue's entries for plate links.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { respond } from '../src/core/capability';
 import { parseRoute } from '../src/core/route';
 import { call, PREFIX, type Catalogue, type Comparison, type Plan, type RunResult } from '../src/workflow/api';
@@ -216,7 +216,73 @@ describe('the screen model', () => {
   it('puts the intent in a link, never a CSV', () => {
     const q = linkQuery({ text: 'z A do B', mode: 'compare_expansions', start: 'A', target: 'B', input: 'sample-map' });
     expect(readQuery(q)).toEqual({ text: 'z A do B', mode: 'compare_expansions', start: 'A', target: 'B', input: 'sample-map', example: undefined });
-    expect(linkQuery({ text: 't', mode: 'auto', start: '', target: '', input: 'csv' })).toBe('text=t');
+  });
+
+  it('writes nothing of a reader’s CSV into the link: no text, no endpoints (review of #19)', () => {
+    const q = linkQuery({ text: 'Najdi cestu z Praha do Brno', mode: 'compare_expansions', start: 'Praha', target: 'Brno', input: 'csv' });
+    expect(q).toBe('mode=compare_expansions&input=csv');
+    expect(decodeURIComponent(q)).not.toMatch(/Praha|Brno|cestu/);
+    expect(readQuery(q)).toEqual({ mode: 'compare_expansions', input: 'csv', text: undefined, start: undefined, target: undefined, example: undefined });
+  });
+
+  it('exports no row and no vertex off the answer when the CSV is not embedded (review of #19)', () => {
+    const text = 'from,to,cost\nPraha,Jihlava,130\nJihlava,Brno,90\nOstrava,Olomouc,95\n';
+    const input = { kind: 'csv' as const, text };
+    const plan = ok(call('plan', { intent: { goal: 'shortest_path', start: 'Praha', target: 'Brno', compare_expansions: true, heuristic: 'auto' }, input }));
+    const run = runOf(plan, input);
+    const meta = { run_id: 'r', started_at: '2026-01-01T00:00:00Z', duration_ms: 1, where: 'worker' };
+    const kept = JSON.stringify(exportDoc(plan, input, run, meta, false));
+    for (const leak of ['Ostrava', 'Olomouc', 'Praha,Jihlava', ':130', ':95,', ':95}', '"from":"Praha"']) expect(kept, leak).not.toContain(leak);
+    expect(kept).toContain('replaced by {\\"kind\\":\\"csv\\"');
+    expect(JSON.stringify(exportDoc(plan, input, run, meta, true))).toContain('Ostrava,Olomouc,95');
+    // the digest names the normalised text, so the same file saved with a BOM and CRLF reproduces the plan
+    const saved = ok(call('plan', { intent: plan.intent, input: { kind: 'csv', text: `\ufeff${text.replace(/\n/g, '\r\n')}` } }));
+    expect(saved.input.sha256).toBe(plan.input.sha256);
+    expect(plan.input.sha256).toBe(sha(text));
+  });
+});
+
+describe('the worker and its client (review of #19)', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+
+  it('the worker answers every request, a trap included', async () => {
+    const posted: unknown[] = [];
+    vi.stubGlobal('self', { postMessage: (m: unknown) => posted.push(m) });
+    await import('../src/workflow/worker');
+    const handle = (globalThis as unknown as { self: { onmessage: (e: { data: unknown }) => Promise<void> } }).self.onmessage;
+    await handle({ data: { id: 1, op: 'interpret', request: { text: 'z A do B' } } });
+    await handle({ data: { id: 2, op: 'nope', request: {} } });
+    expect((posted[0] as { id: number; envelope: { ok: boolean } }).envelope.ok).toBe(true);
+    expect(posted[1]).toMatchObject({ id: 2, failed: expect.any(String) });
+  });
+
+  it('the client rejects a failed request, and answers on this thread once the worker dies', async () => {
+    let last: FakeWorker | null = null;
+    class FakeWorker {
+      onmessage: ((e: { data: unknown }) => void) | null = null;
+      onerror: ((e: { preventDefault(): void }) => void) | null = null;
+      terminated = false;
+      constructor() { last = this; }
+      postMessage(m: { id: number; op: string }) {
+        queueMicrotask(() => {
+          if (m.op === 'search') this.onmessage?.({ data: { id: m.id, envelope: { ok: true, result: 'fine' } } });
+          else if (m.op === 'run') this.onmessage?.({ data: { id: m.id, failed: 'unreachable executed' } });
+        });
+      }
+      terminate() { this.terminated = true; }
+    }
+    vi.stubGlobal('Worker', FakeWorker);
+    const c = createClient();
+    expect(c.where).toBe('worker');
+    expect(await c.call('search', {})).toEqual({ ok: true, result: 'fine' });
+    await expect(c.call('run', {} as never)).rejects.toThrow('the kernel failed: unreachable executed');
+    const waiting = c.call('plan', {} as never);
+    last!.onerror?.({ preventDefault() {} });
+    expect(await waiting).toMatchObject({ ok: false, error: { reason: 'worker_failed' } });
+    expect(c.where).toBe('main thread');
+    expect((await c.call('interpret', { text: 'z A do B' })).ok).toBe(true);
+    c.close();
+    expect(last!.terminated).toBe(true);
   });
 });
 

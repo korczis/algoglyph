@@ -128,6 +128,9 @@ export async function auditWorkflow({ context, base, label, desktop, theme, page
   if (!s.runDisabled) fail(where, 'Run is enabled on a refused input');
   if ((await p.inputValue('#wf-intent')) !== 'Najdi nejlevnější cestu z A do F.') fail(where, 'the intent text was lost');
   if (away.length) fail(where, `requests left the page: ${away.slice(0, 3)}`);
+  // over a reader's CSV the link names no vertex and repeats no intent (project.user-data-stays-local)
+  const link = new URL(p.url()).hash;
+  if (/text=|start=|target=/.test(link) || !link.includes('input=csv')) fail(where, `the link carries the reader's data: ${link}`);
   await axe(p, `${where} error`);
   await p.close();
 
