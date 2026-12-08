@@ -9,9 +9,10 @@ import type { Chart, ParamDef, Theme } from '../core/plate';
 import { GROUNDS, palette, ramp, type RGB } from '../core/palette';
 import { sha256Hex, utf8Length } from '../core/data';
 import {
-  canConnect, check, decodeGraph, edgeKey, encodeGraph, parseGraph, serialiseGraph,
+  canConnect, check, edgeKey, parseGraph, serialiseGraph,
   type Edge, type GraphDoc, type NodeInstance,
 } from './graph';
+import { decodeFlowLink, encodeFlowLink } from './link';
 import type { AnyNodeDef, Category, PortDecl } from './node';
 import { coverage, tally, type Level } from './derive';
 import { ADAPTERS, DECLARED, inferSchema, POINT_BOX, REGISTRY, seriesCsv, type PointSet, type Schema } from './nodes';
@@ -99,8 +100,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   let notice = '';
   const token = q.get('g');
   if (token) {
-    const r = decodeGraph(token, reg);
-    if (r.ok) initial = r.doc;
+    const r = decodeFlowLink(opt.query, reg);
+    if (r.ok) initial = r.value;
     else notice = `The link's graph was refused: ${r.errors[0]}. The first example is shown instead.`;
   } else {
     const p = PRESETS.find((x) => x.id === q.get('preset'));
@@ -120,6 +121,13 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   // ---- layout of the page ----------------------------------------------------------------------
   const status = h('p', { role: 'status', 'aria-live': 'polite', class: 'text-sm text-gray-700 dark:text-gray-300 min-h-5', 'data-flow-status': true });
+  const shareMeta = h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', 'data-flow-link-size': true });
+  const sharePanel = h('details', { class: `${CARD} px-4 py-3 mb-4`, 'data-flow-share': true },
+    h('summary', { class: 'cursor-pointer text-sm font-semibold text-gray-900 dark:text-white' }, 'Workflow link details'),
+    h('div', { class: 'mt-2 space-y-1' },
+      h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', 'data-flow-link-contract': true }, 'FlowLink v2 · separate topology, parameters, seed and presentation.'),
+      shareMeta,
+      h('p', { class: 'text-xs text-gray-600 dark:text-gray-400', 'data-flow-replay-status': true }, 'The graph restores structurally and runs in the current AlgoGlyph runtime; historical runtime replay is not pinned.')));
   const runInfo = h('span', { class: 'text-sm text-gray-600 dark:text-gray-400', 'data-flow-run': true });
   const undoBtn = h('button', { type: 'button', class: BTN, onclick: () => announce(store.undo()) }, 'Undo');
   const redoBtn = h('button', { type: 'button', class: BTN, onclick: () => announce(store.redo()) }, 'Redo');
@@ -156,10 +164,11 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const coverageCard = coveragePanel();
 
   const root = h('div', { class: 'flow-studio', 'data-flow': true },
-    toolbar, status,
+    toolbar, sharePanel, status,
     h('div', { class: 'grid gap-4 md:grid-cols-2 2xl:grid-cols-[15rem_minmax(0,1fr)_19rem] items-start' }, paletteCard, canvas, inspector),
     coverageCard);
   host.replaceChildren(root);
+  renderShareMeta();
 
   // ---- catalogue coverage (derived on each open, never stored) ---------------------------------
   function coveragePanel(): HTMLElement {
@@ -194,6 +203,13 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     status.dataset.refused = r.ok ? '' : 'true';
   }
 
+  function renderShareMeta() {
+    const encoded = encodeFlowLink(store.graph, reg);
+    shareMeta.textContent = encoded.ok
+      ? `Current link query: ${encoded.value.bytes.toLocaleString('en-US')} UTF-8 bytes. Base64url carries canonical JSON without compression.`
+      : `This graph cannot be shared: ${encoded.errors[0]}`;
+  }
+
   function dispatch(it: Intent, origin: Origin, txn?: string, ok = '') {
     const r = store.dispatch(it, { origin, txn });
     announce(r, ok);
@@ -209,8 +225,12 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     else renderEdges();
     if (store.computeRevision === c.revision) void execute();
     renderInspector();
+    renderShareMeta();
     window.clearTimeout(linkTimer);
-    linkTimer = window.setTimeout(() => opt.writeLink(`g=${encodeGraph(store.graph)}`), 300);
+    linkTimer = window.setTimeout(() => {
+      const link = encodeFlowLink(store.graph, reg);
+      if (link.ok) opt.writeLink(link.value.query);
+    }, 300);
   });
 
   let pending = false;
@@ -846,7 +866,9 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   }
 
   async function copyLink() {
-    const url = `${location.origin}${location.pathname}#/flow?g=${encodeGraph(store.graph)}`;
+    const link = encodeFlowLink(store.graph, reg);
+    if (!link.ok) { status.textContent = `Refused: ${link.errors[0]}`; return; }
+    const url = `${location.origin}${location.pathname}#/flow?${link.value.query}`;
     try {
       await navigator.clipboard.writeText(url);
       status.textContent = sides.size ? 'Link copied. It carries the graph, not the table you attached.' : 'Link copied.';

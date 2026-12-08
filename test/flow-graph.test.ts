@@ -11,6 +11,11 @@ import { REGISTRY } from '../src/flow/nodes';
 import { cardHeight, instance, layout, PRESETS } from '../src/flow/presets';
 import { unify, type PortType } from '../src/flow/types';
 import { parseRoute } from '../src/core/route';
+import {
+  canonicalConfigurationText, canonicalJson, canonicalPresentationText, canonicalTopologyText,
+  canonicalizeWorkflow,
+} from '../src/flow/canonical';
+import { decodeFlowLink, encodeFlowLink } from '../src/flow/link';
 
 const e = (from: string, fp: string, to: string, tp: string): Edge => ({ from: { node: from, port: fp }, to: { node: to, port: tp } });
 const S = (unit: string, index: string): PortType => ({ kind: 'series', unit, index });
@@ -198,6 +203,118 @@ describe('documents: canonical, round-tripped, bounded', () => {
     const r = parseGraph(JSON.stringify(o), REGISTRY);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.doc.nodes.find((n) => n.id === 'fit')?.params.degree).toBe(2);
+  });
+});
+
+describe('FlowLink v2 canonical pieces', () => {
+  it('topology bytes ignore node and edge listing order and editor coordinates', () => {
+    const d = PRESETS.find((p) => p.id === 'sorting')!.build(REGISTRY);
+    const permuted: GraphDoc = {
+      ...d,
+      nodes: [...d.nodes].reverse().map((n, i) => ({ ...n, at: [100 + i, -i] })),
+      edges: [...d.edges].reverse(),
+    };
+    expect(canonicalTopologyText(permuted)).toBe(canonicalTopologyText(d));
+    expect(canonicalConfigurationText(permuted)).toBe(canonicalConfigurationText(d));
+    expect(canonicalPresentationText(permuted)).not.toBe(canonicalPresentationText(d));
+  });
+
+  it('execution configuration changes for parameters, owned state and seed, never position', () => {
+    const d = PRESETS.find((p) => p.id === 'fit')!.build(REGISTRY);
+    const moved = { ...d, nodes: d.nodes.map((n) => ({ ...n, at: [n.at[0] + 20, n.at[1] - 5] as [number, number] })) };
+    const changedParam = { ...d, nodes: d.nodes.map((n) => n.id === 'fit' ? { ...n, params: { ...n.params, degree: 3 } } : n) };
+    const changedState = { ...d, nodes: d.nodes.map((n) => n.id === 'points' ? { ...n, state: { pts: [[0, 0], [1, 2], [2, 4], [3, 10]] } } : n) };
+    const changedSeed = { ...d, seed: d.seed + 1 };
+    expect(canonicalConfigurationText(moved)).toBe(canonicalConfigurationText(d));
+    expect(canonicalTopologyText(moved)).toBe(canonicalTopologyText(d));
+    expect(canonicalConfigurationText(changedParam)).not.toBe(canonicalConfigurationText(d));
+    expect(canonicalConfigurationText(changedState)).not.toBe(canonicalConfigurationText(d));
+    expect(canonicalizeWorkflow(changedSeed).seed).not.toBe(canonicalizeWorkflow(d).seed);
+  });
+
+  it('uses recursive key order, finite JSON numbers, exact Unicode, and normalizes negative zero', () => {
+    expect(canonicalJson({ z: -0, a: { y: 2, x: 'λ' } })).toBe('{"a":{"x":"λ","y":2},"z":0}');
+    expect(canonicalJson({ x: 'é' })).not.toBe(canonicalJson({ x: 'e\u0301' }));
+    expect(() => canonicalJson({ x: Number.POSITIVE_INFINITY })).toThrow(/finite/);
+    expect(() => canonicalJson({ x: '\ud800' })).toThrow(/surrogate/);
+  });
+
+  it('combines the separate, versioned topology/configuration/presentation contracts', () => {
+    const v2 = canonicalizeWorkflow(PRESETS.find((p) => p.id === 'sorting')!.build(REGISTRY));
+    expect(v2.topology.schema).toBe('algoglyph.flowlink-topology/v2');
+    expect(v2.configuration.schema).toBe('algoglyph.flowlink-config/v1');
+    expect(v2.seed).toBe(4242);
+    expect(v2.presentation.schema).toBe('algoglyph.flowlink-presentation/v1');
+    expect(v2.topology.nodes.map((n) => n.id)).toEqual([...v2.topology.nodes.map((n) => n.id)].sort());
+  });
+
+  it('encodes separate topology, configuration, seed and presentation and restores all presets', () => {
+    for (const preset of PRESETS) {
+      const doc = preset.build(REGISTRY);
+      const encoded = encodeFlowLink(doc, REGISTRY);
+      expect(encoded.ok, preset.id).toBe(true);
+      if (!encoded.ok) continue;
+      const query = new URLSearchParams(encoded.value.query);
+      expect(query.get('g')).toMatch(/^ag2j\./);
+      expect(query.get('p')).toMatch(/^ag2j\./);
+      expect(query.get('seed')).toBe(String(doc.seed));
+      expect(query.get('ui')).toMatch(/^ag2j\./);
+      const decoded = decodeFlowLink(encoded.value.query, REGISTRY);
+      expect(decoded, preset.id).toMatchObject({ ok: true });
+      if (decoded.ok) expect(canonicalJson(canonicalizeWorkflow(decoded.value))).toBe(canonicalJson(canonicalizeWorkflow(doc)));
+    }
+  });
+
+  it('keeps topology reusable across different validated parameter configurations', () => {
+    const doc = PRESETS.find((p) => p.id === 'sorting')!.build(REGISTRY);
+    const def = REGISTRY.get('sort')!;
+    const kernel = def.params.find((p) => p.kind === 'select')!;
+    if (kernel.kind !== 'select') throw new Error('sorting node must expose an algorithm choice');
+    const other = kernel.options.find((o) => o.value !== doc.nodes.find((n) => n.id === 'sort')?.params[kernel.key]);
+    if (!other) throw new Error('sorting node needs an alternate algorithm choice');
+    const changed: GraphDoc = { ...doc, nodes: doc.nodes.map((n) => n.id === 'sort' ? { ...n, params: { ...n.params, [kernel.key]: other.value } } : n) };
+    const first = encodeFlowLink(doc, REGISTRY);
+    const second = encodeFlowLink(changed, REGISTRY);
+    expect(first.ok && second.ok).toBe(true);
+    if (first.ok && second.ok) {
+      const a = new URLSearchParams(first.value.query);
+      const b = new URLSearchParams(second.value.query);
+      expect(b.get('g')).toBe(a.get('g'));
+      expect(b.get('p')).not.toBe(a.get('p'));
+      const restored = decodeFlowLink(second.value.query, REGISTRY);
+      expect(restored.ok).toBe(true);
+      if (restored.ok) expect(restored.value.nodes.find((n) => n.id === 'sort')?.params[kernel.key]).toBe(other.value);
+    }
+  });
+
+  it('retains V1 decoding and refuses malformed or unsupported V2 components', () => {
+    const doc = PRESETS.find((p) => p.id === 'sorting')!.build(REGISTRY);
+    const legacy = decodeFlowLink(`g=${encodeGraph(doc)}`, REGISTRY);
+    expect(legacy.ok).toBe(true);
+    const encoded = encodeFlowLink(doc, REGISTRY);
+    expect(encoded.ok).toBe(true);
+    if (!encoded.ok) return;
+    const v2 = new URLSearchParams(encoded.value.query);
+    v2.set('g', v2.get('g')!.replace(/^ag2j\./, 'ag2z.'));
+    expect(decodeFlowLink(v2.toString(), REGISTRY)).toMatchObject({ ok: false, errors: [expect.stringMatching(/unsupported version|codec/)] });
+    v2.set('g', `${encodeURIComponent('ag2j.%')}`);
+    expect(decodeFlowLink(v2.toString(), REGISTRY).ok).toBe(false);
+    expect(decodeFlowLink(`${encoded.value.query}&extra=1`, REGISTRY)).toMatchObject({ ok: false, errors: [expect.stringContaining('unsupported query field')] });
+  });
+
+  it('accepts omitted presentation and restores the deterministic default layout', () => {
+    const doc = PRESETS.find((p) => p.id === 'sorting')!.build(REGISTRY);
+    const encoded = encodeFlowLink(doc, REGISTRY);
+    expect(encoded.ok).toBe(true);
+    if (!encoded.ok) return;
+    const query = new URLSearchParams(encoded.value.query);
+    query.delete('ui');
+    const decoded = decodeFlowLink(query.toString(), REGISTRY);
+    expect(decoded.ok).toBe(true);
+    if (decoded.ok) {
+      const positions = (graph: GraphDoc) => graph.nodes.map((n) => [n.id, n.at] as const).sort(([a], [b]) => a.localeCompare(b));
+      expect(positions(decoded.value)).toEqual(positions(layout(doc, REGISTRY)));
+    }
   });
 });
 

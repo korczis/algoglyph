@@ -678,6 +678,35 @@ try {
           await axe(p, `${where} ${id}`);
           if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `flow-${theme}-${id}.png`), fullPage: true });
         }
+        // FlowLink v2 stores topology and effective configuration separately. Change the sorting
+        // choice, let the editor write the link, then reopen that exact link as a clean restore.
+        await p.goto(`${base}#/flow?preset=sorting`, { waitUntil: 'load' });
+        if (!(await settled())) fail(where, 'the sorting example did not run before sharing');
+        await p.click('[data-node="sort"]');
+        const kernel = '#flow-p-sort-kernel';
+        const kernels = await p.evaluate((sel) => [...document.querySelectorAll(`${sel} option`)].map((o) => o.value), kernel);
+        if (kernels.length < 2) fail(where, 'the sorting example has no alternate kernel choice');
+        else {
+          const chosen = kernels[1];
+          await p.selectOption(kernel, chosen);
+          const linked = await p.waitForFunction(() => location.hash.includes('g=ag2j.') && location.hash.includes('&p=ag2j.') && location.hash.includes('&seed=') ? location.hash : false, null, { timeout: 10000 })
+            .then((handle) => handle.jsonValue(), () => '');
+          if (!linked) fail(where, 'changing the kernel did not write a split FlowLink v2 URL');
+          else {
+            await p.goto(`${base}${linked}`, { waitUntil: 'load' });
+            if (!(await settled())) fail(where, 'the restored FlowLink v2 workflow did not run');
+            const restored = await p.evaluate((sel) => ({
+              kernel: document.querySelector(sel)?.value,
+              nodes: [...document.querySelectorAll('[data-flow] [data-node]')].map((n) => n.dataset.node).sort(),
+              linkVersion: document.querySelector('[data-flow-link-contract]')?.textContent,
+              querySize: document.querySelector('[data-flow-link-size]')?.textContent,
+            }), kernel);
+            if (restored.kernel !== chosen) fail(where, `restored kernel ${restored.kernel}, expected ${chosen}`);
+            if (restored.nodes.join(',') !== 'chart,counts,keys,sort') fail(where, `restored nodes ${restored.nodes.join(',')}`);
+            if (!restored.linkVersion?.includes('FlowLink v2') || !restored.querySize?.includes('UTF-8 bytes')) fail(where, 'the share inspector did not disclose the link contract and size');
+            await axe(p, `${where} FlowLink v2 share inspector`);
+          }
+        }
         // bidirectional: a point moved from the keyboard reaches the fit, and Undo restores it.
         // The badges settle before the readout renders, so the first read waits for the R² cell
         // to carry a value; reading it at once raced the render (Pages run 43801836465).
@@ -730,8 +759,12 @@ try {
         if (!ran) fail(where, 'the attached table did not reach the chart');
         await p.waitForTimeout(500);
         const link = await p.evaluate(() => {
-          const g = new URLSearchParams(location.hash.split('?')[1] ?? '').get('g') ?? '';
-          try { return atob(g.replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; }
+          const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
+          const decode = (field) => {
+            const token = q.get(field) ?? '';
+            try { return atob(token.replace(/^ag2j\./, '').replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; }
+          };
+          return `${decode('g')} ${decode('p')}`;
         });
         if (!link.includes('"unit":"m"')) fail(where, 'the link does not carry the approved schema');
         // the inspector with a node's controls open (a form of its own) passes axe too
