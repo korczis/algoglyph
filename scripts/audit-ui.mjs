@@ -528,6 +528,23 @@ try {
         await p.click('[data-skip]', { timeout: READOUT_MS }).catch(() => fail(where, 'no Skip to the result during a run'));
         if (!await outcomeShown()) fail(where, 'the shared link reached no outcome');
         else if (await outcomeLines() !== first) fail(where, 'the shared link gave a different outcome');
+        // the card shows before the stage's module has loaded: a guess and a Run both pressed in
+        // that window are kept, not undone by the first mount
+        let release = () => {};
+        const held = new Promise((done) => { release = done; });
+        const stageFile = /\/stage-[^/]*\.js/;
+        let caught = 0;
+        await p.route(stageFile, async (r) => { caught++; await held; await r.continue(); });
+        await p.reload({ waitUntil: 'commit' });
+        await p.locator('[data-predict] input[type=radio]').first().check({ timeout: READOUT_MS });
+        if (await p.locator('[data-step]').isEnabled()) fail(where, 'Step once is offered before there is a run to step');
+        await p.click('[data-run-both]');
+        if (!caught) fail(where, 'the stage module was not held back, so an early Run both went untested');
+        release();
+        await p.click('[data-skip]', { timeout: READOUT_MS }).catch(() => fail(where, 'a Run both pressed while the stage loaded was lost'));
+        if (!await outcomeShown()) fail(where, 'an early Run both reached no outcome');
+        if (!await p.locator('[data-predict] input[type=radio]').first().isChecked()) fail(where, 'a guess made while the stage loaded was lost');
+        await p.unroute(stageFile);
         // a picture for the run's artefacts, not a check: the viewport like every other screenshot
         // here (a full-page capture timed out on a loaded machine and ended the whole run)
         if (SHOTS) await p.screenshot({ path: join(SHOTS, `experiment-${theme}-${w}-${e.id}.png`), fullPage: false });

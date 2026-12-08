@@ -537,10 +537,12 @@ Alpine.data('app', () => ({
     // change alike) unless Run both asked for this mount, so a run never starts unasked
     const key = scenarioOf(plateCode, this.params, this.seed);
     if (key !== this.scenarioKey) {
+      // the first mount keeps a guess made while the stage was still loading
+      if (this.scenarioKey) this.guesses = {};
       this.scenarioKey = key;
-      this.guesses = {};
       this.ranKey = '';
     }
+    if (this.playNext) this.ranKey = key;
     if (plateCode.predict?.length) this.paused = !this.playNext;
     this.playNext = false;
     this.outcome = null;
@@ -686,6 +688,11 @@ Alpine.data('app', () => ({
   /** Run the scenario: from where it stands, or again from the start once it has finished. */
   runBoth() {
     this.bring('#stage-card');
+    // the card shows before the stage has loaded: the mount on its way starts the run
+    if (!this.scenarioKey) {
+      this.playNext = true;
+      return;
+    }
     this.ranKey = this.scenarioKey;
     if (this.outcome) {
       this.playNext = true;
