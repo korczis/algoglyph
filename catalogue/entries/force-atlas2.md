@@ -34,6 +34,21 @@ bounds:
   model: "vertex moves: every vertex is placed once at its random start and moved once in each iteration, which also computes the repulsion of every pair and examines every edge once"
   best: "n(it + 1) vertex moves for it iterations, with it · n(n − 1)/2 pair forces and it · m edges examined, on every input"
   worst: "n(it + 1) vertex moves, it · n(n − 1)/2 pair forces and it · m edges examined"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 400 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 100 of them; edges to ids past the first 100 are left out and the Input readout says how many. The weight column is read but not used: every edge is the same spring, and a vertex''s degree counts its rows. The layout starts from places drawn from the plate''s seed, not from the drawing of your graph, and moves every vertex.'
 claims:
   - id: one-round-per-iteration
     statement: >-

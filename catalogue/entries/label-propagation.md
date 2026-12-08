@@ -32,6 +32,21 @@ bounds:
   model: edge scans
   worst: "2E edge scans per round, every vertex with a neighbour scanning its edge list once"
   space: "O(V + E)"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 1500 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 300 of them; edges to ids past the first 300 are left out and the Input readout says how many. The weight column is read but not used: every edge is one vote for the label at its other end. Ties are broken by the plate''s seeded randomness, so another seed may settle on other labels. Your data has no known communities, so the rings the seeded inputs draw are one colour here. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: labels-at-most-half-the-vertices
     statement: >-

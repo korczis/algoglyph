@@ -32,6 +32,21 @@ bounds:
   model: "vertex placements and edges examined: every vertex is queued once, placed when it leaves the queue, and scans its whole edge list then"
   best: "n placements and 2m edges examined on every input, connected or not: a new search starts from every vertex not yet placed"
   worst: "n placements and 2m edges examined on every input"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 2000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 400 of them; edges to ids past the first 400 are left out and the Input readout says how many. The weight column is read but not used: only the order of a breadth-first search places a vertex. The search starts at your smallest id (tap a vertex to start from it) and takes each vertex''s edges in the order of your rows; a vertex it cannot reach starts a new search, in id order. The plate then moves every vertex onto the sphere.'
 claims:
   - id: every-vertex-placed-once
     statement: >-
