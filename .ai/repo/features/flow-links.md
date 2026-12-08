@@ -27,4 +27,6 @@ is malformed, too large, of an unknown version or not a valid graph is refused w
 
 It does not carry a reader's attached table, only the schema they approved. It does not pin the
 build: GitHub Pages serves the current one, so a link runs on the code deployed when it is
-opened. A parameter out of its range is refused, not clamped.
+opened. A parameter out of its range or between two steps of its control is refused, not
+clamped or snapped. A refused link runs nothing until the reader acts, and a key the build does
+not read is named, not dropped.

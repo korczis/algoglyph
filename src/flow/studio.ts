@@ -98,13 +98,22 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const q = new URLSearchParams(opt.query);
   let initial: GraphDoc = PRESETS[0].build(reg);
   let notice = '';
+  // why the link was refused; while it is set nothing has run and the address bar is the reader's
+  let refusal = '';
   if (q.has('g')) {
     // either link version (src/flow/link.ts); a refused link is said, never opened as something else
     const r = decodeLink(opt.query, reg);
     if (r.ok) {
       initial = r.doc;
-      if (r.defaulted.length) notice = `The link does not name ${r.defaulted.join(', ')}: this build's defaults apply there.`;
-    } else notice = `The link's graph was refused: ${r.errors[0]}. The first example is shown instead.`;
+      const said: string[] = [];
+      if (r.defaulted.length) said.push(`The link does not name ${r.defaulted.join(', ')}: this build's defaults apply there.`);
+      if (r.ignored.length) {
+        const shown = r.ignored.slice(0, 5).map((k) => (k.length > 40 ? `${k.slice(0, 40)}…` : k)).join(', ');
+        const more = r.ignored.length > 5 ? ` and ${r.ignored.length - 5} more` : '';
+        said.push(`This build does not read ${shown}${more} of the link: nothing was applied from ${r.ignored.length === 1 ? 'it' : 'them'}. An override is written set.<node>.<parameter>=<value>.`);
+      }
+      notice = said.join(' ');
+    } else refusal = r.errors[0];
   } else {
     const p = PRESETS.find((x) => x.id === q.get('preset'));
     if (p) initial = p.build(reg);
@@ -158,8 +167,19 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   const coverageCard = coveragePanel();
 
+  // A refused link is an alert that stays until the reader dismisses it. Nothing runs and the
+  // address bar keeps the link until they act: it is theirs to read, correct or send back.
+  const refusedBox: HTMLElement | null = refusal ? h('div', {
+    role: 'alert', 'data-flow-refused': true, 'data-refused': 'true',
+    class: 'flex flex-wrap items-center gap-3 p-4 mb-4 text-sm text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800',
+  },
+  h('p', { class: 'flex-1 min-w-48 break-words' },
+    `This link was refused: ${refusal}. Nothing from it was opened or run, and the address bar still holds it. The first example is on the canvas and has not run.`),
+  h('button', { type: 'button', class: BTN, 'data-flow-refused-run': true, onclick: () => void execute() }, 'Run the first example'),
+  h('button', { type: 'button', class: BTN, 'data-flow-refused-dismiss': true, onclick: () => refusedBox?.remove() }, 'Dismiss')) : null;
+
   const root = h('div', { class: 'flow-studio', 'data-flow': true },
-    toolbar, status,
+    ...(refusedBox ? [refusedBox] : []), toolbar, status,
     h('div', { class: 'grid gap-4 md:grid-cols-2 2xl:grid-cols-[15rem_minmax(0,1fr)_19rem] items-start' }, paletteCard, canvas, inspector),
     coverageCard);
   host.replaceChildren(root);
@@ -914,7 +934,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   renderGraph();
   renderInspector();
   requestAnimationFrame(() => fit());
-  void execute();
+  if (!refusal) void execute();
 
   return {
     unmount() {

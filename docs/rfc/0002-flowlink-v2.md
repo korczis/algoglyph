@@ -120,7 +120,9 @@ parameters those are. Nothing is filled in silently.
 Lowest first: the contract's defaults, the configuration in `p`, the explicit overrides
 `set.<node>.<key>`. An override is text read as the kind its parameter declares (a decimal
 number, `true`/`false`, an option) and validated by the same `paramValue()`; a value out of range
-is refused, never clamped. One topology therefore carries many configurations:
+is refused, never clamped, and a value between two steps of its control is refused with the
+nearest step, never snapped. A version 1 link takes the same overrides over its document. One
+topology therefore carries many configurations:
 
 ```text
 …&seed=42                                                  quicksort, 64 keys, seed 42
@@ -137,22 +139,29 @@ caller can branch on (`LinkErrorCode`):
 
 | step | refusal code |
 | --- | --- |
+| the whole query is at most `QUERY_LIMIT` characters, before it is parsed | `size` |
 | a graph is present | `no-graph` |
 | token syntax, a part named once | `syntax` |
 | link version, part schema | `version` |
 | codec known | `codec` |
 | encoded and decoded size, node and edge counts (`LIMITS` of `graph.ts`, not a copy) | `size` |
-| base64url, strict UTF-8 | `encoding` |
-| JSON without a reviver | `json` |
+| base64url with one spelling per payload (no dropped trailing bits), strict UTF-8 | `encoding` |
+| JSON without a reviver, no byte order mark | `json` |
 | nesting depth | `depth` |
 | exact shape of each part: no unknown key | `shape` |
 | seed | `seed` |
 | pinned defaults digest | `defaults` |
 | ids, types, ports, parameters, state, cycles: `parseGraph()` and `check()` | `graph` |
 
-A refused link is never opened as some other workflow: the editor shows the reason and the first
-example, and says that it did. Query keys the build does not read are reported in `ignored` and
-obeyed by nothing. Parts are copied into objects without a prototype; a key such as `__proto__`
+`QUERY_LIMIT` is three parts at their cap plus room for the seed and overrides, so a refusal
+costs the same whatever a link was padded with; under it, decoding is linear in the query.
+
+A refused link is never opened as some other workflow. The editor raises an alert with the
+reason that stays until it is dismissed; the first example is on the canvas and does not run,
+and the address bar keeps the refused link, until the reader acts. Nothing a link says is
+dropped silently: query keys the build does not read (a mistyped `sett.keys.n` among them) are
+returned in `ignored`, obeyed by nothing, and named in the editor's status line.
+Parts are copied into objects without a prototype; a key such as `__proto__`
 is an unknown node or parameter and is refused as one. Nothing in a link is evaluated or names
 code to load (`test/flow-boundaries.test.ts` holds `canon.ts` and `link.ts` to the headless
 rules: no DOM, network, storage or code loading).
@@ -186,7 +195,8 @@ import stay the version 1 document: the file format did not change.
 | malformed and hostile links, by code | `a link is untrusted` |
 | a reader's table | `a reader's table never enters a link` |
 | a reopened link against an independent sort; incremental re-runs | `a reopened link computes what was shared` |
-| a real browser: write, reopen in a clean context, overrides, version 1, refusals | `scripts/lib/audit-flowlink.mjs` |
+| the query limit, unread keys, version 1 overrides, off-step overrides, one token per payload | `test/flow-link-hardening.test.ts` |
+| a real browser: write, the clipboard's content, reopen in a clean context, overrides on both versions, unread keys named, refusals as alerts that run nothing and keep the address bar | `scripts/lib/audit-flowlink.mjs` |
 
 ## 10. Compression (proposed)
 
