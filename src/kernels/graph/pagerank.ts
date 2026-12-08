@@ -10,6 +10,8 @@ export const kernel: GraphKernel<RankResult> = {
   n: { min: 3, max: 150, value: 80 },
   params: [{ kind: 'range', key: 'damping', label: 'Damping d', min: 0.05, max: 0.95, step: 0.05, value: 0.85, rebuild: true }],
   view: { colour: 'value', size: true },
+  // a reader's edge list (ADR 0010): each row a link the surfer follows from `from` to `to`
+  reads: { directed: true },
   names: { value: 'Rank' },
   readouts: ['rounds', 'scans', 'change'],
   chart: { title: 'Total change per round (log)', x: 'rounds', y: 'L1 change', series: ['change'], log: true },

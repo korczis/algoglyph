@@ -32,6 +32,21 @@ bounds:
   model: edge scans and rounds
   worst: "exactly V rounds, one per source; 2E edge scans per source on a connected input, 2VE in all"
   space: "O(V + E)"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 800 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 160 of them; edges to ids past the first 160 are left out and the Input readout says how many. The weight column is read but not used: shortest paths are counted in edges, and each of two parallel edges is a shortest path of its own. A vertex counts the pairs it lies between in the piece of the graph it belongs to; pairs in different pieces add nothing. Readouts name a vertex by its number. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: one-round-per-source
     statement: >-

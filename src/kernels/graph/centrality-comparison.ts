@@ -57,6 +57,8 @@ export const kernel: GraphKernel<CentralityResult> = {
     },
   ],
   view: { colour: 'value', size: true },
+  // a reader's edge list (ADR 0010), each row an undirected edge, as degree, closeness and A + I take it
+  reads: { directed: false },
   names: { frontier: 'In a search', done: 'Scored', value: 'Score' },
   readouts: ['rounds', 'scans', 'values', 'change'],
   chart: { title: 'Change per round (degree, closeness, then power iteration)', x: 'rounds', y: 'total change', series: ['change'], log: true },
