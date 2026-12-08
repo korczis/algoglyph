@@ -8,6 +8,9 @@ export interface BfsResult { dist: number[]; parent: number[] }
 export const kernel: GraphKernel<BfsResult> = {
   goal: 'bfs',
   inputs: ['grid', 'geometric', 'small-world', 'random', 'digraph'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`: an edge list names a
+  // direction, and an edge listed both ways is two-way
+  reads: { directed: true },
   n: { min: 8, max: 400, value: 140 },
   pick: 's',
   endpoints: 's',

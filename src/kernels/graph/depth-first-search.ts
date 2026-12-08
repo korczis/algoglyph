@@ -9,6 +9,9 @@ export interface DfsResult { pre: number[]; post: number[]; parent: number[]; ba
 export const kernel: GraphKernel<DfsResult> = {
   goal: 'dfs',
   inputs: ['geometric', 'grid', 'digraph', 'random', 'small-world'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`: an edge list names a
+  // direction, and an edge listed both ways is two-way
+  reads: { directed: true },
   n: { min: 8, max: 300, value: 90 },
   pick: 's',
   endpoints: 's',

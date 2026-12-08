@@ -23,6 +23,21 @@ bounds:
   model: "matrix writes: one per cell filled, and a filled cell is never written again"
   best: "n + m, the diagonal and the distinct edges, when every pair joined by a path is already joined by an edge"
   worst: "n², when every vertex reaches every other"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 2000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, reciprocity]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex; list an edge both ways to make it two-way. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 64 of them; edges to ids past the first 64 are left out and the Input readout says how many. The weight column is read but not used: this algorithm looks only at which vertices are joined. Every vertex reaches itself, so Reachable pairs is at least the number of vertices. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: writes-are-reachable-pairs
     statement: >-
