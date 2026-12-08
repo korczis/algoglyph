@@ -14,6 +14,7 @@ import { engine } from '../src/engines/tree';
 import { NIL, SHAPES, trace, workload, type Key, type Store, type TreeKernel } from '../src/engines/tree/trace';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
+import { asPinned } from './support/tree-pins';
 
 installBrowserStubs();
 
@@ -109,7 +110,8 @@ describe('deleting search trees: share deleted', () => {
 });
 
 describe('the tree engine at the defaults is what it was before the deletions control', () => {
-  // recorded on the code before the control existed (S5 779097a)
+  // recorded on the code before the control existed (S5 779097a), its input select
+  // offering the shapes test/support/tree-pins.ts names: one added since leaves it as it was
   const TREES_PARAMS = '193f59433690ed5a';
 
   it('every tree kernel draws the same input and records the same trace, the default given or not', () => {
@@ -131,7 +133,7 @@ describe('the tree engine at the defaults is what it was before the deletions co
   }, 120_000);
 
   it('the deleting trees offer the same controls as before, the new one aside', () => {
-    expect(hash(TREES.map((id) => [id, plateOf(id).params.filter((d) => d.key !== KEY)]))).toBe(TREES_PARAMS);
+    expect(hash(TREES.map((id) => [id, asPinned(plateOf(id).params.filter((d) => d.key !== KEY), 'keys')]))).toBe(TREES_PARAMS);
   });
 
   it('the deleting trees read the same at their defaults, the default given or not', async () => {
