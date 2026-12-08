@@ -84,6 +84,9 @@ describe('maze-runner: the kernel in wasm', () => {
       expect({ code: env.error.code, reason: env.error.reason, field: env.error.field }, JSON.stringify(r)).toEqual({ code, reason, field });
     }
     expect(JSON.parse(respond('{')).error.reason).toBe('malformed_request');
+    const cap = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities
+      .find((c: { id: string }) => c.id === 'algoglyph.maze.generate').limits.max_request_bytes as number;
+    expect(JSON.parse(respond(' '.repeat(cap + 1))).error).toMatchObject({ code: 'limit_exceeded', reason: 'request_too_large' });
     expect(() => carve(0, 4, 'wilson', 1)).toThrow(/algoglyph.maze.generate/);
   });
 
@@ -271,6 +274,7 @@ describe('maze-runner: the hands', () => {
     input.drives([pad([0], [0.1, 0])]);
     input.drives([pad([0], [0, 0])]);
     expect(h.log.filter((s) => s === 'hint 0')).toHaveLength(1);
+    expect(input.drives([{ buttons: [], axes: [] } as unknown as Gamepad])[0]).toEqual({ go: 0, turn: 0 });
   });
 });
 
@@ -299,6 +303,13 @@ describe('maze-runner: the garden', () => {
       s.finishCarving();
       s.finishCarving();
       expect(s.carved).toBe(true);
+      // a carved build, and a distance floor repainted only where a trail changed
+      s.build(g.maze, true);
+      expect(s.carved).toBe(true);
+      s.update(g, 1, true, 0);
+      g.step([{ go: 1, turn: 1 }], true, 1);
+      g.trail[g.trail.length - 2] = 2;
+      s.update(g, 1, true, 0);
       s.dispose();
     }
     expect(playerColour(0)).not.toEqual(playerColour(1));
@@ -323,8 +334,21 @@ describe('maze-runner: drawing quality', () => {
     expect(fast.level).toBe(LEVELS[0]);
   });
 
-  it('has no view without WebGL 2, as in node', () => {
+  it('has no view without WebGL 2, as in node, nor where the renderer cannot start', () => {
     expect(ThreeView.open({ strength: 1, radius: 1, threshold: 1 })).toBeNull();
+    const g = globalThis as Record<string, unknown>;
+    g.WebGL2RenderingContext = class {};
+    try {
+      expect(ThreeView.open({ strength: 1, radius: 1, threshold: 1 })).toBeNull();
+    } finally {
+      delete g.WebGL2RenderingContext;
+    }
+  });
+
+  it('needs no listener to lower its level', () => {
+    const q = new Quality();
+    for (let k = 0; k < 12 + WINDOW; k++) q.frame(SLOW_MS * 2);
+    expect(q.level).toBe(LEVELS[1]);
   });
 });
 
@@ -365,6 +389,14 @@ describe('maze-runner: the plate headless', () => {
     expect(b.read('rival route')).toBeUndefined();
     expect(b.read('P1 steps')).toBeUndefined();
     b.sim.dispose!();
+  });
+
+  it('does nothing once disposed, even when p5 runs its setup after the unmount', () => {
+    const { sim, read } = mount();
+    sim.dispose!();
+    sim.setup();
+    sim.draw();
+    expect(read('cells')).toBeUndefined();
   });
 
   it('draws a thumbnail from one frame', () => {

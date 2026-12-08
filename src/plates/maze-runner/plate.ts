@@ -40,6 +40,8 @@ function create(p: p5, ctx: PlateContext): Sim {
   let seconds = 0;
   let won = 0;
   let canvas: HTMLCanvasElement | null = null;
+  /** Unmounted, possibly before p5's setup ran: nothing may open or step after that. */
+  let disposed = false;
 
   const camera = () => (view ? str(ctx.params, 'camera') as Camera : 'above');
   /** In a race every player has a view; before one the whole maze is shown. */
@@ -61,9 +63,13 @@ function create(p: p5, ctx: PlateContext): Sim {
     views: () => places.views,
   });
 
-  /** A finger scrolls the page until the race takes it. */
+  /**
+   * A finger scrolls the page until the race takes it. Set every frame: p5 sets every canvas of
+   * the page to 'none' after a setup, a gallery thumbnail's included.
+   */
   function hold(): void {
-    if (canvas) canvas.style.touchAction = game.phase === 'play' ? 'none' : 'pan-y';
+    const want = game.phase === 'play' ? 'none' : 'pan-y';
+    if (canvas && canvas.style.touchAction !== want) canvas.style.touchAction = want;
   }
 
   /** The scene in the palette chosen now. */
@@ -269,6 +275,7 @@ function create(p: p5, ctx: PlateContext): Sim {
 
   return {
     setup() {
+      if (disposed) return;
       view = ThreeView.open(night ? { strength: 0.55, radius: 0.6, threshold: 1 } : { strength: 0.16, radius: 0.4, threshold: 1 });
       if (!live) return;
       last = performance.now();
@@ -277,6 +284,8 @@ function create(p: p5, ctx: PlateContext): Sim {
       hold();
     },
     draw() {
+      if (disposed) return;
+      hold();
       const n = due();
       seconds += n * DT;
       const drives = input.drives(live ? navigator.getGamepads?.() : []);
@@ -296,6 +305,7 @@ function create(p: p5, ctx: PlateContext): Sim {
       hold();
     },
     dispose() {
+      disposed = true;
       input.detach();
       scene?.dispose();
       view?.dispose();

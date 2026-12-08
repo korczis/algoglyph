@@ -252,3 +252,16 @@ fn write_fixtures() {
         std::fs::write(path, respond(&reference(format)) + "\n").unwrap();
     }
 }
+
+#[test]
+fn bytes_are_refused_by_length_before_they_are_decoded() {
+    let reason = |text: &str| serde_json::from_str::<serde_json::Value>(text).unwrap()["error"]["reason"].clone();
+    assert_eq!(handle(&" ".repeat(MAX_REQUEST_BYTES + 1)).unwrap_err().reason, Reason::RequestTooLarge);
+    let mut cut = vec![b' '; MAX_REQUEST_BYTES];
+    cut.push(0xC3);
+    assert_eq!(reason(&respond_bytes(&cut, cut.len())), "request_too_large");
+    assert_eq!(reason(&respond_bytes(&[], MAX_REQUEST_BYTES + 1)), "request_too_large");
+    assert_eq!(reason(&respond_bytes(&[0xFF, b'{'], 2)), "malformed_request");
+    let ok = br#"{"width":3,"height":2,"seed":1}"#;
+    assert!(respond_bytes(ok, ok.len()).starts_with(r#"{"ok":true"#));
+}

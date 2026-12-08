@@ -139,6 +139,12 @@ maze *args:
     cargo run --quiet -p algoglyph-cli -- maze "$@"
 
 [group('rust')]
+[doc('Time the four maze generators on a 1000-by-1000 grid, as the maze-rs README did')]
+maze-bench:
+    cargo build --quiet --release -p algoglyph-cli
+    for a in aldous-broder binary sidewinder wilson; do target/release/algoglyph maze -x 1000 -y 1000 -a $a --seed 1 -vv > /dev/null; done
+
+[group('rust')]
 [doc("Every crate's tests, the CLI's equivalence with the Node gate included")]
 test-rs *args:
     cargo test --workspace "$@"

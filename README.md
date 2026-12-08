@@ -2908,7 +2908,7 @@ tool (`just capabilities list|invoke|rhai|http|mcp`), all derived from one regis
 `#/p/one-euro-filter`, whose kernel another crate can also take alone, with no dependency, and
 `algoglyph.maze.generate`, the port of [maze-rs](https://github.com/korczis/maze-rs): its four
 generators, Dijkstra distances and ASCII, JSON and PNG output, with `just maze` taking the
-original's flags. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
+original's flags and `algoglyph maze -r` serving its REST host. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
 **A game in three.js.** Maze Runner (`#/p/maze-runner`) races one, two or three players on one

@@ -151,7 +151,9 @@ Wilson's algorithm (the original's Wilson lost its loop erasure to a binary sear
 path; the port erases loops by the walk's own directions), Dijkstra distances, the route between
 two cells, and ASCII, cells, links or PNG out (`png`, `base64` and `csscolorparser`, behind the
 `maze` feature). Its transport limit is 65,536 cells; `algoglyph maze`, the command line with
-maze-rs's flags, goes to 1,000,000 natively. It grew the wasm module from 0.92 to 1.14 MB
+maze-rs's flags (`-v`, `-V` and a green solution included), goes to 1,000,000 natively, and
+`algoglyph maze -r -p 5000` is maze-rs's REST host (`GET /?count&width&height`, text, `x-time-sec`),
+on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the generators. It grew the wasm module from 0.92 to 1.14 MB
 (304 to 398 KB gzipped).
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and

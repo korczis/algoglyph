@@ -34,6 +34,7 @@ enum Command {
     #[command(subcommand)]
     Capabilities(capabilities::Action),
     /// Carve a maze and print it, or write it as a PNG: the command of maze-rs.
+    #[command(version)]
     Maze(maze::Args),
 }
 

@@ -192,6 +192,64 @@ fn the_maze_command_takes_the_flags_of_maze_rs() {
 }
 
 #[test]
+fn the_maze_command_serves_mazes_as_maze_rs_did_and_says_more_when_asked() {
+    let mut child = Command::new(BIN)
+        .args(["maze", "-r", "-p", "0"])
+        .current_dir(root())
+        .stderr(Stdio::piped())
+        .stdout(Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut line = String::new();
+    BufReader::new(child.stderr.take().unwrap()).read_line(&mut line).unwrap();
+    let host = Host(child, line.split("http://").nth(1).unwrap().trim().to_owned());
+    let get = |path: &str| {
+        let mut s = TcpStream::connect(&host.1).unwrap();
+        write!(s, "GET {path} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n", host.1).unwrap();
+        let mut raw = String::new();
+        s.read_to_string(&mut raw).unwrap();
+        raw
+    };
+    let raw = get("/?count=3&width=6&height=4&seed=1");
+    assert!(raw.starts_with("HTTP/1.1 200"), "{raw}");
+    assert!(raw.to_ascii_lowercase().contains("x-time-sec: "), "{raw}");
+    assert_eq!(raw.matches("+---+---+---+---+---+---+\r\n").count() + raw.matches("+---+---+---+---+---+---+\n").count(), 6);
+    assert!(get("/?count=2&width=300&height=300").starts_with("HTTP/1.1 422"));
+    assert!(get("/elsewhere").starts_with("HTTP/1.1 404"));
+    let mut s = TcpStream::connect(&host.1).unwrap();
+    write!(s, "POST / HTTP/1.1\r\nHost: {}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", host.1).unwrap();
+    let mut raw = String::new();
+    s.read_to_string(&mut raw).unwrap();
+    assert!(raw.starts_with("HTTP/1.1 405"), "{raw}");
+    drop(host);
+    let bad = Command::new(BIN).args(["maze", "-r", "--rest-host", "256.0.0.1", "-p", "0"]).current_dir(root()).output().unwrap();
+    assert_ne!(bad.status.code(), Some(0), "an address it cannot bind is an error");
+
+    let run = |args: &[&str]| Command::new(BIN).args(args).current_dir(root()).output().unwrap();
+    let out = run(&["maze", "-x", "12", "-y", "8", "-a", "wilson", "--seed", "4242", "-vv", "-s", "--color", "always"]);
+    let err = String::from_utf8(out.stderr).unwrap();
+    let (_, want) = maze("ascii");
+    assert!(err.contains(&format!("{} passages, {} dead ends", want["passages"], want["dead_ends"])), "{err}");
+    assert!(err.lines().nth(1).unwrap().ends_with(" s"), "-vv adds the time: {err}");
+    assert!(String::from_utf8(out.stdout).unwrap().contains("\x1b[32m"), "the solution in green");
+    let plain = run(&["maze", "--seed", "1", "-s"]);
+    assert!(!String::from_utf8(plain.stdout).unwrap().contains('\x1b'), "no colour off a terminal");
+    assert!(String::from_utf8(run(&["maze", "-V"]).stdout).unwrap().starts_with("algoglyph-maze "));
+    assert!(!String::from_utf8(run(&["maze", "--seed", "1", "-s", "--color", "never"]).stdout).unwrap().contains('\x1b'));
+    // past the transport's limit natively; a png that cannot be written and a colour that is none are errors
+    assert!(run(&["maze", "-x", "300", "-y", "300", "--seed", "1"]).status.success());
+    assert_eq!(run(&["maze", "-f", "png", "-o", "/nonexistent/dir/m.png"]).status.code(), Some(2));
+    assert_eq!(run(&["maze", "-f", "png", "--color-wall", "no such colour"]).status.code(), Some(2));
+    let dir = std::env::temp_dir().join(format!("algoglyph-colours-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let png = dir.join("c.png");
+    let coloured = run(&["maze", "-f", "png", "-c", "4", "-w", "1", "--color-cell", "rebeccapurple", "--color-wall", "#0f0", "-o", png.to_str().unwrap()]);
+    assert!(coloured.status.success());
+    assert!(std::fs::read(&png).unwrap().len() > 8);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn the_manifest_in_git_is_what_the_registry_derives() {
     let (code, _) = algoglyph(&["capabilities", "export", "--check"], "");
     assert_eq!(code, 0, "public/capabilities.json is stale: run `just capabilities`");
