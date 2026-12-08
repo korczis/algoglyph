@@ -119,6 +119,16 @@ capabilities *args='export':
     cargo run --quiet -p algoglyph-cli -- capabilities {{args}}
 
 [group('rust')]
+[doc('The algorithm packages (algorithms/<name>/algorithm.rhai): derive every README by default; list, readme --check, new <name> --entry <id> --title <t>')]
+algorithms *args='readme':
+    cargo run --quiet -p algoglyph-cli -- algorithms {{args}}
+
+[group('catalogue')]
+[doc('Rewrite the shipped livebooks (livebooks/*.livemd) canonically, pinned to the contracts this build has')]
+livebooks:
+    LIVEBOOK_WRITE=1 npx vitest run test/livebook.test.ts -t 'pins every shipped'
+
+[group('rust')]
 [doc('Rewrite the pathfinding reference outputs (crates/algoglyph-kernels/fixtures/pathfinding) after changing the engine')]
 pathfinding-fixtures:
     cargo test --quiet -p algoglyph-kernels --lib pathfinding::tests::write_fixtures -- --ignored

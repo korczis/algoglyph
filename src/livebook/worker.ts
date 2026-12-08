@@ -1,0 +1,17 @@
+// The lab off the main thread: one worker per lane (the main line, each branch), so a long run
+// never blocks the page, and cancelling a lane is ending its worker. The handler is set before
+// the module loads: a message that arrives meanwhile waits for it instead of being lost.
+import init from '../wasm/algoglyph_lab.wasm?init';
+import { labOf, type LabRequest } from './lab';
+
+const ready = init({}).then(labOf);
+
+self.onmessage = async (ev: MessageEvent<{ id: number; req: LabRequest }>) => {
+  const { id, req } = ev.data;
+  try {
+    const ask = await ready;
+    (self as unknown as Worker).postMessage({ id, envelope: ask(req) });
+  } catch (e) {
+    (self as unknown as Worker).postMessage({ id, failed: e instanceof Error ? e.message : String(e) });
+  }
+};

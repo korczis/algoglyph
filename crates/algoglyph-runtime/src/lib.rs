@@ -15,12 +15,24 @@
 //! A transport knows the registry's interface, serialisation and how a refusal maps onto its
 //! own envelope; it knows nothing of grids or filters. Adding a capability is implementing [`Capability`]
 //! and registering it in [`Registry::builtin`]; no transport changes.
+//!
+//! An algorithm package (`algorithms/<name>/algorithm.rhai`, [`script`]) needs not even that: the
+//! build finds it by its path and [`Registry::builtin`] registers it. Every capability, compiled or
+//! scripted, gets its Smart Cell card ([`cell::card`]: parameters, views, origin, digests) the same
+//! way, in the manifest. Without the default feature `hosts` the crate has no HTTP or MCP server
+//! and builds for `wasm32-unknown-unknown`, where `crates/algoglyph-lab` serves it to the browser.
 
+pub mod cell;
+#[cfg(feature = "hosts")]
 pub mod http;
+#[cfg(feature = "hosts")]
 pub mod mcp;
 pub mod one_euro;
 pub mod pathfinding;
 pub mod rhai_host;
+pub mod script;
+
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -61,7 +73,8 @@ pub struct Example {
 }
 
 /// A refusal, the same on every transport: a stable class, a stable reason, the field at fault.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[schemars(rename = "ContractError")]
 pub struct InvokeError {
     pub code: String,
     pub reason: String,
@@ -120,11 +133,27 @@ pub trait Capability: Send + Sync {
     /// Run one request, given as JSON text: the capability caps, parses and validates it itself,
     /// so every transport reaches the same checks.
     fn invoke(&self, input: &str) -> Result<Value, InvokeError>;
+    /// Where the computation comes from, for its Smart Cell card and a document's lock: a kernel
+    /// compiled into this build unless the capability says otherwise (an algorithm package names
+    /// its file and the digest of its source).
+    fn origin(&self) -> Value {
+        json!({ "kind": "rust", "crate": "algoglyph-kernels", "version": env!("CARGO_PKG_VERSION") })
+    }
+    /// What cannot be inferred about its parameters and views (`{ params, views }`); none by default.
+    fn hints(&self) -> Value {
+        json!({})
+    }
+    /// The capability's own invariant on a request and its result, computed apart from the run;
+    /// `None` when it has none.
+    fn verify(&self, _input: &Value, _output: &Value) -> Option<Result<bool, String>> {
+        None
+    }
 }
 
-/// The capabilities of this runtime.
+/// The capabilities of this runtime. Cloning shares the capabilities themselves.
+#[derive(Clone)]
 pub struct Registry {
-    items: Vec<Box<dyn Capability>>,
+    items: Vec<Arc<dyn Capability>>,
 }
 
 impl Registry {
@@ -137,6 +166,11 @@ impl Registry {
         let mut r = Registry::empty();
         r.register(Box::new(pathfinding::Compare));
         r.register(Box::new(one_euro::OneEuro));
+        for (name, source) in script::packages() {
+            let c = script::ScriptCapability::new(script::BUILTIN_PREFIX, name, source)
+                .unwrap_or_else(|e| panic!("algorithms/{name}/{}: {e}", script::SOURCE_FILE));
+            r.register(Box::new(c));
+        }
         r
     }
 
@@ -144,7 +178,33 @@ impl Registry {
     pub fn register(&mut self, c: Box<dyn Capability>) {
         let id = c.descriptor().id;
         assert!(self.get(&id).is_none(), "capability '{id}' registered twice");
-        self.items.push(c);
+        self.items.push(Arc::from(c));
+    }
+
+    /// Add an algorithm package given at run time (the browser's lab: a file, a paste, a Gist),
+    /// under [`script::INSTALLED_PREFIX`]. The same source installed again is the same capability;
+    /// another source under a name in use is refused, so a package never replaces one silently.
+    pub fn install(&mut self, name: &str, source: &str) -> Result<Descriptor, InvokeError> {
+        let c = script::ScriptCapability::new(script::INSTALLED_PREFIX, name, source).map_err(|m| InvokeError {
+            code: "invalid_input".into(),
+            reason: "invalid_package".into(),
+            field: None,
+            message: m,
+        })?;
+        let d = c.descriptor();
+        if let Some(have) = self.get(&d.id) {
+            if have.origin()["digest"] == c.origin()["digest"] {
+                return Ok(d);
+            }
+            return Err(InvokeError {
+                code: "invalid_input".into(),
+                reason: "name_in_use".into(),
+                field: Some("name".into()),
+                message: format!("'{}' is installed with another source; pick another name", d.id),
+            });
+        }
+        self.items.push(Arc::new(c));
+        Ok(d)
     }
 
     pub fn get(&self, id: &str) -> Option<&dyn Capability> {
@@ -161,11 +221,23 @@ impl Registry {
 
     /// The published metadata: what `public/capabilities.json` holds, what `GET /capabilities`
     /// answers, and what the MCP tools are derived from.
+    ///
+    /// Each capability carries its Smart Cell card under `cell` ([`cell::card`]), which a reader
+    /// of the descriptor alone ignores.
     pub fn manifest(&self) -> Value {
+        let capabilities: Vec<Value> = self
+            .items
+            .iter()
+            .map(|c| {
+                let mut v = serde_json::to_value(c.descriptor()).expect("a descriptor serialises");
+                v["cell"] = cell::card(c.as_ref());
+                v
+            })
+            .collect();
         json!({
             "schema": MANIFEST_SCHEMA,
             "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",
-            "capabilities": self.descriptors(),
+            "capabilities": capabilities,
         })
     }
 }

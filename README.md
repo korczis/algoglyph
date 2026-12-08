@@ -2908,6 +2908,17 @@ tool (`just capabilities list|invoke|rhai|http|mcp`), all derived from one regis
 registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
+**Livebooks.** [`#/book`](https://korczis.github.io/algoglyph/#/book) holds live documents:
+Markdown whose cells compute in the page, on the same registry compiled to one WebAssembly lab
+(ADR 0015). Every capability is a Smart Cell whose controls and views are derived from its
+contract; a change makes exactly the cells that read it stale; results say whether they were
+computed or cached; branches run in their own workers; a document shared as a GitHub Gist opens
+pinned to its revision and digest and runs nothing until its reader trusts it. Start with the
+[Pathfinding Laboratory](https://korczis.github.io/algoglyph/#/book/pathfinding-laboratory) and
+its verification runbook. An algorithm that needs no Rust is one Rhai file,
+`algorithms/<name>/algorithm.rhai`; its README, card and every interface are derived from it
+([algorithms/README.md](algorithms/README.md)).
+
 **Delivery.** Every push to `main` runs `.github/workflows/pages.yml` on the self-hosted runner
 `lundra-algoglyph` (ADR 0003): the full CI (`ci.yml`), then the deploy to GitHub Pages, then
 `verify.yml`, which polls the live `revision.txt` until production serves that commit. Pull
@@ -2949,6 +2960,8 @@ the Flowbite Pro verifier when present, the browser gate, `majordomus doctor`.
 | Kernels (one algorithm, no drawing) | `src/kernels/<engine>/<id>.ts` |
 | Bespoke plates | `src/plates/<id>/` |
 | Runtime capabilities: contract and engine, registry, HTTP, MCP, Rhai | `crates/algoglyph-kernels/src/{contract.rs,pathfinding/,filter/}`, `crates/algoglyph-runtime/` |
+| Algorithm packages (one Rhai file each, README derived) | `algorithms/<name>/` |
+| Livebooks: documents, the lab module, the pages | `livebooks/`, `crates/algoglyph-lab/`, `src/livebook/` |
 | Registry, discovered from the paths above | `src/registry.ts` |
 | Shell (Flowbite Pro markup, Alpine state) | `index.html`, `src/main.ts`, `src/styles/` |
 | Unit tests (reference values, integrator invariants) | `test/` |

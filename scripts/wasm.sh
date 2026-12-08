@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Builds the Rust kernels (crates/algoglyph-kernels) for the browser, the majordomus-core way:
 # native tests first, then the wasm32 cdylib, copied to src/wasm/ where Vite imports it, with
-# its SHA-256 beside it. Both are build outputs and never committed (ADR 0004 §6).
+# its SHA-256 beside it. Then the lab (crates/algoglyph-lab: the capability runtime with every
+# algorithm package and the Rhai cell evaluator, ADR 0015), the second module, loaded only by the
+# livebook pages. All are build outputs and never committed (ADR 0004 §6).
 #
 #   scripts/wasm.sh            native tests + wasm build
 #   scripts/wasm.sh --build    wasm build only (what dev, build and test run first)
@@ -18,11 +20,19 @@ fi
 if [ "${1:-}" != "--build" ]; then
   cargo test --manifest-path "$CRATE/Cargo.toml" --release --quiet
 fi
+sha() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 cargo rustc --manifest-path "$CRATE/Cargo.toml" --release --quiet \
   --target wasm32-unknown-unknown --crate-type cdylib
 mkdir -p "$(dirname "$OUT")"
 cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/algoglyph_kernels.wasm" "$OUT"
 # the module's content hash, which keys the browser's trace cache (src/kernels/sorting-wasm)
-if command -v sha256sum >/dev/null; then sha256sum "$OUT"; else shasum -a 256 "$OUT"; fi \
-  | cut -d' ' -f1 > "$OUT.sha256"
+sha "$OUT" > "$OUT.sha256"
 echo "wasm.sh: $OUT ($(wc -c < "$OUT" | tr -d ' ') bytes)"
+# the lab: its hash is the execution environment a livebook's lock pins
+LAB=crates/algoglyph-lab
+LAB_OUT=src/wasm/algoglyph_lab.wasm
+cargo rustc --manifest-path "$LAB/Cargo.toml" --release --quiet \
+  --target wasm32-unknown-unknown --crate-type cdylib
+cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/algoglyph_lab.wasm" "$LAB_OUT"
+sha "$LAB_OUT" > "$LAB_OUT.sha256"
+echo "wasm.sh: $LAB_OUT ($(wc -c < "$LAB_OUT" | tr -d ' ') bytes)"

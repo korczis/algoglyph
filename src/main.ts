@@ -21,9 +21,11 @@ import { DataStore, readFile } from './core/upload';
 import { ThumbQueue } from './core/thumbs';
 import type { Stage } from './core/stage';
 import { labRunnable, loadLab, loadPlate } from './registry';
+import { BOOKS } from './livebook/books';
 
 import type { View } from './core/route';
 import type { Studio } from './flow/studio';
+import type { BookPage } from './livebook/view';
 
 const LOG_STEPS = 1000;
 
@@ -66,6 +68,28 @@ async function openStudio(query: string): Promise<void> {
       history.replaceState(null, '', `#/flow?${q}`);
     },
   });
+}
+
+// the livebooks (ADR 0015): loaded with the first visit; a route is the page's own key and query
+let bookPage: BookPage | null = null;
+let bookRoute = '';
+let bookToken = 0;
+
+async function openBook(key: string, query: string): Promise<void> {
+  const token = ++bookToken;
+  const { mountBook } = await import('./livebook/view');
+  const host = document.getElementById('book-host');
+  if (token !== bookToken || !host) return;
+  bookPage?.unmount();
+  bookRoute = `${key}?${query}`;
+  bookPage = mountBook(host, { key, query, theme: currentTheme, go: (hash) => { location.hash = hash; } });
+}
+
+function closeBook(): void {
+  bookToken++;
+  bookPage?.unmount();
+  bookPage = null;
+  bookRoute = '';
 }
 
 function closeStudio(): void {
@@ -170,6 +194,8 @@ Alpine.data('app', () => ({
   query: '',
   status: 'all' as Status | 'all',
   view: 'browse' as View,
+  /** The shipped livebooks and runbooks (livebooks/*.livemd), for the sidebar and the journeys. */
+  books: BOOKS.map((b) => ({ id: b.id, title: b.doc.title, kind: b.doc.kind })),
   nodeKey: '',
   currentId: '',
   /** `<collection>/<vol>/<ch>/<fig>` on a figure page; the collection or chapter on its index. */
@@ -378,6 +404,26 @@ Alpine.data('app', () => ({
     // a facet is a browse view of its own; every other route leaves it
     this.facetId = r.facet ?? '';
     if (r.view !== 'flow') closeStudio();
+    if (r.view !== 'book') closeBook();
+    if (r.view === 'book') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'book';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = 'Livebooks · algoglyph';
+      if (!bookPage || `${r.key}?${r.query}` !== bookRoute) {
+        window.scrollTo({ top: 0 });
+        void openBook(r.key, r.query);
+      }
+      return;
+    }
     if (r.view === 'flow') {
       stage?.unmount();
       plateCode = null;
