@@ -53,7 +53,7 @@ const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
 // --only collection,wings,planned,plates,data,labs,figures,flow,experiments: run those sections alone
 // (each still in both themes and both widths). The default runs every section; CI and verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments', 'layout'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -766,6 +766,167 @@ try {
         const listed = await p.evaluate(() => document.querySelectorAll('[data-flow-coverage="inferred"]').length);
         if (listed !== levels.inferred) fail(where, `${listed} inferred entries listed, the tally says ${levels.inferred}`);
         await axe(p, `${where} coverage`);
+      }
+
+      // where the charts sit (src/core/layout.ts): in every layout the page passes axe without
+      // overflow; beside and over show the canvas and its first chart at once, in full screen too;
+      // the choice survives a reload and C cycles it. A fresh context, so no other section's
+      // storage decides the default, and none of this one's leaks into theirs.
+      if (section('layout') && first) {
+        const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        await lc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        const lp = await page(lc, `${label} layout`);
+        const lab = labs.find((l) => l.id === 'sorting') ?? labs[0];
+        const subjects = [`#/p/fibonacci-sphere?seed=4242`, ...(lab ? [`#/lab/${lab.id}?seed=4242`] : [])];
+        const layoutOf = () => lp.evaluate(() => document.getElementById('plate-view')?.dataset.layout);
+        const charted = () => lp.waitForFunction(() => [...document.querySelectorAll('[data-chart]')]
+          .some((c) => c.querySelector('canvas') && c.getBoundingClientRect().height > 0), null, { timeout: READOUT_MS, polling: 200 })
+          .then(() => true, () => false);
+        // the canvas and the first chart, after the canvas is brought to the top of the viewport
+        const together = () => lp.evaluate(() => {
+          const card = document.getElementById('stage-card');
+          const full = document.fullscreenElement;
+          if (full) full.scrollTop += card.getBoundingClientRect().top - 16;
+          else window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - 72 });
+          const inside = (r) => r.width > 0 && r.height > 0 && r.top >= -1 && r.left >= -1
+            && r.bottom <= window.innerHeight + 1 && r.right <= window.innerWidth + 1;
+          const canvas = document.querySelector('#stage canvas')?.getBoundingClientRect();
+          const chart = [...document.querySelectorAll('[data-chart]')].find((c) => c.getBoundingClientRect().height > 0);
+          if (!canvas || !chart) return { ok: false, why: 'no canvas or no chart' };
+          // an overlay scrolls its charts: what shows of the chart is its part inside the overlay
+          const box = document.getElementById('charts').getBoundingClientRect();
+          const r = chart.getBoundingClientRect();
+          const seen = { top: Math.max(r.top, box.top), bottom: Math.min(r.bottom, box.bottom),
+            left: Math.max(r.left, box.left), right: Math.min(r.right, box.right) };
+          seen.width = seen.right - seen.left;
+          seen.height = seen.bottom - seen.top;
+          return { ok: inside(canvas) && inside(seen) && seen.height >= 80,
+            why: `canvas ${Math.round(canvas.top)}..${Math.round(canvas.bottom)}, chart ${Math.round(seen.top)}..${Math.round(seen.bottom)} of ${window.innerHeight}` };
+        });
+        // the charts never cover the readouts, parameters and links of the side column, nor the
+        // article under the grid: at several scroll offsets of the page (or of the full-screen
+        // container), no point inside their visible part hits the charts
+        const covered = () => lp.evaluate(async () => {
+          const box = document.fullscreenElement ?? document.scrollingElement;
+          const hits = [];
+          const span = box.scrollHeight - box.clientHeight;
+          for (const y of [0, 400, 800, span / 2, span]) {
+            box.scrollTop = Math.max(0, Math.min(span, y));
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            for (const el of document.querySelectorAll('#plate-view > :not(.plate-main):not(.plate-charts)')) {
+              const s = el.getBoundingClientRect();
+              const top = Math.max(s.top, 0);
+              const bottom = Math.min(s.bottom, window.innerHeight);
+              for (let i = 1; i < 8 && bottom > top && s.width > 0; i++) {
+                for (let j = 1; j < 5; j++) {
+                  const px = s.left + (s.width * j) / 5;
+                  const py = top + ((bottom - top) * i) / 8;
+                  if (document.elementFromPoint(px, py)?.closest('#charts')) hits.push(`scroll ${Math.round(box.scrollTop)}: (${Math.round(px)}, ${Math.round(py)})`);
+                }
+              }
+            }
+          }
+          box.scrollTop = 0;
+          return hits;
+        });
+        // over: the overlay starts at the canvas's top edge and ends inside the canvas
+        const onCanvas = () => lp.evaluate(() => {
+          const c = document.getElementById('stage').getBoundingClientRect();
+          const o = document.getElementById('charts').getBoundingClientRect();
+          const ok = o.top >= c.top - 1 && o.top <= c.top + 16 && o.bottom <= c.bottom + 1;
+          return { ok, why: `overlay ${Math.round(o.top)}..${Math.round(o.bottom)}, canvas ${Math.round(c.top)}..${Math.round(c.bottom)}` };
+        });
+        for (const [si, route] of subjects.entries()) {
+          const where = `${label} layout ${route.split('?')[0]}`;
+          log(where);
+          await lp.goto(`${base}${route}`, { waitUntil: 'load' });
+          await lp.evaluate(() => localStorage.removeItem('chart-layout'));
+          await lp.reload({ waitUntil: 'load' });
+          const want = desktop ? 'beside' : 'below';
+          if (await layoutOf() !== want) fail(where, `the default layout is ${await layoutOf()}, not ${want} at ${w}px`);
+          if (!(await charted())) { fail(where, 'no chart was published'); continue; }
+          for (const l of ['beside', 'over', 'below']) {
+            await lp.click(`[data-layout-choice="${l}"]`);
+            // the stage remounts at a new width after its 200 ms debounce; let it settle
+            await lp.waitForTimeout(900);
+            if (await layoutOf() !== l) fail(where, `choosing ${l} left the layout ${await layoutOf()}`);
+            const pressed = await lp.getAttribute(`[data-layout-choice="${l}"]`, 'aria-pressed');
+            if (pressed !== 'true') fail(where, `${l} is chosen but not aria-pressed`);
+            if (!(await charted())) fail(where, `${l}: the chart is not drawn`);
+            await overflow(lp, `${where} ${l}`);
+            if (si === 0) await axe(lp, `${where} ${l}`);
+            if (desktop && l !== 'below') {
+              const t = await together();
+              if (!t.ok) fail(where, `${l}: the canvas and the chart are not in view at once (${t.why})`);
+            }
+            if (l === 'over') {
+              const o = await onCanvas();
+              if (!o.ok) fail(where, `over: the overlay leaves the canvas (${o.why})`);
+            }
+            const hits = await covered();
+            if (hits.length) fail(where, `${l}: the charts cover the side column at ${hits.length} point(s), first ${hits[0]}`);
+            if (SHOTS && desktop && si === 0) await lp.screenshot({ path: join(SHOTS, `layout-${theme}-${l}.png`) });
+          }
+          // full screen (F) holds the canvas and its charts together
+          if (desktop) {
+            for (const l of ['beside', 'over']) {
+              await lp.click(`[data-layout-choice="${l}"]`);
+              await charted();
+              await lp.evaluate(() => document.activeElement?.blur());
+              await lp.keyboard.press('f');
+              const full = await lp.waitForFunction(() => document.fullscreenElement?.id === 'plate-view', null, { timeout: 5000 })
+                .then(() => true, () => false);
+              if (!full) { fail(where, `${l}: F did not put the plate and its charts in full screen`); continue; }
+              await lp.waitForTimeout(900);
+              await charted();
+              const t = await together();
+              if (!t.ok) fail(where, `${l} in full screen: the canvas and the chart are not in view at once (${t.why})`);
+              if (l === 'over') {
+                const o = await onCanvas();
+                if (!o.ok) fail(where, `over in full screen: the overlay leaves the canvas (${o.why})`);
+              }
+              const hits = await covered();
+              if (hits.length) fail(where, `${l} in full screen: the charts cover the side column at ${hits.length} point(s), first ${hits[0]}`);
+              await lp.evaluate(() => document.exitFullscreen());
+              await lp.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+            }
+          if (si > 0) continue;
+          // over collapses to its header and opens again
+          await lp.click('[data-layout-choice="over"]');
+          const shown = (state) => lp.waitForSelector('#charts-body', { state, timeout: 5000 }).then(() => true, () => false);
+          await lp.click('[data-charts-toggle]');
+          if (!(await shown('hidden'))) fail(where, 'Hide left the charts over the canvas');
+          await lp.click('[data-charts-toggle]');
+          if (!(await shown('visible'))) fail(where, 'Show did not bring the charts back');
+          // the choice is this browser's, so it survives a reload
+          await lp.reload({ waitUntil: 'load' });
+          if (await layoutOf() !== 'over') fail(where, `after a reload the layout is ${await layoutOf()}, not over`);
+          // C cycles beside, over, below (once a chart exists: without one C does nothing)
+          await charted();
+          await lp.evaluate(() => document.activeElement?.blur());
+          for (const next of ['below', 'beside', 'over']) {
+            await lp.keyboard.press('c');
+            if (await layoutOf() !== next) fail(where, `C gave ${await layoutOf()}, not ${next}`);
+          }
+          }
+        }
+        // a plate that publishes no chart has no layout to choose: no group, and C changes nothing
+        // (at 1024..1279 px a change would remount the canvas for no chart at all)
+        {
+          const where = `${label} layout #/p/action-plan`;
+          const url = `${base}#/p/action-plan?seed=4242`;
+          await lp.goto(url, { waitUntil: 'load' });
+          await readout(lp, where, url);
+          const before = await layoutOf();
+          await lp.evaluate(() => document.activeElement?.blur());
+          await lp.keyboard.press('c');
+          if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
+          if (await lp.isVisible('[data-layout-choice="beside"]')) {
+            const titles = await lp.evaluate(() => [...document.querySelectorAll('#charts h2')].map((x) => x.textContent).join(', '));
+            fail(where, `the layout group shows on a plate without charts (charts: ${titles})`);
+          }
+        }
+        await lc.close();
       }
       await context.close();
     }
