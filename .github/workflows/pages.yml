@@ -12,9 +12,13 @@ on:
 permissions:
   contents: read
 
+# A running deploy always finishes; a newer push waits as the one pending run (GitHub keeps only
+# the newest), so production converges on main. Cancelling in progress starved production: on
+# 2026-12-08 every merge of a busy train (#17 to #31) cancelled the deploy before it, and production
+# stayed on b5c14bf for hours while main moved on (runs 48145168687, 48159354565, 48165056038).
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   ci:
