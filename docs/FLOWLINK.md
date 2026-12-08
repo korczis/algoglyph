@@ -114,10 +114,14 @@ A whole workflow runs in the TypeScript runtime, in the page or through `npm run
 | `FlowLink version N; this build reads versions 1 and 2` | a link from a newer format |
 | `the link's check … does not match what it carries` | the link was cut or changed on the way; ask for it again or for the JSON |
 | `the part is not base64url`, `not UTF-8`, `not JSON` | a damaged part |
-| `inflates past … bytes`, `more than … nodes` | over the document limits (`LIMITS` in `src/flow/graph.ts`) |
+| `inflates past … bytes`, `more than … nodes`, `a link is at most …` | over the document limits (`LIMITS` in `src/flow/graph.ts`) or the query limit |
 | `no node type …`, `has no parameter …`, `… is outside …` | the graph names something this build does not have, or a value out of range |
 | `left out parameters equal to their defaults` | a `--pinned` link and a build with other defaults |
 | `names no seed` | a version 2 link always names its seed |
 
-A refused link is never opened as another workflow: the editor shows the reason and the first
-example.
+A refused link is never opened as another workflow. The editor raises an alert with the reason
+that stays until you dismiss it; the first example is on the canvas and does not run, and the
+address bar keeps the refused link, until you run the example or edit. A key the build does not
+read, such as a mistyped `sett.keys.n`, does not refuse the link: the status line names it and
+nothing is applied from it. A value between two steps of a control (`set.keys.n=63.6`) is
+refused with the nearest step.
