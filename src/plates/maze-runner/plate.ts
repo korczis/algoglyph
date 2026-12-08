@@ -17,6 +17,8 @@ export const rows = (width: number): number => Math.max(4, Math.round(width * 0.
  * Real time, not the game's: a slow machine steps the game slower than the clock.
  */
 export const AFTER_WIN_MS = 800;
+/** The most real time one frame advances the race. */
+export const MAX_FRAME_MS = 250;
 const css = (c: RGB, a = 1) => `rgba(${c.map(Math.round).join(',')},${a})`;
 
 /** The race on screen, kept over a remount (theme, width, full screen) of the same maze. */
@@ -98,8 +100,9 @@ function create(p: p5, ctx: PlateContext): Sim {
     const ms = now - last;
     last = now;
     view?.quality.frame(ms);
-    // after a pause the race goes on from where it stood
-    owed += ms > 250 ? DT : ms / 1000;
+    // a slow machine keeps real time up to a quarter of a second a frame (15 steps, each one
+    // small enough for the walls); a longer gap is a pause, and the race goes on from where it stood
+    owed += Math.min(ms, MAX_FRAME_MS) / 1000;
     const n = Math.floor(owed / DT);
     owed -= n * DT;
     return n;

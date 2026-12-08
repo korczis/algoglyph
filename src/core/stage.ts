@@ -87,17 +87,29 @@ export class Stage {
     });
     this.observer.observe(host);
     let timer = 0;
+    // one remount for a burst of changes, whichever of them asked for it
+    const later = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(onWidthChange, 200);
+    };
     this.resizer = new ResizeObserver(() => {
       const w = Math.floor(this.host.clientWidth);
       if (!this.instance || !w || Math.abs(w - this.mountedWidth) < 24) return;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(onWidthChange, 200);
+      later();
     });
     this.resizer.observe(host);
-    // the height cap is larger in full screen, where the width may not change at all
-    this.onFullscreen = () => { if (this.instance) onWidthChange(); };
+    // the height cap is larger in full screen, where the width may not change at all: remount
+    // only when the canvas would really be another size, never for the change alone
+    this.onFullscreen = () => {
+      if (!this.instance || !this.mountedPlate || !this.host.clientWidth) return;
+      const s = this.size(this.mountedPlate);
+      if (Math.abs(s.width - this.mountedWidth) >= 24 || Math.abs(s.height - this.mountedHeight) >= 2) later();
+    };
     document.addEventListener('fullscreenchange', this.onFullscreen);
   }
+
+  private mountedPlate: Plate | null = null;
+  private mountedHeight = 0;
 
   private readonly onFullscreen: () => void;
 
@@ -120,6 +132,8 @@ export class Stage {
     this.userPaused = opts.paused;
     const { width, height } = this.size(plate);
     this.mountedWidth = width;
+    this.mountedHeight = height;
+    this.mountedPlate = plate;
     this.host.style.height = `${height}px`;
     this.onLoopChange = opts.onLoopChange;
     this.instance = new p5((p: p5) => {
