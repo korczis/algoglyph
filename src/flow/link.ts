@@ -8,17 +8,23 @@
 //   seed=<integer>             the graph's seed
 //   ui=<codec>.<presentation>  algoglyph.flowlink-ui/v1      card positions; optional
 //   set.<node>.<key>=<value>   explicit overrides, applied over p; optional
+//   h=<16 hex>                 a check over what g and p carry: a damaged link is refused
+//   ref=<workflow>.<contract>.<outputs>.<build>   a reproducible run link's reference (repro.ts)
+//   in.<node>=<16 hex>         the digest of the data that run had attached; never the data
 //
 // and decoding rebuilds a graph document that passes parseGraph() and check() like an import.
 // A link is untrusted input: every part is bounded before it is decoded, decoded strictly, and
 // refused with a reason and a code; nothing in it names code to run, and a refused link never
 // becomes some other workflow. Pure, without a DOM.
+import { deflateSync, inflateSync } from 'fflate';
 import { sha256Hex } from '../core/data';
 import {
   canonicalConfiguration, canonicalizeWorkflow, canonicalJson, reconstructWorkflow,
   type Configuration, type NodeConfig, type Override, type Presentation, type Topology,
 } from './canon';
 import { b64url, decodeGraph, depth, LIMITS, paramValue, type GraphDoc } from './graph';
+import { short, type InputDigests } from './identity';
+import type { RunReference } from './repro';
 import type { Registry } from './node';
 
 export const LINK_VERSION = 2;
@@ -29,7 +35,7 @@ export const UI_SCHEMA = 'algoglyph.flowlink-ui/v1';
 /** Why a link is refused, for a caller that branches on it (the command line, a test). */
 export type LinkErrorCode =
   | 'no-graph' | 'syntax' | 'version' | 'codec' | 'size' | 'encoding' | 'json' | 'depth' | 'shape'
-  | 'seed' | 'defaults' | 'graph';
+  | 'seed' | 'defaults' | 'digest' | 'graph';
 
 /** How a part's canonical JSON becomes the bytes a token carries. `j` is the JSON itself. */
 interface Codec {
@@ -38,16 +44,44 @@ interface Codec {
   decode(payload: Uint8Array, cap: number): Uint8Array | string;
 }
 
+/**
+ * What codec `d` primes DEFLATE with: the words of the wire itself (schema ids and the keys of the
+ * three parts), so a short part does not pay for spelling them. Part of the codec: changing a
+ * byte of it is a new codec letter, never an edit. It names no node type, port or parameter.
+ */
+export const CODEC_DICTIONARY = new TextEncoder().encode(
+  '":true,"":false,"":null,"state":{"},"state":"base":"{"schema":"algoglyph.flowlink-ui/v1","at":{"":['
+  + '{"schema":"algoglyph.flowlink-params/v1","nodes":{"":{"params":{""}},"'
+  + '{"schema":"algoglyph.flowlink-core/v2","edges":[{"from":["","],"to":[""]},{"from":["'
+  + '"nodes":[{"id":"","type":""},{"id":"');
+
 const CODECS: Record<string, Codec> = {
   j: { encode: (b) => b, decode: (b, cap) => (b.length > cap ? `the part is over ${cap} bytes` : b) },
+  // raw DEFLATE by the pinned fflate (package.json), level 9, primed with CODEC_DICTIONARY. Inflation
+  // writes into a buffer of cap + 1 bytes that is never grown: a part that would inflate past the
+  // cap is refused, and no byte past it is ever stored
+  d: {
+    encode: (b) => deflateSync(b, { level: 9, dictionary: CODEC_DICTIONARY }),
+    decode: (b, cap) => {
+      let out: Uint8Array;
+      try {
+        out = inflateSync(b, { out: new Uint8Array(cap + 1), dictionary: CODEC_DICTIONARY });
+      } catch {
+        return 'the part is not a DEFLATE stream';
+      }
+      return out.length > cap ? `the part inflates past ${cap} bytes` : out;
+    },
+  },
 };
 /** Codecs in the order a tie is broken: the first of the shortest tokens is written. */
-const CODEC_ORDER = Object.keys(CODECS);
+const CODEC_ORDER = ['j', 'd'];
 
 /** One part of a link as written: its codec, its token and the size of the JSON it carries. */
 export interface PartInfo { codec: string; chars: number; bytes: number }
 
 export interface LinkOptions {
+  /** The codecs the encoder may choose from (default: every codec; the shortest token wins). */
+  codecs?: readonly string[];
   /** Carry the card positions (`ui`). Default true; without them a reader's cards are laid out. */
   presentation?: boolean;
   /**
@@ -56,6 +90,12 @@ export interface LinkOptions {
    * digest of the defaults it relied on; a build with other defaults refuses the link.
    */
   defaults?: 'explicit' | 'pinned';
+  /**
+   * Makes the link a reproducible run link: the reference of a finished run (repro.ts
+   * referenceOf) and the digests of the data it had attached. The digests identify the data to
+   * someone who has it; they carry none of it, and the caller says so where the link is copied.
+   */
+  run?: { reference: RunReference; inputs?: InputDigests };
 }
 
 export interface EncodedLink {
@@ -71,19 +111,36 @@ export type LinkResult =
     defaulted: string[];
     /** Query keys this build does not read, each once; the editor names them to the reader. */
     ignored: string[];
+    /** Whether the link carried a check over its parts (it then matched: a mismatch is refused). */
+    checked: boolean;
+    /** A run link's reference and the digests of the inputs its run had, as the link states them. */
+    reference?: RunReference;
+    inputs: Record<string, string>;
   }
   | { ok: false; code: LinkErrorCode; errors: string[] };
 
 const utf8 = new TextEncoder();
 
-function token(json: string): { text: string; info: PartInfo } {
+/**
+ * What the site shares as a link: the whole URL, in characters. Past it Copy link refuses and
+ * points to Export JSON, because chat tools, mail and proxies cut long URLs and a cut link is a
+ * refused link. The browser gate opens a link just under it (scripts/lib/audit-flowlink.mjs).
+ */
+export const URL_BUDGET = 8192;
+
+/** A part's canonical JSON as `<codec>.<payload>`, the shortest of the codecs allowed. */
+export function encodePart(json: string, codecs: readonly string[] = CODEC_ORDER): string {
+  return token(json, codecs).text;
+}
+
+function token(json: string, codecs: readonly string[] = CODEC_ORDER): { text: string; json: string; info: PartInfo } {
   const bytes = utf8.encode(json);
   let best = '';
-  for (const id of CODEC_ORDER) {
+  for (const id of CODEC_ORDER.filter((c) => codecs.includes(c))) {
     const t = `${id}.${b64url(CODECS[id].encode(bytes))}`;
     if (!best || t.length < best.length) best = t;
   }
-  return { text: best, info: { codec: best[0], chars: best.length, bytes: bytes.length } };
+  return { text: best, json, info: { codec: best[0], chars: best.length, bytes: bytes.length } };
 }
 
 /**
@@ -120,11 +177,18 @@ function wireConfiguration(doc: GraphDoc, reg: Registry, pinned: boolean): { nod
 /** A valid document as a version 2 link. The same document always gives the same query. */
 export function encodeLink(doc: GraphDoc, reg: Registry, opt: LinkOptions = {}): EncodedLink {
   const w = canonicalizeWorkflow(doc, reg);
-  const g = token(canonicalJson({ schema: CORE_SCHEMA, nodes: w.topology.nodes, edges: w.topology.edges }));
+  const g = token(canonicalJson({ schema: CORE_SCHEMA, nodes: w.topology.nodes, edges: w.topology.edges }), opt.codecs);
   const conf = wireConfiguration(doc, reg, opt.defaults === 'pinned');
-  const p = Object.keys(conf.nodes).length || conf.base ? token(canonicalJson({ schema: PARAMS_SCHEMA, ...conf })) : undefined;
-  const ui = opt.presentation === false ? undefined : token(canonicalJson({ schema: UI_SCHEMA, at: w.presentation.at }));
-  const query = [`g=ag${LINK_VERSION}.${g.text}`, p && `p=${p.text}`, `seed=${w.seed}`, ui && `ui=${ui.text}`].filter(Boolean).join('&');
+  const p = Object.keys(conf.nodes).length || conf.base ? token(canonicalJson({ schema: PARAMS_SCHEMA, ...conf }), opt.codecs) : undefined;
+  const ui = opt.presentation === false ? undefined : token(canonicalJson({ schema: UI_SCHEMA, at: w.presentation.at }), opt.codecs);
+  const check = short(sha256Hex(`${g.json}\n${p ? p.json : ''}`));
+  const r = opt.run?.reference;
+  const ins = opt.run?.inputs ?? {};
+  const query = [
+    `g=ag${LINK_VERSION}.${g.text}`, p && `p=${p.text}`, `seed=${w.seed}`, ui && `ui=${ui.text}`, `h=${check}`,
+    r && `ref=${r.workflow}.${r.contract}.${r.outputs}.${/^[0-9a-f]{7,40}$/.test(r.build) ? r.build.slice(0, 12) : 'unknown'}`,
+    ...Object.keys(ins).filter((k) => doc.nodes.some((n) => n.id === k)).sort().map((k) => `in.${k}=${short(ins[k])}`),
+  ].filter(Boolean).join('&');
   return { query, parts: { g: { ...g.info, chars: g.info.chars + 4 }, ...(p ? { p: p.info } : {}), ...(ui ? { ui: ui.info } : {}) } };
 }
 
@@ -228,20 +292,30 @@ function presentationOf(v: Record<string, unknown>): Presentation | Fail {
 }
 
 /** The keys of a version 2 query this build reads; `set.<node>.<key>` besides. */
-const KEYS = ['g', 'p', 'seed', 'ui'];
+const KEYS = ['g', 'p', 'seed', 'ui', 'h', 'ref'];
 
-/** What a query says besides the keys its version reads: explicit overrides, and keys no build reads. */
-function extras(q: URLSearchParams, known: string[]): { overrides: Override[]; ignored: string[] } | Fail {
+/**
+ * What a query says besides the keys its version reads: explicit overrides, the input digests of
+ * a recorded run (version 2, for nodes of the graph), and keys no build reads.
+ */
+function extras(q: URLSearchParams, known: string[], nodes?: Topology['nodes']): { overrides: Override[]; ignored: string[]; inputs: Record<string, string> } | Fail {
   const overrides: Override[] = [];
   const ignored = new Set<string>();
+  const inputs: Record<string, string> = Object.create(null);
+  const ids = nodes && new Set(nodes.map((n) => n.id));
   for (const [k, value] of q) {
     if (known.includes(k)) continue;
+    if (ids && k.startsWith('in.')) {
+      if (!ids.has(k.slice(3)) || !/^[0-9a-f]{16}$/.test(value)) return fail('syntax', `${k} is not in.<node>=<16 hex digits> for a node of the graph`);
+      inputs[k.slice(3)] = value;
+      continue;
+    }
     if (!k.startsWith('set.')) { ignored.add(k); continue; }
     const m = /^set\.([^.]+)\.(.+)$/.exec(k);
     if (!m) return fail('syntax', `${k} is not set.<node>.<parameter>`);
     overrides.push({ node: m[1], key: m[2], value });
   }
-  return { overrides, ignored: [...ignored] };
+  return { overrides, ignored: [...ignored], inputs };
 }
 
 /**
@@ -263,9 +337,10 @@ export function decodeLink(query: string, reg: Registry): LinkResult {
     // a version 1 token is the whole document; explicit overrides apply over it as over version 2
     const x = extras(q, ['g']);
     if ('ok' in x) return x;
-    if (!x.overrides.length) return { ok: true, version: 1, doc: r.doc, defaulted: [], ignored: x.ignored };
+    const v1 = { version: 1 as const, defaulted: [], ignored: x.ignored, checked: false, inputs: {} };
+    if (!x.overrides.length) return { ok: true, doc: r.doc, ...v1 };
     const o = reconstructWorkflow({ ...canonicalizeWorkflow(r.doc, reg), overrides: x.overrides }, reg);
-    return o.ok ? { ok: true, version: 1, doc: o.doc, defaulted: [], ignored: x.ignored } : fail('graph', ...o.errors);
+    return o.ok ? { ok: true, doc: o.doc, ...v1 } : fail('graph', ...o.errors);
   }
   if (ver[1] !== String(LINK_VERSION)) {
     return fail('version', `the link is FlowLink version ${ver[1]}; this build reads versions 1 and ${LINK_VERSION}`);
@@ -279,10 +354,12 @@ export function decodeLink(query: string, reg: Registry): LinkResult {
 
   let configuration: Configuration = { nodes: Object.create(null) };
   let base: string | undefined;
+  let carried: unknown;
   const pText = q.get('p');
   if (pText !== null) {
     const raw = part('p', pText);
     if ('ok' in raw) return raw;
+    carried = raw.value;
     const c = configurationOf(raw.value);
     if ('ok' in c) return c;
     configuration = c.configuration;
@@ -303,9 +380,31 @@ export function decodeLink(query: string, reg: Registry): LinkResult {
     presentation = u;
   }
 
-  const x = extras(q, KEYS);
+  // the check covers what g and p carry, as carried; the seed and the overrides are the part of
+  // a link a person may edit, and stay outside it
+  const h = q.get('h');
+  if (h !== null) {
+    let now: string;
+    try {
+      now = short(sha256Hex(`${canonicalJson(core.value)}\n${carried === undefined ? '' : canonicalJson(carried)}`));
+    } catch {
+      return fail('shape', 'the link carries text that is not well-formed Unicode');
+    }
+    if (!/^[0-9a-f]{16}$/.test(h) || h !== now) {
+      return fail('digest', `the link's check (${h.slice(0, 16)}) does not match what it carries (${now}): it was cut short or changed on the way`);
+    }
+  }
+  let reference: RunReference | undefined;
+  const refText = q.get('ref');
+  if (refText !== null) {
+    const m = /^([0-9a-f]{16})\.([0-9a-f]{16})\.([0-9a-f]{16})\.([0-9a-f]{7,40}|unknown)$/.exec(refText);
+    if (!m) return fail('syntax', 'ref is not <workflow>.<contract>.<outputs>.<build>');
+    reference = { workflow: m[1], contract: m[2], outputs: m[3], build: m[4] };
+  }
+
+  const x = extras(q, KEYS, topology.nodes);
   if ('ok' in x) return x;
-  const { overrides, ignored } = x;
+  const { overrides, ignored, inputs } = x;
 
   if (base !== undefined && topology.nodes.every((n) => reg.has(n.type))) {
     const now = defaultsDigest(topology.nodes.map((n) => n.type), reg);
@@ -316,5 +415,5 @@ export function decodeLink(query: string, reg: Registry): LinkResult {
   }
   const r = reconstructWorkflow({ topology, configuration, seed: Number(seedText), presentation, overrides }, reg);
   if (!r.ok) return fail('graph', ...r.errors);
-  return { ok: true, version: 2, doc: r.doc, defaulted: base !== undefined ? [] : r.defaulted, ignored };
+  return { ok: true, version: 2, doc: r.doc, defaulted: base !== undefined ? [] : r.defaulted, ignored, checked: h !== null, ...(reference ? { reference } : {}), inputs };
 }

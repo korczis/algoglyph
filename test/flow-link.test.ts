@@ -8,13 +8,17 @@ import { parseRoute } from '../src/core/route';
 import { canonicalExecution, canonicalizeWorkflow, canonicalJson } from '../src/flow/canon';
 import { b64url, encodeGraph, LIMITS, parseGraph, serialiseGraph, type GraphDoc } from '../src/flow/graph';
 import {
-  CORE_SCHEMA, decodeLink, defaultsDigest, encodeLink, PARAMS_SCHEMA, UI_SCHEMA, type LinkErrorCode,
+  CORE_SCHEMA, decodeLink, defaultsDigest, encodeLink, PARAMS_SCHEMA, UI_SCHEMA, type LinkErrorCode, type LinkOptions,
 } from '../src/flow/link';
 import { REGISTRY } from '../src/flow/nodes';
 import { PRESETS } from '../src/flow/presets';
 import { Runtime } from '../src/flow/runtime';
 import type { RecordValue, SeriesValue } from '../src/flow/types';
 
+/** The link with JSON parts, so a test can read and rewrite what a part carries. */
+const plain = (d: GraphDoc, o: LinkOptions = {}) => encodeLink(d, REGISTRY, { codecs: ['j'], ...o });
+/** A query whose parts a test is about to change: without the check that would notice. */
+const editable = (query: string) => { const q = new URLSearchParams(query); q.delete('h'); return q; };
 const preset = (id: string): GraphDoc => PRESETS.find((p) => p.id === id)!.build(REGISTRY);
 const exec = (d: GraphDoc) => canonicalJson(canonicalExecution(d, REGISTRY));
 const whole = (d: GraphDoc) => canonicalJson(canonicalizeWorkflow(d, REGISTRY));
@@ -56,8 +60,8 @@ describe('version 1 through the one decoder', () => {
 
 describe('version 2: separate parts, one workflow', () => {
   it('the wire of the sorting preset is its topology, its configuration, its seed and its positions', () => {
-    const { query } = encodeLink(preset('sorting'), REGISTRY);
-    expect([...new URLSearchParams(query).keys()]).toEqual(['g', 'p', 'seed', 'ui']);
+    const { query } = plain(preset('sorting'));
+    expect([...new URLSearchParams(query).keys()]).toEqual(['g', 'p', 'seed', 'ui', 'h']);
     expect(new URLSearchParams(query).get('g')).toMatch(/^ag2\.j\.[A-Za-z0-9_-]+$/);
     expect(JSON.parse(partText(query, 'g'))).toEqual({
       schema: CORE_SCHEMA,
@@ -113,8 +117,10 @@ describe('version 2: separate parts, one workflow', () => {
     const base = parts(d);
     expect({ ...moved, ui: base.ui }).toEqual(base);
     expect(moved.ui).not.toBe(base.ui);
-    expect({ ...merged, p: base.p }).toEqual(base);
+    // the check covers g and p, so it follows p; a moved card leaves it alone
+    expect({ ...merged, p: base.p, h: base.h }).toEqual(base);
     expect(merged.p).not.toBe(base.p);
+    expect(merged.h).not.toBe(base.h);
   });
 
   it('without ui the workflow is the same and its cards are laid out', () => {
@@ -136,8 +142,7 @@ describe('version 2: separate parts, one workflow', () => {
   });
 
   it('a parameter the link does not name takes the default, and the reader is told which', () => {
-    const { query } = encodeLink(preset('sorting'), REGISTRY);
-    const q = new URLSearchParams(query);
+    const q = editable(plain(preset('sorting')).query);
     q.set('p', tok({ schema: PARAMS_SCHEMA, nodes: { keys: { params: { n: 128 } } } }));
     const r = open(q.toString());
     expect(r.defaulted).toEqual(['chart.logy', 'keys.shape', 'sort.kernel']);
@@ -161,14 +166,14 @@ describe('pinned defaults: a shorter link that names the defaults it relied on',
       expect(whole(r.doc), p.id).toBe(whole(d));
       expect(r.defaulted).toEqual([]);
     }
-    const sorting = encodeLink(preset('sorting'), REGISTRY, { defaults: 'pinned' }).query;
+    const sorting = plain(preset('sorting'), { defaults: 'pinned' }).query;
     expect(JSON.parse(partText(sorting, 'p'))).toEqual({ schema: PARAMS_SCHEMA, base: defaultsDigest(['keys', 'sort', 'chart', 'readout'], REGISTRY), nodes: {} });
     const changed: GraphDoc = { ...preset('sorting'), nodes: preset('sorting').nodes.map((n) => (n.id === 'keys' ? { ...n, params: { ...n.params, n: 256 } } : n)) };
-    expect(JSON.parse(partText(encodeLink(changed, REGISTRY, { defaults: 'pinned' }).query, 'p')).nodes).toEqual({ keys: { params: { n: 256 } } });
+    expect(JSON.parse(partText(plain(changed, { defaults: 'pinned' }).query, 'p')).nodes).toEqual({ keys: { params: { n: 256 } } });
   });
 
   it('is refused by a build whose defaults are not the ones it names', () => {
-    const q = new URLSearchParams(encodeLink(preset('sorting'), REGISTRY, { defaults: 'pinned' }).query);
+    const q = editable(plain(preset('sorting'), { defaults: 'pinned' }).query);
     q.set('p', tok({ schema: PARAMS_SCHEMA, base: '0123456789abcdef', nodes: {} }));
     const r = decodeLink(q.toString(), REGISTRY);
     expect(r).toMatchObject({ ok: false, code: 'defaults' });
@@ -183,7 +188,7 @@ describe('pinned defaults: a shorter link that names the defaults it relied on',
 });
 
 describe('a link is untrusted: refused with a code and a reason, never repaired', () => {
-  const good = () => new URLSearchParams(encodeLink(preset('sorting'), REGISTRY).query);
+  const good = () => editable(plain(preset('sorting')).query);
   const core = () => JSON.parse(partText(good().toString(), 'g'));
   const conf = () => JSON.parse(partText(good().toString(), 'p'));
   const ui = () => JSON.parse(partText(good().toString(), 'ui'));
@@ -194,7 +199,7 @@ describe('a link is untrusted: refused with a code and a reason, never repaired'
   const deep = (n: number) => { let v: unknown = 1; for (let i = 0; i < n; i++) v = [v]; return v; };
   const without = (key: string) => { const q = good(); q.delete(key); return q.toString(); };
   const bytes = (b: number[]) => `j.${b64url(Uint8Array.from(b))}`;
-  const fitConf = () => { const q = encodeLink(preset('fit'), REGISTRY).query; return { q: new URLSearchParams(q), p: JSON.parse(partText(q, 'p')) }; };
+  const fitConf = () => { const q = plain(preset('fit')).query; return { q: editable(q), p: JSON.parse(partText(q, 'p')) }; };
 
   const cases: [string, () => string, LinkErrorCode, RegExp][] = [
     ['no graph at all', () => 'seed=1', 'no-graph', /carries no graph/],
@@ -270,7 +275,7 @@ describe('a link is untrusted: refused with a code and a reason, never repaired'
   });
 
   it('every seeded single-character corruption of a link is refused or opens a valid graph, and never throws', () => {
-    const q = encodeLink(preset('table'), REGISTRY).query;
+    const q = plain(preset('table')).query;
     const alphabet = 'ABCxyz019-_.=&%{';
     let refused = 0;
     for (let i = 0; i < q.length; i += 3) {
@@ -290,7 +295,7 @@ describe('a reader\'s table never enters a link', () => {
     const approved: GraphDoc = { ...d, nodes: d.nodes.map((n) => (n.id === 'csv' ? { ...n, state: { columns: [{ key: 'time', unit: 's' }, { key: 'level', unit: 'm' }] } } : n)) };
     const x = await new Runtime(REGISTRY, (id) => (id === 'csv' ? { text, digest: 'd1' } : undefined)).run(approved);
     expect(x?.nodes.get('chart')?.status).toBe('done');
-    const { query } = encodeLink(approved, REGISTRY);
+    const { query } = plain(approved);
     const carried = ['g', 'p', 'ui'].map((k) => partText(query, k)).join('\n');
     expect(carried).toContain('"unit":"m"');
     for (const v of ['4.75', '9.125', '1.0625', 'd1']) expect(carried).not.toContain(v);
