@@ -69,7 +69,7 @@ export type LinkResult =
     ok: true; version: 1 | 2; doc: GraphDoc;
     /** `node.key` of each parameter the link left to this build's default without pinning it. */
     defaulted: string[];
-    /** Query keys this build does not read. */
+    /** Query keys this build does not read, each once; the editor names them to the reader. */
     ignored: string[];
   }
   | { ok: false; code: LinkErrorCode; errors: string[] };
@@ -132,6 +132,12 @@ type Fail = { ok: false; code: LinkErrorCode; errors: string[] };
 const fail = (code: LinkErrorCode, ...errors: string[]): Fail => ({ ok: false, code, errors });
 
 const MAX_CHARS = Math.ceil((LIMITS.bytes * 4) / 3);
+/**
+ * The longest query decodeLink() looks at: the three parts at their cap with their keys and
+ * codec letters, and room for the seed and explicit overrides. A longer one is refused before
+ * it is parsed, so the cost of a refusal does not grow with what a link was padded with.
+ */
+export const QUERY_LIMIT = 3 * (MAX_CHARS + 16) + 4096;
 const isObj = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const onlyKeys = (o: Record<string, unknown>, allowed: string[]) => Object.keys(o).every((k) => allowed.includes(k));
 
@@ -149,11 +155,14 @@ function part(name: string, text: string): { value: Record<string, unknown> } | 
   } catch {
     return fail('encoding', `${name}: the part is not base64url`);
   }
+  // trailing bits a decoder would drop are refused: the same bytes have one spelling
+  if (b64url(payload) !== m[2]) return fail('encoding', `${name}: the part is not the canonical base64url of its bytes`);
   const json = codec.decode(payload, LIMITS.bytes);
   if (typeof json === 'string') return fail('size', `${name}: ${json}`);
   let textJson: string;
   try {
-    textJson = new TextDecoder('utf-8', { fatal: true }).decode(json);
+    // a byte order mark is kept, so that JSON.parse refuses it: one text, one token
+    textJson = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(json);
   } catch {
     return fail('encoding', `${name}: the part is not UTF-8`);
   }
@@ -221,6 +230,20 @@ function presentationOf(v: Record<string, unknown>): Presentation | Fail {
 /** The keys of a version 2 query this build reads; `set.<node>.<key>` besides. */
 const KEYS = ['g', 'p', 'seed', 'ui'];
 
+/** What a query says besides the keys its version reads: explicit overrides, and keys no build reads. */
+function extras(q: URLSearchParams, known: string[]): { overrides: Override[]; ignored: string[] } | Fail {
+  const overrides: Override[] = [];
+  const ignored = new Set<string>();
+  for (const [k, value] of q) {
+    if (known.includes(k)) continue;
+    if (!k.startsWith('set.')) { ignored.add(k); continue; }
+    const m = /^set\.([^.]+)\.(.+)$/.exec(k);
+    if (!m) return fail('syntax', `${k} is not set.<node>.<parameter>`);
+    overrides.push({ node: m[1], key: m[2], value });
+  }
+  return { overrides, ignored: [...ignored] };
+}
+
 /**
  * A `#/flow` query back to a graph document. A `g` that starts `ag2.` is version 2; a `g` of
  * plain base64url is version 1 and goes through decodeGraph() unchanged; any other version is
@@ -228,6 +251,7 @@ const KEYS = ['g', 'p', 'seed', 'ui'];
  * base64url, UTF-8, JSON, depth, shape, and only then the graph's own validator.
  */
 export function decodeLink(query: string, reg: Registry): LinkResult {
+  if (query.length > QUERY_LIMIT) return fail('size', `the link is ${query.length} characters; a link is at most ${QUERY_LIMIT}`);
   const q = new URLSearchParams(query);
   const g = q.getAll('g');
   if (g.length === 0 || g[0] === '') return fail('no-graph', 'the link carries no graph');
@@ -235,7 +259,13 @@ export function decodeLink(query: string, reg: Registry): LinkResult {
   if (!ver) {
     if (g[0].includes('.')) return fail('syntax', 'the link\'s graph is neither a version 1 token nor ag<version>.<codec>.<payload>');
     const r = decodeGraph(g[0], reg);
-    return r.ok ? { ok: true, version: 1, doc: r.doc, defaulted: [], ignored: [] } : fail('graph', ...r.errors);
+    if (!r.ok) return fail('graph', ...r.errors);
+    // a version 1 token is the whole document; explicit overrides apply over it as over version 2
+    const x = extras(q, ['g']);
+    if ('ok' in x) return x;
+    if (!x.overrides.length) return { ok: true, version: 1, doc: r.doc, defaulted: [], ignored: x.ignored };
+    const o = reconstructWorkflow({ ...canonicalizeWorkflow(r.doc, reg), overrides: x.overrides }, reg);
+    return o.ok ? { ok: true, version: 1, doc: o.doc, defaulted: [], ignored: x.ignored } : fail('graph', ...o.errors);
   }
   if (ver[1] !== String(LINK_VERSION)) {
     return fail('version', `the link is FlowLink version ${ver[1]}; this build reads versions 1 and ${LINK_VERSION}`);
@@ -273,15 +303,9 @@ export function decodeLink(query: string, reg: Registry): LinkResult {
     presentation = u;
   }
 
-  const overrides: Override[] = [];
-  const ignored: string[] = [];
-  for (const [k, value] of q) {
-    if (KEYS.includes(k)) continue;
-    if (!k.startsWith('set.')) { if (!ignored.includes(k)) ignored.push(k); continue; }
-    const m = /^set\.([^.]+)\.(.+)$/.exec(k);
-    if (!m) return fail('syntax', `${k} is not set.<node>.<parameter>`);
-    overrides.push({ node: m[1], key: m[2], value });
-  }
+  const x = extras(q, KEYS);
+  if ('ok' in x) return x;
+  const { overrides, ignored } = x;
 
   if (base !== undefined && topology.nodes.every((n) => reg.has(n.type))) {
     const now = defaultsDigest(topology.nodes.map((n) => n.type), reg);

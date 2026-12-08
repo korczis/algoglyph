@@ -187,7 +187,13 @@ export function reconstructWorkflow(w: WorkflowParts, reg: Registry): Reconstruc
     if (!p) { errors.push(`an override names ${o.node}.${o.key}, which is not a parameter of that node`); continue; }
     const m = over.get(o.node) ?? new Map<string, unknown>();
     if (m.has(o.key)) errors.push(`${o.node}.${o.key} is overridden twice`);
-    m.set(o.key, overrideValue(p.kind, o.value));
+    const v = overrideValue(p.kind, o.value);
+    // a value between two steps of its control is refused: the reader asked for it, and a
+    // snapped one would run something they did not write (a range it is outside of is
+    // refused by the validator below, with the range)
+    const on = typeof v === 'number' ? paramValue(p, v) : undefined;
+    if (on && 'value' in on && on.value !== v) errors.push(`set.${o.node}.${o.key}=${String(o.value)} is not a value of that control; the nearest is ${String(on.value)}`);
+    m.set(o.key, v);
     over.set(o.node, m);
   }
   if (errors.length) return { ok: false, errors };
