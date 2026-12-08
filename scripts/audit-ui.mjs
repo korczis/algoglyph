@@ -916,15 +916,22 @@ try {
           const where = `${label} layout #/p/action-plan`;
           const url = `${base}#/p/action-plan?seed=4242`;
           await lp.goto(url, { waitUntil: 'load' });
+          // a hash change keeps the previous page's canvas and readouts until this plate mounts:
+          // wait for this plate's own canvas, not for any canvas
+          const title = live.find((e) => e.id === 'action-plan')?.title ?? '';
+          await lp.waitForFunction((t) => document.querySelector('#stage canvas')?.getAttribute('aria-label')?.startsWith(`${t}:`),
+            title, { timeout: READOUT_MS, polling: 200 }).catch(() => fail(where, 'the plate did not mount'));
           await readout(lp, where, url);
+          const hidden = await lp.waitForSelector('[data-layout-choice="beside"]', { state: 'hidden', timeout: 5000 })
+            .then(() => true, () => false);
+          if (!hidden) {
+            const titles = await lp.evaluate(() => [...document.querySelectorAll('#charts h2')].map((x) => x.textContent).join(', '));
+            fail(where, `the layout group shows on a plate without charts (charts: ${titles})`);
+          }
           const before = await layoutOf();
           await lp.evaluate(() => document.activeElement?.blur());
           await lp.keyboard.press('c');
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
-          if (await lp.isVisible('[data-layout-choice="beside"]')) {
-            const titles = await lp.evaluate(() => [...document.querySelectorAll('#charts h2')].map((x) => x.textContent).join(', '));
-            fail(where, `the layout group shows on a plate without charts (charts: ${titles})`);
-          }
         }
         await lc.close();
       }
