@@ -20,6 +20,7 @@ import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from '.
 import { DataStore, readFile } from './core/upload';
 import { ThumbQueue } from './core/thumbs';
 import type { Stage } from './core/stage';
+import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
 
 import type { View } from './core/route';
@@ -33,6 +34,8 @@ const LIVE = ENTRIES.filter((e) => e.status === 'live');
 const MOSAIC_SIZE = 9;
 // p5 and the stage load with the first plate or thumbnail, not with the catalogue pages
 const stageModule = () => import('./core/stage');
+// the running wall (#/<facet>?view=running) loads with its first visit, p5 and the stage with it
+const wallModule = () => import('./core/wall');
 // ECharts loads with the first chart a plate publishes
 const chartModule = () => import('./core/charts');
 const readLayout = () => storedLayout(() => localStorage.getItem(LAYOUT_KEY));
@@ -92,6 +95,15 @@ const hashWriter = new HashWriter(250);
 let thumbObserver: IntersectionObserver | null = null;
 // the gallery's queue: renders only while the collection is shown (src/core/thumbs.ts)
 let thumbs: ThumbQueue | null = null;
+// a facet's cards running their plates live (src/core/wall.ts); never proxied
+let wall: Wall | null = null;
+let wallToken = 0;
+
+function closeWall(): void {
+  wallToken++;
+  wall?.close();
+  wall = null;
+}
 
 /**
  * What makes two mounts the same scenario for a guess: the seed and every parameter except the
@@ -166,6 +178,10 @@ Alpine.data('app', () => ({
   facets: CATALOGUE.facets.map((f) => ({ ...f, items: facetEntries(f.id) })),
   /** The facet the browse view shows, or '' (#/<facet id>). */
   facetId: '',
+  /** The facet's cards run their plates live (#/<facet>?view=running). */
+  wallOn: false,
+  /** Each running card's first readout, shown on the card. */
+  wallStats: {} as Record<string, string>,
   open: Object.fromEntries(CATALOGUE.roots.map((k) => [k, false])) as Record<string, boolean>,
   query: '',
   status: 'all' as Status | 'all',
@@ -377,6 +393,9 @@ Alpine.data('app', () => ({
     const r = parseRoute(location.hash);
     // a facet is a browse view of its own; every other route leaves it
     this.facetId = r.facet ?? '';
+    // the wall runs only on its own route: a plate, a lab or another page owns the main thread
+    this.wallOn = !!r.running;
+    if (!r.running) closeWall();
     if (r.view !== 'flow') closeStudio();
     if (r.view === 'flow') {
       stage?.unmount();
@@ -777,6 +796,7 @@ Alpine.data('app', () => ({
     try { localStorage.setItem('color-theme', this.theme); } catch { /* this page only */ }
     document.dispatchEvent(new CustomEvent('dark-mode', { detail: this.theme }));
     if (this.view !== 'browse') void this.mount();
+    wall?.restart();
     void this.drawChart();
     this.thumbs = {};
     thumbs?.clear();
@@ -846,10 +866,42 @@ Alpine.data('app', () => ({
   },
 
   // ---- lazy thumbnails: rendered for cards in view, one at a time ---------------------------
+  /** The query of a facet's page with its status filter kept, running or as pictures. */
+  facetHref(running: boolean): string {
+    const q = new URLSearchParams();
+    if (this.status !== 'all') q.set('status', this.status);
+    if (running) q.set('view', 'running');
+    const s = q.toString();
+    return `#/${this.facetId}${s ? `?${s}` : ''}`;
+  },
+  async observeWall() {
+    const token = ++wallToken;
+    const { Wall } = await wallModule();
+    if (token !== wallToken || !this.wallOn || this.view !== 'browse') return;
+    wall ??= new Wall({
+      load: async (id) => (await loadPlate(id)) ?? null,
+      seed: posterSeed,
+      theme: () => this.theme,
+      paused: reducedMotion,
+      onStat: (id, text) => {
+        if (text) this.wallStats[id] = text;
+        else delete this.wallStats[id];
+      },
+    });
+    wall.observe([...document.querySelectorAll<HTMLElement>('main [data-live]')]);
+    (window as unknown as { __wall?: Wall }).__wall = wall;
+  },
+
   observeThumbs() {
     if (!thumbObserver || this.view !== 'browse') return;
     // disconnect delivers no leaving callbacks: cards gone from the page leave the queue here
     thumbObserver.disconnect();
+    if (this.wallOn) {
+      // the running cards draw themselves: no thumbnail takes their frames
+      thumbs?.keep(new Set());
+      void this.observeWall();
+      return;
+    }
     const cards = [...document.querySelectorAll<HTMLElement>('[data-thumb]')];
     thumbs?.keep(new Set(cards.map((el) => el.dataset.thumb ?? '')));
     cards.forEach((el) => thumbObserver?.observe(el));

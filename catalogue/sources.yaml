@@ -187,6 +187,18 @@ sources:
     year: 2019
     kind: paper
     url: https://doi.org/10.1038/s41598-019-41695-z
+  - id: tarjan-1975-set-union
+    title: 'Efficiency of a Good But Not Linear Set Union Algorithm (Journal of the ACM 22(2), 215–225)'
+    author: R. E. Tarjan
+    year: 1975
+    kind: paper
+    url: https://doi.org/10.1145/321879.321884
+  - id: tarjan-van-leeuwen-1984
+    title: 'Worst-case Analysis of Set Union Algorithms (Journal of the ACM 31(2), 245–281)'
+    author: R. E. Tarjan, J. van Leeuwen
+    year: 1984
+    kind: paper
+    url: https://doi.org/10.1145/62.2160
   - id: tarjan-1972-dfs
     title: 'Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing 1(2), 146–160)'
     author: R. Tarjan
