@@ -21,6 +21,10 @@ Each stage runs only if the previous one passed: CI, deploy, verify production. 
 `scripts/deploy.sh deploy` runs the same workflow and `scripts/deploy.sh verify [sha]`
 checks production at any time.
 
+A merge never cancels a running deploy: the `pages` concurrency group keeps the running run and
+holds only the newest pending one, so production trails `main` by at most one deploy however
+often merges land. `test/pages-concurrency.test.ts` refuses `cancel-in-progress: true`.
+
 ## What it does not do
 
 It states no status of the live site: the plan's I003 and I004 hold the evidence of the first
