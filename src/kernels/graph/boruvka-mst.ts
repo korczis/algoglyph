@@ -9,6 +9,9 @@ import { MAX_WEIGHT_PARAM } from './_weights';
 export const kernel: GraphKernel<MstResult> = {
   goal: 'mst',
   inputs: ['geometric', 'grid', 'random', 'small-world'],
+  // a reader's edge list (ADR 0010), each row an edge between `from` and `to`, either way: a
+  // spanning tree is of an undirected graph
+  reads: { directed: false },
   n: { min: 4, max: 400, value: 120 },
   params: [MAX_WEIGHT_PARAM],
   ...MST_VIEW,
