@@ -42,7 +42,7 @@ those as a defect.
 - One fixture: a capability's reference request and its native outputs (summary and trace) are
   committed under `crates/algoglyph-kernels/fixtures/<capability>/` and regenerated only by the
   kernel's ignored writer test. The wasm build reproduces them byte for byte
-  (`test/pathfinding-compare.test.ts`, `test/one-euro-filter.test.ts`); `crates/algoglyph-cli/tests/capabilities.rs` runs the real
+  (`test/pathfinding-compare.test.ts`, `test/one-euro-filter.test.ts`, `test/maze-runner.test.ts`); `crates/algoglyph-cli/tests/capabilities.rs` runs the real
   binary's `invoke`, Rhai, HTTP and MCP against them; the official MCP SDK does too
   (`examples/pathfinding/mcp-client.mjs`).
 - Linked both ways: a catalogue entry names its capability (`capability:`), the manifest lists
@@ -57,5 +57,5 @@ those as a defect.
 
 `cargo test -p algoglyph-kernels -p algoglyph-runtime -p algoglyph-cli`,
 `algoglyph capabilities export --check`, `node examples/pathfinding/mcp-client.mjs`,
-`npx vitest run test/pathfinding-compare.test.ts test/one-euro-filter.test.ts`, `node scripts/catalogue.mjs --check` and the
-browser gate's experiment walkthrough, in `npm run verify` and in CI before every deploy.
+`npx vitest run test/pathfinding-compare.test.ts test/one-euro-filter.test.ts test/maze-runner.test.ts`, `node scripts/catalogue.mjs --check` and the
+browser gate's experiment walkthrough and games section, in `npm run verify` and in CI before every deploy.

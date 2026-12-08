@@ -12,6 +12,8 @@ pub mod contract;
 pub mod filter;
 #[cfg(feature = "fluids")]
 pub mod fluids;
+#[cfg(feature = "maze")]
+pub mod maze;
 #[cfg(feature = "pathfinding")]
 pub mod pathfinding;
 #[cfg(feature = "sorting")]
