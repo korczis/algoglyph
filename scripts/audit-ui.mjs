@@ -261,10 +261,14 @@ try {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
       const label = `${theme} ${w}px`;
       const desktop = w >= 1024;
+      // the service worker is blocked here: a page it controls is served from its cache, past
+      // page.route, so the held-back module checks would test nothing. The offline section below
+      // runs the worker in its own context.
       const context = await browser.newContext({
         viewport: { width: w, height: h },
         colorScheme: theme,
         reducedMotion: 'no-preference',
+        serviceWorkers: 'block',
       });
       await context.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
       // every off-screen thumbnail render appends one host to <body> (src/core/stage.ts thumbnail)
@@ -674,7 +678,7 @@ try {
         const where = `${label} book`;
         log(where);
         // its own context: it goes offline and keeps IndexedDB, and neither may touch the other pages
-        const bc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        const bc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
         await bc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const bp = await page(bc, where);
         const status = (id) => bp.evaluate((c) => document.querySelector(`[data-cell="${c}"]`)?.dataset.status ?? '', id);
@@ -898,7 +902,7 @@ try {
       // the choice survives a reload and C cycles it. A fresh context, so no other section's
       // storage decides the default, and none of this one's leaks into theirs.
       if (section('layout') && first) {
-        const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
         await lc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const lp = await page(lc, `${label} layout`);
         const lab = labs.find((l) => l.id === 'sorting') ?? labs[0];
