@@ -4,7 +4,8 @@
 //   #/c/<taxonomy path>    a node of the taxonomy
 //   #/p/<id>?seed=…&…      a plate; the query carries its seed and changed parameters
 //   #/lab/<id>?seed=…&…    a lab, the same query format
-//   #/flow?g=…|preset=…     the flow editor (docs/rfc/0001-typed-reactive-dag.md); g is a graph
+//   #/flow?g=…|preset=…     the flow editor (docs/rfc/0001-typed-reactive-dag.md); g is a graph,
+//                          a link of either version (src/flow/link.ts, docs/rfc/0002-flowlink-v2.md)
 //   #/workflow?text=…&mode=…&start=…&target=…&input=…   intent → plan → run (src/workflow)
 //   #/<facet>              a section across the wings (catalogue/facets.yaml), e.g. #/3d
 //   #/<facet>?view=running  the same section with every card running its plate live

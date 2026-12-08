@@ -354,7 +354,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
 | `#/lab/<id>?seed=<n>&<key>=<value>` | a lab, with the same query |
-| `#/flow?g=<graph>` or `#/flow?preset=<id>` | the flow editor: a typed graph, carried as its canonical document (ADR 0011) |
+| `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |
 | `#/<collection>` and `#/<collection>/<vol>/<ch>` | a figure collection, or one chapter of it (ADR 0009) |
 | `#/<collection>/<vol>/<ch>/<fig>?seed=<n>&<key>=<value>` | a figure page: its plate with the figure's setup |
 
@@ -416,7 +416,17 @@ runtime.ts  finite, incremental, cancellable run      nodes.ts    the node libra
 presets.ts  the examples and the layout               studio.ts   the editor (DOM + SVG)
 derive.ts   catalogue → family nodes, coverage         adapters.ts engine adapters (one per engine)
 cli.ts      the same, headless, answering in JSON      (scripts/flow.mjs, npm run flow)
+canon.ts    the canonical parts of a workflow          link.ts     FlowLink: both link versions,
+            and its reconstruction                                 bounded decoding
 ```
+
+A workflow travels as a link (ADR 0014, `docs/rfc/0002-flowlink-v2.md`): `canon.ts` splits a
+document into topology, configuration, seed and presentation, each with one canonical text that
+does not depend on how the document is listed, and `link.ts` writes them as separate parts of the
+query and reads them back through a bounded pipeline that ends in `parseGraph()`. A moved card
+changes the `ui` part only; a parameter out of its range, an unknown version and every malformed
+part are refused by name. Links written before version 2 stay readable
+(`test/fixtures/flow/v1-links.json`).
 
 Kernels reach the flow by derivation, not by a list: one adapter per engine turns every live
 entry of that engine into a choice of one family node, run by the engine's headless runner and
