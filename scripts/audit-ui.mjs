@@ -617,7 +617,9 @@ try {
         const url = `${base}#/p/${e.id}?players=${players}&size=5&camera=above&rivalSpeed=0.5&seed=7`;
         await p.goto(url, { waitUntil: 'load' });
         const canvas = p.locator('#stage canvas');
-        const data = () => canvas.evaluate((c) => ({ ...c.dataset }));
+        // read without waiting: a stage that is remounting has no canvas for a moment, and a
+        // locator would wait out its whole timeout and end the gate (CI run 48116576360)
+        const data = () => p.evaluate(() => ({ ...document.querySelector('#stage canvas')?.dataset }));
         const until = (test, ms = READOUT_MS) => p.waitForFunction(test, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
         if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'ready')) { fail(where, 'never ready to play'); continue; }
         if ((await data()).renderer !== 'three') fail(where, 'not drawn by three.js (no WebGL 2?)');
@@ -637,7 +639,7 @@ try {
             const n4 = d.length / 4;
             return Math.sqrt(sq / n4 - (sum / n4) ** 2);
           });
-        }, players);
+        }, players, { timeout: READOUT_MS }).catch(() => [0]);
         if (views.some((sd) => sd < 4)) fail(where, `a player's view is flat (deviation ${views.map((v) => v.toFixed(1)).join(', ')})`);
         // a hint is counted; R (reseed) and a shortcut key during a race stay the game's
         await p.keyboard.press('KeyQ');
@@ -696,6 +698,10 @@ try {
           await p.keyboard.press('Slash');
           const searched = await p.evaluate(() => /search/.test(document.activeElement?.id ?? ''));
           if (!searched) fail(where, 'with the game card on the page, / no longer reaches the search');
+          // the search keeps the focus across the next hash change: give it back, or the next
+          // key is typed into the search, which leaves the page (CI run 48116576360)
+          await p.keyboard.press('Escape');
+          await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
         }
         if (!desktop) continue;
         // the other layouts: one player with the whole map in a corner, two side by side without it
@@ -709,7 +715,7 @@ try {
         }
         // full screen (the plate view with its readouts column, src/core/layout.ts) gives the
         // canvas more room than the page did: the stage remounts at the size it now has
-        const before = await canvas.evaluate((c) => c.getBoundingClientRect().height);
+        const before = await p.evaluate(() => document.querySelector('#stage canvas')?.getBoundingClientRect().height ?? 0);
         await p.keyboard.press('KeyF');
         const fuller = await p.waitForFunction((b) => {
           const c = document.querySelector('#stage canvas');
