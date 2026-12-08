@@ -60,6 +60,79 @@ sources:
     author: Tamar Flash, Neville Hogan
     year: 1985
     kind: paper
+  - id: winter-biomechanics-2009
+    title: Biomechanics and Motor Control of Human Movement (fourth edition)
+    author: David A. Winter
+    publisher: Wiley
+    year: 2009
+    kind: book
+    url: https://doi.org/10.1002/9780470549148
+  - id: bazarevsky-2020-blazepose
+    title: 'BlazePose: On-device Real-time Body Pose tracking (arXiv 2006.10204)'
+    author: V. Bazarevsky, I. Grishchenko, K. Raveendran, T. Zhu, F. Zhang, M. Grundmann
+    year: 2020
+    kind: paper
+    url: https://arxiv.org/abs/2006.10204
+  - id: kalman-1960
+    title: A New Approach to Linear Filtering and Prediction Problems (Journal of Basic Engineering 82(1), 35–45)
+    author: R. E. Kalman
+    year: 1960
+    kind: paper
+    url: https://doi.org/10.1115/1.3662552
+  - id: schmitt-1938
+    title: A thermionic trigger (Journal of Scientific Instruments 15(1), 24–26)
+    author: O. H. Schmitt
+    year: 1938
+    kind: paper
+    url: https://doi.org/10.1088/0950-7671/15/1/305
+  - id: sakoe-chiba-1978
+    title: Dynamic programming algorithm optimization for spoken word recognition (IEEE Transactions on Acoustics, Speech, and Signal Processing 26(1), 43–49)
+    author: H. Sakoe, S. Chiba
+    year: 1978
+    kind: paper
+    url: https://doi.org/10.1109/TASSP.1978.1163055
+  - id: hick-1952
+    title: On the rate of gain of information (Quarterly Journal of Experimental Psychology 4(1), 11–26)
+    author: W. E. Hick
+    year: 1952
+    kind: paper
+    url: https://doi.org/10.1080/17470215208416600
+  - id: hyman-1953
+    title: Stimulus information as a determinant of reaction time (Journal of Experimental Psychology 45(3), 188–196)
+    author: Ray Hyman
+    year: 1953
+    kind: paper
+    url: https://doi.org/10.1037/h0056940
+  - id: de-leva-1996
+    title: Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters (Journal of Biomechanics 29(9), 1223–1230)
+    author: Paolo de Leva
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1016/0021-9290(95)00178-6
+  - id: putnam-1993
+    title: 'Sequential motions of body segments in striking and throwing skills: descriptions and explanations (Journal of Biomechanics 26, supplement 1, 125–135)'
+    author: Carol A. Putnam
+    year: 1993
+    kind: paper
+    url: https://doi.org/10.1016/0021-9290(93)90084-R
+  - id: alexander-1991
+    title: Optimum timing of muscle activation for simple models of throwing (Journal of Theoretical Biology 150(3), 349–372)
+    author: R. McN. Alexander
+    year: 1991
+    kind: paper
+    url: https://doi.org/10.1016/S0022-5193(05)80434-5
+  - id: hill-1938
+    title: The heat of shortening and the dynamic constants of muscle (Proceedings of the Royal Society B 126(843), 136–195)
+    author: A. V. Hill
+    year: 1938
+    kind: paper
+    url: https://doi.org/10.1098/rspb.1938.0050
+  - id: walilko-2005
+    title: Biomechanics of the head for Olympic boxer punches to the face (British Journal of Sports Medicine 39(10), 710–719)
+    author: T. J. Walilko, D. C. Viano, C. A. Bir
+    year: 2005
+    kind: paper
+    url: https://doi.org/10.1136/bjsm.2004.014126
   - id: dijkstra-1959
     title: 'A Note on Two Problems in Connexion with Graphs (Numerische Mathematik 1, 269–271)'
     author: E. W. Dijkstra
