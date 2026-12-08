@@ -9,9 +9,10 @@ import type { Chart, ParamDef, Theme } from '../core/plate';
 import { GROUNDS, palette, ramp, type RGB } from '../core/palette';
 import { sha256Hex, utf8Length } from '../core/data';
 import {
-  canConnect, check, decodeGraph, edgeKey, encodeGraph, parseGraph, serialiseGraph,
+  canConnect, check, edgeKey, parseGraph, serialiseGraph,
   type Edge, type GraphDoc, type NodeInstance,
 } from './graph';
+import { decodeLink, encodeLink } from './link';
 import type { AnyNodeDef, Category, PortDecl } from './node';
 import { coverage, tally, type Level } from './derive';
 import { ADAPTERS, DECLARED, inferSchema, POINT_BOX, REGISTRY, seriesCsv, type PointSet, type Schema } from './nodes';
@@ -82,7 +83,7 @@ const LEVEL_TEXT: Record<Level, string> = {
 const DASH: Record<PortType['kind'], string> = { series: '', points: '6 4', table: '2 4', record: '10 3 2 3' };
 
 export interface StudioOptions {
-  /** The route's query (`g=<token>`, `preset=<id>`), read once at mount. */
+  /** The route's query (a link of either version, src/flow/link.ts, or `preset=<id>`), read once at mount. */
   query: string;
   theme(): Theme;
   /** Writes the canonical link of the current graph (the address bar), without navigating. */
@@ -97,11 +98,13 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const q = new URLSearchParams(opt.query);
   let initial: GraphDoc = PRESETS[0].build(reg);
   let notice = '';
-  const token = q.get('g');
-  if (token) {
-    const r = decodeGraph(token, reg);
-    if (r.ok) initial = r.doc;
-    else notice = `The link's graph was refused: ${r.errors[0]}. The first example is shown instead.`;
+  if (q.has('g')) {
+    // either link version (src/flow/link.ts); a refused link is said, never opened as something else
+    const r = decodeLink(opt.query, reg);
+    if (r.ok) {
+      initial = r.doc;
+      if (r.defaulted.length) notice = `The link does not name ${r.defaulted.join(', ')}: this build's defaults apply there.`;
+    } else notice = `The link's graph was refused: ${r.errors[0]}. The first example is shown instead.`;
   } else {
     const p = PRESETS.find((x) => x.id === q.get('preset'));
     if (p) initial = p.build(reg);
@@ -210,7 +213,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     if (store.computeRevision === c.revision) void execute();
     renderInspector();
     window.clearTimeout(linkTimer);
-    linkTimer = window.setTimeout(() => opt.writeLink(`g=${encodeGraph(store.graph)}`), 300);
+    linkTimer = window.setTimeout(() => opt.writeLink(encodeLink(store.graph, reg).query), 300);
   });
 
   let pending = false;
@@ -846,7 +849,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   }
 
   async function copyLink() {
-    const url = `${location.origin}${location.pathname}#/flow?g=${encodeGraph(store.graph)}`;
+    const url = `${location.origin}${location.pathname}#/flow?${encodeLink(store.graph, reg).query}`;
     try {
       await navigator.clipboard.writeText(url);
       status.textContent = sides.size ? 'Link copied. It carries the graph, not the table you attached.' : 'Link copied.';

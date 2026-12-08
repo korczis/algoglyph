@@ -41,6 +41,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
+import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 
 const args = process.argv.slice(2);
@@ -729,10 +730,7 @@ try {
           .then(() => true, () => false);
         if (!ran) fail(where, 'the attached table did not reach the chart');
         await p.waitForTimeout(500);
-        const link = await p.evaluate(() => {
-          const g = new URLSearchParams(location.hash.split('?')[1] ?? '').get('g') ?? '';
-          try { return atob(g.replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; }
-        });
+        const link = await linkText(p);
         if (!link.includes('"unit":"m"')) fail(where, 'the link does not carry the approved schema');
         // the inspector with a node's controls open (a form of its own) passes axe too
         await axe(p, `${where} inspector`);
@@ -766,6 +764,7 @@ try {
         const listed = await p.evaluate(() => document.querySelectorAll('[data-flow-coverage="inferred"]').length);
         if (listed !== levels.inferred) fail(where, `${listed} inferred entries listed, the tally says ${levels.inferred}`);
         await axe(p, `${where} coverage`);
+        await auditFlowLink({ p, browser, base, where: `${where} link`, fail, viewport: { width: w, height: h }, colorScheme: theme, newPage: page });
       }
 
       // where the charts sit (src/core/layout.ts): in every layout the page passes axe without
