@@ -249,7 +249,7 @@ Build the binary once, then register it with Claude Code from the repository's r
 ```sh
 cargo build --release -p algoglyph-cli
 claude mcp add algoglyph -- "$PWD/target/release/algoglyph" capabilities mcp
-claude mcp list            # algoglyph: … capabilities mcp - ✓ Connected
+claude mcp list            # algoglyph: …/target/release/algoglyph capabilities mcp - ✔ Connected
 ```
 
 In Claude Code the tools are `algoglyph_workflow_search` (the catalogue), `_interpret` (a
