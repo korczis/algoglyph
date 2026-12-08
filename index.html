@@ -380,6 +380,11 @@
                   <label for="browse-search" class="sr-only">Search the catalogue</label>
                   <input type="search" id="browse-search" x-model="query" @input="onSearch()" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" placeholder="Search, e.g. heap, Dijkstra">
                 </div>
+                <!-- A facet's cards as pictures, or each running its plate live (src/core/wall.ts) -->
+                <div x-show="facetId" class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Show the plates as">
+                  <a :href="facetHref(false)" data-wall-toggle="pictures" :aria-current="!wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-gray-200 rounded-s-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="!wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Pictures</a>
+                  <a :href="facetHref(true)" data-wall-toggle="running" :aria-current="wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-l-0 border-gray-200 rounded-e-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">All running</a>
+                </div>
                 <div class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Filter by status">
                   <template x-for="(s, i) in ['all', 'live', 'planned']" :key="s">
                     <button type="button" @click="status = s; $nextTick(() => observeThumbs())" :aria-pressed="status === s" class="grow px-3 py-2 text-sm font-medium border border-gray-200 sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="[status === s ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300', i === 0 ? 'rounded-s-lg' : '', i === 2 ? 'rounded-e-lg' : '', i ? 'border-l-0' : '']" x-text="(s === 'all' ? 'All' : s === 'live' ? 'Live' : 'Planned') + ' · ' + scopeCount(s)"></button>
@@ -394,11 +399,15 @@
                   <div class="relative overflow-hidden aspect-[8/5]" :class="e.status === 'live' ? 'bg-gray-100 dark:bg-gray-950' : ''" :data-thumb="e.status === 'live' ? e.id : null">
                     <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
                     <div x-show="!thumbs[e.id]" class="flex flex-col items-center justify-center w-full h-full gap-1 p-4 text-center">
-                      <span x-show="e.status === 'live'" class="font-mono text-xs text-gray-600 dark:text-gray-400">rendering…</span>
+                      <span x-show="e.status === 'live'" class="font-mono text-xs text-gray-600 dark:text-gray-400" x-text="wallOn ? 'starting…' : 'rendering…'"></span>
                       <template x-if="e.status === 'planned'">
                         <span class="font-mono text-xs text-gray-600 dark:text-gray-400" x-text="e.engine === 'custom' ? 'bespoke plate' : e.engine + ' engine'"></span>
                       </template>
                     </div>
+                    <template x-if="wallOn && e.status === 'live'">
+                      <div class="absolute inset-0 pointer-events-none" :data-live="e.id"></div>
+                    </template>
+                    <span x-show="wallOn && wallStats[e.id]" class="absolute bottom-2 inset-x-2 px-2 py-0.5 font-mono text-xs truncate rounded-md bg-gray-900/75 text-white backdrop-blur" :data-wall-stat="e.id" x-text="wallStats[e.id]"></span>
                     <span class="absolute top-3 left-3 px-2 py-0.5 font-mono text-xs font-medium rounded-md plate-no bg-gray-900/70 text-white backdrop-blur" x-text="'PL. ' + e.no"></span>
                     <span x-show="e.status === 'planned'" class="absolute top-3 right-3 bg-gray-200 text-gray-800 text-xs font-semibold px-2 py-0.5 rounded-md dark:bg-gray-700 dark:text-gray-200">Planned</span>
                   </div>

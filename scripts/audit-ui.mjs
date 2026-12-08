@@ -182,6 +182,10 @@ const BROWSER = parseYaml(readFileSync('config/budgets.yaml', 'utf8')).browser;
 const THUMB_MS = BROWSER.thumb_ms;
 const READOUT_MS = BROWSER.readout_ms;
 
+// the running wall's cap, read from its source so the gate and the page cannot disagree
+const MAX_RUNNING = Number(/export const MAX_RUNNING = (\d+);/.exec(readFileSync('src/core/wall.ts', 'utf8'))?.[1]);
+if (!MAX_RUNNING) throw new Error('audit-ui: MAX_RUNNING not found in src/core/wall.ts');
+
 const RETRIES = BROWSER.readout_retries;
 const MAX_RETRIES = BROWSER.max_retries;
 const retried = [];
@@ -314,6 +318,48 @@ try {
         await overflow(p, where);
         await axe(p, where);
         log(`${where}: ${shown.length} plate(s) shown`);
+
+        // the running wall (src/core/wall.ts): reached from the page's own toggle, every live
+        // card runs its plate on a canvas of its own, never more than MAX_RUNNING at once, the
+        // readouts move, and leaving the page frees every stage
+        const run = `${where} running`;
+        await p.click('[data-wall-toggle="running"]');
+        await p.waitForFunction((x) => location.hash === `#/${x}?view=running`, f.id, { timeout: READOUT_MS })
+          .catch(() => fail(run, 'the toggle does not open the running view'));
+        let most = 0;
+        for (const id of want) {
+          await p.locator(`main [data-thumb="${id}"]`).scrollIntoViewIfNeeded();
+          await p.waitForFunction((x) => document.querySelector(`main [data-live="${x}"] canvas`)?.clientWidth > 0,
+            id, { timeout: READOUT_MS, polling: 200 }).catch(() => fail(run, `${id} runs no canvas`));
+          most = Math.max(most, await p.evaluate(() => window.__wall?.running.length ?? 0));
+        }
+        if (most > MAX_RUNNING) fail(run, `${most} cards ran at once, past ${MAX_RUNNING}`);
+        const readouts = () => p.$$eval('main [data-wall-stat]', (els) => els.filter((e) => e.checkVisibility())
+          .map((e) => e.textContent).join('|'));
+        const before = await readouts();
+        await p.waitForFunction((b) => [...document.querySelectorAll('main [data-wall-stat]')]
+          .filter((e) => e.checkVisibility()).map((e) => e.textContent).join('|') !== b, before, { timeout: READOUT_MS })
+          .catch(() => fail(run, 'no running card moved its readout'));
+        // a theme change remounts the cards on the other ground; the last card is in view
+        const last = want[want.length - 1];
+        const ground = () => p.evaluate((x) => {
+          const c = document.querySelector(`main [data-live="${x}"] canvas`);
+          return c ? c.dataset.ground ?? (c.dataset.ground = String(Math.random())) : '';
+        }, last);
+        const mark = await ground();
+        for (const _ of [0, 1]) {
+          await p.keyboard.press('t');
+          await p.waitForFunction(([x, m]) => {
+            const c = document.querySelector(`main [data-live="${x}"] canvas`);
+            return c && c.clientWidth > 0 && c.dataset.ground !== m;
+          }, [last, mark], { timeout: READOUT_MS, polling: 200 }).catch(() => fail(run, `${last} did not remount on a theme change`));
+        }
+        await overflow(p, run);
+        await axe(p, run);
+        await p.goto(base, { waitUntil: 'load' });
+        const left = await p.evaluate(() => (window.__wall?.running.length ?? 0) + document.querySelectorAll('[data-live] canvas').length);
+        if (left) fail(run, `${left} stage(s) still running after leaving the page`);
+        log(`${run}: ${want.length} plate(s) ran, at most ${most} at once`);
       }
 
       // the wings: each page audited for overflow; axe on the first; thumbnails proven card by
