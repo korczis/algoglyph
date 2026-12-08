@@ -28,6 +28,8 @@ export interface Entry {
   complexity: string;
   interaction: string;
   motivation: string;
+  /** The runtime capability the plate computes with (crates/algoglyph-runtime), or null. */
+  capability: string | null;
   summary: string;
   notes: string[];
   /** Entries this one names as related, and the entries that name it (derived). */
@@ -134,8 +136,21 @@ export interface Source {
   url?: string;
 }
 
+/** A section across the wings (catalogue/facets.yaml): every entry carrying its tag. */
+export interface Facet {
+  id: string;
+  title: string;
+  summary: string;
+  tag: string;
+  /** A plate drawn in one of these modes must carry the tag; the catalogue gate refuses one that does not. */
+  modes: string[];
+  entries: string[];
+}
+
 export interface Catalogue {
   relationTypes: RelationType[];
+  /** Sections across the wings, at #/<id> (catalogue/facets.yaml). */
+  facets: Facet[];
   /** The fewest live entries a lab runs with (scripts/lib/catalogue.mjs LAB_MIN). */
   labMin: number;
   nodes: TaxNode[];
@@ -150,6 +165,8 @@ export interface Catalogue {
    * measured rebuild cost bounds it (ArrayKernel.maxN).
    */
   sidecar?: Record<string, { sidecar: string; adapter: string; kernel: string; maxN?: number }>;
+  /** The capabilities of this build's runtime manifest (public/capabilities.json). */
+  capabilities: { id: string; contract_version: number; title: string; catalogue: string[] }[];
   /** Figure collections and their chapters (ADR 0009). */
   collections: Collection[];
   chapters: Chapter[];
@@ -187,6 +204,12 @@ export const liveCollections = (): Collection[] =>
   CATALOGUE.collections.filter((c) => routedChapters(CATALOGUE.chapters, c.id).length > 0);
 export const figure = (key: string) => figureAt(CATALOGUE.chapters, key);
 export const node = (key: string): TaxNode | undefined => NODES.get(key);
+export const facet = (id: string): Facet | undefined => CATALOGUE.facets.find((f) => f.id === id);
+/** A facet's entries in catalogue order (wing, shelf, plate number), not in the order found. */
+export const facetEntries = (id: string): Entry[] => {
+  const ids = new Set(facet(id)?.entries ?? []);
+  return ENTRIES.filter((e) => ids.has(e.id));
+};
 export const lab = (id: string): Lab | undefined => LABS.get(id);
 export const source = (id: string): Source | undefined => SOURCES.get(id);
 export const roots = (): TaxNode[] => CATALOGUE.roots.map((k) => NODES.get(k) as TaxNode);

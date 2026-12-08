@@ -160,9 +160,11 @@ export const nBody: PlateCode = {
           }
         }
 
+        if (bool(params, 'spin')) angle += 0.002;
+        if (ctx.unseen?.()) return;
+
         p.background(...ctx.bg);
         if (!ctx.thumbnail) p.orbitControl(1, 1, 0.3);
-        if (bool(params, 'spin')) angle += 0.002;
         p.rotateX(-0.6);
         p.rotateY(angle);
         p.scale(Math.min(ctx.width, ctx.height) / 6.5);

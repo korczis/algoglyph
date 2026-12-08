@@ -12,6 +12,7 @@ rules that hold it in place are `project.catalogue-integrity`, `project.viz-comp
 catalogue/                         authored: the only description of the collection
   taxonomy.yaml                    the classification tree, any depth, display order
   labs.yaml                        comparison labs: id, title, summary, engine
+  facets.yaml                      sections across the wings: id, title, summary, tag, mode
   sources.yaml                     cited works and practice areas
   entries/<id>.md                  one algorithm: front matter + summary + reading notes
   figures/collections.yaml         figure collections of cited works (ADR 0009)
@@ -38,6 +39,7 @@ title: Quicksort, three-way partitioning
 taxonomy: sorting/quicksort        # a leaf of taxonomy.yaml
 status: live                       # live when its code exists, planned otherwise
 engine: array                      # an engine, or custom for a bespoke plate
+schema: algoglyph.entry/v2         # the contract version; absent means v1
 labs: [sorting]                    # labs.yaml ids; the lab's engine must match
 sources: [{ id: sedgewick-aic, ref: 'Part 3: Sorting' }]
 tags: [sorting, quicksort, duplicate keys]
@@ -50,6 +52,10 @@ The first paragraph is the summary (cards, search, social text).
 
 Every further paragraph is a reading note on the plate's page.
 ```
+
+`catalogue new` scaffolds the first five keys, `schema: algoglyph.entry/v2` and one tag: the
+shelf's id or title, lowercased, whichever more of the shelf's live entries carry (the title
+when they carry neither). `test/catalogue-new.test.ts` runs it in a temporary copy of the tree.
 
 Numbering follows the taxonomy (leaf order, then `order`, then title) and changes when the
 taxonomy does; links use ids. A public tree never names a private repository, organisation or
@@ -67,7 +73,10 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a bound on per-frame work | `cellWithin` / `stepsWithin` / `bounded` from `src/core/budget.ts` | `test/budget/` |
 | a plate's pace | `pace` on the `PlateCode` and a `Pacer` from `src/core/pace.ts` (an engine's plates have both); the numbers are `config/pacing.yaml` | `test/pacing.test.ts`, `test/pacing/` |
 | a comparison | a `labs.yaml` entry; entries opt in with `labs: [<id>]` | the entries that name it |
-| a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts` |
+| a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
+| a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
+| a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
+| a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
 | a classification level | a node in `taxonomy.yaml` (any depth) | the tree |
 | a check of the facts gate | `tools/checks/<name>.rhai` defining `fn check(file)` + a refused fixture | file name; `algoglyph facts` |
@@ -76,6 +85,8 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a control that applies in one mode | `when: { key: <select>, values: [...] }` on the parameter | the controls panel hides it otherwise; `test/registry.test.ts` checks the select and its values |
 | a figure of a cited work | a figure in `catalogue/figures/<coll>-<vol>-<ch>.yaml` naming a live entry's plate and a `setup` of its parameters (ADR 0009) | routed once the chapter has a `review` and the plate is live and tested; `test/figures.test.ts` checks the setup; its `claims` (an entry claim's form) run in `test/claims.test.ts` with the setup under each claim's own |
 | a node of the flow editor | for a whole engine: an `Adapter` in `src/flow/adapters.ts` added to `ADAPTERS`, with a test that its node reports the engine's own measurement (`test/flow-derive.test.ts`); for one helper: a `NodeDef` in `src/flow/nodes.ts` naming its entry, with a reference test in `test/flow-runtime.test.ts` (ADR 0011, rule `project.typed-flow`) | derived from the catalogue: an entry going live under an adapted engine needs no edit; the palette and the coverage panel list it |
+| a runtime capability (ADR 0013) | the contract and engine in `crates/algoglyph-kernels/src/<capability>/`, an `impl Capability` in `crates/algoglyph-runtime/src/`, one `register` in `Registry::builtin`, a reference request and its native outputs under `crates/algoglyph-kernels/fixtures/`, and `capability:` on the entry it serves (rule `project.capability-contract`) | the registry: `public/capabilities.json`, HTTP, MCP `tools/list` and Rhai derive from it; `capabilities export --check` refuses a stale manifest |
+| a guess before a run | `predict: Question[]` on the `PlateCode` and `ctx.outcome({ answers, lines })` once the run ends, the answers derived from the run (`src/plates/pathfinding-compare/explain.ts`) | the shell renders the questions, the run controls and the verdicts; the browser gate walks every entry tagged `experiment`, and refuses a plate that asks without the tag |
 | a task | a recipe in `justfile` with `[group]` and `[doc]` | `just --list` |
 
 ### Engine and kernel
@@ -122,6 +133,29 @@ A lab gives each kernel the same input and the same operation budget per frame, 
 when they finish, and measures each one's work for n = 16 … 512, one size per frame, fitting the
 growth exponent by least squares on a log–log scale.
 
+### Charts beside the plate
+
+Every chart a plate or lab publishes sits where the reader puts it (`src/core/layout.ts`):
+beside the canvas (the default from 1024 px: the charts alone in the right column, staying in
+view and scrolling on their own, the readouts under the canvas), over it (a translucent panel on the canvas's corner that
+folds to its header) or below it (the default on a narrower screen). `#plate-view` in
+`index.html` is one CSS grid whose areas `src/styles/app.css` arranges by `data-layout`; the
+canvas's width depends on the layout and the viewport only, never on whether a chart has arrived,
+so a plate's first chart never remounts it, and a change of layout remounts the stage once, when
+it changes the canvas's width. A sticky box is bounded by its parent, not by its grid area, so the
+sticky box beside is `#charts-body` inside `#charts`, which stretches over its column and nothing
+else: the charts never slide over the readouts or the article. Over measures the canvas's top from
+`#plate-main`, the grid area it shares with the canvas, so neither scrolling nor full screen's
+padding moves it off the canvas. A chart is accepted only from the stage mounted for the page now
+open, so work that outlives a plate never charts onto the next page. Full screen (`F`) takes `#plate-view`, so the charts stay with the
+canvas; `C` cycles the layouts. The choice is kept in `localStorage` (`chart-layout`), like the
+theme, and never in a link: it is how this browser shows a picture, not part of the picture. The
+browser gate's `layout` section proves, in both themes and both widths, every layout clean under
+axe and without overflow, the charts never covering the side column or the article at any scroll
+offset, and at 1440 px the canvas and the first chart in view at once in beside and over, in full
+screen too (plate and lab), the overlay inside the canvas, the choice surviving a reload, `C`
+cycling it, and `C` doing nothing on a plate that publishes no chart.
+
 ### WebAssembly
 
 Heavy kernels are written once in Rust (`crates/algoglyph-kernels`), the way majordomus-core is:
@@ -130,6 +164,131 @@ ABI (handles, a few calls, views onto the module's memory) and no binding genera
 tests prove the kernel's invariants; `test/kernels-wasm.test.ts` proves the browser's build
 reproduces the native build's fixture exactly. The `.wasm` is a build output and never
 committed; `npm run dev`, `build` and `test` build it first.
+
+### Runtime capabilities
+
+ADR 0013, rule `project.capability-contract`. A capability is one computation with one typed,
+versioned contract that the page and every outside caller share. The first,
+`algoglyph.pathfinding.compare` (`contract_version: 1`), runs Dijkstra and A* (Manhattan or
+h = 0) on one grid and reports, per search, the status, the path's cost, the path, the cells
+processed (valid pops; stale queue entries counted apart) and, on request, a deterministic trace.
+The second, `algoglyph.filter.one-euro` (`contract_version: 1`), smooths a recording of up to 256
+channels with the One Euro filter. `algoglyph.maze.generate` (`contract_version: 1`),
+is the port of maze-rs (github.com/korczis/maze-rs): Aldous-Broder, binary tree, sidewinder and
+Wilson's algorithm (the original's Wilson lost its loop erasure to a binary search in an unsorted
+path; the port erases loops by the walk's own directions), Dijkstra distances, the route between
+two cells, and ASCII, cells, links or PNG out (`png`, `base64` and `csscolorparser`, behind the
+`maze` feature). Its transport limit is 65,536 cells; `algoglyph maze`, the command line with
+maze-rs's flags (`-v`, `-V` and a green solution included), goes to 1,000,000 natively, and
+`algoglyph maze -r -p 5000` is maze-rs's REST host (`GET /?count&width&height`, text, `x-time-sec`),
+on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the generators. It grew the wasm module from 0.92 to 1.14 MB
+(304 to 398 KB gzipped).
+
+- **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
+  `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the
+  computation, `handle` and `respond`. What they share (the request cap, the refusal classes, the
+  order of the checks, the envelope, the wasm buffers) is `crates/algoglyph-kernels/src/contract.rs`. Each wasm ABI
+  (`pathfinding/abi.rs`, `filter/abi.rs`, `maze/abi.rs`: `ag_path_*`, `ag_euro_*` and `ag_maze_*`, called by
+  `src/core/capability.ts`) answers through it, so the browser takes the same validation path as
+  every native client.
+- **A kernel on its own**: every kernel is behind a feature. Another first-party crate takes the
+  filter (`algoglyph_kernels::filter::one_euro::OneEuroBank`) by a pinned git revision with
+  `default-features = false, features = ["one-euro"]`: no dependency and no export comes with it,
+  which CI checks (`scripts/kernel-alone.sh`).
+- **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
+  and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
+  `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
+  capability, `structuredContent` checked against the advertised `outputSchema`) and Rhai
+  (`rhai_host.rs`, `invoke(id, map)` and one function per capability, sandboxed: no modules,
+  operation limits, collection limits derived from the largest result the contract allows, and
+  at most `MAX_CALLS` capability calls per script, since operations do not count kernel time).
+- **Derived artefacts**: `public/capabilities.json` (schema `algoglyph.capabilities/v1`) is the
+  registry's manifest, published with the site; `just capabilities` writes it and
+  `capabilities export --check` refuses a stale one in CI. The catalogue entry and the manifest
+  name each other (`scripts/lib/catalogue.mjs`), and the plate's page shows the id and version.
+- **Fixture**: `crates/algoglyph-kernels/fixtures/pathfinding/reference.json` is the reference
+  map (the plate's default) and `reference.summary.json` / `reference.trace.json` its native
+  outputs, regenerated by `just pathfinding-fixtures`. The wasm build reproduces both byte for
+  byte; the CLI's tests run `invoke`, Rhai, HTTP and MCP against them; the official MCP SDK
+  (`examples/pathfinding/mcp-client.mjs`) does too. `fixtures/one-euro/` holds the filter's
+  reference recording and its native output (`just one-euro-fixtures`), held the same way;
+  `fixtures/maze/` a 12-by-8 Wilson maze in each of the four formats (`just maze-fixtures`),
+  held byte for byte by `test/maze-runner.test.ts`.
+
+The table runs the first; the filter and the maze run the same way with their own ids and
+fixtures (`examples/one-euro/beta-against-lag.rhai`, `#/p/one-euro-filter`;
+`examples/maze/compare-generators.rhai`, `#/p/maze-runner`, `just maze -x 20 -y 10 -a wilson -s`).
+
+| Interface | Run |
+|-----------|-----|
+| Rust | `cargo run -p algoglyph-runtime --example compare` (the kernel's `compare` called from another crate) |
+| Web (wasm) | `#/p/pathfinding-compare`: the plate replays the kernel's trace |
+| CLI | `just capabilities invoke algoglyph.pathfinding.compare crates/algoglyph-kernels/fixtures/pathfinding/reference.json` |
+| Rhai | `just capabilities rhai examples/pathfinding/compare-heuristics.rhai --input crates/algoglyph-kernels/fixtures/pathfinding/reference.json` |
+| HTTP (local host) | `just capabilities http --addr 127.0.0.1:8787`, then `curl -s -XPOST --data @crates/algoglyph-kernels/fixtures/pathfinding/reference.json 127.0.0.1:8787/capabilities/algoglyph.pathfinding.compare/invoke` |
+| MCP (stdio) | `algoglyph capabilities mcp`; `node examples/pathfinding/mcp-client.mjs` is a client of it |
+| Majordomus | blocked on Majordomus 1.5.0: a repository cannot register an executable capability, and its recipe is withheld from machine surfaces (ADR 0013) |
+
+### Workflow: intent → plan → run
+
+`#/workflow` (`src/workflow/`) turns a sentence into a plan of declared steps and runs it, in the
+browser; the same four capabilities serve an MCP client. One implementation of each part, in
+`crates/algoglyph-kernels/src/workflow/` (feature `workflow`), reached by the page through wasm
+in a Web Worker (`ag_wfsearch_*`, `ag_wfinterp_*`, `ag_wfplan_*`, `ag_wfrun_*`) and by every
+other caller through the registry (`crates/algoglyph-runtime/src/workflow.rs`).
+
+| Kind | What | Where |
+|------|------|-------|
+| Declared | steps (id, version, label, typed ports, parameters and their options, preconditions, guarantees, executor, plate), result types and their renderers, the expansion metric, goals, fixtures, examples, the interpreter's phrases | `crates/algoglyph-kernels/src/workflow/catalogue.json`; executors in `runner.rs` `EXECUTORS` |
+| Derived at build | `public/capabilities.json` (the four tools and one capability per step that reads one input, titled by the catalogue's label), the MCP tool list and schemas, the wasm module the page loads; the gate `Catalogue::check` refuses a declared step without a registered executor and the reverse, and a fixture whose bytes do not match its digest | `just capabilities`, `capabilities export --check`, `scripts/wasm.sh` |
+| Inferred | the normalised intent from text or an explicit mode (`intent.rs`); the input's facts from its data (`digraph.rs`: `directed`, `finite_weights`, `nonnegative_weights`, `no_geometry`, `has_coordinates`, `euclidean_admissible`) | at run time, in the kernel |
+| Derived at run time | the plan (`planner.rs`: steps chosen by types, preconditions and options, ties by capability id, rules version `RULES_VERSION`), its validation (`runner.rs` `validate`, the one validator), the identity (SHA-256 of the plan's JSON with `identity` empty), the run and every value; on the page the layers, node states, result view by renderer and the export (`src/workflow/model.ts`) | the kernel, and `src/workflow/screen.ts` drawing it |
+
+The plan is its own document (`algoglyph.workflow-plan/v1`) and not a flow graph
+(`algoglyph.graph/v1`): the flow's one validator, `check()` in `src/flow/graph.ts`, is
+TypeScript, and the MCP host is the Rust binary; using it would mean a Node MCP server or a
+second validator in Rust. The plan keeps the flow's conventions instead: Kahn's order with ties
+by node id, refusals that name the node and the condition, and no cycle repaired.
+
+A CSV row is one directed edge `from → to`; parallel edges and self-loops are kept as rows
+(a search takes the cheaper of two parallel edges, and a self-loop never shortens a path). A cost
+is a plain decimal of at most `MAX_COST` (10^15) in size, refused with its line beyond, so every
+path sum stays exact and finite. A run reports every intermediate graph by its digest, counts and
+facts, never its rows or names, so a run's record and the page's export carry no reader data
+beyond the answer; the page's link carries no intent, endpoint or text over a reader's CSV. A
+run re-checks a shared plan against itself and its input: a node's endpoints must be the
+intent's, the order the one its bindings give, and the input's counts and facts the plan's
+(`invalid_plan`), even when its identity was recomputed after an edit. A data precondition (`nonnegative_weights` for both
+searches) is checked when the data is read, and again right before the node; a step whose
+precondition fails does not run. Without coordinates no admissible estimate is known, so A*
+runs with h = 0 and expands exactly what Dijkstra expands, which the plan states at the node.
+The reference plans and runs over the sample map are committed under
+`crates/algoglyph-kernels/fixtures/workflow/` (`just workflow-fixtures`); the wasm build
+reproduces them byte for byte (`test/workflow.test.ts`), the official MCP SDK does too
+(`examples/workflow/mcp-client.mjs`), and the browser gate compares the screen and its export
+with them (`scripts/lib/audit-workflow.mjs`).
+
+#### Workflow over MCP (Claude Code)
+
+Build the binary once, then register it with Claude Code from the repository's root:
+
+```sh
+cargo build --release -p algoglyph-cli
+claude mcp add algoglyph -- "$PWD/target/release/algoglyph" capabilities mcp
+claude mcp list            # algoglyph: …/target/release/algoglyph capabilities mcp - ✔ Connected
+```
+
+In Claude Code the tools are `algoglyph_workflow_search` (the catalogue), `_interpret` (a
+sentence to the normalised intent), `_plan` (intent and input to the validated DAG with its
+reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
+(`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
+`{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
+An export from the page carries the `_run` request (`request`). With the CSV embedded it runs as
+it stands; without, its input is a `{"kind":"reference","sha256":…}` that names the CSV by digest
+only, and to reproduce the run you replace it with `{"kind":"csv","text":…}` holding the same file.
+The digest is of the text without a leading byte-order mark and with CRLF line ends as LF, so the
+same file saved on any system gives it. Remove it with
+`claude mcp remove algoglyph`.
 
 ### Charts
 
@@ -141,9 +300,23 @@ legend appears from two series, direct labels up to four, and a crosshair toolti
 
 ### Three.js
 
-3D plates run on p5's WEBGL renderer today. The `three` mode is reserved in the catalogue
-(`mode: three`) for engines whose scenes outgrow it; adding it means one renderer path in
-`src/core/stage.ts`, which stays the only place a canvas is created.
+3D plates run on p5's WEBGL renderer, compute every pixel themselves, or draw with three.js.
+The rendering wing's plates cast, trace, sample and march rays on the CPU in
+`src/plates/_shared/raytrace/` and paint a `Raster` row by row, coarse rows first, within a fixed
+amount of work a frame, so their counts are exact and the same in a test as on the page.
+
+A plate of `mode: 'three'` (the first is `#/p/maze-runner`, a game) still gets a 2D canvas from
+the stage, which stays the only place a canvas is created. `src/core/three-view.ts` is the one
+place a `WebGLRenderer` is made: a `ThreeView` renders a scene off screen through an
+`EffectComposer` (render, a clamp of each channel to `BRIGHTEST`, `UnrealBloomPass`, output with
+ACES tone mapping) and copies it into a rectangle of the 2D canvas, so several cameras share one
+picture (split screen), labels are drawn over it with the canvas API, and PNG export and
+thumbnails work as everywhere else. `ThreeView.open` returns null without WebGL 2 (and in node
+tests), and the plate then draws a 2D picture. `src/core/quality.ts` lowers the resolution and
+then the bloom while frames come slowly, and stops once a lower level is no faster. Such a plate
+implements `Sim.dispose`, which the stage calls on unmount and at a thumbnail's end, so the
+context is given back at once (`forceContextLoss`). All three kinds are gathered by the facet
+`#/3d`, whose `mode: [webgl, three]` obliges every plate drawn so to carry its tag.
 
 ## Pacing
 
@@ -177,6 +350,8 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 |-------|------|
 | `#/` | the collection |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
+| `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
+| `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
 | `#/lab/<id>?seed=<n>&<key>=<value>` | a lab, with the same query |
 | `#/flow?g=<graph>` or `#/flow?preset=<id>` | the flow editor: a typed graph, carried as its canonical document (ADR 0011) |
@@ -354,4 +529,5 @@ just verify                        # everything CI runs, in CI's order
 | every claim holds (ADR 0007) | `test/claims.test.ts`: the plate run headless with the claim's setup until its readouts settle; the named readout's first number against `expect`; `evidence.claims` derived by `scripts/lib/catalogue.mjs` | verify, CI |
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
+| `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |

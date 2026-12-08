@@ -12,3 +12,5 @@ documented:
   - geometry
   - sorting
   - dynamics
+  - rendering
+  - motion

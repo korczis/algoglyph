@@ -258,6 +258,116 @@ export function twoSidedPairs(entries) {
   return [...out.values()].sort((p, q) => p[0].localeCompare(q[0]) || p[1].localeCompare(q[1]));
 }
 
+/**
+ * The renderer a bespoke plate draws with, read from its code (`mode: '...'` in its plate.ts) and
+ * set on its entry: never authored twice, and an entry that states another one is refused.
+ */
+export function plateMode(e, source, errors) {
+  const m = /^\s*mode:\s*'([a-z0-9]+)'/m.exec(source);
+  if (!m) return;
+  if (e.mode && e.mode !== m[1]) errors.push(`${e.file}: mode ${e.mode}, but its plate.ts draws in ${m[1]}`);
+  e.mode = m[1];
+}
+
+/** First segments of the site's routes (src/core/route.ts): no facet may take one. */
+export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'workflow'];
+
+/**
+ * Facets (catalogue/facets.yaml): sections of the collection across its wings, each the entries
+ * carrying its tag, at the route #/<id>. A facet that names a `mode` also refuses a plate drawn
+ * in that mode without its tag, so a new 3D plate cannot be left out of the 3D section. Its
+ * members are derived, never listed.
+ */
+export function loadFacets(dir, entries, reserved, code, errors) {
+  const file = join(dir, 'facets.yaml');
+  if (!existsSync(file)) return [];
+  const doc = readYaml(file, errors);
+  const out = [];
+  const seen = new Set();
+  for (const [i, f] of (Array.isArray(doc?.facets) ? doc.facets : []).entries()) {
+    const at = `catalogue/facets.yaml facets[${i}]`;
+    if (!ID.test(String(f?.id ?? ''))) { errors.push(`${at}: id ${f?.id} must match ${ID}`); continue; }
+    if (seen.has(f.id)) errors.push(`${at}: duplicate id ${f.id}`);
+    seen.add(f.id);
+    if (reserved.includes(f.id)) errors.push(`${at}: id ${f.id} is already a route of the site`);
+    if (!f.title || !f.summary || !f.tag) { errors.push(`${at}: title, summary and tag are required`); continue; }
+    const modes = [f.mode ?? []].flat();
+    if (!modes.every((m) => MODES.includes(m))) errors.push(`${at}: mode must be one of ${MODES.join(', ')}`);
+    const members = entries.filter((e) => e.tags.includes(f.tag));
+    if (!members.length) errors.push(`${at}: no entry carries the tag ${f.tag}`);
+    for (const e of entries) {
+      for (const t of e.tags) {
+        if (t !== f.tag && t.toLowerCase() === String(f.tag).toLowerCase()) {
+          errors.push(`${e.file}: the tag ${t} is written ${f.tag}, or the facet ${f.id} leaves the entry out`);
+        }
+      }
+    }
+    if (code) {
+      for (const e of entries) {
+        if (modes.includes(e.mode) && !e.tags.includes(f.tag)) {
+          errors.push(`${e.file}: its plate draws in ${e.mode}, so it carries the tag ${f.tag} and belongs to the facet ${f.id}`);
+        }
+      }
+    }
+    out.push({ id: f.id, title: f.title, summary: f.summary, tag: f.tag, modes,
+      entries: members.map((e) => e.id) });
+  }
+  return out;
+}
+
+/** The manifest of the runtime's capabilities, written by `algoglyph capabilities export`. */
+export const CAPABILITIES = 'public/capabilities.json';
+/** The manifest's shape (crates/algoglyph-runtime, MANIFEST_SCHEMA). */
+export const CAPABILITIES_SCHEMA = 'algoglyph.capabilities/v1';
+
+/** The manifest's capabilities by id; a missing or malformed manifest is an error when needed. */
+export function readCapabilities(file, errors, needed) {
+  const out = new Map();
+  if (!existsSync(file)) {
+    if (needed) errors.push(`${CAPABILITIES} is missing; run \`just capabilities\``);
+    return out;
+  }
+  let doc;
+  try {
+    doc = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    errors.push(`${CAPABILITIES}: not JSON (${e.message})`);
+    return out;
+  }
+  if (doc?.schema !== CAPABILITIES_SCHEMA) {
+    errors.push(`${CAPABILITIES}: schema ${doc?.schema ?? '(none)'} is not ${CAPABILITIES_SCHEMA}`);
+    return out;
+  }
+  for (const c of Array.isArray(doc.capabilities) ? doc.capabilities : []) {
+    if (typeof c?.id !== 'string' || !Number.isInteger(c?.contract_version)) {
+      errors.push(`${CAPABILITIES}: a capability without an id and an integer contract_version`);
+      continue;
+    }
+    out.set(c.id, c);
+  }
+  return out;
+}
+
+/**
+ * An entry names a capability by id; the manifest the runtime writes (`just capabilities`) must
+ * hold it and list the entry back, and every entry the manifest lists must name it.
+ */
+export function checkCapabilities(entries, capabilities, errors) {
+  for (const e of entries) {
+    if (!e.capability) continue;
+    const c = capabilities.get(e.capability);
+    if (!c) errors.push(`${e.file}: capability ${e.capability} is not in ${CAPABILITIES}; run \`just capabilities\``);
+    else if (!(c.catalogue ?? []).includes(e.id)) errors.push(`${e.file}: ${CAPABILITIES} does not list ${e.id} under ${e.capability}`);
+  }
+  for (const [id, c] of capabilities) {
+    for (const listed of c.catalogue ?? []) {
+      if (!entries.some((e) => e.id === listed && e.capability === id)) {
+        errors.push(`${CAPABILITIES}: ${id} lists ${listed}, whose entry does not name it as its capability`);
+      }
+    }
+  }
+}
+
 export function loadCatalogue(root, { code = true } = {}) {
   const errors = [];
   const dir = join(root, 'catalogue');
@@ -342,6 +452,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       taxonomy: leaf, path: leaf.split('/'), labs: fm.labs ?? [], sources: cites,
       tags: fm.tags ?? [], complexity: fm.complexity ?? '', interaction: fm.interaction ?? '',
       motivation: fm.motivation ?? '', order: Number.isFinite(fm.order) ? fm.order : null,
+      capability: fm.capability ?? null,
       aliases: fm.aliases ?? [], pedagogy: fm.pedagogy ?? null, algorithm: fm.algorithm ?? null,
       bounds: fm.bounds ?? null, experiments: fm.experiments ?? [], claims: fm.claims ?? [], data: fm.data ?? [],
       declared: [
@@ -353,6 +464,13 @@ export function loadCatalogue(root, { code = true } = {}) {
       summary, notes: paras.slice(1), file: rel,
     });
   }
+
+  // runtime capabilities (crates/algoglyph-runtime): the manifest is a build artefact of the tree's
+  // code, so, like the live-and-code check, it is judged only when the code is (`code: false`
+  // reads a catalogue alone); it is still read when present, for the model
+  const capabilities = readCapabilities(join(root, CAPABILITIES), code ? errors : [],
+    code && entries.some((e) => e.capability));
+  if (code) checkCapabilities(entries, capabilities, errors);
 
   // references the schema saw, resolved now that every entry is known
   const known = new Set(entries.map((e) => e.id));
@@ -527,6 +645,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     for (const p of found.plates) {
       if (!byId.has(p)) errors.push(`src/plates/${p}: no catalogue entry ${p}`);
       else if (byId.get(p).engine !== 'custom') errors.push(`src/plates/${p}: entry names engine ${byId.get(p).engine}`);
+      else plateMode(byId.get(p), readFileSync(join(root, 'src', 'plates', p, 'plate.ts'), 'utf8'), errors);
     }
     for (const k of found.kernels) {
       const e = byId.get(k.id);
@@ -606,10 +725,12 @@ export function loadCatalogue(root, { code = true } = {}) {
   // figure occurrences (ADR 0009): derived after the evidence, which decides what is routed
   for (const e of entries) e.figures = [];
   const figures = loadFigures(root, { entries, sources, errors });
+  const facets = loadFacets(dir, entries, [...RESERVED_ROUTES, ...figures.collections.map((c) => c.id)], code, errors);
   return {
     errors,
     model: {
       labMin: LAB_MIN,
+      facets,
       relationTypes: [...relTypes.values()],
       nodes,
       roots: nodes.filter((n) => n.depth === 1).map((n) => n.key),
@@ -617,11 +738,14 @@ export function loadCatalogue(root, { code = true } = {}) {
       labs: [...labs.values()],
       sources: [...sources.values()],
       sidecar: Object.fromEntries(backed),
+      capabilities: [...capabilities.values()].map((c) => ({ id: c.id, contract_version: c.contract_version,
+        title: c.title, catalogue: c.catalogue ?? [] })),
       collections: figures.collections,
       chapters: figures.chapters,
     },
     files: [join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'),
+      ...(existsSync(join(dir, 'facets.yaml')) ? [join(dir, 'facets.yaml')] : []),
       ...files.map((f) => join(dir, 'entries', f)), ...sidecarFiles.map((f) => join(root, f)),
-      ...figures.files],
+      ...figures.files, ...(existsSync(join(root, CAPABILITIES)) ? [join(root, CAPABILITIES)] : [])],
   };
 }

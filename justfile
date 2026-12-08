@@ -114,6 +114,42 @@ facts-rs *args:
     cargo run --quiet -p algoglyph-cli -- facts "$@"
 
 [group('rust')]
+[doc('The runtime capabilities (crates/algoglyph-runtime): export public/capabilities.json by default; list, describe, invoke, rhai, http, mcp, export --check')]
+capabilities *args='export':
+    cargo run --quiet -p algoglyph-cli -- capabilities {{args}}
+
+[group('rust')]
+[doc('Rewrite the pathfinding reference outputs (crates/algoglyph-kernels/fixtures/pathfinding) after changing the engine')]
+pathfinding-fixtures:
+    cargo test --quiet -p algoglyph-kernels --lib pathfinding::tests::write_fixtures -- --ignored
+
+[group('rust')]
+[doc('Rewrite the One Euro reference output (crates/algoglyph-kernels/fixtures/one-euro) after changing the filter')]
+one-euro-fixtures:
+    cargo test --quiet -p algoglyph-kernels --lib filter::capability::tests::write_fixtures -- --ignored
+
+[group('rust')]
+[doc('Rewrite the workflow reference plans and runs (crates/algoglyph-kernels/fixtures/workflow) after changing the planner or a step')]
+workflow-fixtures:
+    cargo test --quiet -p algoglyph-kernels --lib workflow::tests::write_fixtures -- --ignored
+
+[group('rust')]
+[doc('Rewrite the maze reference outputs (crates/algoglyph-kernels/fixtures/maze) after changing the kernel')]
+maze-fixtures:
+    cargo test --quiet -p algoglyph-kernels --lib maze::tests::write_fixtures -- --ignored
+
+[group('rust')]
+[doc('Carve a maze in the terminal, with the flags of maze-rs; e.g. just maze -x 20 -y 10 -a wilson -s')]
+maze *args:
+    cargo run --quiet -p algoglyph-cli -- maze "$@"
+
+[group('rust')]
+[doc('Time the four maze generators on a 1000-by-1000 grid, as the maze-rs README did')]
+maze-bench:
+    cargo build --quiet --release -p algoglyph-cli
+    for a in aldous-broder binary sidewinder wilson; do target/release/algoglyph maze -x 1000 -y 1000 -a $a --seed 1 -vv > /dev/null; done
+
+[group('rust')]
 [doc("Every crate's tests, the CLI's equivalence with the Node gate included")]
 test-rs *args:
     cargo test --workspace "$@"

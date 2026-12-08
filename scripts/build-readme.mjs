@@ -110,6 +110,18 @@ function catalogueRegion(model) {
   return out.join('\n');
 }
 
+/** The sections across the wings (catalogue/facets.yaml), each with every plate it gathers. */
+function facetsRegion(model) {
+  const out = [NOTICE.replace('%s', 'facets.yaml')];
+  for (const f of model.facets) {
+    const members = model.entries.filter((e) => f.entries.includes(e.id));
+    out.push('', `**[${html(f.title)}](${SITE}#/${f.id})**: ${html(f.summary)} `
+      + `${plural(members.length, 'plate')}:`, '');
+    out.push(members.map((e) => `[${e.no} · ${html(e.title)}](${link(e)})`).join(' · '));
+  }
+  return out.join('\n');
+}
+
 function splice(text, region, body) {
   const begin = `<!-- algoglyph:derived:begin ${region} -->`;
   const end = `<!-- algoglyph:derived:end ${region} -->`;
@@ -124,6 +136,7 @@ function splice(text, region, body) {
 const model = loadModel();
 const current = readFileSync(README, 'utf8');
 let next = splice(current, 'counts', countsRegion(model));
+next = splice(next, 'facets', facetsRegion(model));
 next = splice(next, 'catalogue', catalogueRegion(model));
 
 const where = relative(process.cwd(), README) || 'README.md';

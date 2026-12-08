@@ -5,9 +5,11 @@
 //! The existing Node scripts stay the gates until a port is proven equivalent; this binary runs
 //! next to them (`just facts-rs`) and `tests/equivalence.rs` holds the two to the same findings.
 
+mod capabilities;
 mod catalogue;
 mod facts;
 mod jsre;
+mod maze;
 mod pathx;
 mod plugins;
 
@@ -27,12 +29,21 @@ enum Command {
     /// The derived-facts gate (rule project.derived-facts): no hand-typed count, plate number
     /// or dangling link; driven by config/derived-facts.yaml and the Rhai checks.
     Facts(facts::Args),
+    /// The capabilities of algoglyph-runtime: list, describe, export the manifest, invoke, run
+    /// a Rhai script, or serve them over HTTP or MCP (stdio).
+    #[command(subcommand)]
+    Capabilities(capabilities::Action),
+    /// Carve a maze and print it, or write it as a PNG: the command of maze-rs.
+    #[command(version)]
+    Maze(maze::Args),
 }
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let result = match cli.command {
         Command::Facts(args) => facts::run(&args),
+        Command::Capabilities(action) => capabilities::run(&action),
+        Command::Maze(args) => maze::run(&args),
     };
     match result {
         Ok(code) => code,

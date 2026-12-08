@@ -11,7 +11,7 @@ sources:
 tags:
   - sphere
   - golden angle
-  - 3d
+  - 3D
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(V + E) to place the vertices; the random-assignment baseline adds O(V²), one chord for every pair of points"
 interaction: "Tap a vertex to start the placement from it."

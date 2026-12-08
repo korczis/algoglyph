@@ -50,11 +50,95 @@ sources:
     author: Paul M. Fitts
     year: 1954
     kind: paper
+  - id: casiez-roussel-vogel-2012
+    title: '1 € filter: a simple speed-based low-pass filter for noisy input in interactive systems (Proceedings of CHI 2012, 2527–2530)'
+    author: Géry Casiez, Nicolas Roussel, Daniel Vogel
+    year: 2012
+    kind: paper
   - id: flash-hogan-1985
     title: The coordination of arm movements, an experimentally confirmed mathematical model (Journal of Neuroscience 5(7), 1688–1703)
     author: Tamar Flash, Neville Hogan
     year: 1985
     kind: paper
+  - id: winter-biomechanics-2009
+    title: Biomechanics and Motor Control of Human Movement (fourth edition)
+    author: David A. Winter
+    publisher: Wiley
+    year: 2009
+    kind: book
+    url: https://doi.org/10.1002/9780470549148
+  - id: bazarevsky-2020-blazepose
+    title: 'BlazePose: On-device Real-time Body Pose tracking (arXiv 2006.10204)'
+    author: V. Bazarevsky, I. Grishchenko, K. Raveendran, T. Zhu, F. Zhang, M. Grundmann
+    year: 2020
+    kind: paper
+    url: https://arxiv.org/abs/2006.10204
+  - id: kalman-1960
+    title: A New Approach to Linear Filtering and Prediction Problems (Journal of Basic Engineering 82(1), 35–45)
+    author: R. E. Kalman
+    year: 1960
+    kind: paper
+    url: https://doi.org/10.1115/1.3662552
+  - id: schmitt-1938
+    title: A thermionic trigger (Journal of Scientific Instruments 15(1), 24–26)
+    author: O. H. Schmitt
+    year: 1938
+    kind: paper
+    url: https://doi.org/10.1088/0950-7671/15/1/305
+  - id: sakoe-chiba-1978
+    title: Dynamic programming algorithm optimization for spoken word recognition (IEEE Transactions on Acoustics, Speech, and Signal Processing 26(1), 43–49)
+    author: H. Sakoe, S. Chiba
+    year: 1978
+    kind: paper
+    url: https://doi.org/10.1109/TASSP.1978.1163055
+  - id: hick-1952
+    title: On the rate of gain of information (Quarterly Journal of Experimental Psychology 4(1), 11–26)
+    author: W. E. Hick
+    year: 1952
+    kind: paper
+    url: https://doi.org/10.1080/17470215208416600
+  - id: hyman-1953
+    title: Stimulus information as a determinant of reaction time (Journal of Experimental Psychology 45(3), 188–196)
+    author: Ray Hyman
+    year: 1953
+    kind: paper
+    url: https://doi.org/10.1037/h0056940
+  - id: de-leva-1996
+    title: Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters (Journal of Biomechanics 29(9), 1223–1230)
+    author: Paolo de Leva
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1016/0021-9290(95)00178-6
+  - id: putnam-1993
+    title: 'Sequential motions of body segments in striking and throwing skills: descriptions and explanations (Journal of Biomechanics 26, supplement 1, 125–135)'
+    author: Carol A. Putnam
+    year: 1993
+    kind: paper
+    url: https://doi.org/10.1016/0021-9290(93)90084-R
+  - id: alexander-1991
+    title: Optimum timing of muscle activation for simple models of throwing (Journal of Theoretical Biology 150(3), 349–372)
+    author: R. McN. Alexander
+    year: 1991
+    kind: paper
+    url: https://doi.org/10.1016/S0022-5193(05)80434-5
+  - id: hill-1938
+    title: The heat of shortening and the dynamic constants of muscle (Proceedings of the Royal Society B 126(843), 136–195)
+    author: A. V. Hill
+    year: 1938
+    kind: paper
+    url: https://doi.org/10.1098/rspb.1938.0050
+  - id: walilko-2005
+    title: Biomechanics of the head for Olympic boxer punches to the face (British Journal of Sports Medicine 39(10), 710–719)
+    author: T. J. Walilko, D. C. Viano, C. A. Bir
+    year: 2005
+    kind: paper
+    url: https://doi.org/10.1136/bjsm.2004.014126
+  - id: dijkstra-1959
+    title: 'A Note on Two Problems in Connexion with Graphs (Numerische Mathematik 1, 269–271)'
+    author: E. W. Dijkstra
+    year: 1959
+    kind: paper
+    url: https://doi.org/10.1007/BF01386390
   - id: hart-nilsson-raphael-1968
     title: 'A Formal Basis for the Heuristic Determination of Minimum Cost Paths (IEEE Transactions on Systems Science and Cybernetics 4(2), 100–107)'
     author: P. E. Hart, N. J. Nilsson, B. Raphael
@@ -97,6 +181,18 @@ sources:
     year: 2019
     kind: paper
     url: https://doi.org/10.1038/s41598-019-41695-z
+  - id: tarjan-1975-set-union
+    title: 'Efficiency of a Good But Not Linear Set Union Algorithm (Journal of the ACM 22(2), 215–225)'
+    author: R. E. Tarjan
+    year: 1975
+    kind: paper
+    url: https://doi.org/10.1145/321879.321884
+  - id: tarjan-van-leeuwen-1984
+    title: 'Worst-case Analysis of Set Union Algorithms (Journal of the ACM 31(2), 245–281)'
+    author: R. E. Tarjan, J. van Leeuwen
+    year: 1984
+    kind: paper
+    url: https://doi.org/10.1145/62.2160
   - id: tarjan-1972-dfs
     title: 'Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing 1(2), 146–160)'
     author: R. Tarjan
@@ -1722,3 +1818,88 @@ sources:
     publisher: Wiley
     year: 1985
     kind: book
+  - id: appel-1968-shading
+    title: 'Some techniques for shading machine renderings of solids (AFIPS Spring Joint Computer Conference, 37–45)'
+    author: A. Appel
+    year: 1968
+    kind: paper
+    url: https://doi.org/10.1145/1468075.1468082
+  - id: moller-trumbore-1997
+    title: 'Fast, minimum storage ray-triangle intersection (Journal of Graphics Tools 2(1), 21–28)'
+    author: T. Möller, B. Trumbore
+    year: 1997
+    kind: paper
+    url: https://doi.org/10.1080/10867651.1997.10487468
+  - id: macdonald-booth-1990-sah
+    title: 'Heuristics for ray tracing using space subdivision (The Visual Computer 6(3), 153–166)'
+    author: J. D. MacDonald, K. S. Booth
+    year: 1990
+    kind: paper
+    url: https://doi.org/10.1007/BF01911006
+  - id: wald-2007-bvh
+    title: 'On fast construction of SAH-based bounding volume hierarchies (IEEE Symposium on Interactive Ray Tracing, 33–40)'
+    author: I. Wald
+    year: 2007
+    kind: paper
+    url: https://doi.org/10.1109/RT.2007.4342588
+  - id: whitted-1980
+    title: 'An improved illumination model for shaded display (Communications of the ACM 23(6), 343–349)'
+    author: T. Whitted
+    year: 1980
+    kind: paper
+    url: https://doi.org/10.1145/358876.358882
+  - id: schlick-1994
+    title: 'An inexpensive BRDF model for physically-based rendering (Computer Graphics Forum 13(3), 233–246)'
+    author: C. Schlick
+    year: 1994
+    kind: paper
+    url: https://doi.org/10.1111/1467-8659.1330233
+  - id: kajiya-1986
+    title: 'The rendering equation (SIGGRAPH Computer Graphics 20(4), 143–150)'
+    author: J. T. Kajiya
+    year: 1986
+    kind: paper
+    url: https://doi.org/10.1145/15886.15902
+  - id: pharr-pbrt-4
+    title: 'Physically Based Rendering: From Theory to Implementation (fourth edition)'
+    author: M. Pharr, W. Jakob, G. Humphreys
+    publisher: MIT Press
+    year: 2023
+    kind: book
+    url: https://pbr-book.org/4ed/
+  - id: hart-1996-sphere-tracing
+    title: 'Sphere tracing: a geometric method for the antialiased ray tracing of implicit surfaces (The Visual Computer 12(10), 527–545)'
+    author: J. C. Hart
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1007/s003710050084
+  - id: wilson-1996
+    title: 'Generating random spanning trees more quickly than the cover time (STOC 1996, 296–303)'
+    author: D. B. Wilson
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1145/237814.237880
+  - id: broder-1989
+    title: 'Generating random spanning trees (FOCS 1989, 442–447)'
+    author: A. Broder
+    year: 1989
+    kind: paper
+    url: https://doi.org/10.1109/SFCS.1989.63516
+  - id: aldous-1990
+    title: 'The random walk construction of uniform spanning trees and uniform labelled trees (SIAM Journal on Discrete Mathematics 3(4), 450–465)'
+    author: D. J. Aldous
+    year: 1990
+    kind: paper
+    url: https://doi.org/10.1137/0403039
+  - id: buck-mazes-2015
+    title: 'Mazes for Programmers: Code Your Own Twisty Little Passages'
+    author: J. Buck
+    publisher: Pragmatic Bookshelf
+    year: 2015
+    kind: book
+  - id: maze-rs
+    title: maze-rs — maze generators, Dijkstra distances and renderers in Rust (MIT)
+    author: T. Korcak
+    year: 2017
+    kind: software
+    url: https://github.com/korczis/maze-rs

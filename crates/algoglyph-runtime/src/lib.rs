@@ -1,0 +1,263 @@
+//! algoglyph's capabilities, and the transports that serve them.
+//!
+//! A capability is a computation with a stable id, a contract version, a JSON input and output
+//! whose schemas are derived from its Rust types, limits, and refusals with stable codes. The
+//! [`Registry`] holds the capabilities this build has; every transport reads only the registry:
+//!
+//! ```text
+//!   Registry::builtin()          what this build registers (one place, `builtin` below)
+//!     ├── manifest()             the published metadata (public/capabilities.json, --check in CI)
+//!     ├── rhai::engine()         invoke(id, map) and one function per capability, in scripts
+//!     ├── http::serve()          GET /capabilities, POST /capabilities/<id>/invoke, /openapi.json
+//!     └── mcp::serve()           tools/list and tools/call over stdio (JSON-RPC 2.0, one per line)
+//! ```
+//!
+//! A transport knows the registry's interface, serialisation and how a refusal maps onto its
+//! own envelope; it knows nothing of grids or filters. Adding a capability is implementing [`Capability`]
+//! and registering it in [`Registry::builtin`]; no transport changes.
+
+pub mod http;
+pub mod maze;
+pub mod mcp;
+pub mod one_euro;
+pub mod pathfinding;
+pub mod rhai_host;
+pub mod workflow;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+/// The largest request a transport reads for any registered capability: the cap the kernels'
+/// contracts share. A transport reads at most one byte more, so it can tell a request past it.
+pub const MAX_REQUEST_BYTES: usize = algoglyph_kernels::contract::MAX_REQUEST_BYTES;
+
+/// The shape of the manifest this crate writes; a reader refuses any other.
+pub const MANIFEST_SCHEMA: &str = "algoglyph.capabilities/v1";
+
+/// What a capability says about itself: everything a client needs to call it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Descriptor {
+    pub id: String,
+    pub contract_version: u32,
+    pub title: String,
+    pub summary: String,
+    /// The catalogue entries whose page runs it (`#/p/<id>`).
+    pub catalogue: Vec<String>,
+    /// JSON Schemas derived from the Rust types.
+    pub input_schema: Value,
+    pub output_schema: Value,
+    pub error_schema: Value,
+    pub limits: Value,
+    /// The rules of this contract version, in words.
+    pub rules: Value,
+    /// Every refusal class and reason the capability can answer with.
+    pub errors: Value,
+    /// Requests that run as they are, the first the reference scenario.
+    pub examples: Vec<Example>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Example {
+    pub name: String,
+    pub input: Value,
+}
+
+/// A refusal, the same on every transport: a stable class, a stable reason, the field at fault.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct InvokeError {
+    pub code: String,
+    pub reason: String,
+    pub field: Option<String>,
+    pub message: String,
+}
+
+impl InvokeError {
+    /// The registry's own refusal: no capability has this id.
+    pub fn unknown(id: &str) -> Self {
+        InvokeError {
+            code: "unknown_capability".into(),
+            reason: "unknown_capability".into(),
+            field: None,
+            message: format!("no capability '{id}' is registered in this runtime"),
+        }
+    }
+
+    /// A request the transport could not even hand over (not JSON where JSON is required).
+    pub fn malformed(message: impl Into<String>) -> Self {
+        InvokeError {
+            code: "invalid_input".into(),
+            reason: "malformed_request".into(),
+            field: None,
+            message: message.into(),
+        }
+    }
+}
+
+impl std::fmt::Display for InvokeError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self.field {
+            Some(field) => write!(f, "{} ({}): {field}: {}", self.code, self.reason, self.message),
+            None => write!(f, "{} ({}): {}", self.code, self.reason, self.message),
+        }
+    }
+}
+
+impl std::error::Error for InvokeError {}
+
+/// The word a unit enum serialises to (a refusal's class or reason).
+pub(crate) fn word<T: Serialize>(x: T) -> String {
+    serde_json::to_value(x).ok().and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default()
+}
+
+/// Every kernel's refusal, whatever its reasons, is the same refusal here.
+impl<R: Serialize> From<algoglyph_kernels::contract::ContractError<R>> for InvokeError {
+    fn from(e: algoglyph_kernels::contract::ContractError<R>) -> Self {
+        InvokeError { code: word(e.code), reason: word(e.reason), field: e.field, message: e.message }
+    }
+}
+
+/// A computation the runtime can serve.
+pub trait Capability: Send + Sync {
+    fn descriptor(&self) -> Descriptor;
+    /// Run one request, given as JSON text: the capability caps, parses and validates it itself,
+    /// so every transport reaches the same checks.
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError>;
+}
+
+/// The capabilities of this runtime.
+pub struct Registry {
+    items: Vec<Box<dyn Capability>>,
+}
+
+impl Registry {
+    pub fn empty() -> Self {
+        Registry { items: Vec::new() }
+    }
+
+    /// Every capability this build serves.
+    pub fn builtin() -> Self {
+        let mut r = Registry::empty();
+        r.register(Box::new(pathfinding::Compare));
+        r.register(Box::new(one_euro::OneEuro));
+        workflow::register(&mut r);
+        r.register(Box::new(maze::Generate));
+        r
+    }
+
+    /// Add a capability; an id registered twice is a programming error.
+    pub fn register(&mut self, c: Box<dyn Capability>) {
+        let id = c.descriptor().id;
+        assert!(self.get(&id).is_none(), "capability '{id}' registered twice");
+        self.items.push(c);
+    }
+
+    pub fn get(&self, id: &str) -> Option<&dyn Capability> {
+        self.items.iter().find(|c| c.descriptor().id == id).map(|c| c.as_ref())
+    }
+
+    pub fn descriptors(&self) -> Vec<Descriptor> {
+        self.items.iter().map(|c| c.descriptor()).collect()
+    }
+
+    pub fn invoke(&self, id: &str, input: &str) -> Result<Value, InvokeError> {
+        self.get(id).ok_or_else(|| InvokeError::unknown(id))?.invoke(input)
+    }
+
+    /// The published metadata: what `public/capabilities.json` holds, what `GET /capabilities`
+    /// answers, and what the MCP tools are derived from.
+    pub fn manifest(&self) -> Value {
+        json!({
+            "schema": MANIFEST_SCHEMA,
+            "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",
+            "capabilities": self.descriptors(),
+        })
+    }
+}
+
+/// Read a manifest written by [`Registry::manifest`], refusing any other shape by name.
+pub fn read_manifest(text: &str) -> Result<Vec<Descriptor>, String> {
+    let v: Value = serde_json::from_str(text).map_err(|e| format!("the manifest is not JSON: {e}"))?;
+    match v.get("schema").and_then(Value::as_str) {
+        Some(MANIFEST_SCHEMA) => {}
+        Some(other) => return Err(format!("manifest schema '{other}' is not {MANIFEST_SCHEMA}")),
+        None => return Err(format!("the manifest names no schema; expected {MANIFEST_SCHEMA}")),
+    }
+    serde_json::from_value(v["capabilities"].clone())
+        .map_err(|e| format!("the manifest's capabilities do not read: {e}"))
+}
+
+/// The name a capability takes where dots are not allowed (an MCP tool, an OpenAPI operation):
+/// `algoglyph.pathfinding.compare` becomes `algoglyph_pathfinding_compare`. A hyphen stays; the
+/// Rhai host, whose identifiers have none, replaces it too.
+pub fn tool_name(id: &str) -> String {
+    id.replace('.', "_")
+}
+
+/// A JSON Schema of a type, as a value, in the vocabulary every validator knows.
+///
+/// schemars names Rust's integer widths as formats (`uint32`, `int64`); JSON Schema defines
+/// no such format, so a standard client (the MCP SDK's validator) warns on each. The bound
+/// they stand for is kept as `minimum` (and `maximum` where schemars gives one), so dropping
+/// the name loses nothing a client can check.
+pub fn schema_of<T: schemars::JsonSchema>() -> Value {
+    let mut v = serde_json::to_value(schemars::schema_for!(T)).expect("a schema serialises");
+    portable(&mut v);
+    v
+}
+
+fn portable(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            let width = m.get("format").and_then(Value::as_str).is_some_and(|f| {
+                let digits = f.trim_start_matches("uint").trim_start_matches("int");
+                digits.len() < f.len() && !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+            });
+            if width {
+                m.remove("format");
+            }
+            m.values_mut().for_each(portable);
+        }
+        Value::Array(a) => a.iter_mut().for_each(portable),
+        _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn schemas_carry_no_integer_width_format_but_keep_its_bound() {
+        let m = Registry::builtin().manifest();
+        let text = m.to_string();
+        assert!(!text.contains("\"uint32\""), "a width format survived");
+        let run = &m["capabilities"][0]["output_schema"]["$defs"]["Run"]["properties"]["processed"];
+        assert_eq!(run["minimum"], 0);
+        let mut keep = serde_json::json!({"format": "date-time", "x": [{"format": "uint8"}, {"format": "int"}]});
+        portable(&mut keep);
+        assert_eq!(keep, serde_json::json!({"format": "date-time", "x": [{}, {"format": "int"}]}));
+    }
+
+    #[test]
+    fn the_registry_refuses_an_unknown_id_by_name() {
+        let e = Registry::builtin().invoke("algoglyph.nothing", "{}").unwrap_err();
+        assert_eq!((e.code.as_str(), e.reason.as_str()), ("unknown_capability", "unknown_capability"));
+    }
+
+    #[test]
+    fn a_manifest_round_trips_and_a_wrong_one_is_refused_readably() {
+        let r = Registry::builtin();
+        let text = serde_json::to_string(&r.manifest()).unwrap();
+        assert_eq!(read_manifest(&text).unwrap(), r.descriptors());
+        assert!(read_manifest("{}").unwrap_err().contains("names no schema"));
+        assert!(read_manifest(r#"{"schema":"x/v9"}"#).unwrap_err().contains("is not"));
+        assert!(read_manifest("nope").unwrap_err().contains("not JSON"));
+    }
+
+    #[test]
+    #[should_panic(expected = "registered twice")]
+    fn an_id_cannot_be_registered_twice() {
+        let mut r = Registry::builtin();
+        r.register(Box::new(pathfinding::Compare));
+    }
+}
