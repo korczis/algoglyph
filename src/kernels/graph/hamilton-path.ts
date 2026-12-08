@@ -36,6 +36,9 @@ export const kernel: GraphKernel<HamiltonResult> = {
   mayStop: true,
   cap: 250_000,
   inputs: ['grid', 'small-world', 'geometric', 'random'],
+  // a reader's edge list (ADR 0010), each row an edge between `from` and `to`, either way: the
+  // search walks an undirected graph
+  reads: { directed: false },
   n: { min: 4, max: 36, value: 16 },
   params: [
     // The 250,000-event cap bounds either search (the kernel may stop). Off, over every input at

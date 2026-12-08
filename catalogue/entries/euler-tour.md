@@ -32,6 +32,21 @@ bounds:
   model: "edges examined: each vertex reads its edge list once, from a pointer that never moves back"
   best: "2m on every input"
   worst: "2m on every input"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 2000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. Each edge is walked once. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 200 of them; edges to ids past the first 200 are left out and the Input readout says how many. The weight column is read but not used: this algorithm looks only at which vertices are joined. The walk starts from your smallest id; tap a vertex to start from it. A closed tour needs every degree even, which your table may not have: the Odd degrees readout then says how many vertices are odd, and whether the walk is still one trail (an Euler path, possible only with exactly two odd vertices and a start at one of them). The Tour readout says how many of your edges the walk reached; edges the source cannot reach are left unwalked. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: every-edge-in-the-tour
     statement: >-
