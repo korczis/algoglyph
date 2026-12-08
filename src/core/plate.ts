@@ -103,6 +103,12 @@ export interface PlateContext {
   /** True while the stage renders a gallery thumbnail rather than the live plate. */
   readonly thumbnail: boolean;
   /**
+   * True while the frame being drawn will be overwritten before anyone sees it: a thumbnail keeps
+   * only its last frame, so an earlier one needs the step and not the picture. Absent where every
+   * frame is shown.
+   */
+  unseen?(): boolean;
+  /**
    * A reader's own data for a declared input (ADR 0010), validated by src/core/data.ts; null
    * when none is attached. Read it only while a select picks `data:<id>`. Absent in contexts
    * that never carry data (thumbnails, claims, pacing).

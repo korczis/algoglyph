@@ -294,6 +294,13 @@ export function loadFacets(dir, entries, reserved, code, errors) {
     if (f.mode !== undefined && !MODES.includes(f.mode)) errors.push(`${at}: mode must be one of ${MODES.join(', ')}`);
     const members = entries.filter((e) => e.tags.includes(f.tag));
     if (!members.length) errors.push(`${at}: no entry carries the tag ${f.tag}`);
+    for (const e of entries) {
+      for (const t of e.tags) {
+        if (t !== f.tag && t.toLowerCase() === String(f.tag).toLowerCase()) {
+          errors.push(`${e.file}: the tag ${t} is written ${f.tag}, or the facet ${f.id} leaves the entry out`);
+        }
+      }
+    }
     if (code && f.mode) {
       for (const e of entries) {
         if (e.mode === f.mode && !e.tags.includes(f.tag)) {

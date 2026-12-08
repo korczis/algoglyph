@@ -26,14 +26,13 @@ import { runsParam, StreamStop } from '../_shared/settle/settle';
 
 const HALF: V3 = [1.5, 0.9, 1];
 const HISTORY = 16;
-const THUMB_FRAMES = 240;
 const BIRD = 0.026;
 
 export const boidsMurmuration: PlateCode = {
   id: 'boids-3d',
   mode: 'webgl',
   aspect: 16 / 10,
-  thumbnailFrames: THUMB_FRAMES,
+  thumbnailFrames: 240,
   params: [
     { kind: 'range', key: 'n', label: 'Boids', min: 100, max: 1500, step: 50, value: 800,
       rebuild: true },
@@ -71,7 +70,6 @@ export const boidsMurmuration: PlateCode = {
     let head = 0;
     let filled = 0;
     let angle = 0;
-    let frames = 0;
     // a run is one flock step (src/plates/_shared/settle)
     const stop = new StreamStop(params, 1);
 
@@ -121,7 +119,6 @@ export const boidsMurmuration: PlateCode = {
         colours = Array.from({ length: n }, (): RGB => [0, 0, 0]);
         head = 0;
         filled = 0;
-        frames = 0;
         angle = ctx.rnd() * Math.PI * 2;
         stop.reset();
         record();
@@ -134,10 +131,8 @@ export const boidsMurmuration: PlateCode = {
           stop.advance(1);
           record();
         }
-        frames++;
         if (bool(params, 'spin')) angle += 0.0018;
-        // a thumbnail keeps only its last frame, so earlier ones need the step, not the picture
-        if (ctx.thumbnail && frames < THUMB_FRAMES) return;
+        if (ctx.unseen?.()) return;
 
         const pal = ctx.palette();
         const { n, pos, vel, crowd } = flock;

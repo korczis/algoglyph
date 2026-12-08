@@ -7,6 +7,6 @@ version: 1
 facets:
   - id: 3d
     title: 3D and ray tracing
-    summary: Every plate that draws a three-dimensional scene, from flocks and cloth simulated in WebGL to pictures computed pixel by pixel by casting, tracing, sampling and marching rays.
+    summary: "Every plate that draws a three-dimensional scene: flocks, cloth, spinning bodies and crystals, and pictures computed pixel by pixel by casting, tracing, sampling and marching rays."
     tag: 3D
     mode: webgl

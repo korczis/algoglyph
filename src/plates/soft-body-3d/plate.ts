@@ -346,11 +346,12 @@ export const softBody: PlateCode = {
         }
         quiet = e.kinetic < SETTLE_KE ? quiet + simulated : 0;
         if (quiet > SETTLE_TIME && !ctx.thumbnail && !stop.limit) launch();
+        if (bool(params, 'spin')) angle += 0.003;
+        if (ctx.unseen?.()) return;
         const st = measureStrain();
 
         p.background(...ctx.bg);
         if (!ctx.thumbnail) p.orbitControl(1, 1, 0.3);
-        if (bool(params, 'spin')) angle += 0.003;
         const S = Math.min(ctx.width, ctx.height) * 0.4;
         p.rotateX(-0.38);
         p.rotateY(angle);

@@ -18,6 +18,7 @@ tags:
   - Rabi oscillation
   - Larmor precession
   - Crank–Nicolson
+  - 3D
 complexity: O(dim³) per Crank–Nicolson step, dim = 2j + 1 ≤ 4
 interaction: Choose the experiment and the spin; each knob is a parameter of the run.
 motivation: The smallest quantum system with a picture, and the one magnetic resonance imaging is built on.
