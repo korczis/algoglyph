@@ -54,6 +54,12 @@ describe('loadFacets', () => {
     expect(load(FACET('    mode: webgl\n'), [cube, entry('sky', 'webgl', [])], false).errors).toEqual([]);
   });
 
+  it('refuses its tag written in another case, which would leave the entry out', () => {
+    expect(load(FACET(), [cube, entry('ball', '2d', ['3d'])]).errors).toEqual([
+      'catalogue/entries/ball.md: the tag 3d is written 3D, or the facet 3d leaves the entry out',
+    ]);
+  });
+
   it('refuses an unknown mode, a facet nobody carries, a bad or taken id', () => {
     expect(load(FACET('    mode: voxel\n'), [cube]).errors[0]).toMatch(/mode must be one of/);
     expect(load(FACET(), [flat]).errors).toEqual(['catalogue/facets.yaml facets[0]: no entry carries the tag 3D']);
@@ -99,6 +105,12 @@ describe('the 3D facet', () => {
       expect(ids).toContain(id);
     }
     expect(ids.every((id) => CATALOGUE.entries.find((e) => e.id === id)?.tags.includes('3D'))).toBe(true);
+  });
+
+  it('gathers the plates that project their scene onto a 2D canvas', () => {
+    for (const id of ['fibonacci-sphere', 'spinning-bodies', 'crystal-diffraction', 'spin-precession']) {
+      expect(f.entries).toContain(id);
+    }
   });
 
   it('lists its entries in catalogue order', () => {

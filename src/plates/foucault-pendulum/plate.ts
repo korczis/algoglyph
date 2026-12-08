@@ -85,10 +85,12 @@ export const foucaultPendulum: PlateCode = {
         }
         if (trail.length > 9000) trail.splice(0, trail.length - 9000);
 
+        if (bool(params, 'spin')) angle += 0.002;
+        if (ctx.unseen?.()) return;
+
         const pal = ctx.palette();
         p.background(...ctx.bg);
         if (!ctx.thumbnail) p.orbitControl(1, 1, 0.3);
-        if (bool(params, 'spin')) angle += 0.002;
         const L = Math.min(ctx.width, ctx.height) * 0.62;
         p.rotateX(-0.42);
         p.rotateY(angle);

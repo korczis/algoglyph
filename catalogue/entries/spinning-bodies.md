@@ -38,6 +38,7 @@ tags:
   - elliptic integral
   - splitting method
   - symplectic integrator
+  - 3D
 complexity: O(T/h) steps of O(1) each; the step size keeps every rate of the body below a fiftieth of a turn per step
 interaction: Choose the body; for a free one, its sides, the axis it spins about, the tilt from that axis and how fast; for the top, its moments, spin, lean and torque, and whether it is released at rest or already precessing. Drag the body to turn the view.
 motivation: A spinning body keeps its angular momentum fixed in space while the body itself may tumble; whether it tumbles, and how a top moves under gravity's torque, follows from three moments of inertia and the energy, and each of those motions has a closed form to hold the simulation to.

@@ -232,7 +232,10 @@ export function thumbnail(plate: Plate, params: Params, seed: number, theme: The
       });
     };
     instance = new p5((p: p5) => {
-      const ctx = context(plate, width, height, params, seed, theme, true, () => {});
+      const ctx: PlateContext = {
+        ...context(plate, width, height, params, seed, theme, true, () => {}),
+        unseen: () => done < frames - 1,
+      };
       const sim = plate.create(p, ctx);
       p.setup = () => {
         p.createCanvas(width, height, renderer(p, plate));
