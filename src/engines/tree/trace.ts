@@ -422,6 +422,7 @@ export const SHAPES: Record<InputKind, { value: string; label: string }[]> = {
     { value: 'random', label: 'Random connections' },
     { value: 'chain', label: 'Chain (worst case for quick-union)' },
     { value: 'clusters', label: 'Local clusters' },
+    { value: 'balanced', label: 'Balanced (pairs, then pairs of pairs)' },
   ],
   weights: [
     { value: 'zipf', label: 'Zipf-like frequencies' },
@@ -573,8 +574,11 @@ export function workload(kind: InputKind, shape: string, n: number, seed: number
     w.sites = n;
     // connections per site: the union-find kernels' control (src/kernels/tree/_union-find.ts)
     const m = Math.ceil((opts.perSite ?? 1.5) * n);
-    if (shape === 'chain') {
-      for (let i = 0; i + 1 < n; i++) w.pairs.push([i, i + 1]);
+    if (shape === 'chain' || shape === 'balanced') {
+      if (shape === 'chain') for (let i = 0; i + 1 < n; i++) w.pairs.push([i, i + 1]);
+      // balanced: site i joins i + s for s = 1, 2, 4, ...: singletons pair up, then the pairs,
+      // then the quads, n − 1 links in all, the worst case of weighting by size or by rank
+      else for (let s = 1; s < n; s *= 2) for (let i = 0; i + s < n; i += 2 * s) w.pairs.push([i, i + s]);
       while (w.pairs.length < m && n > 1) {
         const p = Math.floor(rnd() * n); const q = Math.floor(rnd() * n);
         if (p !== q) w.pairs.push([p, q]);

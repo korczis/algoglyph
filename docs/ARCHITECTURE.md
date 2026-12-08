@@ -68,7 +68,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a bound on per-frame work | `cellWithin` / `stepsWithin` / `bounded` from `src/core/budget.ts` | `test/budget/` |
 | a plate's pace | `pace` on the `PlateCode` and a `Pacer` from `src/core/pace.ts` (an engine's plates have both); the numbers are `config/pacing.yaml` | `test/pacing.test.ts`, `test/pacing/` |
 | a comparison | a `labs.yaml` entry; entries opt in with `labs: [<id>]` | the entries that name it |
-| a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>`, listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
+| a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
@@ -211,6 +211,67 @@ The table runs the first; the filter runs the same way with its own id and fixtu
 | MCP (stdio) | `algoglyph capabilities mcp`; `node examples/pathfinding/mcp-client.mjs` is a client of it |
 | Majordomus | blocked on Majordomus 1.5.0: a repository cannot register an executable capability, and its recipe is withheld from machine surfaces (ADR 0013) |
 
+### Workflow: intent → plan → run
+
+`#/workflow` (`src/workflow/`) turns a sentence into a plan of declared steps and runs it, in the
+browser; the same four capabilities serve an MCP client. One implementation of each part, in
+`crates/algoglyph-kernels/src/workflow/` (feature `workflow`), reached by the page through wasm
+in a Web Worker (`ag_wfsearch_*`, `ag_wfinterp_*`, `ag_wfplan_*`, `ag_wfrun_*`) and by every
+other caller through the registry (`crates/algoglyph-runtime/src/workflow.rs`).
+
+| Kind | What | Where |
+|------|------|-------|
+| Declared | steps (id, version, label, typed ports, parameters and their options, preconditions, guarantees, executor, plate), result types and their renderers, the expansion metric, goals, fixtures, examples, the interpreter's phrases | `crates/algoglyph-kernels/src/workflow/catalogue.json`; executors in `runner.rs` `EXECUTORS` |
+| Derived at build | `public/capabilities.json` (the four tools and one capability per step that reads one input, titled by the catalogue's label), the MCP tool list and schemas, the wasm module the page loads; the gate `Catalogue::check` refuses a declared step without a registered executor and the reverse, and a fixture whose bytes do not match its digest | `just capabilities`, `capabilities export --check`, `scripts/wasm.sh` |
+| Inferred | the normalised intent from text or an explicit mode (`intent.rs`); the input's facts from its data (`digraph.rs`: `directed`, `finite_weights`, `nonnegative_weights`, `no_geometry`, `has_coordinates`, `euclidean_admissible`) | at run time, in the kernel |
+| Derived at run time | the plan (`planner.rs`: steps chosen by types, preconditions and options, ties by capability id, rules version `RULES_VERSION`), its validation (`runner.rs` `validate`, the one validator), the identity (SHA-256 of the plan's JSON with `identity` empty), the run and every value; on the page the layers, node states, result view by renderer and the export (`src/workflow/model.ts`) | the kernel, and `src/workflow/screen.ts` drawing it |
+
+The plan is its own document (`algoglyph.workflow-plan/v1`) and not a flow graph
+(`algoglyph.graph/v1`): the flow's one validator, `check()` in `src/flow/graph.ts`, is
+TypeScript, and the MCP host is the Rust binary; using it would mean a Node MCP server or a
+second validator in Rust. The plan keeps the flow's conventions instead: Kahn's order with ties
+by node id, refusals that name the node and the condition, and no cycle repaired.
+
+A CSV row is one directed edge `from → to`; parallel edges and self-loops are kept as rows
+(a search takes the cheaper of two parallel edges, and a self-loop never shortens a path). A cost
+is a plain decimal of at most `MAX_COST` (10^15) in size, refused with its line beyond, so every
+path sum stays exact and finite. A run reports every intermediate graph by its digest, counts and
+facts, never its rows or names, so a run's record and the page's export carry no reader data
+beyond the answer; the page's link carries no intent, endpoint or text over a reader's CSV. A
+run re-checks a shared plan against itself and its input: a node's endpoints must be the
+intent's, the order the one its bindings give, and the input's counts and facts the plan's
+(`invalid_plan`), even when its identity was recomputed after an edit. A data precondition (`nonnegative_weights` for both
+searches) is checked when the data is read, and again right before the node; a step whose
+precondition fails does not run. Without coordinates no admissible estimate is known, so A*
+runs with h = 0 and expands exactly what Dijkstra expands, which the plan states at the node.
+The reference plans and runs over the sample map are committed under
+`crates/algoglyph-kernels/fixtures/workflow/` (`just workflow-fixtures`); the wasm build
+reproduces them byte for byte (`test/workflow.test.ts`), the official MCP SDK does too
+(`examples/workflow/mcp-client.mjs`), and the browser gate compares the screen and its export
+with them (`scripts/lib/audit-workflow.mjs`).
+
+#### Workflow over MCP (Claude Code)
+
+Build the binary once, then register it with Claude Code from the repository's root:
+
+```sh
+cargo build --release -p algoglyph-cli
+claude mcp add algoglyph -- "$PWD/target/release/algoglyph" capabilities mcp
+claude mcp list            # algoglyph: …/target/release/algoglyph capabilities mcp - ✔ Connected
+```
+
+In Claude Code the tools are `algoglyph_workflow_search` (the catalogue), `_interpret` (a
+sentence to the normalised intent), `_plan` (intent and input to the validated DAG with its
+reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
+(`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
+`{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
+An export from the page carries the `_run` request (`request`). With the CSV embedded it runs as
+it stands; without, its input is a `{"kind":"reference","sha256":…}` that names the CSV by digest
+only, and to reproduce the run you replace it with `{"kind":"csv","text":…}` holding the same file.
+The digest is of the text without a leading byte-order mark and with CRLF line ends as LF, so the
+same file saved on any system gives it. Remove it with
+`claude mcp remove algoglyph`.
+
 ### Charts
 
 A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named series of
@@ -262,6 +323,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/` | the collection |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
+| `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
 | `#/lab/<id>?seed=<n>&<key>=<value>` | a lab, with the same query |
 | `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |

@@ -22,6 +22,7 @@ scripts/kernel-alone.sh
 cargo test -p algoglyph-cli -p algoglyph-runtime --locked
 cargo run --quiet --locked -p algoglyph-cli -- capabilities export --check
 node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
+node examples/workflow/mcp-client.mjs target/debug/algoglyph
 
 step "typecheck"
 npx tsc --noEmit

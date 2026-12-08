@@ -1357,6 +1357,5039 @@
       },
       "summary": "Smooth a recording of up to 256 channels with the One Euro filter, a low-pass whose cutoff rises with speed: steady at rest, quick in motion.",
       "title": "The One Euro filter over a recording"
+    },
+    {
+      "catalogue": [],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version`, the plan's schema or its rules version is not one this build implements.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_csv",
+                "description": "The CSV is not an edge table: header, field count, a name or a cost, with its line.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_edges",
+                "description": "More than `MAX_EDGES` edges, or an intent past `MAX_INTENT_CHARS`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_graph",
+                "description": "A typed graph's edge or coordinate is not valid.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_vertex",
+                "description": "The start or the target is not a vertex of the input.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_fixture",
+                "description": "No fixture has this id.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_goal",
+                "description": "The intent's goal is not one the catalogue declares.",
+                "type": "string"
+              },
+              {
+                "const": "missing_precondition",
+                "description": "A step's precondition does not hold on this input; the step did not run.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_step",
+                "description": "A plan names a step the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "step_version",
+                "description": "A plan names a step version the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "catalogue_revision",
+                "description": "A plan was made against another revision of the catalogue.",
+                "type": "string"
+              },
+              {
+                "const": "duplicate_node",
+                "description": "Two nodes share an id, or a node is called `input`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_port",
+                "description": "A binding names a node or port that does not exist.",
+                "type": "string"
+              },
+              {
+                "const": "port_type_mismatch",
+                "description": "A binding joins ports of different types.",
+                "type": "string"
+              },
+              {
+                "const": "input_taken",
+                "description": "A second binding into an input that takes one.",
+                "type": "string"
+              },
+              {
+                "const": "missing_binding",
+                "description": "An input has fewer bindings than it needs.",
+                "type": "string"
+              },
+              {
+                "const": "cycle",
+                "description": "The bindings form a cycle.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_param",
+                "description": "A node's parameter is missing, unknown or not one of its options.",
+                "type": "string"
+              },
+              {
+                "const": "input_mismatch",
+                "description": "The input given to a run is not the input the plan was made for.",
+                "type": "string"
+              },
+              {
+                "const": "identity_mismatch",
+                "description": "The plan's identity is not the hash of its content.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_plan",
+                "description": "The plan misstates what it runs: a node's endpoints are not the intent's, its order is not\nthe one its bindings give, or its input summary is not the input's.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_csv"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_edges"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_graph"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_vertex"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_fixture"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unsupported_goal"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_precondition"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_step"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "step_version"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "catalogue_revision"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "duplicate_node"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_port"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "port_type_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_taken"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_binding"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "cycle"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_param"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "identity_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_plan"
+        }
+      ],
+      "examples": [
+        {
+          "input": {},
+          "name": "all"
+        },
+        {
+          "input": {
+            "query": "heuristic"
+          },
+          "name": "heuristic"
+        }
+      ],
+      "id": "algoglyph.workflow.search",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.workflow.search`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Words to rank the steps by (id, label, summary, tags); empty lists every step.",
+            "type": "string"
+          }
+        },
+        "title": "SearchRequest",
+        "type": "object"
+      },
+      "limits": {
+        "cost_tolerance": 1e-9,
+        "max_edges": 10000,
+        "max_intent_chars": 2000,
+        "max_name_chars": 64,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$defs": {
+          "Catalogue": {
+            "additionalProperties": false,
+            "properties": {
+              "endpoints": {
+                "items": {
+                  "$ref": "#/$defs/Endpoints"
+                },
+                "type": "array"
+              },
+              "examples": {
+                "items": {
+                  "$ref": "#/$defs/ExampleDecl"
+                },
+                "type": "array"
+              },
+              "fixtures": {
+                "items": {
+                  "$ref": "#/$defs/FixtureDecl"
+                },
+                "type": "array"
+              },
+              "goals": {
+                "items": {
+                  "$ref": "#/$defs/GoalDecl"
+                },
+                "type": "array"
+              },
+              "metrics": {
+                "items": {
+                  "$ref": "#/$defs/MetricDecl"
+                },
+                "type": "array"
+              },
+              "schema": {
+                "type": "string"
+              },
+              "steps": {
+                "items": {
+                  "$ref": "#/$defs/StepDecl"
+                },
+                "type": "array"
+              },
+              "types": {
+                "items": {
+                  "$ref": "#/$defs/TypeDecl"
+                },
+                "type": "array"
+              },
+              "vocabulary": {
+                "items": {
+                  "$ref": "#/$defs/Vocabulary"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "schema",
+              "types",
+              "metrics",
+              "goals",
+              "steps",
+              "fixtures",
+              "examples",
+              "vocabulary",
+              "endpoints"
+            ],
+            "type": "object"
+          },
+          "Endpoints": {
+            "additionalProperties": false,
+            "description": "The words that introduce the start and the target (\"z A do B\", \"from A to B\").",
+            "properties": {
+              "lang": {
+                "type": "string"
+              },
+              "start": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "lang",
+              "start",
+              "target"
+            ],
+            "type": "object"
+          },
+          "ExampleDecl": {
+            "additionalProperties": false,
+            "properties": {
+              "fixture": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "lang": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "lang",
+              "text",
+              "fixture"
+            ],
+            "type": "object"
+          },
+          "FieldDecl": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "unit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "label"
+            ],
+            "type": "object"
+          },
+          "FixtureDecl": {
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "optimal_cost": {
+                "description": "The optimal cost from start to target, computed independently (test/workflow.test.ts).",
+                "format": "double",
+                "type": "number"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "start": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "file",
+              "sha256",
+              "start",
+              "target",
+              "optimal_cost",
+              "note"
+            ],
+            "type": "object"
+          },
+          "FixtureText": {
+            "description": "A fixture as the search returns it: its declaration and its bytes.",
+            "properties": {
+              "csv": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "csv"
+            ],
+            "type": "object"
+          },
+          "GoalDecl": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "result": {
+                "description": "The type of the value that answers it.",
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "summary",
+              "result"
+            ],
+            "type": "object"
+          },
+          "MetricDecl": {
+            "additionalProperties": false,
+            "properties": {
+              "definition": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "unit",
+              "definition"
+            ],
+            "type": "object"
+          },
+          "OptionDecl": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "informed": {
+                "description": "Whether the option estimates the distance left (an informed heuristic).",
+                "type": "boolean"
+              },
+              "label": {
+                "type": "string"
+              },
+              "needs": {
+                "description": "The data that would prove it, in words, for a refusal.",
+                "type": "string"
+              },
+              "requires": {
+                "description": "Facts that prove the option admissible.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "informed",
+              "requires",
+              "needs"
+            ],
+            "type": "object"
+          },
+          "ParamDecl": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "description": "`vertex` (a vertex name of the input) or `heuristic` (one of `options`).",
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "options": {
+                "items": {
+                  "$ref": "#/$defs/OptionDecl"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "kind",
+              "options"
+            ],
+            "type": "object"
+          },
+          "PortDecl": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "many": {
+                "description": "Whether the input takes several bindings.",
+                "type": "boolean"
+              },
+              "min": {
+                "description": "The fewest bindings an input needs.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "type",
+              "many",
+              "min"
+            ],
+            "type": "object"
+          },
+          "StepDecl": {
+            "additionalProperties": false,
+            "description": "An executable step: what it reads and writes, what it needs and promises, and the executor\nregistered for it.",
+            "properties": {
+              "executor": {
+                "type": "string"
+              },
+              "guarantees": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              },
+              "inputs": {
+                "items": {
+                  "$ref": "#/$defs/PortDecl"
+                },
+                "type": "array"
+              },
+              "label": {
+                "type": "string"
+              },
+              "outputs": {
+                "items": {
+                  "$ref": "#/$defs/PortDecl"
+                },
+                "type": "array"
+              },
+              "params": {
+                "items": {
+                  "$ref": "#/$defs/ParamDecl"
+                },
+                "type": "array"
+              },
+              "plate": {
+                "description": "The catalogue entry whose plate shows the algorithm (`#/p/<id>`).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "preconditions": {
+                "description": "Facts the input must carry for the step to run.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "version": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "label",
+              "summary",
+              "executor",
+              "inputs",
+              "outputs",
+              "params",
+              "preconditions",
+              "guarantees",
+              "tags"
+            ],
+            "type": "object"
+          },
+          "StepHit": {
+            "description": "One step and how well it matches the query.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "score": {
+                "description": "Query words found in the step's id, label, summary or tags.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "score"
+            ],
+            "type": "object"
+          },
+          "TypeDecl": {
+            "additionalProperties": false,
+            "description": "A type a port carries; `renderer` names how the page draws a value of it.",
+            "properties": {
+              "fields": {
+                "items": {
+                  "$ref": "#/$defs/FieldDecl"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "renderer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "summary",
+              "fields"
+            ],
+            "type": "object"
+          },
+          "Vocabulary": {
+            "additionalProperties": false,
+            "description": "Phrases (folded: lower case, no diacritics) that mean one thing in an intent.",
+            "properties": {
+              "means": {
+                "type": "string"
+              },
+              "phrases": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "means",
+              "phrases"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.workflow.search`: the catalogue, what matches, and the fixtures.",
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "catalogue": {
+            "$ref": "#/$defs/Catalogue"
+          },
+          "catalogue_revision": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fixtures": {
+            "items": {
+              "$ref": "#/$defs/FixtureText"
+            },
+            "type": "array"
+          },
+          "hits": {
+            "description": "Steps by descending score, then by id; every step when the query is empty.",
+            "items": {
+              "$ref": "#/$defs/StepHit"
+            },
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "rules_version": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "catalogue_revision",
+          "rules_version",
+          "rules",
+          "hits",
+          "catalogue",
+          "fixtures"
+        ],
+        "title": "SearchResult",
+        "type": "object"
+      },
+      "rules": {
+        "adapter": "when the input's type is not the type a search reads, the adapter from one to the other is inserted (ties by capability id)",
+        "catalogue_revision": "d3d47be28dad64ec7eeb9007d93739ab893f3574d65c3f4546e5bc707a0c607e",
+        "choice": "one search: an informed search if one applies, else the search without a heuristic (A* with h = 0 expands exactly what Dijkstra does); ties by capability id",
+        "compare": "every applicable search on the same graph, start and target, joined by the comparison; the searches without a heuristic first, then by capability id",
+        "edge": "a CSV row is one directed edge from → to with a finite cost; the header is from,to,cost",
+        "expansions": "An expansion is an accepted pop from the priority queue: a vertex not expanded before, whose outgoing edges are then relaxed. The start and the goal count; a pop of a vertex already expanded is a stale entry, skipped and counted apart. The search stops when it expands the goal or the queue is empty.",
+        "facts": "facts are read from the data: directed, finite_weights, nonnegative_weights, no_geometry, has_coordinates, euclidean_admissible",
+        "heuristic": "auto: an informed estimate only when a fact proves it admissible, else h = 0; informed without that fact is refused with the data it needs",
+        "identity": "SHA-256 of the plan's JSON with identity empty; the order is Kahn's with ties by node id; no time or run id",
+        "plan_schema": "algoglyph.workflow-plan/v1",
+        "preconditions": "a step whose preconditions the facts do not prove is not planned; a data precondition is checked again right before its node",
+        "rules_version": 1
+      },
+      "summary": "List the declared steps (ports, parameters, preconditions, guarantees), goals, result types, the expansion metric, fixtures and examples, ranked by the query's words.",
+      "title": "Search the workflow catalogue"
+    },
+    {
+      "catalogue": [],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version`, the plan's schema or its rules version is not one this build implements.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_csv",
+                "description": "The CSV is not an edge table: header, field count, a name or a cost, with its line.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_edges",
+                "description": "More than `MAX_EDGES` edges, or an intent past `MAX_INTENT_CHARS`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_graph",
+                "description": "A typed graph's edge or coordinate is not valid.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_vertex",
+                "description": "The start or the target is not a vertex of the input.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_fixture",
+                "description": "No fixture has this id.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_goal",
+                "description": "The intent's goal is not one the catalogue declares.",
+                "type": "string"
+              },
+              {
+                "const": "missing_precondition",
+                "description": "A step's precondition does not hold on this input; the step did not run.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_step",
+                "description": "A plan names a step the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "step_version",
+                "description": "A plan names a step version the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "catalogue_revision",
+                "description": "A plan was made against another revision of the catalogue.",
+                "type": "string"
+              },
+              {
+                "const": "duplicate_node",
+                "description": "Two nodes share an id, or a node is called `input`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_port",
+                "description": "A binding names a node or port that does not exist.",
+                "type": "string"
+              },
+              {
+                "const": "port_type_mismatch",
+                "description": "A binding joins ports of different types.",
+                "type": "string"
+              },
+              {
+                "const": "input_taken",
+                "description": "A second binding into an input that takes one.",
+                "type": "string"
+              },
+              {
+                "const": "missing_binding",
+                "description": "An input has fewer bindings than it needs.",
+                "type": "string"
+              },
+              {
+                "const": "cycle",
+                "description": "The bindings form a cycle.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_param",
+                "description": "A node's parameter is missing, unknown or not one of its options.",
+                "type": "string"
+              },
+              {
+                "const": "input_mismatch",
+                "description": "The input given to a run is not the input the plan was made for.",
+                "type": "string"
+              },
+              {
+                "const": "identity_mismatch",
+                "description": "The plan's identity is not the hash of its content.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_plan",
+                "description": "The plan misstates what it runs: a node's endpoints are not the intent's, its order is not\nthe one its bindings give, or its input summary is not the input's.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_csv"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_edges"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_graph"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_vertex"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_fixture"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unsupported_goal"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_precondition"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_step"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "step_version"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "catalogue_revision"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "duplicate_node"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_port"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "port_type_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_taken"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_binding"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "cycle"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_param"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "identity_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_plan"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "text": "Najdi nejlevnější cestu z A do B."
+          },
+          "name": "cheapest-path"
+        },
+        {
+          "input": {
+            "text": "Porovnej Dijkstru a A* při hledání cesty z A do B."
+          },
+          "name": "compare"
+        }
+      ],
+      "id": "algoglyph.workflow.interpret",
+      "input_schema": {
+        "$defs": {
+          "Mode": {
+            "description": "An explicit choice that overrides what the text says about comparing.",
+            "oneOf": [
+              {
+                "const": "auto",
+                "description": "Read the goal from the text.",
+                "type": "string"
+              },
+              {
+                "const": "shortest_path",
+                "description": "The cheapest path, one search.",
+                "type": "string"
+              },
+              {
+                "const": "compare_expansions",
+                "description": "The cheapest path by every applicable search, compared.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.workflow.interpret`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mode": {
+            "$ref": "#/$defs/Mode",
+            "default": "auto"
+          },
+          "start": {
+            "default": null,
+            "description": "The start to use when the text names none (the page's start field).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target": {
+            "default": null,
+            "description": "The target to use when the text names none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "InterpretRequest",
+        "type": "object"
+      },
+      "limits": {
+        "cost_tolerance": 1e-9,
+        "max_edges": 10000,
+        "max_intent_chars": 2000,
+        "max_name_chars": 64,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$defs": {
+          "Choice": {
+            "description": "A supported reading to offer when the text is ambiguous.",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "mode": {
+                "$ref": "#/$defs/Mode"
+              }
+            },
+            "required": [
+              "mode",
+              "label"
+            ],
+            "type": "object"
+          },
+          "HeuristicChoice": {
+            "description": "Which estimate A* may use.",
+            "oneOf": [
+              {
+                "const": "auto",
+                "description": "An informed estimate when the input proves one admissible, else h = 0.",
+                "type": "string"
+              },
+              {
+                "const": "zero",
+                "description": "h = 0.",
+                "type": "string"
+              },
+              {
+                "const": "informed",
+                "description": "An informed estimate; refused with the data it needs when the input does not prove it.",
+                "type": "string"
+              }
+            ]
+          },
+          "Intent": {
+            "additionalProperties": false,
+            "description": "What the planner is asked: the goal, its endpoints and the requests that shape the plan.",
+            "properties": {
+              "compare_expansions": {
+                "default": false,
+                "description": "Run every applicable search and compare their expansions; false when absent.",
+                "type": "boolean"
+              },
+              "goal": {
+                "description": "A goal the catalogue declares; `shortest_path` in this version.",
+                "type": "string"
+              },
+              "heuristic": {
+                "$ref": "#/$defs/HeuristicChoice",
+                "default": "auto",
+                "description": "`auto` when absent."
+              },
+              "start": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "goal",
+              "start",
+              "target"
+            ],
+            "type": "object"
+          },
+          "Matched": {
+            "description": "A phrase of the text and what it was read as.",
+            "properties": {
+              "means": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "means"
+            ],
+            "type": "object"
+          },
+          "Mode": {
+            "description": "An explicit choice that overrides what the text says about comparing.",
+            "oneOf": [
+              {
+                "const": "auto",
+                "description": "Read the goal from the text.",
+                "type": "string"
+              },
+              {
+                "const": "shortest_path",
+                "description": "The cheapest path, one search.",
+                "type": "string"
+              },
+              {
+                "const": "compare_expansions",
+                "description": "The cheapest path by every applicable search, compared.",
+                "type": "string"
+              }
+            ]
+          },
+          "Status": {
+            "oneOf": [
+              {
+                "const": "understood",
+                "description": "The intent is complete.",
+                "type": "string"
+              },
+              {
+                "const": "ambiguous",
+                "description": "No supported goal was recognised; `options` lists the supported ones.",
+                "type": "string"
+              },
+              {
+                "const": "incomplete",
+                "description": "The goal is known but an endpoint is not; `missing` names it.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.workflow.interpret`.",
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Intent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The normalised intent, when the status is `understood`."
+          },
+          "matched": {
+            "items": {
+              "$ref": "#/$defs/Matched"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/$defs/Choice"
+            },
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/$defs/Status"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "status",
+          "matched",
+          "missing",
+          "options",
+          "message"
+        ],
+        "title": "Interpretation",
+        "type": "object"
+      },
+      "rules": {
+        "adapter": "when the input's type is not the type a search reads, the adapter from one to the other is inserted (ties by capability id)",
+        "catalogue_revision": "d3d47be28dad64ec7eeb9007d93739ab893f3574d65c3f4546e5bc707a0c607e",
+        "choice": "one search: an informed search if one applies, else the search without a heuristic (A* with h = 0 expands exactly what Dijkstra does); ties by capability id",
+        "compare": "every applicable search on the same graph, start and target, joined by the comparison; the searches without a heuristic first, then by capability id",
+        "edge": "a CSV row is one directed edge from → to with a finite cost; the header is from,to,cost",
+        "expansions": "An expansion is an accepted pop from the priority queue: a vertex not expanded before, whose outgoing edges are then relaxed. The start and the goal count; a pop of a vertex already expanded is a stale entry, skipped and counted apart. The search stops when it expands the goal or the queue is empty.",
+        "facts": "facts are read from the data: directed, finite_weights, nonnegative_weights, no_geometry, has_coordinates, euclidean_admissible",
+        "heuristic": "auto: an informed estimate only when a fact proves it admissible, else h = 0; informed without that fact is refused with the data it needs",
+        "identity": "SHA-256 of the plan's JSON with identity empty; the order is Kahn's with ties by node id; no time or run id",
+        "plan_schema": "algoglyph.workflow-plan/v1",
+        "preconditions": "a step whose preconditions the facts do not prove is not planned; a data precondition is checked again right before its node",
+        "rules_version": 1
+      },
+      "summary": "Read a Czech or English sentence (or an explicit mode) as the normalised intent the planner takes: goal, start, target, whether to compare expansions, the heuristic asked for. Deterministic; no model.",
+      "title": "Read an intent"
+    },
+    {
+      "catalogue": [],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version`, the plan's schema or its rules version is not one this build implements.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_csv",
+                "description": "The CSV is not an edge table: header, field count, a name or a cost, with its line.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_edges",
+                "description": "More than `MAX_EDGES` edges, or an intent past `MAX_INTENT_CHARS`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_graph",
+                "description": "A typed graph's edge or coordinate is not valid.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_vertex",
+                "description": "The start or the target is not a vertex of the input.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_fixture",
+                "description": "No fixture has this id.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_goal",
+                "description": "The intent's goal is not one the catalogue declares.",
+                "type": "string"
+              },
+              {
+                "const": "missing_precondition",
+                "description": "A step's precondition does not hold on this input; the step did not run.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_step",
+                "description": "A plan names a step the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "step_version",
+                "description": "A plan names a step version the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "catalogue_revision",
+                "description": "A plan was made against another revision of the catalogue.",
+                "type": "string"
+              },
+              {
+                "const": "duplicate_node",
+                "description": "Two nodes share an id, or a node is called `input`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_port",
+                "description": "A binding names a node or port that does not exist.",
+                "type": "string"
+              },
+              {
+                "const": "port_type_mismatch",
+                "description": "A binding joins ports of different types.",
+                "type": "string"
+              },
+              {
+                "const": "input_taken",
+                "description": "A second binding into an input that takes one.",
+                "type": "string"
+              },
+              {
+                "const": "missing_binding",
+                "description": "An input has fewer bindings than it needs.",
+                "type": "string"
+              },
+              {
+                "const": "cycle",
+                "description": "The bindings form a cycle.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_param",
+                "description": "A node's parameter is missing, unknown or not one of its options.",
+                "type": "string"
+              },
+              {
+                "const": "input_mismatch",
+                "description": "The input given to a run is not the input the plan was made for.",
+                "type": "string"
+              },
+              {
+                "const": "identity_mismatch",
+                "description": "The plan's identity is not the hash of its content.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_plan",
+                "description": "The plan misstates what it runs: a node's endpoints are not the intent's, its order is not\nthe one its bindings give, or its input summary is not the input's.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_csv"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_edges"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_graph"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_vertex"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_fixture"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unsupported_goal"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_precondition"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_step"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "step_version"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "catalogue_revision"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "duplicate_node"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_port"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "port_type_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_taken"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_binding"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "cycle"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_param"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "identity_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_plan"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "input": {
+              "id": "sample-map",
+              "kind": "fixture"
+            },
+            "intent": {
+              "compare_expansions": true,
+              "goal": "shortest_path",
+              "heuristic": "auto",
+              "start": "A",
+              "target": "B"
+            }
+          },
+          "name": "compare"
+        },
+        {
+          "input": {
+            "input": {
+              "id": "sample-map",
+              "kind": "fixture"
+            },
+            "intent": {
+              "compare_expansions": false,
+              "goal": "shortest_path",
+              "heuristic": "auto",
+              "start": "A",
+              "target": "B"
+            }
+          },
+          "name": "path"
+        }
+      ],
+      "id": "algoglyph.workflow.plan",
+      "input_schema": {
+        "$defs": {
+          "EdgeIn": {
+            "additionalProperties": false,
+            "description": "One directed edge.",
+            "properties": {
+              "cost": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "cost"
+            ],
+            "type": "object"
+          },
+          "HeuristicChoice": {
+            "description": "Which estimate A* may use.",
+            "oneOf": [
+              {
+                "const": "auto",
+                "description": "An informed estimate when the input proves one admissible, else h = 0.",
+                "type": "string"
+              },
+              {
+                "const": "zero",
+                "description": "h = 0.",
+                "type": "string"
+              },
+              {
+                "const": "informed",
+                "description": "An informed estimate; refused with the data it needs when the input does not prove it.",
+                "type": "string"
+              }
+            ]
+          },
+          "InputSource": {
+            "description": "Where the input comes from: a fixture of the catalogue by id, a CSV's text, or a typed graph.",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "description": "A fixture the catalogue declares: a reproducible reference, its bytes in every build.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "An edge table's text; every row is a directed edge.",
+                "properties": {
+                  "kind": {
+                    "const": "csv",
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "A graph given as data.",
+                "properties": {
+                  "graph": {
+                    "$ref": "#/$defs/TypedGraph"
+                  },
+                  "kind": {
+                    "const": "graph",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "graph"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "Intent": {
+            "additionalProperties": false,
+            "description": "What the planner is asked: the goal, its endpoints and the requests that shape the plan.",
+            "properties": {
+              "compare_expansions": {
+                "default": false,
+                "description": "Run every applicable search and compare their expansions; false when absent.",
+                "type": "boolean"
+              },
+              "goal": {
+                "description": "A goal the catalogue declares; `shortest_path` in this version.",
+                "type": "string"
+              },
+              "heuristic": {
+                "$ref": "#/$defs/HeuristicChoice",
+                "default": "auto",
+                "description": "`auto` when absent."
+              },
+              "start": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "goal",
+              "start",
+              "target"
+            ],
+            "type": "object"
+          },
+          "TypedGraph": {
+            "additionalProperties": false,
+            "description": "A graph given as data rather than as CSV: directed edges, and optionally a position for\nevery vertex. With positions, and every edge's cost at least the straight-line distance\nbetween its ends, the Euclidean estimate is admissible (`euclidean_admissible`).",
+            "properties": {
+              "coordinates": {
+                "additionalProperties": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "default": {},
+                "description": "`[x, y]` by vertex name; empty or absent when the graph has no geometry.",
+                "type": "object"
+              },
+              "edges": {
+                "items": {
+                  "$ref": "#/$defs/EdgeIn"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "edges"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.workflow.plan`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/InputSource"
+          },
+          "intent": {
+            "$ref": "#/$defs/Intent"
+          }
+        },
+        "required": [
+          "intent",
+          "input"
+        ],
+        "title": "PlanRequest",
+        "type": "object"
+      },
+      "limits": {
+        "cost_tolerance": 1e-9,
+        "max_edges": 10000,
+        "max_intent_chars": 2000,
+        "max_name_chars": 64,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$defs": {
+          "Binding": {
+            "additionalProperties": false,
+            "description": "An output bound to an input: the edges of the plan's graph.",
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/PortRef"
+              },
+              "to": {
+                "$ref": "#/$defs/PortRef"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "type"
+            ],
+            "type": "object"
+          },
+          "Decision": {
+            "additionalProperties": false,
+            "description": "A decision of the planner: a stable code, a sentence, and the facts that support it.",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "facts": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "node": {
+                "description": "The node it concerns; null for the input.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "text",
+              "facts"
+            ],
+            "type": "object"
+          },
+          "HeuristicChoice": {
+            "description": "Which estimate A* may use.",
+            "oneOf": [
+              {
+                "const": "auto",
+                "description": "An informed estimate when the input proves one admissible, else h = 0.",
+                "type": "string"
+              },
+              {
+                "const": "zero",
+                "description": "h = 0.",
+                "type": "string"
+              },
+              {
+                "const": "informed",
+                "description": "An informed estimate; refused with the data it needs when the input does not prove it.",
+                "type": "string"
+              }
+            ]
+          },
+          "InputSummary": {
+            "additionalProperties": false,
+            "description": "What the plan records of its input: enough to check it is the same data, never the data.",
+            "properties": {
+              "edges": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "facts": {
+                "description": "The facts read from the data.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "fixture": {
+                "description": "The fixture's id, for a fixture.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "description": "`fixture`, `csv` or `graph`.",
+                "type": "string"
+              },
+              "sha256": {
+                "description": "The SHA-256 of the CSV's bytes, or of the typed graph's JSON.",
+                "type": "string"
+              },
+              "type": {
+                "description": "The type of the value the input provides (`EdgeTable` or `WeightedDigraph`).",
+                "type": "string"
+              },
+              "vertices": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "sha256",
+              "type",
+              "facts",
+              "vertices",
+              "edges"
+            ],
+            "type": "object"
+          },
+          "Intent": {
+            "additionalProperties": false,
+            "description": "What the planner is asked: the goal, its endpoints and the requests that shape the plan.",
+            "properties": {
+              "compare_expansions": {
+                "default": false,
+                "description": "Run every applicable search and compare their expansions; false when absent.",
+                "type": "boolean"
+              },
+              "goal": {
+                "description": "A goal the catalogue declares; `shortest_path` in this version.",
+                "type": "string"
+              },
+              "heuristic": {
+                "$ref": "#/$defs/HeuristicChoice",
+                "default": "auto",
+                "description": "`auto` when absent."
+              },
+              "start": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "goal",
+              "start",
+              "target"
+            ],
+            "type": "object"
+          },
+          "PlanNode": {
+            "additionalProperties": false,
+            "description": "A step instance.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "description": "The step's label with the label of each chosen option, from the catalogue.",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "step": {
+                "type": "string"
+              },
+              "version": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "step",
+              "version",
+              "label",
+              "params"
+            ],
+            "type": "object"
+          },
+          "PortRef": {
+            "additionalProperties": false,
+            "description": "One end of a binding: a node's port, or the plan's input (`input.data`).",
+            "properties": {
+              "node": {
+                "type": "string"
+              },
+              "port": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "node",
+              "port"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The canonical plan (`algoglyph.workflow-plan/v1`).",
+        "properties": {
+          "catalogue_revision": {
+            "type": "string"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/$defs/Decision"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/$defs/Binding"
+            },
+            "type": "array"
+          },
+          "identity": {
+            "description": "SHA-256 of this plan's JSON with `identity` empty.",
+            "type": "string"
+          },
+          "input": {
+            "$ref": "#/$defs/InputSummary"
+          },
+          "intent": {
+            "$ref": "#/$defs/Intent"
+          },
+          "nodes": {
+            "description": "In execution order.",
+            "items": {
+              "$ref": "#/$defs/PlanNode"
+            },
+            "type": "array"
+          },
+          "order": {
+            "description": "Kahn's order, ties by node id.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "result": {
+            "$ref": "#/$defs/PortRef",
+            "description": "The output that answers the intent."
+          },
+          "rules_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "rules_version",
+          "catalogue_revision",
+          "intent",
+          "input",
+          "nodes",
+          "edges",
+          "order",
+          "result",
+          "decisions",
+          "identity"
+        ],
+        "title": "Plan",
+        "type": "object"
+      },
+      "rules": {
+        "adapter": "when the input's type is not the type a search reads, the adapter from one to the other is inserted (ties by capability id)",
+        "catalogue_revision": "d3d47be28dad64ec7eeb9007d93739ab893f3574d65c3f4546e5bc707a0c607e",
+        "choice": "one search: an informed search if one applies, else the search without a heuristic (A* with h = 0 expands exactly what Dijkstra does); ties by capability id",
+        "compare": "every applicable search on the same graph, start and target, joined by the comparison; the searches without a heuristic first, then by capability id",
+        "edge": "a CSV row is one directed edge from → to with a finite cost; the header is from,to,cost",
+        "expansions": "An expansion is an accepted pop from the priority queue: a vertex not expanded before, whose outgoing edges are then relaxed. The start and the goal count; a pop of a vertex already expanded is a stale entry, skipped and counted apart. The search stops when it expands the goal or the queue is empty.",
+        "facts": "facts are read from the data: directed, finite_weights, nonnegative_weights, no_geometry, has_coordinates, euclidean_admissible",
+        "heuristic": "auto: an informed estimate only when a fact proves it admissible, else h = 0; informed without that fact is refused with the data it needs",
+        "identity": "SHA-256 of the plan's JSON with identity empty; the order is Kahn's with ties by node id; no time or run id",
+        "plan_schema": "algoglyph.workflow-plan/v1",
+        "preconditions": "a step whose preconditions the facts do not prove is not planned; a data precondition is checked again right before its node",
+        "rules_version": 1
+      },
+      "summary": "From a normalised intent and an input (a fixture, a CSV whose every row is a directed edge, or a typed graph), derive the validated DAG of declared steps, each choice with its reason and the facts behind it, and the plan's identity.",
+      "title": "Plan a workflow"
+    },
+    {
+      "catalogue": [],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version`, the plan's schema or its rules version is not one this build implements.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_csv",
+                "description": "The CSV is not an edge table: header, field count, a name or a cost, with its line.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_edges",
+                "description": "More than `MAX_EDGES` edges, or an intent past `MAX_INTENT_CHARS`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_graph",
+                "description": "A typed graph's edge or coordinate is not valid.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_vertex",
+                "description": "The start or the target is not a vertex of the input.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_fixture",
+                "description": "No fixture has this id.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_goal",
+                "description": "The intent's goal is not one the catalogue declares.",
+                "type": "string"
+              },
+              {
+                "const": "missing_precondition",
+                "description": "A step's precondition does not hold on this input; the step did not run.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_step",
+                "description": "A plan names a step the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "step_version",
+                "description": "A plan names a step version the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "catalogue_revision",
+                "description": "A plan was made against another revision of the catalogue.",
+                "type": "string"
+              },
+              {
+                "const": "duplicate_node",
+                "description": "Two nodes share an id, or a node is called `input`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_port",
+                "description": "A binding names a node or port that does not exist.",
+                "type": "string"
+              },
+              {
+                "const": "port_type_mismatch",
+                "description": "A binding joins ports of different types.",
+                "type": "string"
+              },
+              {
+                "const": "input_taken",
+                "description": "A second binding into an input that takes one.",
+                "type": "string"
+              },
+              {
+                "const": "missing_binding",
+                "description": "An input has fewer bindings than it needs.",
+                "type": "string"
+              },
+              {
+                "const": "cycle",
+                "description": "The bindings form a cycle.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_param",
+                "description": "A node's parameter is missing, unknown or not one of its options.",
+                "type": "string"
+              },
+              {
+                "const": "input_mismatch",
+                "description": "The input given to a run is not the input the plan was made for.",
+                "type": "string"
+              },
+              {
+                "const": "identity_mismatch",
+                "description": "The plan's identity is not the hash of its content.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_plan",
+                "description": "The plan misstates what it runs: a node's endpoints are not the intent's, its order is not\nthe one its bindings give, or its input summary is not the input's.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_csv"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_edges"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_graph"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_vertex"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_fixture"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unsupported_goal"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_precondition"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_step"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "step_version"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "catalogue_revision"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "duplicate_node"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_port"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "port_type_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_taken"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_binding"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "cycle"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_param"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "identity_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_plan"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "input": {
+              "id": "sample-map",
+              "kind": "fixture"
+            },
+            "plan": {
+              "catalogue_revision": "d3d47be28dad64ec7eeb9007d93739ab893f3574d65c3f4546e5bc707a0c607e",
+              "decisions": [
+                {
+                  "code": "input_facts",
+                  "facts": [
+                    "directed",
+                    "finite_weights",
+                    "no_geometry",
+                    "nonnegative_weights"
+                  ],
+                  "node": null,
+                  "text": "Every row of the table is a directed edge from → to. Read from the data: directed, finite_weights, no_geometry, nonnegative_weights."
+                },
+                {
+                  "code": "adapter",
+                  "facts": [
+                    "directed",
+                    "finite_weights",
+                    "no_geometry"
+                  ],
+                  "node": "import-csv",
+                  "text": "The input is of type Edge table (CSV) and the next steps read Weighted directed graph: CSV → graph converts it."
+                },
+                {
+                  "code": "preconditions_hold",
+                  "facts": [
+                    "finite_weights",
+                    "nonnegative_weights"
+                  ],
+                  "node": "dijkstra",
+                  "text": "Dijkstra: the input proves finite_weights and nonnegative_weights."
+                },
+                {
+                  "code": "no_admissible_heuristic",
+                  "facts": [
+                    "no_geometry"
+                  ],
+                  "node": "astar",
+                  "text": "The input carries no coordinates, so no admissible estimate is known: h = 0. It then expands exactly what a search without an estimate expands."
+                },
+                {
+                  "code": "compare_all_applicable",
+                  "facts": [],
+                  "node": "compare-expansions",
+                  "text": "Compare asked: Dijkstra and A* · h = 0 run on the same graph, start and target, joined by Comparison."
+                }
+              ],
+              "edges": [
+                {
+                  "from": {
+                    "node": "input",
+                    "port": "data"
+                  },
+                  "to": {
+                    "node": "import-csv",
+                    "port": "table"
+                  },
+                  "type": "EdgeTable"
+                },
+                {
+                  "from": {
+                    "node": "import-csv",
+                    "port": "graph"
+                  },
+                  "to": {
+                    "node": "astar",
+                    "port": "graph"
+                  },
+                  "type": "WeightedDigraph"
+                },
+                {
+                  "from": {
+                    "node": "import-csv",
+                    "port": "graph"
+                  },
+                  "to": {
+                    "node": "dijkstra",
+                    "port": "graph"
+                  },
+                  "type": "WeightedDigraph"
+                },
+                {
+                  "from": {
+                    "node": "import-csv",
+                    "port": "graph"
+                  },
+                  "to": {
+                    "node": "compare-expansions",
+                    "port": "graph"
+                  },
+                  "type": "WeightedDigraph"
+                },
+                {
+                  "from": {
+                    "node": "dijkstra",
+                    "port": "path"
+                  },
+                  "to": {
+                    "node": "compare-expansions",
+                    "port": "runs"
+                  },
+                  "type": "PathResult"
+                },
+                {
+                  "from": {
+                    "node": "astar",
+                    "port": "path"
+                  },
+                  "to": {
+                    "node": "compare-expansions",
+                    "port": "runs"
+                  },
+                  "type": "PathResult"
+                }
+              ],
+              "identity": "c0c2171da727759bef145e265be65f1d5220d7e7087ff803759b0e203dd33533",
+              "input": {
+                "edges": 13,
+                "facts": [
+                  "directed",
+                  "finite_weights",
+                  "no_geometry",
+                  "nonnegative_weights"
+                ],
+                "fixture": "sample-map",
+                "kind": "fixture",
+                "sha256": "41de1ca9f6e40cd2e1f0b7ba406bb1ea156dc00bbc477149716df5966b225025",
+                "type": "EdgeTable",
+                "vertices": 7
+              },
+              "intent": {
+                "compare_expansions": true,
+                "goal": "shortest_path",
+                "heuristic": "auto",
+                "start": "A",
+                "target": "B"
+              },
+              "nodes": [
+                {
+                  "id": "import-csv",
+                  "label": "CSV → graph",
+                  "params": {},
+                  "step": "algoglyph.graph.import-csv",
+                  "version": 1
+                },
+                {
+                  "id": "astar",
+                  "label": "A* · h = 0",
+                  "params": {
+                    "heuristic": "zero",
+                    "start": "A",
+                    "target": "B"
+                  },
+                  "step": "algoglyph.graph.astar",
+                  "version": 1
+                },
+                {
+                  "id": "dijkstra",
+                  "label": "Dijkstra",
+                  "params": {
+                    "start": "A",
+                    "target": "B"
+                  },
+                  "step": "algoglyph.graph.dijkstra",
+                  "version": 1
+                },
+                {
+                  "id": "compare-expansions",
+                  "label": "Comparison",
+                  "params": {},
+                  "step": "algoglyph.graph.compare-expansions",
+                  "version": 1
+                }
+              ],
+              "order": [
+                "import-csv",
+                "astar",
+                "dijkstra",
+                "compare-expansions"
+              ],
+              "result": {
+                "node": "compare-expansions",
+                "port": "comparison"
+              },
+              "rules_version": 1,
+              "schema": "algoglyph.workflow-plan/v1"
+            }
+          },
+          "name": "compare"
+        }
+      ],
+      "id": "algoglyph.workflow.run",
+      "input_schema": {
+        "$defs": {
+          "Binding": {
+            "additionalProperties": false,
+            "description": "An output bound to an input: the edges of the plan's graph.",
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/PortRef"
+              },
+              "to": {
+                "$ref": "#/$defs/PortRef"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "type"
+            ],
+            "type": "object"
+          },
+          "Decision": {
+            "additionalProperties": false,
+            "description": "A decision of the planner: a stable code, a sentence, and the facts that support it.",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "facts": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "node": {
+                "description": "The node it concerns; null for the input.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "text",
+              "facts"
+            ],
+            "type": "object"
+          },
+          "EdgeIn": {
+            "additionalProperties": false,
+            "description": "One directed edge.",
+            "properties": {
+              "cost": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "cost"
+            ],
+            "type": "object"
+          },
+          "HeuristicChoice": {
+            "description": "Which estimate A* may use.",
+            "oneOf": [
+              {
+                "const": "auto",
+                "description": "An informed estimate when the input proves one admissible, else h = 0.",
+                "type": "string"
+              },
+              {
+                "const": "zero",
+                "description": "h = 0.",
+                "type": "string"
+              },
+              {
+                "const": "informed",
+                "description": "An informed estimate; refused with the data it needs when the input does not prove it.",
+                "type": "string"
+              }
+            ]
+          },
+          "InputSource": {
+            "description": "Where the input comes from: a fixture of the catalogue by id, a CSV's text, or a typed graph.",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "description": "A fixture the catalogue declares: a reproducible reference, its bytes in every build.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "An edge table's text; every row is a directed edge.",
+                "properties": {
+                  "kind": {
+                    "const": "csv",
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "A graph given as data.",
+                "properties": {
+                  "graph": {
+                    "$ref": "#/$defs/TypedGraph"
+                  },
+                  "kind": {
+                    "const": "graph",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "graph"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "InputSummary": {
+            "additionalProperties": false,
+            "description": "What the plan records of its input: enough to check it is the same data, never the data.",
+            "properties": {
+              "edges": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "facts": {
+                "description": "The facts read from the data.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "fixture": {
+                "description": "The fixture's id, for a fixture.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "description": "`fixture`, `csv` or `graph`.",
+                "type": "string"
+              },
+              "sha256": {
+                "description": "The SHA-256 of the CSV's bytes, or of the typed graph's JSON.",
+                "type": "string"
+              },
+              "type": {
+                "description": "The type of the value the input provides (`EdgeTable` or `WeightedDigraph`).",
+                "type": "string"
+              },
+              "vertices": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "sha256",
+              "type",
+              "facts",
+              "vertices",
+              "edges"
+            ],
+            "type": "object"
+          },
+          "Intent": {
+            "additionalProperties": false,
+            "description": "What the planner is asked: the goal, its endpoints and the requests that shape the plan.",
+            "properties": {
+              "compare_expansions": {
+                "default": false,
+                "description": "Run every applicable search and compare their expansions; false when absent.",
+                "type": "boolean"
+              },
+              "goal": {
+                "description": "A goal the catalogue declares; `shortest_path` in this version.",
+                "type": "string"
+              },
+              "heuristic": {
+                "$ref": "#/$defs/HeuristicChoice",
+                "default": "auto",
+                "description": "`auto` when absent."
+              },
+              "start": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "goal",
+              "start",
+              "target"
+            ],
+            "type": "object"
+          },
+          "Plan": {
+            "additionalProperties": false,
+            "description": "The canonical plan (`algoglyph.workflow-plan/v1`).",
+            "properties": {
+              "catalogue_revision": {
+                "type": "string"
+              },
+              "decisions": {
+                "items": {
+                  "$ref": "#/$defs/Decision"
+                },
+                "type": "array"
+              },
+              "edges": {
+                "items": {
+                  "$ref": "#/$defs/Binding"
+                },
+                "type": "array"
+              },
+              "identity": {
+                "description": "SHA-256 of this plan's JSON with `identity` empty.",
+                "type": "string"
+              },
+              "input": {
+                "$ref": "#/$defs/InputSummary"
+              },
+              "intent": {
+                "$ref": "#/$defs/Intent"
+              },
+              "nodes": {
+                "description": "In execution order.",
+                "items": {
+                  "$ref": "#/$defs/PlanNode"
+                },
+                "type": "array"
+              },
+              "order": {
+                "description": "Kahn's order, ties by node id.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "result": {
+                "$ref": "#/$defs/PortRef",
+                "description": "The output that answers the intent."
+              },
+              "rules_version": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "schema": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "rules_version",
+              "catalogue_revision",
+              "intent",
+              "input",
+              "nodes",
+              "edges",
+              "order",
+              "result",
+              "decisions",
+              "identity"
+            ],
+            "type": "object"
+          },
+          "PlanNode": {
+            "additionalProperties": false,
+            "description": "A step instance.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "description": "The step's label with the label of each chosen option, from the catalogue.",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "step": {
+                "type": "string"
+              },
+              "version": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "step",
+              "version",
+              "label",
+              "params"
+            ],
+            "type": "object"
+          },
+          "PortRef": {
+            "additionalProperties": false,
+            "description": "One end of a binding: a node's port, or the plan's input (`input.data`).",
+            "properties": {
+              "node": {
+                "type": "string"
+              },
+              "port": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "node",
+              "port"
+            ],
+            "type": "object"
+          },
+          "TypedGraph": {
+            "additionalProperties": false,
+            "description": "A graph given as data rather than as CSV: directed edges, and optionally a position for\nevery vertex. With positions, and every edge's cost at least the straight-line distance\nbetween its ends, the Euclidean estimate is admissible (`euclidean_admissible`).",
+            "properties": {
+              "coordinates": {
+                "additionalProperties": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "default": {},
+                "description": "`[x, y]` by vertex name; empty or absent when the graph has no geometry.",
+                "type": "object"
+              },
+              "edges": {
+                "items": {
+                  "$ref": "#/$defs/EdgeIn"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "edges"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.workflow.run`: a plan and the input it was made for.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/InputSource"
+          },
+          "plan": {
+            "$ref": "#/$defs/Plan"
+          }
+        },
+        "required": [
+          "plan",
+          "input"
+        ],
+        "title": "RunRequest",
+        "type": "object"
+      },
+      "limits": {
+        "cost_tolerance": 1e-9,
+        "max_edges": 10000,
+        "max_intent_chars": 2000,
+        "max_name_chars": 64,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$defs": {
+          "NodeRun": {
+            "description": "What one node did.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "outputs": {
+                "additionalProperties": true,
+                "description": "Its output, by port; the type of each is the port's declared type.",
+                "type": "object"
+              },
+              "status": {
+                "description": "`done`.",
+                "type": "string"
+              },
+              "step": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "step",
+              "status",
+              "outputs"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.workflow.run`.",
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "The input as the run read it (digest and size, never the data).",
+            "type": "object"
+          },
+          "nodes": {
+            "description": "In execution order.",
+            "items": {
+              "$ref": "#/$defs/NodeRun"
+            },
+            "type": "array"
+          },
+          "plan_identity": {
+            "type": "string"
+          },
+          "result": {
+            "additionalProperties": true,
+            "description": "The result node's output, a value of `result_type`.",
+            "type": "object"
+          },
+          "result_type": {
+            "description": "The type of `result`, which names its renderer in the catalogue.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "plan_identity",
+          "input",
+          "nodes",
+          "result_type",
+          "result"
+        ],
+        "title": "RunResult",
+        "type": "object"
+      },
+      "rules": {
+        "adapter": "when the input's type is not the type a search reads, the adapter from one to the other is inserted (ties by capability id)",
+        "catalogue_revision": "d3d47be28dad64ec7eeb9007d93739ab893f3574d65c3f4546e5bc707a0c607e",
+        "choice": "one search: an informed search if one applies, else the search without a heuristic (A* with h = 0 expands exactly what Dijkstra does); ties by capability id",
+        "compare": "every applicable search on the same graph, start and target, joined by the comparison; the searches without a heuristic first, then by capability id",
+        "edge": "a CSV row is one directed edge from → to with a finite cost; the header is from,to,cost",
+        "expansions": "An expansion is an accepted pop from the priority queue: a vertex not expanded before, whose outgoing edges are then relaxed. The start and the goal count; a pop of a vertex already expanded is a stale entry, skipped and counted apart. The search stops when it expands the goal or the queue is empty.",
+        "facts": "facts are read from the data: directed, finite_weights, nonnegative_weights, no_geometry, has_coordinates, euclidean_admissible",
+        "heuristic": "auto: an informed estimate only when a fact proves it admissible, else h = 0; informed without that fact is refused with the data it needs",
+        "identity": "SHA-256 of the plan's JSON with identity empty; the order is Kahn's with ties by node id; no time or run id",
+        "plan_schema": "algoglyph.workflow-plan/v1",
+        "preconditions": "a step whose preconditions the facts do not prove is not planned; a data precondition is checked again right before its node",
+        "rules_version": 1
+      },
+      "summary": "Validate a plan again, check the input is the one it was made for, and run its nodes in order, each precondition checked right before its node; return every node's output and the typed result.",
+      "title": "Run a workflow plan"
+    },
+    {
+      "catalogue": [],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version`, the plan's schema or its rules version is not one this build implements.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_csv",
+                "description": "The CSV is not an edge table: header, field count, a name or a cost, with its line.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_edges",
+                "description": "More than `MAX_EDGES` edges, or an intent past `MAX_INTENT_CHARS`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_graph",
+                "description": "A typed graph's edge or coordinate is not valid.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_vertex",
+                "description": "The start or the target is not a vertex of the input.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_fixture",
+                "description": "No fixture has this id.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_goal",
+                "description": "The intent's goal is not one the catalogue declares.",
+                "type": "string"
+              },
+              {
+                "const": "missing_precondition",
+                "description": "A step's precondition does not hold on this input; the step did not run.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_step",
+                "description": "A plan names a step the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "step_version",
+                "description": "A plan names a step version the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "catalogue_revision",
+                "description": "A plan was made against another revision of the catalogue.",
+                "type": "string"
+              },
+              {
+                "const": "duplicate_node",
+                "description": "Two nodes share an id, or a node is called `input`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_port",
+                "description": "A binding names a node or port that does not exist.",
+                "type": "string"
+              },
+              {
+                "const": "port_type_mismatch",
+                "description": "A binding joins ports of different types.",
+                "type": "string"
+              },
+              {
+                "const": "input_taken",
+                "description": "A second binding into an input that takes one.",
+                "type": "string"
+              },
+              {
+                "const": "missing_binding",
+                "description": "An input has fewer bindings than it needs.",
+                "type": "string"
+              },
+              {
+                "const": "cycle",
+                "description": "The bindings form a cycle.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_param",
+                "description": "A node's parameter is missing, unknown or not one of its options.",
+                "type": "string"
+              },
+              {
+                "const": "input_mismatch",
+                "description": "The input given to a run is not the input the plan was made for.",
+                "type": "string"
+              },
+              {
+                "const": "identity_mismatch",
+                "description": "The plan's identity is not the hash of its content.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_plan",
+                "description": "The plan misstates what it runs: a node's endpoints are not the intent's, its order is not\nthe one its bindings give, or its input summary is not the input's.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_csv"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_edges"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_graph"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_vertex"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_fixture"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unsupported_goal"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_precondition"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_step"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "step_version"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "catalogue_revision"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "duplicate_node"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_port"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "port_type_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_taken"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_binding"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "cycle"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_param"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "identity_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_plan"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "input": {
+              "id": "sample-map",
+              "kind": "fixture"
+            }
+          },
+          "name": "sample-map"
+        }
+      ],
+      "id": "algoglyph.graph.import-csv",
+      "input_schema": {
+        "$defs": {
+          "EdgeIn": {
+            "additionalProperties": false,
+            "description": "One directed edge.",
+            "properties": {
+              "cost": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "cost"
+            ],
+            "type": "object"
+          },
+          "InputSource": {
+            "description": "Where the input comes from: a fixture of the catalogue by id, a CSV's text, or a typed graph.",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "description": "A fixture the catalogue declares: a reproducible reference, its bytes in every build.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "An edge table's text; every row is a directed edge.",
+                "properties": {
+                  "kind": {
+                    "const": "csv",
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "A graph given as data.",
+                "properties": {
+                  "graph": {
+                    "$ref": "#/$defs/TypedGraph"
+                  },
+                  "kind": {
+                    "const": "graph",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "graph"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "TypedGraph": {
+            "additionalProperties": false,
+            "description": "A graph given as data rather than as CSV: directed edges, and optionally a position for\nevery vertex. With positions, and every edge's cost at least the straight-line distance\nbetween its ends, the Euclidean estimate is admissible (`euclidean_admissible`).",
+            "properties": {
+              "coordinates": {
+                "additionalProperties": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "default": {},
+                "description": "`[x, y]` by vertex name; empty or absent when the graph has no geometry.",
+                "type": "object"
+              },
+              "edges": {
+                "items": {
+                  "$ref": "#/$defs/EdgeIn"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "edges"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of one declared step run alone: its inputs by port and its parameters.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/InputSource",
+            "description": "The source of the step's first input: a fixture, a CSV, or a typed graph."
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "title": "StepRequest",
+        "type": "object"
+      },
+      "limits": {
+        "cost_tolerance": 1e-9,
+        "max_edges": 10000,
+        "max_intent_chars": 2000,
+        "max_name_chars": 64,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$defs": {
+          "EdgeIn": {
+            "additionalProperties": false,
+            "description": "One directed edge.",
+            "properties": {
+              "cost": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "cost"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The graph a search runs on: vertices in order of first appearance, edges in input order.",
+        "properties": {
+          "coordinates": {
+            "description": "Each vertex's position, in vertex order, when every vertex has one.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/$defs/EdgeIn"
+            },
+            "type": "array"
+          },
+          "facts": {
+            "description": "The facts read from the data, sorted.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "source": {
+            "description": "The digest of the input it was read from.",
+            "type": "string"
+          },
+          "vertices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "vertices",
+          "edges",
+          "facts"
+        ],
+        "title": "Digraph",
+        "type": "object"
+      },
+      "rules": {
+        "step": {
+          "executor": "graph.import_csv",
+          "guarantees": [
+            "directed",
+            "finite_weights",
+            "no_geometry"
+          ],
+          "id": "algoglyph.graph.import-csv",
+          "inputs": [
+            {
+              "id": "table",
+              "label": "Edge table",
+              "many": false,
+              "min": 1,
+              "type": "EdgeTable"
+            }
+          ],
+          "label": "CSV → graph",
+          "outputs": [
+            {
+              "id": "graph",
+              "label": "Graph",
+              "many": false,
+              "min": 1,
+              "type": "WeightedDigraph"
+            }
+          ],
+          "params": [],
+          "plate": null,
+          "preconditions": [],
+          "summary": "Read an edge table with the header from,to,cost. Every row is one directed edge from → to; a cost is a plain decimal and finite. Derives the facts the planner checks: directed, finite_weights, no_geometry, and nonnegative_weights when no cost is negative.",
+          "tags": [
+            "adapter",
+            "csv",
+            "graph"
+          ],
+          "version": 1
+        }
+      },
+      "summary": "Read an edge table with the header from,to,cost. Every row is one directed edge from → to; a cost is a plain decimal and finite. Derives the facts the planner checks: directed, finite_weights, no_geometry, and nonnegative_weights when no cost is negative. Reads a EdgeTable (no parameters), answers a WeightedDigraph. Preconditions: none. Guarantees: directed, finite_weights, no_geometry.",
+      "title": "CSV → graph"
+    },
+    {
+      "catalogue": [],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version`, the plan's schema or its rules version is not one this build implements.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_csv",
+                "description": "The CSV is not an edge table: header, field count, a name or a cost, with its line.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_edges",
+                "description": "More than `MAX_EDGES` edges, or an intent past `MAX_INTENT_CHARS`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_graph",
+                "description": "A typed graph's edge or coordinate is not valid.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_vertex",
+                "description": "The start or the target is not a vertex of the input.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_fixture",
+                "description": "No fixture has this id.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_goal",
+                "description": "The intent's goal is not one the catalogue declares.",
+                "type": "string"
+              },
+              {
+                "const": "missing_precondition",
+                "description": "A step's precondition does not hold on this input; the step did not run.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_step",
+                "description": "A plan names a step the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "step_version",
+                "description": "A plan names a step version the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "catalogue_revision",
+                "description": "A plan was made against another revision of the catalogue.",
+                "type": "string"
+              },
+              {
+                "const": "duplicate_node",
+                "description": "Two nodes share an id, or a node is called `input`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_port",
+                "description": "A binding names a node or port that does not exist.",
+                "type": "string"
+              },
+              {
+                "const": "port_type_mismatch",
+                "description": "A binding joins ports of different types.",
+                "type": "string"
+              },
+              {
+                "const": "input_taken",
+                "description": "A second binding into an input that takes one.",
+                "type": "string"
+              },
+              {
+                "const": "missing_binding",
+                "description": "An input has fewer bindings than it needs.",
+                "type": "string"
+              },
+              {
+                "const": "cycle",
+                "description": "The bindings form a cycle.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_param",
+                "description": "A node's parameter is missing, unknown or not one of its options.",
+                "type": "string"
+              },
+              {
+                "const": "input_mismatch",
+                "description": "The input given to a run is not the input the plan was made for.",
+                "type": "string"
+              },
+              {
+                "const": "identity_mismatch",
+                "description": "The plan's identity is not the hash of its content.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_plan",
+                "description": "The plan misstates what it runs: a node's endpoints are not the intent's, its order is not\nthe one its bindings give, or its input summary is not the input's.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_csv"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_edges"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_graph"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_vertex"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_fixture"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unsupported_goal"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_precondition"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_step"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "step_version"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "catalogue_revision"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "duplicate_node"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_port"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "port_type_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_taken"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_binding"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "cycle"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_param"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "identity_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_plan"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "input": {
+              "graph": {
+                "edges": [
+                  {
+                    "cost": 13.0,
+                    "from": "A",
+                    "to": "B"
+                  },
+                  {
+                    "cost": 2.0,
+                    "from": "A",
+                    "to": "C"
+                  },
+                  {
+                    "cost": 8.0,
+                    "from": "A",
+                    "to": "D"
+                  },
+                  {
+                    "cost": 3.0,
+                    "from": "C",
+                    "to": "D"
+                  },
+                  {
+                    "cost": 9.0,
+                    "from": "C",
+                    "to": "E"
+                  },
+                  {
+                    "cost": 6.0,
+                    "from": "D",
+                    "to": "B"
+                  },
+                  {
+                    "cost": 1.0,
+                    "from": "D",
+                    "to": "E"
+                  },
+                  {
+                    "cost": 4.0,
+                    "from": "E",
+                    "to": "B"
+                  },
+                  {
+                    "cost": 5.0,
+                    "from": "E",
+                    "to": "F"
+                  },
+                  {
+                    "cost": 12.0,
+                    "from": "F",
+                    "to": "B"
+                  },
+                  {
+                    "cost": 11.0,
+                    "from": "B",
+                    "to": "F"
+                  },
+                  {
+                    "cost": 7.0,
+                    "from": "C",
+                    "to": "A"
+                  },
+                  {
+                    "cost": 10.0,
+                    "from": "G",
+                    "to": "B"
+                  }
+                ]
+              },
+              "kind": "graph"
+            },
+            "params": {
+              "start": "A",
+              "target": "B"
+            }
+          },
+          "name": "sample-map"
+        }
+      ],
+      "id": "algoglyph.graph.dijkstra",
+      "input_schema": {
+        "$defs": {
+          "EdgeIn": {
+            "additionalProperties": false,
+            "description": "One directed edge.",
+            "properties": {
+              "cost": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "cost"
+            ],
+            "type": "object"
+          },
+          "InputSource": {
+            "description": "Where the input comes from: a fixture of the catalogue by id, a CSV's text, or a typed graph.",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "description": "A fixture the catalogue declares: a reproducible reference, its bytes in every build.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "An edge table's text; every row is a directed edge.",
+                "properties": {
+                  "kind": {
+                    "const": "csv",
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "A graph given as data.",
+                "properties": {
+                  "graph": {
+                    "$ref": "#/$defs/TypedGraph"
+                  },
+                  "kind": {
+                    "const": "graph",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "graph"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "TypedGraph": {
+            "additionalProperties": false,
+            "description": "A graph given as data rather than as CSV: directed edges, and optionally a position for\nevery vertex. With positions, and every edge's cost at least the straight-line distance\nbetween its ends, the Euclidean estimate is admissible (`euclidean_admissible`).",
+            "properties": {
+              "coordinates": {
+                "additionalProperties": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "default": {},
+                "description": "`[x, y]` by vertex name; empty or absent when the graph has no geometry.",
+                "type": "object"
+              },
+              "edges": {
+                "items": {
+                  "$ref": "#/$defs/EdgeIn"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "edges"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of one declared step run alone: its inputs by port and its parameters.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/InputSource",
+            "description": "The source of the step's first input: a fixture, a CSV, or a typed graph."
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "title": "StepRequest",
+        "type": "object"
+      },
+      "limits": {
+        "cost_tolerance": 1e-9,
+        "max_edges": 10000,
+        "max_intent_chars": 2000,
+        "max_name_chars": 64,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "One search's answer.",
+        "properties": {
+          "cost": {
+            "description": "The sum of the path's edge costs; null when there is no path.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "expansions": {
+            "description": "Vertices expanded (the catalogue's metric `expansions`).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "graph": {
+            "description": "The digest of the input the graph was read from.",
+            "type": "string"
+          },
+          "heuristic": {
+            "description": "The estimate used, for a search that takes one (`zero` is h = 0).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "path": {
+            "description": "The vertices from the start to the target; empty when there is no path.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pushed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stale_skipped": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "start": {
+            "type": "string"
+          },
+          "status": {
+            "description": "`found` or `no_path`; not finding a path is a result, not an error.",
+            "type": "string"
+          },
+          "step": {
+            "description": "The step that produced it, and its display label.",
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "label",
+          "status",
+          "start",
+          "target",
+          "path",
+          "expansions",
+          "stale_skipped",
+          "pushed",
+          "graph"
+        ],
+        "title": "PathResult",
+        "type": "object"
+      },
+      "rules": {
+        "step": {
+          "executor": "graph.dijkstra",
+          "guarantees": [
+            "optimal_cost",
+            "expansions_counted"
+          ],
+          "id": "algoglyph.graph.dijkstra",
+          "inputs": [
+            {
+              "id": "graph",
+              "label": "Graph",
+              "many": false,
+              "min": 1,
+              "type": "WeightedDigraph"
+            }
+          ],
+          "label": "Dijkstra",
+          "outputs": [
+            {
+              "id": "path",
+              "label": "Path",
+              "many": false,
+              "min": 1,
+              "type": "PathResult"
+            }
+          ],
+          "params": [
+            {
+              "id": "start",
+              "kind": "vertex",
+              "label": "Start",
+              "options": []
+            },
+            {
+              "id": "target",
+              "kind": "vertex",
+              "label": "Target",
+              "options": []
+            }
+          ],
+          "plate": "dijkstra",
+          "preconditions": [
+            "finite_weights",
+            "nonnegative_weights"
+          ],
+          "summary": "Dijkstra's algorithm with a binary heap and lazy deletion: the cheapest path when no edge cost is negative.",
+          "tags": [
+            "shortest path",
+            "priority queue",
+            "greedy"
+          ],
+          "version": 1
+        }
+      },
+      "summary": "Dijkstra's algorithm with a binary heap and lazy deletion: the cheapest path when no edge cost is negative. Reads a WeightedDigraph (parameters start, target), answers a PathResult. Preconditions: finite_weights, nonnegative_weights. Guarantees: optimal_cost, expansions_counted.",
+      "title": "Dijkstra"
+    },
+    {
+      "catalogue": [],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version`, the plan's schema or its rules version is not one this build implements.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_csv",
+                "description": "The CSV is not an edge table: header, field count, a name or a cost, with its line.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_edges",
+                "description": "More than `MAX_EDGES` edges, or an intent past `MAX_INTENT_CHARS`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_graph",
+                "description": "A typed graph's edge or coordinate is not valid.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_vertex",
+                "description": "The start or the target is not a vertex of the input.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_fixture",
+                "description": "No fixture has this id.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_goal",
+                "description": "The intent's goal is not one the catalogue declares.",
+                "type": "string"
+              },
+              {
+                "const": "missing_precondition",
+                "description": "A step's precondition does not hold on this input; the step did not run.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_step",
+                "description": "A plan names a step the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "step_version",
+                "description": "A plan names a step version the catalogue does not declare.",
+                "type": "string"
+              },
+              {
+                "const": "catalogue_revision",
+                "description": "A plan was made against another revision of the catalogue.",
+                "type": "string"
+              },
+              {
+                "const": "duplicate_node",
+                "description": "Two nodes share an id, or a node is called `input`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_port",
+                "description": "A binding names a node or port that does not exist.",
+                "type": "string"
+              },
+              {
+                "const": "port_type_mismatch",
+                "description": "A binding joins ports of different types.",
+                "type": "string"
+              },
+              {
+                "const": "input_taken",
+                "description": "A second binding into an input that takes one.",
+                "type": "string"
+              },
+              {
+                "const": "missing_binding",
+                "description": "An input has fewer bindings than it needs.",
+                "type": "string"
+              },
+              {
+                "const": "cycle",
+                "description": "The bindings form a cycle.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_param",
+                "description": "A node's parameter is missing, unknown or not one of its options.",
+                "type": "string"
+              },
+              {
+                "const": "input_mismatch",
+                "description": "The input given to a run is not the input the plan was made for.",
+                "type": "string"
+              },
+              {
+                "const": "identity_mismatch",
+                "description": "The plan's identity is not the hash of its content.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_plan",
+                "description": "The plan misstates what it runs: a node's endpoints are not the intent's, its order is not\nthe one its bindings give, or its input summary is not the input's.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_csv"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_edges"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_graph"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_vertex"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_fixture"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unsupported_goal"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_precondition"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_step"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "step_version"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "catalogue_revision"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "duplicate_node"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_port"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "port_type_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_taken"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_binding"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "cycle"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_param"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "input_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "identity_mismatch"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_plan"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "input": {
+              "graph": {
+                "edges": [
+                  {
+                    "cost": 13.0,
+                    "from": "A",
+                    "to": "B"
+                  },
+                  {
+                    "cost": 2.0,
+                    "from": "A",
+                    "to": "C"
+                  },
+                  {
+                    "cost": 8.0,
+                    "from": "A",
+                    "to": "D"
+                  },
+                  {
+                    "cost": 3.0,
+                    "from": "C",
+                    "to": "D"
+                  },
+                  {
+                    "cost": 9.0,
+                    "from": "C",
+                    "to": "E"
+                  },
+                  {
+                    "cost": 6.0,
+                    "from": "D",
+                    "to": "B"
+                  },
+                  {
+                    "cost": 1.0,
+                    "from": "D",
+                    "to": "E"
+                  },
+                  {
+                    "cost": 4.0,
+                    "from": "E",
+                    "to": "B"
+                  },
+                  {
+                    "cost": 5.0,
+                    "from": "E",
+                    "to": "F"
+                  },
+                  {
+                    "cost": 12.0,
+                    "from": "F",
+                    "to": "B"
+                  },
+                  {
+                    "cost": 11.0,
+                    "from": "B",
+                    "to": "F"
+                  },
+                  {
+                    "cost": 7.0,
+                    "from": "C",
+                    "to": "A"
+                  },
+                  {
+                    "cost": 10.0,
+                    "from": "G",
+                    "to": "B"
+                  }
+                ]
+              },
+              "kind": "graph"
+            },
+            "params": {
+              "start": "A",
+              "target": "B"
+            }
+          },
+          "name": "sample-map"
+        }
+      ],
+      "id": "algoglyph.graph.astar",
+      "input_schema": {
+        "$defs": {
+          "EdgeIn": {
+            "additionalProperties": false,
+            "description": "One directed edge.",
+            "properties": {
+              "cost": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "cost"
+            ],
+            "type": "object"
+          },
+          "InputSource": {
+            "description": "Where the input comes from: a fixture of the catalogue by id, a CSV's text, or a typed graph.",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "description": "A fixture the catalogue declares: a reproducible reference, its bytes in every build.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "An edge table's text; every row is a directed edge.",
+                "properties": {
+                  "kind": {
+                    "const": "csv",
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "A graph given as data.",
+                "properties": {
+                  "graph": {
+                    "$ref": "#/$defs/TypedGraph"
+                  },
+                  "kind": {
+                    "const": "graph",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "graph"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "TypedGraph": {
+            "additionalProperties": false,
+            "description": "A graph given as data rather than as CSV: directed edges, and optionally a position for\nevery vertex. With positions, and every edge's cost at least the straight-line distance\nbetween its ends, the Euclidean estimate is admissible (`euclidean_admissible`).",
+            "properties": {
+              "coordinates": {
+                "additionalProperties": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "default": {},
+                "description": "`[x, y]` by vertex name; empty or absent when the graph has no geometry.",
+                "type": "object"
+              },
+              "edges": {
+                "items": {
+                  "$ref": "#/$defs/EdgeIn"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "edges"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of one declared step run alone: its inputs by port and its parameters.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/InputSource",
+            "description": "The source of the step's first input: a fixture, a CSV, or a typed graph."
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "title": "StepRequest",
+        "type": "object"
+      },
+      "limits": {
+        "cost_tolerance": 1e-9,
+        "max_edges": 10000,
+        "max_intent_chars": 2000,
+        "max_name_chars": 64,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "One search's answer.",
+        "properties": {
+          "cost": {
+            "description": "The sum of the path's edge costs; null when there is no path.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "expansions": {
+            "description": "Vertices expanded (the catalogue's metric `expansions`).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "graph": {
+            "description": "The digest of the input the graph was read from.",
+            "type": "string"
+          },
+          "heuristic": {
+            "description": "The estimate used, for a search that takes one (`zero` is h = 0).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "path": {
+            "description": "The vertices from the start to the target; empty when there is no path.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pushed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stale_skipped": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "start": {
+            "type": "string"
+          },
+          "status": {
+            "description": "`found` or `no_path`; not finding a path is a result, not an error.",
+            "type": "string"
+          },
+          "step": {
+            "description": "The step that produced it, and its display label.",
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "label",
+          "status",
+          "start",
+          "target",
+          "path",
+          "expansions",
+          "stale_skipped",
+          "pushed",
+          "graph"
+        ],
+        "title": "PathResult",
+        "type": "object"
+      },
+      "rules": {
+        "step": {
+          "executor": "graph.astar",
+          "guarantees": [
+            "optimal_cost",
+            "expansions_counted"
+          ],
+          "id": "algoglyph.graph.astar",
+          "inputs": [
+            {
+              "id": "graph",
+              "label": "Graph",
+              "many": false,
+              "min": 1,
+              "type": "WeightedDigraph"
+            }
+          ],
+          "label": "A*",
+          "outputs": [
+            {
+              "id": "path",
+              "label": "Path",
+              "many": false,
+              "min": 1,
+              "type": "PathResult"
+            }
+          ],
+          "params": [
+            {
+              "id": "start",
+              "kind": "vertex",
+              "label": "Start",
+              "options": []
+            },
+            {
+              "id": "target",
+              "kind": "vertex",
+              "label": "Target",
+              "options": []
+            },
+            {
+              "id": "heuristic",
+              "kind": "heuristic",
+              "label": "Heuristic",
+              "options": [
+                {
+                  "id": "euclidean",
+                  "informed": true,
+                  "label": "Euclidean distance",
+                  "needs": "coordinates [x, y] for every vertex, with every edge's cost at least the straight-line distance between its ends",
+                  "requires": [
+                    "euclidean_admissible"
+                  ]
+                },
+                {
+                  "id": "zero",
+                  "informed": false,
+                  "label": "h = 0",
+                  "needs": "",
+                  "requires": []
+                }
+              ]
+            }
+          ],
+          "plate": "pathfinding-compare",
+          "preconditions": [
+            "finite_weights",
+            "nonnegative_weights"
+          ],
+          "summary": "A* search: Dijkstra's queue ordered by g + h. With h = 0 it expands exactly what Dijkstra expands; an informed h is used only when the input proves it admissible.",
+          "tags": [
+            "shortest path",
+            "heuristic search",
+            "priority queue"
+          ],
+          "version": 1
+        }
+      },
+      "summary": "A* search: Dijkstra's queue ordered by g + h. With h = 0 it expands exactly what Dijkstra expands; an informed h is used only when the input proves it admissible. Reads a WeightedDigraph (parameters start, target, heuristic), answers a PathResult. Preconditions: finite_weights, nonnegative_weights. Guarantees: optimal_cost, expansions_counted.",
+      "title": "A*"
     }
   ],
   "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",
