@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { ENTRIES } from '../src/core/catalogue';
-import type { Params, RangeParam } from '../src/core/plate';
+import type { ParamDef, Params, RangeParam } from '../src/core/plate';
 import { parse, serialise } from '../src/core/share';
 import { engine } from '../src/engines/tree';
 import { SHAPES, trace, workload, type Store, type TreeKernel } from '../src/engines/tree/trace';
@@ -37,9 +37,10 @@ const hash = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).dige
 const defaultsOf = (k: TreeKernel) => Object.fromEntries((k.params ?? []).map((p) => [p.key, Number(p.value)]));
 const settings = (d: RangeParam) => Array.from({ length: Math.round((d.max - d.min) / d.step) + 1 }, (_, i) => d.min + i * d.step);
 
-/** Connections the workload makes: ⌈p n⌉, and at least the chain's n − 1 links on the chain. */
+/** Connections the workload makes: ⌈p n⌉, and at least the n − 1 links the chain and the
+ * balanced input lay first. */
 const connections = (shape: string, n: number, p: number) =>
-  Math.max(shape === 'chain' ? n - 1 : 0, Math.ceil(p * n));
+  Math.max(shape === 'chain' || shape === 'balanced' ? n - 1 : 0, Math.ceil(p * n));
 
 /** The forest's height in levels, a root alone being one level (the plate's Height readout). */
 function levels(s: Store, n: number): number {
@@ -136,11 +137,16 @@ describe('the tree engine at the defaults is what it was before the control', ()
   const TRACES = '973b97099616a871';
   const PARAMS = 'e5eb61521c9763f6';
   const UF_READOUTS = '05924c70ee8a675f';
+  // what came after the control, each with its own tests: kernels, and pairs inputs
+  const LATER_KERNELS = ['../src/kernels/tree/union-by-rank.ts'];
+  const LATER_SHAPES = ['balanced'];
+  const before = (d: ParamDef): ParamDef => (d.kind === 'select'
+    ? { ...d, options: d.options.filter((o) => !LATER_SHAPES.includes(String(o.value))) } : d);
 
   it('every tree kernel draws the same input and records the same trace', () => {
-    const all = Object.keys(modules).sort().map((id) => {
+    const all = Object.keys(modules).filter((id) => !LATER_KERNELS.includes(id)).sort().map((id) => {
       const k = modules[id];
-      return SHAPES[k.input].map((s) => s.value).flatMap((shape) => [7, N].flatMap((n) => [1, SEED].map((seed) => {
+      return SHAPES[k.input].map((s) => s.value).filter((v) => !LATER_SHAPES.includes(v)).flatMap((shape) => [7, N].flatMap((n) => [1, SEED].map((seed) => {
         const { opts: _, ...w } = workload(k.input, shape, n, seed, defaultsOf(k));
         const t = trace(k, { ...w, opts: defaultsOf(k) });
         return [id, shape, n, seed, hash(w), hash(t.events), t.found, t.outputs, t.counts, t.ops.length];
@@ -152,10 +158,11 @@ describe('the tree engine at the defaults is what it was before the control', ()
   it('every tree plate and the union-find lab offer the same controls, the new one aside', async () => {
     // the controls added to other tree plates since (S2): each has its own test of its defaults
     const later = ['spare', 'letters', 'deletes'];
-    const defs = live.map((e) => [e.id, plateOf(e.id).params.filter((d) => d.key !== KEY && !later.includes(d.key))]);
+    const defs = live.filter((e) => !LATER_KERNELS.some((f) => f.endsWith(`/${e.id}.ts`)))
+      .map((e) => [e.id, plateOf(e.id).params.filter((d) => d.key !== KEY && !later.includes(d.key)).map(before)]);
     const lab = await loadLab('union-find');
     expect(lab, 'the union-find lab').toBeDefined();
-    expect(hash([defs, lab!.params])).toBe(PARAMS);
+    expect(hash([defs, lab!.params.map(before)])).toBe(PARAMS);
   });
 
   it('the union-find plates read the same at their defaults', async () => {
