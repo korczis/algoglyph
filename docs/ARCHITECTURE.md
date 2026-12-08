@@ -232,7 +232,15 @@ TypeScript, and the MCP host is the Rust binary; using it would mean a Node MCP 
 second validator in Rust. The plan keeps the flow's conventions instead: Kahn's order with ties
 by node id, refusals that name the node and the condition, and no cycle repaired.
 
-A CSV row is one directed edge `from → to`. A data precondition (`nonnegative_weights` for both
+A CSV row is one directed edge `from → to`; parallel edges and self-loops are kept as rows
+(a search takes the cheaper of two parallel edges, and a self-loop never shortens a path). A cost
+is a plain decimal of at most `MAX_COST` (10^15) in size, refused with its line beyond, so every
+path sum stays exact and finite. A run reports every intermediate graph by its digest, counts and
+facts, never its rows or names, so a run's record and the page's export carry no reader data
+beyond the answer; the page's link carries no intent, endpoint or text over a reader's CSV. A
+run re-checks a shared plan against itself and its input: a node's endpoints must be the
+intent's, the order the one its bindings give, and the input's counts and facts the plan's
+(`invalid_plan`), even when its identity was recomputed after an edit. A data precondition (`nonnegative_weights` for both
 searches) is checked when the data is read, and again right before the node; a step whose
 precondition fails does not run. Without coordinates no admissible estimate is known, so A*
 runs with h = 0 and expands exactly what Dijkstra expands, which the plan states at the node.
@@ -257,7 +265,11 @@ sentence to the normalised intent), `_plan` (intent and input to the validated D
 reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
 (`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
 `{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
-An export from the page is a `_run` request as it stands (`request`). Remove it with
+An export from the page carries the `_run` request (`request`). With the CSV embedded it runs as
+it stands; without, its input is a `{"kind":"reference","sha256":…}` that names the CSV by digest
+only, and to reproduce the run you replace it with `{"kind":"csv","text":…}` holding the same file.
+The digest is of the text without a leading byte-order mark and with CRLF line ends as LF, so the
+same file saved on any system gives it. Remove it with
 `claude mcp remove algoglyph`.
 
 ### Charts
