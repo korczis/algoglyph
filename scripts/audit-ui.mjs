@@ -52,6 +52,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
+import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 
@@ -340,6 +341,24 @@ try {
         await p.click('[data-wall-toggle="running"]');
         await p.waitForFunction((x) => location.hash === `#/${x}?view=running`, f.id, { timeout: READOUT_MS })
           .catch(() => fail(run, 'the toggle does not open the running view'));
+        // every change of a card's readout from one value to another, counted in the page for the
+        // whole walk: a ray tracer converges on a small card within seconds and a game waits for
+        // its players, so the cards left in view at the end may all have stopped, which is a
+        // correct wall (Browser gate 1/4 on #21 and #22 read only those)
+        await p.evaluate(() => {
+          const seen = new Map();
+          window.__wallMoves = 0;
+          const read = () => {
+            for (const el of document.querySelectorAll('main [data-wall-stat]')) {
+              const key = el.getAttribute('data-wall-stat') ?? '';
+              const text = el.textContent ?? '';
+              const was = seen.get(key);
+              if (was && text && was !== text) window.__wallMoves++;
+              if (text) seen.set(key, text);
+            }
+          };
+          new MutationObserver(read).observe(document.querySelector('main'), { subtree: true, childList: true, characterData: true });
+        });
         let most = 0;
         for (const id of want) {
           await p.locator(`main [data-thumb="${id}"]`).scrollIntoViewIfNeeded();
@@ -348,11 +367,7 @@ try {
           most = Math.max(most, await p.evaluate(() => window.__wall?.running.length ?? 0));
         }
         if (most > MAX_RUNNING) fail(run, `${most} cards ran at once, past ${MAX_RUNNING}`);
-        const readouts = () => p.$$eval('main [data-wall-stat]', (els) => els.filter((e) => e.checkVisibility())
-          .map((e) => e.textContent).join('|'));
-        const before = await readouts();
-        await p.waitForFunction((b) => [...document.querySelectorAll('main [data-wall-stat]')]
-          .filter((e) => e.checkVisibility()).map((e) => e.textContent).join('|') !== b, before, { timeout: READOUT_MS })
+        await p.waitForFunction(() => window.__wallMoves > 0, null, { timeout: READOUT_MS, polling: 200 })
           .catch(() => fail(run, 'no running card moved its readout'));
         // a theme change remounts the cards on the other ground; the last card is in view
         const last = want[want.length - 1];
@@ -1053,10 +1068,7 @@ try {
           .then(() => true, () => false);
         if (!ran) fail(where, 'the attached table did not reach the chart');
         await p.waitForTimeout(500);
-        const link = await p.evaluate(() => {
-          const g = new URLSearchParams(location.hash.split('?')[1] ?? '').get('g') ?? '';
-          try { return atob(g.replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; }
-        });
+        const link = await linkText(p);
         if (!link.includes('"unit":"m"')) fail(where, 'the link does not carry the approved schema');
         // the inspector with a node's controls open (a form of its own) passes axe too
         await axe(p, `${where} inspector`);
@@ -1090,6 +1102,7 @@ try {
         const listed = await p.evaluate(() => document.querySelectorAll('[data-flow-coverage="inferred"]').length);
         if (listed !== levels.inferred) fail(where, `${listed} inferred entries listed, the tally says ${levels.inferred}`);
         await axe(p, `${where} coverage`);
+        await auditFlowLink({ p, browser, base, where: `${where} link`, fail, viewport: { width: w, height: h }, colorScheme: theme, newPage: page });
       }
 
       // where the charts sit (src/core/layout.ts): in every layout the page passes axe without

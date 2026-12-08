@@ -67,6 +67,12 @@ sources:
     year: 2009
     kind: book
     url: https://doi.org/10.1002/9780470549148
+  - id: craig-robotics-1986
+    title: 'Introduction to Robotics: Mechanics and Control (first edition)'
+    author: John J. Craig
+    publisher: Addison-Wesley
+    year: 1986
+    kind: book
   - id: bazarevsky-2020-blazepose
     title: 'BlazePose: On-device Real-time Body Pose tracking (arXiv 2006.10204)'
     author: V. Bazarevsky, I. Grishchenko, K. Raveendran, T. Zhu, F. Zhang, M. Grundmann
