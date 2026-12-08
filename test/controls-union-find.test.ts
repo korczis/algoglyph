@@ -9,14 +9,14 @@
 // One file for every union-find plate: they share the control's factory and its oracle.
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { ENTRIES } from '../src/core/catalogue';
-import type { ParamDef, Params, RangeParam } from '../src/core/plate';
+import { ENTRIES, node } from '../src/core/catalogue';
+import type { Params, RangeParam } from '../src/core/plate';
 import { parse, serialise } from '../src/core/share';
 import { engine } from '../src/engines/tree';
 import { SHAPES, trace, workload, type Store, type TreeKernel } from '../src/engines/tree/trace';
-import { loadLab } from '../src/registry';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
+import { asPinned, PINNED_KERNELS, pinnedShapes } from './support/tree-pins';
 
 installBrowserStubs();
 
@@ -133,36 +133,36 @@ describe('union-find: unions per site', () => {
 });
 
 describe('the tree engine at the defaults is what it was before the control', () => {
-  // recorded on the code before the control existed (main a1fc269)
+  // recorded on the code before the control existed (main a1fc269), over the kernels and input
+  // shapes test/support/tree-pins.ts names: one added since is pinned by its own tests
   const TRACES = '973b97099616a871';
   const PARAMS = 'e5eb61521c9763f6';
   const UF_READOUTS = '05924c70ee8a675f';
-  // what came after the control, each with its own tests: kernels, and pairs inputs
-  const LATER_KERNELS = ['../src/kernels/tree/union-by-rank.ts'];
-  const LATER_SHAPES = ['balanced'];
-  const before = (d: ParamDef): ParamDef => (d.kind === 'select'
-    ? { ...d, options: d.options.filter((o) => !LATER_SHAPES.includes(String(o.value))) } : d);
 
-  it('every tree kernel draws the same input and records the same trace', () => {
-    const all = Object.keys(modules).filter((id) => !LATER_KERNELS.includes(id)).sort().map((id) => {
-      const k = modules[id];
-      return SHAPES[k.input].map((s) => s.value).filter((v) => !LATER_SHAPES.includes(v)).flatMap((shape) => [7, N].flatMap((n) => [1, SEED].map((seed) => {
+  it('every pinned tree kernel draws the same input and records the same trace', () => {
+    const all = PINNED_KERNELS.map((id) => {
+      const k = kernelOf(id);
+      expect(k, `pinned kernel ${id}`).toBeDefined();
+      return pinnedShapes(k.input).flatMap((shape) => [7, N].flatMap((n) => [1, SEED].map((seed) => {
         const { opts: _, ...w } = workload(k.input, shape, n, seed, defaultsOf(k));
         const t = trace(k, { ...w, opts: defaultsOf(k) });
-        return [id, shape, n, seed, hash(w), hash(t.events), t.found, t.outputs, t.counts, t.ops.length];
+        return [`../src/kernels/tree/${id}.ts`, shape, n, seed, hash(w), hash(t.events), t.found, t.outputs, t.counts, t.ops.length];
       })));
     });
     expect(hash(all)).toBe(TRACES);
   }, 120_000);
 
-  it('every tree plate and the union-find lab offer the same controls, the new one aside', async () => {
-    // the controls added to other tree plates since (S2): each has its own test of its defaults
+  it('every pinned tree plate and the union-find lab of the pinned members offer the same controls, the new one aside', () => {
+    // the controls added to pinned tree plates since (S2): each has its own test of its defaults
     const later = ['spare', 'letters', 'deletes'];
-    const defs = live.filter((e) => !LATER_KERNELS.some((f) => f.endsWith(`/${e.id}.ts`)))
-      .map((e) => [e.id, plateOf(e.id).params.filter((d) => d.key !== KEY && !later.includes(d.key)).map(before)]);
-    const lab = await loadLab('union-find');
-    expect(lab, 'the union-find lab').toBeDefined();
-    expect(hash([defs, lab!.params.map(before)])).toBe(PARAMS);
+    const defs = live.filter((e) => PINNED_KERNELS.includes(e.id)).map((e) => [e.id,
+      asPinned(plateOf(e.id).params.filter((d) => d.key !== KEY && !later.includes(d.key)), kernelOf(e.id).input)]);
+    expect(defs.map(([id]) => id), 'every pinned kernel is a live plate').toHaveLength(PINNED_KERNELS.length);
+    const lab = engine.lab('union-find', UF.map((id) => {
+      const e = live.find((x) => x.id === id)!;
+      return { info: { id, title: e.title, group: node(e.taxonomy)?.title ?? e.taxonomy }, kernel: kernelOf(id) };
+    }));
+    expect(hash([defs, asPinned(lab.params, 'pairs')])).toBe(PARAMS);
   });
 
   it('the union-find plates read the same at their defaults', async () => {
@@ -174,5 +174,22 @@ describe('the tree engine at the defaults is what it was before the control', ()
       }
     }
     expect(hash(out), JSON.stringify(out)).toBe(UF_READOUTS);
+  }, 120_000);
+});
+
+describe('the balanced input leaves the other pairs inputs as they were', () => {
+  // recorded on the code before the balanced input existed (main b5c14bf): every pinned pairs
+  // input at every setting of the control, its connections and every union-find plate's trace
+  const PAIRS = '264bb8405269e4a4';
+
+  it('draws the same connections and records the same traces at every control setting', () => {
+    const d = kernelOf('quick-union').params?.find((x) => x.key === KEY) as RangeParam;
+    const all = pinnedShapes('pairs').flatMap((shape) => settings(d).flatMap((p) =>
+      [2, 3, 7, N, 61, 200].flatMap((n) => [1, 42, SEED].map((seed) => {
+        const w = workload('pairs', shape, n, seed, { [KEY]: p });
+        return [shape, p, n, seed, hash(w.pairs),
+          UF.map((id) => { const t = trace(kernelOf(id), w); return hash([t.events, t.found, t.counts]); })];
+      }))));
+    expect(hash(all)).toBe(PAIRS);
   }, 120_000);
 });
