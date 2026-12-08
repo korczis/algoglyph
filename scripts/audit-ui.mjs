@@ -22,6 +22,10 @@
 //     (the old outcome and guess cleared), runs again without a guess, resets the run, restores
 //     the default scenario, and its shared link, opened again, restores the scenario and the same
 //     outcome; axe passes in the guess and the outcome states
+//   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
+//     intents planned, run and exported, every shown node, binding and value equal to the export
+//     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
+//     and no request off the page, a stale result cleared, the route opened directly
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
@@ -42,6 +46,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { auditWorkflow } from './lib/audit-workflow.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -51,9 +56,9 @@ const opt = (name, fallback) => {
 const DIST = resolve(opt('--dist', 'dist'));
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,experiments: run those sections alone
+// --only collection,wings,planned,plates,data,labs,figures,flow,experiments,layout,workflow: run those sections alone
 // (each still in both themes and both widths). The default runs every section; CI and verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments', 'layout'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments', 'layout', 'workflow'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -927,6 +932,9 @@ try {
           }
         }
         await lc.close();
+      }
+      if (section('workflow') && first) {
+        await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });
       }
       await context.close();
     }

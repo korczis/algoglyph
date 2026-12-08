@@ -24,6 +24,7 @@ import { labRunnable, loadLab, loadPlate } from './registry';
 
 import type { View } from './core/route';
 import type { Studio } from './flow/studio';
+import type { Screen as WorkflowScreen } from './workflow/screen';
 
 const LOG_STEPS = 1000;
 
@@ -66,6 +67,34 @@ async function openStudio(query: string): Promise<void> {
       history.replaceState(null, '', `#/flow?${q}`);
     },
   });
+}
+
+// the workflow screen (src/workflow): loaded with the first visit, like the editor
+let workflow: WorkflowScreen | null = null;
+let workflowQuery = '';
+let workflowToken = 0;
+
+async function openWorkflow(query: string): Promise<void> {
+  const token = ++workflowToken;
+  const { mountScreen } = await import('./workflow/screen');
+  const host = document.getElementById('workflow-host');
+  if (token !== workflowToken || !host) return;
+  workflow?.unmount();
+  workflowQuery = query;
+  workflow = mountScreen(host, {
+    query,
+    writeLink: (q) => {
+      workflowQuery = q;
+      history.replaceState(null, '', `#/workflow?${q}`);
+    },
+  });
+}
+
+function closeWorkflow(): void {
+  workflowToken++;
+  workflow?.unmount();
+  workflow = null;
+  workflowQuery = '';
 }
 
 function closeStudio(): void {
@@ -378,6 +407,27 @@ Alpine.data('app', () => ({
     // a facet is a browse view of its own; every other route leaves it
     this.facetId = r.facet ?? '';
     if (r.view !== 'flow') closeStudio();
+    if (r.view !== 'workflow') closeWorkflow();
+    if (r.view === 'workflow') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'workflow';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = 'From intent to result · algoglyph';
+      // a link the screen wrote itself is its own state; any other one is opened afresh
+      if (!workflow || r.query !== workflowQuery) {
+        window.scrollTo({ top: 0 });
+        void openWorkflow(r.query);
+      }
+      return;
+    }
     if (r.view === 'flow') {
       stage?.unmount();
       plateCode = null;
