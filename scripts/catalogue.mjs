@@ -133,8 +133,20 @@ if (verb === 'validate') {
   if (!ENGINES.includes(engine)) die(2, `engine must be one of ${ENGINES.join(', ')}`);
   const file = join(ROOT, 'catalogue/entries', `${id}.md`);
   if (existsSync(file)) die(2, `${id} exists`);
+  const { model } = loadCatalogue(ROOT, { code: false });
+  const shelf = model.nodes.find((n) => n.key === taxonomy && !n.children.length);
+  if (!shelf) die(2, `${taxonomy} is not a shelf (a leaf) of catalogue/taxonomy.yaml`);
+  // the tag names the shelf the way its live entries tag themselves: by its id or its title,
+  // lowercased, whichever more of them carry; the title when they carry neither
+  const live = model.entries.filter((e) => e.taxonomy === taxonomy && e.status === 'live');
+  const carrying = (t) => live
+    .filter((e) => e.tags.some((x) => String(x).toLowerCase() === t)).length;
+  const [byId, byTitle] = [shelf.id.toLowerCase(), shelf.title.toLowerCase()];
+  const tag = carrying(byId) > carrying(byTitle) ? byId : byTitle;
   const kernel = flag('--kernel');
-  const fm = { id, title, taxonomy, status: kernel ? 'live' : 'planned', engine, tags: [engine] };
+  // the field order of an entry authored as v2: identity, classification, contract, tags
+  const fm = { id, title, taxonomy, status: kernel ? 'live' : 'planned', engine,
+    schema: 'algoglyph.entry/v2', tags: [tag] };
   writeFileSync(file, `---\n${stringify(fm, { lineWidth: 0 })}---\n\nOne sentence: what the plate shows and how to read it.\n${kernel ? '\nReading notes: what to try, what the readouts count.\n' : ''}`);
   console.log(`catalogue: wrote catalogue/entries/${id}.md`);
   if (kernel) {

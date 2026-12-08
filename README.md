@@ -2960,7 +2960,10 @@ the Flowbite Pro verifier when present, the browser gate, `majordomus doctor`.
 ### Adding an algorithm
 
 1. `npm run catalogue -- new <id> --title "<title>" --taxonomy <wing/shelf> --engine <engine>`
-   writes `catalogue/entries/<id>.md` as `planned`; add `--kernel` to scaffold the kernel too.
+   writes `catalogue/entries/<id>.md` as `planned` with `schema: algoglyph.entry/v2` and one
+   tag, its shelf's id or title (lowercased) as the shelf's live entries tag themselves; add
+   `--kernel` to write it as `live` and scaffold the kernel too. Add the entry's own tags beside
+   the shelf's.
 2. For an engine that exists, write `src/kernels/<engine>/<id>.ts`: the algorithm only, through
    the engine's instrumented operations. The engine's harness test checks it against an
    independent reference on every input shape without a line of new test code.
