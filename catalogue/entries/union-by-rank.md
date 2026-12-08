@@ -77,4 +77,4 @@ The readouts count from the run. Height is the number of levels of the deepest t
 
 The experiment pairs sites 0-1, 2-3, ..., then 0-2, 4-6, ..., then 0-4, and so on. Every union then ties two equal ranks, so the 64 sites end in one tree of rank 6 whose deepest site is 6 links down: the worst case the bound allows. Random connections rarely tie so evenly and usually end lower.
 
-Limits: the plate draws the forest from the parent links only; it does not print a rank beside its root, so a rank is read off as the height of a tree while finds are plain. The pointer does not create unions; the connections come from the chosen input.
+Limits: the plate draws the forest from the parent links only; it does not print a rank beside its root. While finds are plain a root's rank is its tree's depth in links, so the Height readout, which counts levels, reads the tallest tree's rank plus one. The pointer does not create unions; the connections come from the chosen input.
