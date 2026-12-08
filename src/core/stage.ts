@@ -21,6 +21,12 @@ export interface MountOptions {
   onOutcome?: (o: Outcome | null) => void;
   /** A reader's own data by declared id (ADR 0010); never passed to thumbnails. */
   data?: (id: string) => DataTable | null;
+  /** Fill the host as it is sized (a card of the running wall) instead of the plate's aspect. */
+  fit?: boolean;
+  /** Pixel density; the device's, at most 2, by default. */
+  density?: number;
+  /** False: the canvas takes no pointer input, so a card's click opens its plate. */
+  interactive?: boolean;
 }
 
 const MAX_HEIGHT_FRACTION = 0.72;
@@ -111,9 +117,11 @@ export class Stage {
   mount(plate: Plate, opts: MountOptions): void {
     this.unmount();
     this.userPaused = opts.paused;
-    const { width, height } = this.size(plate);
+    const { width, height } = opts.fit
+      ? { width: Math.max(1, Math.floor(this.host.clientWidth)), height: Math.max(1, Math.floor(this.host.clientHeight)) }
+      : this.size(plate);
     this.mountedWidth = width;
-    this.host.style.height = `${height}px`;
+    if (!opts.fit) this.host.style.height = `${height}px`;
     this.onLoopChange = opts.onLoopChange;
     this.instance = new p5((p: p5) => {
       const ctx = context(plate, width, height, opts.params, opts.seed, opts.theme, false,
@@ -126,7 +134,7 @@ export class Stage {
         const c = p.createCanvas(width, height, renderer(p, plate));
         c.elt.setAttribute('role', 'img');
         c.elt.setAttribute('aria-label', `${plate.title}: ${plate.summary}`);
-        p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+        p.pixelDensity(opts.density ?? Math.min(2, window.devicePixelRatio || 1));
         sim.setup();
         this.sync();
       };
@@ -134,6 +142,7 @@ export class Stage {
         sim.draw();
         if (this.burst > 0 && --this.burst === 0) this.sync();
       };
+      if (opts.interactive === false) return;
       p.mousePressed = () => {
         if (sim.pressed && inside()) sim.pressed(p.mouseX, p.mouseY);
       };
