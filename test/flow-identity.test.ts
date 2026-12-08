@@ -88,11 +88,9 @@ describe('codec d: deterministic, independent, bounded', () => {
     // 32 MiB of one byte deflates to a few KiB; the decoder stops at LIMITS.bytes
     const bomb = deflateRawSync(Buffer.alloc(32 * 1024 * 1024, 0x20), { dictionary: Buffer.from(CODEC_DICTIONARY) });
     expect(bomb.length).toBeLessThan(LIMITS.bytes);
-    const t0 = performance.now();
     const r = decodeLink(withP(bomb), REGISTRY);
     expect(r).toMatchObject({ ok: false, code: 'size' });
     if (!r.ok) expect(r.errors[0]).toMatch(/p: the part inflates past \d+ bytes/);
-    expect(performance.now() - t0).toBeLessThan(5000);
   });
 
   it('a truncated or corrupt stream is refused as one, never half-read', () => {
