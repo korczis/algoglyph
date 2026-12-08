@@ -48,8 +48,12 @@ shell on Tailwind 4). There is no server and nothing is loaded from a CDN.
 Open a plate, change a parameter, press `R` to reseed; the address bar now names that exact
 picture and anyone opening it sees the same one.
 
+A plate's charts sit beside its canvas, over it or below it, so the picture and what it
+measures are read at once; the choice is this browser's, like the theme, and full screen keeps
+both.
+
 Keyboard: Space play/pause, `.` step, `R` reseed, `D` defaults, `S` PNG, `F` full screen,
-arrows previous/next, `G` collection, `T` theme, `/` search.
+`C` charts beside, over or below, arrows previous/next, `G` collection, `T` theme, `/` search.
 
 ## Plates
 

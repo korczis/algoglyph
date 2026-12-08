@@ -94,7 +94,12 @@ export class Stage {
       timer = window.setTimeout(onWidthChange, 200);
     });
     this.resizer.observe(host);
+    // the height cap is larger in full screen, where the width may not change at all
+    this.onFullscreen = () => { if (this.instance) onWidthChange(); };
+    document.addEventListener('fullscreenchange', this.onFullscreen);
   }
+
+  private readonly onFullscreen: () => void;
 
   /** False while the host is hidden (zero width): mounting then would size the canvas wrong. */
   ready(): boolean {
@@ -208,6 +213,7 @@ export class Stage {
     this.unmount();
     this.observer.disconnect();
     this.resizer.disconnect();
+    document.removeEventListener('fullscreenchange', this.onFullscreen);
   }
 }
 

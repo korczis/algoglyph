@@ -63,6 +63,99 @@
   max-width: 100%;
 }
 
+/* The plate's grid (#plate-view): canvas, charts and readouts. Where the charts sit is the reader's
+   choice (data-layout, src/core/layout.ts): below the canvas, beside it, or over it. The canvas's
+   width depends on the layout and the viewport only, never on whether a chart has arrived yet, so
+   a plate's first chart never remounts it. Unlayered, so it wins over the utilities it replaces. */
+.plate-view {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'main' 'charts' 'side';
+}
+.plate-main { grid-area: main; }
+.plate-charts { grid-area: charts; }
+.plate-side { grid-area: side; }
+/* the article and the lab's list span the row, whatever the columns */
+.plate-view > :not(.plate-main):not(.plate-charts):not(.plate-side) { grid-column: 1 / -1; }
+.plate-charts .chart-panel:first-of-type { margin-top: 0; }
+
+/* narrow beside: the charts come straight under the canvas, compact */
+.plate-view[data-layout='beside'] .plate-charts [data-chart] { height: 13rem; }
+
+@media (min-width: 1280px) {
+  .plate-view {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'main main side' 'charts charts side';
+  }
+}
+
+@media (min-width: 1024px) {
+  /* beside: the canvas on the left with the readouts under it, the charts alone in the right
+     column, staying in view and scrolling on their own. A sticky box is bounded by its parent,
+     not by its grid area, so the sticky box is #charts-body inside #charts, which stretches over
+     the column's rows and nothing else: the charts never slide over the readouts or the article. */
+  .plate-view[data-layout='beside'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'main main charts' 'side side charts';
+  }
+  .plate-view[data-layout='beside'] #charts-body {
+    position: sticky;
+    top: 4.5rem;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+  }
+  .plate-view[data-layout='beside'] .plate-charts [data-chart] { height: 16rem; }
+}
+
+/* over: the charts on the canvas's top right corner, translucent, never taller than the canvas */
+.plate-view[data-layout='over'] { grid-template-areas: 'main' 'side'; }
+@media (min-width: 1280px) {
+  .plate-view[data-layout='over'] {
+    grid-template-rows: auto;
+    grid-template-areas: 'main main side';
+  }
+}
+.plate-view[data-layout='over'] .plate-charts {
+  grid-area: main;
+  position: relative;
+  z-index: 10;
+  align-self: start;
+  justify-self: end;
+  width: min(24rem, calc(100% - 1rem));
+  margin: calc(var(--stage-top, 0px) + 0.5rem) 0.5rem 0 0;
+  max-height: calc(var(--stage-h, 60vh) - 1rem);
+  overflow-y: auto;
+}
+.plate-view[data-layout='over'] .plate-charts > header,
+.plate-view[data-layout='over'] .chart-panel {
+  background-color: rgb(255 255 255 / 0.88);
+  backdrop-filter: blur(4px);
+}
+.dark .plate-view[data-layout='over'] .plate-charts > header,
+.dark .plate-view[data-layout='over'] .chart-panel {
+  background-color: rgb(30 41 57 / 0.88);
+}
+.plate-view[data-layout='over'] .chart-panel { margin-top: 0.5rem; padding: 0.75rem; }
+.plate-view[data-layout='over'] .plate-charts [data-chart] { height: 11rem; }
+.plate-view[data-layout='over'] .chart-panel h2 { font-size: 1rem; }
+@media (max-width: 639.98px) {
+  .plate-view[data-layout='over'] .plate-charts { width: min(24rem, 78%); }
+  .plate-view[data-layout='over'] .plate-charts [data-chart] { height: 8rem; }
+}
+
+/* full screen holds the canvas and its charts together (F) */
+.plate-view:fullscreen {
+  overflow-y: auto;
+  padding: 1rem;
+  background-color: var(--color-gray-50);
+}
+.dark .plate-view:fullscreen { background-color: var(--color-gray-900); }
+.plate-view[data-layout='beside']:fullscreen #charts-body {
+  top: 0;
+  max-height: calc(100vh - 2rem);
+}
+
 .plate-no {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
