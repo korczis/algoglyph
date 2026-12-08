@@ -70,7 +70,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a comparison | a `labs.yaml` entry; entries opt in with `labs: [<id>]` | the entries that name it |
 | a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>`, listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
-| a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts` |
+| a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
 | a classification level | a node in `taxonomy.yaml` (any depth) | the tree |
 | a check of the facts gate | `tools/checks/<name>.rhai` defining `fn check(file)` + a refused fixture | file name; `algoglyph facts` |
@@ -126,6 +126,22 @@ option corner.
 A lab gives each kernel the same input and the same operation budget per frame, ranks them by
 when they finish, and measures each one's work for n = 16 … 512, one size per frame, fitting the
 growth exponent by least squares on a log–log scale.
+
+### Charts beside the plate
+
+Every chart a plate or lab publishes sits where the reader puts it (`src/core/layout.ts`):
+beside the canvas (the default from 1024 px: the charts at the top of the right column, scrolling
+on their own, the readouts under them), over it (a translucent panel on the canvas's corner that
+folds to its header) or below it (the default on a narrower screen). `#plate-view` in
+`index.html` is one CSS grid whose areas `src/styles/app.css` arranges by `data-layout`; the
+canvas's width depends on the layout and the viewport only, never on whether a chart has arrived,
+so a plate's first chart never remounts it, and a change of layout remounts the stage once, when
+it changes the canvas's width. Full screen (`F`) takes `#plate-view`, so the charts stay with the
+canvas; `C` cycles the layouts. The choice is kept in `localStorage` (`chart-layout`), like the
+theme, and never in a link: it is how this browser shows a picture, not part of the picture. The
+browser gate's `layout` section proves, in both themes and both widths, every layout clean under
+axe and without overflow, and at 1440 px the canvas and the first chart in view at once in beside
+and over, in full screen too, the choice surviving a reload and `C` cycling it.
 
 ### WebAssembly
 

@@ -11,6 +11,7 @@ import { factCards, facts, pick, spread } from './core/facts';
 import {
   defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
 } from './core/plate';
+import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { parseRoute } from './core/route';
 import { optionValue, parseData, type DataError } from './core/data';
@@ -34,6 +35,7 @@ const MOSAIC_SIZE = 9;
 const stageModule = () => import('./core/stage');
 // ECharts loads with the first chart a plate publishes
 const chartModule = () => import('./core/charts');
+const readLayout = () => storedLayout(() => localStorage.getItem(LAYOUT_KEY));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Not reactive on purpose: p5 instances must never be wrapped in Alpine proxies.
@@ -179,6 +181,10 @@ Alpine.data('app', () => ({
   // what the plate publishes, one panel per chart title, in the order the titles first appear
   charts: [] as Chart[],
   chartViews: {} as Record<string, 'chart' | 'table'>,
+  // where the charts sit (src/core/layout.ts): the reader's choice, else by the viewport's width
+  layoutChoice: readLayout(),
+  wide: window.innerWidth >= WIDE_PX,
+  chartsOpen: true,
   running: false,
   // a plate's prediction (its `predict`): the reader's guesses stay in this tab, never in a link;
   // a new scenario clears them, every new run clears the outcome
@@ -206,12 +212,16 @@ Alpine.data('app', () => ({
   keys: [
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
     ['S', 'Save PNG'], ['F', 'Full screen'], ['← →', 'Previous / next live plate'], ['G', 'Collection'],
-    ['T', 'Toggle theme'], ['/', 'Search'], ['V', 'Reset the view (where a plate offers it)'],
+    ['C', 'Charts beside, over or below the plate'], ['T', 'Toggle theme'], ['/', 'Search'], ['V', 'Reset the view (where a plate offers it)'],
   ] as [string, string][],
 
   init() {
     window.addEventListener('hashchange', () => this.route());
     window.addEventListener('keydown', (e) => this.key(e));
+    window.addEventListener('resize', () => { this.wide = window.innerWidth >= WIDE_PX; });
+    const view = document.getElementById('plate-view');
+    const host = document.getElementById('stage');
+    if (view && host) new ResizeObserver(() => this.placeCharts()).observe(host);
     thumbs = new ThumbQueue(
       (id, signal) => this.renderThumb(id, signal),
       (id) => this.view === 'browse' && !this.thumbs[id]
@@ -738,7 +748,8 @@ Alpine.data('app', () => ({
   },
   save() { stage?.save(`algoglyph-${this.currentId}-${this.seed}`); },
   fullscreen() {
-    const el = document.getElementById('stage-card');
+    // the canvas and its charts together, so a full-screen plate still shows what it measures
+    const el = document.getElementById('plate-view');
     if (!el) return;
     if (document.fullscreenElement) void document.exitFullscreen();
     else void el.requestFullscreen?.();
@@ -768,6 +779,23 @@ Alpine.data('app', () => ({
   },
 
   // ---- charts: what a plate publishes, as an ECharts line chart or as a table -----------------
+  get layout(): ChartLayout { return chartLayout(this.layoutChoice, this.wide ? WIDE_PX : 0); },
+  setLayout(l: ChartLayout) {
+    this.layoutChoice = l;
+    this.chartsOpen = true;
+    try { localStorage.setItem(LAYOUT_KEY, l); } catch { /* this page only */ }
+    // the stage remounts itself at its new width; the overlay follows the canvas it covers
+    this.$nextTick(() => this.placeCharts());
+  },
+  /** Over the canvas: the overlay starts at the canvas's top and is never taller than it. */
+  placeCharts() {
+    const view = document.getElementById('plate-view');
+    const host = document.getElementById('stage');
+    if (!view || !host) return;
+    const top = host.getBoundingClientRect().top - view.getBoundingClientRect().top;
+    view.style.setProperty('--stage-top', `${Math.round(top)}px`);
+    view.style.setProperty('--stage-h', `${host.clientHeight}px`);
+  },
   /** A chart replaces the panel of its title, or opens the next one. */
   putChart(c: Chart) {
     const i = this.charts.findIndex((x) => x.title === c.title);
@@ -852,6 +880,7 @@ Alpine.data('app', () => ({
     else if (k === 'v') this.resetView();
     else if (k === 's') this.save();
     else if (k === 'f') this.fullscreen();
+    else if (k === 'c') this.setLayout(nextLayout(this.layout));
     else if (k === 'arrowleft' && this.view === 'plate') this.go(`#/p/${this.neighbour(-1).id}`);
     else if (k === 'arrowright' && this.view === 'plate') this.go(`#/p/${this.neighbour(1).id}`);
   },
