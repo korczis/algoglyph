@@ -8,6 +8,9 @@ export interface ApspResult { dist: Float64Array; negative: boolean }
 export const kernel: GraphKernel<ApspResult> = {
   goal: 'apsp',
   inputs: ['digraph', 'geometric', 'dag', 'signed', 'signed-dag'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`, its weight a length that
+  // may be negative
+  reads: { directed: true },
   n: { min: 3, max: 60, value: 22 },
   view: { matrix: 'distance' },
   names: { frontier: 'Intermediate vertex', done: 'Used as intermediate', marked: 'On a negative cycle' },

@@ -30,6 +30,21 @@ pedagogy:
     - Negative edge weights do not by themselves make a negative cycle; the signed input has negative edges but, by construction, no negative cycle.
 algorithm:
   paradigm: iterative-refinement
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 700 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, cycleWeight]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex, of length weight, which may be negative; list an edge both ways to make it two-way. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 200 of them; edges to ids past the first 200 are left out and the Input readout says how many. The search starts from your smallest id; tap a vertex to start from it. A cycle of negative total length that the source reaches has no shortest paths: the plate then runs every one of its rounds and names the cycle''s vertices, by their numbers, in the Negative cycle readout instead of giving distances; a negative cycle the source cannot reach changes nothing. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: last-round-changes-nothing
     statement: >-

@@ -25,6 +25,21 @@ pedagogy:
     - Find the best path, then the best that differs from it, and so on, by spur paths.
     - Follow one Dijkstra per spur vertex of the last path found, each keeping that path up to the spur and forbidding the edges earlier paths took next.
     - Check that the path costs come in order, that equal costs are possible, and that every path is loopless and no two are the same.
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: 0, max: 1.0e12 }
+    rows: { min: 1, max: 1500 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex, of length weight; list an edge both ways to make it two-way. No weight may be negative, which the column refuses, since every spur search is Dijkstra''s. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 150 of them; edges to ids past the first 150 are left out and the Input readout says how many. The paths run from your smallest id to your largest; tap a vertex to start from it instead. Paths are loopless and parallel edges make different paths; when fewer than k paths exist the Paths found readout says how many, and a target the source cannot reach gives none. On a large table whose paths are long, the spur searches may reach the plate''s event cap before k paths are found, and the Progress readout then says so. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: first-path-is-the-distance
     statement: >-

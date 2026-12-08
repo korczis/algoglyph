@@ -28,6 +28,21 @@ pedagogy:
     - topological-sort
   misconceptions:
     - Negative weights do not force a slower algorithm on a DAG; where Dijkstra's greedy settling could go wrong, the topological order still gives the distances Bellman–Ford does in a single pass.
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 4000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex, of length weight, which may be negative. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 400 of them; edges to ids past the first 400 are left out and the Input readout says how many. The paths start from your smallest id; tap a vertex to start from it. The algorithm needs a graph without directed cycles, which your table may not be: a vertex on a cycle, or reached from one, is never ordered and gets no distance. The Not a DAG readout then says how many such vertices there are, A cycle names one directed cycle by its vertex numbers, and Reached and Farthest count only the ordered ones. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: relaxed-is-reached
     statement: >-
