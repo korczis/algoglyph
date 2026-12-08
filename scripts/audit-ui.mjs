@@ -339,6 +339,24 @@ try {
         await p.click('[data-wall-toggle="running"]');
         await p.waitForFunction((x) => location.hash === `#/${x}?view=running`, f.id, { timeout: READOUT_MS })
           .catch(() => fail(run, 'the toggle does not open the running view'));
+        // every change of a card's readout from one value to another, counted in the page for the
+        // whole walk: a ray tracer converges on a small card within seconds and a game waits for
+        // its players, so the cards left in view at the end may all have stopped, which is a
+        // correct wall (Browser gate 1/4 on #21 and #22 read only those)
+        await p.evaluate(() => {
+          const seen = new Map();
+          window.__wallMoves = 0;
+          const read = () => {
+            for (const el of document.querySelectorAll('main [data-wall-stat]')) {
+              const key = el.getAttribute('data-wall-stat') ?? '';
+              const text = el.textContent ?? '';
+              const was = seen.get(key);
+              if (was && text && was !== text) window.__wallMoves++;
+              if (text) seen.set(key, text);
+            }
+          };
+          new MutationObserver(read).observe(document.querySelector('main'), { subtree: true, childList: true, characterData: true });
+        });
         let most = 0;
         for (const id of want) {
           await p.locator(`main [data-thumb="${id}"]`).scrollIntoViewIfNeeded();
@@ -347,11 +365,7 @@ try {
           most = Math.max(most, await p.evaluate(() => window.__wall?.running.length ?? 0));
         }
         if (most > MAX_RUNNING) fail(run, `${most} cards ran at once, past ${MAX_RUNNING}`);
-        const readouts = () => p.$$eval('main [data-wall-stat]', (els) => els.filter((e) => e.checkVisibility())
-          .map((e) => e.textContent).join('|'));
-        const before = await readouts();
-        await p.waitForFunction((b) => [...document.querySelectorAll('main [data-wall-stat]')]
-          .filter((e) => e.checkVisibility()).map((e) => e.textContent).join('|') !== b, before, { timeout: READOUT_MS })
+        await p.waitForFunction(() => window.__wallMoves > 0, null, { timeout: READOUT_MS, polling: 200 })
           .catch(() => fail(run, 'no running card moved its readout'));
         // a theme change remounts the cards on the other ground; the last card is in view
         const last = want[want.length - 1];
