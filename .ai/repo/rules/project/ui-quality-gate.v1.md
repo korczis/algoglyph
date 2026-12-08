@@ -23,8 +23,10 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
 - A new check is added to the gate, not run by hand once.
 - A plate's canvas and its charts can be read at once: its `layout` section opens a charted
   plate and a lab in both themes and widths, passes axe without overflow in every layout
-  (beside, over, below), and at 1440 px finds the canvas and the first chart in view together in
-  beside and over, in full screen as well, with the choice surviving a reload and `C` cycling it.
+  (beside, over, below) with the charts never covering the side column or the article at any
+  scroll offset, and at 1440 px finds the canvas and the first chart in view together in beside
+  and over, in full screen as well (plate and lab), the overlay inside the canvas, the choice
+  surviving a reload and `C` cycling it (and doing nothing on a plate without charts).
 
 # Failure behaviour
 

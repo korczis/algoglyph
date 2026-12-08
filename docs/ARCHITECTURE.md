@@ -130,18 +130,25 @@ growth exponent by least squares on a log–log scale.
 ### Charts beside the plate
 
 Every chart a plate or lab publishes sits where the reader puts it (`src/core/layout.ts`):
-beside the canvas (the default from 1024 px: the charts at the top of the right column, scrolling
-on their own, the readouts under them), over it (a translucent panel on the canvas's corner that
+beside the canvas (the default from 1024 px: the charts alone in the right column, staying in
+view and scrolling on their own, the readouts under the canvas), over it (a translucent panel on the canvas's corner that
 folds to its header) or below it (the default on a narrower screen). `#plate-view` in
 `index.html` is one CSS grid whose areas `src/styles/app.css` arranges by `data-layout`; the
 canvas's width depends on the layout and the viewport only, never on whether a chart has arrived,
 so a plate's first chart never remounts it, and a change of layout remounts the stage once, when
-it changes the canvas's width. Full screen (`F`) takes `#plate-view`, so the charts stay with the
+it changes the canvas's width. A sticky box is bounded by its parent, not by its grid area, so the
+sticky box beside is `#charts-body` inside `#charts`, which stretches over its column and nothing
+else: the charts never slide over the readouts or the article. Over measures the canvas's top from
+`#plate-main`, the grid area it shares with the canvas, so neither scrolling nor full screen's
+padding moves it off the canvas. A chart is accepted only from the stage mounted for the page now
+open, so work that outlives a plate never charts onto the next page. Full screen (`F`) takes `#plate-view`, so the charts stay with the
 canvas; `C` cycles the layouts. The choice is kept in `localStorage` (`chart-layout`), like the
 theme, and never in a link: it is how this browser shows a picture, not part of the picture. The
 browser gate's `layout` section proves, in both themes and both widths, every layout clean under
-axe and without overflow, and at 1440 px the canvas and the first chart in view at once in beside
-and over, in full screen too, the choice surviving a reload and `C` cycling it.
+axe and without overflow, the charts never covering the side column or the article at any scroll
+offset, and at 1440 px the canvas and the first chart in view at once in beside and over, in full
+screen too (plate and lab), the overlay inside the canvas, the choice surviving a reload, `C`
+cycling it, and `C` doing nothing on a plate that publishes no chart.
 
 ### WebAssembly
 

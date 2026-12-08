@@ -90,17 +90,18 @@
 }
 
 @media (min-width: 1024px) {
-  /* beside: the canvas on the left, the charts at the top of the right column, scrolling on their
-     own while they stay in view, the readouts under them */
+  /* beside: the canvas on the left with the readouts under it, the charts alone in the right
+     column, staying in view and scrolling on their own. A sticky box is bounded by its parent,
+     not by its grid area, so the sticky box is #charts-body inside #charts, which stretches over
+     the column's rows and nothing else: the charts never slide over the readouts or the article. */
   .plate-view[data-layout='beside'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: auto 1fr;
-    grid-template-areas: 'main main charts' 'main main side';
+    grid-template-areas: 'main main charts' 'side side charts';
   }
-  .plate-view[data-layout='beside'] .plate-charts {
+  .plate-view[data-layout='beside'] #charts-body {
     position: sticky;
     top: 4.5rem;
-    align-self: start;
     max-height: calc(100vh - 5.5rem);
     overflow-y: auto;
   }
@@ -150,7 +151,7 @@
   background-color: var(--color-gray-50);
 }
 .dark .plate-view:fullscreen { background-color: var(--color-gray-900); }
-.plate-view[data-layout='beside']:fullscreen .plate-charts {
+.plate-view[data-layout='beside']:fullscreen #charts-body {
   top: 0;
   max-height: calc(100vh - 2rem);
 }

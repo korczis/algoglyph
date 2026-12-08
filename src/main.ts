@@ -219,9 +219,11 @@ Alpine.data('app', () => ({
     window.addEventListener('hashchange', () => this.route());
     window.addEventListener('keydown', (e) => this.key(e));
     window.addEventListener('resize', () => { this.wide = window.innerWidth >= WIDE_PX; });
-    const view = document.getElementById('plate-view');
-    const host = document.getElementById('stage');
-    if (view && host) new ResizeObserver(() => this.placeCharts()).observe(host);
+    const fit = new ResizeObserver(() => this.placeCharts());
+    for (const id of ['stage', 'plate-main']) {
+      const el = document.getElementById(id);
+      if (el) fit.observe(el);
+    }
     thumbs = new ThumbQueue(
       (id, signal) => this.renderThumb(id, signal),
       (id) => this.view === 'browse' && !this.thumbs[id]
@@ -557,13 +559,16 @@ Alpine.data('app', () => ({
     this.playNext = false;
     this.outcome = null;
     this.runStarted = !this.paused;
+    const mountedId = this.currentId;
+    const mountedView = this.view;
     stage.mount(plateCode, {
       params: this.params,
       seed: this.seed,
       theme: this.theme,
       paused: this.paused,
       onStats: (rows) => { this.stats = rows; },
-      onChart: (c) => { this.putChart(c); },
+      // a sim whose work outlives its unmount (a lab's measurements) never charts onto the next page
+      onChart: (c) => { if (this.currentId === mountedId && this.view === mountedView) this.putChart(c); },
       onLoopChange: (running) => { this.running = running; },
       onOutcome: (o) => {
         this.outcome = o;
@@ -787,12 +792,17 @@ Alpine.data('app', () => ({
     // the stage remounts itself at its new width; the overlay follows the canvas it covers
     this.$nextTick(() => this.placeCharts());
   },
-  /** Over the canvas: the overlay starts at the canvas's top and is never taller than it. */
+  /**
+   * Over the canvas: the overlay starts at the canvas's top and is never taller than it. Measured
+   * from the grid area it shares with the canvas, which moves with the canvas whatever scrolls
+   * and whatever padding full screen adds.
+   */
   placeCharts() {
     const view = document.getElementById('plate-view');
+    const main = document.getElementById('plate-main');
     const host = document.getElementById('stage');
-    if (!view || !host) return;
-    const top = host.getBoundingClientRect().top - view.getBoundingClientRect().top;
+    if (!view || !main || !host) return;
+    const top = host.getBoundingClientRect().top - main.getBoundingClientRect().top;
     view.style.setProperty('--stage-top', `${Math.round(top)}px`);
     view.style.setProperty('--stage-h', `${host.clientHeight}px`);
   },
@@ -880,7 +890,7 @@ Alpine.data('app', () => ({
     else if (k === 'v') this.resetView();
     else if (k === 's') this.save();
     else if (k === 'f') this.fullscreen();
-    else if (k === 'c') this.setLayout(nextLayout(this.layout));
+    else if (k === 'c' && this.charts.length) this.setLayout(nextLayout(this.layout));
     else if (k === 'arrowleft' && this.view === 'plate') this.go(`#/p/${this.neighbour(-1).id}`);
     else if (k === 'arrowright' && this.view === 'plate') this.go(`#/p/${this.neighbour(1).id}`);
   },
