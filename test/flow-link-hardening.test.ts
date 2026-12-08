@@ -3,7 +3,7 @@
 // being told; a version 1 link takes explicit overrides like a version 2 link; and a payload has
 // exactly one token.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { b64url, encodeGraph, LIMITS, parseGraph, serialiseGraph, type GraphDoc } from '../src/flow/graph';
 import { decodeLink, encodeLink, QUERY_LIMIT } from '../src/flow/link';
 import { REGISTRY } from '../src/flow/nodes';
@@ -17,25 +17,48 @@ const param = (query: string, node: string, key: string) => {
   return r.doc.nodes.find((n) => n.id === node)?.params[key];
 };
 
+/**
+ * The decoder's only reader of a query is URLSearchParams. This stands in for it and counts: how
+ * many were built, and how many entries were handed out by iteration. Boundedness is judged by
+ * these counts, never by a clock (test/suite-contract.test.ts).
+ */
+function counted<T>(run: () => T): { result: T; built: number; stepped: number; lookups: number } {
+  const Real = globalThis.URLSearchParams;
+  const n = { built: 0, stepped: 0, lookups: 0 };
+  class Counting extends Real {
+    constructor(init?: string) { super(init); n.built++; }
+    override get(k: string) { n.lookups++; return super.get(k); }
+    override getAll(k: string) { n.lookups++; return super.getAll(k); }
+    override* [Symbol.iterator](): URLSearchParamsIterator<[string, string]> {
+      for (const e of super[Symbol.iterator]()) { n.stepped++; yield e; }
+    }
+  }
+  vi.stubGlobal('URLSearchParams', Counting);
+  try {
+    return { result: run(), ...n };
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
 describe('the whole query is bounded before anything is parsed', () => {
   const junk = (n: number) => Array.from({ length: n }, (_, i) => `k${i}=1`).join('&');
 
-  it('a query past the limit is refused by size, in time that does not grow with its keys', () => {
+  it('a query past the limit is refused by size before it is parsed: no query object is built', () => {
     for (const n of [40_000, 120_000, 400_000]) {
       const q = `${sorting()}&${junk(n)}`;
       expect(q.length).toBeGreaterThan(QUERY_LIMIT);
-      const t0 = performance.now();
-      const r = decodeLink(q, REGISTRY);
-      const ms = performance.now() - t0;
-      expect(r).toMatchObject({ ok: false, code: 'size' });
-      if (!r.ok) expect(r.errors[0]).toBe(`the link is ${q.length} characters; a link is at most ${QUERY_LIMIT}`);
-      expect(ms, `${n} keys`).toBeLessThan(50);
+      const c = counted(() => decodeLink(q, REGISTRY));
+      expect(c.result).toMatchObject({ ok: false, code: 'size' });
+      if (!c.result.ok) expect(c.result.errors[0]).toBe(`the link is ${q.length} characters; a link is at most ${QUERY_LIMIT}`);
+      expect([c.built, c.stepped, c.lookups], `${n} keys`).toEqual([0, 0, 0]);
     }
   });
 
   it('the same holds for a version 1 link', () => {
-    const r = decodeLink(`g=${encodeGraph(preset('sorting'))}&${junk(120_000)}`, REGISTRY);
-    expect(r).toMatchObject({ ok: false, code: 'size' });
+    const c = counted(() => decodeLink(`g=${encodeGraph(preset('sorting'))}&${junk(120_000)}`, REGISTRY));
+    expect(c.result).toMatchObject({ ok: false, code: 'size' });
+    expect(c.built).toBe(0);
   });
 
   it('the limit is derived from the part limit: three parts at their cap fit, with room for overrides', () => {
@@ -44,14 +67,30 @@ describe('the whole query is bounded before anything is parsed', () => {
     expect(QUERY_LIMIT).toBeLessThan(4 * partChars);
   });
 
-  it('as many unknown keys as fit under the limit are read in linear time and reported once each', () => {
+  it('the largest accepted query is read in one pass: each entry once, a fixed number of lookups', () => {
+    const lookups = (extra: string) => counted(() => decodeLink(`${sorting()}${extra}`, REGISTRY));
+    const plain = lookups('');
+    const entries = (q: string) => [...new URLSearchParams(q)].length;
+    expect(plain.built).toBe(1);
+    expect(plain.stepped).toBe(entries(sorting()));
+
     const many = Math.floor((QUERY_LIMIT - sorting().length - 12) / 9);
-    const q = `${sorting()}&${Array.from({ length: many }, (_, i) => `k${String(i).padStart(5, '0')}=1`).join('&')}&k00000=2`;
-    expect(q.length).toBeLessThanOrEqual(QUERY_LIMIT);
-    const t0 = performance.now();
-    const r = decodeLink(q, REGISTRY);
-    expect(performance.now() - t0).toBeLessThan(1500);
-    expect(r.ok && r.ignored.length).toBe(many);
+    const tail = `&${Array.from({ length: many }, (_, i) => `k${String(i).padStart(5, '0')}=1`).join('&')}&k00000=2`;
+    expect(`${sorting()}${tail}`.length).toBeLessThanOrEqual(QUERY_LIMIT);
+    const full = lookups(tail);
+    expect(full.result.ok && full.result.ignored.length).toBe(many);
+    expect(full.result.ok && new Set(full.result.ignored).size).toBe(many);
+    // one query object, every entry handed out exactly once, and no lookup per unread key
+    expect(full.built).toBe(1);
+    expect(full.stepped).toBe(entries(sorting()) + many + 1);
+    expect(full.lookups).toBe(plain.lookups);
+  });
+
+  it('unread keys are collected in a set, not searched in a list', () => {
+    // the quadratic form was `ignored.includes(k)` per key (review finding B1)
+    const src = readFileSync('src/flow/link.ts', 'utf8');
+    expect(src).not.toMatch(/ignored\.includes\(/);
+    expect(src).toMatch(/const ignored = new Set<string>\(\)/);
   });
 });
 
