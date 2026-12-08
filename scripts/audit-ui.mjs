@@ -26,6 +26,12 @@
 //     intents planned, run and exported, every shown node, binding and value equal to the export
 //     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
 //     and no request off the page, a stale result cleared, the route opened directly
+//   - every game (a live entry tagged `game`) is played, in the dark theme at both widths: drawn
+//     by three.js, started by a key on the desktop and by a press on the canvas on a phone, its keys never taken by
+//     the page's shortcuts (R reseeds, D restores the defaults, arrows change the plate), every
+//     player's view rendered, a hint counted, a key in a form control left to it, a race won along
+//     the way out by keys alone, the next maze opened with Enter, the one- and two-player layouts
+//     raced, and full screen giving the canvas more room
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
@@ -56,9 +62,9 @@ const opt = (name, fallback) => {
 const DIST = resolve(opt('--dist', 'dist'));
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,experiments,layout,workflow: run those sections alone
+// --only collection,wings,planned,plates,data,labs,figures,flow,experiments,layout,workflow,games: run those sections alone
 // (each still in both themes and both widths). The default runs every section; CI and verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments', 'layout', 'workflow'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments', 'layout', 'workflow', 'games'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -171,6 +177,8 @@ const live = model.entries.filter((e) => e.status === 'live');
 // the experiments: live plates that ask for a guess first, which their entry tags `experiment`;
 // a capability alone does not make one (one-euro-filter computes with one and asks nothing)
 const experiments = live.filter((e) => e.tags.includes('experiment'));
+// the games: live plates their entry tags `game`, played with real keys and taps
+const games = live.filter((e) => e.tags.includes('game'));
 const planned = model.entries.filter((e) => e.status === 'planned');
 const labs = model.labs.filter((l) => l.entries.filter((id) => live.some((e) => e.id === id)).length >= 2);
 // figure pages exist only once their chapter is reviewed and their plate is live and tested
@@ -599,6 +607,116 @@ try {
         // a picture for the run's artefacts, not a check: the viewport like every other screenshot
         // here (a full-page capture timed out on a loaded machine and ended the whole run)
         if (SHOTS) await p.screenshot({ path: join(SHOTS, `experiment-${theme}-${w}-${e.id}.png`), fullPage: false });
+      }
+
+      // the games: drawn by three.js, started, played to a win with keys alone, the next maze
+      for (const e of (section('games') && theme === 'dark' ? share(games) : [])) {
+        const where = `${label} game ${e.id}`;
+        const players = desktop ? 3 : 2;
+        // a small maze from above (the keys then point on the map) and a slow rival
+        const url = `${base}#/p/${e.id}?players=${players}&size=5&camera=above&rivalSpeed=0.5&seed=7`;
+        await p.goto(url, { waitUntil: 'load' });
+        const canvas = p.locator('#stage canvas');
+        const data = () => canvas.evaluate((c) => ({ ...c.dataset }));
+        const until = (test, ms = READOUT_MS) => p.waitForFunction(test, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'ready')) { fail(where, 'never ready to play'); continue; }
+        if ((await data()).renderer !== 'three') fail(where, 'not drawn by three.js (no WebGL 2?)');
+        const hash = await p.evaluate(() => location.hash);
+        if (desktop) await p.keyboard.press('KeyD');
+        else await canvas.click({ position: { x: 40, y: 40 } });
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'play')) { fail(where, `a ${desktop ? 'key' : 'press'} did not start the race`); continue; }
+        // the views differ: a camera per player, each its own picture
+        const views = await canvas.evaluate((c, n) => {
+          const g = c.getContext('2d');
+          const at = n === 3 ? [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75]] : [[0.5, 0.25], [0.5, 0.75]];
+          return at.map(([x, y]) => {
+            const d = g.getImageData(Math.round(c.width * x) - 40, Math.round(c.height * y) - 40, 80, 80).data;
+            let sum = 0;
+            let sq = 0;
+            for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; sum += v; sq += v * v; }
+            const n4 = d.length / 4;
+            return Math.sqrt(sq / n4 - (sum / n4) ** 2);
+          });
+        }, players);
+        if (views.some((sd) => sd < 4)) fail(where, `a player's view is flat (deviation ${views.map((v) => v.toFixed(1)).join(', ')})`);
+        // a hint is counted; R (reseed) and a shortcut key during a race stay the game's
+        await p.keyboard.press('KeyQ');
+        await p.keyboard.press('KeyR');
+        await p.keyboard.press('KeyG');
+        if (!await until(() => /1 hints/.test(document.querySelector('#main dl [data-readout="P1 steps"] dd')?.textContent ?? ''))) fail(where, 'the hint key was not counted');
+        // a key typed into a form control is the control's, never the game's
+        const focused = await p.evaluate(() => {
+          const select = document.querySelector('#main select');
+          if (!select) return false;
+          window.__typed = 'never seen';
+          select.addEventListener('keydown', (k) => { window.__typed = k.defaultPrevented ? 'taken' : 'kept'; }, { once: true });
+          select.focus();
+          return true;
+        });
+        if (focused) await p.keyboard.press('KeyD');
+        const verdictTyped = focused ? await p.evaluate(() => window.__typed) : 'not tried: no select';
+        if (verdictTyped !== 'kept') fail(where, `a key in a select was ${verdictTyped}`);
+        await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+        // the focused control scrolled the page; the stage runs only while it is on screen
+        await canvas.scrollIntoViewIfNeeded();
+        // player 1 walks the way out, one cell a key, by W A S D alone
+        const key = { R: 'KeyD', L: 'KeyA', D: 'KeyS', U: 'KeyW' };
+        let moves = 0;
+        for (; moves < 60; moves++) {
+          const st = await data();
+          if (st.phase !== 'play' || !st.way) break;
+          const k = key[st.way[0]];
+          await p.keyboard.down(k);
+          const moved = await p.waitForFunction((c) => document.querySelector('#stage canvas')?.dataset.cell !== c, st.cell, { timeout: 15000, polling: 30 }).then(() => true, () => false);
+          await p.keyboard.up(k);
+          if (!moved) break;
+        }
+        const end = await data();
+        if (end.phase !== 'won') fail(where, `the race was not won by keys (${moves} moves, at cell ${end.cell}, way ${end.way})`);
+        if (await p.evaluate(() => location.hash) !== hash) fail(where, `a game key reached the page's shortcuts: ${hash} became ${await p.evaluate(() => location.hash)}`);
+        if (!(await p.locator('#main dl [data-readout="P1 wins"] dd').textContent().catch(() => ''))?.startsWith('1')) fail(where, 'no win read out for player 1');
+        // the next maze opens once the hands have had time off the keys (real time, not frames)
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.next === 'ready')) fail(where, 'the next maze never became ready');
+        await p.keyboard.press('Enter');
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.round === '1')) fail(where, 'Enter did not open the next maze');
+        if (SHOTS) await p.screenshot({ path: join(SHOTS, `game-${theme}-${w}-${e.id}.png`), fullPage: false });
+        log(`${where}: won in ${moves} moves`);
+        // a card of the running wall shows the maze and takes no key from the page: the race
+        // never starts there, and / still reaches the page's search
+        await p.goto(`${base}#/3d?view=running`, { waitUntil: 'load' });
+        await p.locator(`main [data-thumb="${e.id}"]`).scrollIntoViewIfNeeded();
+        const card = `main [data-live="${e.id}"] canvas`;
+        if (!await until(() => !!document.querySelector('main [data-live="maze-runner"] canvas')?.dataset.phase)) fail(where, 'no running card of the game');
+        else {
+          await p.keyboard.press('KeyW');
+          await p.keyboard.press('Enter');
+          await p.waitForTimeout(800);
+          const phase = await p.locator(card).evaluate((c) => c.dataset.phase).catch(() => '');
+          if (phase !== 'ready') fail(where, `a key on the running wall reached the game's card (phase ${phase})`);
+          await p.keyboard.press('Slash');
+          const searched = await p.evaluate(() => /search/.test(document.activeElement?.id ?? ''));
+          if (!searched) fail(where, 'with the game card on the page, / no longer reaches the search');
+        }
+        if (!desktop) continue;
+        // the other layouts: one player with the whole map in a corner, two side by side without it
+        for (const q of ['players=1&map=full', 'players=2&map=none&camera=eyes']) {
+          await p.goto(`${base}#/p/${e.id}?${q}&size=6&seed=3`, { waitUntil: 'load' });
+          // the same plate remounts on a new hash: wait for the fresh game, round 0, not the last one
+          if (!await until(() => { const d = document.querySelector('#stage canvas')?.dataset; return d?.phase === 'ready' && d.round === '0'; })) { fail(where, `${q}: never ready`); continue; }
+          await p.keyboard.press('KeyW');
+          if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'play')) fail(where, `${q}: no race`);
+          if ((await data()).renderer !== 'three') fail(where, `${q}: not drawn by three.js`);
+        }
+        // full screen (the plate view with its readouts column, src/core/layout.ts) gives the
+        // canvas more room than the page did: the stage remounts at the size it now has
+        const before = await canvas.evaluate((c) => c.getBoundingClientRect().height);
+        await p.keyboard.press('KeyF');
+        const fuller = await p.waitForFunction((b) => {
+          const c = document.querySelector('#stage canvas');
+          return !!document.fullscreenElement && !!c && c.getBoundingClientRect().height > b + 24;
+        }, before, { timeout: 15000, polling: 100 }).then(() => true, () => false);
+        if (!fuller) fail(where, `full screen kept the canvas at ${before}px of ${h}`);
+        await p.evaluate(() => document.fullscreenElement && document.exitFullscreen());
       }
 
       // a reader's own data (ADR 0010): refused with its row named, attached, run on, announced as

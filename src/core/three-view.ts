@@ -1,0 +1,85 @@
+// The stage's three.js path (PlateCode.mode 'three'): the one place that makes a WebGLRenderer.
+// The stage gives such a plate a 2D canvas like any other; a ThreeView renders a scene off screen
+// and copies it into a rectangle of that canvas, so labels are drawn over it with p5, several
+// cameras share one picture, and PNG export and thumbnails work as everywhere else.
+import { ACESFilmicToneMapping, HalfFloatType, PCFShadowMap, PerspectiveCamera, Scene, Vector2, WebGLRenderer, WebGLRenderTarget } from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { Quality } from './quality';
+
+/**
+ * Caps every channel before the bloom. A light that comes very close to a surface (two walkers
+ * passing through each other) gives a pixel thousands of times too bright, and the bloom would
+ * spread it over the whole view as a white fog.
+ */
+export const BRIGHTEST = 4;
+const CLAMP = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(min(c.rgb, vec3(${BRIGHTEST.toFixed(1)})), c.a); }`,
+};
+
+export interface Place { x: number; y: number; w: number; h: number }
+export interface Bloom { strength: number; radius: number; threshold: number }
+
+export class ThreeView {
+  readonly quality: Quality;
+  private readonly composer: EffectComposer;
+  private readonly pass: RenderPass;
+  private size = '';
+
+  private constructor(readonly renderer: WebGLRenderer, bloom: Bloom) {
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
+    // the composer's target is multisampled: the canvas's own antialiasing does not reach it
+    this.composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
+    this.pass = new RenderPass(new Scene(), new PerspectiveCamera());
+    const glow = new UnrealBloomPass(new Vector2(1, 1), bloom.strength, bloom.radius, bloom.threshold);
+    this.composer.addPass(this.pass);
+    this.composer.addPass(new ShaderPass(CLAMP));
+    this.composer.addPass(glow);
+    this.composer.addPass(new OutputPass());
+    this.quality = new Quality((level) => { glow.enabled = level.bloom; });
+  }
+
+  /** A view, or null where the browser has no WebGL 2 (and in the node tests). */
+  static open(bloom: Bloom): ThreeView | null {
+    if (typeof WebGL2RenderingContext === 'undefined') return null;
+    try {
+      return new ThreeView(new WebGLRenderer({ powerPreference: 'high-performance' }), bloom);
+    } catch {
+      return null;
+    }
+  }
+
+  /** Render the scene through `camera` into `at` (CSS pixels) of a 2D canvas of this density. */
+  render(scene: Scene, camera: PerspectiveCamera, into: CanvasRenderingContext2D, at: Place, density: number): void {
+    const k = density * this.quality.level.scale;
+    const w = Math.max(1, Math.round(at.w * k));
+    const h = Math.max(1, Math.round(at.h * k));
+    if (this.size !== `${w}x${h}`) {
+      this.size = `${w}x${h}`;
+      this.renderer.setSize(w, h, false);
+      this.composer.setSize(w, h);
+    }
+    this.pass.scene = scene;
+    this.pass.camera = camera;
+    camera.aspect = at.w / at.h;
+    camera.updateProjectionMatrix();
+    this.composer.render();
+    into.drawImage(this.renderer.domElement, at.x, at.y, at.w, at.h);
+  }
+
+  dispose(): void {
+    this.composer.passes.forEach((p) => p.dispose());
+    this.composer.dispose();
+    this.renderer.dispose();
+    // a browser allows few contexts: give this one back now, not when it is collected
+    this.renderer.forceContextLoss();
+  }
+}

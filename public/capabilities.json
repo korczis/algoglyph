@@ -6390,6 +6390,619 @@
       },
       "summary": "A* search: Dijkstra's queue ordered by g + h. With h = 0 it expands exactly what Dijkstra expands; an informed h is used only when the input proves it admissible. Reads a WeightedDigraph (parameters start, target, heuristic), answers a PathResult. Preconditions: finite_weights, nonnegative_weights. Guarantees: optimal_cost, expansions_counted.",
       "title": "A*"
+    },
+    {
+      "catalogue": [
+        "maze-runner"
+      ],
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "empty_maze",
+                "description": "A side of 0 cells.",
+                "type": "string"
+              },
+              {
+                "const": "maze_too_large",
+                "description": "A side longer than `MAX_SIDE`, or more than `MAX_CELLS` cells.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_seed",
+                "description": "The seed is larger than `MAX_SEED`.",
+                "type": "string"
+              },
+              {
+                "const": "cell_outside",
+                "description": "The start or the goal lies outside the maze.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_size",
+                "description": "A cell or wall of 0 pixels.",
+                "type": "string"
+              },
+              {
+                "const": "picture_too_large",
+                "description": "More than `MAX_PIXELS` pixels.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_color",
+                "description": "Not a CSS colour.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "empty_maze"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "maze_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_seed"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "cell_outside"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_size"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "picture_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_color"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "algorithm": "wilson",
+            "cell_size": 8,
+            "contract_version": 1,
+            "format": "ascii",
+            "height": 8,
+            "seed": 4242,
+            "solution": true,
+            "wall_size": 2,
+            "width": 12
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "algorithm": "wilson",
+            "cell_size": 8,
+            "contract_version": 1,
+            "format": "cells",
+            "height": 8,
+            "seed": 4242,
+            "solution": true,
+            "wall_size": 2,
+            "width": 12
+          },
+          "name": "reference-cells"
+        },
+        {
+          "input": {
+            "algorithm": "wilson",
+            "cell_size": 8,
+            "contract_version": 1,
+            "format": "links",
+            "height": 8,
+            "seed": 4242,
+            "solution": true,
+            "wall_size": 2,
+            "width": 12
+          },
+          "name": "reference-links"
+        },
+        {
+          "input": {
+            "algorithm": "wilson",
+            "cell_size": 8,
+            "contract_version": 1,
+            "format": "png",
+            "height": 8,
+            "seed": 4242,
+            "solution": true,
+            "wall_size": 2,
+            "width": 12
+          },
+          "name": "reference-png"
+        }
+      ],
+      "id": "algoglyph.maze.generate",
+      "input_schema": {
+        "$defs": {
+          "Algorithm": {
+            "description": "How the maze is carved.",
+            "oneOf": [
+              {
+                "const": "aldous-broder",
+                "description": "A random walk over the whole grid that opens a passage into every cell it enters first.",
+                "type": "string"
+              },
+              {
+                "const": "binary",
+                "description": "Every cell opens right or down, by a coin.",
+                "type": "string"
+              },
+              {
+                "const": "sidewinder",
+                "description": "Every row is cut into runs, and each run opens down from one random cell.",
+                "type": "string"
+              },
+              {
+                "const": "wilson",
+                "description": "Loop-erased random walks, each from a cell outside the maze until it meets the maze.",
+                "type": "string"
+              }
+            ]
+          },
+          "Format": {
+            "description": "The form the maze is answered in.",
+            "oneOf": [
+              {
+                "const": "ascii",
+                "description": "Text, `+---+` art.",
+                "type": "string"
+              },
+              {
+                "const": "cells",
+                "description": "Passages per cell, the order they were carved in, distances and the route.",
+                "type": "string"
+              },
+              {
+                "const": "links",
+                "description": "Every passage both ways as coordinate pairs.",
+                "type": "string"
+              },
+              {
+                "const": "png",
+                "description": "A picture of two colours, base64.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.maze.generate`.",
+        "properties": {
+          "algorithm": {
+            "$ref": "#/$defs/Algorithm",
+            "default": "aldous-broder",
+            "description": "aldous-broder when absent."
+          },
+          "cell_size": {
+            "default": 80,
+            "description": "Pixels of a cell's side (png only); 80 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "color_cell": {
+            "default": "#fff",
+            "description": "Any CSS colour (png only); #fff when absent.",
+            "type": "string"
+          },
+          "color_wall": {
+            "default": "#000",
+            "description": "Any CSS colour (png only); #000 when absent.",
+            "type": "string"
+          },
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "format": {
+            "$ref": "#/$defs/Format",
+            "default": "ascii",
+            "description": "ascii when absent."
+          },
+          "goal": {
+            "default": null,
+            "description": "Where the solution ends; the last cell when absent.",
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "height": {
+            "default": 5,
+            "description": "Cells down, 1 to 1000; 5 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "seed": {
+            "default": 0,
+            "description": "0 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "solution": {
+            "default": false,
+            "description": "Mark the solution in the text (ascii only).",
+            "type": "boolean"
+          },
+          "start": {
+            "default": [
+              0,
+              0
+            ],
+            "description": "Where distances are measured from; [0, 0] when absent.",
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "wall_size": {
+            "default": 20,
+            "description": "Pixels of a wall's thickness (png only); 20 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "width": {
+            "default": 5,
+            "description": "Cells across, 1 to 1000; 5 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "title": "MazeRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_cells": 65536,
+        "max_pixels": 33554432,
+        "max_request_bytes": 1048576,
+        "max_seed": 9007199254740991,
+        "max_side": 1000
+      },
+      "output_schema": {
+        "$defs": {
+          "Algorithm": {
+            "description": "How the maze is carved.",
+            "oneOf": [
+              {
+                "const": "aldous-broder",
+                "description": "A random walk over the whole grid that opens a passage into every cell it enters first.",
+                "type": "string"
+              },
+              {
+                "const": "binary",
+                "description": "Every cell opens right or down, by a coin.",
+                "type": "string"
+              },
+              {
+                "const": "sidewinder",
+                "description": "Every row is cut into runs, and each run opens down from one random cell.",
+                "type": "string"
+              },
+              {
+                "const": "wilson",
+                "description": "Loop-erased random walks, each from a cell outside the maze until it meets the maze.",
+                "type": "string"
+              }
+            ]
+          },
+          "Output": {
+            "description": "The maze in the form asked for.",
+            "oneOf": [
+              {
+                "properties": {
+                  "format": {
+                    "const": "ascii",
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "format",
+                  "text"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "carved": {
+                    "description": "The passages in the order they were carved, as two cell indices.",
+                    "items": {
+                      "items": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "distance": {
+                    "description": "Steps from the start, per cell.",
+                    "items": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "format": {
+                    "const": "cells",
+                    "type": "string"
+                  },
+                  "open": {
+                    "description": "Per cell: 1 a passage right, 2 a passage down, 3 both.",
+                    "items": {
+                      "maximum": 255,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "route": {
+                    "description": "The cell indices from the start to the goal, both included.",
+                    "items": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "format",
+                  "open",
+                  "carved",
+                  "distance",
+                  "route"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "format": {
+                    "const": "links",
+                    "type": "string"
+                  },
+                  "links": {
+                    "items": {
+                      "items": {
+                        "items": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "x": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "y": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "format",
+                  "x",
+                  "y",
+                  "links"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "base64": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "const": "png",
+                    "type": "string"
+                  },
+                  "height": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "width": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "format",
+                  "width",
+                  "height",
+                  "base64"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.maze.generate`.",
+        "properties": {
+          "algorithm": {
+            "$ref": "#/$defs/Algorithm"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dead_ends": {
+            "description": "Cells with one passage.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "height": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "output": {
+            "$ref": "#/$defs/Output"
+          },
+          "passages": {
+            "description": "Always the cells minus one.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "solution_steps": {
+            "description": "Steps from the start to the goal along the only route.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "walk_steps": {
+            "description": "Steps the generator's random walks took; 0 for binary and sidewinder.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "width": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "width",
+          "height",
+          "algorithm",
+          "seed",
+          "passages",
+          "dead_ends",
+          "walk_steps",
+          "solution_steps",
+          "output"
+        ],
+        "title": "MazeResult",
+        "type": "object"
+      },
+      "rules": {
+        "aldous-broder": "a random walk opens a passage into every cell it enters for the first time",
+        "binary": "each cell opens right or down by a coin; the last column only down, the last row only right",
+        "coordinates": "[x, y], x to the right and y downwards from 0; a cell's index is y * width + x",
+        "maze": "a spanning tree of the grid: cells - 1 passages, one route between any two cells",
+        "randomness": "SplitMix64 from the seed; the same request gives the same maze on every target",
+        "sidewinder": "each row is cut into runs by a coin, each run opens down from one random cell; the last row is one run",
+        "wilson": "loop-erased random walks from random cells outside the maze until each meets it"
+      },
+      "summary": "Carve a seeded maze with the binary tree, sidewinder, Aldous-Broder or Wilson generator, solve it from a start to a goal, and answer it as text, cells, links or a PNG.",
+      "title": "A perfect maze and its solution"
     }
   ],
   "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",

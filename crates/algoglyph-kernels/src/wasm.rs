@@ -10,7 +10,7 @@
 //!
 //! This is the fluid's part, behind the `fluids` feature. Each other kernel keeps its own beside
 //! its code, behind its own feature: `ag_sort_*` in `sorting/abi.rs`, `ag_path_*` in
-//! `pathfinding/abi.rs`, `ag_euro_*` in `filter/abi.rs`.
+//! `pathfinding/abi.rs`, `ag_euro_*` in `filter/abi.rs`, `ag_maze_*` in `maze/abi.rs`.
 
 use crate::fluids::{scenario, Fluid};
 
