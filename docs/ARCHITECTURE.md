@@ -211,6 +211,55 @@ The table runs the first; the filter runs the same way with its own id and fixtu
 | MCP (stdio) | `algoglyph capabilities mcp`; `node examples/pathfinding/mcp-client.mjs` is a client of it |
 | Majordomus | blocked on Majordomus 1.5.0: a repository cannot register an executable capability, and its recipe is withheld from machine surfaces (ADR 0013) |
 
+### Workflow: intent → plan → run
+
+`#/workflow` (`src/workflow/`) turns a sentence into a plan of declared steps and runs it, in the
+browser; the same four capabilities serve an MCP client. One implementation of each part, in
+`crates/algoglyph-kernels/src/workflow/` (feature `workflow`), reached by the page through wasm
+in a Web Worker (`ag_wfsearch_*`, `ag_wfinterp_*`, `ag_wfplan_*`, `ag_wfrun_*`) and by every
+other caller through the registry (`crates/algoglyph-runtime/src/workflow.rs`).
+
+| Kind | What | Where |
+|------|------|-------|
+| Declared | steps (id, version, label, typed ports, parameters and their options, preconditions, guarantees, executor, plate), result types and their renderers, the expansion metric, goals, fixtures, examples, the interpreter's phrases | `crates/algoglyph-kernels/src/workflow/catalogue.json`; executors in `runner.rs` `EXECUTORS` |
+| Derived at build | `public/capabilities.json` (the four tools and one capability per step that reads one input, titled by the catalogue's label), the MCP tool list and schemas, the wasm module the page loads; the gate `Catalogue::check` refuses a declared step without a registered executor and the reverse, and a fixture whose bytes do not match its digest | `just capabilities`, `capabilities export --check`, `scripts/wasm.sh` |
+| Inferred | the normalised intent from text or an explicit mode (`intent.rs`); the input's facts from its data (`digraph.rs`: `directed`, `finite_weights`, `nonnegative_weights`, `no_geometry`, `has_coordinates`, `euclidean_admissible`) | at run time, in the kernel |
+| Derived at run time | the plan (`planner.rs`: steps chosen by types, preconditions and options, ties by capability id, rules version `RULES_VERSION`), its validation (`runner.rs` `validate`, the one validator), the identity (SHA-256 of the plan's JSON with `identity` empty), the run and every value; on the page the layers, node states, result view by renderer and the export (`src/workflow/model.ts`) | the kernel, and `src/workflow/screen.ts` drawing it |
+
+The plan is its own document (`algoglyph.workflow-plan/v1`) and not a flow graph
+(`algoglyph.graph/v1`): the flow's one validator, `check()` in `src/flow/graph.ts`, is
+TypeScript, and the MCP host is the Rust binary; using it would mean a Node MCP server or a
+second validator in Rust. The plan keeps the flow's conventions instead: Kahn's order with ties
+by node id, refusals that name the node and the condition, and no cycle repaired.
+
+A CSV row is one directed edge `from → to`. A data precondition (`nonnegative_weights` for both
+searches) is checked when the data is read, and again right before the node; a step whose
+precondition fails does not run. Without coordinates no admissible estimate is known, so A*
+runs with h = 0 and expands exactly what Dijkstra expands, which the plan states at the node.
+The reference plans and runs over the sample map are committed under
+`crates/algoglyph-kernels/fixtures/workflow/` (`just workflow-fixtures`); the wasm build
+reproduces them byte for byte (`test/workflow.test.ts`), the official MCP SDK does too
+(`examples/workflow/mcp-client.mjs`), and the browser gate compares the screen and its export
+with them (`scripts/lib/audit-workflow.mjs`).
+
+#### Workflow over MCP (Claude Code)
+
+Build the binary once, then register it with Claude Code from the repository's root:
+
+```sh
+cargo build --release -p algoglyph-cli
+claude mcp add algoglyph -- "$PWD/target/release/algoglyph" capabilities mcp
+claude mcp list            # algoglyph: … capabilities mcp - ✓ Connected
+```
+
+In Claude Code the tools are `algoglyph_workflow_search` (the catalogue), `_interpret` (a
+sentence to the normalised intent), `_plan` (intent and input to the validated DAG with its
+reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
+(`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
+`{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
+An export from the page is a `_run` request as it stands (`request`). Remove it with
+`claude mcp remove algoglyph`.
+
 ### Charts
 
 A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named series of
