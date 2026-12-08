@@ -30,7 +30,7 @@ labs:
     engine: tree
   - id: union-find
     title: Union-find lab
-    summary: Quick-find, quick-union, weighted quick-union and path compression on the same connections, with the measured array accesses per union as the number of sites grows; a curve whose next run would outgrow one frame stops there and says so.
+    summary: Quick-find, quick-union, weighted quick-union, path compression and union by rank on the same connections, with the measured array accesses per union as the number of sites grows; a curve whose next run would outgrow one frame stops there and says so.
     engine: tree
   - id: stochastic-search
     title: Stochastic search lab

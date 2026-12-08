@@ -17,6 +17,7 @@ import { shape } from '../src/engines/tree/scene';
 import { NIL, SHAPES, trace, workload, type Store, type TreeKernel } from '../src/engines/tree/trace';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
+import { asPinned } from './support/tree-pins';
 
 installBrowserStubs();
 
@@ -140,7 +141,8 @@ describe('word tries: alphabet size', () => {
 });
 
 describe('the tree engine at the defaults is what it was before the alphabet control', () => {
-  // recorded on the code before the control existed (S5 779097a)
+  // recorded on the code before the control existed (S5 779097a), its input select
+  // offering the shapes test/support/tree-pins.ts names: one added since leaves it as it was
   const TRIES_PARAMS = '553f632f753e35d2';
 
   it('every tree kernel draws the same input and records the same trace, the default given or not', () => {
@@ -162,7 +164,7 @@ describe('the tree engine at the defaults is what it was before the alphabet con
   }, 120_000);
 
   it('the word tries offer the same controls as before, the new one aside', () => {
-    expect(hash(TRIES.map((id) => [id, plateOf(id).params.filter((d) => d.key !== KEY)]))).toBe(TRIES_PARAMS);
+    expect(hash(TRIES.map((id) => [id, asPinned(plateOf(id).params.filter((d) => d.key !== KEY), 'words')]))).toBe(TRIES_PARAMS);
   });
 
   it('the word tries read the same at their defaults, the default given or not', async () => {
