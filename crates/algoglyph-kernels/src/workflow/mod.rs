@@ -65,6 +65,11 @@ pub const MAX_EDGES: usize = 10_000;
 pub const MAX_NAME_CHARS: usize = 64;
 /// The longest intent text the interpreter reads, in characters.
 pub const MAX_INTENT_CHARS: usize = 2_000;
+/// The largest edge cost accepted, in absolute value. Past 2^53 a float no longer holds every
+/// integer, and a bound keeps every path sum finite: `MAX_EDGES * MAX_COST` is far below
+/// `f64::MAX`, so a search never adds up to infinity and reports a wrong "no path".
+pub const MAX_COST: f64 = 1e15;
+const _: () = assert!(MAX_EDGES as f64 * MAX_COST < f64::MAX / 2.0);
 /// Two path costs compare equal when they differ by at most this much relative to the larger.
 pub const COST_TOLERANCE: f64 = 1e-9;
 
@@ -136,11 +141,14 @@ pub enum Reason {
     InputMismatch,
     /// The plan's identity is not the hash of its content.
     IdentityMismatch,
+    /// The plan misstates what it runs: a node's endpoints are not the intent's, its order is not
+    /// the one its bindings give, or its input summary is not the input's.
+    InvalidPlan,
 }
 
 impl Reason {
     /// Every reason, in declaration order (the capabilities' descriptors list them).
-    pub const ALL: [Reason; 22] = [
+    pub const ALL: [Reason; 23] = [
         Reason::MalformedRequest,
         Reason::RequestTooLarge,
         Reason::UnsupportedVersion,
@@ -163,6 +171,7 @@ impl Reason {
         Reason::InvalidParam,
         Reason::InputMismatch,
         Reason::IdentityMismatch,
+        Reason::InvalidPlan,
     ];
 }
 

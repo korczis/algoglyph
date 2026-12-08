@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
-use super::{refuse, sha256, ContractError, Reason, MAX_EDGES, MAX_NAME_CHARS};
+use super::{refuse, sha256, ContractError, Reason, MAX_COST, MAX_EDGES, MAX_NAME_CHARS};
 
 /// One directed edge.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -146,8 +146,8 @@ impl Digraph {
             let at = format!("graph.edges[{k}]");
             name(&e.from).map_err(|m| ContractError::new(Reason::InvalidGraph, Some(&at), m))?;
             name(&e.to).map_err(|m| ContractError::new(Reason::InvalidGraph, Some(&at), m))?;
-            if !e.cost.is_finite() {
-                return refuse(Reason::InvalidGraph, &at, "the cost is not a finite number");
+            if !e.cost.is_finite() || e.cost.abs() > MAX_COST {
+                return refuse(Reason::InvalidGraph, &at, format!("the cost is not a finite number of at most {MAX_COST:e} in size"));
             }
         }
         let source = sha256::hex(serde_json::to_string(g).expect("a graph serialises").as_bytes());
@@ -155,15 +155,23 @@ impl Digraph {
         Digraph::build(source, g.edges.clone(), origin, &g.coordinates)
     }
 
+    /// The text an edge table is read and named by: without a leading byte-order mark, with
+    /// CRLF line ends as LF. The same file saved on any system has one digest.
+    pub fn normalise(text: &str) -> String {
+        text.strip_prefix('\u{feff}').unwrap_or(text).replace("\r\n", "\n")
+    }
+
     /// An edge table: the header `from,to,cost`, then one directed edge per row. Blank lines and
-    /// lines starting with `#` are skipped. A refusal names the line and the field.
+    /// lines starting with `#` are skipped. A refusal names the line and the field. The digest is
+    /// of the normalised text (`normalise`).
     pub fn from_csv(text: &str) -> Result<Self, ContractError> {
+        let text = &Self::normalise(text);
         let mut lines = text.split('\n').enumerate().map(|(i, l)| (i + 1, l.strip_suffix('\r').unwrap_or(l)));
         let mut lines = lines.by_ref().filter(|(_, l)| !l.trim().is_empty() && !l.trim_start().starts_with('#'));
         let Some((hl, header)) = lines.next() else {
             return refuse(Reason::InvalidCsv, "csv", "the table is empty; it needs the header from,to,cost and at least one row");
         };
-        let cols: Vec<String> = header.split(',').map(|c| c.trim().trim_start_matches('\u{feff}').to_lowercase()).collect();
+        let cols: Vec<String> = header.split(',').map(|c| c.trim().to_lowercase()).collect();
         if cols != ["from", "to", "cost"] {
             return refuse(Reason::InvalidCsv, &format!("line {hl}"), format!("the header is '{}'; it must be from,to,cost", header.trim()));
         }
@@ -186,6 +194,13 @@ impl Digraph {
             let cost = decimal(f[2]).ok_or_else(|| {
                 ContractError::new(Reason::InvalidCsv, Some(&format!("{at}, cost")), format!("'{}' is not a finite plain decimal", f[2]))
             })?;
+            if cost.abs() > MAX_COST {
+                return refuse(
+                    Reason::InvalidCsv,
+                    &format!("{at}, cost"),
+                    format!("{at} ({} → {}) costs {}; a cost is at most {MAX_COST:e} in size, so that every path sum stays exact and finite", f[0], f[1], f[2]),
+                );
+            }
             edges.push(EdgeIn { from: f[0].into(), to: f[1].into(), cost });
             origin.push(at);
         }

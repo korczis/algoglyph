@@ -32,7 +32,17 @@ impl Datum {
         }
     }
 
-    /// What a run reports of the value; a table's text is not repeated, its digest is.
+    /// What a run reports of a node's value: a table or a graph by its digest and counts, never
+    /// its rows or vertex names, so a run's record (and a page's export of it) carries no reader
+    /// data beyond the answer; a result in full.
+    pub fn report(&self) -> Value {
+        match self {
+            Datum::Graph(g) => json!({ "sha256": g.source, "vertices": g.vertices.len(), "edges": g.edges.len(), "facts": g.facts }),
+            other => other.to_json(),
+        }
+    }
+
+    /// The value in full; a table's text is not repeated, its digest is.
     pub fn to_json(&self) -> Value {
         match self {
             Datum::Table { sha256, rows, text } => json!({ "sha256": sha256, "rows": rows, "bytes": text.len() }),
@@ -153,7 +163,7 @@ thread_local! {
     pub static CALLS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
-type Inputs = BTreeMap<String, Vec<(String, Datum)>>;
+pub(super) type Inputs = BTreeMap<String, Vec<(String, Datum)>>;
 type Executor = fn(&StepDecl, &PlanNode, &Inputs) -> Result<Datum, ContractError>;
 
 /// Every executor this build registers, by the name a step declares.
@@ -225,15 +235,21 @@ fn exec_dijkstra(step: &StepDecl, node: &PlanNode, inputs: &Inputs) -> Result<Da
     Ok(path_result(step, node, g, s, t, &|_| 0.0, None))
 }
 
-fn exec_astar(step: &StepDecl, node: &PlanNode, inputs: &Inputs) -> Result<Datum, ContractError> {
+pub(super) fn exec_astar(step: &StepDecl, node: &PlanNode, inputs: &Inputs) -> Result<Datum, ContractError> {
     let g = graph_of(inputs);
     let (s, t) = endpoints(g, node)?;
     let h = node.params["heuristic"].clone();
-    if h == "euclidean" {
-        let est = euclidean(g, t);
-        Ok(path_result(step, node, g, s, t, &est, Some(h)))
-    } else {
-        Ok(path_result(step, node, g, s, t, &|_| 0.0, Some(h)))
+    match h.as_str() {
+        "euclidean" => {
+            let est = euclidean(g, t);
+            Ok(path_result(step, node, g, s, t, &est, Some(h)))
+        }
+        "zero" => Ok(path_result(step, node, g, s, t, &|_| 0.0, Some(h))),
+        other => refuse(
+            Reason::InvalidParam,
+            &format!("nodes.{}.params.heuristic", node.id),
+            format!("{} (node {}) has no estimate '{other}'; it did not run", step.label, node.id),
+        ),
     }
 }
 
@@ -409,6 +425,21 @@ pub fn validate(cat: &Catalogue, plan: &Plan) -> Result<Validated, ContractError
     if plan.identity != plan.content_identity() {
         return refuse(Reason::IdentityMismatch, "plan.identity", "the identity is not the hash of the plan's content: the plan was changed after it was made");
     }
+    // a plan whose identity was redone after an edit is still held to what it says it runs
+    if order != plan.order {
+        return refuse(Reason::InvalidPlan, "plan.order", format!("the order {} is not {}, the one its bindings give", plan.order.join(", "), order.join(", ")));
+    }
+    for n in &plan.nodes {
+        for (p, want) in [("start", &plan.intent.start), ("target", &plan.intent.target)] {
+            if n.params.get(p).is_some_and(|v| v != want) {
+                return refuse(
+                    Reason::InvalidPlan,
+                    &format!("nodes.{}.params.{p}", n.id),
+                    format!("node {} searches with {p} '{}', but the intent's {p} is '{want}'", n.id, n.params[p]),
+                );
+            }
+        }
+    }
     Ok(Validated { order })
 }
 
@@ -473,7 +504,7 @@ pub fn execute(cat: &Catalogue, plan: &Plan, order: &[String], input: Datum) -> 
             id: id.clone(),
             step: step.id.clone(),
             status: "done".into(),
-            outputs: [(step.outputs[0].id.clone(), out.to_json())].into_iter().collect(),
+            outputs: [(step.outputs[0].id.clone(), out.report())].into_iter().collect(),
         });
         values.insert(PortRef { node: id.clone(), port: step.outputs[0].id.clone() }, out);
     }
@@ -494,6 +525,22 @@ pub fn run(cat: &Catalogue, req: &RunRequest) -> Result<RunResult, ContractError
     check_version(req.contract_version)?;
     let v = validate(cat, &req.plan)?;
     let resolved = planner::resolve(cat, &req.input)?;
+    let (have, said) = (&resolved.summary, &req.plan.input);
+    if (&have.sha256, &have.type_id) == (&said.sha256, &said.type_id) && (&have.facts, have.vertices, have.edges) != (&said.facts, said.vertices, said.edges) {
+        return refuse(
+            Reason::InvalidPlan,
+            "plan.input",
+            format!(
+                "the plan says its input has {} vertices, {} edges and facts {}; it has {}, {} and {}",
+                said.vertices,
+                said.edges,
+                said.facts.join(", "),
+                have.vertices,
+                have.edges,
+                have.facts.join(", ")
+            ),
+        );
+    }
     if (&resolved.summary.sha256, &resolved.summary.type_id) != (&req.plan.input.sha256, &req.plan.input.type_id) {
         return refuse(
             Reason::InputMismatch,
@@ -517,7 +564,7 @@ pub fn run(cat: &Catalogue, req: &RunRequest) -> Result<RunResult, ContractError
         input: input_json,
         nodes,
         result_type: result.type_id().into(),
-        result: result.to_json(),
+        result: result.report(),
     })
 }
 

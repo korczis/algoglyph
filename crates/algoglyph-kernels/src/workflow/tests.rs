@@ -492,6 +492,98 @@ fn search_ranks_steps_and_every_entry_point_answers_an_envelope() {
     }
 }
 
+/// Review of #19: a run's record (what the page exports) carries no reader rows and no vertex
+/// name beyond the answer's path and endpoints.
+#[test]
+fn a_run_reports_the_graph_by_digest_and_counts_never_its_rows() {
+    let csv = "from,to,cost\nPraha,Jihlava,130\nJihlava,Brno,90\nOstrava,Olomouc,95\n";
+    let input = InputSource::Csv { text: csv.into() };
+    let p = planned(Intent { start: "Praha".into(), target: "Brno".into(), ..intent(true) }, input.clone());
+    let r = ran(&p, input);
+    let text = serde_json::to_string(&r).unwrap() + &serde_json::to_string(&p).unwrap();
+    for leak in ["Ostrava", "Olomouc", "Praha,Jihlava", "\"from\":\"Praha\""] {
+        assert!(!text.contains(leak), "the run or plan carries {leak}");
+    }
+    fn numbers(v: &serde_json::Value, out: &mut Vec<f64>) {
+        match v {
+            serde_json::Value::Number(n) => out.push(n.as_f64().unwrap()),
+            serde_json::Value::Array(a) => a.iter().for_each(|x| numbers(x, out)),
+            serde_json::Value::Object(o) => o.values().for_each(|x| numbers(x, out)),
+            _ => {}
+        }
+    }
+    let mut seen = Vec::new();
+    numbers(&serde_json::to_value(&r).unwrap(), &mut seen);
+    assert!(!seen.contains(&95.0) && !seen.contains(&130.0), "a row's cost is in the run: {seen:?}");
+    let g = &r.nodes[0].outputs["graph"];
+    assert_eq!((g["vertices"].as_u64(), g["edges"].as_u64()), (Some(5), Some(3)));
+    assert_eq!(g["sha256"], serde_json::json!(p.input.sha256));
+    assert_eq!(r.result["runs"][0]["path"], serde_json::json!(["Praha", "Jihlava", "Brno"]));
+}
+
+/// Review of #19: costs whose sum is not finite gave a silent "no path"; they are refused at
+/// import, naming the line.
+#[test]
+fn a_cost_past_the_bound_is_refused_where_it_is_read() {
+    let e = Digraph::from_csv("from,to,cost\nA,B,1e308\nB,C,1e308\n").unwrap_err();
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::InvalidCsv, Some("line 2, cost")));
+    assert!(e.message.starts_with("line 2 (A → B) costs 1e308; a cost is at most 1e15"), "{}", e.message);
+    assert!(Digraph::from_csv("from,to,cost\nA,B,-1e15\n").is_ok());
+    let e = Digraph::from_typed(&typed(&[("A", "B", 2e15)])).unwrap_err();
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::InvalidGraph, Some("graph.edges[0]")));
+}
+
+/// Review of #19: the digest is of the text after a leading BOM is dropped and CRLF becomes LF,
+/// so a file saved anywhere reproduces its plan; a BOM before a comment no longer hides the header.
+#[test]
+fn an_edge_table_is_named_by_its_normalised_text() {
+    let plain = Digraph::from_csv("from,to,cost\nA,B,1\n").unwrap();
+    let saved = Digraph::from_csv("\u{feff}from,to,cost\r\nA,B,1\r\n").unwrap();
+    assert_eq!(plain.source, saved.source);
+    assert_eq!(plain.source, sha256::hex(b"from,to,cost\nA,B,1\n"));
+    assert!(Digraph::from_csv("\u{feff}# a map\nfrom,to,cost\nA,B,1\n").is_ok());
+}
+
+/// Review of #19: an estimate the executor does not know is refused, never run as h = 0.
+#[test]
+fn a_star_refuses_an_estimate_it_does_not_know() {
+    let cat = catalogue();
+    let step = cat.step("algoglyph.graph.astar").unwrap();
+    let g = Digraph::from_typed(&typed(&fixture_rows())).unwrap();
+    let mut node = planned(intent(true), fixture()).node("astar").unwrap().clone();
+    let inputs: runner::Inputs = [("graph".to_string(), vec![("import-csv".to_string(), Datum::Graph(g))])].into_iter().collect();
+    assert!(runner::exec_astar(step, &node, &inputs).is_ok());
+    node.params.insert("heuristic".into(), "manhattan".into());
+    let e = runner::exec_astar(step, &node, &inputs).unwrap_err();
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::InvalidParam, Some("nodes.astar.params.heuristic")));
+}
+
+/// Review of #19: a shared plan cannot misstate what it runs, even with its identity redone.
+#[test]
+fn a_plan_that_misstates_what_it_runs_is_refused() {
+    let base = planned(intent(true), fixture());
+    let refused = |mut p: Plan| {
+        p.identity = p.content_identity();
+        run(catalogue(), &RunRequest { contract_version: 1, plan: p, input: fixture() }).unwrap_err()
+    };
+    let mut p = base.clone();
+    p.order.swap(1, 2);
+    let e = refused(p);
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::InvalidPlan, Some("plan.order")));
+    let mut p = base.clone();
+    p.nodes.iter_mut().find(|n| n.id == "dijkstra").unwrap().params.insert("target".into(), "F".into());
+    let e = refused(p);
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::InvalidPlan, Some("nodes.dijkstra.params.target")));
+    assert_eq!(e.message, "node dijkstra searches with target 'F', but the intent's target is 'B'");
+    let mut p = base.clone();
+    p.input.facts.push("euclidean_admissible".into());
+    let e = refused(p);
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::InvalidPlan, Some("plan.input")));
+    let mut p = base;
+    p.input.vertices += 1;
+    assert_eq!(refused(p).reason, Reason::InvalidPlan);
+}
+
 fn reference(name: &str) -> String {
     std::fs::read_to_string(format!("{FIX}/{name}")).unwrap()
 }
