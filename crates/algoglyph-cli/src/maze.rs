@@ -165,10 +165,12 @@ pub fn answer(query: &str) -> Result<String, (u16, String)> {
     let mut seeded = false;
     for pair in query.split('&').filter(|p| !p.is_empty()) {
         let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
+        let (k, v) = (decode(k), decode(v));
+        let (k, v) = (k.as_str(), v.as_str());
         let number = || v.parse::<u64>().map_err(|_| (400, format!("{k}: {v:?} is not a whole number")));
         match k {
             "count" => count = u32::try_from(number()?).unwrap_or(u32::MAX),
-            "width" | "height" => request[k] = json!(number()?),
+            "width" | "height" => request[k] = json!(u32::try_from(number()?).map_err(|_| (422, format!("{k}: {v} is too large")))?),
             "seed" => {
                 request[k] = json!(number()?);
                 seeded = true;
@@ -180,9 +182,10 @@ pub fn answer(query: &str) -> Result<String, (u16, String)> {
     if count == 0 || count > MAX_REST_COUNT {
         return Err((422, format!("count: {count} is outside 1..={MAX_REST_COUNT}")));
     }
-    let cells = request["width"].as_u64().unwrap_or(0) * request["height"].as_u64().unwrap_or(0);
-    if cells * u64::from(count) > u64::from(MAX_CELLS) {
-        return Err((422, format!("count × width × height: {} cells, over {MAX_CELLS}", cells * u64::from(count))));
+    let cells = request["width"].as_u64().unwrap_or(0).saturating_mul(request["height"].as_u64().unwrap_or(0));
+    let all = cells.saturating_mul(u64::from(count));
+    if all > u64::from(MAX_CELLS) {
+        return Err((422, format!("count × width × height: {all} cells, over {MAX_CELLS}")));
     }
     let mut out = Vec::new();
     for i in 0..count {
@@ -198,12 +201,41 @@ pub fn answer(query: &str) -> Result<String, (u16, String)> {
     Ok(out.join("\n"))
 }
 
-/// maze-rs's REST host until the process ends; `on_ready` gets the bound address.
+/// A query-string component with `+` as a space and `%XX` as its byte; a broken escape stays as written.
+pub fn decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = |b: u8| (b as char).to_digit(16);
+        match bytes[i] {
+            b'+' => out.push(b' '),
+            b'%' if i + 2 < bytes.len() && hex(bytes[i + 1]).is_some() && hex(bytes[i + 2]).is_some() => {
+                out.push((hex(bytes[i + 1]).unwrap() * 16 + hex(bytes[i + 2]).unwrap()) as u8);
+                i += 2;
+            }
+            b => out.push(b),
+        }
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// maze-rs's REST host until the process ends; `on_ready` gets the bound address. Each request is
+/// answered on a thread of its own, so a client that never reads holds up no other.
 pub fn serve(addr: &str, on_ready: impl FnOnce(&str)) -> Result<ExitCode, String> {
     let server = tiny_http::Server::http(addr).map_err(|e| format!("{addr}: {e}"))?;
     on_ready(&server.server_addr().to_string());
     let text = tiny_http::Header::from_bytes("content-type", "text/plain; charset=utf-8").expect("a header");
     for request in server.incoming_requests() {
+        let text = text.clone();
+        std::thread::spawn(move || respond(request, text));
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn respond(request: tiny_http::Request, text: tiny_http::Header) {
+    {
         let started = Instant::now();
         let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
         let answer = match (request.method(), path) {
@@ -213,9 +245,8 @@ pub fn serve(addr: &str, on_ready: impl FnOnce(&str)) -> Result<ExitCode, String
         };
         let (status, body) = answer.map_or_else(|(s, e)| (s, format!("{e}\n")), |b| (200, b));
         let time = tiny_http::Header::from_bytes("x-time-sec", format!("{:.6}", started.elapsed().as_secs_f64())).expect("a header");
-        let _ = request.respond(tiny_http::Response::from_string(body).with_status_code(status).with_header(text.clone()).with_header(time));
+        let _ = request.respond(tiny_http::Response::from_string(body).with_status_code(status).with_header(text).with_header(time));
     }
-    Ok(ExitCode::SUCCESS)
 }
 
 #[cfg(test)]
@@ -236,12 +267,24 @@ mod tests {
         assert_eq!(answer("colour=red").unwrap_err().0, 400);
         assert_eq!(answer("algorithm=prim").unwrap_err().0, 422);
         assert_eq!(answer("count").unwrap_err().0, 400, "a parameter without a value");
+        assert_eq!(answer("width=2147483648&height=2147483648&count=4").unwrap_err().0, 422, "no overflow");
+        assert_eq!(answer("width=4294967296").unwrap_err().0, 422);
+        assert_eq!(answer("algorithm=aldous%2Dbroder&seed=%39&width=3&height=3+").unwrap_err().0, 400, "decoded: '3 ' is no number");
+        assert_eq!(answer("algorithm=aldous%2Dbroder&seed=%39&width=3&height=3").unwrap(), answer("seed=9&width=3&height=3").unwrap());
         assert_eq!(answer("count=99999999999").unwrap_err().0, 422);
         // unseeded, the clock seeds the first and each further one adds one: different mazes
         let unseeded = answer("count=2&width=8&height=8").unwrap();
         let parts: Vec<&str> = unseeded.split("\n\n").collect();
         assert_eq!(parts.len(), 2);
         assert_ne!(parts[0], parts[1].trim_end());
+    }
+
+    #[test]
+    fn a_query_component_is_decoded_and_a_broken_escape_kept() {
+        assert_eq!(decode("aldous%2Dbroder"), "aldous-broder");
+        assert_eq!(decode("a+b%20c"), "a b c");
+        assert_eq!(decode("100%"), "100%");
+        assert_eq!(decode("%zz%4"), "%zz%4");
     }
 
     #[test]

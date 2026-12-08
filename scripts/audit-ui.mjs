@@ -633,7 +633,8 @@ try {
         // the other layouts: one player with the whole map in a corner, two side by side without it
         for (const q of ['players=1&map=full', 'players=2&map=none&camera=eyes']) {
           await p.goto(`${base}#/p/${e.id}?${q}&size=6&seed=3`, { waitUntil: 'load' });
-          if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'ready')) { fail(where, `${q}: never ready`); continue; }
+          // the same plate remounts on a new hash: wait for the fresh game, round 0, not the last one
+          if (!await until(() => { const d = document.querySelector('#stage canvas')?.dataset; return d?.phase === 'ready' && d.round === '0'; })) { fail(where, `${q}: never ready`); continue; }
           await p.keyboard.press('KeyW');
           if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'play')) fail(where, `${q}: no race`);
           if ((await data()).renderer !== 'three') fail(where, `${q}: not drawn by three.js`);
