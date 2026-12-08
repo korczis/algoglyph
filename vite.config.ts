@@ -5,7 +5,18 @@ import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
+import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
+
+/** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
+function gitRevision(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
+  try {
+    return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return 'unknown';
+  }
+}
 
 // The deployed site proves which commit it was built from: pages.yml polls revision.txt.
 function revision(): Plugin {
@@ -13,25 +24,17 @@ function revision(): Plugin {
     name: 'algoglyph-revision',
     apply: 'build',
     closeBundle() {
-      let sha = process.env.GITHUB_SHA ?? '';
-      if (!sha) {
-        try {
-          sha = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
-            .toString().trim();
-        } catch {
-          sha = 'unknown';
-        }
-      }
       const out = resolve(process.cwd(), 'dist');
       mkdirSync(out, { recursive: true });
-      writeFileSync(resolve(out, 'revision.txt'), `${sha}\n`);
+      writeFileSync(resolve(out, 'revision.txt'), `${gitRevision()}\n`);
     },
   };
 }
 
 export default defineConfig({
   base: process.env.ALGOGLYPH_BASE ?? './',
-  plugins: [tailwindcss(), catalogue(), pacing(), revision()],
+  // the offline service worker (src/sw.ts), cache named by the same revision
+  plugins: [tailwindcss(), catalogue(), pacing(), revision(), offline({ revision: gitRevision })],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1600,

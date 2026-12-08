@@ -948,3 +948,5 @@ declare global {
 
 window.Alpine = Alpine;
 Alpine.start();
+// the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
+if (import.meta.env.PROD) void import('./core/offline').then((m) => m.registerOffline());
