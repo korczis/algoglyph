@@ -100,3 +100,5 @@ Every pair of points is an edge of the input, but none is drawn until the triang
 The tree is the minimum spanning tree of all n(n − 1)/2 pairs, while only the triangulation’s edges are ever examined, as the edge-examined readout shows.
 
 The triangulation drawn is that of the points snapped to a 4095-step lattice over their bounding box, so that its predicates are exact: a point lying within half a step of the hull can become one of its corners. The tree is unaffected, since it is found by true length and equals the minimum spanning tree of the unsnapped points.
+
+**Data.** The tree is of points in the plane, every pair an edge as long as their distance, and the Delaunay triangulation of the points' coordinates is what narrows the candidates; an edge list has no coordinates, and its weights need not be the distances of any points.
