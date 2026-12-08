@@ -353,13 +353,13 @@ describe('maze-runner: drawing quality', () => {
 });
 
 describe('maze-runner: the plate headless', () => {
-  function mount(params: Params = {}, thumbnail = false, width = 800) {
+  function mount(params: Params = {}, thumbnail = false, width = 800, interactive?: boolean) {
     let rows: Stat[] = [];
     const all: Params = { ...Object.fromEntries(plate.params.map((d) => [d.key, d.value])), ...params };
     const ctx: PlateContext = {
       width, height: Math.round(width / plate.aspectAt!(width)), params: all, seed: 42, rnd: mulberry32(42), theme: 'dark',
       bg: GROUNDS.dark.bg, fg: GROUNDS.dark.fg, palette: () => lookupPalette(String(all.palette)), thumbnail,
-      stats: (r) => { rows = r; }, chart: () => {},
+      stats: (r) => { rows = r; }, chart: () => {}, ...(interactive === false ? { interactive } : {}),
     };
     const sim = plate.create(p5Stub(), ctx);
     sim.setup();
@@ -397,6 +397,16 @@ describe('maze-runner: the plate headless', () => {
     sim.setup();
     sim.draw();
     expect(read('cells')).toBeUndefined();
+  });
+
+  it('on a card that takes no input shows the maze and keeps no race of the page', () => {
+    const page = mount({ size: 9 });
+    page.sim.draw();
+    const card = mount({ size: 9 }, false, 320, false);
+    card.sim.draw();
+    expect(card.read('cells')).toBe(String(9 * rows(9)));
+    card.sim.dispose!();
+    page.sim.dispose!();
   });
 
   it('draws a thumbnail from one frame', () => {

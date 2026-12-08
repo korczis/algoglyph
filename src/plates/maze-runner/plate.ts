@@ -31,11 +31,15 @@ function create(p: p5, ctx: PlateContext): Sim {
     algorithm: str(ctx.params, 'algorithm') as Algorithm, rival: str(ctx.params, 'rival') as Rival, seed: ctx.seed,
   };
   const key = JSON.stringify(options);
-  const game = !ctx.thumbnail && kept?.key === key ? kept.game : new Game(options);
-  if (!ctx.thumbnail) kept = { key, game };
+  // the plate's own page plays; a thumbnail or a card of a running wall only shows the maze
+  const playable = !ctx.thumbnail && ctx.interactive !== false;
+  const game = playable && kept?.key === key ? kept.game : new Game(options);
+  if (playable) kept = { key, game };
   const night = ctx.theme === 'dark';
   const places = layout(options.players, ctx.width, ctx.height);
   const live = typeof requestAnimationFrame === 'function' && !ctx.thumbnail;
+  /** Listening to the page's keys and the canvas's pointer: only where the reader plays. */
+  const listens = live && playable;
   let view: ThreeView | null = null;
   let scene: MazeScene | null = null;
   let look = '';
@@ -214,7 +218,8 @@ function create(p: p5, ctx: PlateContext): Sim {
     } else {
       map(g, { x: 12, y: 46, w: ctx.width - 24, h: ctx.height - 92 }, true);
     }
-    if (ctx.thumbnail) return;
+    // a thumbnail or a card shows the maze alone: nobody there can press a key
+    if (!playable) return;
     if (racing()) {
       const shown = str(ctx.params, 'map');
       if (view && shown !== 'none') {
@@ -288,6 +293,7 @@ function create(p: p5, ctx: PlateContext): Sim {
       if (!live) return;
       last = performance.now();
       canvas = (p.drawingContext as CanvasRenderingContext2D).canvas;
+      if (!listens) return;
       input.attach(canvas);
       hold();
     },

@@ -104,6 +104,11 @@ export interface PlateContext {
   /** True while the stage renders a gallery thumbnail rather than the live plate. */
   readonly thumbnail: boolean;
   /**
+   * False where the canvas takes no input (a card of a section's running wall): a plate then
+   * listens to no key or pointer on the page. Absent means the plate's own page, which does.
+   */
+  readonly interactive?: boolean;
+  /**
    * True while the frame being drawn will be overwritten before anyone sees it: a thumbnail keeps
    * only its last frame, so an earlier one needs the step and not the picture. Absent where every
    * frame is shown.

@@ -128,6 +128,11 @@ describe('the 3D facet', () => {
     expect(parseRoute('#/3d')).toMatchObject({ view: 'browse', facet: '3d', key: '' });
     expect(parseRoute('#/3d?status=planned')).toMatchObject({ facet: '3d', status: 'planned' });
     expect(parseRoute('#/3d/more').facet).toBeUndefined();
+    expect(parseRoute('#/3d').running).toBeUndefined();
+    expect(parseRoute('#/3d?view=running')).toMatchObject({ facet: '3d', running: true });
+    expect(parseRoute('#/3d?status=live&view=running')).toMatchObject({ status: 'live', running: true });
+    expect(parseRoute('#/3d?view=pictures').running).toBeUndefined();
+    expect(parseRoute('#/c/physics?view=running').running).toBeUndefined();
     expect(parseRoute('#/nope').facet).toBeUndefined();
   });
 });
