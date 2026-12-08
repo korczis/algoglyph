@@ -6,6 +6,7 @@
 //   #/lab/<id>?seed=…&…    a lab, the same query format
 //   #/flow?g=…|preset=…     the flow editor (docs/rfc/0001-typed-reactive-dag.md); g is a graph
 //   #/<facet>              a section across the wings (catalogue/facets.yaml), e.g. #/3d
+//   #/<facet>?view=running  the same section with every card running its plate live
 //   #/<collection>                       a figure collection (ADR 0009), e.g. #/feynman
 //   #/<collection>/<vol>/<ch>            one chapter of it, e.g. #/feynman/III/01
 //   #/<collection>/<vol>/<ch>/<fig>?…    a figure page on its plate, the plate's query format
@@ -29,6 +30,8 @@ export interface Route {
   status?: Status | 'all';
   /** A facet's id, when the browse view shows one (catalogue/facets.yaml). */
   facet?: string;
+  /** A facet whose cards each run their plate live (#/<facet>?view=running, src/core/wall.ts). */
+  running?: boolean;
 }
 
 /** What the figure routes resolve against; the catalogue's own by default (tests pass fixtures). */
@@ -60,7 +63,8 @@ export function parseRoute(hash: string,
     return { view: 'lab', key: '', id: parts[1], seed, query };
   }
   if (parts.length === 1 && findFacet(parts[0])) {
-    return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0] };
+    const running = new URLSearchParams(query).get('view') === 'running';
+    return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0], ...(running ? { running } : {}) };
   }
   const coll = parts[0] && !['p', 'c', 'lab', 'flow'].includes(parts[0])
     ? figures.collections.find((c) => c.id === parts[0]) : undefined;
