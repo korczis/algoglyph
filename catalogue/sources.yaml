@@ -709,6 +709,11 @@ sources:
     year: 1982
     kind: "paper"
     url: "https://doi.org/10.1016/0167-6423(82)90016-8"
+  - id: rycroft-israelsson-price-2000
+    title: The global atmospheric electric circuit, solar activity and climate change (Journal of Atmospheric and Solar-Terrestrial Physics 62, 1563–1576)
+    author: M. J. Rycroft, S. Israelsson, C. Price
+    year: 2000
+    kind: paper
   - id: bron-1991
     title: "Smoothsort revisited"
     author: "C. Bron and W. H. Hesselink"
