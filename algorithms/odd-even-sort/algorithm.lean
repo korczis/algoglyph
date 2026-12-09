@@ -11,6 +11,22 @@ the even round (0, 1), (2, 3), …. The kernel stops after an odd and an even ro
 exchange; the model runs n pairs of rounds, which covers the n rounds that always suffice
 (Habermann 1972). That n rounds sort every input is the theorem this file leaves unproved (an
 explicit `sorry` in `oddEvenSort_sorted`); that a round only rearranges the keys is proved.
+
+Proved (by `lake build`, with no `admit` and no axiom beyond Lean's own):
+- `oddEvenSort_perm`: the result is a permutation of the input.
+- `oddEvenSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- `oddEvenSort_sorted`, that the result is ascending: that n rounds of odd-even transposition sort
+  any n keys (Habermann 1972, usually by the 0-1 principle): an open goal listed in
+  `config/lean-open-goals.yaml`.
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `exchanges`, `last_exchange_round`, `rounds`,
+  `writes`): no theorem here states them.
 -/
 
 namespace OddEvenSort
@@ -60,6 +76,7 @@ theorem oddEvenSort_perm (l : List Nat) : (oddEvenSort l).Perm l := by
     simp only [List.foldl]
     exact (ih _).trans ((evenRound_perm _).trans (oddRound_perm l))
 
+set_option warn.sorry false in
 /-- What `fn check` asserts first: the result is ascending. Not proved here: it is the theorem
 that n rounds of odd-even transposition sort any n keys (Habermann 1972; by the 0-1 principle). -/
 theorem oddEvenSort_sorted (l : List Nat) : Sorted (oddEvenSort l) := by

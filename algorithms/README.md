@@ -69,6 +69,16 @@ A package reads only its request: no clock, no randomness, no modules, no I/O, a
 operations. The real package is [`euclid-gcd/algorithm.rhai`](euclid-gcd/algorithm.rhai); its
 check also proves that no larger number divides both.
 
+## Its proof
+
+A folder may also hold `algorithm.lean`: a Lean 4 definition of the algorithm and theorems about
+it, with a header that lists what is proved and what is not, the relation to the Rhai script
+included (rule `project.lean-proofs`). The root `lakefile.lean` builds every one by a glob under
+the compiler `lean-toolchain` pins; `just lean` refuses a `sorry`, an `admit`, an axiom and a
+header that does not say what it leaves out. [`euclid-gcd/algorithm.lean`](euclid-gcd/algorithm.lean)
+proves that the check above is sound: an answer it accepts is the gcd. The README at the
+repository's root lists every proof and its theorems.
+
 ## Commands
 
 ```sh

@@ -8,6 +8,20 @@ and the two properties its `fn check` asserts of every result: the keys come out
 A pass exchanges every adjacent pair out of order (`bpass`): it carries the largest key of its
 window to the window's end, and the next pass stops before it. The sort stops after a pass that
 exchanges nothing, which proves the keys sorted (`bpass_quiet`).
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `bubbleSort_sorted`: the result is ascending, `Sorted (bubbleSort l)`, for every list `l`.
+- `bubbleSort_perm`: the result is a permutation of the input.
+- `bubbleSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `exchanges`, `passes`, `writes`): no theorem here
+  states them.
 -/
 
 namespace BubbleSort

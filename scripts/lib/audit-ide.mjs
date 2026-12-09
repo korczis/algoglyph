@@ -8,8 +8,9 @@
 //     where the service worker answers the routes, the page chooses that tool;
 //   - the docs render as HTML (headings, no raw Markdown), the tree lists every file the plate's
 //     record lists, each with the provenance the build derived;
-//   - its own source, its Rhai package and a wasm listing open highlighted, their integrity is
-//     "match", and the Copy button copies exactly the repository's bytes (at the served revision);
+//   - its own source, its Rhai package, a wasm listing and its Lean 4 proof (when it has one) open
+//     highlighted, their integrity is "match", and the Copy button copies exactly the repository's
+//     bytes (at the served revision); the proof's language is lean4;
 //   - a Rhai package runs in the page on its reference input and returns what its MCP tool's
 //     fixture returns, with its own check passed; a planted syntax error is reported with its
 //     reason and Reset brings the repository's script back;
@@ -509,6 +510,15 @@ async function plate(p, ctx, id, whole) {
     await axe(p, `${where} rhai`);
     await overflow(p, `${where} rhai`);
     if (shots && (whole || width < 1024)) await p.screenshot({ path: `${shots}/ide-${id}-rhai-${theme}-${width}.png` });
+  }
+  if (whole && rec.plate.lean4) {
+    // its Lean 4 proof (rule project.lean-proofs): highlighted as Lean, byte for byte the repository's
+    await openFile(p, base, id, rec.plate.lean4);
+    await source(p, where, rec.plate.lean4, repoText(rec.plate.lean4, rev), fail);
+    const lang = await p.evaluate(() => document.querySelector('[data-ide-lang]')?.textContent ?? '');
+    if (lang !== 'lean4') fail(where, `${rec.plate.lean4} opens as ${lang || 'nothing'}, not lean4`);
+    await axe(p, `${where} lean`);
+    if (shots) await p.screenshot({ path: `${shots}/ide-${id}-lean-${theme}-${width}.png` });
   }
   await leaves(p, id, where, fail);
 }

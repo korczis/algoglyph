@@ -10,6 +10,20 @@ The array is h-sorted for Knuth's increments h = 3h + 1 below n, largest first, 
 insertion (`gapPass`, here by exchanges along each chain, which leaves the keys the kernel's
 shifts leave), and the last pass, with h = 1, is straight insertion sort (`insertionSort`). That
 last pass alone makes the result ascending; every pass only rearranges the keys.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `shellsortKnuth_sorted`: the result is ascending, `Sorted (shellsortKnuth l)`, for every list `l`.
+- `shellsortKnuth_perm`: the result is a permutation of the input.
+- `shellsortKnuth_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `gaps`, `shifts`, `writes`): no theorem here
+  states them.
 -/
 
 namespace ShellsortKnuth

@@ -13,6 +13,7 @@ const RULES: Partial<Record<Lang, RegExp>> = {
   rust: /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:extern\s+"C"\s+)?(fn|struct|enum|trait|mod|const|static|type|impl(?:<[^>]*>)?)\s+([A-Za-z_][\w]*(?:<[^>]*>)?(?:\s+for\s+[A-Za-z_][\w:]*)?)/,
   rhai: /^\s*(?:private\s+)?(fn)\s+([A-Za-z_]\w*)/,
   wat: /^\s*\((func)\s+\$([\w.]+)/,
+  lean4: /^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*(theorem|lemma|def|abbrev|structure|inductive|instance|namespace)\s+([^\s(:{[]+)/,
   yaml: /^([A-Za-z_][\w.-]*):(?:\s|$)/,
 };
 

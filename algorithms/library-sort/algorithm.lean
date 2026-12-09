@@ -9,6 +9,20 @@ The keys are inserted, in input order, into a shelf with gaps, each after the la
 greater than it, and the shelf is rebalanced after 1, 2, 4, ... keys. Gaps hold no key: the shelf
 read left to right, gaps skipped, is the sorted list this model keeps, and an insertion into the
 shelf is an insertion into that list. The gaps change the moves, not the order.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `librarySort_sorted`: the result is ascending, `Sorted (librarySort l)`, for every list `l`.
+- `librarySort_perm`: the result is a permutation of the input.
+- `librarySort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`aux_writes`, `comparisons`, `rebalances`, `writes`): no theorem
+  here states them.
 -/
 
 namespace LibrarySort

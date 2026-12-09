@@ -10,6 +10,20 @@ Position i is compared with every later position j, and the two keys are exchang
 later one is smaller. `pass` is that inner loop on a list: it holds the key at position i, and a
 smaller later key takes its place there while the held one goes to the later position. After the
 pass the held key is the smallest, and the rest is sorted the same way.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `exchangeSort_sorted`: the result is ascending, `Sorted (exchangeSort l)`, for every list `l`.
+- `exchangeSort_perm`: the result is a permutation of the input.
+- `exchangeSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `exchanges`, `writes`): no theorem here states
+  them.
 -/
 
 namespace ExchangeSort

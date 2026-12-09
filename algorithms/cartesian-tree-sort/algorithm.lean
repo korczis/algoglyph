@@ -12,6 +12,19 @@ same tree in one pass with a stack). Every node is at most every key below it. T
 at the root; a priority queue then holds the roots of the subtrees not yet written, and each step
 writes the smallest. The model writes the root, then merges what the two subtrees write
 (`flatten`): the queue's choice between them is that merge.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `cartesianTreeSort_sorted`: the result is ascending, `Sorted (cartesianTreeSort l)`, for every list `l`.
+- `cartesianTreeSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`aux_writes`, `comparisons`, `widest_queue`, `writes`): no
+  theorem here states them.
 -/
 
 namespace CartesianTreeSort

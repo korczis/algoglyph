@@ -1,91 +1,96 @@
 /-!
-# Insertion sort
+# Insertion sort, in Lean 4
 
-A functional model of `algorithm.rhai` on lists of natural numbers, in Lean 4 core (no Mathlib),
-and the two properties its `fn check` asserts of every result: the keys come out ascending
-(`insertionSort_sorted`), and each key comes out exactly as often as it went in
-(`insertionSort_count`).
+`isort` takes each key in turn, left to right as `algorithm.rhai` does, and inserts it into the
+sorted prefix built so far. `insert` places the key after every key not larger than it, which is
+where the script's leftward slide stops (it stops at the first `a[j] <= key`).
 
-Each key is slid left into the sorted prefix past every key larger than it. The array kernel
-shifts the larger keys one place right and drops the key into the gap; the list model inserts it
-after the last key not greater than it, the same place, so the two leave the same keys.
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `isort_sorted`: the output is ascending, `(isort l).Pairwise (· ≤ ·)`, for every list `l`.
+- `isort_perm`: the output is a permutation of the input, `(isort l).Perm l`: it holds every key
+  exactly as often as the input does, the property the script's `fn check` tests by tallying.
+- `isort_count`: every key comes out exactly as often as it went in, `(isort l).count x =
+  l.count x`, which is what `fn check` tallies key by key.
+- `isort_length`: the output has the input's length.
+
+Not proved:
+- That `algorithm.rhai` computes `isort`: the script sorts an array in place over 64-bit
+  integers by shifting, and no proof connects it to this list definition. The tests compare its
+  output with an independent sort instead.
+- Stability (equal keys keep their order): `insert` is written to keep it, but no theorem here
+  states it; on plain integers it is not observable in the output.
+- The counts in the result: that `shifts` equals the inversions, or the bounds on `comparisons`.
 -/
 
-namespace InsertionSort
+namespace Algoglyph.InsertionSort
 
-/-- Ascending: every key is at most every key after it. -/
-def Sorted (l : List Nat) : Prop := l.Pairwise (· ≤ ·)
+/-- The list is ascending. -/
+def Sorted (l : List Int) : Prop := l.Pairwise (· ≤ ·)
 
-/-- Slide `x` into the ascending list from the left, past every key not greater than it: equal
-keys keep their order (the sort is stable). -/
-def insert (x : Nat) : List Nat → List Nat
+/-- Insert `x` into an ascending list, after every key not larger than it. -/
+def insert (x : Int) : List Int → List Int
   | [] => [x]
-  | y :: ys => if x < y then x :: y :: ys else y :: insert x ys
+  | y :: ys => if y ≤ x then y :: insert x ys else x :: y :: ys
 
-/-- Insert the keys one by one, left to right, into the sorted prefix. -/
-def insertionSort (l : List Nat) : List Nat := l.foldl (fun acc x => insert x acc) []
+/-- Insertion sort: each key in turn, inserted into the sorted prefix. -/
+def isort (l : List Int) : List Int := l.foldl (fun acc x => insert x acc) []
 
-theorem insert_perm (x : Nat) (l : List Nat) : (insert x l).Perm (x :: l) := by
+theorem insert_perm (x : Int) (l : List Int) : (insert x l).Perm (x :: l) := by
   induction l with
   | nil => exact List.Perm.refl _
   | cons y ys ih =>
     unfold insert
     split
+    · exact (List.Perm.cons y ih).trans (List.Perm.swap x y ys)
     · exact List.Perm.refl _
-    · exact (ih.cons y).trans (List.Perm.swap x y ys)
 
-theorem insert_sorted (x : Nat) (l : List Nat) (h : Sorted l) : Sorted (insert x l) := by
+theorem insert_sorted (x : Int) (l : List Int) (h : Sorted l) : Sorted (insert x l) := by
   induction l with
-  | nil => simp [insert, Sorted]
+  | nil => exact List.pairwise_singleton _ x
   | cons y ys ih =>
-    simp only [Sorted, List.pairwise_cons] at h
+    unfold Sorted at h ⊢
+    rw [List.pairwise_cons] at h
     unfold insert
     split
-    · rename_i hxy
-      simp only [Sorted, List.pairwise_cons]
-      refine ⟨?_, h.1, h.2⟩
-      intro z hz
-      simp only [List.mem_cons] at hz
-      rcases hz with rfl | hz
+    · next hyx =>
+      rw [List.pairwise_cons]
+      refine ⟨fun z hz => ?_, ih h.2⟩
+      rcases List.mem_cons.mp ((insert_perm x ys).mem_iff.mp hz) with rfl | hz
+      · exact hyx
+      · exact h.1 z hz
+    · next hyx =>
+      rw [List.pairwise_cons, List.pairwise_cons]
+      refine ⟨fun z hz => ?_, h.1, h.2⟩
+      rcases List.mem_cons.mp hz with rfl | hz
       · omega
       · have := h.1 z hz; omega
-    · rename_i hxy
-      simp only [Sorted, List.pairwise_cons]
-      refine ⟨?_, ih h.2⟩
-      intro z hz
-      have hz' := (insert_perm x ys).mem_iff.1 hz
-      simp only [List.mem_cons] at hz'
-      rcases hz' with rfl | hz'
-      · omega
-      · exact h.1 z hz'
 
-theorem foldl_perm (l acc : List Nat) :
-    (l.foldl (fun acc x => insert x acc) acc).Perm (acc ++ l) := by
-  induction l generalizing acc with
-  | nil => simp
-  | cons x xs ih =>
-    simp only [List.foldl]
-    refine (ih (insert x acc)).trans ?_
-    refine ((insert_perm x acc).append (List.Perm.refl xs)).trans ?_
-    exact List.perm_middle.symm
-
-theorem foldl_sorted (l acc : List Nat) (h : Sorted acc) :
+theorem foldl_sorted (l acc : List Int) (h : Sorted acc) :
     Sorted (l.foldl (fun acc x => insert x acc) acc) := by
   induction l generalizing acc with
   | nil => exact h
   | cons x xs ih => exact ih _ (insert_sorted x acc h)
 
-/-- What `fn check` asserts first: the result is ascending. -/
-theorem insertionSort_sorted (l : List Nat) : Sorted (insertionSort l) :=
+theorem foldl_perm (l acc : List Int) :
+    (l.foldl (fun acc x => insert x acc) acc).Perm (acc ++ l) := by
+  induction l generalizing acc with
+  | nil => simp
+  | cons x xs ih =>
+    refine (ih _).trans ?_
+    refine ((insert_perm x acc).append_right xs).trans ?_
+    exact List.perm_middle.symm
+
+theorem isort_sorted (l : List Int) : Sorted (isort l) :=
   foldl_sorted l [] List.Pairwise.nil
 
-/-- The result is a rearrangement of the input. -/
-theorem insertionSort_perm (l : List Nat) : (insertionSort l).Perm l := by
-  simpa [insertionSort] using foldl_perm l []
+theorem isort_perm (l : List Int) : (isort l).Perm l := by
+  simpa [isort] using foldl_perm l []
 
 /-- What `fn check` asserts second: every key comes out exactly as often as it went in. -/
-theorem insertionSort_count (l : List Nat) (x : Nat) :
-    (insertionSort l).count x = l.count x :=
-  (insertionSort_perm l).count_eq x
+theorem isort_count (l : List Int) (x : Int) : (isort l).count x = l.count x :=
+  (isort_perm l).count_eq x
 
-end InsertionSort
+theorem isort_length (l : List Int) : (isort l).length = l.length :=
+  (isort_perm l).length_eq
+
+end Algoglyph.InsertionSort
