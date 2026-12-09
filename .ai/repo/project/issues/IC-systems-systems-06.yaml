@@ -6,60 +6,63 @@ title: "Distributed systems: batch 6, the systems plates"
 slug: distributed-systems-batch-6-systems-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: shadow-paging, size-tiered-compaction, soft-updates, wisckey, write-ahead-log, bully-election, chandy-lamport-snapshot, chang-roberts-election, dijkstra-scholten, lamport-bakery, lamport-mutual-exclusion, maekawa-mutex, mcs-lock, peterson-lock, ricart-agrawala, self-stabilizing-token-ring, suzuki-kasami."
+objective: "Make live, each with its Rhai package: weighted-fair-queueing, nakamoto-consensus, arc-cache, belady-optimal, clock-second-chance, lirs-cache, lru-k, mesi-coherence, s3-fifo, two-queue-cache, chord-dht, join-idle-queue, join-shortest-queue, kademlia, pastry-dht, hyparview, lifeguard, plumtree."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/systems/shadow-paging.ts
-  - algorithms/shadow-paging
-  - catalogue/entries/shadow-paging.md
-  - src/kernels/systems/size-tiered-compaction.ts
-  - algorithms/size-tiered-compaction
-  - catalogue/entries/size-tiered-compaction.md
-  - src/kernels/systems/soft-updates.ts
-  - algorithms/soft-updates
-  - catalogue/entries/soft-updates.md
-  - src/kernels/systems/wisckey.ts
-  - algorithms/wisckey
-  - catalogue/entries/wisckey.md
-  - src/kernels/systems/write-ahead-log.ts
-  - algorithms/write-ahead-log
-  - catalogue/entries/write-ahead-log.md
-  - src/kernels/systems/bully-election.ts
-  - algorithms/bully-election
-  - catalogue/entries/bully-election.md
-  - src/kernels/systems/chandy-lamport-snapshot.ts
-  - algorithms/chandy-lamport-snapshot
-  - catalogue/entries/chandy-lamport-snapshot.md
-  - src/kernels/systems/chang-roberts-election.ts
-  - algorithms/chang-roberts-election
-  - catalogue/entries/chang-roberts-election.md
-  - src/kernels/systems/dijkstra-scholten.ts
-  - algorithms/dijkstra-scholten
-  - catalogue/entries/dijkstra-scholten.md
-  - src/kernels/systems/lamport-bakery.ts
-  - algorithms/lamport-bakery
-  - catalogue/entries/lamport-bakery.md
-  - src/kernels/systems/lamport-mutual-exclusion.ts
-  - algorithms/lamport-mutual-exclusion
-  - catalogue/entries/lamport-mutual-exclusion.md
-  - src/kernels/systems/maekawa-mutex.ts
-  - algorithms/maekawa-mutex
-  - catalogue/entries/maekawa-mutex.md
-  - src/kernels/systems/mcs-lock.ts
-  - algorithms/mcs-lock
-  - catalogue/entries/mcs-lock.md
-  - src/kernels/systems/peterson-lock.ts
-  - algorithms/peterson-lock
-  - catalogue/entries/peterson-lock.md
-  - src/kernels/systems/ricart-agrawala.ts
-  - algorithms/ricart-agrawala
-  - catalogue/entries/ricart-agrawala.md
-  - src/kernels/systems/self-stabilizing-token-ring.ts
-  - algorithms/self-stabilizing-token-ring
-  - catalogue/entries/self-stabilizing-token-ring.md
-  - src/kernels/systems/suzuki-kasami.ts
-  - algorithms/suzuki-kasami
-  - catalogue/entries/suzuki-kasami.md
+  - src/kernels/systems/weighted-fair-queueing.ts
+  - algorithms/weighted-fair-queueing
+  - catalogue/entries/weighted-fair-queueing.md
+  - src/kernels/systems/nakamoto-consensus.ts
+  - algorithms/nakamoto-consensus
+  - catalogue/entries/nakamoto-consensus.md
+  - src/kernels/systems/arc-cache.ts
+  - algorithms/arc-cache
+  - catalogue/entries/arc-cache.md
+  - src/kernels/systems/belady-optimal.ts
+  - algorithms/belady-optimal
+  - catalogue/entries/belady-optimal.md
+  - src/kernels/systems/clock-second-chance.ts
+  - algorithms/clock-second-chance
+  - catalogue/entries/clock-second-chance.md
+  - src/kernels/systems/lirs-cache.ts
+  - algorithms/lirs-cache
+  - catalogue/entries/lirs-cache.md
+  - src/kernels/systems/lru-k.ts
+  - algorithms/lru-k
+  - catalogue/entries/lru-k.md
+  - src/kernels/systems/mesi-coherence.ts
+  - algorithms/mesi-coherence
+  - catalogue/entries/mesi-coherence.md
+  - src/kernels/systems/s3-fifo.ts
+  - algorithms/s3-fifo
+  - catalogue/entries/s3-fifo.md
+  - src/kernels/systems/two-queue-cache.ts
+  - algorithms/two-queue-cache
+  - catalogue/entries/two-queue-cache.md
+  - src/kernels/systems/chord-dht.ts
+  - algorithms/chord-dht
+  - catalogue/entries/chord-dht.md
+  - src/kernels/systems/join-idle-queue.ts
+  - algorithms/join-idle-queue
+  - catalogue/entries/join-idle-queue.md
+  - src/kernels/systems/join-shortest-queue.ts
+  - algorithms/join-shortest-queue
+  - catalogue/entries/join-shortest-queue.md
+  - src/kernels/systems/kademlia.ts
+  - algorithms/kademlia
+  - catalogue/entries/kademlia.md
+  - src/kernels/systems/pastry-dht.ts
+  - algorithms/pastry-dht
+  - catalogue/entries/pastry-dht.md
+  - src/kernels/systems/hyparview.ts
+  - algorithms/hyparview
+  - catalogue/entries/hyparview.md
+  - src/kernels/systems/lifeguard.ts
+  - algorithms/lifeguard
+  - catalogue/entries/lifeguard.md
+  - src/kernels/systems/plumtree.ts
+  - algorithms/plumtree
+  - catalogue/entries/plumtree.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

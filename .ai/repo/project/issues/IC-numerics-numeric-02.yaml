@@ -6,48 +6,9 @@ title: "Numbers and computation: batch 2, the numeric plates"
 slug: numbers-and-computation-batch-2-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: halton-sequence, mersenne-twister, pcg-random, xorshift, binary-exponentiation, booth-multiplication, cordic, estrin-scheme, kahan-summation, schonhage-strassen, toom-cook, cholesky-decomposition, francis-qr-algorithm, givens-rotations, householder-qr, jacobi-eigenvalue, lanczos-iteration, modified-gram-schmidt, power-iteration."
+objective: "Make live, each with its Rhai package: givens-rotations, householder-qr, jacobi-eigenvalue, lanczos-iteration, modified-gram-schmidt, power-iteration, rayleigh-quotient-iteration, thomas-tridiagonal, de-boor-b-splines, fritsch-carlson-monotone, gauss-newton, levenberg-marquardt, loess, total-least-squares."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/numeric/halton-sequence.ts
-  - algorithms/halton-sequence
-  - catalogue/entries/halton-sequence.md
-  - src/kernels/numeric/mersenne-twister.ts
-  - algorithms/mersenne-twister
-  - catalogue/entries/mersenne-twister.md
-  - src/kernels/numeric/pcg-random.ts
-  - algorithms/pcg-random
-  - catalogue/entries/pcg-random.md
-  - src/kernels/numeric/xorshift.ts
-  - algorithms/xorshift
-  - catalogue/entries/xorshift.md
-  - src/kernels/numeric/binary-exponentiation.ts
-  - algorithms/binary-exponentiation
-  - catalogue/entries/binary-exponentiation.md
-  - src/kernels/numeric/booth-multiplication.ts
-  - algorithms/booth-multiplication
-  - catalogue/entries/booth-multiplication.md
-  - src/kernels/numeric/cordic.ts
-  - algorithms/cordic
-  - catalogue/entries/cordic.md
-  - src/kernels/numeric/estrin-scheme.ts
-  - algorithms/estrin-scheme
-  - catalogue/entries/estrin-scheme.md
-  - src/kernels/numeric/kahan-summation.ts
-  - algorithms/kahan-summation
-  - catalogue/entries/kahan-summation.md
-  - src/kernels/numeric/schonhage-strassen.ts
-  - algorithms/schonhage-strassen
-  - catalogue/entries/schonhage-strassen.md
-  - src/kernels/numeric/toom-cook.ts
-  - algorithms/toom-cook
-  - catalogue/entries/toom-cook.md
-  - src/kernels/numeric/cholesky-decomposition.ts
-  - algorithms/cholesky-decomposition
-  - catalogue/entries/cholesky-decomposition.md
-  - src/kernels/numeric/francis-qr-algorithm.ts
-  - algorithms/francis-qr-algorithm
-  - catalogue/entries/francis-qr-algorithm.md
   - src/kernels/numeric/givens-rotations.ts
   - algorithms/givens-rotations
   - catalogue/entries/givens-rotations.md
@@ -66,6 +27,30 @@ scope:
   - src/kernels/numeric/power-iteration.ts
   - algorithms/power-iteration
   - catalogue/entries/power-iteration.md
+  - src/kernels/numeric/rayleigh-quotient-iteration.ts
+  - algorithms/rayleigh-quotient-iteration
+  - catalogue/entries/rayleigh-quotient-iteration.md
+  - src/kernels/numeric/thomas-tridiagonal.ts
+  - algorithms/thomas-tridiagonal
+  - catalogue/entries/thomas-tridiagonal.md
+  - src/kernels/numeric/de-boor-b-splines.ts
+  - algorithms/de-boor-b-splines
+  - catalogue/entries/de-boor-b-splines.md
+  - src/kernels/numeric/fritsch-carlson-monotone.ts
+  - algorithms/fritsch-carlson-monotone
+  - catalogue/entries/fritsch-carlson-monotone.md
+  - src/kernels/numeric/gauss-newton.ts
+  - algorithms/gauss-newton
+  - catalogue/entries/gauss-newton.md
+  - src/kernels/numeric/levenberg-marquardt.ts
+  - algorithms/levenberg-marquardt
+  - catalogue/entries/levenberg-marquardt.md
+  - src/kernels/numeric/loess.ts
+  - algorithms/loess
+  - catalogue/entries/loess.md
+  - src/kernels/numeric/total-least-squares.ts
+  - algorithms/total-least-squares
+  - catalogue/entries/total-least-squares.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

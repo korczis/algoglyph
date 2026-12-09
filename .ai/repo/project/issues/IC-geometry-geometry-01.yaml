@@ -6,7 +6,7 @@ title: "Geometry and space: batch 1, the geometry plates"
 slug: geometry-and-space-batch-1-geometry-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: adaptive-precision-predicates, barycentric-coordinates, floating-point-filters, incircle-test, plucker-coordinates, point-line-duality, simulation-of-simplicity, winding-number, alpha-shapes, andrew-monotone-chain, chan-convex-hull, convex-layers, dynamic-convex-hull, half-plane-intersection, incremental-convex-hull-3d, kirkpatrick-seidel-hull, melkman-hull, rotating-calipers, morton-order."
+objective: "Make live, each with its Rhai package: adaptive-precision-predicates, barycentric-coordinates, floating-point-filters, incircle-test, plucker-coordinates, point-line-duality, simulation-of-simplicity, winding-number, alpha-shapes, andrew-monotone-chain, chan-convex-hull, convex-layers, dynamic-convex-hull, half-plane-intersection."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/geometry/adaptive-precision-predicates.ts
@@ -51,21 +51,6 @@ scope:
   - src/kernels/geometry/half-plane-intersection.ts
   - algorithms/half-plane-intersection
   - catalogue/entries/half-plane-intersection.md
-  - src/kernels/geometry/incremental-convex-hull-3d.ts
-  - algorithms/incremental-convex-hull-3d
-  - catalogue/entries/incremental-convex-hull-3d.md
-  - src/kernels/geometry/kirkpatrick-seidel-hull.ts
-  - algorithms/kirkpatrick-seidel-hull
-  - catalogue/entries/kirkpatrick-seidel-hull.md
-  - src/kernels/geometry/melkman-hull.ts
-  - algorithms/melkman-hull
-  - catalogue/entries/melkman-hull.md
-  - src/kernels/geometry/rotating-calipers.ts
-  - algorithms/rotating-calipers
-  - catalogue/entries/rotating-calipers.md
-  - src/kernels/geometry/morton-order.ts
-  - algorithms/morton-order
-  - catalogue/entries/morton-order.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

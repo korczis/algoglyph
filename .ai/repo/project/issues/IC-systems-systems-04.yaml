@@ -6,60 +6,51 @@ title: "Distributed systems: batch 4, the systems plates"
 slug: distributed-systems-batch-4-systems-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: lirs-cache, lru-k, mesi-coherence, s3-fifo, two-queue-cache, chord-dht, join-idle-queue, join-shortest-queue, kademlia, pastry-dht, hyparview, lifeguard, plumtree, swim-membership, unreliable-failure-detectors, virtual-synchrony, calvin-deterministic."
+objective: "Make live, each with its Rhai package: reference-broadcast-synchronisation, truetime-commit-wait, byzantine-generals, chain-replication, delta-state-crdt, egalitarian-paxos, hotstuff, json-crdt, lww-register, multi-paxos, paxos, pbft, primary-backup, read-repair."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/systems/lirs-cache.ts
-  - algorithms/lirs-cache
-  - catalogue/entries/lirs-cache.md
-  - src/kernels/systems/lru-k.ts
-  - algorithms/lru-k
-  - catalogue/entries/lru-k.md
-  - src/kernels/systems/mesi-coherence.ts
-  - algorithms/mesi-coherence
-  - catalogue/entries/mesi-coherence.md
-  - src/kernels/systems/s3-fifo.ts
-  - algorithms/s3-fifo
-  - catalogue/entries/s3-fifo.md
-  - src/kernels/systems/two-queue-cache.ts
-  - algorithms/two-queue-cache
-  - catalogue/entries/two-queue-cache.md
-  - src/kernels/systems/chord-dht.ts
-  - algorithms/chord-dht
-  - catalogue/entries/chord-dht.md
-  - src/kernels/systems/join-idle-queue.ts
-  - algorithms/join-idle-queue
-  - catalogue/entries/join-idle-queue.md
-  - src/kernels/systems/join-shortest-queue.ts
-  - algorithms/join-shortest-queue
-  - catalogue/entries/join-shortest-queue.md
-  - src/kernels/systems/kademlia.ts
-  - algorithms/kademlia
-  - catalogue/entries/kademlia.md
-  - src/kernels/systems/pastry-dht.ts
-  - algorithms/pastry-dht
-  - catalogue/entries/pastry-dht.md
-  - src/kernels/systems/hyparview.ts
-  - algorithms/hyparview
-  - catalogue/entries/hyparview.md
-  - src/kernels/systems/lifeguard.ts
-  - algorithms/lifeguard
-  - catalogue/entries/lifeguard.md
-  - src/kernels/systems/plumtree.ts
-  - algorithms/plumtree
-  - catalogue/entries/plumtree.md
-  - src/kernels/systems/swim-membership.ts
-  - algorithms/swim-membership
-  - catalogue/entries/swim-membership.md
-  - src/kernels/systems/unreliable-failure-detectors.ts
-  - algorithms/unreliable-failure-detectors
-  - catalogue/entries/unreliable-failure-detectors.md
-  - src/kernels/systems/virtual-synchrony.ts
-  - algorithms/virtual-synchrony
-  - catalogue/entries/virtual-synchrony.md
-  - src/kernels/systems/calvin-deterministic.ts
-  - algorithms/calvin-deterministic
-  - catalogue/entries/calvin-deterministic.md
+  - src/kernels/systems/reference-broadcast-synchronisation.ts
+  - algorithms/reference-broadcast-synchronisation
+  - catalogue/entries/reference-broadcast-synchronisation.md
+  - src/kernels/systems/truetime-commit-wait.ts
+  - algorithms/truetime-commit-wait
+  - catalogue/entries/truetime-commit-wait.md
+  - src/kernels/systems/byzantine-generals.ts
+  - algorithms/byzantine-generals
+  - catalogue/entries/byzantine-generals.md
+  - src/kernels/systems/chain-replication.ts
+  - algorithms/chain-replication
+  - catalogue/entries/chain-replication.md
+  - src/kernels/systems/delta-state-crdt.ts
+  - algorithms/delta-state-crdt
+  - catalogue/entries/delta-state-crdt.md
+  - src/kernels/systems/egalitarian-paxos.ts
+  - algorithms/egalitarian-paxos
+  - catalogue/entries/egalitarian-paxos.md
+  - src/kernels/systems/hotstuff.ts
+  - algorithms/hotstuff
+  - catalogue/entries/hotstuff.md
+  - src/kernels/systems/json-crdt.ts
+  - algorithms/json-crdt
+  - catalogue/entries/json-crdt.md
+  - src/kernels/systems/lww-register.ts
+  - algorithms/lww-register
+  - catalogue/entries/lww-register.md
+  - src/kernels/systems/multi-paxos.ts
+  - algorithms/multi-paxos
+  - catalogue/entries/multi-paxos.md
+  - src/kernels/systems/paxos.ts
+  - algorithms/paxos
+  - catalogue/entries/paxos.md
+  - src/kernels/systems/pbft.ts
+  - algorithms/pbft
+  - catalogue/entries/pbft.md
+  - src/kernels/systems/primary-backup.ts
+  - algorithms/primary-backup
+  - catalogue/entries/primary-backup.md
+  - src/kernels/systems/read-repair.ts
+  - algorithms/read-repair
+  - catalogue/entries/read-repair.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

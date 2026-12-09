@@ -31,3 +31,37 @@ evidence.
 
 `IR-*` issues (Rhai and Lean backfill of a live entry) take steps 1, 2, 5, 5b, 9 and 10: the package's result
 on its reference request must agree with the entry's kernel or plate.
+
+## Batch ids are stable
+
+`scripts/lib/plan.mjs` cuts each wing's batches over the wing's whole entry list, live and planned,
+in the order engine, shelf (its place in `catalogue/taxonomy.yaml`), id, never over the entries
+still open. Batch `NN` of a wing is one set of entries: `IC-<wing>-<engine>-NN` lists its planned
+members, `IR-<wing>-NN` its live members not yet backed by Rhai and Lean. An issue lists only its
+open members, disappears when it has none, and its number never changes, so finishing one batch
+changes no other issue's id or members, and plan evidence recorded on an issue stays with it. An
+entry of an `IC` batch that goes live without its package moves to the `IR` issue of the same
+number. The price: an issue holds fewer than `batch.min` entries when part of its batch is done or
+of the other kind; a worker may take several small issues of one wing in one change.
+
+Adding, removing, re-engining or re-shelving an entry of a wing, or reordering its shelves in the
+taxonomy, may reshape that wing's batches (and only that wing's). Such a change regenerates the
+plan in the same commit, and a worker holding an issue of that wing re-reads
+`majordomus plan show <id>` before landing.
+
+## Friction notes (pilot batch IR-sorting-01)
+
+- Rust-kernel entries of the sorting wing map through `catalogue/sorting-sidecar.yaml` to
+  `crates/algoglyph-kernels/src/sorting/algorithms/*.rs`; the Rhai package agrees with that kernel.
+- A Rhai package runs in a test through the lab module (`test/support/lab.ts`): `op: 'install'`
+  with the source, then `op: 'invoke'` with `check: true`. The module is the built
+  `src/wasm/algoglyph_lab.wasm`: rebuild it with `scripts/wasm.sh --build` after each `.rhai` edit,
+  or the test runs the previous source.
+- After a new package, `npm run readme` regenerates the README's derived figures and counts.
+- `node scripts/check-facts.mjs` refuses a count spelled out in a package's docs; derive it or
+  leave it out.
+- Lean 4.36: `if_pos` and `if_neg` are deprecated (use the replacement the warning names), and a
+  `set_option ... in` goes before a docstring, not after it.
+- A `sorry` in `algorithm.lean` is named in the package README as well as in the batch evidence.
+- Machine load is often very high (over 100): run only the tests the batch names, not the suite;
+  CI runs the rest.

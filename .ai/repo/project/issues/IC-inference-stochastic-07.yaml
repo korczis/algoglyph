@@ -6,63 +6,48 @@ title: "Evidence and decisions: batch 7, the stochastic plates"
 slug: evidence-and-decisions-batch-7-stochastic-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: hamiltonian-monte-carlo, importance-sampling, metropolis-hastings, nested-sampling, no-u-turn-sampler, parallel-tempering, rejection-sampling, reversible-jump-mcmc, sampling-importance-resampling, slice-sampling, regret-matching, epsilon-greedy-bandit, exp3, q-learning, reinforce-policy-gradient, sarsa, td-lambda, thompson-sampling."
+objective: "Make live, each with its Rhai package: latin-hypercube-sampling, deffuant-weisbuch, galam-majority-rule, sznajd-model, voter-model, particle-filter, permutation-test, sequential-probability-ratio-test, random-forest, adaptive-rejection-sampling, approximate-bayesian-computation, gibbs-sampling, hamiltonian-monte-carlo."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/stochastic/latin-hypercube-sampling.ts
+  - algorithms/latin-hypercube-sampling
+  - catalogue/entries/latin-hypercube-sampling.md
+  - src/kernels/stochastic/deffuant-weisbuch.ts
+  - algorithms/deffuant-weisbuch
+  - catalogue/entries/deffuant-weisbuch.md
+  - src/kernels/stochastic/galam-majority-rule.ts
+  - algorithms/galam-majority-rule
+  - catalogue/entries/galam-majority-rule.md
+  - src/kernels/stochastic/sznajd-model.ts
+  - algorithms/sznajd-model
+  - catalogue/entries/sznajd-model.md
+  - src/kernels/stochastic/voter-model.ts
+  - algorithms/voter-model
+  - catalogue/entries/voter-model.md
+  - src/kernels/stochastic/particle-filter.ts
+  - algorithms/particle-filter
+  - catalogue/entries/particle-filter.md
+  - src/kernels/stochastic/permutation-test.ts
+  - algorithms/permutation-test
+  - catalogue/entries/permutation-test.md
+  - src/kernels/stochastic/sequential-probability-ratio-test.ts
+  - algorithms/sequential-probability-ratio-test
+  - catalogue/entries/sequential-probability-ratio-test.md
+  - src/kernels/stochastic/random-forest.ts
+  - algorithms/random-forest
+  - catalogue/entries/random-forest.md
+  - src/kernels/stochastic/adaptive-rejection-sampling.ts
+  - algorithms/adaptive-rejection-sampling
+  - catalogue/entries/adaptive-rejection-sampling.md
+  - src/kernels/stochastic/approximate-bayesian-computation.ts
+  - algorithms/approximate-bayesian-computation
+  - catalogue/entries/approximate-bayesian-computation.md
+  - src/kernels/stochastic/gibbs-sampling.ts
+  - algorithms/gibbs-sampling
+  - catalogue/entries/gibbs-sampling.md
   - src/kernels/stochastic/hamiltonian-monte-carlo.ts
   - algorithms/hamiltonian-monte-carlo
   - catalogue/entries/hamiltonian-monte-carlo.md
-  - src/kernels/stochastic/importance-sampling.ts
-  - algorithms/importance-sampling
-  - catalogue/entries/importance-sampling.md
-  - src/kernels/stochastic/metropolis-hastings.ts
-  - algorithms/metropolis-hastings
-  - catalogue/entries/metropolis-hastings.md
-  - src/kernels/stochastic/nested-sampling.ts
-  - algorithms/nested-sampling
-  - catalogue/entries/nested-sampling.md
-  - src/kernels/stochastic/no-u-turn-sampler.ts
-  - algorithms/no-u-turn-sampler
-  - catalogue/entries/no-u-turn-sampler.md
-  - src/kernels/stochastic/parallel-tempering.ts
-  - algorithms/parallel-tempering
-  - catalogue/entries/parallel-tempering.md
-  - src/kernels/stochastic/rejection-sampling.ts
-  - algorithms/rejection-sampling
-  - catalogue/entries/rejection-sampling.md
-  - src/kernels/stochastic/reversible-jump-mcmc.ts
-  - algorithms/reversible-jump-mcmc
-  - catalogue/entries/reversible-jump-mcmc.md
-  - src/kernels/stochastic/sampling-importance-resampling.ts
-  - algorithms/sampling-importance-resampling
-  - catalogue/entries/sampling-importance-resampling.md
-  - src/kernels/stochastic/slice-sampling.ts
-  - algorithms/slice-sampling
-  - catalogue/entries/slice-sampling.md
-  - src/kernels/stochastic/regret-matching.ts
-  - algorithms/regret-matching
-  - catalogue/entries/regret-matching.md
-  - src/kernels/stochastic/epsilon-greedy-bandit.ts
-  - algorithms/epsilon-greedy-bandit
-  - catalogue/entries/epsilon-greedy-bandit.md
-  - src/kernels/stochastic/exp3.ts
-  - algorithms/exp3
-  - catalogue/entries/exp3.md
-  - src/kernels/stochastic/q-learning.ts
-  - algorithms/q-learning
-  - catalogue/entries/q-learning.md
-  - src/kernels/stochastic/reinforce-policy-gradient.ts
-  - algorithms/reinforce-policy-gradient
-  - catalogue/entries/reinforce-policy-gradient.md
-  - src/kernels/stochastic/sarsa.ts
-  - algorithms/sarsa
-  - catalogue/entries/sarsa.md
-  - src/kernels/stochastic/td-lambda.ts
-  - algorithms/td-lambda
-  - catalogue/entries/td-lambda.md
-  - src/kernels/stochastic/thompson-sampling.ts
-  - algorithms/thompson-sampling
-  - catalogue/entries/thompson-sampling.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

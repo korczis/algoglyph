@@ -6,7 +6,7 @@ title: "Rendering and 3D: Rhai and Lean, batch 1"
 slug: rendering-and-3d-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: ray-casting-bvh, whitted-ray-tracing, path-tracing, sphere-tracing."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: ray-casting-bvh, whitted-ray-tracing, path-tracing."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/ray-casting-bvh
@@ -15,8 +15,6 @@ scope:
   - catalogue/entries/whitted-ray-tracing.md
   - algorithms/path-tracing
   - catalogue/entries/path-tracing.md
-  - algorithms/sphere-tracing
-  - catalogue/entries/sphere-tracing.md
 depends_on: []
 acceptance_criteria:
   - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
