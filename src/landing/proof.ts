@@ -40,8 +40,8 @@ export function proofCards(p: ProofInput): ProofCard[] {
     { key: 'tools', value: String(p.capabilities), label: 'MCP tools',
       detail: 'one per capability, the same in Claude Code, the browser and Rust', href: p.toolsHref },
     { key: 'live', value: String(p.live), label: 'Live plates',
-      detail: 'each runs its own code in your browser', href: '#/?status=live' },
-    { key: 'labs', value: String(p.labs), label: 'Labs', detail: 'algorithms raced side by side', href: '#/?status=all' },
+      detail: 'each runs its own code in your browser', href: '#/collection?status=live' },
+    { key: 'labs', value: String(p.labs), label: 'Labs', detail: 'algorithms raced side by side', href: '#/collection?status=all' },
   ];
   if (p.tests !== null) {
     cards.push({ key: 'tests', value: String(p.tests), label: 'Test files',
