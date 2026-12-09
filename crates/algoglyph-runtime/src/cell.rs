@@ -150,8 +150,19 @@ pub fn params(example: &Value, schema: &Value, hints: &Value) -> Vec<Value> {
         }
         out.push(p);
     }
+    // a top-level field the reference request leaves out is still a parameter when the schema
+    // gives it a scalar default (a search whose example lists everything has a query to type)
+    let mut request = example.clone();
+    if let (Value::Object(m), Some(Value::Object(props))) = (&mut request, resolve(schema, schema).get("properties")) {
+        for (k, s) in props {
+            let d = resolve(schema, s).get("default");
+            if k != "contract_version" && !m.contains_key(k) && d.is_some_and(is_scalar) {
+                m.insert(k.clone(), d.cloned().unwrap_or(Value::Null));
+            }
+        }
+    }
     let mut out = Vec::new();
-    walk(example, "", schema, hints, &mut out);
+    walk(&request, "", schema, hints, &mut out);
     out
 }
 
@@ -290,6 +301,20 @@ mod tests {
         assert_eq!(digest(b"abc"), "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
         let a: Value = serde_json::from_str(r#"{"b":1,"a":{"d":[1,{"z":0,"y":1}],"c":2}}"#).unwrap();
         assert_eq!(canonical(&a), r#"{"a":{"c":2,"d":[1,{"y":1,"z":0}]},"b":1}"#);
+    }
+
+    #[test]
+    fn a_field_the_example_leaves_out_is_a_parameter_with_its_default() {
+        let schema = json!({ "type": "object", "properties": {
+            "contract_version": { "type": "integer", "default": 1 },
+            "query": { "type": "string", "default": "", "description": "Words to rank by." },
+            "filter": { "type": "object" },
+        } });
+        let p = params(&json!({}), &schema, &json!({}));
+        assert_eq!(p.len(), 1, "{p:?}");
+        assert_eq!(p[0]["path"], "query");
+        assert_eq!(p[0]["default"], "");
+        assert_eq!(p[0]["type"], "string");
     }
 
     #[test]

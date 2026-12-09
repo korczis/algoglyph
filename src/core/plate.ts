@@ -6,7 +6,8 @@ import type { PaceDecl, PaceReport } from './pace';
 import type { DataTable } from './data';
 import type { Palette, RGB } from './palette';
 
-export type Mode = '2d' | 'webgl';
+/** 'three' draws with three.js through src/core/three-view.ts onto a 2D canvas. */
+export type Mode = '2d' | 'webgl' | 'three';
 export type Theme = 'dark' | 'light';
 
 interface ParamBase {
@@ -103,6 +104,11 @@ export interface PlateContext {
   /** True while the stage renders a gallery thumbnail rather than the live plate. */
   readonly thumbnail: boolean;
   /**
+   * False where the canvas takes no input (a card of a section's running wall): a plate then
+   * listens to no key or pointer on the page. Absent means the plate's own page, which does.
+   */
+  readonly interactive?: boolean;
+  /**
    * True while the frame being drawn will be overwritten before anyone sees it: a thumbnail keeps
    * only its last frame, so an earlier one needs the step and not the picture. Absent where every
    * frame is shown.
@@ -139,6 +145,8 @@ export interface Sim {
   finish?(): void;
   /** The run's pace as it stands (src/core/pace.ts): every paced plate reports it. */
   pace?(): PaceReport;
+  /** Let go of what outlives the canvas (a three.js renderer, listeners on the page). */
+  dispose?(): void;
 }
 
 /** What a plate's code provides: behaviour only. Everything a person reads about the plate
