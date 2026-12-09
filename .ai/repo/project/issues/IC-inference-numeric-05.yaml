@@ -6,9 +6,12 @@ title: "Evidence and decisions: batch 5, the numeric plates"
 slug: evidence-and-decisions-batch-5-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: lasso-coordinate-descent, least-angle-regression, logistic-regression-irls, naive-bayes, perceptron, ridge-regression, svm-smo, banzhaf-power-index, borda-count, dhondt-apportionment, fictitious-play, lemke-howson, vickrey-auction, hedge-multiplicative-weights, linucb, policy-iteration, ucb1, value-iteration."
+objective: "Make live, each with its Rhai package: gaussian-process-regression, lasso-coordinate-descent, least-angle-regression, logistic-regression-irls, naive-bayes, perceptron, ridge-regression, svm-smo, banzhaf-power-index, borda-count, dhondt-apportionment, fictitious-play, lemke-howson, vickrey-auction, hedge-multiplicative-weights, linucb, policy-iteration, ucb1, value-iteration."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/gaussian-process-regression.ts
+  - algorithms/gaussian-process-regression
+  - catalogue/entries/gaussian-process-regression.md
   - src/kernels/numeric/lasso-coordinate-descent.ts
   - algorithms/lasso-coordinate-descent
   - catalogue/entries/lasso-coordinate-descent.md
