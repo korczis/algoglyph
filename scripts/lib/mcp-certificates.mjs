@@ -259,3 +259,51 @@ export const CERTIFIED = {
     },
   },
 };
+
+// ---------------------------------------------------------------- every other served tool -----
+
+/**
+ * Every served tool not in CERTIFIED, classified, so that no tool is served without a decision
+ * (rule project.mcp-answers-certified). `candidate`: its answers have a certificate a short checker
+ * can verify; it joins CERTIFIED when its kernel next changes, or sooner. `none`: why its answers
+ * cannot be certified. A new tool fails test/mcp-certificates.test.ts until it is in one of the two.
+ */
+export const UNCERTIFIED = {
+  'algoglyph_bellman-ford': { status: 'candidate', certificate: 'distances that satisfy every edge and are attained by the parent tree; a negative cycle given as real edges with negative sum' },
+  'algoglyph_floyd-warshall': { status: 'candidate', certificate: 'per source, potentials that satisfy every edge and are attained by a path; a negative cycle given as real edges' },
+  'algoglyph_breadth-first-search': { status: 'candidate', certificate: 'a path of unit steps through open cells whose length equals the BFS layer of the goal, layers differing by at most one across every open edge' },
+  algoglyph_graph_astar: { status: 'candidate', certificate: 'the same LP-dual potentials as Dijkstra: the path cost equals the lower bound' },
+  algoglyph_pathfinding_compare: { status: 'candidate', certificate: 'grid paths checked against a breadth-first search in scripts/mcp-proof.mjs; not yet seeded' },
+  'algoglyph_binary-search': { status: 'candidate', certificate: 'an index holding the key, or two neighbours that bracket it in the ascending list' },
+  'algoglyph_counting-sort': { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
+  algoglyph_heapsort: { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
+  'algoglyph_insertion-sort': { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
+  algoglyph_quicksort: { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
+  'algoglyph_knuth-morris-pratt': { status: 'candidate', certificate: 'every reported position matches, and a direct scan finds no other' },
+  'algoglyph_rabin-karp': { status: 'candidate', certificate: 'every reported position matches, and a direct scan finds no other' },
+  'algoglyph_sieve-of-eratosthenes': { status: 'candidate', certificate: 'each listed number passes trial division, and each unlisted one up to n carries a factor' },
+  'algoglyph_n-queens': { status: 'candidate', certificate: 'a placement in which no two queens share a row, column or diagonal; "none" is not certifiable and is checked by count' },
+  'algoglyph_longest-common-subsequence': { status: 'candidate', certificate: 'the subsequence is common to both strings; optimality needs the DP table, which the answer can carry' },
+  'algoglyph_bayes-update': { status: 'none', reason: 'a numerical posterior on a grid: checked against closed-form Beta moments in the kernel tests, not by a certificate' },
+  'algoglyph_filter_one-euro': { status: 'none', reason: 'a signal filter: its output is defined by the recurrence itself, so a check would re-run it' },
+  'algoglyph_graph_import-csv': { status: 'none', reason: 'a parser: its answer is checked by parsing back, which the kernel tests do' },
+  algoglyph_maze_generate: { status: 'none', reason: 'a seeded generator: a maze is valid (a spanning tree of the grid) but there is no unique right answer' },
+  algoglyph_workflow_search: { status: 'none', reason: 'lists the registry; checked against public/capabilities.json in test/webmcp.test.ts' },
+  algoglyph_workflow_interpret: { status: 'none', reason: 'reads a sentence into an intent: language understanding has no certificate' },
+  algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },
+  algoglyph_workflow_run: { status: 'none', reason: 'runs the plan’s steps; each step’s own answer is what a certificate judges' },
+};
+
+/** Findings: a served tool with no decision, a decision for a tool not served, a tool in both. */
+export function classify(served) {
+  const findings = [], s = new Set(served);
+  for (const t of served) if (!CERTIFIED[t] && !UNCERTIFIED[t]) findings.push(`${t}: served, neither certified nor classified`);
+  for (const t of [...Object.keys(CERTIFIED), ...Object.keys(UNCERTIFIED)]) if (!s.has(t)) findings.push(`${t}: classified, but not served`);
+  for (const t of Object.keys(CERTIFIED)) if (UNCERTIFIED[t]) findings.push(`${t}: both certified and classified`);
+  for (const [t, u] of Object.entries(UNCERTIFIED)) {
+    if (u.status === 'candidate' && !u.certificate) findings.push(`${t}: a candidate names no certificate`);
+    if (u.status === 'none' && !u.reason) findings.push(`${t}: uncertified without a reason`);
+    if (!['candidate', 'none'].includes(u.status)) findings.push(`${t}: unknown status ${u.status}`);
+  }
+  return findings;
+}

@@ -6,16 +6,35 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
-import { CERTIFIED, certifyGcd, certifyShortestPath, certifyTopologicalSort, rng, shuffle } from '../scripts/lib/mcp-certificates.mjs';
+import { CERTIFIED, UNCERTIFIED, classify, certifyGcd, certifyShortestPath, certifyTopologicalSort, rng, shuffle } from '../scripts/lib/mcp-certificates.mjs';
 
 const SEEDS = 300;
 const lab = new CapabilityHost((await WebAssembly.instantiate(readFileSync('src/wasm/algoglyph_lab.wasm'), {})).instance.exports);
 const manifest = JSON.parse(readFileSync('public/capabilities.json', 'utf8')) as { capabilities: { id: string }[] };
 
 describe('the certified tools', () => {
-  it('are tools the registry serves', () => {
-    const tools = new Set(manifest.capabilities.map((c) => c.id.replaceAll('.', '_')));
-    for (const name of Object.keys(CERTIFIED)) expect(tools.has(name), name).toBe(true);
+  it('are tools the registry serves, and every other served tool is classified', () => {
+    const served = manifest.capabilities.map((c) => c.id.replaceAll('.', '_'));
+    expect(classify(served)).toEqual([]);
+    expect(served.length).toBe(Object.keys(CERTIFIED).length + Object.keys(UNCERTIFIED).length);
+    // negative controls: a new tool, a dropped tool, a decision without its reason
+    expect(classify([...served, 'algoglyph_new-tool'])).toEqual(['algoglyph_new-tool: served, neither certified nor classified']);
+    expect(classify(served.filter((t) => t !== 'algoglyph_graph_dijkstra'))).toEqual(['algoglyph_graph_dijkstra: classified, but not served']);
+    const saved = UNCERTIFIED['algoglyph_heapsort'];
+    try {
+      (UNCERTIFIED as Record<string, unknown>)['algoglyph_heapsort'] = { status: 'none' };
+      expect(classify(served)).toEqual(['algoglyph_heapsort: uncertified without a reason']);
+      (UNCERTIFIED as Record<string, unknown>)['algoglyph_heapsort'] = { status: 'candidate' };
+      expect(classify(served)).toEqual(['algoglyph_heapsort: a candidate names no certificate']);
+      (UNCERTIFIED as Record<string, unknown>)['algoglyph_heapsort'] = { status: 'maybe', reason: 'x' };
+      expect(classify(served)).toEqual(['algoglyph_heapsort: unknown status maybe']);
+      (UNCERTIFIED as Record<string, unknown>)['algoglyph_graph_dijkstra'] = { status: 'none', reason: 'x' };
+      (UNCERTIFIED as Record<string, unknown>)['algoglyph_heapsort'] = saved;
+      expect(classify(served)).toEqual(['algoglyph_graph_dijkstra: both certified and classified']);
+    } finally {
+      (UNCERTIFIED as Record<string, unknown>)['algoglyph_heapsort'] = saved;
+      delete (UNCERTIFIED as Record<string, unknown>)['algoglyph_graph_dijkstra'];
+    }
   });
 
   for (const [name, tool] of Object.entries(CERTIFIED)) {

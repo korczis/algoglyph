@@ -26,23 +26,26 @@ show the checker itself works. The owner asked that it be enforced in the reposi
 - Each entry has `gen(seed)`, `certify(req, answer)`, `predict(req, answer)` and
   `mutants(answer, req)`. The checker cites its theorem in a comment and imports nothing from
   algoglyph.
-- A tool with a certificate (flows, matchings, spanning trees, LP, SAT models, primality) that is
-  added or whose kernel changes joins `CERTIFIED` in the same change, or the change records why its
-  answers cannot be certified.
+- Every other served tool is in `UNCERTIFIED` with a decision. A `candidate` has a certificate a
+  short checker can verify and names it; it joins `CERTIFIED` in the change that next touches its
+  kernel, or sooner. A tool marked `none` says why its answers cannot be certified. A new tool is
+  classified in the change that serves it.
 - Seeded generators are portable: `shuffle` (Fisher–Yates) is used, and no file in `src`,
   `scripts`, `test` or `examples` sorts with `sort(() => …)`.
 
 # Failure behaviour
 
 `test/mcp-certificates.test.ts` fails when:
-- a certified tool is not served;
+- a served tool is neither certified nor classified;
+- a classified tool is not served, or a tool is in both;
+- a candidate names no certificate, or a `none` gives no reason;
 - an answer is refused or fails its certificate;
 - the documented strategy predicts other counters, another order or another division count;
 - a mutant passes its checker;
 - the pinned Fisher–Yates permutation changes;
 - any source orders with a comparator that ignores its arguments.
 
-The test proves that pattern on a positive and a negative example.
+The test proves the classification and the pattern with negative controls.
 
 `scripts/mcp-proof.mjs` also sends 30 seeded requests per certified tool through the native server
 over stdio and through the page's service worker (`POST <base>/mcp`). It fails on an answer that is

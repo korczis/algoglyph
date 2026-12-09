@@ -50,7 +50,11 @@ the next commit.
 3. Seeded inputs are portable. A shuffle is Fisher–Yates, and no source sorts with a comparator
    that ignores its arguments (knowledge `random-comparator-shuffle-is-not-portable`). The same
    seed must build the same input in Node and in a browser.
-4. Rule `project.mcp-answers-certified` makes this binding. When a tool's problem has a
+4. Every other served tool is classified in `UNCERTIFIED`. A `candidate` names its
+   certificate: sorted permutations, bracketing indices, matched positions, potentials, layers or
+   placements. A tool marked `none` gives the reason none exists: a filter, a parser, a generator
+   or language understanding. The test refuses a served tool without a decision.
+5. Rule `project.mcp-answers-certified` makes this binding. When a tool's problem has a
    certificate, adding the tool, or changing its kernel, keeps the tool in `CERTIFIED` with at
    least one mutant per way an answer can lie.
 
@@ -68,5 +72,7 @@ the next commit.
 - A kernel change that returns a wrong optimum, a wrong order or a wrong gcd fails the suite, even
   when its fixtures were regenerated along with it.
 - A checker change that stops rejecting a lie fails the suite through its mutants.
-- New certified tools follow the same shape: maximum flow (cut = flow), matching (Kőnig cover),
-  MST (cycle and cut property) and LP (dual feasibility) are the next candidates.
+- New certified tools follow the same shape. The candidates are listed in `UNCERTIFIED`, so
+  the backlog is the code, and a test counts it.
+- Problems not served yet have certificates too: maximum flow (a cut equal to the flow),
+  matching (a Kőnig cover), MST (the cycle and cut properties) and LP (dual feasibility).

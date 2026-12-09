@@ -502,7 +502,9 @@ problem has a certificate, a short checker judges every answer without trusting 
 `tools/call`. Every answer must be certified and its counters predicted exactly from the documented
 strategy, and every mutant (a corrupted answer) must be rejected by its checker. Seeded inputs use
 Fisher–Yates (knowledge `random-comparator-shuffle-is-not-portable`), so a browser rebuilds the
-same input as Node.
+same input as Node. Every other served tool is classified in `UNCERTIFIED`, either as a candidate
+named with its certificate or as uncertifiable with the reason. The test refuses a served tool
+that has no decision.
 ### Charts
 
 A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named series of
