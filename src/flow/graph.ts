@@ -207,7 +207,8 @@ export const resolved = (types: Record<string, PortType>) => Object.values(types
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 
-function depth(v: unknown, d = 0): number {
+/** How deep plain data nests, counted no further than one past the limit. */
+export function depth(v: unknown, d = 0): number {
   if (d > LIMITS.depth) return d;
   if (Array.isArray(v)) return Math.max(d, ...v.map((x) => depth(x, d + 1)));
   if (v && typeof v === 'object') return Math.max(d, ...Object.values(v).map((x) => depth(x, d + 1)));
@@ -329,7 +330,8 @@ export function serialiseGraph(doc: GraphDoc): string {
   });
 }
 
-const b64url = (bytes: Uint8Array) => {
+/** Bytes as base64url without padding. */
+export const b64url = (bytes: Uint8Array) => {
   let s = '';
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

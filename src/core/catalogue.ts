@@ -142,8 +142,8 @@ export interface Facet {
   title: string;
   summary: string;
   tag: string;
-  /** A plate drawn in this mode must carry the tag; the catalogue gate refuses one that does not. */
-  mode: string | null;
+  /** A plate drawn in one of these modes must carry the tag; the catalogue gate refuses one that does not. */
+  modes: string[];
   entries: string[];
 }
 

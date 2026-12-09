@@ -21,9 +21,16 @@ export interface MountOptions {
   onOutcome?: (o: Outcome | null) => void;
   /** A reader's own data by declared id (ADR 0010); never passed to thumbnails. */
   data?: (id: string) => DataTable | null;
+  /** Fill the host as it is sized (a card of the running wall) instead of the plate's aspect. */
+  fit?: boolean;
+  /** Pixel density; the device's, at most 2, by default. */
+  density?: number;
+  /** False: the canvas takes no pointer input, so a card's click opens its plate. */
+  interactive?: boolean;
 }
 
 const MAX_HEIGHT_FRACTION = 0.72;
+const FULLSCREEN_HEIGHT_FRACTION = 0.92;
 const STATS_EVERY_MS = 200;
 const CHART_EVERY_MS = 600;
 
@@ -86,14 +93,31 @@ export class Stage {
     });
     this.observer.observe(host);
     let timer = 0;
+    // one remount for a burst of changes, whichever of them asked for it
+    const later = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(onWidthChange, 200);
+    };
     this.resizer = new ResizeObserver(() => {
       const w = Math.floor(this.host.clientWidth);
       if (!this.instance || !w || Math.abs(w - this.mountedWidth) < 24) return;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(onWidthChange, 200);
+      later();
     });
     this.resizer.observe(host);
+    // the height cap is larger in full screen, where the width may not change at all: remount
+    // only when the canvas would really be another size, never for the change alone
+    this.onFullscreen = () => {
+      if (!this.instance || !this.mountedPlate || !this.host.clientWidth) return;
+      const s = this.size(this.mountedPlate);
+      if (Math.abs(s.width - this.mountedWidth) >= 24 || Math.abs(s.height - this.mountedHeight) >= 2) later();
+    };
+    document.addEventListener('fullscreenchange', this.onFullscreen);
   }
+
+  private mountedPlate: Plate | null = null;
+  private mountedHeight = 0;
+
+  private readonly onFullscreen: () => void;
 
   /** False while the host is hidden (zero width): mounting then would size the canvas wrong. */
   ready(): boolean {
@@ -103,7 +127,8 @@ export class Stage {
   size(plate: Plate): { width: number; height: number } {
     const width = Math.max(240, Math.floor(this.host.clientWidth));
     let height = Math.round(width / (plate.aspectAt?.(width) ?? plate.aspect));
-    const cap = Math.round(window.innerHeight * MAX_HEIGHT_FRACTION);
+    const cap = Math.round(window.innerHeight
+      * (document.fullscreenElement ? FULLSCREEN_HEIGHT_FRACTION : MAX_HEIGHT_FRACTION));
     if (height > cap) height = cap;
     return { width, height };
   }
@@ -111,13 +136,21 @@ export class Stage {
   mount(plate: Plate, opts: MountOptions): void {
     this.unmount();
     this.userPaused = opts.paused;
-    const { width, height } = this.size(plate);
+    const { width, height } = opts.fit
+      ? { width: Math.max(1, Math.floor(this.host.clientWidth)), height: Math.max(1, Math.floor(this.host.clientHeight)) }
+      : this.size(plate);
     this.mountedWidth = width;
-    this.host.style.height = `${height}px`;
+    this.mountedHeight = height;
+    // a card sized by its host (fit) follows its host alone, never the full-screen cap
+    this.mountedPlate = opts.fit ? null : plate;
+    if (!opts.fit) this.host.style.height = `${height}px`;
     this.onLoopChange = opts.onLoopChange;
     this.instance = new p5((p: p5) => {
-      const ctx = context(plate, width, height, opts.params, opts.seed, opts.theme, false,
-        opts.onStats, opts.onChart, opts.data, opts.onOutcome);
+      const ctx: PlateContext = {
+        ...context(plate, width, height, opts.params, opts.seed, opts.theme, false,
+          opts.onStats, opts.onChart, opts.data, opts.onOutcome),
+        ...(opts.interactive === false ? { interactive: false } : {}),
+      };
       const sim = plate.create(p, ctx);
       this.sim = sim;
       const inside = () => p.mouseX >= 0 && p.mouseY >= 0 && p.mouseX < p.width
@@ -126,7 +159,7 @@ export class Stage {
         const c = p.createCanvas(width, height, renderer(p, plate));
         c.elt.setAttribute('role', 'img');
         c.elt.setAttribute('aria-label', `${plate.title}: ${plate.summary}`);
-        p.pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+        p.pixelDensity(opts.density ?? Math.min(2, window.devicePixelRatio || 1));
         sim.setup();
         this.sync();
       };
@@ -134,6 +167,7 @@ export class Stage {
         sim.draw();
         if (this.burst > 0 && --this.burst === 0) this.sync();
       };
+      if (opts.interactive === false) return;
       p.mousePressed = () => {
         if (sim.pressed && inside()) sim.pressed(p.mouseX, p.mouseY);
       };
@@ -195,6 +229,7 @@ export class Stage {
 
   unmount(): void {
     this.burst = 0;
+    this.sim?.dispose?.();
     this.instance?.remove();
     this.instance = null;
     this.sim = null;
@@ -205,6 +240,7 @@ export class Stage {
     this.unmount();
     this.observer.disconnect();
     this.resizer.disconnect();
+    document.removeEventListener('fullscreenchange', this.onFullscreen);
   }
 }
 
@@ -224,8 +260,10 @@ export function thumbnail(plate: Plate, params: Params, seed: number, theme: The
     const chunk = 15;
     let done = 0;
     let instance: p5 | null = null;
+    let sim: Sim | null = null;
     const finish = (fn: () => void) => {
       queueMicrotask(() => {
+        sim?.dispose?.();
         instance?.remove();
         host.remove();
         fn();
@@ -236,11 +274,12 @@ export function thumbnail(plate: Plate, params: Params, seed: number, theme: The
         ...context(plate, width, height, params, seed, theme, true, () => {}),
         unseen: () => done < frames - 1,
       };
-      const sim = plate.create(p, ctx);
+      const made = plate.create(p, ctx);
+      sim = made;
       p.setup = () => {
         p.createCanvas(width, height, renderer(p, plate));
         p.pixelDensity(1);
-        sim.setup();
+        made.setup();
       };
       p.draw = () => {
         // cut between chunks: a render left running would take the frames of the page shown now
@@ -252,7 +291,7 @@ export function thumbnail(plate: Plate, params: Params, seed: number, theme: The
         try {
           for (let k = 0; k < chunk && done < frames; k++, done++) {
             p.push();
-            sim.draw();
+            made.draw();
             p.pop();
           }
           if (done >= frames) {
