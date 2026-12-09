@@ -2916,7 +2916,8 @@ inside their controls.
 **A browser gate in front of every merge.** `scripts/audit-ui.mjs` serves the built site in
 one headless Chrome launch and, in both themes at 390 px and 1440 px, fails on any axe-core
 WCAG 2.2 A/AA violation, console error, horizontal overflow, missing thumbnail, or plate that
-does not mount a canvas and publish a readout (rule `project.ui-quality-gate`).
+does not mount a canvas and publish a readout, and it reloads the site with the network off
+(rule `project.ui-quality-gate`).
 
 **A runtime, not only a page.** The Dijkstra-or-A* experiment (`#/p/pathfinding-compare`)
 computes with `algoglyph.pathfinding.compare`, a capability with one typed, versioned contract
@@ -2940,6 +2941,12 @@ pinned to its revision and digest and runs nothing until its reader trusts it. S
 its verification runbook. An algorithm that needs no Rust is one Rhai file,
 `algorithms/<name>/algorithm.rhai`; its README, card and every interface are derived from it
 ([algorithms/README.md](algorithms/README.md)).
+
+**Offline.** After the first visit the site works with the network off, a cold reload
+included: a service worker (`src/sw.ts`) keeps every file of the build, the wasm kernels and
+the lab module among them, in a cache named by the build's revision, derived from the build
+output and replaced by the next deploy. Production builds only; `npm run dev` never registers it
+([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#offline)).
 
 **From intent to result.** `#/workflow` reads a sentence ("Najdi nejlevnější cestu z A do B",
 "Compare Dijkstra and A* from A to B"), derives a plan of declared steps from the facts of the
@@ -3002,6 +3009,7 @@ the Flowbite Pro verifier when present, the browser gate, `majordomus doctor`.
 | Registry, discovered from the paths above | `src/registry.ts` |
 | Shell (Flowbite Pro markup, Alpine state) | `index.html`, `src/main.ts`, `src/styles/` |
 | Unit tests (reference values, integrator invariants) | `test/` |
+| Offline service worker and its cache policy | `src/sw.ts`, `src/core/offline.ts`, `scripts/lib/vite-offline.mjs` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate) | `scripts/audit-ui.mjs` |
 | README derived sections | `scripts/build-readme.mjs` |
 | CI, Pages deploy, production verification | `.github/workflows/` |

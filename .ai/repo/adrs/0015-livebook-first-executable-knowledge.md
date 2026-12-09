@@ -166,9 +166,9 @@ document that runs.
   (`src/flow/`). Both reach the same capabilities through the same registry, but a livebook cell
   that contains or references a flow workflow does not exist yet; it is the next step, and until
   it lands the two are siblings over one registry, not one engine.
-- There is no service worker. Once the page and the lab module are loaded, evaluation needs no
-  network (the browser gate re-evaluates with the context offline); a cold reload while offline
-  is not supported.
+- Lifted: a service worker (`src/sw.ts`, docs/ARCHITECTURE.md#offline) precaches the whole build,
+  the lab module included, so a cold reload of `#/book` works offline (the browser gate's
+  `offline` section reloads it with the network off).
 - The lab module is about 3.6 MB (about 0.9 MB gzipped). It is loaded only on `#/book` routes,
   never with the catalogue.
 
