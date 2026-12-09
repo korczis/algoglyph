@@ -355,9 +355,34 @@ describe('migrate', () => {
     writeFileSync(join(root, 'test/other.test.ts'), '// changed on the train\n');
     git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'train');
     git(root, 'checkout', '-q', 'main');
-    expect(() => algo.migrate(root, 'm', { guard: ['train'] })).toThrow(/an open branch changes 1 file\(s\) it would touch:\n {2}test\/other\.test\.ts \(changed on train\)/);
+    expect(() => algo.migrate(root, 'm', { guard: ['train'] })).toThrow(/an open branch changes 1 file\(s\) it would move or conflicts with its edits:\n {2}test\/other\.test\.ts \(conflicts with train\)/);
     expect(existsSync(join(root, 'src/plates/m/plate.ts'))).toBe(true);
     expect(() => algo.migrate(root, 'nope')).toThrow(/nope is not a catalogue entry/);
+  });
+
+  it('lets a guarded migration edit a file an open branch changes elsewhere, never one it moves', () => {
+    const filler = Array.from({ length: 8 }, (_, i) => `line ${i}`).join('\n');
+    const root = repo({ ...files, 'docs/long.md': `See src/plates/m.\n${filler}\nend\n` });
+    const commit = (msg: string) => git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', msg);
+    const branch = (name: string, change: () => void) => {
+      git(root, 'checkout', '-qb', name);
+      change();
+      commit(name);
+      git(root, 'checkout', '-q', 'main');
+    };
+    // the branch edits the last line, the migration the first: git merges both
+    branch('far', () => writeFileSync(join(root, 'docs/long.md'), `See src/plates/m.\n${filler}\nthe end\n`));
+    // a file the migration would move, and a file it would edit that the branch deletes
+    branch('moves', () => writeFileSync(join(root, 'src/plates/m/plate.ts'), '// changed\n'));
+    branch('gone', () => git(root, 'rm', '-q', 'docs/notes.md'));
+    expect(() => algo.migrate(root, 'm', { guard: ['moves'] })).toThrow(/src\/plates\/m\/plate\.ts \(changed on moves\)/);
+    expect(() => algo.migrate(root, 'm', { guard: ['gone'] })).toThrow(/docs\/notes\.md \(conflicts with gone\)/);
+    expect(algo.mergesCleanly(root, 'far', 'docs/nowhere.md', '')).toBe(false);
+    const r = algo.migrate(root, 'm', { guard: ['far'] });
+    expect(r.edits).toContain('docs/long.md');
+    commit('migrate');
+    git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'merge', '-q', '--no-edit', 'far');
+    expect(readFileSync(join(root, 'docs/long.md'), 'utf8')).toBe(`See algorithms/m/plate.\n${filler}\nthe end\n`);
   });
 
   it('merges an old derived package README into the entry as its region', () => {

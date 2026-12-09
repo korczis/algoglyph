@@ -99,7 +99,8 @@ new file somewhere else, and no reader could see what an algorithm still lacks.
    `check [id]` validates and prints the missing-parts report, `sync` writes the manifests and
    the schema's docs, `migrate <id>` `git mv`s an algorithm's scattered files into its folder and
    rewrites every relative import, every import of them and every repository path written to
-   them (`--guard <branch>` refuses when an open branch changes a file it would touch),
+   them (`--guard <branch>` refuses when an open branch changes a file it would move, or edits
+   one it would rewrite so that git's three-way merge of the two conflicts),
    `baseline` shrinks the ratchet, and `bench <id>` runs a folder's benchmarks. A Rust port in
    `crates/algoglyph-cli` follows the precedent of `algoglyph facts`: a later slice, held to the
    Node tool by an equivalence test.

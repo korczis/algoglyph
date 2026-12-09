@@ -3,8 +3,9 @@
 // live algorithms not yet in their folders, scaffold a folder and move an algorithm's scattered
 // files into it. scripts/algo.mjs is the command line (`just algo ...`); this module is pure
 // except where a function's name says it writes or runs git.
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, posix, relative } from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { stringifyToml } from '../../src/core/toml.ts';
@@ -395,11 +396,39 @@ export function touchedBy(root, ref) {
 }
 
 /**
+ * Whether `text`, a migration's rewrite of `file`, merges cleanly with what branch `ref` did to
+ * the same file since it left HEAD's history: git's own three-way merge, so an edit to other
+ * lines is no clash. A file the branch added or deleted never merges cleanly here.
+ */
+export function mergesCleanly(root, ref, file, text) {
+  const base = git(root, ['merge-base', 'HEAD', ref]).trim();
+  const show = (rev) => {
+    const r = spawnSync('git', ['show', `${rev}:${file}`], { cwd: root, encoding: 'utf8' });
+    return r.status === 0 ? r.stdout : null;
+  };
+  const [was, theirs] = [show(base), show(ref)];
+  if (was === null || theirs === null) return false;
+  const dir = mkdtempSync(join(tmpdir(), 'algo-merge-'));
+  try {
+    const [o, b, t] = ['ours', 'base', 'theirs'].map((n) => join(dir, n));
+    writeFileSync(o, text);
+    writeFileSync(b, was);
+    writeFileSync(t, theirs);
+    execFileSync('git', ['merge-file', '-q', '-p', o, b, t], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
  * Plan and, unless `dryRun`, run the migration of one id: git mv every scattered file into the
  * folder, rewrite the moved files' imports, every import of them and every written path to
  * them, merge an old derived package README into the entry as its derived region, and write the
- * manifest. `guard` lists branches whose changed files the migration must not touch; it refuses
- * before it moves anything. Returns what it did (or would do).
+ * manifest. `guard` lists open branches: a file one of them changes may not be moved, and may be
+ * edited only when the two edits merge cleanly; it refuses before it moves anything. Returns what it did (or would do).
  */
 export function migrate(root, id, { dryRun = false, guard = [] } = {}) {
   const ctx = loadContext(root);
@@ -417,11 +446,18 @@ export function migrate(root, id, { dryRun = false, guard = [] } = {}) {
     if (!f.startsWith('public/')) next = rewritePaths(plan, next);
     if (next !== text) edits.push({ file: to, from: f, text: next });
   }
-  const touched = [...new Set([...plan.moves.map((m) => m.from), ...edits.map((e) => e.from)])];
+  // a moved file the branch changes is a clash; an edited one only when the edits conflict
+  const moved = new Set(plan.moves.map((m) => m.from));
+  const edited = new Map(edits.map((e) => [e.from, e.text]));
   const clashes = [];
-  for (const ref of guard) for (const f of touchedBy(root, ref)) if (touched.includes(f)) clashes.push(`${f} (changed on ${ref})`);
+  for (const ref of guard) {
+    for (const f of touchedBy(root, ref)) {
+      if (moved.has(f)) clashes.push(`${f} (changed on ${ref})`);
+      else if (edited.has(f) && !mergesCleanly(root, ref, f, edited.get(f))) clashes.push(`${f} (conflicts with ${ref})`);
+    }
+  }
   if (clashes.length) {
-    const e = new Error(`migrate ${id}: refused, an open branch changes ${clashes.length} file(s) it would touch:\n  ${clashes.join('\n  ')}`);
+    const e = new Error(`migrate ${id}: refused, an open branch changes ${clashes.length} file(s) it would move or conflicts with its edits:\n  ${clashes.join('\n  ')}`);
     e.code = 'guard';
     throw e;
   }

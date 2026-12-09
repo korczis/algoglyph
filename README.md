@@ -4909,7 +4909,8 @@ A new live algorithm gets its own folder from its first commit (ADR 0021, rule
    still missing.
 3. `just algo migrate <id>` moves an algorithm that is still scattered (its entry, plate and
    tests) into its folder with `git mv`, rewriting every import and path to the moved files;
-   `--guard <branch>` refuses when an open branch changes one of them.
+   `--guard <branch>` refuses when an open branch changes a file it would move, or changes a
+   file it would edit so that git's three-way merge of the two conflicts.
 
 The older route, for an engine kernel and a planned entry:
 
