@@ -17,7 +17,7 @@ provenance:
   origin: authored
 ---
 
-# 21. The delivery chain: Rust → WebAssembly → derived Pages (MCP) → GitHub Pages
+# 25. The delivery chain: Rust → WebAssembly → derived Pages (MCP) → GitHub Pages
 
 ## Context
 
