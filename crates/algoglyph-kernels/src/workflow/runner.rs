@@ -394,7 +394,7 @@ pub fn validate(cat: &Catalogue, plan: &Plan) -> Result<Validated, ContractError
             return refuse(
                 Reason::PortTypeMismatch,
                 &at,
-                format!("{edge}: {} (node {}) reads a {to} on {}, and {from} cannot feed it", s.label, e.to.node, e.to.port),
+                format!("{edge}: {} (node {}) reads {} on {}, and {from} cannot feed it", s.label, e.to.node, article(&to), e.to.port),
             );
         }
         let n = bound.entry((e.to.node.clone(), e.to.port.clone())).or_default();
@@ -597,7 +597,13 @@ pub fn run_step(cat: &Catalogue, id: &str, req: &StepRequest) -> Result<Value, C
         return refuse(
             Reason::PortTypeMismatch,
             "input",
-            format!("{} reads a {}; this input is a {}", step.label, step.inputs[0].type_id, datum.type_id()),
+            format!(
+                "{} reads {}, which input.kind {} provides; this input is {}",
+                step.label,
+                article(&step.inputs[0].type_id),
+                planner::source_kinds(&step.inputs[0].type_id).iter().map(|k| format!("\"{k}\"")).collect::<Vec<_>>().join(" or "),
+                article(datum.type_id())
+            ),
         );
     }
     let mut params = req.params.clone();
@@ -644,6 +650,12 @@ pub fn run_step(cat: &Catalogue, id: &str, req: &StepRequest) -> Result<Value, C
     }
     let (_, out) = execute(cat, &plan, &plan.order, datum)?;
     Ok(out.to_json())
+}
+
+/// A type's name with its indefinite article: "an EdgeTable", "a WeightedDigraph".
+pub fn article(type_id: &str) -> String {
+    let an = type_id.starts_with(|c: char| "AEIOUaeiou".contains(c));
+    format!("{} {type_id}", if an { "an" } else { "a" })
 }
 
 /// An edge, for tests and callers that build typed graphs.

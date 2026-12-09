@@ -381,6 +381,9 @@ sentence to the normalised intent), `_plan` (intent and input to the validated D
 reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
 (`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
 `{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
+A fixture and a CSV are an `EdgeTable`, a typed graph a `WeightedDigraph`; a step's tool offers
+in its `inputSchema` only the kinds its port reads (`import-csv`: a fixture or a CSV; `dijkstra`
+and `astar`: a typed graph), and a test calls each step with every kind it offers.
 An export from the page carries the `_run` request (`request`). With the CSV embedded it runs as
 it stands; without, its input is a `{"kind":"reference","sha256":…}` that names the CSV by digest
 only, and to reproduce the run you replace it with `{"kind":"csv","text":…}` holding the same file.
