@@ -109,7 +109,7 @@ claims:
   - id: straight-arm-one-degree
     statement: >-
       With the elbow straight, a 1° turn at the shoulder moves the wrist along a chord of
-      2·57·sin 0.5° = 0.9948 cm, just under the arc 57·π/180 = 0.9948 cm that bounds it.
+      2·57·sin 0.5° = 0.9948 cm.
     readout: Wrist moved by 1° at the shoulder
     expect:
       value: 0.9948

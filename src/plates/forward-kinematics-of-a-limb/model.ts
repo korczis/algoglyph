@@ -10,7 +10,8 @@ export type Pt = [number, number];
 
 /**
  * The base, every joint and the end of the chain, in the units of `lengths`, the base at the
- * origin, x to the right and y up: point i + 1 is point i plus link i turned by θ1 + … + θi + 1.
+ * origin, x to the right and y up. Counting links and angles from 1, point k is point k − 1 plus
+ * link k turned by θ1 + … + θk; point 0 is the base.
  */
 export function chain(lengths: readonly number[], anglesDeg: readonly number[]): Pt[] {
   const out: Pt[] = [[0, 0]];

@@ -34,6 +34,9 @@
 //     raced, and full screen giving the canvas more room
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
+//   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
+//     of the build in a cache named by its revision; with the context offline and its server
+//     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.
 //
@@ -47,7 +50,7 @@
 // One launch per run on purpose: each headless Chrome launch on macOS leaves a large
 // code-signing clone behind, so the gate opens many pages in one browser.
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -64,9 +67,10 @@ const opt = (name, fallback) => {
 const DIST = resolve(opt('--dist', 'dist'));
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,workflow,games: run those sections alone
-// (each still in both themes and both widths). The default runs every section; CI and verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'workflow', 'games'];
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games: run those
+// sections alone (each still in both themes and both widths). The default runs every section; CI and
+// verify never pass it.
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -113,7 +117,7 @@ if (!existsSync(join(DIST, 'index.html'))) {
   process.exit(2);
 }
 
-const server = createServer((req, res) => {
+const serveDist = (req, res) => {
   const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
   let file = join(DIST, path);
   if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) {
@@ -121,9 +125,14 @@ const server = createServer((req, res) => {
   }
   res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).pipe(res);
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
+};
+/** dist/ on a port of its own; the offline section stops its own server to take the network away. */
+async function listen() {
+  const srv = createServer(serveDist);
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  return { srv, url: `http://127.0.0.1:${srv.address().port}/` };
+}
+const { srv: server, url: base } = await listen();
 
 const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
@@ -270,10 +279,14 @@ try {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
       const label = `${theme} ${w}px`;
       const desktop = w >= 1024;
+      // the service worker is blocked here: a page it controls is served from its cache, past
+      // page.route, so the held-back module checks would test nothing. The offline section below
+      // runs the worker in its own context.
       const context = await browser.newContext({
         viewport: { width: w, height: h },
         colorScheme: theme,
         reducedMotion: 'no-preference',
+        serviceWorkers: 'block',
       });
       await context.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
       // every off-screen thumbnail render appends one host to <body> (src/core/stage.ts thumbnail)
@@ -855,7 +868,7 @@ try {
         const where = `${label} book`;
         log(where);
         // its own context: it goes offline and keeps IndexedDB, and neither may touch the other pages
-        const bc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        const bc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
         await bc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const bp = await page(bc, where);
         const status = (id) => bp.evaluate((c) => document.querySelector(`[data-cell="${c}"]`)?.dataset.status ?? '', id);
@@ -1110,7 +1123,7 @@ try {
       // the choice survives a reload and C cycles it. A fresh context, so no other section's
       // storage decides the default, and none of this one's leaks into theirs.
       if (section('layout') && first) {
-        const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
         await lc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const lp = await page(lc, `${label} layout`);
         const lab = labs.find((l) => l.id === 'sorting') ?? labs[0];
@@ -1271,6 +1284,79 @@ try {
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
         }
         await lc.close();
+      }
+
+      // offline (docs/ARCHITECTURE.md#offline): the first visit installs the service worker; then
+      // the context goes offline and the site's own server stops, so a cold reload has nothing but
+      // the worker's cache: the landing page, a plate on the wasm kernels and a livebook on the lab
+      // module render with readouts and no console error. Its own context and server, so no other
+      // section runs under this worker or without the network.
+      if (section('offline') && first) {
+        const where = `${label} offline`;
+        log(where);
+        const { srv, url: ob } = await listen();
+        const oc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        await oc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        const op = await page(oc, where);
+        const until = (fn, arg, timeout = READOUT_MS) => op.waitForFunction(fn, arg, { timeout, polling: 200 }).then(() => true, () => false);
+        const plate = live.find((e) => e.id === 'maze-runner') ?? live.find((e) => e.id === 'pathfinding-compare') ?? live[0];
+        try {
+          await op.goto(ob, { waitUntil: 'load' });
+          const revision = readFileSync(join(DIST, 'revision.txt'), 'utf8').trim();
+          const installed = await op.evaluate(async (ms) => {
+            const timeout = new Promise((r) => setTimeout(() => r(null), ms));
+            const reg = await Promise.race([navigator.serviceWorker.ready, timeout]);
+            if (!reg) return null;
+            if (!navigator.serviceWorker.controller) {
+              await Promise.race([new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), timeout]);
+            }
+            const names = await caches.keys();
+            const urls = Object.fromEntries(await Promise.all(names.map(async (n) => [n, (await (await caches.open(n)).keys()).map((q) => new URL(q.url).pathname.slice(1))])));
+            return { scope: reg.scope, controlled: Boolean(navigator.serviceWorker.controller), names, urls };
+          }, 120000);
+          if (!installed) throw new Error('no service worker became active');
+          if (installed.scope !== ob) fail(where, `the worker's scope is ${installed.scope}, not the base ${ob}`);
+          if (!installed.controlled) fail(where, 'the worker does not control the page');
+          const own = `algoglyph-offline-${revision}`;
+          const cached = installed.urls[own] ?? [];
+          if (!installed.names.includes(own)) fail(where, `no cache ${own}: ${installed.names.join(', ')}`);
+          // every hashed asset of this build, and the files the page asks for by name
+          const assets = readdirSync(join(DIST, 'assets')).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`);
+          const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
+          if (missing.length) fail(where, `${missing.length} file(s) not precached: ${missing.slice(0, 5).join(', ')}`);
+          if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
+          await new Promise((r) => { srv.close(r); srv.closeAllConnections(); });
+          await oc.setOffline(true);
+          // the landing page, reloaded cold
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-journey]').length > 0
+            && [...document.querySelectorAll('main [data-thumb] img')].some((i) => i.getAttribute('src')?.startsWith('data:image'))))) {
+            fail(where, 'the landing page rendered no journey or thumbnail offline');
+          }
+          // a plate, reloaded cold on its own route
+          const plateUrl = `${ob}#/p/${plate.id}`;
+          await op.goto(plateUrl);
+          await op.reload({ waitUntil: 'load' });
+          await readout(op, `${where} ${plate.id}`, plateUrl);
+          // the livebooks: the index reads capabilities.json, the laboratory computes on the lab
+          await op.goto(`${ob}#/book`);
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6))) fail(where, '#/book lists no Smart Cells offline');
+          await op.goto(`${ob}#/book/pathfinding-laboratory`);
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-cell]').length > 0))) fail(where, 'the laboratory did not open offline');
+          await op.click('[data-evaluate-all]');
+          if (!(await until(() => {
+            const cells = [...document.querySelectorAll('[data-cell]')];
+            return cells.length > 0 && cells.every((c) => c.dataset.status === 'evaluated');
+          }, null, 120000))) fail(where, 'the laboratory did not evaluate offline');
+          if (!(await op.evaluate(() => document.querySelectorAll('[data-assertion]').length))) fail(where, 'the laboratory published no assertion offline');
+          await overflow(op, where);
+        } catch (e) {
+          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+        }
+        await oc.close();
+        if (srv.listening) srv.close();
       }
       if (section('workflow') && first) {
         await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });
