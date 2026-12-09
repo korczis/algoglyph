@@ -4,7 +4,7 @@ version: 1
 kind: rule
 title: The catalogue is the single source of the collection
 description: Everything a person reads about the collection — titles, prose, classification, status, numbering, counts, the README, the derived plan — comes from catalogue/, validated against the code on every change.
-statement: Describe an algorithm only in its catalogue entry (catalogue/entries/<id>.md) and classify it only by a leaf of catalogue/taxonomy.yaml; keep `status` true to the code, cite sources without copying them, name no private repository, path or organisation, and regenerate every derived file (README regions, .ai/repo/project MC-*/IC-* plan) so that `npm run catalogue -- --check` and `node scripts/build-readme.mjs --check` pass.
+statement: Describe an algorithm only in its catalogue entry (catalogue/entries/<id>.md) and classify it only by a leaf of catalogue/taxonomy.yaml; keep `status` true to the code, cite sources without copying them, name no private repository, path or organisation, and regenerate every derived file (README regions, .ai/repo/project MC-*/IC-*/IR-* plan), keep every wing within config/catalogue.yaml's bounds, so that `npm run catalogue -- --check` and `node scripts/build-readme.mjs --check` pass.
 status: active
 class: blocking
 depends_on: [project.viz-component-layer@2, project.no-fake-science@1]
@@ -37,9 +37,12 @@ keeps private names and locators out of it.
   route of the site; a facet with a `mode` refuses a plate drawn in that mode without its tag,
   so a new WebGL plate cannot miss the 3D section (`#/3d`). The site routes it at `#/<id>`,
   links it from the sidebar and shows it on the landing page, and the README lists it.
-- The milestones `MC-*` and issues `IC-*` of `.ai/repo/project` are derived by
-  `npm run catalogue -- plan --write`; Majordomus keeps their plan state, nothing else edits
-  their derived keys.
+- Every wing holds between `wing.min` and `wing.max` entries of `config/catalogue.yaml`, live
+  and planned together (ADR 0020); its roadmap is its planned entries, never a second list.
+- The milestones `MC-*` and issues `IC-*` (planned entries made live) and `IR-*` (live entries
+  given their Rhai package) of `.ai/repo/project` are derived by
+  `npm run catalogue -- plan --write`, one issue per batch of at most `batch.max` entries;
+  Majordomus keeps their plan state, nothing else edits their derived keys.
 
 # Failure behaviour
 
@@ -51,6 +54,6 @@ exits 1 on stale README regions. Each blocks `npm run verify` and CI.
 
 `npm run catalogue -- --check` and `node scripts/build-readme.mjs --check`, both in
 `scripts/verify-all.sh` and `.github/workflows/ci.yml`; `test/registry.test.ts` checks
-numbering, the taxonomy roll-up and that every live entry loads; `test/facets.test.ts` holds
+numbering, the taxonomy roll-up and that every live entry loads; `test/catalogue-shape.test.ts` holds the wing bounds and the batch plan; `test/facets.test.ts` holds
 the facet refusals, the derived mode and the `#/3d` route, and the browser gate's `facets`
 section (`scripts/audit-ui.mjs`) proves each facet's sidebar link, landing section and page.
