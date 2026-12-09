@@ -38,12 +38,15 @@ jobs:
         run: |
           test "$(tr -d '[:space:]' < dist/revision.txt)" = "$GITHUB_SHA"
           test -s dist/install.sh
+          test -s dist/.well-known/mcp.json
       - uses: actions/configure-pages@v6
       # deploy-pages finds the artifact only from a later job: in the uploading job it saw
       # "0 artifacts" (run 48357050562), so the deploy is its own job, as in pages.yml.
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # the MCP server card is .well-known/mcp.json (ADR 0018)
+          include-hidden-files: true
 
   deploy:
     name: Deploy

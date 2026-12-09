@@ -120,6 +120,13 @@
               <span class="flex-1 ml-3 whitespace-nowrap">Intent → result</span>
             </a>
           </li>
+          <li>
+            <a href="#/mcp" data-nav-mcp class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'mcp' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'mcp' ? 'page' : null">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">MCP routes</span>
+              <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="capabilities.length"></span>
+            </a>
+          </li>
           <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
           <template x-for="f in facets" :key="'facet-' + f.id">
             <li>
@@ -461,7 +468,11 @@
                   <li><a :href="c.catalogue.length ? '#/p/' + c.catalogue[0] : capabilitiesUrl" :title="c.title + ' (' + c.id + ' v' + c.contract_version + ')'" data-webmcp-tool :data-tool="c.id.replaceAll('.', '_')" class="inline-block bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" x-text="c.id.replaceAll('.', '_')"></a></li>
                 </template>
               </ul>
-              <p class="text-gray-600 dark:text-gray-300">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
+              <p class="mb-4 text-gray-600 dark:text-gray-300">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
+              <div class="flex flex-col gap-3 p-4 border border-gray-200 rounded-lg sm:flex-row sm:items-center sm:justify-between dark:border-gray-700" data-mcp-routes-teaser>
+                <p class="text-sm text-gray-600 dark:text-gray-300">Any browser, no flag: the site answers MCP at <code class="font-mono">POST mcp</code> from its service worker, and publishes its <a :href="mcpRoutes.card" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">server card</a> and <a :href="mcpRoutes.tools" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">tools</a> as files.</p>
+                <a href="#/mcp" data-mcp-link class="inline-flex items-center justify-center shrink-0 px-5 py-2.5 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">Call a tool live</a>
+              </div>
             </section>
 
             <!-- Three journeys: explore the catalogue, experiment in a livebook, extend with a package -->
@@ -752,6 +763,19 @@
         <h1 id="workflow-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">From intent to result</h1>
         <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">Say what you want computed. The page reads the intent, derives a plan from the declared steps and the facts of your data, draws it, and runs it in your browser: no server, no key, no model. Every step, binding and number below comes from that plan and that run, and the export reproduces them.</p>
         <div id="workflow-host" data-workflow-host></div>
+      </section>
+
+      <!-- The MCP routes (src/mcp-routes, ADR 0018): POST <base>/mcp answered by the service worker with the lab module -->
+      <section x-show="view === 'mcp'" x-cloak aria-labelledby="mcp-title" data-mcp-page>
+        <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
+            <li class="inline-flex items-center"><a href="#/" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">MCP routes</span></div></li>
+          </ol>
+        </nav>
+        <h1 id="mcp-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">MCP routes</h1>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">The site is an MCP server at <code class="font-mono">mcp</code>: its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line on the home page. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
+        <div id="mcp-host" data-mcp-host></div>
       </section>
 
       <!-- A plate, a planned entry or a lab -->

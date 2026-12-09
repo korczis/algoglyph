@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
+import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
@@ -48,10 +49,13 @@ export default defineConfig({
   base: process.env.ALGOGLYPH_BASE ?? './',
   // the offline service worker (src/sw.ts), cache named by the same revision; WebMCP's
   // origin-trial token from config/webmcp.yaml (ADR 0016); the install channel (install.sh, the
-  // MCP host and its manifest) from the same build (ADR 0017)
+  // MCP host and its manifest) from the same build (ADR 0017); the MCP routes (the server card,
+  // tools.json, one file per tool, mcp/index.html) from the same lab module (ADR 0018), emitted
+  // before the worker's precache list is derived, so the worker answers them offline as well
   plugins: [
     tailwindcss(), catalogue(), pacing(), webmcp(), revision(),
-    installChannel({ revision: gitRevision }), offline({ revision: gitRevision }),
+    installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
+    offline({ revision: gitRevision }),
   ],
   // the same commit inside the bundle: a workflow link's reference names the build that made it
   // (src/flow/build.ts); the number of test files for the home page's proof (src/landing/proof.ts)

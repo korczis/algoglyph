@@ -1,0 +1,208 @@
+// MCP routes on the static site (ADR 0018, docs/ARCHITECTURE.md "MCP routes"): what the build
+// publishes beside the page so that a client finds the MCP server by URL, reads its tools without
+// running anything, and calls them at `POST <base>/mcp`, which the service worker answers with the
+// lab module (./serve.ts). Nothing here describes a tool: every file is the native server's own
+// answer (algoglyph_runtime::mcp::reply, compiled into the lab module) to a request this module
+// writes, so the routes are derived from the registry and change only when it does. Pure: the
+// build (scripts/lib/vite-mcp-routes.mjs) and test/mcp-routes.test.ts pass the host in.
+import type { McpTool } from '../core/capability-host';
+
+/** The shape of the server card; a reader refuses any other. */
+export const ROUTES_SCHEMA = 'algoglyph.mcp-routes/v1';
+/** The dynamic route, relative to the site's base: JSON-RPC over POST, the card over GET. */
+export const MCP_ENDPOINT = 'mcp';
+/** The server card where a client looks for one. */
+export const CARD_FILE = '.well-known/mcp.json';
+/** The same card inside the precache (a dot directory is never precached: src/core/offline.ts). */
+export const SERVER_FILE = 'mcp/server.json';
+/** `tools/list`'s result, byte for byte. */
+export const TOOLS_FILE = 'mcp/tools.json';
+/** One file per tool: its entry, and each example of its capability as a request and its reply. */
+export const TOOLS_DIR = 'mcp/tools';
+/** The routes for a person. */
+export const INDEX_FILE = 'mcp/index.html';
+/** The page that calls the dynamic route from the browser (src/mcp-routes/page.ts). */
+export const PAGE_ROUTE = '#/mcp';
+/** The response header that names who answered a request at the dynamic route. */
+export const ANSWERED_BY = 'x-algoglyph-mcp';
+/** The protocol revision the routes ask for; the server answers with its own. */
+export const PROTOCOL = '2025-06-18';
+/** The methods the native server answers (the rest are its JSON-RPC errors). */
+export const METHODS: readonly string[] = ['initialize', 'notifications/initialized', 'ping', 'tools/list', 'tools/call'];
+/** Where the architecture says how the routes work. */
+export const ROUTES_DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes';
+
+/** The file of one tool. */
+export const toolFile = (name: string): string => `${TOOLS_DIR}/${name}.json`;
+
+/** One line of the stdio transport. */
+export function rpc(id: number, method: string, params?: unknown): string {
+  return JSON.stringify({ jsonrpc: '2.0', id, method, ...(params === undefined ? {} : { params }) });
+}
+
+/**
+ * The `result` of a reply line as the server wrote it, byte for byte. serde writes an object's
+ * keys in order, so a result is the last member: `{"id":…,"jsonrpc":"2.0","result":…}`. Anything
+ * else (an error, another id) is refused, naming the line.
+ */
+export function rawResult(line: string | null, id: number): string {
+  const prefix = `{"id":${id},"jsonrpc":"2.0","result":`;
+  if (line === null || !line.startsWith(prefix) || !line.endsWith('}')) {
+    throw new Error(`mcp-routes: reply ${id} is not a result: ${String(line).slice(0, 300)}`);
+  }
+  return line.slice(prefix.length, -1);
+}
+
+/** What answers one line: the native server (CapabilityHost.reply). */
+export interface LineServer {
+  reply(line: string): string | null;
+}
+
+/** One example of a capability (its manifest's `examples`). */
+export interface Example {
+  name: string;
+  input: unknown;
+}
+
+export interface RoutesInput {
+  /** The commit the site was built from (revision.txt). */
+  revision: string;
+  /** The URL the site is published at, with a slash. */
+  site: string;
+  /** The lab module's file, relative to the base (the one the service worker loads). */
+  lab: string;
+  /** The line that installs the stdio server (src/mcp/manifest.ts installLine). */
+  install: string;
+  /** Each tool's examples, by tool name. */
+  examples: Readonly<Record<string, readonly Example[]>>;
+  /** The stylesheet the page uses, relative to the base, for the human index; '' for none. */
+  css?: string;
+}
+
+/** The server card: who the server is, how to reach it, and where its tools are. */
+export interface ServerCard {
+  schema: typeof ROUTES_SCHEMA;
+  name: string;
+  version: string;
+  protocolVersion: string;
+  revision: string;
+  site: string;
+  transports: {
+    'streamable-http': { endpoint: string; url: string; methods: string[]; answeredBy: string; reach: string };
+    stdio: { install: string; manifest: string };
+    webmcp: { page: string };
+  };
+  tools: { count: number; list: string; each: string; names: string[] };
+  lab: string;
+  links: { page: string; index: string; capabilities: string; docs: string };
+}
+
+/** The tools/list result and the server's identity, as the server gives them. */
+export function serverFacts(server: LineServer): { name: string; version: string; protocolVersion: string; toolsRaw: string; tools: McpTool[] } {
+  const init = JSON.parse(rawResult(server.reply(rpc(1, 'initialize', {
+    protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'algoglyph-routes', version: '1' },
+  })), 1)) as { protocolVersion: string; serverInfo: { name: string; version: string } };
+  const toolsRaw = rawResult(server.reply(rpc(2, 'tools/list')), 2);
+  const tools = (JSON.parse(toolsRaw) as { tools: McpTool[] }).tools;
+  return { name: init.serverInfo.name, version: init.serverInfo.version, protocolVersion: init.protocolVersion, toolsRaw, tools };
+}
+
+export function serverCard(facts: ReturnType<typeof serverFacts>, input: RoutesInput): ServerCard {
+  return {
+    schema: ROUTES_SCHEMA,
+    name: facts.name,
+    version: facts.version,
+    protocolVersion: facts.protocolVersion,
+    revision: input.revision,
+    site: input.site,
+    transports: {
+      'streamable-http': {
+        endpoint: MCP_ENDPOINT,
+        url: `${input.site}${MCP_ENDPOINT}`,
+        methods: [...METHODS],
+        answeredBy: 'the site\'s service worker, running the lab module: the native server\'s code compiled to wasm',
+        reach: 'same-origin requests from a page the service worker controls; GitHub Pages runs no server, so a client outside the browser installs the stdio server instead',
+      },
+      stdio: { install: input.install, manifest: 'mcp/manifest.json' },
+      webmcp: { page: input.site },
+    },
+    tools: { count: facts.tools.length, list: TOOLS_FILE, each: `${TOOLS_DIR}/{name}.json`, names: facts.tools.map((t) => t.name) },
+    lab: input.lab,
+    links: { page: `${input.site}${PAGE_ROUTE}`, index: 'mcp/', capabilities: 'capabilities.json', docs: ROUTES_DOC },
+  };
+}
+
+/**
+ * One tool's file: its `tools/list` entry, then each example as the request line and the reply
+ * line the server wrote for it, both embedded verbatim, so the reply is the native bytes.
+ */
+export function toolDocument(server: LineServer, tool: McpTool, examples: readonly Example[]): string {
+  const calls = examples.map((ex, i) => {
+    const request = rpc(i + 1, 'tools/call', { name: tool.name, arguments: ex.input });
+    const response = server.reply(request);
+    if (response === null) throw new Error(`mcp-routes: ${tool.name} example ${ex.name}: no reply`);
+    return `{"name":${JSON.stringify(ex.name)},"request":${request},"response":${response}}`;
+  });
+  return `{"schema":${JSON.stringify(ROUTES_SCHEMA)},"name":${JSON.stringify(tool.name)},"endpoint":${JSON.stringify(MCP_ENDPOINT)},`
+    + `"tool":${JSON.stringify(tool)},"examples":[${calls.join(',')}]}\n`;
+}
+
+const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** The routes for a person: the card's facts and every tool, linked to its file. */
+export function indexPage(card: ServerCard, tools: readonly McpTool[], css: string): string {
+  const rows = tools.map((t) => `<tr class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">`
+    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-gray-900 whitespace-nowrap dark:text-white"><a class="underline hover:no-underline" href="tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
+    + `<td class="px-4 py-3">${esc(t.title)}</td><td class="px-4 py-3">${esc(t.description)}</td></tr>`).join('\n');
+  const link = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
+  return `<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>MCP routes · algoglyph</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+${css ? `<link rel="stylesheet" href="../${esc(css)}">` : ''}
+<link rel="alternate" type="application/json" href="../${CARD_FILE}">
+<script>try{const s=localStorage.getItem('color-theme');document.documentElement.classList.toggle('dark',s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}</script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+<main class="max-w-screen-xl px-4 py-8 mx-auto">
+<nav class="flex mb-5" aria-label="Breadcrumb"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white" href="../">algoglyph</a></li><li aria-current="page" class="text-gray-500 dark:text-gray-400">/ MCP routes</li></ol></nav>
+<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">MCP routes</h1>
+<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, built from <code class="font-mono text-sm">${esc(card.revision)}</code>: ${card.tools.count} tools, each the native server's own answer. In a page of this site, <code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code> is answered by the service worker with the lab module; nothing leaves the browser. <a class="${link}" href="../${PAGE_ROUTE}">Call a tool live</a> · <a class="${link}" href="../${CARD_FILE}">server card</a> · <a class="${link}" href="tools.json">tools.json</a> · <a class="${link}" href="${esc(card.links.docs)}">how it works</a></p>
+<section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="install-title">
+<h2 id="install-title" class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">Outside the browser</h2>
+<p class="mb-2 text-sm text-gray-600 dark:text-gray-300">GitHub Pages runs no server. Claude Code and other stdio clients install the same server, which answers the same bytes:</p>
+<pre class="p-3 overflow-x-auto font-mono text-sm text-gray-900 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-white">${esc(card.transports.stdio.install)}</pre>
+</section>
+<div class="relative overflow-x-auto bg-white rounded-lg shadow dark:bg-gray-800">
+<table class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+<caption class="p-4 text-lg font-semibold text-left text-gray-900 dark:text-white">${card.tools.count} tools</caption>
+<thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300"><tr><th scope="col" class="px-4 py-3">Tool</th><th scope="col" class="px-4 py-3">Title</th><th scope="col" class="px-4 py-3">Description</th></tr></thead>
+<tbody>
+${rows}
+</tbody>
+</table>
+</div>
+</main>
+</body>
+</html>
+`;
+}
+
+/** Every file the routes publish, as { fileName: text }, from the server and the build's facts. */
+export function routeFiles(server: LineServer, input: RoutesInput): Record<string, string> {
+  const facts = serverFacts(server);
+  const card = serverCard(facts, input);
+  const cardText = `${JSON.stringify(card, null, 2)}\n`;
+  const files: Record<string, string> = {
+    [CARD_FILE]: cardText,
+    [SERVER_FILE]: cardText,
+    [TOOLS_FILE]: `${facts.toolsRaw}\n`,
+    [INDEX_FILE]: indexPage(card, facts.tools, input.css ?? ''),
+  };
+  for (const t of facts.tools) files[toolFile(t.name)] = toolDocument(server, t, input.examples[t.name] ?? []);
+  return files;
+}

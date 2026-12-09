@@ -85,3 +85,8 @@ jobs:
             npx playwright-core install chromium
           fi
           AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --url "$BASE_URL"
+      # The MCP routes on production (ADR 0018): the static routes reproduce from the lab module
+      # production serves, POST <base>/mcp is answered by its service worker byte for byte, and
+      # the #/mcp page calls a tool through it (scripts/mcp-routes-check.mjs --url).
+      - name: MCP routes on production (the service worker answers POST /mcp as the native server)
+        run: AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --url "$BASE_URL"

@@ -55,6 +55,8 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
+          # the MCP server card is .well-known/mcp.json (ADR 0018)
+          include-hidden-files: true
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5

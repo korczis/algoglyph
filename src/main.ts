@@ -32,6 +32,8 @@ import type { View } from './core/route';
 import type { Studio } from './flow/studio';
 import type { BookPage } from './livebook/view';
 import type { Screen as WorkflowScreen } from './workflow/screen';
+import type { McpPage } from './mcp-routes/page';
+import { CARD_FILE, TOOLS_FILE } from './mcp-routes/routes';
 
 const LOG_STEPS = 1000;
 
@@ -122,6 +124,34 @@ async function openWorkflow(query: string): Promise<void> {
       history.replaceState(null, '', `#/workflow?${q}`);
     },
   });
+}
+
+// the MCP page (src/mcp-routes, ADR 0018): loaded with the first visit, like the workflow screen
+let mcpPage: McpPage | null = null;
+let mcpQuery = '';
+let mcpToken = 0;
+
+async function openMcp(query: string): Promise<void> {
+  const token = ++mcpToken;
+  const { mountPage } = await import('./mcp-routes/page');
+  const host = document.getElementById('mcp-host');
+  if (token !== mcpToken || !host) return;
+  mcpPage?.unmount();
+  mcpQuery = query;
+  mcpPage = mountPage(host, {
+    query,
+    writeLink: (q) => {
+      mcpQuery = q;
+      history.replaceState(null, '', `#/mcp?${q}`);
+    },
+  });
+}
+
+function closeMcp(): void {
+  mcpToken++;
+  mcpPage?.unmount();
+  mcpPage = null;
+  mcpQuery = '';
 }
 
 function closeWorkflow(): void {
@@ -517,6 +547,27 @@ Alpine.data('app', () => ({
       }
       return;
     }
+    if (r.view !== 'mcp') closeMcp();
+    if (r.view === 'mcp') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'mcp';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = 'MCP routes · algoglyph';
+      // a link the page wrote itself is its own state; any other one is opened afresh
+      if (!mcpPage || r.query !== mcpQuery) {
+        window.scrollTo({ top: 0 });
+        void openMcp(r.query);
+      }
+      return;
+    }
     if (r.view !== 'workflow') closeWorkflow();
     if (r.view === 'workflow') {
       stage?.unmount();
@@ -905,6 +956,8 @@ Alpine.data('app', () => ({
   capabilities: CATALOGUE.capabilities,
   webmcp: 'modelContext' in document,
   webmcpTools: 0,
+  // the MCP routes the build derives (ADR 0018), linked from the WebMCP section
+  mcpRoutes: { card: `${import.meta.env.BASE_URL}${CARD_FILE}`, tools: `${import.meta.env.BASE_URL}${TOOLS_FILE}` },
   reseed() { this.seed = freshSeed(); this.writeHash(); void this.mount(); },
   resetParams() {
     if (!plateCode) return;

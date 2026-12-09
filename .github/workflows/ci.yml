@@ -158,12 +158,21 @@ jobs:
             npx playwright-core install chromium
           fi
           AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph
+      # ADR 0018: the site's MCP routes. The static files (server card, tools.json, one file per
+      # tool) reproduce from the build's lab module and carry `algoglyph capabilities mcp`'s bytes;
+      # in Chromium, POST <base>/mcp is answered by the service worker with the lab module, every
+      # example and fixture byte-equal to the binary built above; the #/mcp page is driven by clicks.
+      - name: MCP routes (scripts/mcp-routes-check.mjs)
+        run: AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native target/debug/algoglyph
+      # the server card lives at .well-known/mcp.json: a dot directory, which an artifact drops
+      # unless told to keep it
       - name: Upload the site
         uses: actions/upload-artifact@v7
         with:
           name: site
           path: dist
           if-no-files-found: error
+          include-hidden-files: true
 
   # The browser gate judges the site validate built, as its own job so a hosted runner can run it
   # in parts side by side (scripts/audit-ui.mjs --shard): the whole gate took a hosted runner
