@@ -25,7 +25,7 @@ async function viaSidebar(p, selector, desktop) {
   await p.click(selector);
 }
 
-export async function auditHome({ context, base, label, page, fail, axe, overflow, log, shots, theme, width, total }) {
+export async function auditHome({ context, base, label, page, fail, axe, overflow, log, shots, theme, width, total, liveCount }) {
   const where = `${label} home`;
   const desktop = width >= 1024;
   const p = await page(context, where);
@@ -43,8 +43,10 @@ export async function auditHome({ context, base, label, page, fail, axe, overflo
     await p.waitForFunction(() => document.querySelector('#browse-title')?.textContent === 'Collection', null, { timeout: 10000 })
       .catch(() => fail(where, '#/collection is not titled Collection'));
     if (await p.locator('[data-landing-hero]').count()) fail(where, '#/collection shows the landing hero');
-    const cards = await p.locator('main [data-thumb]').evaluateAll((els) => els.filter((el) => el.checkVisibility()).length);
+    const cards = await p.locator('main [data-gallery-card]').evaluateAll((els) => els.filter((el) => el.checkVisibility()).length);
     if (cards !== total) fail(where, `#/collection shows ${cards} card(s), not the ${total} catalogued`);
+    const thumbs = await p.locator('main [data-gallery-card] [data-thumb]').count();
+    if (thumbs !== liveCount) fail(where, `#/collection draws ${thumbs} live card(s), not the ${liveCount} live entries`);
     const now = await sidebar(p);
     if (now.find((l) => l.href === '#/collection')?.current !== 'page') fail(where, 'Collection is not the current page at #/collection');
     if (now.find((l) => l.home)?.current === 'page') fail(where, 'Home is still current at #/collection');
@@ -61,7 +63,7 @@ export async function auditHome({ context, base, label, page, fail, axe, overflo
     await p.keyboard.press('KeyG');
     await p.waitForFunction(() => location.hash === '#/collection', null, { timeout: 10000 })
       .catch(() => fail(where, 'G did not open #/collection'));
-    log(`${where}: Home first and current at #/, #/collection lists ${cards} entries without the hero, Home returns, G opens it`);
+    log(`${where}: Home first and current at #/, #/collection lists ${cards} entries (${thumbs} live) without the hero, Home returns, G opens it`);
   } catch (e) {
     fail(where, `stopped: ${e.message.split('\n')[0]}`);
   }

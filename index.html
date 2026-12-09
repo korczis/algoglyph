@@ -731,7 +731,7 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               <template x-for="e in shown()" :key="e.id">
-                <a :href="'#/p/' + e.id" class="flex flex-col overflow-hidden transition rounded-lg group focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800" :class="e.status === 'live' ? 'bg-white shadow hover:shadow-lg dark:bg-gray-800' : 'bg-gray-50 border-2 border-dashed border-gray-300 hover:border-primary-500 dark:bg-gray-900 dark:border-gray-600'">
+                <a :href="'#/p/' + e.id" :data-gallery-card="e.id" class="flex flex-col overflow-hidden transition rounded-lg group focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800" :class="e.status === 'live' ? 'bg-white shadow hover:shadow-lg dark:bg-gray-800' : 'bg-gray-50 border-2 border-dashed border-gray-300 hover:border-primary-500 dark:bg-gray-900 dark:border-gray-600'">
                   <div class="relative overflow-hidden aspect-[8/5]" :class="e.status === 'live' ? 'bg-gray-100 dark:bg-gray-950' : ''" :data-thumb="e.status === 'live' ? e.id : null">
                     <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
                     <div x-show="!thumbs[e.id]" class="flex flex-col items-center justify-center w-full h-full gap-1 p-4 text-center">

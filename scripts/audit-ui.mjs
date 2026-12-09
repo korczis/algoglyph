@@ -348,7 +348,7 @@ try {
       await axe(p, `${label} collection`);
       log(`${label}: collection audited`);
       if (SHOTS) await p.screenshot({ path: join(SHOTS, `collection-${theme}-${w}.png`), fullPage: false });
-      await auditHome({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, total: model.entries.length });
+      await auditHome({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, total: model.entries.length, liveCount: live.length });
       if (PREVIEWS && desktop) {
         const suffix = theme === 'dark' ? '' : '-light';
         await p.screenshot({ ...JPEG, path: join(PREVIEWS, `gallery${suffix}.jpg`) });
