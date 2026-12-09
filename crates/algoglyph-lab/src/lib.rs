@@ -1,0 +1,316 @@
+//! The capability runtime in the browser.
+//!
+//! `algoglyph-runtime` without its hosts, compiled to `wasm32-unknown-unknown`: the same
+//! [`Registry`] the CLI, HTTP and MCP serve (compiled kernels and every algorithm package), a Rhai
+//! cell evaluator over it, and packages installed at run time. One JSON request in, one envelope
+//! out, through four exports (`ag_lab_input`, `ag_lab_run`, `ag_lab_output`, `ag_lab_contract`),
+//! the ABI every capability of `algoglyph-kernels` has. The page runs it in a Web Worker
+//! (`src/livebook/worker.ts`), so a long run never blocks the page and cancelling is ending the
+//! worker.
+//!
+//! ```text
+//!   { "op": "manifest" }                              the registry's manifest, cells included
+//!   { "op": "invoke", "id", "input", "check"? }       { output, check }: the run, and the
+//!                                                     capability's own invariant on it (null when
+//!                                                     it has none or `check` is false)
+//!   { "op": "eval", "script", "scope" }               a Rhai cell: { value, prints, views }
+//!   { "op": "describe", "name", "source" }            a package read, not installed: { descriptor, cell }
+//!   { "op": "install", "name", "source" }             the same, then registered as user.<name>
+//!   { "op": "views", "value" }                        the views a value's shape asks for
+//! ```
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
+
+use algoglyph_runtime::script::{ScriptCapability, INSTALLED_PREFIX};
+use algoglyph_runtime::{cell, rhai_host, Capability, InvokeError, Registry, MAX_REQUEST_BYTES};
+use rhai::{Dynamic, EvalAltResult, Map as RhaiMap, Scope};
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+
+/// The version of this request protocol; a page built for another refuses to start.
+pub const LAB_CONTRACT: u32 = 1;
+/// Lines of `print` and `debug` one cell keeps; past them the output says how many were dropped.
+pub const MAX_PRINTS: usize = 1000;
+
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+enum Request {
+    Manifest,
+    Invoke { id: String, input: Value, #[serde(default = "yes")] check: bool },
+    Eval { script: String, #[serde(default)] scope: Map<String, Value> },
+    Describe { name: String, source: String },
+    Install { name: String, source: String },
+    Views { value: Value },
+}
+
+fn yes() -> bool {
+    true
+}
+
+fn error(code: &str, reason: &str, message: impl Into<String>) -> InvokeError {
+    InvokeError { code: code.into(), reason: reason.into(), field: None, message: message.into() }
+}
+
+/// One lab: a registry that grows by what is installed into it.
+pub struct Lab {
+    reg: Registry,
+}
+
+impl Default for Lab {
+    fn default() -> Self {
+        Lab { reg: Registry::builtin() }
+    }
+}
+
+/// A failure inside a cell, as a refusal: a capability's refusal keeps its own code and reason.
+fn cell_failure(e: &EvalAltResult) -> InvokeError {
+    match e {
+        EvalAltResult::ErrorTooManyOperations(_) => error(
+            "limit_exceeded",
+            "operation_limit",
+            format!("the cell took more than {} operations", rhai_host::MAX_OPERATIONS),
+        ),
+        EvalAltResult::ErrorRuntime(v, _) if v.is_map() => {
+            let m: RhaiMap = v.clone().cast();
+            let get = |k: &str| m.get(k).map(|x| x.to_string()).unwrap_or_default();
+            InvokeError {
+                code: get("code"),
+                reason: get("reason"),
+                field: m.get("field").filter(|f| !f.is_unit()).map(|f| f.to_string()),
+                message: format!("a capability refused: {}", get("message")),
+            }
+        }
+        EvalAltResult::ErrorRuntime(v, pos) => error("invalid_input", "thrown", format!("{v} ({pos})")),
+        EvalAltResult::ErrorInFunctionCall(_, _, inner, _) => cell_failure(inner),
+        other => error("invalid_input", "script_error", other.to_string()),
+    }
+}
+
+impl Lab {
+    pub fn registry(&self) -> &Registry {
+        &self.reg
+    }
+
+    /// Answer one request's text with its envelope, `{"ok":true,"result":…}` or
+    /// `{"ok":false,"error":…}`.
+    pub fn respond(&mut self, text: &str) -> String {
+        let r = if text.len() > MAX_REQUEST_BYTES {
+            Err(error("limit_exceeded", "request_too_large", format!("the request is {} bytes; at most {MAX_REQUEST_BYTES} are read", text.len())))
+        } else {
+            serde_json::from_str::<Request>(text)
+                .map_err(|e| error("invalid_input", "malformed_request", e.to_string()))
+                .and_then(|req| self.handle(req))
+        };
+        match r {
+            Ok(result) => json!({ "ok": true, "result": result }).to_string(),
+            Err(e) => json!({ "ok": false, "error": e }).to_string(),
+        }
+    }
+
+    fn handle(&mut self, req: Request) -> Result<Value, InvokeError> {
+        match req {
+            Request::Manifest => Ok(self.reg.manifest()),
+            Request::Invoke { id, input, check } => {
+                let c = self.reg.get(&id).ok_or_else(|| InvokeError::unknown(&id))?;
+                let output = c.invoke(&input.to_string())?;
+                let verdict = if check { c.verify(&input, &output) } else { None };
+                let check = match verdict {
+                    None => Value::Null,
+                    Some(Ok(b)) => json!(b),
+                    Some(Err(m)) => json!({ "error": m }),
+                };
+                Ok(json!({ "output": output, "check": check }))
+            }
+            Request::Eval { script, scope } => self.eval(&script, scope),
+            Request::Describe { name, source } => {
+                let c = ScriptCapability::new(INSTALLED_PREFIX, &name, &source)
+                    .map_err(|m| error("invalid_input", "invalid_package", m))?;
+                Ok(json!({ "descriptor": c.descriptor(), "cell": cell::card(&c) }))
+            }
+            Request::Install { name, source } => {
+                let d = self.reg.install(&name, &source)?;
+                let c = self.reg.get(&d.id).expect("just installed");
+                Ok(json!({ "descriptor": d, "cell": cell::card(c) }))
+            }
+            Request::Views { value } => Ok(Value::Array(cell::views(&value))),
+        }
+    }
+
+    /// Run a Rhai cell with the registry's functions (`invoke`, one per capability,
+    /// `capabilities()`) and the scope's values bound by name.
+    fn eval(&self, script: &str, scope: Map<String, Value>) -> Result<Value, InvokeError> {
+        let mut engine = rhai_host::engine(Arc::new(self.reg.clone()));
+        // in a worker a cell is bounded by its operations; a size limit would make Rhai measure a
+        // whole list on every push (n² for a list of n), as in algoglyph_runtime::script::engine
+        engine.set_max_string_size(0);
+        engine.set_max_array_size(0);
+        engine.set_max_map_size(0);
+        let prints: Arc<Mutex<Vec<String>>> = Arc::default();
+        let dropped = Arc::new(AtomicU32::new(0));
+        let keep = {
+            let (prints, dropped) = (prints.clone(), dropped.clone());
+            move |line: String| {
+                let mut p = prints.lock().expect("one cell at a time");
+                if p.len() < MAX_PRINTS {
+                    p.push(line);
+                } else {
+                    dropped.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+        };
+        {
+            let keep = keep.clone();
+            engine.on_print(move |s| keep(s.to_string()));
+        }
+        engine.on_debug(move |s, _, _| keep(s.to_string()));
+        let mut sc = Scope::new();
+        for (k, v) in scope {
+            let d: Dynamic = rhai::serde::to_dynamic(&v).map_err(|e| error("invalid_input", "malformed_request", e.to_string()))?;
+            sc.push_constant_dynamic(k, d);
+        }
+        let ast = engine.compile_with_scope(&sc, script).map_err(|e| error("invalid_input", "script_error", e.to_string()))?;
+        let out: Dynamic = engine.eval_ast_with_scope(&mut sc, &ast).map_err(|e| cell_failure(&e))?;
+        let value: Value = if out.is_unit() {
+            Value::Null
+        } else {
+            rhai::serde::from_dynamic(&out).map_err(|e| error("invalid_input", "script_error", e.to_string()))?
+        };
+        let views = cell::views(&value);
+        let mut lines = prints.lock().expect("one cell at a time").clone();
+        let more = dropped.load(Ordering::Relaxed);
+        if more > 0 {
+            lines.push(format!("… {more} more lines dropped"));
+        }
+        Ok(json!({ "value": value, "prints": lines, "views": views }))
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+mod abi {
+    //! The four exports, as every capability of `algoglyph-kernels` has them.
+    use std::cell::RefCell;
+
+    use algoglyph_kernels::contract::Buffers;
+
+    use super::{Lab, LAB_CONTRACT};
+
+    thread_local! {
+        static IO: Buffers = const { Buffers::new() };
+        static LAB: RefCell<Option<Lab>> = const { RefCell::new(None) };
+    }
+
+    #[no_mangle]
+    pub extern "C" fn ag_lab_input(len: usize) -> *mut u8 {
+        IO.with(|io| io.input(len))
+    }
+
+    #[no_mangle]
+    pub extern "C" fn ag_lab_run(len: usize) -> usize {
+        IO.with(|io| {
+            io.run(len, |bytes, len| {
+                let text = if len > bytes.len() {
+                    // past the cap the buffer was never given: answer the length the caller asked for
+                    String::from_utf8_lossy(&vec![b' '; len]).into_owned()
+                } else {
+                    match std::str::from_utf8(bytes) {
+                        Ok(t) => t.to_string(),
+                        Err(e) => {
+                            return serde_json::json!({ "ok": false, "error": {
+                                "code": "invalid_input", "reason": "malformed_request", "field": null,
+                                "message": format!("the request is not UTF-8: {e}") } })
+                            .to_string()
+                        }
+                    }
+                };
+                LAB.with(|l| l.borrow_mut().get_or_insert_with(Lab::default).respond(&text))
+            })
+        })
+    }
+
+    #[no_mangle]
+    pub extern "C" fn ag_lab_output() -> *const u8 {
+        IO.with(|io| io.output())
+    }
+
+    #[no_mangle]
+    pub extern "C" fn ag_lab_contract() -> u32 {
+        LAB_CONTRACT
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ask(lab: &mut Lab, req: Value) -> Value {
+        serde_json::from_str(&lab.respond(&req.to_string())).unwrap()
+    }
+
+    #[test]
+    fn the_manifest_is_the_registrys_and_every_capability_has_a_cell() {
+        let mut lab = Lab::default();
+        let m = ask(&mut lab, json!({ "op": "manifest" }));
+        assert_eq!(m["ok"], true);
+        assert_eq!(m["result"], Registry::builtin().manifest());
+        for c in m["result"]["capabilities"].as_array().unwrap() {
+            assert!(c["cell"]["params"].is_array() && c["cell"]["views"].is_array(), "{}", c["id"]);
+        }
+    }
+
+    #[test]
+    fn an_invoke_answers_as_the_native_registry_does_and_runs_the_packages_check() {
+        let mut lab = Lab::default();
+        let r = ask(&mut lab, json!({ "op": "invoke", "id": "algoglyph.euclid-gcd", "input": { "a": 1071, "b": 462 } }));
+        assert_eq!(r["result"]["output"]["gcd"], 21);
+        assert_eq!(r["result"]["check"], true);
+        let p: Value = serde_json::from_str(algoglyph_runtime::pathfinding::REFERENCE).unwrap();
+        let r = ask(&mut lab, json!({ "op": "invoke", "id": "algoglyph.pathfinding.compare", "input": p }));
+        let native = Registry::builtin().invoke("algoglyph.pathfinding.compare", &p.to_string()).unwrap();
+        assert_eq!(r["result"]["output"], native);
+        assert_eq!(r["result"]["check"], Value::Null, "a compiled kernel declares no check of its own");
+        let e = ask(&mut lab, json!({ "op": "invoke", "id": "algoglyph.euclid-gcd", "input": { "a": 0, "b": 1 } }));
+        assert_eq!((e["ok"].clone(), e["error"]["reason"].clone()), (json!(false), json!("out_of_range")));
+        let e = ask(&mut lab, json!({ "op": "invoke", "id": "nope", "input": {} }));
+        assert_eq!(e["error"]["code"], "unknown_capability");
+        assert_eq!(ask(&mut lab, json!({ "op": "fly" }))["error"]["reason"], "malformed_request");
+    }
+
+    #[test]
+    fn a_cell_reads_its_scope_calls_capabilities_and_prints() {
+        let mut lab = Lab::default();
+        let r = ask(&mut lab, json!({ "op": "eval", "scope": { "pair": { "a": 12, "b": 18 } },
+            "script": "print(\"asking\"); let r = euclid_gcd(pair); #{ g: r.gcd, ids: capabilities().len() }" }));
+        assert_eq!(r["result"]["value"]["g"], 6);
+        assert!(r["result"]["value"]["ids"].as_i64().unwrap() >= 6);
+        assert_eq!(r["result"]["prints"], json!(["asking"]));
+        assert_eq!(r["result"]["views"][0]["kind"], "readouts");
+        let e = ask(&mut lab, json!({ "op": "eval", "script": "euclid_gcd(#{ a: 0, b: 1 })" }));
+        assert_eq!((e["error"]["code"].as_str(), e["error"]["reason"].as_str()), (Some("invalid_input"), Some("out_of_range")));
+        let e = ask(&mut lab, json!({ "op": "eval", "script": "loop {}" }));
+        assert_eq!(e["error"]["reason"], "operation_limit");
+        let e = ask(&mut lab, json!({ "op": "eval", "script": "let x = ;" }));
+        assert_eq!(e["error"]["reason"], "script_error");
+        let e = ask(&mut lab, json!({ "op": "eval", "script": "throw \"stop\"" }));
+        assert_eq!(e["error"]["reason"], "thrown");
+        let unit = ask(&mut lab, json!({ "op": "eval", "script": "let x = 1;" }));
+        assert_eq!(unit["result"]["value"], Value::Null);
+    }
+
+    #[test]
+    fn a_package_is_described_without_installing_then_installed_once() {
+        let mut lab = Lab::default();
+        let src = "//! # Square\n//!\n//! A number squared.\nfn example() { #{ x: 3 } }\nfn run(i) { #{ y: i.x * i.x } }\nfn check(i, o) { o.y / i.x == i.x }\n";
+        let d = ask(&mut lab, json!({ "op": "describe", "name": "square", "source": src }));
+        assert_eq!(d["result"]["descriptor"]["id"], "user.square");
+        assert!(lab.registry().get("user.square").is_none(), "describe installs nothing");
+        let i = ask(&mut lab, json!({ "op": "install", "name": "square", "source": src }));
+        assert_eq!(i["result"]["cell"]["origin"]["digest"], d["result"]["cell"]["origin"]["digest"]);
+        assert_eq!(ask(&mut lab, json!({ "op": "invoke", "id": "user.square", "input": { "x": 7 } }))["result"]["output"]["y"], 49);
+        assert_eq!(ask(&mut lab, json!({ "op": "install", "name": "square", "source": src }))["ok"], true, "the same source again");
+        let other = src.replace("i.x * i.x", "i.x * i.x + 0");
+        assert_eq!(ask(&mut lab, json!({ "op": "install", "name": "square", "source": other }))["error"]["reason"], "name_in_use");
+        assert_eq!(ask(&mut lab, json!({ "op": "install", "name": "bad", "source": "fn x() {}" }))["error"]["reason"], "invalid_package");
+        let cell = ask(&mut lab, json!({ "op": "eval", "script": "user_square(#{ x: 5 }).y" }));
+        assert_eq!(cell["result"]["value"], 25, "a cell reaches an installed package by its namespaced name");
+    }
+}

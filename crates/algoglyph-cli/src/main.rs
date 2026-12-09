@@ -5,6 +5,7 @@
 //! The existing Node scripts stay the gates until a port is proven equivalent; this binary runs
 //! next to them (`just facts-rs`) and `tests/equivalence.rs` holds the two to the same findings.
 
+mod algorithms;
 mod capabilities;
 mod catalogue;
 mod facts;
@@ -33,6 +34,10 @@ enum Command {
     /// a Rhai script, or serve them over HTTP or MCP (stdio).
     #[command(subcommand)]
     Capabilities(capabilities::Action),
+    /// The algorithm packages (algorithms/<name>/algorithm.rhai): list them, derive their
+    /// README files (--check refuses a stale one), or scaffold a new one.
+    #[command(subcommand)]
+    Algorithms(algorithms::Action),
     /// Carve a maze and print it, or write it as a PNG: the command of maze-rs.
     #[command(version)]
     Maze(maze::Args),
@@ -43,6 +48,7 @@ fn main() -> ExitCode {
     let result = match cli.command {
         Command::Facts(args) => facts::run(&args),
         Command::Capabilities(action) => capabilities::run(&action),
+        Command::Algorithms(action) => algorithms::run(&action),
         Command::Maze(args) => maze::run(&args),
     };
     match result {

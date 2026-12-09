@@ -6,6 +6,7 @@
 //   #/lab/<id>?seed=…&…    a lab, the same query format
 //   #/flow?g=…|preset=…     the flow editor (docs/rfc/0001-typed-reactive-dag.md); g is a graph,
 //                          a link of either version (src/flow/link.ts, docs/rfc/0002-flowlink-v2.md)
+//   #/book[/<path>][?…]     the livebooks (ADR 0015); the path names a document (src/livebook/view.ts)
 //   #/workflow?text=…&mode=…&start=…&target=…&input=…   intent → plan → run (src/workflow)
 //   #/<facet>              a section across the wings (catalogue/facets.yaml), e.g. #/3d
 //   #/<facet>?view=running  the same section with every card running its plate live
@@ -20,7 +21,7 @@ import {
 } from './catalogue';
 import { parseSeed } from './share';
 
-export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'workflow';
+export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'book' | 'workflow';
 
 export interface Route {
   view: View;
@@ -61,6 +62,7 @@ export function parseRoute(hash: string,
     return { view: 'plate', key: '', id: parts[1], seed, query };
   }
   if (parts[0] === 'flow' && parts.length === 1) return { view: 'flow', key: '', id: '', query };
+  if (parts[0] === 'book') return { view: 'book', key: parts.slice(1).join('/'), id: '', query };
   if (parts[0] === 'workflow' && parts.length === 1) return { view: 'workflow', key: '', id: '', query };
   if (parts[0] === 'lab' && parts[1] && findLab(parts[1])) {
     return { view: 'lab', key: '', id: parts[1], seed, query };
@@ -69,7 +71,7 @@ export function parseRoute(hash: string,
     const running = new URLSearchParams(query).get('view') === 'running';
     return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0], ...(running ? { running } : {}) };
   }
-  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'workflow'].includes(parts[0])
+  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow'].includes(parts[0])
     ? figures.collections.find((c) => c.id === parts[0]) : undefined;
   if (coll && parts.length === 4) {
     const key = parts.join('/');

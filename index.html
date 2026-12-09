@@ -108,6 +108,13 @@
             </a>
           </li>
           <li>
+            <a href="#/book" data-nav-book class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'book' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'book' ? 'page' : null">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h10M9 8h5M9 11h3"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Livebooks</span>
+              <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="books.length"></span>
+            </a>
+          </li>
+          <li>
             <a href="#/workflow" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'workflow' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'workflow' ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6M4 12h4M4 18h6M14 6l3 6-3 6M17 12h3"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Intent → result</span>
@@ -225,8 +232,9 @@
                   <span class="px-3 py-1 text-xs font-semibold text-white rounded-full bg-primary-700" x-text="facts.live + ' live · ' + facts.planned + ' planned'"></span>
                   <span class="font-medium">Seeded, measured, open source</span>
                 </p>
-                <h1 id="browse-title" class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl xl:text-5xl dark:text-white">Algorithms and physics, drawn as glyphs</h1>
-                <p class="max-w-2xl mb-6 text-base text-gray-500 md:text-lg lg:mb-8 dark:text-gray-400">
+                <h1 id="browse-title" class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl xl:text-5xl dark:text-white">Explore algorithms. Build live experiments. Share executable knowledge.</h1>
+                <p class="max-w-2xl mb-3 text-base text-gray-700 md:text-lg dark:text-gray-300">Create interactive livebooks, compose algorithms into typed flows, install algorithm packages into the WebAssembly lab and share reproducible experiments with a GitHub Gist.</p>
+                <p class="max-w-2xl mb-6 text-base text-gray-500 lg:mb-8 dark:text-gray-400">
                   A catalogue of <span x-text="facts.live + facts.planned"></span> algorithms in <span x-text="facts.wings"></span> wings and <span x-text="facts.shelves"></span> shelves, from sorting and search trees to graphs, signals, chaos and distributed systems. Every knob is exposed, every readout is measured, labs race algorithms side by side, and a link redraws the picture.
                 </p>
                 <div class="flex flex-col gap-3 sm:flex-row">
@@ -255,6 +263,28 @@
                 <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Previews render in your browser from each plate's own code, one fixed seed per plate.</p>
               </div>
             </div>
+
+            <!-- Three journeys: explore the catalogue, experiment in a livebook, extend with a package -->
+            <section class="mb-4" aria-labelledby="journeys-title" data-journeys>
+              <h2 id="journeys-title" class="sr-only">Where to start</h2>
+              <div class="grid gap-4 md:grid-cols-3">
+                <a href="#/c" @click.prevent="document.getElementById('facts-title')?.scrollIntoView({ behavior: 'smooth' })" data-journey="explore" class="block p-5 bg-white rounded-lg shadow hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:focus:ring-primary-800">
+                  <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Explore</p>
+                  <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white"><span x-text="facts.live"></span> live algorithms</h3>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">Plates and labs with every knob exposed and every readout measured. A link redraws the same picture.</p>
+                </a>
+                <a :href="'#/book/' + (books.find((b) => b.kind === 'livebook')?.id ?? '')" data-journey="experiment" class="block p-5 bg-white rounded-lg shadow hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:focus:ring-primary-800">
+                  <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Experiment</p>
+                  <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white" x-text="books.find((b) => b.kind === 'livebook')?.title ?? 'Livebooks'"></h3>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">A livebook computes in your browser: change the map, watch exactly the dependent cells go stale, re-evaluate, check every answer against an independent algorithm.</p>
+                </a>
+                <a href="#/book" data-journey="extend" class="block p-5 bg-white rounded-lg shadow hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:focus:ring-primary-800">
+                  <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Extend</p>
+                  <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white">One Rhai file, one algorithm</h3>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">An algorithm package is one file; its contract, controls, views and README are derived from it. Open any capability as a Smart Cell, or install your own package in a livebook.</p>
+                </a>
+              </div>
+            </section>
 
             <!-- The collection in numbers: Pro KPI cards, every value derived from the catalogue -->
             <section class="mb-4" aria-labelledby="facts-title">
@@ -452,6 +482,11 @@
         <h1 id="flow-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Flow</h1>
         <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">Compose the collection's kernels into a typed graph. Every connection is checked, units included: seconds never meet hertz without a conversion. Every value is computed by the same code the plates run, and dragging a point in a view changes the state the graph reads.</p>
         <div id="flow-host" data-flow-host></div>
+      </section>
+
+      <!-- The livebooks (ADR 0015): mounted by src/livebook/view.ts on #/book routes -->
+      <section x-show="view === 'book'" x-cloak aria-labelledby="book-title">
+        <div id="book-host" data-book-host></div>
       </section>
 
       <!-- Intent → plan → run (src/workflow): the plan and the computation are the Rust kernel's, in a Web Worker -->

@@ -215,6 +215,15 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
   `fixtures/maze/` a 12-by-8 Wilson maze in each of the four formats (`just maze-fixtures`),
   held byte for byte by `test/maze-runner.test.ts`.
 
+- **Algorithm packages** (ADR 0015, rule `project.algorithm-package`): `algorithms/<name>/algorithm.rhai`
+  is a capability `algoglyph.<name>`, found by its path (`crates/algoglyph-runtime/build.rs`) and
+  read by `ScriptCapability` (`crates/algoglyph-runtime/src/script.rs`): the schema, parameters and defaults are inferred
+  from `fn example()`, every request is checked against them before `fn run(input)` sees it, and
+  `fn check(input, output)` is the package's own invariant. Every capability, Rust or Rhai, gets a
+  Smart Cell card (`crates/algoglyph-runtime/src/cell.rs`: origin, contract digest, parameters, views) in the manifest.
+  `just algorithms readme` derives each package's README (`--check` in CI); see
+  [algorithms/README.md](../algorithms/README.md).
+
 The table runs the first; the filter and the maze run the same way with their own ids and
 fixtures (`examples/one-euro/beta-against-lag.rhai`, `#/p/one-euro-filter`;
 `examples/maze/compare-generators.rhai`, `#/p/maze-runner`, `just maze -x 20 -y 10 -a wilson -s`).
@@ -355,6 +364,8 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
 | `#/lab/<id>?seed=<n>&<key>=<value>` | a lab, with the same query |
 | `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |
+| `#/book`, `#/book/<id>`, `#/book/cell/<capability id>`, `#/book/new` | the livebooks: the index, a shipped document (`livebooks/<id>.livemd`), a one-cell livebook on a capability, a blank one (ADR 0015) |
+| `#/book/gist/<id>/<revision>?digest=sha256:<hex>` | one revision of a public gist, refused unless its text has that digest; a preview until trusted |
 | `#/<collection>` and `#/<collection>/<vol>/<ch>` | a figure collection, or one chapter of it (ADR 0009) |
 | `#/<collection>/<vol>/<ch>/<fig>?seed=<n>&<key>=<value>` | a figure page: its plate with the figure's setup |
 
@@ -465,6 +476,51 @@ the approved schema, never a value. The browser gate's `flow` section (`--only f
 every example, a refused connection, a keyboard move with Undo, an attached table, a second
 derived kernel chosen and run, and the coverage panel against its tally.
 
+## Livebooks
+
+`#/book` holds live documents: Markdown with cells that compute in the page (ADR 0015, rule
+`project.algorithm-package`). A document is AlgoGlyph Live Markdown (`livebooks/<id>.livemd`,
+schema `algoglyph.livebook/v1`): a cell is a `<!-- algoglyph:{…} -->` comment and one fenced
+source, `##` headings are sections, a comment before a section makes it a branch or a runbook
+step, and the lock (contract and source digests) comes last. An Elixir Livebook file opens
+read-only, its Elixir cells shown but not run; nothing more of Elixir Livebook is claimed.
+
+```text
+format.ts   the parser and canonical serializer         graph.ts    inferred dependencies, visibility,
+            (one truth for every document)                          diagnostics, fingerprints
+session.ts  cell states, evaluation, cache vs           runbook.ts  steps: pre, action, post, approval,
+            computed, evidence                                      retries, report
+lab.ts      the lab module's JSON ABI (ag_lab_*)        worker.ts   one lab per worker
+client.ts   a worker per lane; cancel ends it           store.ts    IndexedDB: results by fingerprint,
+gist.ts     gist import pinned by revision and digest               drafts
+books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
+views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
+            trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
+view.ts     the pages, a projection of the session
+```
+
+The lab is `crates/algoglyph-lab`: the whole registry (Rust capabilities and algorithm packages)
+and the Rhai engine compiled to one WebAssembly module with no imports, answering `manifest`,
+`invoke`, `eval`, `describe`, `install` and `views` through one JSON call. Its SHA-256, written by
+`scripts/wasm.sh`, is the environment every result records. The module is about 3.6 MB (0.9 MB
+gzipped) and loads only on `#/book` routes.
+
+Everything below the page runs without a DOM. A cell's fingerprint hashes its definition, its
+capability pin, the lab digest and the fingerprints of what it reads; a change makes exactly that
+cell and its readers stale, and an evaluation runs only cells without a result for their
+fingerprint. The main line and each branch run in their own worker, so a branch fails alone and
+the page's thread never computes; Cancel ends the workers. Results are kept by fingerprint and
+reopened as cached; a document never carries a result. An imported gist runs nothing until its
+reader trusts it, and a runbook's approval lives only in the tab.
+
+The demonstration is `livebooks/pathfinding-laboratory.livemd` (Dijkstra against A*, checked by
+the breadth-first-search package, with two branches) and its runbook
+`livebooks/pathfinding-verification.livemd`. `test/livebook.test.ts` runs both on the real lab
+module in Node; the browser gate's `book` section (`--only book`) runs them in Chromium: evaluate,
+stale and re-evaluate, reload from IndexedDB, re-evaluate offline, the keyboard, the runbook's
+approval, a Smart Cell, and a gist that is refused on a wrong digest and previewed until trusted.
+There is no service worker: a cold reload offline is not supported.
+
 ## Tooling
 
 Three layers, each the entry point of the next (ADR 0005 §6):
@@ -540,4 +596,5 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
+| `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |

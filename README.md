@@ -2930,6 +2930,17 @@ generators, Dijkstra distances and ASCII, JSON and PNG output, with `just maze` 
 original's flags and `algoglyph maze -r` serving its REST host. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
+**Livebooks.** [`#/book`](https://korczis.github.io/algoglyph/#/book) holds live documents:
+Markdown whose cells compute in the page, on the same registry compiled to one WebAssembly lab
+(ADR 0015). Every capability is a Smart Cell whose controls and views are derived from its
+contract; a change makes exactly the cells that read it stale; results say whether they were
+computed or cached; branches run in their own workers; a document shared as a GitHub Gist opens
+pinned to its revision and digest and runs nothing until its reader trusts it. Start with the
+[Pathfinding Laboratory](https://korczis.github.io/algoglyph/#/book/pathfinding-laboratory) and
+its verification runbook. An algorithm that needs no Rust is one Rhai file,
+`algorithms/<name>/algorithm.rhai`; its README, card and every interface are derived from it
+([algorithms/README.md](algorithms/README.md)).
+
 **From intent to result.** `#/workflow` reads a sentence ("Najdi nejlevnější cestu z A do B",
 "Compare Dijkstra and A* from A to B"), derives a plan of declared steps from the facts of the
 data (a sample map, or your own CSV, where every row is a directed edge), draws the DAG, runs it
@@ -2985,6 +2996,8 @@ the Flowbite Pro verifier when present, the browser gate, `majordomus doctor`.
 | Kernels (one algorithm, no drawing) | `src/kernels/<engine>/<id>.ts` |
 | Bespoke plates | `src/plates/<id>/` |
 | Runtime capabilities: contract and engine, registry, HTTP, MCP, Rhai | `crates/algoglyph-kernels/src/{contract.rs,pathfinding/,filter/}`, `crates/algoglyph-runtime/` |
+| Algorithm packages (one Rhai file each, README derived) | `algorithms/<name>/` |
+| Livebooks: documents, the lab module, the pages | `livebooks/`, `crates/algoglyph-lab/`, `src/livebook/` |
 | Workflow: catalogue, interpreter, planner, runner; the screen | `crates/algoglyph-kernels/src/workflow/`, `src/workflow/` |
 | Registry, discovered from the paths above | `src/registry.ts` |
 | Shell (Flowbite Pro markup, Alpine state) | `index.html`, `src/main.ts`, `src/styles/` |
