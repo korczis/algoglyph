@@ -4,6 +4,170 @@
       "catalogue": [
         "pathfinding-compare"
       ],
+      "cell": {
+        "contract_digest": "sha256:ec6caf0f1c687d1fe8ec9154a4da87b47b5b69c477c69f30b74ff80a64cebc0c",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": "summary",
+            "help": "How much of each run the result carries.",
+            "label": "Detail",
+            "options": [
+              "summary",
+              "trace"
+            ],
+            "path": "detail",
+            "type": "string"
+          },
+          {
+            "default": [
+              18,
+              6
+            ],
+            "help": "A cell, `[x, y]`.",
+            "label": "Goal",
+            "max_items": 2,
+            "path": "goal",
+            "type": "point"
+          },
+          {
+            "default": 13,
+            "help": "Rows, 1 to 64.",
+            "label": "Height",
+            "min": 0,
+            "path": "grid.height",
+            "type": "integer"
+          },
+          {
+            "default": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                1
+              ],
+              [
+                10,
+                3
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                5
+              ],
+              [
+                10,
+                6
+              ],
+              [
+                10,
+                7
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                9
+              ],
+              [
+                10,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                10,
+                12
+              ]
+            ],
+            "help": "Impassable cells, `[x, y]` each.",
+            "label": "Walls",
+            "path": "grid.walls",
+            "type": "json"
+          },
+          {
+            "default": 21,
+            "help": "Columns, 1 to 64.",
+            "label": "Width",
+            "min": 0,
+            "path": "grid.width",
+            "type": "integer"
+          },
+          {
+            "default": "manhattan",
+            "help": "A*'s estimate of the distance left.",
+            "label": "Heuristic",
+            "options": [
+              "manhattan",
+              "zero"
+            ],
+            "path": "heuristic",
+            "type": "string"
+          },
+          {
+            "default": [
+              2,
+              6
+            ],
+            "help": "A cell, `[x, y]`.",
+            "label": "Start",
+            "max_items": 2,
+            "path": "start",
+            "type": "point"
+          }
+        ],
+        "views": [
+          {
+            "fields": [
+              "algorithm",
+              "cost",
+              "processed",
+              "pushed",
+              "stale_skipped",
+              "status"
+            ],
+            "kind": "compare",
+            "of": [
+              "astar",
+              "dijkstra"
+            ]
+          },
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "detail",
+              "findings.both_found",
+              "findings.fewer_processed",
+              "findings.processed_difference",
+              "findings.same_cost",
+              "heuristic"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "astar.path",
+            "kind": "points"
+          },
+          {
+            "key": "dijkstra.path",
+            "kind": "points"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -766,6 +930,215 @@
       "catalogue": [
         "one-euro-filter"
       ],
+      "cell": {
+        "contract_digest": "sha256:60a22ab64407fc3fc1f759e37315ba2f41e7e1bb736eccdd4c9ab4c113be295f",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": 0.007,
+            "help": "How much the cutoff rises with speed, in Hz per (unit per second), from 0 to 1e6; 0\nwhen absent.",
+            "label": "Beta",
+            "path": "beta",
+            "type": "number"
+          },
+          {
+            "default": [
+              [
+                2.1,
+                -1.4,
+                2.8,
+                -3.5,
+                0.7,
+                -2.1,
+                3.5,
+                -2.8,
+                1.4,
+                -0.7,
+                2.1,
+                -1.4,
+                2.8,
+                16.5,
+                40.7,
+                57.9,
+                83.5,
+                97.2,
+                121.4,
+                139.3,
+                162.1,
+                178.6,
+                202.8,
+                216.5,
+                240.7,
+                257.9,
+                283.5,
+                297.2,
+                321.4,
+                339.3,
+                362.1,
+                358.6,
+                362.8,
+                356.5,
+                360.7,
+                357.9,
+                363.5,
+                357.2,
+                361.4,
+                359.3,
+                362.1,
+                358.6,
+                362.8,
+                356.5,
+                360.7,
+                357.9,
+                363.5,
+                357.2
+              ],
+              [
+                -1.2,
+                2.0,
+                -2.0,
+                0.4,
+                -1.6,
+                1.2,
+                -0.8,
+                0.8,
+                -0.4,
+                1.6,
+                -1.2,
+                2.0,
+                -2.0,
+                10.4,
+                18.4,
+                31.2,
+                39.2,
+                50.8,
+                59.6,
+                71.6,
+                null,
+                92.0,
+                98.0,
+                110.4,
+                118.4,
+                131.2,
+                139.2,
+                150.8,
+                159.6,
+                171.6,
+                178.8,
+                182.0,
+                178.0,
+                180.4,
+                178.4,
+                181.2,
+                179.2,
+                180.8,
+                179.6,
+                181.6,
+                178.8,
+                182.0,
+                178.0,
+                180.4,
+                178.4,
+                181.2,
+                179.2,
+                180.8
+              ]
+            ],
+            "help": "One list per channel, as long as `t_ms`; null is a missing value.",
+            "label": "Channels",
+            "path": "channels",
+            "type": "json"
+          },
+          {
+            "default": 1,
+            "help": "The cutoff of the speed's own low-pass, in Hz, from 1e-6 to 1e6; 1 when absent.",
+            "label": "D cutoff",
+            "path": "d_cutoff",
+            "type": "number"
+          },
+          {
+            "default": 1,
+            "help": "The cutoff at rest, in Hz, from 1e-6 to 1e6; 1 when absent.",
+            "label": "Min cutoff",
+            "path": "min_cutoff",
+            "type": "number"
+          },
+          {
+            "default": [
+              0,
+              20,
+              40,
+              60,
+              80,
+              100,
+              120,
+              140,
+              160,
+              180,
+              200,
+              220,
+              240,
+              260,
+              280,
+              300,
+              320,
+              340,
+              360,
+              380,
+              400,
+              420,
+              440,
+              460,
+              480,
+              500,
+              520,
+              540,
+              560,
+              580,
+              600,
+              620,
+              640,
+              660,
+              680,
+              700,
+              720,
+              740,
+              760,
+              780,
+              780,
+              820,
+              840,
+              860,
+              880,
+              900,
+              920,
+              940
+            ],
+            "help": "Each sample's time, in milliseconds, at most 1e15 either side of 0.",
+            "label": "T ms",
+            "path": "t_ms",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "samples"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "channels",
+            "kind": "grid"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -1360,6 +1733,1249 @@
     },
     {
       "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:dbb5afaf680339331ea4105d0fbdab0548950e3749ee05f53c8354de81fef00d",
+        "origin": {
+          "check": true,
+          "digest": "sha256:cdfadb210fe28bcb32e85200bd91d6286486b2b171305830f69dee60b9fc2a26",
+          "entry": "bayes-update",
+          "kind": "rhai",
+          "package": "bayes-update",
+          "path": "algorithms/bayes-update/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 2,
+            "label": "A",
+            "max": 50,
+            "min": 1,
+            "path": "a",
+            "type": "integer"
+          },
+          {
+            "default": 2,
+            "label": "B",
+            "max": 50,
+            "min": 1,
+            "path": "b",
+            "type": "integer"
+          },
+          {
+            "default": 101,
+            "label": "Cells",
+            "max": 1001,
+            "min": 3,
+            "path": "cells",
+            "type": "integer"
+          },
+          {
+            "default": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "label": "Observations",
+            "max_items": 2000,
+            "path": "observations",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "closed_form_mean",
+              "events",
+              "mean",
+              "seen"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "mean_by_step",
+            "kind": "chart"
+          },
+          {
+            "key": "posterior",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": 2,
+            "b": 2,
+            "cells": 101,
+            "observations": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.bayes-update",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "b": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "cells": {
+            "maximum": 1001,
+            "minimum": 3,
+            "type": "integer"
+          },
+          "observations": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 2000,
+            "type": "array"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "cells",
+          "observations"
+        ],
+        "title": "Bayesian updating on a grid request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "closed_form_mean": {
+            "type": "number"
+          },
+          "events": {
+            "type": "integer"
+          },
+          "mean": {
+            "type": "number"
+          },
+          "mean_by_step": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "posterior": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "seen": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "closed_form_mean",
+          "events",
+          "mean",
+          "mean_by_step",
+          "posterior",
+          "seen"
+        ],
+        "title": "Bayesian updating on a grid result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The rate of an event, learnt from what was seen: start from a Beta(a, b) prior over a grid of rates, multiply every cell by the likelihood of each observation (the rate for a 1, one minus it for a 0) and renormalise.",
+      "title": "Bayesian updating on a grid"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:bc867fce1febe1345ab428afc50da291d32af5d2d01f1627a8e049a5f0b31742",
+        "origin": {
+          "check": true,
+          "digest": "sha256:7a9e6501423868fe8944229497932658dfb7745acc195cb512bf2debbf0759f7",
+          "entry": "breadth-first-search",
+          "kind": "rhai",
+          "package": "breadth-first-search",
+          "path": "algorithms/breadth-first-search/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              18,
+              6
+            ],
+            "label": "Goal",
+            "max_items": 65536,
+            "path": "goal",
+            "type": "point"
+          },
+          {
+            "default": 13,
+            "label": "Height",
+            "max": 64,
+            "min": 1,
+            "path": "grid.height",
+            "type": "integer"
+          },
+          {
+            "default": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                1
+              ],
+              [
+                10,
+                3
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                5
+              ],
+              [
+                10,
+                6
+              ],
+              [
+                10,
+                7
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                9
+              ],
+              [
+                10,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                10,
+                12
+              ]
+            ],
+            "label": "Walls",
+            "max_items": 4096,
+            "path": "grid.walls",
+            "type": "json"
+          },
+          {
+            "default": 21,
+            "label": "Width",
+            "max": 64,
+            "min": 1,
+            "path": "grid.width",
+            "type": "integer"
+          },
+          {
+            "default": [
+              2,
+              6
+            ],
+            "label": "Start",
+            "max_items": 65536,
+            "path": "start",
+            "type": "point"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "cost",
+              "processed",
+              "status"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "distances",
+            "kind": "grid"
+          },
+          {
+            "key": "path",
+            "kind": "points"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "goal": [
+              18,
+              6
+            ],
+            "grid": {
+              "height": 13,
+              "walls": [
+                [
+                  10,
+                  0
+                ],
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  10,
+                  6
+                ],
+                [
+                  10,
+                  7
+                ],
+                [
+                  10,
+                  8
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  10,
+                  10
+                ],
+                [
+                  10,
+                  11
+                ],
+                [
+                  10,
+                  12
+                ]
+              ],
+              "width": 21
+            },
+            "start": [
+              2,
+              6
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.breadth-first-search",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "goal": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 65536,
+            "type": "array"
+          },
+          "grid": {
+            "additionalProperties": false,
+            "properties": {
+              "height": {
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "walls": {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "maxItems": 65536,
+                  "type": "array"
+                },
+                "maxItems": 4096,
+                "type": "array"
+              },
+              "width": {
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "height",
+              "walls",
+              "width"
+            ],
+            "type": "object"
+          },
+          "start": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 65536,
+            "type": "array"
+          }
+        },
+        "required": [
+          "goal",
+          "grid",
+          "start"
+        ],
+        "title": "Breadth-first search on a grid request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cost": {
+            "type": "integer"
+          },
+          "distances": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "path": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "processed": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cost",
+          "distances",
+          "path",
+          "processed",
+          "status"
+        ],
+        "title": "Breadth-first search on a grid result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The fewest moves from start to goal on a 4-connected grid of open cells and walls: visit the cells in rings of equal distance, from a first-in first-out queue, and remember where each cell was first reached from.",
+      "title": "Breadth-first search on a grid"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:5470c4b55eb36e6dd52df4ec5a1ff91e7fa918995c0ae79ff958e4000de87e1c",
+        "origin": {
+          "check": true,
+          "digest": "sha256:c858c070dca1990dd5e662a063e70540d79ba1371255e1e70fe93c735b480629",
+          "entry": "euclid-gcd",
+          "kind": "rhai",
+          "package": "euclid-gcd",
+          "path": "algorithms/euclid-gcd/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 1071,
+            "label": "A",
+            "max": 1000000000000,
+            "min": 1,
+            "path": "a",
+            "type": "integer"
+          },
+          {
+            "default": 462,
+            "label": "B",
+            "max": 1000000000000,
+            "min": 1,
+            "path": "b",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "divisions",
+              "gcd"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "a",
+              "b",
+              "q",
+              "r"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": 1071,
+            "b": 462
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.euclid-gcd",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "maximum": 1000000000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "b": {
+            "maximum": 1000000000000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "Euclid's algorithm request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "divisions": {
+            "type": "integer"
+          },
+          "gcd": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "a": {
+                  "type": "integer"
+                },
+                "b": {
+                  "type": "integer"
+                },
+                "q": {
+                  "type": "integer"
+                },
+                "r": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "a",
+                "b",
+                "q",
+                "r"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "divisions",
+          "gcd",
+          "steps"
+        ],
+        "title": "Euclid's algorithm result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The greatest common divisor of two positive integers by repeated remainder: replace the pair (a, b) with (b, a mod b) until the remainder is zero; the last divisor is the answer.",
+      "title": "Euclid's algorithm"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:690acb345a5cf3f2c879fbaed47203ef976740c511f1fc962fba555a5e0373db",
+        "origin": {
+          "check": true,
+          "digest": "sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931",
+          "entry": "sieve-of-eratosthenes",
+          "kind": "rhai",
+          "package": "sieve-of-eratosthenes",
+          "path": "algorithms/sieve-of-eratosthenes/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 100,
+            "label": "N",
+            "max": 200000,
+            "min": 2,
+            "path": "n",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "count",
+              "crossings"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "crossed",
+              "prime"
+            ],
+            "key": "by_prime",
+            "kind": "table"
+          },
+          {
+            "key": "pi",
+            "kind": "chart"
+          },
+          {
+            "key": "primes",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "n": 100
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.sieve-of-eratosthenes",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "n": {
+            "maximum": 200000,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n"
+        ],
+        "title": "Sieve of Eratosthenes request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "by_prime": {
+            "items": {
+              "properties": {
+                "crossed": {
+                  "type": "integer"
+                },
+                "prime": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "crossed",
+                "prime"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "crossings": {
+            "type": "integer"
+          },
+          "pi": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "primes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "by_prime",
+          "count",
+          "crossings",
+          "pi",
+          "primes"
+        ],
+        "title": "Sieve of Eratosthenes result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Every prime up to n: walk the numbers from 2, and for each one not yet crossed out, cross out its multiples from its square on. What is left standing is prime.",
+      "title": "Sieve of Eratosthenes"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:0fb60c91bf000a2b921a268f1d9a242b5e75a08668c321b410116dffac5ef5f6",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": "",
+            "help": "Words to rank the steps by (id, label, summary, tags); empty lists every step.",
+            "label": "Query",
+            "path": "query",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "catalogue.schema",
+              "catalogue_revision",
+              "contract_version",
+              "rules_version"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "lang",
+              "start",
+              "target"
+            ],
+            "key": "catalogue.endpoints",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "fixture",
+              "id",
+              "label",
+              "lang",
+              "text"
+            ],
+            "key": "catalogue.examples",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "file",
+              "id",
+              "label",
+              "note",
+              "optimal_cost",
+              "sha256",
+              "start",
+              "target"
+            ],
+            "key": "catalogue.fixtures",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "id",
+              "label",
+              "result",
+              "summary"
+            ],
+            "key": "catalogue.goals",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "definition",
+              "id",
+              "label",
+              "unit"
+            ],
+            "key": "catalogue.metrics",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "executor",
+              "id",
+              "label",
+              "plate",
+              "summary",
+              "version"
+            ],
+            "key": "catalogue.steps",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "id",
+              "label",
+              "renderer",
+              "summary"
+            ],
+            "key": "catalogue.types",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "means"
+            ],
+            "key": "catalogue.vocabulary",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "csv",
+              "id"
+            ],
+            "key": "fixtures",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "id",
+              "label",
+              "score"
+            ],
+            "key": "hits",
+            "kind": "table"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -2239,6 +3855,60 @@
     },
     {
       "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:8b747b3eb147be7fea1b13574c3781aa95ee191ede1a109cf50f22f21fb9914a",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": null,
+            "help": "The start to use when the text names none (the page's start field).",
+            "label": "Start",
+            "path": "start",
+            "type": "json"
+          },
+          {
+            "default": null,
+            "help": "The target to use when the text names none.",
+            "label": "Target",
+            "path": "target",
+            "type": "json"
+          },
+          {
+            "default": "Najdi nejlevnější cestu z A do B.",
+            "label": "Text",
+            "path": "text",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "intent.compare_expansions",
+              "intent.goal",
+              "intent.heuristic",
+              "intent.start",
+              "intent.target",
+              "message",
+              "status"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "means",
+              "text"
+            ],
+            "key": "matched",
+            "kind": "table"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -2790,6 +4460,124 @@
     },
     {
       "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:63c730449a2b8c13daf47cc573787fc58494ac4bad7a34ba2ada9c26c99ebb12",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": "sample-map",
+            "label": "Id",
+            "path": "input.id",
+            "type": "string"
+          },
+          {
+            "default": "fixture",
+            "label": "Kind",
+            "path": "input.kind",
+            "type": "string"
+          },
+          {
+            "default": true,
+            "help": "Run every applicable search and compare their expansions; false when absent.",
+            "label": "Compare expansions",
+            "path": "intent.compare_expansions",
+            "type": "boolean"
+          },
+          {
+            "default": "shortest_path",
+            "help": "A goal the catalogue declares; `shortest_path` in this version.",
+            "label": "Goal",
+            "path": "intent.goal",
+            "type": "string"
+          },
+          {
+            "default": "auto",
+            "help": "Which estimate A* may use.",
+            "label": "Heuristic",
+            "options": [
+              "auto",
+              "zero",
+              "informed"
+            ],
+            "path": "intent.heuristic",
+            "type": "string"
+          },
+          {
+            "default": "A",
+            "label": "Start",
+            "path": "intent.start",
+            "type": "string"
+          },
+          {
+            "default": "B",
+            "label": "Target",
+            "path": "intent.target",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "catalogue_revision",
+              "identity",
+              "input.edges",
+              "input.fixture",
+              "input.kind",
+              "input.sha256",
+              "input.type",
+              "input.vertices",
+              "intent.compare_expansions",
+              "intent.goal",
+              "intent.heuristic",
+              "intent.start",
+              "intent.target",
+              "result.node",
+              "result.port",
+              "rules_version",
+              "schema"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "code",
+              "node",
+              "text"
+            ],
+            "key": "decisions",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "type"
+            ],
+            "key": "edges",
+            "kind": "table"
+          },
+          {
+            "key": "input.facts",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "id",
+              "label",
+              "step",
+              "version"
+            ],
+            "key": "nodes",
+            "kind": "table"
+          },
+          {
+            "key": "order",
+            "kind": "list"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -3582,6 +5370,386 @@
     },
     {
       "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:519690a9ed55b918e4381dcb58709bd1a684a3cb38f715a4502340abbadfe120",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": "sample-map",
+            "label": "Id",
+            "path": "input.id",
+            "type": "string"
+          },
+          {
+            "default": "fixture",
+            "label": "Kind",
+            "path": "input.kind",
+            "type": "string"
+          },
+          {
+            "default": "d3d47be28dad64ec7eeb9007d93739ab893f3574d65c3f4546e5bc707a0c607e",
+            "label": "Catalogue revision",
+            "path": "plan.catalogue_revision",
+            "type": "string"
+          },
+          {
+            "default": [
+              {
+                "code": "input_facts",
+                "facts": [
+                  "directed",
+                  "finite_weights",
+                  "no_geometry",
+                  "nonnegative_weights"
+                ],
+                "node": null,
+                "text": "Every row of the table is a directed edge from → to. Read from the data: directed, finite_weights, no_geometry, nonnegative_weights."
+              },
+              {
+                "code": "adapter",
+                "facts": [
+                  "directed",
+                  "finite_weights",
+                  "no_geometry"
+                ],
+                "node": "import-csv",
+                "text": "The input is of type Edge table (CSV) and the next steps read Weighted directed graph: CSV → graph converts it."
+              },
+              {
+                "code": "preconditions_hold",
+                "facts": [
+                  "finite_weights",
+                  "nonnegative_weights"
+                ],
+                "node": "dijkstra",
+                "text": "Dijkstra: the input proves finite_weights and nonnegative_weights."
+              },
+              {
+                "code": "no_admissible_heuristic",
+                "facts": [
+                  "no_geometry"
+                ],
+                "node": "astar",
+                "text": "The input carries no coordinates, so no admissible estimate is known: h = 0. It then expands exactly what a search without an estimate expands."
+              },
+              {
+                "code": "compare_all_applicable",
+                "facts": [],
+                "node": "compare-expansions",
+                "text": "Compare asked: Dijkstra and A* · h = 0 run on the same graph, start and target, joined by Comparison."
+              }
+            ],
+            "label": "Decisions",
+            "path": "plan.decisions",
+            "type": "json"
+          },
+          {
+            "default": [
+              {
+                "from": {
+                  "node": "input",
+                  "port": "data"
+                },
+                "to": {
+                  "node": "import-csv",
+                  "port": "table"
+                },
+                "type": "EdgeTable"
+              },
+              {
+                "from": {
+                  "node": "import-csv",
+                  "port": "graph"
+                },
+                "to": {
+                  "node": "astar",
+                  "port": "graph"
+                },
+                "type": "WeightedDigraph"
+              },
+              {
+                "from": {
+                  "node": "import-csv",
+                  "port": "graph"
+                },
+                "to": {
+                  "node": "dijkstra",
+                  "port": "graph"
+                },
+                "type": "WeightedDigraph"
+              },
+              {
+                "from": {
+                  "node": "import-csv",
+                  "port": "graph"
+                },
+                "to": {
+                  "node": "compare-expansions",
+                  "port": "graph"
+                },
+                "type": "WeightedDigraph"
+              },
+              {
+                "from": {
+                  "node": "dijkstra",
+                  "port": "path"
+                },
+                "to": {
+                  "node": "compare-expansions",
+                  "port": "runs"
+                },
+                "type": "PathResult"
+              },
+              {
+                "from": {
+                  "node": "astar",
+                  "port": "path"
+                },
+                "to": {
+                  "node": "compare-expansions",
+                  "port": "runs"
+                },
+                "type": "PathResult"
+              }
+            ],
+            "label": "Edges",
+            "path": "plan.edges",
+            "type": "json"
+          },
+          {
+            "default": "c0c2171da727759bef145e265be65f1d5220d7e7087ff803759b0e203dd33533",
+            "help": "SHA-256 of this plan's JSON with `identity` empty.",
+            "label": "Identity",
+            "path": "plan.identity",
+            "type": "string"
+          },
+          {
+            "default": 13,
+            "label": "Edges",
+            "min": 0,
+            "path": "plan.input.edges",
+            "type": "integer"
+          },
+          {
+            "default": [
+              "directed",
+              "finite_weights",
+              "no_geometry",
+              "nonnegative_weights"
+            ],
+            "help": "The facts read from the data.",
+            "label": "Facts",
+            "path": "plan.input.facts",
+            "type": "json"
+          },
+          {
+            "default": "sample-map",
+            "help": "The fixture's id, for a fixture.",
+            "label": "Fixture",
+            "path": "plan.input.fixture",
+            "type": "string"
+          },
+          {
+            "default": "fixture",
+            "help": "`fixture`, `csv` or `graph`.",
+            "label": "Kind",
+            "path": "plan.input.kind",
+            "type": "string"
+          },
+          {
+            "default": "41de1ca9f6e40cd2e1f0b7ba406bb1ea156dc00bbc477149716df5966b225025",
+            "help": "The SHA-256 of the CSV's bytes, or of the typed graph's JSON.",
+            "label": "Sha256",
+            "path": "plan.input.sha256",
+            "type": "string"
+          },
+          {
+            "default": "EdgeTable",
+            "help": "The type of the value the input provides (`EdgeTable` or `WeightedDigraph`).",
+            "label": "Type",
+            "path": "plan.input.type",
+            "type": "string"
+          },
+          {
+            "default": 7,
+            "label": "Vertices",
+            "min": 0,
+            "path": "plan.input.vertices",
+            "type": "integer"
+          },
+          {
+            "default": true,
+            "help": "Run every applicable search and compare their expansions; false when absent.",
+            "label": "Compare expansions",
+            "path": "plan.intent.compare_expansions",
+            "type": "boolean"
+          },
+          {
+            "default": "shortest_path",
+            "help": "A goal the catalogue declares; `shortest_path` in this version.",
+            "label": "Goal",
+            "path": "plan.intent.goal",
+            "type": "string"
+          },
+          {
+            "default": "auto",
+            "help": "Which estimate A* may use.",
+            "label": "Heuristic",
+            "options": [
+              "auto",
+              "zero",
+              "informed"
+            ],
+            "path": "plan.intent.heuristic",
+            "type": "string"
+          },
+          {
+            "default": "A",
+            "label": "Start",
+            "path": "plan.intent.start",
+            "type": "string"
+          },
+          {
+            "default": "B",
+            "label": "Target",
+            "path": "plan.intent.target",
+            "type": "string"
+          },
+          {
+            "default": [
+              {
+                "id": "import-csv",
+                "label": "CSV → graph",
+                "params": {},
+                "step": "algoglyph.graph.import-csv",
+                "version": 1
+              },
+              {
+                "id": "astar",
+                "label": "A* · h = 0",
+                "params": {
+                  "heuristic": "zero",
+                  "start": "A",
+                  "target": "B"
+                },
+                "step": "algoglyph.graph.astar",
+                "version": 1
+              },
+              {
+                "id": "dijkstra",
+                "label": "Dijkstra",
+                "params": {
+                  "start": "A",
+                  "target": "B"
+                },
+                "step": "algoglyph.graph.dijkstra",
+                "version": 1
+              },
+              {
+                "id": "compare-expansions",
+                "label": "Comparison",
+                "params": {},
+                "step": "algoglyph.graph.compare-expansions",
+                "version": 1
+              }
+            ],
+            "help": "In execution order.",
+            "label": "Nodes",
+            "path": "plan.nodes",
+            "type": "json"
+          },
+          {
+            "default": [
+              "import-csv",
+              "astar",
+              "dijkstra",
+              "compare-expansions"
+            ],
+            "help": "Kahn's order, ties by node id.",
+            "label": "Order",
+            "path": "plan.order",
+            "type": "json"
+          },
+          {
+            "default": "compare-expansions",
+            "label": "Node",
+            "path": "plan.result.node",
+            "type": "string"
+          },
+          {
+            "default": "comparison",
+            "label": "Port",
+            "path": "plan.result.port",
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "label": "Rules version",
+            "min": 0,
+            "path": "plan.rules_version",
+            "type": "integer"
+          },
+          {
+            "default": "algoglyph.workflow-plan/v1",
+            "label": "Schema",
+            "path": "plan.schema",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "input.edges",
+              "input.kind",
+              "input.sha256",
+              "input.type",
+              "plan_identity",
+              "result.all_valid",
+              "result.expansion_spread",
+              "result.metric",
+              "result.same_cost",
+              "result.same_input",
+              "result.start",
+              "result.target",
+              "result_type"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "id",
+              "status",
+              "step"
+            ],
+            "key": "nodes",
+            "kind": "table"
+          },
+          {
+            "key": "result.fewest_expansions",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "cost",
+              "expansions",
+              "heuristic",
+              "label",
+              "node",
+              "status",
+              "step",
+              "valid"
+            ],
+            "key": "result.runs",
+            "kind": "table"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -4560,6 +6728,53 @@
     },
     {
       "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:96bdd5075bcde8e1fd6c8a7a5944636e36b52f544c9ce98383511433ecd6cd83",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": "sample-map",
+            "label": "Id",
+            "path": "input.id",
+            "type": "string"
+          },
+          {
+            "default": "fixture",
+            "label": "Kind",
+            "path": "input.kind",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "source"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "cost",
+              "from",
+              "to"
+            ],
+            "key": "edges",
+            "kind": "table"
+          },
+          {
+            "key": "facts",
+            "kind": "list"
+          },
+          {
+            "key": "vertices",
+            "kind": "list"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -5106,6 +7321,128 @@
     },
     {
       "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:a086922b76cc944714d5e633601dfb9ff0b1c14b392cd3695d78547afeff6bfb",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": [
+              {
+                "cost": 13.0,
+                "from": "A",
+                "to": "B"
+              },
+              {
+                "cost": 2.0,
+                "from": "A",
+                "to": "C"
+              },
+              {
+                "cost": 8.0,
+                "from": "A",
+                "to": "D"
+              },
+              {
+                "cost": 3.0,
+                "from": "C",
+                "to": "D"
+              },
+              {
+                "cost": 9.0,
+                "from": "C",
+                "to": "E"
+              },
+              {
+                "cost": 6.0,
+                "from": "D",
+                "to": "B"
+              },
+              {
+                "cost": 1.0,
+                "from": "D",
+                "to": "E"
+              },
+              {
+                "cost": 4.0,
+                "from": "E",
+                "to": "B"
+              },
+              {
+                "cost": 5.0,
+                "from": "E",
+                "to": "F"
+              },
+              {
+                "cost": 12.0,
+                "from": "F",
+                "to": "B"
+              },
+              {
+                "cost": 11.0,
+                "from": "B",
+                "to": "F"
+              },
+              {
+                "cost": 7.0,
+                "from": "C",
+                "to": "A"
+              },
+              {
+                "cost": 10.0,
+                "from": "G",
+                "to": "B"
+              }
+            ],
+            "label": "Edges",
+            "path": "input.graph.edges",
+            "type": "json"
+          },
+          {
+            "default": "graph",
+            "label": "Kind",
+            "path": "input.kind",
+            "type": "string"
+          },
+          {
+            "default": "A",
+            "label": "Start",
+            "path": "params.start",
+            "type": "string"
+          },
+          {
+            "default": "B",
+            "label": "Target",
+            "path": "params.target",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "cost",
+              "expansions",
+              "graph",
+              "heuristic",
+              "label",
+              "pushed",
+              "stale_skipped",
+              "start",
+              "status",
+              "step",
+              "target"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "path",
+            "kind": "list"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -5738,6 +8075,128 @@
     },
     {
       "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:814b105d5f962fd1d2ab0505161e6d84026e6d9a9192c4e1a04cd9cdc8e254bd",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": [
+              {
+                "cost": 13.0,
+                "from": "A",
+                "to": "B"
+              },
+              {
+                "cost": 2.0,
+                "from": "A",
+                "to": "C"
+              },
+              {
+                "cost": 8.0,
+                "from": "A",
+                "to": "D"
+              },
+              {
+                "cost": 3.0,
+                "from": "C",
+                "to": "D"
+              },
+              {
+                "cost": 9.0,
+                "from": "C",
+                "to": "E"
+              },
+              {
+                "cost": 6.0,
+                "from": "D",
+                "to": "B"
+              },
+              {
+                "cost": 1.0,
+                "from": "D",
+                "to": "E"
+              },
+              {
+                "cost": 4.0,
+                "from": "E",
+                "to": "B"
+              },
+              {
+                "cost": 5.0,
+                "from": "E",
+                "to": "F"
+              },
+              {
+                "cost": 12.0,
+                "from": "F",
+                "to": "B"
+              },
+              {
+                "cost": 11.0,
+                "from": "B",
+                "to": "F"
+              },
+              {
+                "cost": 7.0,
+                "from": "C",
+                "to": "A"
+              },
+              {
+                "cost": 10.0,
+                "from": "G",
+                "to": "B"
+              }
+            ],
+            "label": "Edges",
+            "path": "input.graph.edges",
+            "type": "json"
+          },
+          {
+            "default": "graph",
+            "label": "Kind",
+            "path": "input.kind",
+            "type": "string"
+          },
+          {
+            "default": "A",
+            "label": "Start",
+            "path": "params.start",
+            "type": "string"
+          },
+          {
+            "default": "B",
+            "label": "Target",
+            "path": "params.target",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "cost",
+              "expansions",
+              "graph",
+              "heuristic",
+              "label",
+              "pushed",
+              "stale_skipped",
+              "start",
+              "status",
+              "step",
+              "target"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "path",
+            "kind": "list"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {
@@ -6395,6 +8854,130 @@
       "catalogue": [
         "maze-runner"
       ],
+      "cell": {
+        "contract_digest": "sha256:9ffe1bfa501a77990e4e0b0f3a27fef7f11b98d39fb8fa77be8d412062e22f2b",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": "wilson",
+            "help": "How the maze is carved.",
+            "label": "Algorithm",
+            "options": [
+              "aldous-broder",
+              "binary",
+              "sidewinder",
+              "wilson"
+            ],
+            "path": "algorithm",
+            "type": "string"
+          },
+          {
+            "default": 8,
+            "help": "Pixels of a cell's side (png only); 80 when absent.",
+            "label": "Cell size",
+            "min": 0,
+            "path": "cell_size",
+            "type": "integer"
+          },
+          {
+            "default": "#fff",
+            "help": "Any CSS colour (png only); #fff when absent.",
+            "label": "Color cell",
+            "path": "color_cell",
+            "type": "string"
+          },
+          {
+            "default": "#000",
+            "help": "Any CSS colour (png only); #000 when absent.",
+            "label": "Color wall",
+            "path": "color_wall",
+            "type": "string"
+          },
+          {
+            "default": "ascii",
+            "help": "The form the maze is answered in.",
+            "label": "Format",
+            "options": [
+              "ascii",
+              "cells",
+              "links",
+              "png"
+            ],
+            "path": "format",
+            "type": "string"
+          },
+          {
+            "default": null,
+            "help": "Where the solution ends; the last cell when absent.",
+            "label": "Goal",
+            "max_items": 2,
+            "path": "goal",
+            "type": "json"
+          },
+          {
+            "default": 8,
+            "help": "Cells down, 1 to 1000; 5 when absent.",
+            "label": "Height",
+            "min": 0,
+            "path": "height",
+            "type": "integer"
+          },
+          {
+            "default": 4242,
+            "help": "0 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": true,
+            "help": "Mark the solution in the text (ascii only).",
+            "label": "Solution",
+            "path": "solution",
+            "type": "boolean"
+          },
+          {
+            "default": 2,
+            "help": "Pixels of a wall's thickness (png only); 20 when absent.",
+            "label": "Wall size",
+            "min": 0,
+            "path": "wall_size",
+            "type": "integer"
+          },
+          {
+            "default": 12,
+            "help": "Cells across, 1 to 1000; 5 when absent.",
+            "label": "Width",
+            "min": 0,
+            "path": "width",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "algorithm",
+              "capability",
+              "contract_version",
+              "dead_ends",
+              "height",
+              "output.format",
+              "output.text",
+              "passages",
+              "seed",
+              "solution_steps",
+              "walk_steps",
+              "width"
+            ],
+            "kind": "readouts"
+          }
+        ]
+      },
       "contract_version": 1,
       "error_schema": {
         "$defs": {

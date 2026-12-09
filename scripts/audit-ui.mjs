@@ -34,6 +34,9 @@
 //     raced, and full screen giving the canvas more room
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
+//   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
+//     of the build in a cache named by its revision; with the context offline and its server
+//     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.
 //
@@ -46,11 +49,13 @@
 //
 // One launch per run on purpose: each headless Chrome launch on macOS leaves a large
 // code-signing clone behind, so the gate opens many pages in one browser.
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
+import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 
@@ -62,9 +67,10 @@ const opt = (name, fallback) => {
 const DIST = resolve(opt('--dist', 'dist'));
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,experiments,layout,workflow,games: run those sections alone
-// (each still in both themes and both widths). The default runs every section; CI and verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'experiments', 'layout', 'workflow', 'games'];
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games: run those
+// sections alone (each still in both themes and both widths). The default runs every section; CI and
+// verify never pass it.
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -111,7 +117,7 @@ if (!existsSync(join(DIST, 'index.html'))) {
   process.exit(2);
 }
 
-const server = createServer((req, res) => {
+const serveDist = (req, res) => {
   const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
   let file = join(DIST, path);
   if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) {
@@ -119,9 +125,14 @@ const server = createServer((req, res) => {
   }
   res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).pipe(res);
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
+};
+/** dist/ on a port of its own; the offline section stops its own server to take the network away. */
+async function listen() {
+  const srv = createServer(serveDist);
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  return { srv, url: `http://127.0.0.1:${srv.address().port}/` };
+}
+const { srv: server, url: base } = await listen();
 
 const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
@@ -268,10 +279,14 @@ try {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
       const label = `${theme} ${w}px`;
       const desktop = w >= 1024;
+      // the service worker is blocked here: a page it controls is served from its cache, past
+      // page.route, so the held-back module checks would test nothing. The offline section below
+      // runs the worker in its own context.
       const context = await browser.newContext({
         viewport: { width: w, height: h },
         colorScheme: theme,
         reducedMotion: 'no-preference',
+        serviceWorkers: 'block',
       });
       await context.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
       // every off-screen thumbnail render appends one host to <body> (src/core/stage.ts thumbnail)
@@ -339,6 +354,24 @@ try {
         await p.click('[data-wall-toggle="running"]');
         await p.waitForFunction((x) => location.hash === `#/${x}?view=running`, f.id, { timeout: READOUT_MS })
           .catch(() => fail(run, 'the toggle does not open the running view'));
+        // every change of a card's readout from one value to another, counted in the page for the
+        // whole walk: a ray tracer converges on a small card within seconds and a game waits for
+        // its players, so the cards left in view at the end may all have stopped, which is a
+        // correct wall (Browser gate 1/4 on #21 and #22 read only those)
+        await p.evaluate(() => {
+          const seen = new Map();
+          window.__wallMoves = 0;
+          const read = () => {
+            for (const el of document.querySelectorAll('main [data-wall-stat]')) {
+              const key = el.getAttribute('data-wall-stat') ?? '';
+              const text = el.textContent ?? '';
+              const was = seen.get(key);
+              if (was && text && was !== text) window.__wallMoves++;
+              if (text) seen.set(key, text);
+            }
+          };
+          new MutationObserver(read).observe(document.querySelector('main'), { subtree: true, childList: true, characterData: true });
+        });
         let most = 0;
         for (const id of want) {
           await p.locator(`main [data-thumb="${id}"]`).scrollIntoViewIfNeeded();
@@ -347,11 +380,7 @@ try {
           most = Math.max(most, await p.evaluate(() => window.__wall?.running.length ?? 0));
         }
         if (most > MAX_RUNNING) fail(run, `${most} cards ran at once, past ${MAX_RUNNING}`);
-        const readouts = () => p.$$eval('main [data-wall-stat]', (els) => els.filter((e) => e.checkVisibility())
-          .map((e) => e.textContent).join('|'));
-        const before = await readouts();
-        await p.waitForFunction((b) => [...document.querySelectorAll('main [data-wall-stat]')]
-          .filter((e) => e.checkVisibility()).map((e) => e.textContent).join('|') !== b, before, { timeout: READOUT_MS })
+        await p.waitForFunction(() => window.__wallMoves > 0, null, { timeout: READOUT_MS, polling: 200 })
           .catch(() => fail(run, 'no running card moved its readout'));
         // a theme change remounts the cards on the other ground; the last card is in view
         const last = want[want.length - 1];
@@ -856,6 +885,154 @@ try {
       // and runs with no node failing; a refused connection says why; a point moved with the
       // keyboard changes the fit's readout and Undo brings it back; a reader's table reaches the
       // chart under the schema they approve, with no request leaving the page and no value in the link
+      // the livebooks (ADR 0015): the Pathfinding Laboratory computed on the real lab module in a
+      // worker, its stale propagation, its re-evaluation, reload from IndexedDB, evaluation with the
+      // network off, the keyboard, the runbook's approval gate and report, a derived Smart Cell,
+      // and a gist import that runs nothing until trusted and refuses a link whose digest differs
+      if (section('book') && first) {
+        const where = `${label} book`;
+        log(where);
+        // its own context: it goes offline and keeps IndexedDB, and neither may touch the other pages
+        const bc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
+        await bc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        const bp = await page(bc, where);
+        const status = (id) => bp.evaluate((c) => document.querySelector(`[data-cell="${c}"]`)?.dataset.status ?? '', id);
+        const until = (fn, arg, timeout = 120000) => bp.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
+        const cellsAre = (want, ids) => until(([w, list]) => {
+          const all = [...document.querySelectorAll('[data-cell]')].filter((c) => !list || list.includes(c.dataset.cell));
+          return all.length > 0 && all.every((c) => c.dataset.status === w);
+        }, [want, ids ?? null]);
+        // the landing's Experiment journey opens the laboratory
+        await bp.goto(base, { waitUntil: 'load' });
+        await bp.click('[data-journey="experiment"]');
+        if (!(await until(() => document.querySelectorAll('[data-cell]').length === 10, null, 60000))) fail(where, 'the Experiment journey did not open the laboratory');
+        await bp.click('[data-evaluate-all]');
+        if (!(await cellsAre('evaluated'))) {
+          const bad = await bp.evaluate(() => [...document.querySelectorAll('[data-cell]')].map((c) => `${c.dataset.cell}=${c.dataset.status}`).join(' '));
+          fail(where, `not every cell evaluated: ${bad}`);
+        }
+        const held = await bp.evaluate(() => [...document.querySelectorAll('[data-assertion]')].map((a) => a.dataset.ok));
+        if (held.length !== 9 || held.some((x) => x !== 'true')) fail(where, `assertions: ${held.join(',')}`);
+        if (await bp.evaluate(() => document.querySelectorAll('[data-cell="search"] [data-map]').length) !== 2) fail(where, 'the search drew no map per algorithm');
+        if (!/^10 of 10 cells evaluated \(10 computed/.test(await bp.textContent('[data-book-status]') ?? '')) fail(where, `status: ${await bp.textContent('[data-book-status]')}`);
+        await overflow(bp, where);
+        await axe(bp, where);
+        if (SHOTS) await bp.screenshot({ path: join(SHOTS, `book-${theme}-${w}.png`) });
+        if (desktop) try {
+          // a parameter changes: exactly its cell and what reads it go stale
+          await bp.selectOption('[data-cell="blind"] select[data-param="heuristic"]', '"manhattan"');
+          if (!(await cellsAre('stale', ['blind', 'blind_correct']))) fail(where, 'changing h did not stale blind and blind_correct');
+          for (const id of ['map', 'search', 'metrics', 'bfs', 'correct', 'closed', 'closed_search', 'closed_correct']) {
+            if (await status(id) !== 'evaluated') fail(where, `${id} lost its result: ${await status(id)}`);
+          }
+          await bp.click('[data-evaluate-stale]');
+          if (!(await until(() => document.querySelector('[data-cell="blind_correct"]')?.dataset.status === 'failed'))) fail(where, 'with the guess on, the h = 0 assertion still held');
+          // reload: the edited copy and the results kept for current fingerprints come back, cached
+          await bp.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelector('[data-revert]') && document.querySelector('[data-cell="search"]')?.dataset.status === 'evaluated', null, 60000))) fail(where, 'reload restored neither the draft nor the results');
+          if (!/cached/.test(await bp.textContent('[data-cell="search"] [data-cell-origin]') ?? '')) fail(where, 'a restored result is not labelled cached');
+          await bp.click('[data-revert]');
+          if (!(await until(() => !document.querySelector('[data-revert]') && document.querySelector('[data-cell="blind"]')?.dataset.status === 'evaluated', null, 60000))) fail(where, 'reverting did not restore the shipped document');
+          // offline: the lab is in the page; a forced re-evaluation computes with no network
+          await bc.setOffline(true);
+          await bp.click('[data-reevaluate="search"]');
+          if (!(await until(() => /computed/.test(document.querySelector('[data-cell="search"] [data-cell-origin]')?.textContent ?? '')
+            && document.querySelector('[data-cell="search"]')?.dataset.status === 'evaluated'))) fail(where, 'no re-evaluation offline');
+          await bc.setOffline(false);
+          // the keyboard: Ctrl+Enter in a Rhai editor evaluates its cell
+          await bp.click('[data-cell="metrics"] .cm-content');
+          await bp.keyboard.press('End');
+          await bp.keyboard.type(' ');
+          await bp.keyboard.press('Control+Enter');
+          if (!(await until(() => /computed/.test(document.querySelector('[data-cell="metrics"] [data-cell-origin]')?.textContent ?? '')))) fail(where, 'Ctrl+Enter did not evaluate');
+          // the toolbar: Export and Evidence download, Share opens, Update lock and Cancel leave
+          // nothing running, Reset forgets every result
+          for (const [button, name] of [['[data-export]', /\.livemd$/], ['[data-evidence]', /\.evidence\.json$/]]) {
+            const [dl] = await Promise.all([bp.waitForEvent('download', { timeout: 30000 }), bp.click(button)]);
+            if (!name.test(dl.suggestedFilename())) fail(where, `${button} downloaded ${dl.suggestedFilename()}`);
+          }
+          await bp.click('[data-share-toggle]');
+          if (!(await bp.isVisible('[data-share] form'))) fail(where, 'Share did not open');
+          await bp.click('[data-update-lock]');
+          await bp.click('[data-evaluate-all]');
+          await bp.click('[data-cancel]');
+          if (!(await until(() => ![...document.querySelectorAll('[data-cell]')].some((c) => c.dataset.status === 'running'), null, 30000))) fail(where, 'Cancel left a cell running');
+          await bp.click('[data-reset]');
+          if (!(await until(() => [...document.querySelectorAll('[data-cell]')].every((c) => ['ready', 'not_evaluated'].includes(c.dataset.status)), null, 30000))) fail(where, 'Reset kept results');
+          // Source, Apply: a document with a package, its Smart Cell, and a link that must not survive
+          await bp.goto(`${base}#/book/new`, { waitUntil: 'load' });
+          await until(() => document.querySelector('[data-source-toggle]'), null, 30000);
+          await bp.click('[data-source-toggle]');
+          await bp.fill('[data-source] textarea', [
+            '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Packaged', '',
+            'A [link](javascript:alert(1)) that must render as text.', '', '## Square', '',
+            '<!-- algoglyph:{"cell":"square","kind":"package"} -->', '', '```rhai', '//! # Square', '//!', '//! A number squared.',
+            'fn example() { #{ x: 3 } }', 'fn run(i) { #{ y: i.x * i.x } }', 'fn check(i, o) { o.y == i.x * i.x }', '```', '',
+            '<!-- algoglyph:{"cell":"nine","kind":"smart","capability":"user.square","version":1} -->', '', '```json', '{"x": 9}', '```', '',
+          ].join('\n'));
+          await bp.click('[data-source] button:has-text("Apply")');
+          if (await bp.evaluate(() => document.querySelectorAll('a[href^="javascript"]').length)) fail(where, 'a javascript: link was rendered');
+          await bp.click('[data-evaluate-all]');
+          if (!(await cellsAre('evaluated'))) fail(where, 'the package and its Smart Cell did not evaluate in the browser');
+          if ((await bp.textContent('[data-cell="nine"] [data-readout="y"] dd'))?.trim() !== '81') fail(where, 'user.square(9) is not 81');
+          await bp.click('[data-revert]');
+          // the runbook waits for approval, then runs the laboratory and reports
+          await bp.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
+          await bp.click('[data-run-runbook]');
+          if (!(await until(() => document.querySelector('[data-step="run-the-experiment"]')?.dataset.stepStatus === 'awaiting_approval'))) fail(where, 'the runbook did not wait for approval');
+          await bp.click('[data-approve="run-the-experiment"]');
+          await bp.click('[data-run-runbook]');
+          if (!(await until(() => /Runbook passed/.test(document.querySelector('[data-runbook-report]')?.textContent ?? '')))) fail(where, `runbook: ${await bp.textContent('[data-runbook-report]')}`);
+          await axe(bp, `${where} runbook`);
+          // every capability is a Smart Cell; one runs from its derived controls
+          await bp.goto(`${base}#/book`, { waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6, null, 30000))) fail(where, 'the index lists no Smart Cells');
+          await axe(bp, `${where} index`);
+          // every Academy topic leads to a working example: its document opens and its section exists
+          const topics = await bp.evaluate(() => [...document.querySelectorAll('[data-academy-link]')].map((x) => [x.dataset.academyLink, x.getAttribute('href')]));
+          if (topics.length < 10) fail(where, `${topics.length} Academy topics`);
+          for (const [id, href] of topics) {
+            await bp.goto(`${base}${href}`, { waitUntil: 'load' });
+            const section = new URLSearchParams(href.split('?')[1] ?? '').get('section');
+            const ok = await until((sec) => document.querySelectorAll('[data-cell]').length > 0
+              && (!sec || document.getElementById(`sec-${sec}`)), section, 30000);
+            if (!ok) fail(where, `Academy ${id}: ${href} shows no working example`);
+          }
+          await bp.goto(`${base}#/book`, { waitUntil: 'load' });
+          await until(() => document.querySelectorAll('[data-capability]').length >= 6, null, 30000);
+          await bp.click('[data-open-cell="algoglyph.euclid-gcd"]');
+          await until(() => document.querySelector('[data-smart-form]'), null, 30000);
+          await bp.fill('[data-param="a"]', '1071');
+          await bp.press('[data-param="a"]', 'Tab');
+          await bp.click('[data-evaluate-all]');
+          if (!(await until(() => document.querySelector('[data-readout="gcd"] dd')?.textContent !== undefined
+            && document.querySelector('[data-cell]')?.dataset.status === 'evaluated'))) fail(where, 'the Euclid Smart Cell did not evaluate');
+          // a gist: previewed untrusted, refused on a wrong digest
+          const text = readFileSync(resolve('livebooks/pathfinding-laboratory.livemd'), 'utf8');
+          const digest = `sha256:${createHash('sha256').update(text).digest('hex')}`;
+          const gid = 'a'.repeat(32);
+          const rev = 'b'.repeat(40);
+          await bp.route('https://api.github.com/gists/**', (r) => r.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify({ id: gid, owner: { login: 'someone' }, history: [{ version: rev }], files: { 'lab.livemd': { filename: 'lab.livemd', content: text, size: text.length } } }),
+          }));
+          await bp.goto(`${base}#/book/gist/${gid}/${rev}`, { waitUntil: 'load' });
+          if (!(await until(() => /names no digest/.test(document.querySelector('[data-book-page]')?.textContent ?? ''), null, 30000))) fail(where, 'a link with no digest was not refused');
+          await bp.goto(`${base}#/book/gist/${gid}/${rev}?digest=sha256:${'0'.repeat(64)}`, { waitUntil: 'load' });
+          if (!(await until(() => /refused/.test(document.querySelector('[data-book-page]')?.textContent ?? ''), null, 30000))) fail(where, 'a wrong digest was not refused');
+          await bp.goto(`${base}#/book/gist/${gid}/${rev}?digest=${digest}`, { waitUntil: 'load' });
+          if (!(await until(() => document.querySelector('[data-trust]'), null, 30000))) fail(where, 'an imported gist was not a preview');
+          if (!(await cellsAre('blocked'))) fail(where, 'an untrusted import is not blocked');
+          await axe(bp, `${where} gist preview`);
+          await bp.click('[data-trust]');
+          await bp.click('[data-evaluate-all]');
+          if (!(await cellsAre('evaluated'))) fail(where, 'a trusted import did not evaluate');
+          await bp.unroute('https://api.github.com/gists/**');
+        } catch (e) {
+          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+        }
+        await bc.close();
+      }
       if (section('flow') && first) {
         const where = `${label} flow`;
         log(where);
@@ -929,10 +1106,7 @@ try {
           .then(() => true, () => false);
         if (!ran) fail(where, 'the attached table did not reach the chart');
         await p.waitForTimeout(500);
-        const link = await p.evaluate(() => {
-          const g = new URLSearchParams(location.hash.split('?')[1] ?? '').get('g') ?? '';
-          try { return atob(g.replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; }
-        });
+        const link = await linkText(p);
         if (!link.includes('"unit":"m"')) fail(where, 'the link does not carry the approved schema');
         // the inspector with a node's controls open (a form of its own) passes axe too
         await axe(p, `${where} inspector`);
@@ -966,6 +1140,7 @@ try {
         const listed = await p.evaluate(() => document.querySelectorAll('[data-flow-coverage="inferred"]').length);
         if (listed !== levels.inferred) fail(where, `${listed} inferred entries listed, the tally says ${levels.inferred}`);
         await axe(p, `${where} coverage`);
+        await auditFlowLink({ p, browser, base, where: `${where} link`, fail, viewport: { width: w, height: h }, colorScheme: theme, newPage: page });
       }
 
       // where the charts sit (src/core/layout.ts): in every layout the page passes axe without
@@ -973,7 +1148,7 @@ try {
       // the choice survives a reload and C cycles it. A fresh context, so no other section's
       // storage decides the default, and none of this one's leaks into theirs.
       if (section('layout') && first) {
-        const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
         await lc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const lp = await page(lc, `${label} layout`);
         const lab = labs.find((l) => l.id === 'sorting') ?? labs[0];
@@ -1134,6 +1309,79 @@ try {
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
         }
         await lc.close();
+      }
+
+      // offline (docs/ARCHITECTURE.md#offline): the first visit installs the service worker; then
+      // the context goes offline and the site's own server stops, so a cold reload has nothing but
+      // the worker's cache: the landing page, a plate on the wasm kernels and a livebook on the lab
+      // module render with readouts and no console error. Its own context and server, so no other
+      // section runs under this worker or without the network.
+      if (section('offline') && first) {
+        const where = `${label} offline`;
+        log(where);
+        const { srv, url: ob } = await listen();
+        const oc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        await oc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        const op = await page(oc, where);
+        const until = (fn, arg, timeout = READOUT_MS) => op.waitForFunction(fn, arg, { timeout, polling: 200 }).then(() => true, () => false);
+        const plate = live.find((e) => e.id === 'maze-runner') ?? live.find((e) => e.id === 'pathfinding-compare') ?? live[0];
+        try {
+          await op.goto(ob, { waitUntil: 'load' });
+          const revision = readFileSync(join(DIST, 'revision.txt'), 'utf8').trim();
+          const installed = await op.evaluate(async (ms) => {
+            const timeout = new Promise((r) => setTimeout(() => r(null), ms));
+            const reg = await Promise.race([navigator.serviceWorker.ready, timeout]);
+            if (!reg) return null;
+            if (!navigator.serviceWorker.controller) {
+              await Promise.race([new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), timeout]);
+            }
+            const names = await caches.keys();
+            const urls = Object.fromEntries(await Promise.all(names.map(async (n) => [n, (await (await caches.open(n)).keys()).map((q) => new URL(q.url).pathname.slice(1))])));
+            return { scope: reg.scope, controlled: Boolean(navigator.serviceWorker.controller), names, urls };
+          }, 120000);
+          if (!installed) throw new Error('no service worker became active');
+          if (installed.scope !== ob) fail(where, `the worker's scope is ${installed.scope}, not the base ${ob}`);
+          if (!installed.controlled) fail(where, 'the worker does not control the page');
+          const own = `algoglyph-offline-${revision}`;
+          const cached = installed.urls[own] ?? [];
+          if (!installed.names.includes(own)) fail(where, `no cache ${own}: ${installed.names.join(', ')}`);
+          // every hashed asset of this build, and the files the page asks for by name
+          const assets = readdirSync(join(DIST, 'assets')).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`);
+          const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
+          if (missing.length) fail(where, `${missing.length} file(s) not precached: ${missing.slice(0, 5).join(', ')}`);
+          if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
+          await new Promise((r) => { srv.close(r); srv.closeAllConnections(); });
+          await oc.setOffline(true);
+          // the landing page, reloaded cold
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-journey]').length > 0
+            && [...document.querySelectorAll('main [data-thumb] img')].some((i) => i.getAttribute('src')?.startsWith('data:image'))))) {
+            fail(where, 'the landing page rendered no journey or thumbnail offline');
+          }
+          // a plate, reloaded cold on its own route
+          const plateUrl = `${ob}#/p/${plate.id}`;
+          await op.goto(plateUrl);
+          await op.reload({ waitUntil: 'load' });
+          await readout(op, `${where} ${plate.id}`, plateUrl);
+          // the livebooks: the index reads capabilities.json, the laboratory computes on the lab
+          await op.goto(`${ob}#/book`);
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6))) fail(where, '#/book lists no Smart Cells offline');
+          await op.goto(`${ob}#/book/pathfinding-laboratory`);
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-cell]').length > 0))) fail(where, 'the laboratory did not open offline');
+          await op.click('[data-evaluate-all]');
+          if (!(await until(() => {
+            const cells = [...document.querySelectorAll('[data-cell]')];
+            return cells.length > 0 && cells.every((c) => c.dataset.status === 'evaluated');
+          }, null, 120000))) fail(where, 'the laboratory did not evaluate offline');
+          if (!(await op.evaluate(() => document.querySelectorAll('[data-assertion]').length))) fail(where, 'the laboratory published no assertion offline');
+          await overflow(op, where);
+        } catch (e) {
+          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+        }
+        await oc.close();
+        if (srv.listening) srv.close();
       }
       if (section('workflow') && first) {
         await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });

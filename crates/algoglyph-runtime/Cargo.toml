@@ -7,11 +7,26 @@ publish.workspace = true
 rust-version = "1.85"
 description = "algoglyph's capabilities as a registry with generic transports: Rhai, HTTP and MCP over stdio, all over the same validated entry point."
 
+# Finds the algorithm packages under algorithms/ (src/script.rs).
+build = "build.rs"
+
+[features]
+default = ["hosts"]
+# The local HTTP and MCP hosts (src/http.rs, src/mcp.rs). Off in the browser's build
+# (crates/algoglyph-lab), which has no sockets and no stdio.
+hosts = ["dep:tiny_http"]
+
 [dependencies]
-algoglyph-kernels = { path = "../algoglyph-kernels", features = ["schema"] }
+# Only the kernels behind capabilities: a sorting or fluids ABI never comes along into a module
+# that loads this crate (the browser's lab).
+algoglyph-kernels = { path = "../algoglyph-kernels", default-features = false, features = ["schema"] }
 # Pinned exactly, as in algoglyph-cli: a script's language is part of the repository's contract.
-rhai = { version = "=1.27.0", features = ["serde"] }
+# Without its default runtime-rng: the hash seed is fixed at compile time, and the wasm32 build
+# (crates/algoglyph-lab) needs no random source from JavaScript.
+rhai = { version = "=1.27.0", default-features = false, features = ["std", "serde"] }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tiny_http = "0.12"
+tiny_http = { version = "0.12", optional = true }
+# The digests that pin a package's source and a capability's contract (src/cell.rs).
+sha2 = "0.10"

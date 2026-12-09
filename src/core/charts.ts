@@ -7,21 +7,10 @@ import { LineChart } from 'echarts/charts';
 import { AriaComponent, GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
+import { INK, SERIES } from './ink';
 import type { Chart, Theme } from './plate';
 
 echarts.use([LineChart, GridComponent, TooltipComponent, LegendComponent, AriaComponent, CanvasRenderer]);
-
-// validated with the dataviz validator against #ffffff (light) and #1e2939 (dark): adjacent CVD
-// ΔE ≥ 9.1 / 8.4, normal-vision ΔE ≥ 19.6 / 19.3; three light slots sit below 3:1, relieved by
-// direct labels and the table view
-const SERIES: Record<Theme, string[]> = {
-  light: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'],
-  dark: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'],
-};
-const INK: Record<Theme, { primary: string; secondary: string; grid: string; muted: string; surface: string }> = {
-  light: { primary: '#111827', secondary: '#4b5563', grid: '#e5e7eb', muted: '#9ca3af', surface: '#ffffff' },
-  dark: { primary: '#f9fafb', secondary: '#d1d5db', grid: '#374151', muted: '#6b7280', surface: '#1e2939' },
-};
 
 const fmt = (v: number) => (Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 1e-2)
   ? v.toExponential(2) : v.toLocaleString('en-US', { maximumFractionDigits: 3 }));

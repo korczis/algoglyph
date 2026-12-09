@@ -215,6 +215,15 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
   `fixtures/maze/` a 12-by-8 Wilson maze in each of the four formats (`just maze-fixtures`),
   held byte for byte by `test/maze-runner.test.ts`.
 
+- **Algorithm packages** (ADR 0015, rule `project.algorithm-package`): `algorithms/<name>/algorithm.rhai`
+  is a capability `algoglyph.<name>`, found by its path (`crates/algoglyph-runtime/build.rs`) and
+  read by `ScriptCapability` (`crates/algoglyph-runtime/src/script.rs`): the schema, parameters and defaults are inferred
+  from `fn example()`, every request is checked against them before `fn run(input)` sees it, and
+  `fn check(input, output)` is the package's own invariant. Every capability, Rust or Rhai, gets a
+  Smart Cell card (`crates/algoglyph-runtime/src/cell.rs`: origin, contract digest, parameters, views) in the manifest.
+  `just algorithms readme` derives each package's README (`--check` in CI); see
+  [algorithms/README.md](../algorithms/README.md).
+
 The table runs the first; the filter and the maze run the same way with their own ids and
 fixtures (`examples/one-euro/beta-against-lag.rhai`, `#/p/one-euro-filter`;
 `examples/maze/compare-generators.rhai`, `#/p/maze-runner`, `just maze -x 20 -y 10 -a wilson -s`).
@@ -354,7 +363,9 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
 | `#/lab/<id>?seed=<n>&<key>=<value>` | a lab, with the same query |
-| `#/flow?g=<graph>` or `#/flow?preset=<id>` | the flow editor: a typed graph, carried as its canonical document (ADR 0011) |
+| `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |
+| `#/book`, `#/book/<id>`, `#/book/cell/<capability id>`, `#/book/new` | the livebooks: the index, a shipped document (`livebooks/<id>.livemd`), a one-cell livebook on a capability, a blank one (ADR 0015) |
+| `#/book/gist/<id>/<revision>?digest=sha256:<hex>` | one revision of a public gist, refused unless its text has that digest; a preview until trusted |
 | `#/<collection>` and `#/<collection>/<vol>/<ch>` | a figure collection, or one chapter of it (ADR 0009) |
 | `#/<collection>/<vol>/<ch>/<fig>?seed=<n>&<key>=<value>` | a figure page: its plate with the figure's setup |
 
@@ -416,7 +427,17 @@ runtime.ts  finite, incremental, cancellable run      nodes.ts    the node libra
 presets.ts  the examples and the layout               studio.ts   the editor (DOM + SVG)
 derive.ts   catalogue → family nodes, coverage         adapters.ts engine adapters (one per engine)
 cli.ts      the same, headless, answering in JSON      (scripts/flow.mjs, npm run flow)
+canon.ts    the canonical parts of a workflow          link.ts     FlowLink: both link versions,
+            and its reconstruction                                 bounded decoding
 ```
+
+A workflow travels as a link (ADR 0014, `docs/rfc/0002-flowlink-v2.md`): `canon.ts` splits a
+document into topology, configuration, seed and presentation, each with one canonical text that
+does not depend on how the document is listed, and `link.ts` writes them as separate parts of the
+query and reads them back through a bounded pipeline that ends in `parseGraph()`. A moved card
+changes the `ui` part only; a parameter out of its range, an unknown version and every malformed
+part are refused by name. Links written before version 2 stay readable
+(`test/fixtures/flow/v1-links.json`).
 
 Kernels reach the flow by derivation, not by a list: one adapter per engine turns every live
 entry of that engine into a choice of one family node, run by the engine's headless runner and
@@ -454,6 +475,78 @@ whose fingerprints changed. A reader's table stays in the tab: the document and 
 the approved schema, never a value. The browser gate's `flow` section (`--only flow`) runs
 every example, a refused connection, a keyboard move with Undo, an attached table, a second
 derived kernel chosen and run, and the coverage panel against its tally.
+
+## Livebooks
+
+`#/book` holds live documents: Markdown with cells that compute in the page (ADR 0015, rule
+`project.algorithm-package`). A document is AlgoGlyph Live Markdown (`livebooks/<id>.livemd`,
+schema `algoglyph.livebook/v1`): a cell is a `<!-- algoglyph:{…} -->` comment and one fenced
+source, `##` headings are sections, a comment before a section makes it a branch or a runbook
+step, and the lock (contract and source digests) comes last. An Elixir Livebook file opens
+read-only, its Elixir cells shown but not run; nothing more of Elixir Livebook is claimed.
+
+```text
+format.ts   the parser and canonical serializer         graph.ts    inferred dependencies, visibility,
+            (one truth for every document)                          diagnostics, fingerprints
+session.ts  cell states, evaluation, cache vs           runbook.ts  steps: pre, action, post, approval,
+            computed, evidence                                      retries, report
+lab.ts      the lab module's JSON ABI (ag_lab_*)        worker.ts   one lab per worker
+client.ts   a worker per lane; cancel ends it           store.ts    IndexedDB: results by fingerprint,
+gist.ts     gist import pinned by revision and digest               drafts
+books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
+views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
+            trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
+view.ts     the pages, a projection of the session
+```
+
+The lab is `crates/algoglyph-lab`: the whole registry (Rust capabilities and algorithm packages)
+and the Rhai engine compiled to one WebAssembly module with no imports, answering `manifest`,
+`invoke`, `eval`, `describe`, `install` and `views` through one JSON call. Its SHA-256, written by
+`scripts/wasm.sh`, is the environment every result records. The module is about 3.6 MB (0.9 MB
+gzipped) and loads only on `#/book` routes.
+
+Everything below the page runs without a DOM. A cell's fingerprint hashes its definition, its
+capability pin, the lab digest and the fingerprints of what it reads; a change makes exactly that
+cell and its readers stale, and an evaluation runs only cells without a result for their
+fingerprint. The main line and each branch run in their own worker, so a branch fails alone and
+the page's thread never computes; Cancel ends the workers. Results are kept by fingerprint and
+reopened as cached; a document never carries a result. An imported gist runs nothing until its
+reader trusts it, and a runbook's approval lives only in the tab.
+
+The demonstration is `livebooks/pathfinding-laboratory.livemd` (Dijkstra against A*, checked by
+the breadth-first-search package, with two branches) and its runbook
+`livebooks/pathfinding-verification.livemd`. `test/livebook.test.ts` runs both on the real lab
+module in Node; the browser gate's `book` section (`--only book`) runs them in Chromium: evaluate,
+stale and re-evaluate, reload from IndexedDB, re-evaluate offline, the keyboard, the runbook's
+approval, a Smart Cell, and a gist that is refused on a wrong digest and previewed until trusted.
+A cold reload works offline as well: see [Offline](#offline).
+
+## Offline
+
+A cold reload works with the network off: the shell, the catalogue, every plate, the wasm
+kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its policy is
+`src/core/offline.ts`, pure functions the worker, the build and `test/offline.test.ts` share.
+
+- **Built after the site.** `scripts/lib/vite-offline.mjs` lists the build output once Vite has
+  written it, derives the precache list (every file but `sw.js`, source maps and dot files; a
+  build without `index.html` is refused) and builds `dist/sw.js` with the list and the revision
+  inlined. Nothing is typed by hand; a new plate or chunk is cached because it is in `dist/`.
+- **One cache per build.** The cache is `algoglyph-offline-<revision>`, the commit
+  `revision.txt` names. Install fetches every listed file past the HTTP cache; activation
+  deletes every other `algoglyph-offline-*` cache and claims the open pages.
+- **The policy.** A navigation goes to the network and falls back to the cached `index.html`
+  (every route is a hash of that one document). `revision.txt` and `capabilities.json` go to the
+  network first and to the cache only when it fails. Everything else in scope, the hashed
+  assets, is answered from the cache first; a miss is fetched and kept. A request to another
+  origin, outside the scope or not a GET is never answered or cached by the worker.
+- **Production only.** `src/main.ts` registers `sw.js` at Vite's `base` (scope `/algoglyph/` on
+  Pages) only when `import.meta.env.PROD`; `npm run dev` never registers or builds it.
+- **Proved in a browser.** The gate's `offline` section (`node scripts/audit-ui.mjs --only
+  offline`) loads the built site once, checks the worker controls the page and every hashed
+  asset is in this revision's cache, then stops the server and sets the context offline: a cold
+  reload of the landing page, a plate (the maze runner once catalogued, else `#/p/pathfinding-compare`) and
+  `#/book` renders with readouts, and the Pathfinding Laboratory evaluates, with no console
+  error.
 
 ## Tooling
 
@@ -528,6 +621,7 @@ just verify                        # everything CI runs, in CI's order
 | main-thread budget (`project.viz-component-layer`) | `test/budget/` over every live plate and lab: every width and heavy corner, past the end of a run, during a slider drag; CPU time calibrated by a reference workload; budgets in `config/budgets.yaml`; run alone (`npm run test:budget`) | verify, CI |
 | every claim holds (ADR 0007) | `test/claims.test.ts`: the plate run headless with the claim's setup until its readouts settle; the named readout's first number against `expect`; `evidence.claims` derived by `scripts/lib/catalogue.mjs` | verify, CI |
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
-| `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
+| `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
+| `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |

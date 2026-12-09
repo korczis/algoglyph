@@ -1,0 +1,205 @@
+<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"pathfinding-laboratory","kind":"livebook"} -->
+
+# Pathfinding Laboratory: Dijkstra vs A*
+
+Two searches look for the cheapest way across the same map. Dijkstra's algorithm takes the cells in
+the order of their distance from the start; A* adds a guess of the distance still to go and takes
+first the cells that look closest to the goal along the whole way. Both find a cheapest path. This
+livebook measures what the guess saves, checks every answer against a third algorithm written apart
+from both, and shows which results are current.
+
+Every number below is computed in this browser by the capability `algoglyph.pathfinding.compare`,
+the Rust kernel compiled to WebAssembly that the plate, the command line, HTTP and MCP run too. Press
+**Evaluate all**, then change the map and watch which cells go stale.
+
+## How the two searches differ
+
+Both keep a queue of open cells, each with the cost g of the best way found to it so far. Dijkstra
+takes the open cell with the smallest g; A* the one with the smallest g + h, where h is the Manhattan
+distance to the goal. On a grid where every move costs one, h never overestimates (it is admissible)
+and never drops by more than one per move (it is consistent), so A* still takes every cell at most
+once and still returns a cheapest path, while it leaves alone the cells that point away from the
+goal.
+
+What to expect: the same cost for both, and fewer cells processed by A*, unless walls force it to
+search where Dijkstra searches anyway.
+
+## The map
+
+A grid of 21 by 13 cells with a wall down the middle and one opening; S on the left, G on the right.
+Edit the cell: every change marks the searches and the checks below it stale, and nothing else.
+
+<!-- algoglyph:{"cell":"map","kind":"input"} -->
+
+```json
+{
+  "grid": {
+    "width": 21,
+    "height": 13,
+    "walls": [
+      [10,  0], [10,  1], [10,  3], [10,  4], [10,  5], [10,  6], [10,  7], [10,  8],
+      [10,  9], [10,  10], [10,  11], [10,  12]
+    ]
+  },
+  "start": [2, 6],
+  "goal": [18, 6]
+}
+```
+
+## Both searches
+
+A Smart Cell: the capability's own parameters, derived from its contract, with the grid, start and
+goal taken from the map above. `detail: trace` asks for every queue event, which the view replays.
+
+<!-- algoglyph:{"cell":"search","kind":"smart","capability":"algoglyph.pathfinding.compare","version":1,"bind":{"goal":"map.goal","grid":"map.grid","start":"map.start"}} -->
+
+```json
+{
+  "contract_version": 1,
+  "heuristic": "manhattan",
+  "detail": "trace"
+}
+```
+
+## Comparison metrics
+
+What the guess saved, read from the result; a Rhai cell, run by the same runtime.
+
+<!-- algoglyph:{"cell":"metrics","kind":"rhai"} -->
+
+```rhai
+let d = search.dijkstra;
+let a = search.astar;
+#{
+    dijkstra_processed: d.processed,
+    astar_processed: a.processed,
+    cells_saved: d.processed - a.processed,
+    share_saved: (d.processed - a.processed).to_float() / d.processed.to_float(),
+    dijkstra_pushed: d.pushed,
+    astar_pushed: a.pushed,
+    cost: d.cost,
+}
+```
+
+## An independent check
+
+Breadth-first search finds the fewest moves by another route: rings of equal distance from a
+first-in first-out queue, no priority and no heuristic. It is an algorithm package
+(`algorithms/breadth-first-search/algorithm.rhai`), not the kernel under test.
+
+<!-- algoglyph:{"cell":"bfs","kind":"smart","capability":"algoglyph.breadth-first-search","version":1,"bind":{"goal":"map.goal","grid":"map.grid","start":"map.start"}} -->
+
+```json
+{}
+```
+
+The assertions read both results and the map, and check each path by the rules of the grid.
+
+<!-- algoglyph:{"cell":"correct","kind":"assert"} -->
+
+```rhai
+fn walks(path, map) {
+    if path.len() == 0 || path[0] != map.start || path[path.len() - 1] != map.goal {
+        return false;
+    }
+    for i in 1..path.len() {
+        let dx = (path[i][0] - path[i - 1][0]).abs();
+        let dy = (path[i][1] - path[i - 1][1]).abs();
+        if dx + dy != 1 || map.grid.walls.contains(path[i]) {
+            return false;
+        }
+    }
+    true
+}
+#{
+    dijkstra_cost_is_the_fewest_moves: search.dijkstra.cost == bfs.cost,
+    astar_cost_is_the_fewest_moves: search.astar.cost == bfs.cost,
+    dijkstra_path_walks_the_grid: walks(search.dijkstra.path, map) && search.dijkstra.path.len() == bfs.cost + 1,
+    astar_path_walks_the_grid: walks(search.astar.path, map) && search.astar.path.len() == bfs.cost + 1,
+    astar_processes_no_more: search.astar.processed <= search.dijkstra.processed,
+}
+```
+
+<!-- algoglyph:{"branch":"the-map"} -->
+## What if the opening closes?
+
+A branch: it starts from the map above and runs in its own worker, beside the main line. Nothing
+outside it sees its cells, and if it fails, nothing outside it is touched.
+
+<!-- algoglyph:{"cell":"closed","kind":"rhai"} -->
+
+```rhai
+let m = map;
+m.grid.walls.push([10, 2]);
+m
+```
+
+<!-- algoglyph:{"cell":"closed_search","kind":"smart","capability":"algoglyph.pathfinding.compare","version":1,"bind":{"goal":"closed.goal","grid":"closed.grid","start":"closed.start"}} -->
+
+```json
+{
+  "contract_version": 1,
+  "heuristic": "manhattan",
+  "detail": "summary"
+}
+```
+
+<!-- algoglyph:{"cell":"closed_correct","kind":"assert"} -->
+
+```rhai
+#{
+    dijkstra_finds_no_path: closed_search.dijkstra.status == "no_path",
+    astar_finds_no_path: closed_search.astar.status == "no_path",
+}
+```
+
+<!-- algoglyph:{"branch":"the-map"} -->
+## Without the guess (h = 0)
+
+With h = 0 the sum g + h is g, and A* takes the cells in Dijkstra's order.
+
+<!-- algoglyph:{"cell":"blind","kind":"smart","capability":"algoglyph.pathfinding.compare","version":1,"bind":{"goal":"map.goal","grid":"map.grid","start":"map.start"}} -->
+
+```json
+{
+  "contract_version": 1,
+  "heuristic": "zero",
+  "detail": "summary"
+}
+```
+
+<!-- algoglyph:{"cell":"blind_correct","kind":"assert"} -->
+
+```rhai
+#{
+    same_cells_as_dijkstra: blind.astar.processed == blind.dijkstra.processed,
+    same_cost: blind.astar.cost == blind.dijkstra.cost,
+}
+```
+
+## Provenance
+
+Each evaluated cell names what computed it: the capability and its contract version, the digest of
+its contract and of its source, the digest of the input it was given and of the output it gave, and
+the lab module it ran in. A result read from this browser's cache says so. The lock at the end of
+this file pins every capability by its contract digest: a build whose contract differs blocks the
+cell until the lock is updated on purpose.
+
+**Export** writes this document as portable Live Markdown; **Evidence** writes the record of what
+ran. A copy shared as a GitHub Gist opens as a preview and runs only after its reader trusts it.
+
+<!-- algoglyph:lock
+{
+  "capabilities": {
+    "algoglyph.breadth-first-search": {
+      "version": 1,
+      "contract_digest": "sha256:bc867fce1febe1345ab428afc50da291d32af5d2d01f1627a8e049a5f0b31742",
+      "digest": "sha256:7a9e6501423868fe8944229497932658dfb7745acc195cb512bf2debbf0759f7"
+    },
+    "algoglyph.pathfinding.compare": {
+      "version": 1,
+      "contract_digest": "sha256:ec6caf0f1c687d1fe8ec9154a4da87b47b5b69c477c69f30b74ff80a64cebc0c"
+    }
+  }
+}
+-->

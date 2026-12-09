@@ -6,12 +6,13 @@
 // is only ever set as textContent or a value, never parsed as markup.
 import { entry } from '../core/catalogue';
 import type { Chart, ParamDef, Theme } from '../core/plate';
-import { GROUNDS, palette, ramp, type RGB } from '../core/palette';
+import { GROUNDS, palette, ramp } from '../core/palette';
 import { sha256Hex, utf8Length } from '../core/data';
 import {
-  canConnect, check, decodeGraph, edgeKey, encodeGraph, parseGraph, serialiseGraph,
+  canConnect, check, edgeKey, parseGraph, serialiseGraph,
   type Edge, type GraphDoc, type NodeInstance,
 } from './graph';
+import { decodeLink, encodeLink } from './link';
 import type { AnyNodeDef, Category, PortDecl } from './node';
 import { coverage, tally, type Level } from './derive';
 import { ADAPTERS, DECLARED, inferSchema, POINT_BOX, REGISTRY, seriesCsv, type PointSet, type Schema } from './nodes';
@@ -27,37 +28,8 @@ const ROW = PORT_H;
 const MIN_FIT = 24 / PORT_H + 0.01;
 const chartModule = () => import('../core/charts');
 
-type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
+import { BTN, BTN_PRIMARY, CARD, fmt, h, INPUT, LABEL, rgb, s } from '../core/dom';
 
-/** Create an element; strings become text nodes, never markup. */
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...kids: (Node | string | null | undefined | false)[]): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === false) continue;
-    if (typeof v === 'function') el.addEventListener(k.replace(/^on/, ''), v as EventListener);
-    else if (k === 'class') el.className = String(v);
-    else el.setAttribute(k, v === true ? '' : String(v));
-  }
-  for (const c of kids) if (c !== null && c !== undefined && c !== false) el.append(c);
-  return el;
-}
-
-const SVG = 'http://www.w3.org/2000/svg';
-function s<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}): SVGElementTagNameMap[K] {
-  const el = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-  return el;
-}
-
-const rgb = (c: RGB) => `rgb(${c[0]} ${c[1]} ${c[2]})`;
-const fmt = (v: number) => (!Number.isFinite(v) ? String(v) : Math.abs(v) >= 1e5 || (v !== 0 && Math.abs(v) < 1e-3)
-  ? v.toExponential(3) : Number(v.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 }));
-
-const BTN = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
-const BTN_PRIMARY = 'inline-flex items-center px-3 py-2 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
-const INPUT = 'bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500';
-const LABEL = 'block mb-1 text-sm font-medium text-gray-900 dark:text-white';
-const CARD = 'bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700';
 
 const BADGE: Record<NodeTrace['status'] | 'idle', string> = {
   done: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
@@ -82,7 +54,7 @@ const LEVEL_TEXT: Record<Level, string> = {
 const DASH: Record<PortType['kind'], string> = { series: '', points: '6 4', table: '2 4', record: '10 3 2 3' };
 
 export interface StudioOptions {
-  /** The route's query (`g=<token>`, `preset=<id>`), read once at mount. */
+  /** The route's query (a link of either version, src/flow/link.ts, or `preset=<id>`), read once at mount. */
   query: string;
   theme(): Theme;
   /** Writes the canonical link of the current graph (the address bar), without navigating. */
@@ -97,11 +69,22 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const q = new URLSearchParams(opt.query);
   let initial: GraphDoc = PRESETS[0].build(reg);
   let notice = '';
-  const token = q.get('g');
-  if (token) {
-    const r = decodeGraph(token, reg);
-    if (r.ok) initial = r.doc;
-    else notice = `The link's graph was refused: ${r.errors[0]}. The first example is shown instead.`;
+  // why the link was refused; while it is set nothing has run and the address bar is the reader's
+  let refusal = '';
+  if (q.has('g')) {
+    // either link version (src/flow/link.ts); a refused link is said, never opened as something else
+    const r = decodeLink(opt.query, reg);
+    if (r.ok) {
+      initial = r.doc;
+      const said: string[] = [];
+      if (r.defaulted.length) said.push(`The link does not name ${r.defaulted.join(', ')}: this build's defaults apply there.`);
+      if (r.ignored.length) {
+        const shown = r.ignored.slice(0, 5).map((k) => (k.length > 40 ? `${k.slice(0, 40)}…` : k)).join(', ');
+        const more = r.ignored.length > 5 ? ` and ${r.ignored.length - 5} more` : '';
+        said.push(`This build does not read ${shown}${more} of the link: nothing was applied from ${r.ignored.length === 1 ? 'it' : 'them'}. An override is written set.<node>.<parameter>=<value>.`);
+      }
+      notice = said.join(' ');
+    } else refusal = r.errors[0];
   } else {
     const p = PRESETS.find((x) => x.id === q.get('preset'));
     if (p) initial = p.build(reg);
@@ -155,8 +138,19 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   const coverageCard = coveragePanel();
 
+  // A refused link is an alert that stays until the reader dismisses it. Nothing runs and the
+  // address bar keeps the link until they act: it is theirs to read, correct or send back.
+  const refusedBox: HTMLElement | null = refusal ? h('div', {
+    role: 'alert', 'data-flow-refused': true, 'data-refused': 'true',
+    class: 'flex flex-wrap items-center gap-3 p-4 mb-4 text-sm text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800',
+  },
+  h('p', { class: 'flex-1 min-w-48 break-words' },
+    `This link was refused: ${refusal}. Nothing from it was opened or run, and the address bar still holds it. The first example is on the canvas and has not run.`),
+  h('button', { type: 'button', class: BTN, 'data-flow-refused-run': true, onclick: () => void execute() }, 'Run the first example'),
+  h('button', { type: 'button', class: BTN, 'data-flow-refused-dismiss': true, onclick: () => refusedBox?.remove() }, 'Dismiss')) : null;
+
   const root = h('div', { class: 'flow-studio', 'data-flow': true },
-    toolbar, status,
+    ...(refusedBox ? [refusedBox] : []), toolbar, status,
     h('div', { class: 'grid gap-4 md:grid-cols-2 2xl:grid-cols-[15rem_minmax(0,1fr)_19rem] items-start' }, paletteCard, canvas, inspector),
     coverageCard);
   host.replaceChildren(root);
@@ -210,7 +204,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     if (store.computeRevision === c.revision) void execute();
     renderInspector();
     window.clearTimeout(linkTimer);
-    linkTimer = window.setTimeout(() => opt.writeLink(`g=${encodeGraph(store.graph)}`), 300);
+    linkTimer = window.setTimeout(() => opt.writeLink(encodeLink(store.graph, reg).query), 300);
   });
 
   let pending = false;
@@ -846,7 +840,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   }
 
   async function copyLink() {
-    const url = `${location.origin}${location.pathname}#/flow?g=${encodeGraph(store.graph)}`;
+    const url = `${location.origin}${location.pathname}#/flow?${encodeLink(store.graph, reg).query}`;
     try {
       await navigator.clipboard.writeText(url);
       status.textContent = sides.size ? 'Link copied. It carries the graph, not the table you attached.' : 'Link copied.';
@@ -911,7 +905,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   renderGraph();
   renderInspector();
   requestAnimationFrame(() => fit());
-  void execute();
+  if (!refusal) void execute();
 
   return {
     unmount() {

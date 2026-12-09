@@ -5,6 +5,6 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 export default function setup(): void {
-  if (existsSync('src/wasm/algoglyph_kernels.wasm')) return;
+  if (existsSync('src/wasm/algoglyph_kernels.wasm') && existsSync('src/wasm/algoglyph_lab.wasm')) return;
   execFileSync('scripts/wasm.sh', ['--build'], { stdio: 'inherit' });
 }

@@ -1,0 +1,49 @@
+<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"pathfinding-verification","kind":"runbook"} -->
+
+# Verify the Pathfinding Laboratory
+
+A runbook: steps run in order, each with its preconditions, its action and its postconditions, and
+a report at the end. It runs the Pathfinding Laboratory livebook whole, in this browser, on the
+same capabilities, and refuses to pass unless every cell evaluated and every assertion held. Nothing it does leaves the tab: every action is a computation, so a step can run
+again and needs no rollback.
+
+## The capabilities are here
+
+<!-- algoglyph:{"cell":"available","kind":"assert","role":"pre"} -->
+
+```rhai
+let ids = capabilities();
+#{
+    pathfinding_compare: ids.contains("algoglyph.pathfinding.compare"),
+    breadth_first_search: ids.contains("algoglyph.breadth-first-search"),
+}
+```
+
+<!-- algoglyph:{"step":{"approval":"Run the Pathfinding Laboratory in this tab","retries":1}} -->
+## Run the experiment
+
+The action evaluates the shipped livebook in a session of its own; its value is the summary of that
+run, and its evidence goes into the report.
+
+<!-- algoglyph:{"cell":"experiment","kind":"notebook","role":"action"} -->
+
+```text
+pathfinding-laboratory
+```
+
+<!-- algoglyph:{"cell":"verified","kind":"assert","role":"post"} -->
+
+```rhai
+#{
+    every_cell_evaluated: experiment.evaluated == experiment.cells,
+    no_cell_failed: experiment.failed == 0 && experiment.blocked == 0,
+    every_assertion_held: experiment.assertions_failed == 0 && experiment.assertions_passed >= 9,
+    every_package_check_held: experiment.checks_failed == 0 && experiment.checks_passed >= 1,
+}
+```
+
+## Report
+
+The report lists each step, how many attempts it took and why it stopped, then every cell of the
+experiment with its capability, version and output digest. **Report** downloads it as Markdown and
+**Evidence** as JSON.
