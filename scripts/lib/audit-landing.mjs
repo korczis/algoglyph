@@ -35,6 +35,22 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     await p.waitForFunction(() => document.querySelector('[data-landing-status]')?.textContent?.startsWith('Copied'), null, { timeout: 10000 })
       .catch(() => fail(where, 'the hero does not say the line was copied'));
     if ((await clipboard(p)) !== want) fail(where, `the hero copied "${await clipboard(p)}", not the line`);
+    // the line is shown whole at every width (wrapped, never clipped) and has a copy button of its own
+    const box = await p.locator('[data-landing-install-code]').evaluate((el) => ({
+      text: el.textContent.replace(/^\$/, ''), clipped: el.scrollWidth > el.clientWidth + 1,
+      visible: el.checkVisibility() }));
+    if (!box.visible || box.text !== want) fail(where, `the hero code box shows "${box.text}", not "${want}"`);
+    if (box.clipped) fail(where, 'the hero install line is clipped: it does not wrap in its box');
+    await p.evaluate(() => navigator.clipboard.writeText(''));
+    await p.click('[data-landing-copy="hero"]');
+    if ((await clipboard(p)) !== want) fail(where, `the code box's copy button copied "${await clipboard(p)}", not the line`);
+
+    // the sidebar: every wing drawn like the links above it, a ring derived from its live share and a count chip
+    const wings = await p.locator('[data-sidebar-wing]').evaluateAll((els) => els.map((el) => ({
+      title: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40),
+      ring: el.querySelector('[data-sidebar-ring] [stroke-dasharray]')?.getAttribute('stroke-dasharray') ?? null })));
+    if (!wings.length) fail(where, 'the sidebar lists no wing');
+    for (const w of wings) if (!/^\d+ 100$/.test(w.ring ?? '')) fail(where, `the sidebar wing "${w.title}" has no derived ring (${w.ring})`);
 
     // the carousel: one slide shown, moved by next, previous, a dot and the arrow keys
     const n = await p.locator('[data-carousel-landing] [data-slide]').count();

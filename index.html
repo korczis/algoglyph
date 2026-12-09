@@ -98,7 +98,7 @@
             <a href="#/" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'browse' && !nodeKey && !facetId ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'browse' && !nodeKey && !facetId ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Collection</span>
-              <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="facts.live + ' / ' + (facts.live + facts.planned)"></span>
+              <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="facts.planned ? facts.live + ' / ' + (facts.live + facts.planned) : facts.live"></span>
             </a>
           </li>
           <li>
@@ -137,12 +137,15 @@
               </a>
             </li>
           </template>
+          <!-- Wings: one row per top node of catalogue/taxonomy.yaml; the ring is the share of it that is live -->
+          <li class="pt-3" aria-hidden="true"><p class="px-2 mb-1 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">Wings</p></li>
           <template x-for="w in wings" :key="w.key">
-            <li>
+            <li data-sidebar-wing>
               <div class="flex items-center">
-                <a :href="'#/c/' + w.key" class="flex items-center flex-1 min-w-0 p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === w.key ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === w.key ? 'page' : null">
-                  <span class="flex-1 truncate" x-text="w.title"></span>
-                  <span class="ml-2 font-mono text-xs text-gray-600 dark:text-gray-300" x-text="w.live + '/' + (w.live + w.planned)"></span>
+                <a :href="'#/c/' + w.key" class="flex items-center flex-1 min-w-0 p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === w.key ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === w.key ? 'page' : null" :title="w.title + ': ' + pct(w) + '% live'">
+                  <svg class="w-6 h-6 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-sidebar-ring><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gray-600"></circle><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" class="stroke-primary-600 dark:stroke-primary-400" :stroke-dasharray="pct(w) + ' 100'"></circle></svg>
+                  <span class="flex-1 ml-3 truncate" x-text="w.title"></span>
+                  <span class="ml-2 inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="w.planned ? w.live + ' / ' + (w.live + w.planned) : w.live"></span>
                 </a>
                 <button type="button" class="p-2.5 ml-1 text-gray-500 rounded-lg hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700" :aria-expanded="open[w.key]" :aria-controls="'wing-' + w.id" @click="open[w.key] = !open[w.key]">
                   <span class="sr-only" x-text="(open[w.key] ? 'Collapse ' : 'Expand ') + w.title"></span>
@@ -152,9 +155,10 @@
               <ul :id="'wing-' + w.id" class="py-1 space-y-0.5" x-show="open[w.key]" x-cloak>
                 <template x-for="s in children(w.key)" :key="s.key">
                   <li>
-                    <a :href="'#/c/' + s.key" class="flex items-center w-full p-2 pl-5 text-sm text-gray-900 rounded-lg hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === s.key || (current && current.taxonomy === s.key) ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === s.key ? 'page' : null">
-                      <span class="flex-1 truncate" x-text="s.title"></span>
-                      <span class="ml-2 font-mono text-xs text-gray-600 dark:text-gray-300" x-text="s.live + '/' + (s.live + s.planned)"></span>
+                    <a :href="'#/c/' + s.key" class="flex items-center w-full p-2 pl-4 text-sm text-gray-900 rounded-lg hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === s.key || (current && current.taxonomy === s.key) ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === s.key ? 'page' : null" :title="s.title + ': ' + pct(s) + '% live'">
+                      <svg class="w-4 h-4 ml-1 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-sidebar-ring><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gray-600"></circle><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" class="stroke-primary-600 dark:stroke-primary-400" :stroke-dasharray="pct(s) + ' 100'"></circle></svg>
+                      <span class="flex-1 ml-4 truncate" x-text="s.title"></span>
+                      <span class="ml-2 inline-flex items-center justify-center px-2 h-5 text-xs font-medium rounded-full text-gray-700 bg-gray-100 dark:bg-gray-700 dark:text-gray-200" x-text="s.planned ? s.live + ' / ' + (s.live + s.planned) : s.live"></span>
                     </a>
                   </li>
                 </template>
@@ -259,9 +263,14 @@
                   </a>
                 </div>
                 <label for="install-hero" class="sr-only">The install line</label>
-                <div class="relative mb-2">
-                  <span class="absolute inset-y-0 flex items-center font-mono text-sm text-gray-400 pointer-events-none start-3" aria-hidden="true">$</span>
-                  <input id="install-hero" type="text" readonly :value="install.line" data-landing-install class="block w-full p-2.5 font-mono text-sm text-gray-100 bg-gray-900 border border-gray-700 rounded-lg ps-7 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-950">
+                <input id="install-hero" type="text" readonly :value="install.line" data-landing-install class="sr-only">
+                <!-- the whole line, wrapped at any width, with its own copy button (Pro "copy to clipboard" code block) -->
+                <div class="relative mb-2 bg-gray-900 border border-gray-700 rounded-lg dark:bg-gray-950" data-landing-install-box>
+                  <code class="block py-2.5 font-mono text-sm leading-relaxed text-gray-100 break-all whitespace-pre-wrap ps-7 pe-14" aria-hidden="true" data-landing-install-code><span class="absolute text-gray-400 select-none start-3" aria-hidden="true">$</span><span x-text="install.line"></span></code>
+                  <button type="button" @click="copyInstall('hero')" data-landing-copy="hero" :aria-label="install.copied === 'hero' ? 'Copied' : 'Copy the install line'" class="absolute inline-flex items-center justify-center px-2.5 py-2 text-gray-300 rounded-lg top-1.5 end-1.5 hover:bg-gray-800 hover:text-white focus:outline-none focus:ring-4 focus:ring-gray-700">
+                    <svg x-show="install.copied !== 'hero'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
+                    <svg x-show="install.copied === 'hero'" x-cloak class="w-4 h-4 text-green-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
+                  </button>
                 </div>
                 <p class="mb-4 text-sm text-primary-700 min-h-5 dark:text-primary-400" role="status" aria-live="polite" data-landing-status x-text="install.copied === 'hero' ? 'Copied to the clipboard. Paste it into a terminal, then restart Claude Code.' : ''"></p>
                 <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-300" aria-label="What the install line promises">
