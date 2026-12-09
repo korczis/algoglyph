@@ -5,8 +5,11 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain ESM shared with the node tooling
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
+// @ts-expect-error -- plain ESM shared with the node tooling
 import { derivePlan, fullyBacked, rhaiBacked, wingBatches } from '../scripts/lib/plan.mjs';
+// @ts-expect-error -- plain ESM shared with the node tooling
 import { balancedBatches, checkShape, loadShape, wingSizeErrors } from '../scripts/lib/shape.mjs';
 
 const root = resolve(__dirname, '..');
@@ -64,14 +67,14 @@ describe('config/catalogue.yaml', () => {
 describe('batches', () => {
   it('cuts into the fewest batches of at most max, sizes within one of each other', () => {
     expect(balancedBatches([], 20)).toEqual([]);
-    expect(balancedBatches(range(5), 20).map((b) => b.length)).toEqual([5]);
-    expect(balancedBatches(range(21), 20).map((b) => b.length)).toEqual([11, 10]);
-    expect(balancedBatches(range(41), 20).map((b) => b.length)).toEqual([14, 14, 13]);
+    expect(balancedBatches(range(5), 20).map((b: unknown[]) => b.length)).toEqual([5]);
+    expect(balancedBatches(range(21), 20).map((b: unknown[]) => b.length)).toEqual([11, 10]);
+    expect(balancedBatches(range(41), 20).map((b: unknown[]) => b.length)).toEqual([14, 14, 13]);
     for (const n of range(200).map((i) => i + 21)) {
-      const sizes = balancedBatches(range(n), 20).map((b) => b.length);
+      const sizes = balancedBatches(range(n), 20).map((b: unknown[]) => b.length);
       expect(Math.max(...sizes)).toBeLessThanOrEqual(20);
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10);
-      expect(sizes.reduce((a, b) => a + b, 0)).toBe(n);
+      expect(sizes.reduce((a: number, b: number) => a + b, 0)).toBe(n);
     }
   });
 

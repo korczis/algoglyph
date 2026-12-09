@@ -332,9 +332,13 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
   secondary one that opens the plate of the capability the install's self-test runs.
 - **Carousel** (`src/landing/carousel.ts`). One live plate per wing, preferring one that computes
   with a capability, each drawn in the reader's browser by its own code from its poster seed (the
-  gallery's thumbnail queue). Previous/next buttons, a dot per slide, arrow keys, pause and play;
-  it holds while pointed at or focused, and it does not play for a reader who asked for reduced
-  motion until they press play.
+  gallery's thumbnail queue). The slide shown runs its plate live through the wall's running-card
+  mechanism (`src/core/wall.ts`, one card): its still frame is the poster until the first frame,
+  a move to another slide frees the previous stage, leaving the home page frees it too, so at most
+  one plate runs. Previous/next buttons, a dot per slide, arrow keys, pause and play; it holds
+  while pointed at or focused, and for a reader who asked for reduced motion it neither plays nor
+  runs: every slide is a still frame, said to be one, until they press play or Run live. Every
+  slide is a link to its plate.
 - **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
   Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
   is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
@@ -351,8 +355,13 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 
 `test/landing.test.ts` holds the modules (the demo's text against the WebAssembly runtime); the
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
-themes at both widths: the hero's copy, every carousel control and key, reduced motion, the demo's
-answer, the delivery chain's stages and values, and the demo plate, with axe and overflow.
+themes at both widths: the hero's copy, every carousel control and key, the shown slide's canvas
+changing between two samples a second apart, the next slide's plate replacing it (never two
+running), the slide opening its plate, reduced motion (a still frame until Run live), the demo's
+answer, the delivery chain's stages and values, and the demo plate, with axe and overflow. Its
+`collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and the
+current page at `#/`, then Collection, which opens `#/collection` with every entry and no hero, then
+Home again, and presses `G`.
 
 ### Workflow: intent → plan → run
 
@@ -619,7 +628,8 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 
 | Route | View |
 |-------|------|
-| `#/` | the collection |
+| `#/` | the home page: the hero, the carousel and the sections (the sidebar's first link, Home) |
+| `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
