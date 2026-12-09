@@ -4825,7 +4825,7 @@ rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#
 of `algoglyph capabilities mcp` as an in-page tool for a browser agent (`document.modelContext`):
 the same names, schemas and result text, byte for byte, answered by the native server's own code
 in the lab module, in a Web Worker, with nothing sent anywhere. The landing page lists the tools
-and says whether your browser offers them. WebMCP is an origin trial in Chrome 149+ and Edge 150+,
+and says whether your browser offers them. WebMCP is an origin trial in the browsers `config/webmcp.yaml` lists under `trial`,
 and is on in any Chromium started with `--enable-features=WebMCP`; the site's trial token lives
 in `config/webmcp.yaml`. `scripts/webmcp-check.mjs` proves it in Chromium before every deploy and
 on production after it (ADR 0016, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#webmcp)).

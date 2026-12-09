@@ -1,7 +1,8 @@
 # WebMCP in the page (ADR 0016, src/webmcp/). The one place the site's WebMCP origin-trial
 # token lives. A browser offers `document.modelContext` to a page of an origin that carries a
-# valid token for the trial (Chrome 149 and later, Edge 150 and later); without one, only a
-# browser started with `--enable-features=WebMCP` or chrome://flags/#enable-webmcp-testing does.
+# valid token for the trial (the browsers and first versions under `trial` below; the landing page
+# and the docs say them from here); without one, only a browser started with
+# `--enable-features=WebMCP` or chrome://flags/#enable-webmcp-testing does.
 #
 # The token is the owner's: register the origin https://korczis.github.io for the WebMCP trial at
 # https://developer.chrome.com/origintrials/ (a Google account), paste the token below, and push.
@@ -10,3 +11,10 @@
 # served to every visitor in the page's own markup.
 version: 1
 origin_trial_token: ''
+# The browsers that run the origin trial, each from its first major version (the trial's page at
+# https://developer.chrome.com/origintrials/). The landing page's WebMCP sentence is built from it.
+trial:
+  - browser: Chrome
+    from: 149
+  - browser: Edge
+    from: 150
