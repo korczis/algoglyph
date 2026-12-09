@@ -142,10 +142,22 @@ describe('the cache policy', () => {
     await precache(o, ['capabilities.json', 'index.html']);
     expect(await text(respond(o, get(at('capabilities.json'))))).toBe(`cached ${at('capabilities.json')}`);
     expect(await text(respond(o, get(at('#/book'), 'navigate')))).toBe(`cached ${at('index.html')}`);
+    // a network-first file falls back on a 4xx as well; a navigation keeps its 404
+    const missing = offline(async () => new Response('no such page', { status: 404 }), caches).o;
+    expect(await text(respond(missing, get(at('capabilities.json'))))).toBe(`cached ${at('capabilities.json')}`);
+    expect((await respond(missing, get(at('docs/nothing'), 'navigate')))?.status).toBe(404);
     // with no copy installed the network's own answer is still the truest one
     const bare = offline(async () => new Response('gone', { status: 404 })).o;
     expect((await respond(bare, get(at('revision.txt'))))?.status).toBe(404);
     expect(caches.store.get(o.cache)?.get(at('capabilities.json'))).toBe(`cached ${at('capabilities.json')}`);
+  });
+
+  it('passes the redirect of a navigation through rather than answering it from the cache', async () => {
+    // the worker sees a navigation's redirect as an opaque redirect: status 0, not ok
+    const redirect = { ok: false, status: 0, type: 'opaqueredirect' } as unknown as Response;
+    const { o } = offline(async () => redirect);
+    await precache(o, ['index.html']);
+    expect(await respond(o, get(at('docs'), 'navigate'))).toBe(redirect);
   });
 
   it('answers from the cache when the network hangs, and waits for it when nothing is cached', async () => {

@@ -73,9 +73,10 @@ export interface Offline {
 }
 
 /**
- * How long a network-first request may take before the copy this build installed answers it: a
- * reader whose network hangs (a captive portal, a dead link that never refuses) is not left with
- * an empty page.
+ * How long a network-first request or a navigation may take before the copy this build installed
+ * answers it: a reader whose network hangs (a captive portal, a dead link that never refuses) is
+ * not left with an empty page. On a slow network the installed build answers; the next fast load
+ * brings the new one (the worker installs a new revision on its own).
  */
 export const NETWORK_TIMEOUT_MS = 4000;
 
@@ -117,9 +118,14 @@ async function serve(o: Offline, s: Strategy, req: Request): Promise<Response> {
     try {
       const first = await Promise.race([net, late]);
       if (first === 'late') return (await cached()) ?? (await net);
-      if (first.ok) return first;
-      // an error page (a 404, a 5xx, or whatever else answers where the site was) is worse
-      // than this build's own copy; with no copy it is still the truest answer
+      // a navigation's redirect (Pages adds the slash to a directory) reaches the worker as an
+      // opaque redirect with status 0: it is the network's answer, not a failure
+      if (first.ok || first.type === 'opaqueredirect') return first;
+      // a server error (or whatever else answers where the site was) is worse than this build's
+      // own copy. A navigation keeps a 4xx: the page itself is missing, and the shell would
+      // hide that; a network-first file falls back on any status. With no copy the network's
+      // answer is still the truest one.
+      if (s === 'navigate' && first.status < 500) return first;
       return (await cached()) ?? first;
     } catch (err) {
       const hit = await cached();
