@@ -1909,3 +1909,50 @@ sources:
     year: 2017
     kind: software
     url: https://github.com/korczis/maze-rs
+  - id: qian-dhumieres-lallemand-1992
+    title: Lattice BGK Models for Navier–Stokes Equation (Europhysics Letters 17(6), 479–484)
+    author: Y. H. Qian, D. d'Humières, P. Lallemand
+    year: 1992
+    kind: paper
+    url: https://doi.org/10.1209/0295-5075/17/6/001
+  - id: guo-zheng-shi-2002
+    title: Discrete Lattice Effects on the Forcing Term in the Lattice Boltzmann Method (Physical Review E 65, 046308)
+    author: Zhaoli Guo, Chuguang Zheng, Baochang Shi
+    year: 2002
+    kind: paper
+    url: https://doi.org/10.1103/PhysRevE.65.046308
+  - id: ginzburg-dhumieres-2003
+    title: Multireflection Boundary Conditions for Lattice Boltzmann Models (Physical Review E 68, 066614)
+    author: Irina Ginzburg, Dominique d'Humières
+    year: 2003
+    kind: paper
+    url: https://doi.org/10.1103/PhysRevE.68.066614
+  - id: kruger-2017-lbm
+    title: 'The Lattice Boltzmann Method: Principles and Practice'
+    author: Timm Krüger, Halim Kusumaatmaja, Alexandr Kuzmin, Orest Shardt, Goncalo Silva, Erlend Magnus Viggen
+    publisher: Springer
+    year: 2017
+    kind: book
+  - id: taylor-green-1937
+    title: Mechanism of the Production of Small Eddies from Large Ones (Proceedings of the Royal Society A 158, 499–521)
+    author: G. I. Taylor, A. E. Green
+    year: 1937
+    kind: paper
+    url: https://doi.org/10.1098/rspa.1937.0036
+  - id: roshko-1954
+    title: On the Development of Turbulent Wakes from Vortex Streets (NACA Report 1191)
+    author: Anatol Roshko
+    year: 1954
+    kind: report
+  - id: williamson-1988
+    title: Defining a Universal and Continuous Strouhal–Reynolds Number Relationship for the Laminar Vortex Shedding of a Circular Cylinder (Physics of Fluids 31, 2742–2744)
+    author: C. H. K. Williamson
+    year: 1988
+    kind: paper
+    url: https://doi.org/10.1063/1.866978
+  - id: fey-koenig-eckelmann-1998
+    title: 'A New Strouhal–Reynolds-Number Relationship for the Circular Cylinder in the Range 47 < Re < 2 × 10⁵ (Physics of Fluids 10, 1547–1549)'
+    author: Uwe Fey, Michael König, Helmut Eckelmann
+    year: 1998
+    kind: paper
+    url: https://doi.org/10.1063/1.869675
