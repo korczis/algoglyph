@@ -3,10 +3,10 @@
 // order claim against the scheme's order and each bound against the Richardson estimate of the
 // error, and a planted slip (the step 1 % long in the difference quotients) failing every claim
 // through the instrument.
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { differences, integrateBack } from '../src/plates/kinematics-graphs/difference';
 import { DURATION, knotPolynomial, measure, motion } from '../src/plates/kinematics-graphs/motion';
-import { kinematicsGraphs, kinematicsOf, R_BACK, R_VEL, type Setting } from '../src/plates/kinematics-graphs/plate';
+import { kinematicsGraphs, kinematicsOf, R_BACK, MIN_SAMPLES, R_VEL, settingOf, type Setting } from '../src/plates/kinematics-graphs/plate';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
 import type { Claim } from './support/claims';
@@ -15,6 +15,8 @@ const ID = 'kinematics-graphs';
 const { model } = loadCatalogue(process.cwd()) as { model: { entries: { id: string; claims: Claim[] }[] } };
 const claims = model.entries.find((e) => e.id === ID)!.claims;
 const started = performance.now();
+// the runtime is reported, never judged: time is the budget gate's, in CPU time (test/suite-contract.test.ts)
+afterAll(() => console.log(`kinematics-graphs.test.ts: ${((performance.now() - started) / 1000).toFixed(1)} s`));
 
 /** The plate's defaults with a claim's setup over them. */
 function setting(c?: Claim): Setting {
@@ -64,6 +66,21 @@ describe('kinematics-graphs: the closed forms', () => {
     }
     const back = integrateBack(dq.a, h, 1, -2);
     expect(Math.abs(back[40] - q[40])).toBeLessThan(1e-12);
+  });
+});
+
+describe('kinematics-graphs: the controls', () => {
+  it('a count of intervals between the slider\'s steps is rounded to a whole one, never below the slider\'s minimum', () => {
+    // the budget gate drags the slider in eighths of its range, e.g. 10 + 990/8 = 133.75
+    const d: Record<string, number | string> = {};
+    for (const p of kinematicsGraphs.params) d[p.key] = p.value as number | string;
+    for (const [asked, whole] of [[133.75, 134], [10.4, 10], [999.5, 1000], [0.2, MIN_SAMPLES]]) {
+      const s = settingOf({ ...d, samples: asked });
+      expect(s.samples, `${asked}`).toBe(whole);
+      const { at } = kinematicsOf(s);
+      expect(at.back.length, `${asked}`).toBe(whole + 1);
+      expect(Number.isFinite(at.back[s.samples]), `${asked}`).toBe(true);
+    }
   });
 });
 
@@ -121,11 +138,5 @@ describe('kinematics-graphs: a planted slip fails every claim', () => {
     vi.doUnmock('../src/plates/kinematics-graphs/difference');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
-  });
-
-  it('reports its runtime, under 20 s', () => {
-    const s = (performance.now() - started) / 1000;
-    console.log(`kinematics-graphs.test.ts: ${s.toFixed(2)} s`);
-    expect(s).toBeLessThan(20);
   });
 });

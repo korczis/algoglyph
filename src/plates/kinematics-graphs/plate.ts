@@ -22,6 +22,9 @@ export const R_VEL_ORDER = 'velocity difference, order measured from n and 2n in
 export const R_ACC_ORDER = 'acceleration difference, order measured from n and 2n intervals';
 export const R_BACK = 'position integrated back from the start, against closed form at the end';
 
+/** The fewest intervals the slider allows; the one-sided end stencils need a few samples. */
+export const MIN_SAMPLES = 10;
+
 export interface Setting {
   motion: MotionId;
   samples: number;
@@ -42,10 +45,15 @@ export function kinematicsOf(s: Setting) {
   };
 }
 
-function settingOf(p: Params): Setting {
+/**
+ * The setting the controls give. The intervals are a count, so a value between the slider's
+ * steps (a slider dragged by its input events, a hand-written link) is rounded to a whole one, and
+ * none falls below the slider's minimum.
+ */
+export function settingOf(p: Params): Setting {
   return {
     motion: str(p, 'motion') as MotionId,
-    samples: num(p, 'samples'),
+    samples: Math.max(MIN_SAMPLES, Math.round(num(p, 'samples'))),
     x0: num(p, 'x0'), v0: num(p, 'v0'), acc: num(p, 'acc'),
     amp: num(p, 'amp'), period: num(p, 'period'), damping: num(p, 'damping'),
     knots: KNOTS.map((k) => num(p, k)),
@@ -65,7 +73,7 @@ export const kinematicsGraphs: PlateCode = {
         { value: 'drawn', label: 'Drawn through five points' },
       ],
     },
-    { kind: 'range', key: 'samples', label: 'Intervals n over the 10 s', min: 10, max: 1000, step: 10, value: 100 },
+    { kind: 'range', key: 'samples', label: 'Intervals n over the 10 s', min: MIN_SAMPLES, max: 1000, step: 10, value: 100 },
     { kind: 'range', key: 'x0', label: 'Start position x₀ (m)', min: -5, max: 5, step: 0.1, value: 0, when: { key: 'motion', values: UNIFORM } },
     { kind: 'range', key: 'v0', label: 'Start velocity v₀ (m/s)', min: -5, max: 5, step: 0.1, value: 2, when: { key: 'motion', values: UNIFORM } },
     { kind: 'range', key: 'acc', label: 'Acceleration a (m/s²)', min: -2, max: 2, step: 0.05, value: -0.5, when: { key: 'motion', values: UNIFORM } },
