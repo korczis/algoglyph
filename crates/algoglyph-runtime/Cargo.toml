@@ -12,8 +12,9 @@ build = "build.rs"
 
 [features]
 default = ["hosts"]
-# The local HTTP and MCP hosts (src/http.rs, src/mcp.rs). Off in the browser's build
-# (crates/algoglyph-lab), which has no sockets and no stdio.
+# The local HTTP host (src/http.rs). Off in the browser's build (crates/algoglyph-lab), which has
+# no sockets. The MCP protocol (src/mcp.rs) needs none and is always built: the lab answers it in
+# wasm for the Node host the site installs (docs/ARCHITECTURE.md, "Install channel").
 hosts = ["dep:tiny_http"]
 
 [dependencies]

@@ -10,6 +10,9 @@
 //!     ├── rhai::engine()         invoke(id, map) and one function per capability, in scripts
 //!     ├── http::serve()          GET /capabilities, POST /capabilities/<id>/invoke, /openapi.json
 //!     └── mcp::serve()           tools/list and tools/call over stdio (JSON-RPC 2.0, one per line)
+//!         └── mcp::reply()       one line in, the server's line out: what `serve` writes, and what
+//!                                the lab (crates/algoglyph-lab, op `mcp`) answers in wasm, so the
+//!                                Node host installed from the site is this server byte for byte
 //! ```
 //!
 //! A transport knows the registry's interface, serialisation and how a refusal maps onto its
@@ -19,14 +22,14 @@
 //! An algorithm package (`algorithms/<name>/algorithm.rhai`, [`script`]) needs not even that: the
 //! build finds it by its path and [`Registry::builtin`] registers it. Every capability, compiled or
 //! scripted, gets its Smart Cell card ([`cell::card`]: parameters, views, origin, digests) the same
-//! way, in the manifest. Without the default feature `hosts` the crate has no HTTP or MCP server
-//! and builds for `wasm32-unknown-unknown`, where `crates/algoglyph-lab` serves it to the browser.
+//! way, in the manifest. Without the default feature `hosts` the crate has no HTTP server and
+//! builds for `wasm32-unknown-unknown`, where `crates/algoglyph-lab` serves it to the browser; the
+//! MCP protocol ([`mcp`]) needs no socket and is in every build.
 
 pub mod cell;
 #[cfg(feature = "hosts")]
 pub mod http;
 pub mod maze;
-#[cfg(feature = "hosts")]
 pub mod mcp;
 pub mod one_euro;
 pub mod pathfinding;

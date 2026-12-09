@@ -17,12 +17,15 @@
 //!   { "op": "describe", "name", "source" }            a package read, not installed: { descriptor, cell }
 //!   { "op": "install", "name", "source" }             the same, then registered as user.<name>
 //!   { "op": "views", "value" }                        the views a value's shape asks for
+//!   { "op": "mcp", "line" }                           { reply }: the line `algoglyph capabilities
+//!                                                     mcp` writes for this one (null for none),
+//!                                                     from the same code (algoglyph_runtime::mcp)
 //! ```
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use algoglyph_runtime::script::{ScriptCapability, INSTALLED_PREFIX};
-use algoglyph_runtime::{cell, rhai_host, Capability, InvokeError, Registry, MAX_REQUEST_BYTES};
+use algoglyph_runtime::{cell, mcp, rhai_host, Capability, InvokeError, Registry, MAX_REQUEST_BYTES};
 use rhai::{Dynamic, EvalAltResult, Map as RhaiMap, Scope};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
@@ -41,6 +44,7 @@ enum Request {
     Describe { name: String, source: String },
     Install { name: String, source: String },
     Views { value: Value },
+    Mcp { line: String },
 }
 
 fn yes() -> bool {
@@ -133,6 +137,7 @@ impl Lab {
                 Ok(json!({ "descriptor": d, "cell": cell::card(c) }))
             }
             Request::Views { value } => Ok(Value::Array(cell::views(&value))),
+            Request::Mcp { line } => Ok(json!({ "reply": mcp::reply(&self.reg, &line) })),
         }
     }
 
@@ -244,6 +249,26 @@ mod tests {
 
     fn ask(lab: &mut Lab, req: Value) -> Value {
         serde_json::from_str(&lab.respond(&req.to_string())).unwrap()
+    }
+
+    #[test]
+    fn an_mcp_line_gets_the_native_servers_reply_byte_for_byte() {
+        let reg = Registry::builtin();
+        let reference = algoglyph_runtime::pathfinding::REFERENCE;
+        let lines = [
+            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}"#.to_string(),
+            r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{{"name":"algoglyph_pathfinding_compare","arguments":{reference}}}}}"#),
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nope","arguments":{}}}"#.to_string(),
+            "{nope".to_string(),
+        ];
+        let mut lab = Lab::default();
+        for line in &lines {
+            let got = ask(&mut lab, json!({ "op": "mcp", "line": line }));
+            assert_eq!(got["ok"], true, "{line}");
+            assert_eq!(got["result"]["reply"].as_str().map(str::to_owned), mcp::reply(&reg, line), "{line}");
+        }
     }
 
     #[test]

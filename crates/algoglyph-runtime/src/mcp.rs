@@ -76,19 +76,26 @@ pub fn handle(reg: &Registry, msg: &Value) -> Option<Value> {
     })
 }
 
+/// Answer one line of the stdio transport with the line the server writes, `None` when it writes
+/// none (a blank line, a notification). [`serve`] writes exactly this; the lab answers it in wasm
+/// (`{"op":"mcp","line":…}`), which is how the Node host installed from the site serves the same
+/// bytes as this server without a second implementation of the protocol.
+pub fn reply(reg: &Registry, line: &str) -> Option<String> {
+    if line.trim().is_empty() {
+        return None;
+    }
+    let reply = match serde_json::from_str::<Value>(line) {
+        Ok(msg) => handle(reg, &msg),
+        Err(e) => Some(json!({ "jsonrpc": "2.0", "id": null,
+            "error": { "code": -32700, "message": format!("parse error: {e}") } })),
+    };
+    reply.map(|r| r.to_string())
+}
+
 /// Serve messages from `input` until it closes, one JSON line in, one JSON line out.
 pub fn serve(reg: &Registry, input: impl BufRead, mut output: impl Write) -> std::io::Result<()> {
     for line in input.lines() {
-        let line = line?;
-        if line.trim().is_empty() {
-            continue;
-        }
-        let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(msg) => handle(reg, &msg),
-            Err(e) => Some(json!({ "jsonrpc": "2.0", "id": null,
-                "error": { "code": -32700, "message": format!("parse error: {e}") } })),
-        };
-        if let Some(r) = reply {
+        if let Some(r) = reply(reg, &line?) {
             writeln!(output, "{r}")?;
             output.flush()?;
         }
@@ -126,5 +133,19 @@ mod tests {
         let err: Value = serde_json::from_str(out[3]["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
         assert_eq!(err["error"]["reason"], "empty_grid");
         assert_eq!(out[4]["error"]["data"]["code"], "unknown_capability");
+    }
+
+    #[test]
+    fn a_line_gets_the_reply_serve_writes() {
+        let reg = Registry::builtin();
+        assert_eq!(reply(&reg, "  "), None, "a blank line is skipped");
+        assert_eq!(reply(&reg, r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#), None);
+        let ping = reply(&reg, r#"{"jsonrpc":"2.0","id":7,"method":"ping"}"#).unwrap();
+        assert_eq!(ping, r#"{"id":7,"jsonrpc":"2.0","result":{}}"#);
+        let bad: Value = serde_json::from_str(&reply(&reg, "{nope").unwrap()).unwrap();
+        assert_eq!((bad["id"].clone(), bad["error"]["code"].clone()), (Value::Null, json!(-32700)));
+        let mut out = Vec::new();
+        serve(&reg, "{nope\n\n".as_bytes(), &mut out).unwrap();
+        assert_eq!(String::from_utf8(out).unwrap(), reply(&reg, "{nope").unwrap() + "\n");
     }
 }
