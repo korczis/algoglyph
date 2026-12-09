@@ -999,6 +999,16 @@ sources:
     year: 1998
     kind: "paper"
     url: "https://www.neubert.net/Flapaper/9802n.htm"
+  - id: schwarzschild-1916-interior
+    title: Über das Gravitationsfeld einer Kugel aus inkompressibler Flüssigkeit nach der Einsteinschen Theorie (Sitzungsberichte der Königlich Preußischen Akademie der Wissenschaften, 424–434)
+    author: Karl Schwarzschild
+    year: 1916
+    kind: paper
+  - id: oppenheimer-volkoff-1939
+    title: On Massive Neutron Cores (Physical Review 55, 374–381)
+    author: J. R. Oppenheimer, G. M. Volkoff
+    year: 1939
+    kind: paper
   - id: sinha-2004
     title: "Cache-conscious sorting of large sets of strings with dynamic tries"
     author: "R. Sinha and J. Zobel"
