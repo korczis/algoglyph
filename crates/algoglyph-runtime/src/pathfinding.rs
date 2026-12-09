@@ -5,7 +5,7 @@ use algoglyph_kernels::contract::Refusal;
 use algoglyph_kernels::pathfinding as pf;
 use serde_json::{json, Value};
 
-use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError};
+use crate::{schema_of, word, Capability, Descriptor, Example, Fixture, InvokeError, WasmBinding};
 
 /// The reference scenario: the web experiment's default map, the fixture every interface runs.
 pub const REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/pathfinding/reference.json");
@@ -49,6 +49,23 @@ impl Capability for Compare {
                 Example { name: "reference-no-path".into(), input: no_path },
             ],
         }
+    }
+
+    fn wasm(&self) -> Option<WasmBinding> {
+        Some(WasmBinding {
+            feature: "pathfinding",
+            prefix: pf::ABI_PREFIX,
+            artifact: "pathfinding",
+            output_modes: &["summary", "trace"],
+            fixtures: vec![Fixture {
+                name: "reference",
+                input: "pathfinding/reference.json",
+                expected: vec![
+                    ("summary", "pathfinding/reference.summary.json", json!({ "detail": "summary" })),
+                    ("trace", "pathfinding/reference.trace.json", json!({ "detail": "trace" })),
+                ],
+            }],
+        })
     }
 
     fn invoke(&self, input: &str) -> Result<Value, InvokeError> {

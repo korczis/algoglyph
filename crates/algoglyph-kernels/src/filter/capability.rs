@@ -13,6 +13,9 @@ use crate::contract::{self, Refusal};
 
 /// The capability this module implements.
 pub const CAPABILITY_ID: &str = "algoglyph.filter.one-euro";
+/// The prefix of this capability's C ABI (`ag_euro_*`, `abi.rs`): what a host that loads the
+/// wasm module alone calls, and what the distribution manifest names.
+pub const ABI_PREFIX: &str = "euro";
 /// The version of the input and output shapes and of the rules below.
 pub const CONTRACT_VERSION: u32 = 1;
 /// The most samples of one recording.

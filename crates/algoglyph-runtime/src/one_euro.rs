@@ -5,7 +5,7 @@ use algoglyph_kernels::contract::Refusal;
 use algoglyph_kernels::filter::capability as oe;
 use serde_json::{json, Value};
 
-use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError};
+use crate::{schema_of, word, Capability, Descriptor, Example, Fixture, InvokeError, WasmBinding};
 
 /// The reference recording: the fixture every interface runs.
 pub const REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/one-euro/reference.json");
@@ -45,6 +45,20 @@ impl Capability for OneEuro {
                 Example { name: "reference-beta-zero".into(), input: plain },
             ],
         }
+    }
+
+    fn wasm(&self) -> Option<WasmBinding> {
+        Some(WasmBinding {
+            feature: "one-euro-capability",
+            prefix: oe::ABI_PREFIX,
+            artifact: "one-euro",
+            output_modes: &["result"],
+            fixtures: vec![Fixture {
+                name: "reference",
+                input: "one-euro/reference.json",
+                expected: vec![("result", "one-euro/reference.result.json", json!({}))],
+            }],
+        })
     }
 
     fn invoke(&self, input: &str) -> Result<Value, InvokeError> {

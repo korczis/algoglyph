@@ -9,18 +9,23 @@
 //!     ├── manifest()             the published metadata (public/capabilities.json, --check in CI)
 //!     ├── rhai::engine()         invoke(id, map) and one function per capability, in scripts
 //!     ├── http::serve()          GET /capabilities, POST /capabilities/<id>/invoke, /openapi.json
-//!     └── mcp::serve()           tools/list and tools/call over stdio (JSON-RPC 2.0, one per line)
+//!     ├── mcp::serve()           tools/list and tools/call over stdio (JSON-RPC 2.0, one per line)
+//!     └── dist::manifest()       the distribution manifest: each capability's wasm module, its hash,
+//!                                size, imports and fixtures (public/dist/capabilities/v1, --check in CI)
 //! ```
 //!
 //! A transport knows the registry's interface, serialisation and how a refusal maps onto its
 //! own envelope; it knows nothing of grids or filters. Adding a capability is implementing [`Capability`]
 //! and registering it in [`Registry::builtin`]; no transport changes.
 
+pub mod dist;
 pub mod http;
 pub mod mcp;
 pub mod one_euro;
 pub mod pathfinding;
 pub mod rhai_host;
+pub mod sha256;
+pub mod wasm_meta;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -114,12 +119,43 @@ impl<R: Serialize> From<algoglyph_kernels::contract::ContractError<R>> for Invok
     }
 }
 
+/// How a capability is built and called as a wasm module of its own: the kernel's cargo
+/// feature, the prefix of its C ABI, the artifact's name, the output modes the request selects,
+/// and the reference fixtures that hold its output (paths under the kernels' `fixtures/`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct WasmBinding {
+    /// The `algoglyph-kernels` feature that compiles this capability and nothing else.
+    pub feature: &'static str,
+    /// The C ABI's prefix: the module exports `ag_<prefix>_input`, `_run`, `_output`, `_contract`.
+    pub prefix: &'static str,
+    /// The artifact's name in the distribution (`wasm/<artifact>-<hash>.wasm`).
+    pub artifact: &'static str,
+    /// The output modes the request can ask for, the first the default.
+    pub output_modes: &'static [&'static str],
+    pub fixtures: Vec<Fixture>,
+}
+
+/// A reference request and the committed outputs it gives, one per output mode.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Fixture {
+    pub name: &'static str,
+    /// The request, relative to the kernels' `fixtures/`.
+    pub input: &'static str,
+    /// (output mode, the envelope the request gives in it, the fields the request changes for it).
+    pub expected: Vec<(&'static str, &'static str, Value)>,
+}
+
 /// A computation the runtime can serve.
 pub trait Capability: Send + Sync {
     fn descriptor(&self) -> Descriptor;
     /// Run one request, given as JSON text: the capability caps, parses and validates it itself,
     /// so every transport reaches the same checks.
     fn invoke(&self, input: &str) -> Result<Value, InvokeError>;
+    /// How the capability ships as a wasm module of its own; `None` when it does not (the
+    /// distribution manifest lists it as not distributable, with the reason).
+    fn wasm(&self) -> Option<WasmBinding> {
+        None
+    }
 }
 
 /// The capabilities of this runtime.
@@ -149,6 +185,11 @@ impl Registry {
 
     pub fn get(&self, id: &str) -> Option<&dyn Capability> {
         self.items.iter().find(|c| c.descriptor().id == id).map(|c| c.as_ref())
+    }
+
+    /// Every capability with its wasm binding, in registration order.
+    pub fn bindings(&self) -> Vec<(Descriptor, Option<WasmBinding>)> {
+        self.items.iter().map(|c| (c.descriptor(), c.wasm())).collect()
     }
 
     pub fn descriptors(&self) -> Vec<Descriptor> {
