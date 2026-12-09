@@ -11,7 +11,7 @@ import { PRESETS } from '../src/flow/presets';
 import { show } from '../src/flow/types';
 import { Runtime, type Execution, type NodeTrace } from '../src/flow/runtime';
 import {
-  counts, entryOf, field, fields, glyphOf, GROUPS, isUnit, library, minimapBox, ports, runLines, subtitle,
+  counts, docSummary, entryOf, field, fields, glyphOf, GROUPS, isUnit, library, linkQuery, minimapBox, ports, runLines, subtitle,
 } from '../src/flow/studio-model';
 
 const titleOf = (id: string) => entry(id)?.title;
@@ -213,5 +213,29 @@ describe('the minimap frame', () => {
     const lib = library(one);
     expect(lib.groups.map((g) => g.items.length)).toEqual([0, 0, 1]);
     expect(lib.groups[2].items[0]).toMatchObject({ type: 'solo', glyph: 'readout', kernels: 0, favorite: false });
+  });
+});
+
+describe('a restored link, previewed', () => {
+  it('reads the query of a link pasted whole or as its query, and nothing else', () => {
+    expect(linkQuery('  https://example.org/algoglyph/#/flow?g=ag2.j.x&seed=1 ')).toBe('g=ag2.j.x&seed=1');
+    expect(linkQuery('?g=ag2.j.x')).toBe('g=ag2.j.x');
+    expect(linkQuery('g=ag1.abc')).toBe('g=ag1.abc');
+    expect(linkQuery('https://example.org/#/p/quicksort')).toBeNull();
+    expect(linkQuery('')).toBeNull();
+  });
+
+  it('counts the nodes, edges, ports and parameters the registry gives the document', () => {
+    const doc = preset('fit');
+    const s = docSummary(doc, REGISTRY);
+    const defs = doc.nodes.map((n) => REGISTRY.get(n.type)!);
+    expect(s).toEqual({
+      nodes: doc.nodes.length, edges: doc.edges.length,
+      ports: defs.reduce((a, d) => a + d.inputs.length + d.outputs.length, 0),
+      params: defs.reduce((a, d) => a + d.params.length, 0),
+      titles: doc.nodes.map((n, i) => `${defs[i].title} (${n.id})`),
+    });
+    const odd = docSummary({ ...doc, nodes: [{ ...doc.nodes[0], type: 'gone' }] }, REGISTRY);
+    expect(odd).toMatchObject({ nodes: 1, ports: 0, params: 0, titles: [`gone (${doc.nodes[0].id})`] });
   });
 });

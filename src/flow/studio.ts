@@ -26,7 +26,7 @@ import { cardHeight, HEAD_H, layout, NODE_W, PORT_H, PRESETS, instance } from '.
 import { Runtime, type Execution, type NodeTrace } from './runtime';
 import { FlowStore, type Commit, type Intent, type Origin } from './store';
 import {
-  entryOf, fields, glyphOf, library, minimapBox, ports, runLines, subtitle,
+  docSummary, entryOf, fields, glyphOf, library, linkQuery, minimapBox, ports, runLines, subtitle,
   type Field, type Glyph, type LibraryItem, type LogLine,
 } from './studio-model';
 import { show, type PointsValue, type PortType, type RecordValue, type SeriesValue, type Value } from './types';
@@ -239,6 +239,9 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const libToggle = paneToggle('library', 'Block library', 'library');
   const inspToggle = paneToggle('inspector', 'Inspector', 'inspector');
 
+  // Restore: a pasted link decoded by the link's own decoder, previewed, opened only on request
+  const restoreUrl = h('input', { id: 'flow-restore-url', type: 'url', class: `${SINPUT} font-mono text-xs`, placeholder: '…#/flow?g=ag2…', autocomplete: 'off' });
+  const restorePreview = h('div', { class: 'space-y-2', 'data-flow-restore-preview': true });
   // the Share menu (a Flowbite dropdown): the link, copied whole or refused; the document as JSON
   const shareUrl = h('input', { id: 'flow-share-url', type: 'text', readonly: true, class: `${SINPUT} font-mono text-xs`, 'aria-label': 'The link of this graph' });
   const shareMenu = h('div', {
@@ -250,7 +253,13 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   h('p', { class: `text-xs ${MUTED}` }, 'The link carries the graph, its parameters and its seed; a table you attached stays in this tab.'),
   h('div', { class: 'flex flex-wrap gap-2' },
     h('button', { type: 'button', class: GHOST, 'data-flow-export': true, onclick: () => exportJson() }, icon('download'), h('span', {}, 'Export JSON')),
-    h('label', { for: 'flow-import', class: `${GHOST} cursor-pointer`, 'data-flow-import': true }, icon('upload'), h('span', {}, 'Import JSON'))));
+    h('label', { for: 'flow-import', class: `${GHOST} cursor-pointer`, 'data-flow-import': true }, icon('upload'), h('span', {}, 'Import JSON'))),
+  h('div', { class: 'pt-3 space-y-2 border-t border-gray-200 dark:border-studio-line' },
+    h('p', { class: H2 }, 'Restore a workflow'),
+    h('label', { for: 'flow-restore-url', class: `block text-xs ${MUTED}` }, 'Paste a link; it is checked and previewed before it opens.'),
+    h('div', { class: 'flex gap-2' }, restoreUrl,
+      h('button', { type: 'button', class: GHOST, 'data-flow-restore-load': true, onclick: () => previewRestore() }, h('span', {}, 'Load'))),
+    restorePreview));
   const shareBtn = h('button', { type: 'button', class: GHOST, 'aria-label': 'Share', 'aria-haspopup': 'true', 'data-flow-share': true },
     icon('share'), h('span', { class: 'hidden md:inline' }, 'Share'));
 
@@ -1448,6 +1457,33 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     share.hide();
     dispatch({ type: 'graph.load', doc: r.doc }, 'import', undefined, `Imported ${f.name}.`);
     fit();
+  }
+
+  function previewRestore() {
+    const q = linkQuery(restoreUrl.value);
+    const r = q === null ? null : decodeLink(q, reg);
+    if (!r || !r.ok) {
+      restorePreview.replaceChildren(h('p', { class: 'text-sm text-red-700 dark:text-red-400 break-words', role: 'alert', 'data-flow-restore-refused': true },
+        `Refused: ${r ? r.errors[0] : 'this is not a link of the flow (…#/flow?g=…)'}. Nothing was opened.`));
+      return;
+    }
+    const sum = docSummary(r.doc, reg);
+    const row = (k: string, v: number, key: string) => h('div', { class: 'flex justify-between py-0.5 border-b border-gray-100 dark:border-studio-line' },
+      h('dt', { class: MUTED }, k), h('dd', { class: 'font-mono tabular-nums text-gray-900 dark:text-white', 'data-flow-restore-count': key }, String(v)));
+    restorePreview.replaceChildren(
+      h('dl', { class: 'text-xs' }, row('Nodes', sum.nodes, 'nodes'), row('Edges', sum.edges, 'edges'), row('Ports', sum.ports, 'ports'), row('Parameters', sum.params, 'params')),
+      h('ul', { class: `text-xs ${MUTED}`, 'data-flow-restore-nodes': true }, ...sum.titles.map((t) => h('li', {}, t))),
+      h('button', {
+        type: 'button', class: RUN, 'data-flow-restore-open': true,
+        onclick: () => {
+          selected = null; armed = null;
+          docName = 'Restored link';
+          docTab.textContent = docName;
+          share.hide();
+          dispatch({ type: 'graph.load', doc: r.doc }, 'import', undefined, `Restored a link of version ${r.version}: ${sum.nodes} nodes, ${sum.edges} edges.`);
+          fit();
+        },
+      }, icon('upload'), h('span', {}, 'Open workflow')));
   }
 
   function leave() {
