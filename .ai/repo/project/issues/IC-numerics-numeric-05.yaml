@@ -6,15 +6,9 @@ title: "Numbers and computation: batch 5, the numeric plates"
 slug: numbers-and-computation-batch-5-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: muller-method, newton-raphson, regula-falsi, secant-method, steffensen-method, adams-bashforth, adams-moulton, backward-differentiation-formulas, bulirsch-stoer, dormand-prince, euler-method, heun-method, runge-kutta-4, runge-kutta-fehlberg, shooting-method, arnoldi-iteration, bicgstab, conjugate-gradient."
+objective: "Make live, each with its Rhai package: regula-falsi, secant-method, steffensen-method, adams-bashforth, adams-moulton, backward-differentiation-formulas, bulirsch-stoer, dormand-prince, euler-method, heun-method, runge-kutta-4, runge-kutta-fehlberg, shooting-method, arnoldi-iteration, bicgstab, conjugate-gradient, gauss-seidel, gmres, jacobi-iterative-method."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/numeric/muller-method.ts
-  - algorithms/muller-method
-  - catalogue/entries/muller-method.md
-  - src/kernels/numeric/newton-raphson.ts
-  - algorithms/newton-raphson
-  - catalogue/entries/newton-raphson.md
   - src/kernels/numeric/regula-falsi.ts
   - algorithms/regula-falsi
   - catalogue/entries/regula-falsi.md
@@ -63,6 +57,15 @@ scope:
   - src/kernels/numeric/conjugate-gradient.ts
   - algorithms/conjugate-gradient
   - catalogue/entries/conjugate-gradient.md
+  - src/kernels/numeric/gauss-seidel.ts
+  - algorithms/gauss-seidel
+  - catalogue/entries/gauss-seidel.md
+  - src/kernels/numeric/gmres.ts
+  - algorithms/gmres
+  - catalogue/entries/gmres.md
+  - src/kernels/numeric/jacobi-iterative-method.ts
+  - algorithms/jacobi-iterative-method
+  - catalogue/entries/jacobi-iterative-method.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

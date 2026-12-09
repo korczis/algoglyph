@@ -6,7 +6,7 @@ title: "Evidence and decisions: batch 2, the numeric plates"
 slug: evidence-and-decisions-batch-2-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: jeffrey-conditioning, pignistic-transform, subjective-logic, beta-calibration, brier-murphy-decomposition, expected-calibration-error, histogram-binning, platt-scaling, temperature-scaling, venn-abers, difference-in-differences, instrumental-variables, integrated-gradients, inverse-probability-weighting, partial-dependence, propensity-score-matching, synthetic-control, ahp, data-envelopment-analysis."
+objective: "Make live, each with its Rhai package: jeffrey-conditioning, pignistic-transform, subjective-logic, beta-calibration, brier-murphy-decomposition, dirichlet-calibration, expected-calibration-error, histogram-binning, maximum-mean-calibration-error, platt-scaling, spline-calibration, temperature-scaling, venn-abers, difference-in-differences, instrumental-variables, integrated-gradients, inverse-probability-weighting, partial-dependence, propensity-score-matching, synthetic-control."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/numeric/jeffrey-conditioning.ts
@@ -24,15 +24,24 @@ scope:
   - src/kernels/numeric/brier-murphy-decomposition.ts
   - algorithms/brier-murphy-decomposition
   - catalogue/entries/brier-murphy-decomposition.md
+  - src/kernels/numeric/dirichlet-calibration.ts
+  - algorithms/dirichlet-calibration
+  - catalogue/entries/dirichlet-calibration.md
   - src/kernels/numeric/expected-calibration-error.ts
   - algorithms/expected-calibration-error
   - catalogue/entries/expected-calibration-error.md
   - src/kernels/numeric/histogram-binning.ts
   - algorithms/histogram-binning
   - catalogue/entries/histogram-binning.md
+  - src/kernels/numeric/maximum-mean-calibration-error.ts
+  - algorithms/maximum-mean-calibration-error
+  - catalogue/entries/maximum-mean-calibration-error.md
   - src/kernels/numeric/platt-scaling.ts
   - algorithms/platt-scaling
   - catalogue/entries/platt-scaling.md
+  - src/kernels/numeric/spline-calibration.ts
+  - algorithms/spline-calibration
+  - catalogue/entries/spline-calibration.md
   - src/kernels/numeric/temperature-scaling.ts
   - algorithms/temperature-scaling
   - catalogue/entries/temperature-scaling.md
@@ -60,12 +69,6 @@ scope:
   - src/kernels/numeric/synthetic-control.ts
   - algorithms/synthetic-control
   - catalogue/entries/synthetic-control.md
-  - src/kernels/numeric/ahp.ts
-  - algorithms/ahp
-  - catalogue/entries/ahp.md
-  - src/kernels/numeric/data-envelopment-analysis.ts
-  - algorithms/data-envelopment-analysis
-  - catalogue/entries/data-envelopment-analysis.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
