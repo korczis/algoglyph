@@ -18,6 +18,7 @@ import type { Registry } from './node';
 import { ADAPTERS, DECLARED, REGISTRY } from './nodes';
 import { instance, layout, PRESETS } from './presets';
 import { mulberry32 } from '../core/random';
+import { SITE } from '../core/site';
 import { Runtime, type SideData } from './runtime';
 import { show, type Value } from './types';
 
@@ -104,7 +105,7 @@ export async function run(text: string, side: SideData = () => undefined, reg: R
 }
 
 /** Where the site is served: the base a printed link starts with unless the caller names another. */
-export const SITE = 'https://korczis.github.io/algoglyph/';
+export { SITE };
 
 export interface LinkCliOptions {
   /** Leave the card positions out of the link. */
