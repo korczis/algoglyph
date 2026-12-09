@@ -43,15 +43,30 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
+      deployed: ${{ steps.newest.outputs.newest }}
     steps:
+      # A commit main has left behind deploys nothing (.github/actions/newest-on-main): this
+      # runner's queue can be hours long, and a late deploy would roll production back.
+      - name: The guard, alone
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/actions/newest-on-main
+      - name: Only the newest commit on main deploys
+        id: newest
+        uses: ./.github/actions/newest-on-main
+        with:
+          token: ${{ github.token }}
       - name: Configure Pages
+        if: steps.newest.outputs.newest == 'true'
         uses: actions/configure-pages@v6
       - name: Download the validated site
+        if: steps.newest.outputs.newest == 'true'
         uses: actions/download-artifact@v8
         with:
           name: site
           path: site
       - name: Upload Pages artifact
+        if: steps.newest.outputs.newest == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
@@ -59,11 +74,13 @@ jobs:
           include-hidden-files: true
       - name: Deploy
         id: deployment
+        if: steps.newest.outputs.newest == 'true'
         uses: actions/deploy-pages@v5
 
   verify:
     name: Verify
     needs: deploy
+    if: needs.deploy.outputs.deployed == 'true'
     uses: ./.github/workflows/verify.yml
     with:
       sha: ${{ github.sha }}

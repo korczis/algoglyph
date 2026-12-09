@@ -1,0 +1,34 @@
+name: Only the newest commit on main deploys
+description: >
+  Says whether this run's commit is still the head of main. Runs finish out of order (hosted
+  runners, a self-hosted queue), so a deploy of a commit main has left behind would roll
+  production back: on 2026-12-09 a fast run of 6d49e8f0 queued for an hour deployed over
+  a3e78245, and the owner had to cancel another stale run by hand. A run that is not the newest
+  deploys nothing; the newer commit's own run deploys it. If the head cannot be read, the run
+  deploys: failing closed would leave production behind.
+inputs:
+  token:
+    description: A token that may read the repository's commits
+    required: true
+outputs:
+  newest:
+    description: "'true' when this run's commit is the head of main (or the head is unreadable)"
+    value: ${{ steps.newest.outputs.newest }}
+runs:
+  using: composite
+  steps:
+    - id: newest
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        head="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+          -H 'Accept: application/vnd.github.sha' \
+          "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/commits/main" || true)"
+        if [ -z "$head" ] || [ "$head" = "$GITHUB_SHA" ]; then
+          [ -n "$head" ] || echo "::warning::the head of main could not be read; deploying"
+          echo newest=true >> "$GITHUB_OUTPUT"
+        else
+          echo "main is at $head; its own run deploys it, so $GITHUB_SHA does not"
+          echo newest=false >> "$GITHUB_OUTPUT"
+        fi
