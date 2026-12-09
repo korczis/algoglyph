@@ -1031,13 +1031,15 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   // iPhone) or refuses the request, the element is maximised over the studio instead, with its
   // own exit button; Escape leaves either.
   // While a result is maximised, everything else in the studio is inert: covered, so neither
-  // focusable nor a target, as under a modal dialog.
-  let maximised: { target: HTMLElement; exit: HTMLElement; button: HTMLElement; inert: HTMLElement[] } | null = null;
+  // focusable nor a target, as under a modal dialog. The result itself takes the focus order, so
+  // a scrolling pane that holds it still holds something to reach by keyboard.
+  let maximised: { target: HTMLElement; exit: HTMLElement; button: HTMLElement; inert: HTMLElement[]; tabbed: boolean } | null = null;
   function unmaximise(): boolean {
     if (!maximised) return false;
-    const { target, exit, button, inert } = maximised;
+    const { target, exit, button, inert, tabbed } = maximised;
     maximised = null;
     for (const e of inert) e.inert = false;
+    if (tabbed) target.removeAttribute('tabindex');
     delete target.dataset.flowMaximized;
     exit.remove();
     if (button.isConnected) button.focus();
@@ -1057,7 +1059,9 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       'aria-label': `Exit full screen: ${label}`, onclick: () => unmaximise(),
     }, icon('close'), h('span', {}, 'Exit full screen'));
     root.append(exit);
-    maximised = { target, exit, button, inert };
+    const tabbed = !target.hasAttribute('tabindex');
+    if (tabbed) target.tabIndex = 0;
+    maximised = { target, exit, button, inert, tabbed };
     exit.focus();
   }
   function expandButton(target: HTMLElement, label: string) {
