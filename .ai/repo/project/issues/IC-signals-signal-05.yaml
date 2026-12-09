@@ -6,60 +6,54 @@ title: "Signals and sound: batch 5, the signal plates"
 slug: signals-and-sound-batch-5-signal-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: multitaper-spectrum, reassigned-spectrogram, welch-psd, wigner-ville-distribution, allpass-phaser, channel-vocoder, dynamic-range-compressor, feedback-delay-network, flanger-chorus, overlap-add-convolution, partitioned-convolution, phase-vocoder, schroeder-reverb, spectral-subtraction, td-psola, wsola-time-stretch, adpcm."
+objective: "Make live, each with its Rhai package: bs1770-loudness, cepstral-pitch, chroma-features, dp-beat-tracking, gcc-phat, mfcc, mls-impulse-response, pyin-pitch, quadratic-peak-interpolation, schroeder-backward-integration, spectral-flux-onset, am-envelope-detector, ca-cfar, costas-loop, digital-pll."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/signal/multitaper-spectrum.ts
-  - algorithms/multitaper-spectrum
-  - catalogue/entries/multitaper-spectrum.md
-  - src/kernels/signal/reassigned-spectrogram.ts
-  - algorithms/reassigned-spectrogram
-  - catalogue/entries/reassigned-spectrogram.md
-  - src/kernels/signal/welch-psd.ts
-  - algorithms/welch-psd
-  - catalogue/entries/welch-psd.md
-  - src/kernels/signal/wigner-ville-distribution.ts
-  - algorithms/wigner-ville-distribution
-  - catalogue/entries/wigner-ville-distribution.md
-  - src/kernels/signal/allpass-phaser.ts
-  - algorithms/allpass-phaser
-  - catalogue/entries/allpass-phaser.md
-  - src/kernels/signal/channel-vocoder.ts
-  - algorithms/channel-vocoder
-  - catalogue/entries/channel-vocoder.md
-  - src/kernels/signal/dynamic-range-compressor.ts
-  - algorithms/dynamic-range-compressor
-  - catalogue/entries/dynamic-range-compressor.md
-  - src/kernels/signal/feedback-delay-network.ts
-  - algorithms/feedback-delay-network
-  - catalogue/entries/feedback-delay-network.md
-  - src/kernels/signal/flanger-chorus.ts
-  - algorithms/flanger-chorus
-  - catalogue/entries/flanger-chorus.md
-  - src/kernels/signal/overlap-add-convolution.ts
-  - algorithms/overlap-add-convolution
-  - catalogue/entries/overlap-add-convolution.md
-  - src/kernels/signal/partitioned-convolution.ts
-  - algorithms/partitioned-convolution
-  - catalogue/entries/partitioned-convolution.md
-  - src/kernels/signal/phase-vocoder.ts
-  - algorithms/phase-vocoder
-  - catalogue/entries/phase-vocoder.md
-  - src/kernels/signal/schroeder-reverb.ts
-  - algorithms/schroeder-reverb
-  - catalogue/entries/schroeder-reverb.md
-  - src/kernels/signal/spectral-subtraction.ts
-  - algorithms/spectral-subtraction
-  - catalogue/entries/spectral-subtraction.md
-  - src/kernels/signal/td-psola.ts
-  - algorithms/td-psola
-  - catalogue/entries/td-psola.md
-  - src/kernels/signal/wsola-time-stretch.ts
-  - algorithms/wsola-time-stretch
-  - catalogue/entries/wsola-time-stretch.md
-  - src/kernels/signal/adpcm.ts
-  - algorithms/adpcm
-  - catalogue/entries/adpcm.md
+  - src/kernels/signal/bs1770-loudness.ts
+  - algorithms/bs1770-loudness
+  - catalogue/entries/bs1770-loudness.md
+  - src/kernels/signal/cepstral-pitch.ts
+  - algorithms/cepstral-pitch
+  - catalogue/entries/cepstral-pitch.md
+  - src/kernels/signal/chroma-features.ts
+  - algorithms/chroma-features
+  - catalogue/entries/chroma-features.md
+  - src/kernels/signal/dp-beat-tracking.ts
+  - algorithms/dp-beat-tracking
+  - catalogue/entries/dp-beat-tracking.md
+  - src/kernels/signal/gcc-phat.ts
+  - algorithms/gcc-phat
+  - catalogue/entries/gcc-phat.md
+  - src/kernels/signal/mfcc.ts
+  - algorithms/mfcc
+  - catalogue/entries/mfcc.md
+  - src/kernels/signal/mls-impulse-response.ts
+  - algorithms/mls-impulse-response
+  - catalogue/entries/mls-impulse-response.md
+  - src/kernels/signal/pyin-pitch.ts
+  - algorithms/pyin-pitch
+  - catalogue/entries/pyin-pitch.md
+  - src/kernels/signal/quadratic-peak-interpolation.ts
+  - algorithms/quadratic-peak-interpolation
+  - catalogue/entries/quadratic-peak-interpolation.md
+  - src/kernels/signal/schroeder-backward-integration.ts
+  - algorithms/schroeder-backward-integration
+  - catalogue/entries/schroeder-backward-integration.md
+  - src/kernels/signal/spectral-flux-onset.ts
+  - algorithms/spectral-flux-onset
+  - catalogue/entries/spectral-flux-onset.md
+  - src/kernels/signal/am-envelope-detector.ts
+  - algorithms/am-envelope-detector
+  - catalogue/entries/am-envelope-detector.md
+  - src/kernels/signal/ca-cfar.ts
+  - algorithms/ca-cfar
+  - catalogue/entries/ca-cfar.md
+  - src/kernels/signal/costas-loop.ts
+  - algorithms/costas-loop
+  - catalogue/entries/costas-loop.md
+  - src/kernels/signal/digital-pll.ts
+  - algorithms/digital-pll
+  - catalogue/entries/digital-pll.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

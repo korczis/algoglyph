@@ -6,63 +6,45 @@ title: "Graphs and networks: batch 3, the graph plates"
 slug: graphs-and-networks-batch-3-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: hungarian-algorithm, stable-roommates, clustering-coefficient, degree-assortativity, girvan-newman, hits-hubs-authorities, infomap, k-core-decomposition, katz-centrality, triangle-counting, fruchterman-reingold, hierarchical-edge-bundling, kamada-kawai, multilevel-force-layout, bipartite-test, dsatur, greedy-colouring, misra-gries-edge-colouring."
+objective: "Make live, each with its Rhai package: a-star-search, alt-landmarks, bidirectional-dijkstra, contraction-hierarchies, delta-stepping, dial-buckets, ida-star, johnson-all-pairs, zero-one-bfs, auction-algorithm, circulation-with-demands, dinic-max-flow."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/graph/hungarian-algorithm.ts
-  - algorithms/hungarian-algorithm
-  - catalogue/entries/hungarian-algorithm.md
-  - src/kernels/graph/stable-roommates.ts
-  - algorithms/stable-roommates
-  - catalogue/entries/stable-roommates.md
-  - src/kernels/graph/clustering-coefficient.ts
-  - algorithms/clustering-coefficient
-  - catalogue/entries/clustering-coefficient.md
-  - src/kernels/graph/degree-assortativity.ts
-  - algorithms/degree-assortativity
-  - catalogue/entries/degree-assortativity.md
-  - src/kernels/graph/girvan-newman.ts
-  - algorithms/girvan-newman
-  - catalogue/entries/girvan-newman.md
-  - src/kernels/graph/hits-hubs-authorities.ts
-  - algorithms/hits-hubs-authorities
-  - catalogue/entries/hits-hubs-authorities.md
-  - src/kernels/graph/infomap.ts
-  - algorithms/infomap
-  - catalogue/entries/infomap.md
-  - src/kernels/graph/k-core-decomposition.ts
-  - algorithms/k-core-decomposition
-  - catalogue/entries/k-core-decomposition.md
-  - src/kernels/graph/katz-centrality.ts
-  - algorithms/katz-centrality
-  - catalogue/entries/katz-centrality.md
-  - src/kernels/graph/triangle-counting.ts
-  - algorithms/triangle-counting
-  - catalogue/entries/triangle-counting.md
-  - src/kernels/graph/fruchterman-reingold.ts
-  - algorithms/fruchterman-reingold
-  - catalogue/entries/fruchterman-reingold.md
-  - src/kernels/graph/hierarchical-edge-bundling.ts
-  - algorithms/hierarchical-edge-bundling
-  - catalogue/entries/hierarchical-edge-bundling.md
-  - src/kernels/graph/kamada-kawai.ts
-  - algorithms/kamada-kawai
-  - catalogue/entries/kamada-kawai.md
-  - src/kernels/graph/multilevel-force-layout.ts
-  - algorithms/multilevel-force-layout
-  - catalogue/entries/multilevel-force-layout.md
-  - src/kernels/graph/bipartite-test.ts
-  - algorithms/bipartite-test
-  - catalogue/entries/bipartite-test.md
-  - src/kernels/graph/dsatur.ts
-  - algorithms/dsatur
-  - catalogue/entries/dsatur.md
-  - src/kernels/graph/greedy-colouring.ts
-  - algorithms/greedy-colouring
-  - catalogue/entries/greedy-colouring.md
-  - src/kernels/graph/misra-gries-edge-colouring.ts
-  - algorithms/misra-gries-edge-colouring
-  - catalogue/entries/misra-gries-edge-colouring.md
+  - src/kernels/graph/a-star-search.ts
+  - algorithms/a-star-search
+  - catalogue/entries/a-star-search.md
+  - src/kernels/graph/alt-landmarks.ts
+  - algorithms/alt-landmarks
+  - catalogue/entries/alt-landmarks.md
+  - src/kernels/graph/bidirectional-dijkstra.ts
+  - algorithms/bidirectional-dijkstra
+  - catalogue/entries/bidirectional-dijkstra.md
+  - src/kernels/graph/contraction-hierarchies.ts
+  - algorithms/contraction-hierarchies
+  - catalogue/entries/contraction-hierarchies.md
+  - src/kernels/graph/delta-stepping.ts
+  - algorithms/delta-stepping
+  - catalogue/entries/delta-stepping.md
+  - src/kernels/graph/dial-buckets.ts
+  - algorithms/dial-buckets
+  - catalogue/entries/dial-buckets.md
+  - src/kernels/graph/ida-star.ts
+  - algorithms/ida-star
+  - catalogue/entries/ida-star.md
+  - src/kernels/graph/johnson-all-pairs.ts
+  - algorithms/johnson-all-pairs
+  - catalogue/entries/johnson-all-pairs.md
+  - src/kernels/graph/zero-one-bfs.ts
+  - algorithms/zero-one-bfs
+  - catalogue/entries/zero-one-bfs.md
+  - src/kernels/graph/auction-algorithm.ts
+  - algorithms/auction-algorithm
+  - catalogue/entries/auction-algorithm.md
+  - src/kernels/graph/circulation-with-demands.ts
+  - algorithms/circulation-with-demands
+  - catalogue/entries/circulation-with-demands.md
+  - src/kernels/graph/dinic-max-flow.ts
+  - algorithms/dinic-max-flow
+  - catalogue/entries/dinic-max-flow.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

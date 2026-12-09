@@ -78,7 +78,7 @@ describe('batches', () => {
     }
   });
 
-  it('keeps an engine together, pools small groups, and isolates an engine not yet built', () => {
+  it('keeps an engine together and pools small groups, in the order engine, shelf, id', () => {
     const e = (id: string, engine: string) => ({ id, engine });
     const entries = [
       ...range(25).map((i) => e(`g${i}`, 'graph')),
@@ -86,10 +86,22 @@ describe('batches', () => {
       ...range(3).map((i) => e(`s${i}`, 'string')),
       ...range(2).map((i) => e(`n${i}`, 'newengine')),
     ];
-    const out = wingBatches(entries, { min: 10, max: 20 }, new Set(['graph', 'string']));
+    const out = wingBatches(entries, { min: 10, max: 20 });
     expect(out.map((b: { engine: string; entries: unknown[] }) => [b.engine, b.entries.length]))
-      .toEqual([['graph', 13], ['graph', 12], ['newengine', 2], ['mixed', 7]]);
-    const one = wingBatches([e('a', 'custom')], { min: 10, max: 20 }, new Set());
+      .toEqual([['graph', 13], ['graph', 12], ['mixed', 9]]);
+    expect(out[2].entries.map((x: { id: string }) => x.id))
+      .toEqual(['c0', 'c1', 'c2', 'c3', 'n0', 'n1', 's0', 's1', 's2']);
+    // the input order does not matter: the cut sorts by engine, then shelf, then id
+    expect(wingBatches([...entries].reverse(), { min: 10, max: 20 })).toEqual(out);
+    // within an engine, the shelf orders before the id: neighbours on a shelf share a batch
+    const odd = (x: { id: string }) => Number(x.id.slice(1)) % 2 === 1;
+    const shelved = wingBatches(entries, { min: 10, max: 20 }, (x: { id: string }) => (odd(x) ? 0 : 1));
+    const graph = [...shelved[0].entries, ...shelved[1].entries];
+    expect(graph.slice(0, 12).every(odd)).toBe(true);
+    expect(graph.slice(12).some(odd)).toBe(false);
+    const engines = (b: { entries: { engine: string }[] }) => b.entries.map((x) => x.engine);
+    expect(engines(shelved[2])).toEqual(engines(out[2]));
+    const one = wingBatches([e('a', 'custom')], { min: 10, max: 20 });
     expect(one).toEqual([{ engine: 'custom', entries: [e('a', 'custom')] }]);
   });
 });
@@ -158,5 +170,81 @@ describe('the derived plan', () => {
     expect(p.issues[0].objective).toMatch(/^Build the hash engine/);
     expect(p.issues[0].scope).toContain('src/engines/hash');
     expect(p.issues[1].depends_on).toEqual([`IC-${wing}-hash-01`]);
+  });
+
+  it('a pooled batch holding an engine not yet built builds it', () => {
+    const wing = model.roots[0];
+    const at = (id: string, engine: string) => ({ id, engine, status: 'planned', path: [wing, 'y'] });
+    const entries = [at('a', 'custom'), at('b', 'quantum'), at('c', 'quantum')];
+    const p = derivePlan({ ...model, entries, capabilities: [] });
+    expect(p.issues.map((i: { id: string }) => i.id)).toEqual([`IC-${wing}-mixed-01`]);
+    expect(p.issues[0].objective).toMatch(/^Build the quantum engine/);
+    expect(p.issues[0].scope).toContain('src/engines/quantum');
+  });
+});
+
+describe('the derived plan is stable (an issue id names the same entries until they are done)', () => {
+  type Entry = { id: string; status: string; path: string[] };
+  type Issue = { id: string; objective: string; depends_on: string[] };
+  const members = (i: Issue) => i.objective.split(': ').pop()!.replace(/\.$/, '').split(', ');
+  const byId = (issues: Issue[]) => new Map(issues.map((i) => [i.id, members(i)]));
+  const backedSet = fullyBacked(model);
+  const isOpen = (x: Entry) => x.status === 'planned' || !backedSet.has(x.id);
+  const base = derivePlan(model);
+  const before = byId(base.issues);
+  // the model with every entry of `ids` live and backed by Rhai and Lean
+  const done = (ids: Set<string>) => ({
+    ...model,
+    entries: model.entries.map((x: Entry) => (ids.has(x.id) ? { ...x, status: 'live' } : x)),
+    capabilities: [...(model.capabilities ?? []), ...[...ids].map((id) => ({ id: `c.${id}`, rhai: id }))],
+    lean: [...(model.lean ?? []), ...ids],
+  });
+
+  it('two derivations of the same model give the same ids and members', () => {
+    expect(derivePlan(model)).toEqual(base);
+    const shuffled = { ...model, entries: [...model.entries].reverse() };
+    expect(byId(derivePlan(shuffled).issues)).toEqual(before);
+  });
+
+  it('finishing one batch leaves every other issue\'s id and members unchanged', () => {
+    // the first IC, the first IR and the last issue of the plan
+    const picks = [
+      base.issues.find((i: Issue) => i.id.startsWith('IC-')),
+      base.issues.find((i: Issue) => i.id.startsWith('IR-')),
+      base.issues.at(-1),
+    ]
+      .filter(Boolean) as Issue[];
+    expect(picks.length).toBeGreaterThan(0);
+    for (const pick of picks) {
+      const after = byId(derivePlan(done(new Set(members(pick)))).issues);
+      expect(after.has(pick.id), pick.id).toBe(false);
+      const rest = new Map([...before].filter(([id]) => id !== pick.id));
+      expect(after, pick.id).toEqual(rest);
+    }
+  });
+
+  it('every open entry is still named exactly once after a batch is done', () => {
+    const pick = base.issues[0] as Issue;
+    const next = done(new Set(members(pick)));
+    const backed = fullyBacked(next);
+    const named = derivePlan(next).issues.flatMap(members);
+    const want = next.entries.filter((x: Entry) => x.status === 'planned' || !backed.has(x.id))
+      .map((x: Entry) => x.id);
+    expect(named.sort()).toEqual(want.sort());
+    expect(new Set(named).size).toBe(named.length);
+    expect(model.entries.filter(isOpen).length - members(pick).length).toBe(named.length);
+  });
+
+  it('an IC batch whose entries go live unbacked becomes the IR issue of the same number', () => {
+    const ic = base.issues.find((i: Issue) => i.id.startsWith('IC-')) as Issue;
+    const ids = new Set(members(ic));
+    const live = {
+      ...model,
+      entries: model.entries.map((x: Entry) => (ids.has(x.id) ? { ...x, status: 'live' } : x)),
+    };
+    const after = byId(derivePlan(live).issues);
+    const [, wing, , n] = ic.id.match(/^IC-(.+)-([a-z]+)-(\d+)$/)!;
+    expect(after.has(ic.id)).toBe(false);
+    expect(after.get(`IR-${wing}-${n}`)).toEqual(expect.arrayContaining([...ids]));
   });
 });

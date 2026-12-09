@@ -6,13 +6,9 @@ title: "Physics: Rhai and Lean, batch 3"
 slug: physics-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: atmospheric-electricity, charged-particles, charges-and-field-lines, poisson-grid, self-energy, semiconductors, vector-calculus, lcr-network, amplitude-arrows, angular-momentum-coupling, bound-states, spin-precession, stern-gerlach-analyzers, tight-binding-chain, two-slit-amplitudes, two-slit-classical."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: charges-and-field-lines, poisson-grid, self-energy, semiconductors, vector-calculus, lcr-network, amplitude-arrows, angular-momentum-coupling, bound-states, spin-precession, stern-gerlach-analyzers, tight-binding-chain, two-slit-amplitudes, two-slit-classical, curved-spacetime, four-vectors."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/atmospheric-electricity
-  - catalogue/entries/atmospheric-electricity.md
-  - algorithms/charged-particles
-  - catalogue/entries/charged-particles.md
   - algorithms/charges-and-field-lines
   - catalogue/entries/charges-and-field-lines.md
   - algorithms/poisson-grid
@@ -41,6 +37,10 @@ scope:
   - catalogue/entries/two-slit-amplitudes.md
   - algorithms/two-slit-classical
   - catalogue/entries/two-slit-classical.md
+  - algorithms/curved-spacetime
+  - catalogue/entries/curved-spacetime.md
+  - algorithms/four-vectors
+  - catalogue/entries/four-vectors.md
 depends_on: []
 acceptance_criteria:
   - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).

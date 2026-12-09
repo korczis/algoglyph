@@ -6,39 +6,23 @@ title: "Graphs and networks: Rhai and Lean, batch 3"
 slug: graphs-and-networks-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: preflow-push, transport-investment, brandes-betweenness, centrality-comparison, effective-ownership, ego-network, label-propagation, louvain-leiden, pagerank, personalised-pagerank, spreading-activation, fibonacci-sphere, force-atlas2, geo-graph, sugiyama-layout."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: bellman-ford, credible-path, dag-shortest-paths, dijkstra, floyd-warshall, yen-k-shortest, bipartite-matching."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/preflow-push
-  - catalogue/entries/preflow-push.md
-  - algorithms/transport-investment
-  - catalogue/entries/transport-investment.md
-  - algorithms/brandes-betweenness
-  - catalogue/entries/brandes-betweenness.md
-  - algorithms/centrality-comparison
-  - catalogue/entries/centrality-comparison.md
-  - algorithms/effective-ownership
-  - catalogue/entries/effective-ownership.md
-  - algorithms/ego-network
-  - catalogue/entries/ego-network.md
-  - algorithms/label-propagation
-  - catalogue/entries/label-propagation.md
-  - algorithms/louvain-leiden
-  - catalogue/entries/louvain-leiden.md
-  - algorithms/pagerank
-  - catalogue/entries/pagerank.md
-  - algorithms/personalised-pagerank
-  - catalogue/entries/personalised-pagerank.md
-  - algorithms/spreading-activation
-  - catalogue/entries/spreading-activation.md
-  - algorithms/fibonacci-sphere
-  - catalogue/entries/fibonacci-sphere.md
-  - algorithms/force-atlas2
-  - catalogue/entries/force-atlas2.md
-  - algorithms/geo-graph
-  - catalogue/entries/geo-graph.md
-  - algorithms/sugiyama-layout
-  - catalogue/entries/sugiyama-layout.md
+  - algorithms/bellman-ford
+  - catalogue/entries/bellman-ford.md
+  - algorithms/credible-path
+  - catalogue/entries/credible-path.md
+  - algorithms/dag-shortest-paths
+  - catalogue/entries/dag-shortest-paths.md
+  - algorithms/dijkstra
+  - catalogue/entries/dijkstra.md
+  - algorithms/floyd-warshall
+  - catalogue/entries/floyd-warshall.md
+  - algorithms/yen-k-shortest
+  - catalogue/entries/yen-k-shortest.md
+  - algorithms/bipartite-matching
+  - catalogue/entries/bipartite-matching.md
 depends_on: []
 acceptance_criteria:
   - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).

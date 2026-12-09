@@ -6,37 +6,15 @@ title: "Strings and text: Rhai and Lean, batch 2"
 slug: strings-and-text-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: vigenere-cipher, blocking-sorted-neighbourhood, double-metaphone, fellegi-sunter, jaro-winkler, levenshtein-matrix, minhash-lsh, name-normalisation, simhash, source-family, trigram-similarity, union-find-entity-merge, diff3-merge, myers-diff."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: recursive-descent-parser, regex-nfa, bpe-tokenisation."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/vigenere-cipher
-  - catalogue/entries/vigenere-cipher.md
-  - algorithms/blocking-sorted-neighbourhood
-  - catalogue/entries/blocking-sorted-neighbourhood.md
-  - algorithms/double-metaphone
-  - catalogue/entries/double-metaphone.md
-  - algorithms/fellegi-sunter
-  - catalogue/entries/fellegi-sunter.md
-  - algorithms/jaro-winkler
-  - catalogue/entries/jaro-winkler.md
-  - algorithms/levenshtein-matrix
-  - catalogue/entries/levenshtein-matrix.md
-  - algorithms/minhash-lsh
-  - catalogue/entries/minhash-lsh.md
-  - algorithms/name-normalisation
-  - catalogue/entries/name-normalisation.md
-  - algorithms/simhash
-  - catalogue/entries/simhash.md
-  - algorithms/source-family
-  - catalogue/entries/source-family.md
-  - algorithms/trigram-similarity
-  - catalogue/entries/trigram-similarity.md
-  - algorithms/union-find-entity-merge
-  - catalogue/entries/union-find-entity-merge.md
-  - algorithms/diff3-merge
-  - catalogue/entries/diff3-merge.md
-  - algorithms/myers-diff
-  - catalogue/entries/myers-diff.md
+  - algorithms/recursive-descent-parser
+  - catalogue/entries/recursive-descent-parser.md
+  - algorithms/regex-nfa
+  - catalogue/entries/regex-nfa.md
+  - algorithms/bpe-tokenisation
+  - catalogue/entries/bpe-tokenisation.md
 depends_on: []
 acceptance_criteria:
   - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).

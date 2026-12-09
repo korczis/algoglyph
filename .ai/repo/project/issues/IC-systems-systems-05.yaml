@@ -6,60 +6,51 @@ title: "Distributed systems: batch 5, the systems plates"
 slug: distributed-systems-batch-5-systems-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: chandy-misra-haas-deadlock, mvcc, optimistic-concurrency-control, percolator, saga, serializable-snapshot-isolation, snapshot-isolation, three-phase-commit, timestamp-ordering, two-phase-commit, two-phase-locking, wait-die-wound-wait, aries-recovery, group-commit, leveled-compaction, log-structured-file-system, raid-parity."
+objective: "Make live, each with its Rhai package: rga-sequence-crdt, sloppy-quorum-hinted-handoff, viewstamped-replication, weighted-voting-quorums, zab-atomic-broadcast, aimd, bbr-congestion-control, codel, deficit-round-robin, gcra, leaky-bucket, sliding-window-rate-limit, tcp-cubic, tcp-slow-start."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/systems/chandy-misra-haas-deadlock.ts
-  - algorithms/chandy-misra-haas-deadlock
-  - catalogue/entries/chandy-misra-haas-deadlock.md
-  - src/kernels/systems/mvcc.ts
-  - algorithms/mvcc
-  - catalogue/entries/mvcc.md
-  - src/kernels/systems/optimistic-concurrency-control.ts
-  - algorithms/optimistic-concurrency-control
-  - catalogue/entries/optimistic-concurrency-control.md
-  - src/kernels/systems/percolator.ts
-  - algorithms/percolator
-  - catalogue/entries/percolator.md
-  - src/kernels/systems/saga.ts
-  - algorithms/saga
-  - catalogue/entries/saga.md
-  - src/kernels/systems/serializable-snapshot-isolation.ts
-  - algorithms/serializable-snapshot-isolation
-  - catalogue/entries/serializable-snapshot-isolation.md
-  - src/kernels/systems/snapshot-isolation.ts
-  - algorithms/snapshot-isolation
-  - catalogue/entries/snapshot-isolation.md
-  - src/kernels/systems/three-phase-commit.ts
-  - algorithms/three-phase-commit
-  - catalogue/entries/three-phase-commit.md
-  - src/kernels/systems/timestamp-ordering.ts
-  - algorithms/timestamp-ordering
-  - catalogue/entries/timestamp-ordering.md
-  - src/kernels/systems/two-phase-commit.ts
-  - algorithms/two-phase-commit
-  - catalogue/entries/two-phase-commit.md
-  - src/kernels/systems/two-phase-locking.ts
-  - algorithms/two-phase-locking
-  - catalogue/entries/two-phase-locking.md
-  - src/kernels/systems/wait-die-wound-wait.ts
-  - algorithms/wait-die-wound-wait
-  - catalogue/entries/wait-die-wound-wait.md
-  - src/kernels/systems/aries-recovery.ts
-  - algorithms/aries-recovery
-  - catalogue/entries/aries-recovery.md
-  - src/kernels/systems/group-commit.ts
-  - algorithms/group-commit
-  - catalogue/entries/group-commit.md
-  - src/kernels/systems/leveled-compaction.ts
-  - algorithms/leveled-compaction
-  - catalogue/entries/leveled-compaction.md
-  - src/kernels/systems/log-structured-file-system.ts
-  - algorithms/log-structured-file-system
-  - catalogue/entries/log-structured-file-system.md
-  - src/kernels/systems/raid-parity.ts
-  - algorithms/raid-parity
-  - catalogue/entries/raid-parity.md
+  - src/kernels/systems/rga-sequence-crdt.ts
+  - algorithms/rga-sequence-crdt
+  - catalogue/entries/rga-sequence-crdt.md
+  - src/kernels/systems/sloppy-quorum-hinted-handoff.ts
+  - algorithms/sloppy-quorum-hinted-handoff
+  - catalogue/entries/sloppy-quorum-hinted-handoff.md
+  - src/kernels/systems/viewstamped-replication.ts
+  - algorithms/viewstamped-replication
+  - catalogue/entries/viewstamped-replication.md
+  - src/kernels/systems/weighted-voting-quorums.ts
+  - algorithms/weighted-voting-quorums
+  - catalogue/entries/weighted-voting-quorums.md
+  - src/kernels/systems/zab-atomic-broadcast.ts
+  - algorithms/zab-atomic-broadcast
+  - catalogue/entries/zab-atomic-broadcast.md
+  - src/kernels/systems/aimd.ts
+  - algorithms/aimd
+  - catalogue/entries/aimd.md
+  - src/kernels/systems/bbr-congestion-control.ts
+  - algorithms/bbr-congestion-control
+  - catalogue/entries/bbr-congestion-control.md
+  - src/kernels/systems/codel.ts
+  - algorithms/codel
+  - catalogue/entries/codel.md
+  - src/kernels/systems/deficit-round-robin.ts
+  - algorithms/deficit-round-robin
+  - catalogue/entries/deficit-round-robin.md
+  - src/kernels/systems/gcra.ts
+  - algorithms/gcra
+  - catalogue/entries/gcra.md
+  - src/kernels/systems/leaky-bucket.ts
+  - algorithms/leaky-bucket
+  - catalogue/entries/leaky-bucket.md
+  - src/kernels/systems/sliding-window-rate-limit.ts
+  - algorithms/sliding-window-rate-limit
+  - catalogue/entries/sliding-window-rate-limit.md
+  - src/kernels/systems/tcp-cubic.ts
+  - algorithms/tcp-cubic
+  - catalogue/entries/tcp-cubic.md
+  - src/kernels/systems/tcp-slow-start.ts
+  - algorithms/tcp-slow-start
+  - catalogue/entries/tcp-slow-start.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
