@@ -6,11 +6,9 @@ title: "Sorting and selection: Rhai and Lean, batch 6"
 slug: sorting-and-selection-rhai-packages-batch-6
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: ips4o, mapreduce-sort, parallel-counting-sort, parallel-merge-sort, parallel-quicksort, parallel-radix-sort, parallel-samplesort, ps4o, psrs, samplesort, terasort, balanced-multiway-merge, buffer-tree-sort, cascade-merge-sort, external-bucket-sort, external-merge-sort, external-quicksort, external-radix-sort, external-samplesort, funnel-sort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: mapreduce-sort, parallel-counting-sort, parallel-merge-sort, parallel-quicksort, parallel-radix-sort, parallel-samplesort, ps4o, psrs, samplesort, terasort, balanced-multiway-merge, buffer-tree-sort, cascade-merge-sort, external-bucket-sort, external-merge-sort, external-quicksort, external-radix-sort, external-samplesort, funnel-sort, oscillating-merge-sort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/ips4o
-  - catalogue/entries/ips4o.md
   - algorithms/mapreduce-sort
   - catalogue/entries/mapreduce-sort.md
   - algorithms/parallel-counting-sort
@@ -49,9 +47,11 @@ scope:
   - catalogue/entries/external-samplesort.md
   - algorithms/funnel-sort
   - catalogue/entries/funnel-sort.md
+  - algorithms/oscillating-merge-sort
+  - catalogue/entries/oscillating-merge-sort.md
 depends_on: []
 acceptance_criteria:
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

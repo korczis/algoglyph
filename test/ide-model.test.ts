@@ -27,6 +27,13 @@ describe('the outline of a file', () => {
   it('lists Rhai functions, wasm functions and top-level YAML keys', () => {
     expect(outline('fn run(input) {}\nprivate fn helper() {}', 'rhai').map((s) => s.name)).toEqual(['run', 'helper']);
     expect(outline('(module\n  (func $ag_x_run (export "x"))', 'wat')).toEqual([{ name: 'ag_x_run', kind: 'func', line: 2, depth: 1 }]);
+    expect(outline('namespace A.B\n\n@[simp] theorem t_t (a : Nat) : a = a := rfl\ndef f := 1\nprivate lemma g\' : True := trivial', 'lean'))
+      .toEqual([
+        { name: 'A.B', kind: 'namespace', line: 1, depth: 0 },
+        { name: 't_t', kind: 'theorem', line: 3, depth: 0 },
+        { name: 'f', kind: 'def', line: 4, depth: 0 },
+        { name: "g'", kind: 'lemma', line: 5, depth: 0 },
+      ]);
     expect(outline('id: 1\nlist:\n  nested: 2\n', 'yaml')).toEqual([{ name: 'id', kind: 'key', line: 1, depth: 0 }, { name: 'list', kind: 'key', line: 2, depth: 0 }]);
   });
 

@@ -6,11 +6,9 @@ title: "Sorting and selection: Rhai and Lean, batch 4"
 slug: sorting-and-selection-rhai-packages-batch-4
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: american-flag-sort, binary-quicksort, burstsort, counting-sort, kirkpatrick-reisch-sort, lsd-radix-sort, msd-radix-sort, postman-sort, skasort, spreadsort, three-way-radix-quicksort, address-calculation-sort, bucket-sort, flashsort, interpolation-sort, learnedsort, pigeonhole-sort, proxmap-sort, blitsort, crumsort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: binary-quicksort, burstsort, counting-sort, kirkpatrick-reisch-sort, lsd-radix-sort, msd-radix-sort, postman-sort, skasort, spreadsort, three-way-radix-quicksort, address-calculation-sort, bucket-sort, flashsort, interpolation-sort, learnedsort, pigeonhole-sort, proxmap-sort, blitsort, crumsort, fluxsort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/american-flag-sort
-  - catalogue/entries/american-flag-sort.md
   - algorithms/binary-quicksort
   - catalogue/entries/binary-quicksort.md
   - algorithms/burstsort
@@ -49,9 +47,11 @@ scope:
   - catalogue/entries/blitsort.md
   - algorithms/crumsort
   - catalogue/entries/crumsort.md
+  - algorithms/fluxsort
+  - catalogue/entries/fluxsort.md
 depends_on: []
 acceptance_criteria:
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

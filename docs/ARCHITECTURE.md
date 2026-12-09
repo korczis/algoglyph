@@ -534,7 +534,9 @@ and its sources, and every link and badge on the way is derived when the site is
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
   file whose header names its generator is derived, a tool file is derived by
   `scripts/lib/vite-mcp-routes.mjs`, a listing is WASM, the plate as the tab runs it is dynamic,
-  and a Lean 4 file is listed when one exists ("no proof yet" otherwise).
+  and a Lean 4 file is listed when one exists ("no proof yet" otherwise): the plate's
+  `algorithms/<id>/algorithm.lean`, highlighted by the Lean grammar and outlined by its theorems
+  (see Proofs below).
 - **The bar.** `virtual:code-docs` hands the page each plate's tools and non-default docs;
   `codeDocsBar` (`src/ide/links.ts`) turns them into the links on the plate page, or "Not
   callable via MCP yet" when no tool computes the plate.
@@ -551,6 +553,29 @@ and its sources, and every link and badge on the way is derived when the site is
 - **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
   and runs against production with `--url`.
+
+### Proofs
+
+Rule `project.lean-proofs`. An algorithm folder may hold `algorithm.lean`: a Lean 4 definition of
+the algorithm and theorems about it, under a header that lists what is proved and what is not.
+
+- **The build.** `lakefile.lean` at the root is a Lake package with one library whose one glob,
+  `Glob.submodules `algorithms`, takes every `.lean` file under `algorithms/` (the module
+  `algorithms.«euclid-gcd».algorithm` is `algorithms/euclid-gcd/algorithm.lean`), with
+  warnings as errors. `lean-toolchain` pins the compiler, which elan fetches; Lake's output is
+  the ignored `.lake/`. No dependency: the proofs use Lean's core library only.
+- **The gate.** `scripts/lean.mjs` refuses a running compiler other than the pin, scans each
+  file (comments and strings blanked by `scripts/lib/lean.mjs`) for `sorry`, `admit`, `axiom`,
+  `native_decide` and options that weaken the build, checks each header (a `# Title`, a
+  "Proved" list whose theorem names the file declares, a "Not proved" list that names
+  `algorithm.rhai`), builds, and runs a generated Lean program that asks `collectAxioms` about
+  every declaration of every proof module, refusing any axiom beyond `propext`,
+  `Classical.choice` and `Quot.sound`. `--check` stops before the build (the pre-commit hook);
+  `--negative-control` plants a `sorry` in a copy and requires each of the scan, the build and
+  the audit to refuse it.
+- **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
+  equal, and every header says so. The README's list of proofs and their theorems is a derived
+  region from the same reading.
 
 ## Pacing
 
@@ -861,6 +886,8 @@ just readme                        # regenerate the README's derived regions
 just facts                         # no hand-typed counts, plate numbers or dangling links
 just facts-rs                      # the same gate, Rust port with the Rhai checks
 just test-rs                       # every crate's tests, the port's equivalence included
+just lean                          # the Lean 4 proofs: pin, scan, headers, build, axiom audit
+just lean check                    # the same without the build
 just verify                        # everything CI runs, in CI's order
 ```
 
@@ -881,4 +908,5 @@ just verify                        # everything CI runs, in CI's order
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | `project.plate-code-and-docs` | `test/ide-*.test.ts` (the derivation on a fixture tree and the repository, the wasm reader, the grammars, the bar, the linker, the renderer), the build's refusal of a tool it did not emit, the browser gate's `ide` section (every Rhai plate and one per wing: the bar, the docs, the bytes, the run) | verify, CI before every deploy, against production with `--url` |
+| `project.lean-proofs` | `scripts/lean.mjs` (the pin, the scan, the headers, `lake build` with warnings as errors, the `collectAxioms` audit) and its `--negative-control`; `test/lean-gate.test.ts`; the Lean grammar and outline tests; the browser gate's `ide` section opening each proof | pre-commit (`--check`), verify, CI's `Lean 4 proofs` job before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |

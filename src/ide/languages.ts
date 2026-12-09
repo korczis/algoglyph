@@ -1,6 +1,6 @@
 // The languages the IDE highlights (ADR 0019): Rhai (the cell editor's grammar,
-// src/livebook/editor.ts), JSON (Lezer's), and TypeScript, Rust, the wasm text format, YAML and
-// Markdown as small line tokenizers. The C-family ones come from one tokenizer made per language
+// src/livebook/editor.ts), JSON (Lezer's), and TypeScript, Rust, the wasm text format, YAML,
+// Markdown and Lean 4 (the proofs, rule project.lean-proofs) as small line tokenizers. The C-family ones come from one tokenizer made per language
 // by its words, so a fix to strings or comments fixes them all. The same parsers highlight the
 // code blocks of a rendered document (highlightToHtml), so a block and a tab look alike. Tokens
 // carry the `tok-*` classes app.css styles for light and dark.
@@ -138,6 +138,60 @@ const watToken = (() => {
 
 export interface LineState { fence: boolean; front: boolean; line: number }
 
+/** Lean 4's command and term keywords; `sorry` and `admit` are marked invalid, as the gate refuses them. */
+export const LEAN_KEYWORDS: readonly string[] = ['abbrev', 'at', 'by', 'calc', 'class', 'decreasing_by', 'def', 'deriving',
+  'do', 'else', 'end', 'example', 'from', 'fun', 'have', 'if', 'import', 'in', 'induction', 'inductive', 'instance',
+  'lemma', 'let', 'match', 'mutual', 'namespace', 'noncomputable', 'open', 'private', 'protected', 'section', 'show',
+  'structure', 'suffices', 'termination_by', 'then', 'theorem', 'universe', 'variable', 'where', 'with'];
+/** Tactics a proof reads by. */
+export const LEAN_TACTICS: readonly string[] = ['apply', 'assumption', 'cases', 'constructor', 'contradiction', 'decide',
+  'exact', 'exact_mod_cast', 'exfalso', 'ext', 'funext', 'generalizing', 'grind', 'intro', 'intros', 'next', 'obtain',
+  'omega', 'push_cast', 'rcases', 'refine', 'rfl', 'rintro', 'rw', 'simp', 'simp_all', 'simpa', 'split', 'subst',
+  'trivial', 'unfold', 'using'];
+
+/** Lean 4: nested `/- -/` comments, `--` lines, strings, `@[attributes]`, «names», `quoted names, unicode operators. */
+export function leanToken(stream: StringStream, st: CLikeState): string | null {
+  if (st.comment > 0) {
+    while (!stream.eol()) {
+      if (stream.match('/-')) st.comment++;
+      else if (stream.match('-/')) { st.comment--; if (st.comment === 0) break; } else stream.next();
+    }
+    return 'comment';
+  }
+  if (st.str) {
+    let esc = false;
+    let ch: string | void;
+    while ((ch = stream.next()) !== undefined) {
+      if (ch === '"' && !esc) { st.str = null; break; }
+      esc = !esc && ch === '\\';
+    }
+    return 'string';
+  }
+  if (stream.eatSpace()) return null;
+  if (stream.match('--')) { stream.skipToEnd(); return 'comment'; }
+  if (stream.match('/-')) { st.comment = 1; return leanToken(stream, st); }
+  if (stream.match(/^@\[[^\]]*\]?/)) return 'meta';
+  if (stream.match(/^«[^»]*»?/)) return 'variableName';
+  if (stream.peek() === '"') { stream.next(); st.str = '"'; return leanToken(stream, st); }
+  if (stream.match(/^'(\\.|[^'\\])'/)) return 'string';
+  if (stream.match(/^`+[\p{L}_][\p{L}\p{N}_'.]*/u)) return 'atom';
+  if (stream.match(/^0x[0-9a-fA-F]+|^\d+(\.\d+)?/)) return 'number';
+  if (stream.match(/^[λ∀∃¬∧∨→←↔≤≥≠∣·⟨⟩∘×∈∉⊆∪∩]|^(:=|=>|->|<-|<->|\|>|<\||[-+*/%<>=!&|^~?:])/)) {
+    return /^[⟨⟩]$/.test(stream.current()) ? 'bracket' : 'operator';
+  }
+  if (stream.match(/^[\p{L}_][\p{L}\p{N}_'!?]*(\.[\p{L}_][\p{L}\p{N}_'!?]*)*/u)) {
+    const w = stream.current();
+    if (w === 'sorry' || w === 'admit') return 'invalid';
+    if (LEAN_KEYWORDS.includes(w)) return 'keyword';
+    if (LEAN_TACTICS.includes(w)) return 'macroName';
+    if (['True', 'False', 'true', 'false'].includes(w)) return 'atom';
+    const last = w.split('.').at(-1)!;
+    return /^[A-Z]/.test(last) ? 'typeName' : 'variableName';
+  }
+  const ch = stream.next()!;
+  return /[{}()[\]]/.test(ch) ? 'bracket' : 'punctuation';
+}
+
 /** YAML: comments, keys, strings, numbers, atoms. */
 export function yamlToken(stream: StringStream): string | null {
   if (stream.sol() && stream.match(/^---\s*$/)) return 'meta';
@@ -189,6 +243,10 @@ export const wat = StreamLanguage.define<CLikeState>({
   languageData: { commentTokens: { line: ';;' } },
 });
 export const yaml = StreamLanguage.define<Record<string, never>>({ name: 'yaml', startState: () => ({}), token: (s) => yamlToken(s) });
+export const lean = StreamLanguage.define<CLikeState>({
+  name: 'lean', startState: () => ({ comment: 0, str: null, raw: 0 }), token: leanToken,
+  languageData: { commentTokens: { line: '--', block: { open: '/-', close: '-/' } } },
+});
 export const markdown = StreamLanguage.define<LineState>({
   name: 'markdown', startState: () => ({ fence: false, front: false, line: 0 }), token: markdownToken,
 });
@@ -202,6 +260,7 @@ export function languageOf(lang: Lang): StreamLanguage<unknown> | typeof jsonLan
     case 'wat': return wat as StreamLanguage<unknown>;
     case 'yaml': return yaml as StreamLanguage<unknown>;
     case 'markdown': return markdown as StreamLanguage<unknown>;
+    case 'lean': return lean as StreamLanguage<unknown>;
     case 'json': return jsonLanguage;
     default: return null;
   }
@@ -217,6 +276,7 @@ export function fenceLang(info: string): Lang {
   if (['yaml', 'yml'].includes(w)) return 'yaml';
   if (['md', 'markdown'].includes(w)) return 'markdown';
   if (['wat', 'wasm'].includes(w)) return 'wat';
+  if (['lean', 'lean4'].includes(w)) return 'lean';
   return 'text';
 }
 
