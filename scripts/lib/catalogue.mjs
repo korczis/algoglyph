@@ -736,6 +736,11 @@ export function loadCatalogue(root, { code = true } = {}) {
     model: {
       labMin: LAB_MIN,
       shape: shapeRead.shape,
+      // the entries a Lean 4 file backs: algorithms/<id>/algorithm.lean (ADR 0020), the path the
+      // IDE's Lean 4 tab finds by the entry's id (src/ide/sources.ts)
+      lean: existsSync(join(root, 'algorithms'))
+        ? readdirSync(join(root, 'algorithms')).filter((d) => existsSync(join(root, 'algorithms', d, 'algorithm.lean')))
+        : [],
       facets,
       relationTypes: [...relTypes.values()],
       nodes,

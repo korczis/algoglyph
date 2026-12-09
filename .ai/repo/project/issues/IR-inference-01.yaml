@@ -2,15 +2,17 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-inference-01
 milestone: MC-inference
-title: "Evidence and decisions: Rhai packages, batch 1"
+title: "Evidence and decisions: Rhai and Lean, batch 1"
 slug: evidence-and-decisions-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: ach-matrix, dempster-shafer, noisy-or, transitive-support, isotonic-calibration, shapley-values, sobol-indices, tornado-sensitivity, pareto-front, topsis, base-rate-roc, bootstrap-ci, conformal-intervals, mc-verdict-stability, pert-monte-carlo, var-cvar, hegselmann-krause, sir-cascade."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: ach-matrix, bayes-update, dempster-shafer, noisy-or, transitive-support, isotonic-calibration, shapley-values, sobol-indices, tornado-sensitivity, pareto-front, topsis, base-rate-roc, bootstrap-ci, conformal-intervals, mc-verdict-stability, pert-monte-carlo, var-cvar, hegselmann-krause, sir-cascade."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/ach-matrix
   - catalogue/entries/ach-matrix.md
+  - algorithms/bayes-update
+  - catalogue/entries/bayes-update.md
   - algorithms/dempster-shafer
   - catalogue/entries/dempster-shafer.md
   - algorithms/noisy-or
@@ -47,7 +49,7 @@ scope:
   - catalogue/entries/sir-cascade.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

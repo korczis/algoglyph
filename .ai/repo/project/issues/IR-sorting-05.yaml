@@ -2,13 +2,19 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-sorting-05
 milestone: MC-sorting
-title: "Sorting and selection: Rhai packages, batch 5"
+title: "Sorting and selection: Rhai and Lean, batch 5"
 slug: sorting-and-selection-rhai-packages-batch-5
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: octosort, quickxsort, weavesort, wolfsort, aks-sorting-network, batcher-merge-exchange, bitonic-sort, columnsort, gpu-bitonic-sort, pairwise-sorting-network, perfect-shuffle-merge, shear-sort, simd-sorting-network, zig-zag-sort, enumeration-sort, gpu-merge-sort, gpu-radix-sort, ips4o, mapreduce-sort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: fluxsort, ford-johnson, introsort, octosort, quickxsort, weavesort, wolfsort, aks-sorting-network, batcher-merge-exchange, bitonic-sort, columnsort, gpu-bitonic-sort, pairwise-sorting-network, perfect-shuffle-merge, shear-sort, simd-sorting-network, zig-zag-sort, enumeration-sort, gpu-merge-sort, gpu-radix-sort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/fluxsort
+  - catalogue/entries/fluxsort.md
+  - algorithms/ford-johnson
+  - catalogue/entries/ford-johnson.md
+  - algorithms/introsort
+  - catalogue/entries/introsort.md
   - algorithms/octosort
   - catalogue/entries/octosort.md
   - algorithms/quickxsort
@@ -43,13 +49,9 @@ scope:
   - catalogue/entries/gpu-merge-sort.md
   - algorithms/gpu-radix-sort
   - catalogue/entries/gpu-radix-sort.md
-  - algorithms/ips4o
-  - catalogue/entries/ips4o.md
-  - algorithms/mapreduce-sort
-  - catalogue/entries/mapreduce-sort.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

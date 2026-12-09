@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
-import { derivePlan, rhaiBacked, wingBatches } from '../scripts/lib/plan.mjs';
+import { derivePlan, fullyBacked, rhaiBacked, wingBatches } from '../scripts/lib/plan.mjs';
 import { balancedBatches, checkShape, loadShape, wingSizeErrors } from '../scripts/lib/shape.mjs';
 
 const root = resolve(__dirname, '..');
@@ -16,6 +16,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 describe('config/catalogue.yaml', () => {
   it('the repository file is sound and the catalogue keeps it', () => {
     expect(loadShape(root).errors).toEqual([]);
+    expect(loadShape(root).shape).toBeDefined();
     expect(errors).toEqual([]);
     expect(model.shape.batch.max).toBeGreaterThanOrEqual(model.shape.batch.min);
   });
@@ -28,9 +29,9 @@ describe('config/catalogue.yaml', () => {
     expect(bad.some((e: string) => e.includes('batch needs whole positive'))).toBe(true);
   });
 
-  it('a missing or unparsable file is an error, not a default', () => {
+  it('a tree without the file has no bounds; an unparsable file is an error, not a default', () => {
     const dir = mkdtempSync(join(tmpdir(), 'shape-'));
-    expect(loadShape(dir).errors).toEqual(['config/catalogue.yaml: missing']);
+    expect(loadShape(dir)).toEqual({ errors: [], shape: undefined });
     mkdirSync(join(dir, 'config'));
     writeFileSync(join(dir, 'config/catalogue.yaml'), 'wing: [unclosed');
     const r = loadShape(dir);
@@ -93,8 +94,8 @@ describe('batches', () => {
 describe('the derived plan', () => {
   const { milestones, issues } = derivePlan(model);
 
-  it('names every planned entry and every live entry without a Rhai package exactly once', () => {
-    const backed = rhaiBacked(model);
+  it('names every planned entry and every live entry not backed by Rhai and Lean exactly once', () => {
+    const backed = fullyBacked(model);
     const named = issues.flatMap((i: { objective: string }) => i.objective.split(': ').pop()!
       .replace(/\.$/, '').split(', '));
     const want = model.entries
@@ -133,8 +134,17 @@ describe('the derived plan', () => {
       entries: model.entries.filter((x: { path: string[] }) => x.path[0] === model.roots[0])
         .map((x: object) => ({ ...x, status: 'live' })),
       capabilities: model.entries.map((x: { id: string }) => ({ id: `c.${x.id}`, rhai: x.id })),
+      lean: model.entries.map((x: { id: string }) => x.id),
     };
     expect(derivePlan(done)).toEqual({ milestones: [], issues: [] });
+  });
+
+  it('Rhai alone does not back an entry; Rhai and Lean together do', () => {
+    const caps = [{ id: 'a', rhai: 'x' }, { id: 'b', rhai: 'y' }, { id: 'c' }];
+    expect([...rhaiBacked({ capabilities: caps })]).toEqual(['x', 'y']);
+    expect([...fullyBacked({ capabilities: caps, lean: ['y', 'z'] })]).toEqual(['y']);
+    expect([...fullyBacked({ capabilities: caps })]).toEqual([]);
+    expect([...rhaiBacked({})]).toEqual([]);
   });
 
   it('the first batch of an engine with no live entry builds it, later ones depend on it', () => {

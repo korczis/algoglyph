@@ -2,13 +2,17 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-sorting-03
 milestone: MC-sorting
-title: "Sorting and selection: Rhai packages, batch 3"
+title: "Sorting and selection: Rhai and Lean, batch 3"
 slug: sorting-and-selection-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: mergesort-top-down, peeksort, powersort, quadsort, shiverssort, strand-sort, symmerge-based-sort, timsort, wikisort, binary-heap, binomial-queue, bottom-up-heapsort, d-ary-heapsort, poplar-sort, smoothsort, tournament-sort, weak-heapsort, american-flag-sort, binary-quicksort, burstsort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: mergesort-bottom-up, mergesort-natural, mergesort-top-down, peeksort, powersort, quadsort, shiverssort, strand-sort, symmerge-based-sort, timsort, wikisort, binary-heap, binomial-queue, bottom-up-heapsort, d-ary-heapsort, heapsort, poplar-sort, smoothsort, tournament-sort, weak-heapsort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/mergesort-bottom-up
+  - catalogue/entries/mergesort-bottom-up.md
+  - algorithms/mergesort-natural
+  - catalogue/entries/mergesort-natural.md
   - algorithms/mergesort-top-down
   - catalogue/entries/mergesort-top-down.md
   - algorithms/peeksort
@@ -35,6 +39,8 @@ scope:
   - catalogue/entries/bottom-up-heapsort.md
   - algorithms/d-ary-heapsort
   - catalogue/entries/d-ary-heapsort.md
+  - algorithms/heapsort
+  - catalogue/entries/heapsort.md
   - algorithms/poplar-sort
   - catalogue/entries/poplar-sort.md
   - algorithms/smoothsort
@@ -43,15 +49,9 @@ scope:
   - catalogue/entries/tournament-sort.md
   - algorithms/weak-heapsort
   - catalogue/entries/weak-heapsort.md
-  - algorithms/american-flag-sort
-  - catalogue/entries/american-flag-sort.md
-  - algorithms/binary-quicksort
-  - catalogue/entries/binary-quicksort.md
-  - algorithms/burstsort
-  - catalogue/entries/burstsort.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

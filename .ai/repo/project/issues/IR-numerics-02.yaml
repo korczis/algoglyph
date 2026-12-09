@@ -2,15 +2,13 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-numerics-02
 milestone: MC-numerics
-title: "Numbers and computation: Rhai packages, batch 2"
+title: "Numbers and computation: Rhai and Lean, batch 2"
 slug: numbers-and-computation-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: least-squares, polynomial-interpolation, finite-differences, adaptive-quadrature, simpson-quadrature, particle-swarm, pick-path-routing, simplex-method, simulated-annealing, collatz-coral, mandelbrot-julia."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: polynomial-interpolation, finite-differences, adaptive-quadrature, simpson-quadrature, particle-swarm, pick-path-routing, simplex-method, simulated-annealing, collatz-coral, euclid-gcd, sieve-of-eratosthenes, mandelbrot-julia."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/least-squares
-  - catalogue/entries/least-squares.md
   - algorithms/polynomial-interpolation
   - catalogue/entries/polynomial-interpolation.md
   - algorithms/finite-differences
@@ -29,11 +27,15 @@ scope:
   - catalogue/entries/simulated-annealing.md
   - algorithms/collatz-coral
   - catalogue/entries/collatz-coral.md
+  - algorithms/euclid-gcd
+  - catalogue/entries/euclid-gcd.md
+  - algorithms/sieve-of-eratosthenes
+  - catalogue/entries/sieve-of-eratosthenes.md
   - algorithms/mandelbrot-julia
   - catalogue/entries/mandelbrot-julia.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

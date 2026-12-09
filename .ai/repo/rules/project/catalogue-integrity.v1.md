@@ -40,7 +40,7 @@ keeps private names and locators out of it.
 - Every wing holds between `wing.min` and `wing.max` entries of `config/catalogue.yaml`, live
   and planned together (ADR 0020); its roadmap is its planned entries, never a second list.
 - The milestones `MC-*` and issues `IC-*` (planned entries made live) and `IR-*` (live entries
-  given their Rhai package) of `.ai/repo/project` are derived by
+  given their Rhai package and Lean 4 file) of `.ai/repo/project` are derived by
   `npm run catalogue -- plan --write`, one issue per batch of at most `batch.max` entries;
   Majordomus keeps their plan state, nothing else edits their derived keys.
 

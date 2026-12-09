@@ -23,10 +23,14 @@ export function checkShape(m) {
   return errors;
 }
 
-/** The checked shape of the repository at `root`, or the errors that refuse it. */
+/**
+ * The checked shape of the repository at `root`, or the errors that refuse it. A tree without the
+ * file (a test fixture's catalogue) has no shape and no bounds; this repository's own file is
+ * required by test/catalogue-shape.test.ts.
+ */
 export function loadShape(root) {
   const file = join(root, SHAPE_FILE);
-  if (!existsSync(file)) return { errors: [`${SHAPE_FILE}: missing`], shape: undefined };
+  if (!existsSync(file)) return { errors: [], shape: undefined };
   let doc;
   try {
     doc = parse(readFileSync(file, 'utf8'));

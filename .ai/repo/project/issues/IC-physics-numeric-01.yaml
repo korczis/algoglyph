@@ -67,7 +67,7 @@ depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai with fn example, fn run and fn check, its README derived (just algorithms readme).
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

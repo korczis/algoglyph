@@ -26,6 +26,8 @@ The owner, in session a742f32d-4950-4fbc-8995-2a583ab91390 on 2026-12-09, verbat
 - "cilem je aby to mohlo na mesh mohlo bezet in batches of 10-20 without need for human in loop"
 - "vse je dokumentovane v .ai"
 - "idempotentni derived / inffered / dynamic / generic / wasm / webmcp algorithm"
+- "kazdy jeden algorithm musi mit rhai + lean + napojeni derivced/infered/dynamic/generic na
+  ide/api/mcp"
 - "chci proste jako by union rozsahu toho co jiz mame, at je vse unifikovane, v plnem rozssahu,
   stejna kvalita, data driven, components"
 
@@ -55,9 +57,12 @@ entries with Rhai packages.
    of a longer list holds at least half of it: `IC-<wing>-<engine>-<nn>` make planned entries live
    with their Rhai package, `IR-<wing>-<nn>` back live entries that have none. Small engine groups
    of a wing are pooled into a mixed batch. Scopes are disjoint, so batches run in parallel.
-4. **Rhai-backed means one package per entry.** A live entry is finished when
-   `algorithms/<id>/algorithm.rhai` names it in `meta().entry` (ADR 0015); `npm run catalogue --
-   unbacked` lists the live entries that are not, and `stats` counts them per wing.
+4. **Backed means Rhai and Lean.** A live entry is finished when `algorithms/<id>/algorithm.rhai`
+   names it in `meta().entry` (ADR 0015) and `algorithms/<id>/algorithm.lean` states in Lean 4
+   what its `fn check` asserts, with the proof or an explicit `sorry` named in the batch's
+   evidence. The IDE (ADR 0019) finds both by the entry's id, and the package is served on every
+   interface (MCP, WebMCP, HTTP, CLI, WebAssembly). `npm run catalogue -- unbacked` lists the live
+   entries missing either, and `stats` counts Rhai and Lean per wing.
 5. **No person in the loop.** A mesh worker takes the next ready issue (`majordomus plan next`),
    follows `.ai/repo/workflows/catalogue-batch.md` and lands it through the integration queue.
    The gates decide, not a reviewer's patience: the catalogue check, the algorithm README check,

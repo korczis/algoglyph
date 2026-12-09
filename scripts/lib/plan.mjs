@@ -9,9 +9,15 @@ const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const pad = (n) => String(n).padStart(2, '0');
 
-/** The entries an id set names that a Rhai package backs: a package whose meta() names it. */
+/** The entries a Rhai package backs: a package whose meta() names it. */
 export function rhaiBacked(model) {
   return new Set((model.capabilities ?? []).map((c) => c.rhai).filter(Boolean));
+}
+
+/** The entries backed on both sides (ADR 0020): a Rhai package and a Lean 4 file. */
+export function fullyBacked(model) {
+  const lean = new Set(model.lean ?? []);
+  return new Set([...rhaiBacked(model)].filter((id) => lean.has(id)));
 }
 
 /**
@@ -40,11 +46,14 @@ const scopeOf = (e) => [
   `algorithms/${e.id}`,
   `catalogue/entries/${e.id}.md`,
 ];
+const RHAI_LEAN = 'Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) '
+  + 'and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; '
+  + 'both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).';
 
 /** The plan the catalogue implies: a milestone per unfinished wing, an issue per batch. */
 export function derivePlan(model) {
   const batch = model.shape?.batch ?? { min: 10, max: 20 };
-  const backed = rhaiBacked(model);
+  const backed = fullyBacked(model);
   const order = new Map(model.nodes.map((n, i) => [n.key, i]));
   const shelfOrder = (a, b) => (order.get(a.path.join('/')) ?? 0) - (order.get(b.path.join('/')) ?? 0)
     || a.id.localeCompare(b.id);
@@ -62,15 +71,15 @@ export function derivePlan(model) {
     const mid = `MC-${wingKey}`;
     milestones.push({
       id: mid,
-      title: `${wing.title}: every catalogued algorithm runs, Rhai-backed`,
+      title: `${wing.title}: every catalogued algorithm runs, Rhai- and Lean-backed`,
       slug: slug(`${wing.title} every catalogued algorithm runs`),
       order: 100 + wi,
       priority: 'p2',
       // no count here: a number in a stored file is a copy; the list is derived where it is read
-      problem: `Algorithms of the ${wing.title} wing are catalogued and not yet running, or run without a Rhai package: `
+      problem: `Algorithms of the ${wing.title} wing are catalogued and not yet running, or run without a Rhai package and a Lean 4 file: `
         + `npm run catalogue -- list --under ${wingKey} --status planned, npm run catalogue -- unbacked --under ${wingKey}.`,
       outcome: `Every entry under ${wingKey}/ is live, tested by its engine's harness and in the browser gate, `
-        + 'and backed by its Rhai package (algorithms/<id>/algorithm.rhai: MCP, WebMCP, WebAssembly and CLI).',
+        + 'and backed by its Rhai package and Lean 4 file (algorithms/<id>/algorithm.rhai and algorithm.lean: IDE, MCP, WebMCP, WebAssembly, CLI).',
       acceptance_criteria: [
         `npm run catalogue -- list --under ${wingKey} --status planned prints nothing.`,
         `npm run catalogue -- unbacked --under ${wingKey} prints nothing.`,
@@ -101,7 +110,7 @@ export function derivePlan(model) {
         acceptance_criteria: [
           'Every entry named in the objective has status live, and its kernel or plate exists.',
           'Its readouts are counted from its own run and its harness tests compare with an independent reference.',
-          'Each has algorithms/<id>/algorithm.rhai with fn example, fn run and fn check, its README derived (just algorithms readme).',
+          RHAI_LEAN,
           'Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).',
           'npm run verify passes.',
         ],
@@ -114,16 +123,16 @@ export function derivePlan(model) {
       issues.push({
         id: `IR-${wingKey}-${pad(i + 1)}`,
         milestone: mid,
-        title: `${wing.title}: Rhai packages, batch ${i + 1}`,
+        title: `${wing.title}: Rhai and Lean, batch ${i + 1}`,
         slug: slug(`${wing.title} rhai packages batch ${i + 1}`),
         priority: 'p2',
         profile: 'implementation',
-        objective: `Back each live entry with its Rhai package: ${b.map((e) => e.id).join(', ')}.`,
+        objective: `Back each live entry with its Rhai package and its Lean 4 file: ${b.map((e) => e.id).join(', ')}.`,
         why: 'Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015).',
         scope: b.flatMap((e) => [`algorithms/${e.id}`, `catalogue/entries/${e.id}.md`]),
         depends_on: [],
         acceptance_criteria: [
-          'Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.',
+          RHAI_LEAN,
           'Its result agrees with the entry\'s kernel or plate on the reference request.',
           'just algorithms readme --check and the capabilities export --check pass.',
         ],

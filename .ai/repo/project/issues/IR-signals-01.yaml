@@ -2,11 +2,11 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-signals-01
 milestone: MC-signals
-title: "Signals and sound: Rhai packages, batch 1"
+title: "Signals and sound: Rhai and Lean, batch 1"
 slug: signals-and-sound-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: daubechies-dwt, fft-butterfly, fourier-epicycles, hilbert-analytic, stft-spectrogram, window-leakage, additive-gibbs, fm-synthesis, human-pointing, noise-colours, biquad-filters, one-euro-filter, sine-sweep-ir, xcorr-alignment, yin-pitch, adsb-cpr."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: daubechies-dwt, fft-butterfly, fourier-epicycles, hilbert-analytic, stft-spectrogram, window-leakage, additive-gibbs, fm-synthesis, human-pointing, noise-colours, biquad-filters, one-euro-filter, sine-sweep-ir, xcorr-alignment, yin-pitch, adsb-cpr."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/daubechies-dwt
@@ -43,7 +43,7 @@ scope:
   - catalogue/entries/adsb-cpr.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

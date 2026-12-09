@@ -2,13 +2,15 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-sorting-02
 milestone: MC-sorting
-title: "Sorting and selection: Rhai packages, batch 2"
+title: "Sorting and selection: Rhai and Lean, batch 2"
 slug: sorting-and-selection-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: splaysort, tree-sort, blockquicksort, dual-pivot-quicksort, ipnsort, multi-pivot-quicksort, pdqsort, proportion-extend-sort, quicksort-median-of-three, quicksort-three-way, randomized-quicksort, adaptiveshiverssort, block-merge-sort, driftsort, glidesort, grailsort, in-place-merge-sort, k-way-merge-sort, mergesort-bottom-up, mergesort-natural."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: patience-sorting, splaysort, tree-sort, blockquicksort, dual-pivot-quicksort, ipnsort, multi-pivot-quicksort, pdqsort, proportion-extend-sort, quicksort, quicksort-median-of-three, quicksort-three-way, randomized-quicksort, adaptiveshiverssort, block-merge-sort, driftsort, glidesort, grailsort, in-place-merge-sort, k-way-merge-sort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/patience-sorting
+  - catalogue/entries/patience-sorting.md
   - algorithms/splaysort
   - catalogue/entries/splaysort.md
   - algorithms/tree-sort
@@ -25,6 +27,8 @@ scope:
   - catalogue/entries/pdqsort.md
   - algorithms/proportion-extend-sort
   - catalogue/entries/proportion-extend-sort.md
+  - algorithms/quicksort
+  - catalogue/entries/quicksort.md
   - algorithms/quicksort-median-of-three
   - catalogue/entries/quicksort-median-of-three.md
   - algorithms/quicksort-three-way
@@ -45,13 +49,9 @@ scope:
   - catalogue/entries/in-place-merge-sort.md
   - algorithms/k-way-merge-sort
   - catalogue/entries/k-way-merge-sort.md
-  - algorithms/mergesort-bottom-up
-  - catalogue/entries/mergesort-bottom-up.md
-  - algorithms/mergesort-natural
-  - catalogue/entries/mergesort-natural.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

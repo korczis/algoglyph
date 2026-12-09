@@ -2,11 +2,11 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-systems-01
 milestone: MC-systems
-title: "Distributed systems: Rhai packages, batch 1"
+title: "Distributed systems: Rhai and Lean, batch 1"
 slug: distributed-systems-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: action-plan, bin-packing, critical-path, kahn-waves, resource-scheduling, lamport-clocks, vector-clocks, anti-entropy, crdt-convergence, lease-fencing, raft-election, backoff-jitter, circuit-breaker, crawl-frontier, ticket-lock-semaphore, token-bucket, hash-avalanche, merkle-tree."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: action-plan, bin-packing, critical-path, kahn-waves, resource-scheduling, lamport-clocks, vector-clocks, anti-entropy, crdt-convergence, lease-fencing, raft-election, backoff-jitter, circuit-breaker, crawl-frontier, ticket-lock-semaphore, token-bucket, hash-avalanche, merkle-tree."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/action-plan
@@ -47,7 +47,7 @@ scope:
   - catalogue/entries/merkle-tree.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

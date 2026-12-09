@@ -2,13 +2,15 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-graphs-01
 milestone: MC-graphs
-title: "Graphs and networks: Rhai packages, batch 1"
+title: "Graphs and networks: Rhai and Lean, batch 1"
 slug: graphs-and-networks-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: depth-first-search, maze-flood, maze-runner, articulation-points, bridges, connected-components, euler-tour, hamilton-path, ownership-cycles, kosaraju-scc, tarjan-scc, transitive-closure, boruvka-mst, euclidean-mst."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: breadth-first-search, depth-first-search, maze-flood, maze-runner, articulation-points, bridges, connected-components, euler-tour, hamilton-path, ownership-cycles, kosaraju-scc, tarjan-scc, topological-sort, transitive-closure, boruvka-mst, euclidean-mst."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/breadth-first-search
+  - catalogue/entries/breadth-first-search.md
   - algorithms/depth-first-search
   - catalogue/entries/depth-first-search.md
   - algorithms/maze-flood
@@ -31,6 +33,8 @@ scope:
   - catalogue/entries/kosaraju-scc.md
   - algorithms/tarjan-scc
   - catalogue/entries/tarjan-scc.md
+  - algorithms/topological-sort
+  - catalogue/entries/topological-sort.md
   - algorithms/transitive-closure
   - catalogue/entries/transitive-closure.md
   - algorithms/boruvka-mst
@@ -39,7 +43,7 @@ scope:
   - catalogue/entries/euclidean-mst.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

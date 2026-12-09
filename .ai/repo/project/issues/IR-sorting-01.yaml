@@ -2,11 +2,11 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-sorting-01
 milestone: MC-sorting
-title: "Sorting and selection: Rhai packages, batch 1"
+title: "Sorting and selection: Rhai and Lean, batch 1"
 slug: sorting-and-selection-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: sort-tapestry, binary-insertion-sort, bubble-sort, circle-sort, comb-sort, cycle-sort, double-selection-sort, exchange-sort, gnome-sort, library-sort, odd-even-sort, pair-insertion-sort, selection-sort, shaker-sort, shellsort-knuth, shellsort-sedgewick, two-way-insertion-sort, avl-tree-sort, cartesian-tree-sort, patience-sorting."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: sort-tapestry, binary-insertion-sort, bubble-sort, circle-sort, comb-sort, cycle-sort, double-selection-sort, exchange-sort, gnome-sort, insertion-sort, library-sort, odd-even-sort, pair-insertion-sort, selection-sort, shaker-sort, shellsort-knuth, shellsort-sedgewick, two-way-insertion-sort, avl-tree-sort, cartesian-tree-sort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/sort-tapestry
@@ -27,6 +27,8 @@ scope:
   - catalogue/entries/exchange-sort.md
   - algorithms/gnome-sort
   - catalogue/entries/gnome-sort.md
+  - algorithms/insertion-sort
+  - catalogue/entries/insertion-sort.md
   - algorithms/library-sort
   - catalogue/entries/library-sort.md
   - algorithms/odd-even-sort
@@ -47,11 +49,9 @@ scope:
   - catalogue/entries/avl-tree-sort.md
   - algorithms/cartesian-tree-sort
   - catalogue/entries/cartesian-tree-sort.md
-  - algorithms/patience-sorting
-  - catalogue/entries/patience-sorting.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

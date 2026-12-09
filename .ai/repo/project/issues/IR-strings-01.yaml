@@ -2,17 +2,21 @@
 # the plan state Majordomus records (started_at, evidence, ...) is kept across regeneration.
 id: IR-strings-01
 milestone: MC-strings
-title: "Strings and text: Rhai packages, batch 1"
+title: "Strings and text: Rhai and Lean, batch 1"
 slug: strings-and-text-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package: boyer-moore, brute-force-search, recursive-descent-parser, regex-nfa, bpe-tokenisation, huffman-coding, lzw-compression, run-length-encoding, crc-division, entropy-map, ico-check-digit, lfsr-keystream, vigenere-cipher."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: boyer-moore, brute-force-search, knuth-morris-pratt, rabin-karp, recursive-descent-parser, regex-nfa, bpe-tokenisation, huffman-coding, lzw-compression, run-length-encoding, crc-division, entropy-map, ico-check-digit, lfsr-keystream."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/boyer-moore
   - catalogue/entries/boyer-moore.md
   - algorithms/brute-force-search
   - catalogue/entries/brute-force-search.md
+  - algorithms/knuth-morris-pratt
+  - catalogue/entries/knuth-morris-pratt.md
+  - algorithms/rabin-karp
+  - catalogue/entries/rabin-karp.md
   - algorithms/recursive-descent-parser
   - catalogue/entries/recursive-descent-parser.md
   - algorithms/regex-nfa
@@ -33,11 +37,9 @@ scope:
   - catalogue/entries/ico-check-digit.md
   - algorithms/lfsr-keystream
   - catalogue/entries/lfsr-keystream.md
-  - algorithms/vigenere-cipher
-  - catalogue/entries/vigenere-cipher.md
 depends_on: []
 acceptance_criteria:
-  - Each entry named in the objective has algorithms/<id>/algorithm.rhai whose meta() names it, with fn example, fn run and fn check.
+  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

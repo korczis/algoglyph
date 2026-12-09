@@ -7,7 +7,7 @@
 //   npm run catalogue -- list [--status live|planned] [--engine <e>] [--under <path>]
 //   npm run catalogue -- new <id> --title "<t>" --taxonomy <wing/shelf> --engine <e>
 //                                          [--kernel]   scaffold an entry (and a kernel)
-//   npm run catalogue -- unbacked [--under <path>]  live entries no Rhai package backs (ADR 0020)
+//   npm run catalogue -- unbacked [--under <path>]  live entries without a Rhai package and a Lean 4 file (ADR 0020)
 //   npm run catalogue -- plan [--write]    the .ai/repo/project milestones and issues derived
 //                                          from the planned entries (dry run without --write)
 //
@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml, stringify } from 'yaml';
 import { ENGINES, loadCatalogue } from './lib/catalogue.mjs';
-import { derivePlan, rhaiBacked } from './lib/plan.mjs';
+import { derivePlan, fullyBacked, rhaiBacked } from './lib/plan.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -101,8 +101,9 @@ if (verb === 'validate') {
 } else if (verb === 'stats') {
   const model = load();
   const backed = rhaiBacked(model);
+  const lean = new Set(model.lean);
   const count = (xs) => ({ live: xs.filter((e) => e.status === 'live').length, planned: xs.filter((e) => e.status === 'planned').length,
-    rhai: xs.filter((e) => backed.has(e.id)).length });
+    rhai: xs.filter((e) => backed.has(e.id)).length, lean: xs.filter((e) => lean.has(e.id)).length });
   const stats = {
     total: count(model.entries),
     wings: Object.fromEntries(model.roots.map((k) => [k, count(model.entries.filter((e) => e.path[0] === k))])),
@@ -110,7 +111,7 @@ if (verb === 'validate') {
   };
   if (flag('--json')) console.log(JSON.stringify(stats, null, 2));
   else {
-    const row = (k, c) => `  ${k.padEnd(14)} ${String(c.live).padStart(4)} live ${String(c.planned).padStart(4)} planned ${String(c.rhai).padStart(4)} rhai`;
+    const row = (k, c) => `  ${k.padEnd(14)} ${String(c.live).padStart(4)} live ${String(c.planned).padStart(4)} planned ${String(c.rhai).padStart(4)} rhai ${String(c.lean).padStart(4)} lean`;
     console.log(`total\n${row('', stats.total)}\nwings`);
     for (const [k, c] of Object.entries(stats.wings)) console.log(row(k, c));
     console.log('engines');
@@ -129,7 +130,7 @@ if (verb === 'validate') {
   }
 } else if (verb === 'unbacked') {
   const model = load();
-  const backed = rhaiBacked(model);
+  const backed = fullyBacked(model);
   const under = opt('--under');
   for (const e of model.entries) {
     if (e.status !== 'live' || backed.has(e.id)) continue;
