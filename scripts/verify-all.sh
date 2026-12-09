@@ -19,9 +19,11 @@ scripts/wasm.sh
 
 step "Rust runtime and CLI (every capability on every interface; the manifest current)"
 scripts/kernel-alone.sh
-cargo test -p algoglyph-cli -p algoglyph-runtime --locked
+cargo test -p algoglyph-cli -p algoglyph-runtime -p algoglyph-lab --locked
 cargo run --quiet --locked -p algoglyph-cli -- capabilities export --check
+cargo run --quiet --locked -p algoglyph-cli -- algorithms readme --check
 node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
+node examples/workflow/mcp-client.mjs target/debug/algoglyph
 
 step "typecheck"
 npx tsc --noEmit

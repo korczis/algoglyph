@@ -1,0 +1,207 @@
+{
+  "schema": "algoglyph.workflow-catalogue/v1",
+  "types": [
+    {
+      "id": "EdgeTable",
+      "label": "Edge table (CSV)",
+      "summary": "Text with the header from,to,cost; every row is one directed edge from → to with a finite cost.",
+      "renderer": null,
+      "fields": []
+    },
+    {
+      "id": "WeightedDigraph",
+      "label": "Weighted directed graph",
+      "summary": "Vertices and directed edges with finite costs, and the facts derived from them.",
+      "renderer": "graph",
+      "fields": [
+        { "key": "vertices", "label": "Vertices", "unit": null },
+        { "key": "edges", "label": "Directed edges", "unit": null },
+        { "key": "facts", "label": "Facts", "unit": null }
+      ]
+    },
+    {
+      "id": "PathResult",
+      "label": "Path",
+      "summary": "One search's path as a vertex sequence, its cost and its measured expansions.",
+      "renderer": "path",
+      "fields": [
+        { "key": "path", "label": "Path", "unit": null },
+        { "key": "cost", "label": "Cost", "unit": "cost units of the input" },
+        { "key": "expansions", "label": "Expansions", "unit": "vertices" }
+      ]
+    },
+    {
+      "id": "ExpansionComparison",
+      "label": "Comparison",
+      "summary": "Searches of one graph, start and goal side by side: cost, path validity and expansions.",
+      "renderer": "comparison",
+      "fields": [
+        { "key": "label", "label": "Algorithm", "unit": null },
+        { "key": "cost", "label": "Cost", "unit": "cost units of the input" },
+        { "key": "expansions", "label": "Expansions", "unit": "vertices" }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "expansions",
+      "label": "Expansions",
+      "unit": "vertices",
+      "definition": "An expansion is an accepted pop from the priority queue: a vertex not expanded before, whose outgoing edges are then relaxed. The start and the goal count; a pop of a vertex already expanded is a stale entry, skipped and counted apart. The search stops when it expands the goal or the queue is empty."
+    }
+  ],
+  "goals": [
+    {
+      "id": "shortest_path",
+      "label": "Cheapest path",
+      "summary": "The path of least total cost from the start to the target.",
+      "result": "PathResult"
+    },
+    {
+      "id": "compare_expansions",
+      "label": "Compare expansions",
+      "summary": "Every applicable shortest-path search on the same input, and how many vertices each expanded.",
+      "result": "ExpansionComparison"
+    }
+  ],
+  "steps": [
+    {
+      "id": "algoglyph.graph.import-csv",
+      "version": 1,
+      "label": "CSV → graph",
+      "summary": "Read an edge table with the header from,to,cost. Every row is one directed edge from → to; a cost is a plain decimal and finite. Derives the facts the planner checks: directed, finite_weights, no_geometry, and nonnegative_weights when no cost is negative.",
+      "executor": "graph.import_csv",
+      "inputs": [{ "id": "table", "label": "Edge table", "type": "EdgeTable", "many": false, "min": 1 }],
+      "outputs": [{ "id": "graph", "label": "Graph", "type": "WeightedDigraph", "many": false, "min": 1 }],
+      "params": [],
+      "preconditions": [],
+      "guarantees": ["directed", "finite_weights", "no_geometry"],
+      "plate": null,
+      "tags": ["adapter", "csv", "graph"]
+    },
+    {
+      "id": "algoglyph.graph.dijkstra",
+      "version": 1,
+      "label": "Dijkstra",
+      "summary": "Dijkstra's algorithm with a binary heap and lazy deletion: the cheapest path when no edge cost is negative.",
+      "executor": "graph.dijkstra",
+      "inputs": [{ "id": "graph", "label": "Graph", "type": "WeightedDigraph", "many": false, "min": 1 }],
+      "outputs": [{ "id": "path", "label": "Path", "type": "PathResult", "many": false, "min": 1 }],
+      "params": [
+        { "id": "start", "label": "Start", "kind": "vertex", "options": [] },
+        { "id": "target", "label": "Target", "kind": "vertex", "options": [] }
+      ],
+      "preconditions": ["finite_weights", "nonnegative_weights"],
+      "guarantees": ["optimal_cost", "expansions_counted"],
+      "plate": "dijkstra",
+      "tags": ["shortest path", "priority queue", "greedy"]
+    },
+    {
+      "id": "algoglyph.graph.astar",
+      "version": 1,
+      "label": "A*",
+      "summary": "A* search: Dijkstra's queue ordered by g + h. With h = 0 it expands exactly what Dijkstra expands; an informed h is used only when the input proves it admissible.",
+      "executor": "graph.astar",
+      "inputs": [{ "id": "graph", "label": "Graph", "type": "WeightedDigraph", "many": false, "min": 1 }],
+      "outputs": [{ "id": "path", "label": "Path", "type": "PathResult", "many": false, "min": 1 }],
+      "params": [
+        { "id": "start", "label": "Start", "kind": "vertex", "options": [] },
+        { "id": "target", "label": "Target", "kind": "vertex", "options": [] },
+        {
+          "id": "heuristic",
+          "label": "Heuristic",
+          "kind": "heuristic",
+          "options": [
+            {
+              "id": "euclidean",
+              "label": "Euclidean distance",
+              "informed": true,
+              "requires": ["euclidean_admissible"],
+              "needs": "coordinates [x, y] for every vertex, with every edge's cost at least the straight-line distance between its ends"
+            },
+            {
+              "id": "zero",
+              "label": "h = 0",
+              "informed": false,
+              "requires": [],
+              "needs": ""
+            }
+          ]
+        }
+      ],
+      "preconditions": ["finite_weights", "nonnegative_weights"],
+      "guarantees": ["optimal_cost", "expansions_counted"],
+      "plate": "pathfinding-compare",
+      "tags": ["shortest path", "heuristic search", "priority queue"]
+    },
+    {
+      "id": "algoglyph.graph.compare-expansions",
+      "version": 1,
+      "label": "Comparison",
+      "summary": "Join searches of the same graph, start and target: check each path's validity and cost against the graph, and set their expansions side by side.",
+      "executor": "graph.compare_expansions",
+      "inputs": [
+        { "id": "graph", "label": "Graph", "type": "WeightedDigraph", "many": false, "min": 1 },
+        { "id": "runs", "label": "Searches", "type": "PathResult", "many": true, "min": 2 }
+      ],
+      "outputs": [{ "id": "comparison", "label": "Comparison", "type": "ExpansionComparison", "many": false, "min": 1 }],
+      "params": [],
+      "preconditions": [],
+      "guarantees": ["same_input_checked", "paths_verified"],
+      "plate": "pathfinding-compare",
+      "tags": ["comparison", "measurement"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "sample-map",
+      "label": "Sample map (CSV)",
+      "file": "sample-map.csv",
+      "sha256": "41de1ca9f6e40cd2e1f0b7ba406bb1ea156dc00bbc477149716df5966b225025",
+      "start": "A",
+      "target": "B",
+      "optimal_cost": 10,
+      "note": "Seven vertices, every row a directed edge, every cost non-negative and distinct, no coordinates. The direct edge A → B costs 13; the cheapest path is cheaper. G only has an outgoing edge, so nothing reaches it."
+    }
+  ],
+  "examples": [
+    {
+      "id": "cheapest-path",
+      "label": "Nejlevnější cesta",
+      "lang": "cs",
+      "text": "Najdi nejlevnější cestu z A do B.",
+      "fixture": "sample-map"
+    },
+    {
+      "id": "compare",
+      "label": "Porovnat algoritmy",
+      "lang": "cs",
+      "text": "Porovnej Dijkstru a A* při hledání cesty z A do B.",
+      "fixture": "sample-map"
+    }
+  ],
+  "vocabulary": [
+    {
+      "means": "shortest_path",
+      "phrases": ["nejlevnejsi", "nejkratsi", "cest", "tras", "cheapest", "shortest", "path", "route", "least cost"]
+    },
+    {
+      "means": "compare_expansions",
+      "phrases": ["porovn", "srovn", "oproti", "kolik vrcholu", "prozkoum", "expanz", "compare", "versus", "vs", "how many vertices", "expansion", "explore"]
+    },
+    {
+      "means": "heuristic:zero",
+      "phrases": ["h = 0", "bez heuristik", "nulov heuristik", "without heuristic", "zero heuristic"]
+    },
+    {
+      "means": "heuristic:informed",
+      "phrases": ["informovan", "pripustn", "eukleid", "informed heuristic", "admissible", "euclid"]
+    }
+  ],
+  "endpoints": [
+    { "lang": "cs", "start": "z", "target": "do" },
+    { "lang": "cs", "start": "mezi", "target": "a" },
+    { "lang": "en", "start": "from", "target": "to" },
+    { "lang": "en", "start": "between", "target": "and" }
+  ]
+}

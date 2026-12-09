@@ -2,7 +2,7 @@
 # the tooling the scripts are ported to slice by slice (ADR 0005 §6). One lockfile, one profile.
 [workspace]
 resolver = "2"
-members = ["crates/algoglyph-kernels", "crates/algoglyph-cli", "crates/algoglyph-runtime"]
+members = ["crates/algoglyph-kernels", "crates/algoglyph-cli", "crates/algoglyph-runtime", "crates/algoglyph-lab"]
 
 [workspace.package]
 edition = "2021"
