@@ -11,6 +11,8 @@ export const kernel: GraphKernel<FlowResult> = {
   ...FLOW_VIEW,
   n: { min: 4, max: 150, value: 24 },
   view: { flow: true, colour: 'value' },
+  // a reader's edge list (ADR 0010): each row an edge from `from` to `to`, its weight the capacity
+  reads: { directed: true },
   names: { frontier: 'Active (excess)', done: 'Source side of the cut', value: 'Height' },
   readouts: ['flow', 'frontier', 'values', 'flows', 'scans'],
   chart: { title: 'Active vertices', y: 'vertices', series: ['frontier'] },

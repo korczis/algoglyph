@@ -10,6 +10,9 @@ export interface TopoResult { order: number[] }
 export const kernel: GraphKernel<TopoResult> = {
   goal: 'toposort',
   inputs: ['dag', 'signed-dag', 'reasoning', 'digraph'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`; a cycle shows as edges
+  // pointing backward
+  reads: { directed: true },
   n: { min: 6, max: 300, value: 60 },
   view: { colour: 'value' },
   names: { frontier: 'On the stack', done: 'Placed', value: 'Position' },

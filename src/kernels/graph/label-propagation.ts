@@ -13,6 +13,8 @@ export const kernel: GraphKernel<LabelsResult> = {
   inputs: ['communities', 'small-world', 'geometric', 'islands'],
   n: { min: 4, max: 300, value: 90 },
   view: { colour: 'group', truth: true },
+  // a reader's edge list (ADR 0010), each row an undirected edge: a vertex polls every neighbour
+  reads: { directed: false },
   names: { groups: 'Labels in use' },
   readouts: ['rounds', 'groups', 'modularity', 'scans'],
   chart: { title: 'Labels in use', x: 'rounds', y: 'labels', series: ['groups'] },

@@ -9,6 +9,8 @@ export interface SccResult { comp: number[] }
 export const kernel: GraphKernel<SccResult> = {
   goal: 'scc',
   inputs: ['digraph', 'ownership', 'dag'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`
+  reads: { directed: true },
   n: { min: 6, max: 300, value: 70 },
   params: [RECIPROCITY_PARAM],
   view: { colour: 'group' },

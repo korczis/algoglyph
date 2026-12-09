@@ -87,3 +87,5 @@ The two columns are the two sides. For each left vertex in turn, a depth-first s
 A left vertex that fails once never succeeds later, so one pass over the left side is enough.
 
 Every edge of a vertex cover has an endpoint in it and no two matched edges share one, so no cover is smaller than a matching. König’s theorem says that in a bipartite graph the smallest cover is exactly as large as the largest matching, and builds it from the final matching: from every free left vertex follow the alternating paths, then take the left vertices they miss and the right vertices they reach. The readouts give that cover beside the matching; when the two agree, no larger matching exists.
+
+**Data.** The matching grows by augmenting paths from the free vertices of one side of a bipartite graph, a side the input knows for every vertex; an edge list says nothing of sides and need not have two, and on an odd cycle these paths would not find a maximum matching.

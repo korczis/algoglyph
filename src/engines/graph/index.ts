@@ -6,8 +6,9 @@ import { paletteParam, ramp, type Palette, type RGB } from '../../core/palette';
 import { bool, num, str, type ParamDef, type Params, type PlateCode, type PlateContext,
   type Stat } from '../../core/plate';
 import type { Engine, KernelInfo } from '../types';
-import { INPUT_KEYS, makeGraph, SHAPE_LABELS, type Graph, type GraphInput,
+import { INPUT_KEYS, makeGraph, SHAPE_LABELS, SHAPES, type Graph, type GraphInput,
   type Shape } from './graph';
+import { readerGraph, readerTable, type ReaderGraph } from './reader';
 import { defaultParams, E, emptyCounts, modularity, OP, start, V, work, type GraphKernel, type Options,
   type ReadoutKey, type Running, type SeriesKey, type Trace } from './trace';
 import { count } from '../../core/format';
@@ -467,15 +468,20 @@ function drawMatrix(p: p5, ctx: PlateContext, r: Replay, X0: number, Y0: number,
 }
 
 function inputParam(kernel: GraphKernel): ParamDef[] {
-  if (kernel.inputs.length < 2) return [];
+  // a kernel that reads a reader's edge list keeps the select with one shape: its entry's data
+  // declaration adds the reader's option to it (ADR 0010)
+  if (kernel.inputs.length < 2 && !kernel.reads) return [];
   return [{
     kind: 'select', key: 'shape', label: 'Input', value: kernel.inputs[0], rebuild: true,
     options: kernel.inputs.map((s) => ({ value: s, label: SHAPE_LABELS[s] })),
   }];
 }
 
+/** The kernel's vertex-count bounds, the engine's default where it declares none. */
+const sizeOf = (kernel: GraphKernel) => kernel.n ?? { min: 8, max: 240, value: 60 };
+
 function sizeParam(kernel: GraphKernel, cap?: number): ParamDef {
-  const n = kernel.n ?? { min: 8, max: 240, value: 60 };
+  const n = sizeOf(kernel);
   const max = cap ? Math.min(cap, n.max) : n.max;
   return { kind: 'range', key: 'n', label: 'Vertices', min: n.min, max, step: 1, value: Math.min(max, n.value), rebuild: true };
 }
@@ -513,7 +519,13 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
     { kind: 'toggle', key: 'loop', label: 'New graph when done', value: true },
     paletteParam('spectral'),
   ];
-  const shapeOf = (ctx: PlateContext) => (kernel.inputs.length > 1 ? str(ctx.params, 'shape') : kernel.inputs[0]) as Shape;
+  const select = kernel.inputs.length > 1 || !!kernel.reads;
+  // the select may name a reader's data the page does not hold (a link that carries only its
+  // digest): the plate then runs its default input
+  const shapeOf = (ctx: PlateContext): Shape => {
+    const v = select ? str(ctx.params, 'shape') : kernel.inputs[0];
+    return (SHAPES as readonly string[]).includes(v) ? v as Shape : kernel.inputs[0];
+  };
   // a kernel charted by rounds whose events are too many to watch is paced by rounds: one
   // iteration is then the change a reader follows (decided per run, once its length is known)
   const canRound = kernel.chart?.x === 'rounds';
@@ -536,8 +548,17 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
       };
       let generation = 0;
       let pick = -1;
-      let g = makeGraph(shapeOf(ctx), num(ctx.params, 'n'), ctx.seed, aspectOf(kernel),
-        graphInput(kernel, ctx.params));
+      // a reader's graph is laid out once: a new run on it is the same graph again
+      let mine: ReaderGraph | null = null;
+      const graphFor = (seed: number): Graph => {
+        const t = kernel.reads ? readerTable(ctx.params, 'shape', ctx.data) : null;
+        if (t) {
+          mine ??= readerGraph(t, kernel.reads!, kernel.inputs[0], sizeOf(kernel).max, aspectOf(kernel));
+          return mine.g;
+        }
+        return makeGraph(shapeOf(ctx), num(ctx.params, 'n'), seed, aspectOf(kernel), graphInput(kernel, ctx.params));
+      };
+      let g = graphFor(ctx.seed);
       let running: Running;
       const run = () => {
         running = start(kernel, g, options(kernel, g, ctx, pick), ctx.seed + generation, kernel.cap);
@@ -570,8 +591,7 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
               generation++;
               hold = 0;
               pick = -1;
-              g = makeGraph(shapeOf(ctx), num(ctx.params, 'n'), ctx.seed + generation * 7919,
-                aspectOf(kernel), graphInput(kernel, ctx.params));
+              g = graphFor(ctx.seed + generation * 7919);
               r = run();
               pacer.start();
               measured();
@@ -588,6 +608,7 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
           if (frame++ % STATS_EVERY) return;
           const keys = kernel.readouts ?? ['scans', 'done', 'frontier'];
           const rows: Stat[] = [
+            ...(mine ? [mine.input] : []),
             { label: 'Graph', value: `${fmt(g.n)} vertices, ${fmt(g.m)} edges` },
             ...keys.map((k) => readout(r, k)),
             {

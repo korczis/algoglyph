@@ -33,6 +33,8 @@ export const kernel: GraphKernel<CredibleResult> = {
   pick: 's',
   endpoints: 'st',
   view: { colour: 'value' },
+  // a reader's edge list (ADR 0010), each row an undirected link of confidence weight
+  reads: { directed: false },
   names: { frontier: 'In the queue', done: 'Settled', tree: 'Best links so far', value: 'Cost' },
   readouts: ['scans', 'relaxations', 'done', 'frontier'],
   chart: { title: 'Settled vertices and the queue', y: 'vertices', series: ['done', 'frontier'] },

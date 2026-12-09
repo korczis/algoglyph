@@ -8,6 +8,9 @@ export interface ComponentsResult { comp: number[] }
 export const kernel: GraphKernel<ComponentsResult> = {
   goal: 'components',
   inputs: ['islands', 'random', 'geometric', 'grid'],
+  // a reader's edge list (ADR 0010), each row an edge between `from` and `to`, either way:
+  // components are of an undirected graph
+  reads: { directed: false },
   n: { min: 8, max: 400, value: 110 },
   params: [EDGES_PER_VERTEX_PARAM],
   view: { colour: 'group' },

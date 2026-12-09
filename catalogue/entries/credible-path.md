@@ -27,6 +27,21 @@ pedagogy:
     - Compare the two rules on one graph by the product of confidences each one's path reaches.
   misconceptions:
     - Adding up doubts is not multiplying confidences; on some graphs the 1 − c rule picks a path whose product is below the best one.
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: 0, max: 1 }
+    rows: { min: 1, max: 1500 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, minConfidence]
+    url_bytes: 1800
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. The weight is the link''s confidence, from 0 to 1, which the column enforces. {verts(300)} The source is your smallest id and the target your largest; tap a vertex to start from it. Under −ln confidence a link of confidence 0 costs without end and is never taken; under 1 − confidence it costs 1 and makes the product 0. A target the source cannot reach is said so in the Path readout. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: log-rule-reaches-the-maximum-product
     statement: >-

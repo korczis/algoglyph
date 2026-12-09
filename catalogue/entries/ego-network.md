@@ -30,6 +30,21 @@ bounds:
   model: edge scans and rounds
   worst: "the degrees of the vertices within k − 1 hops, scanned once each; k rounds, fewer when the search runs out first"
   space: "O(V)"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 1500 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 300 of them; edges to ids past the first 300 are left out and the Input readout says how many. The weight column is read but not used: a hop is one edge, either way round. The subject is your smallest id; tap a vertex to make it the subject. Everything farther than k hops, or in another piece of the graph, stays dimmed. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: first-ring-is-the-bfs-level
     statement: >-

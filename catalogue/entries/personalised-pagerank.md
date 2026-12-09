@@ -32,6 +32,21 @@ bounds:
   model: edge scans and rounds
   worst: "E edge scans per round, for at most ⌈ln(5·10⁻¹³) / ln d⌉ rounds"
   space: "O(V)"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 600 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex, a link the surfer follows; list a link both ways to make it two-way. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 150 of them; edges to ids past the first 150 are left out and the Input readout says how many. The weight column is read but not used: every link out of a vertex is equally likely, and a row listed twice is two links. The subject, where the surfer restarts, is your smallest id; tap a vertex to make it the subject. A vertex with no links out sends its score back to the subject. Readouts name a vertex by its number. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: scores-sum-to-one
     statement: >-

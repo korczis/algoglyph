@@ -157,6 +157,8 @@ export const kernel: GraphKernel<CommunitiesResult> = {
     options: [{ value: 'louvain', label: 'Louvain' }, { value: 'leiden', label: 'Leiden (greedy refinement)' }],
   }],
   view: { colour: 'group', truth: true },
+  // a reader's edge list (ADR 0010), each row an undirected edge, as modularity counts it
+  reads: { directed: false },
   names: { groups: 'Communities' },
   readouts: ['rounds', 'groups', 'modularity', 'scans'],
   chart: { title: 'Modularity, sweep by sweep', x: 'rounds', y: 'Q', series: ['modularity'] },

@@ -30,6 +30,21 @@ pedagogy:
     - Dijkstra's algorithm does not handle negative weights; a settled vertex is final only because no edge is negative, which is why the signed inputs are offered to Bellman–Ford and not here.
 algorithm:
   paradigm: greedy
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: 0, max: 1.0e12 }
+    rows: { min: 1, max: 4000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, maxWeight]
+    url_bytes: 1800
+    note: Each row is an edge from its from vertex to its to vertex, of length weight; list an edge both ways to make it two-way. Vertices are your distinct ids, numbered in ascending order, at most 400 of them; edges to ids past the first 400 are left out and the Input readout says how many. The search starts from your smallest id; tap a vertex to start from it. No weight may be negative, which the column refuses, so every settled distance is final. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.
 claims:
   - id: one-relaxation-per-edge
     statement: >-

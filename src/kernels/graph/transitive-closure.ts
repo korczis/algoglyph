@@ -8,6 +8,8 @@ export interface ClosureResult { reach: Uint8Array }
 export const kernel: GraphKernel<ClosureResult> = {
   goal: 'closure',
   inputs: ['digraph', 'dag', 'ownership'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`
+  reads: { directed: true },
   n: { min: 4, max: 64, value: 24 },
   params: [RECIPROCITY_PARAM],
   view: { matrix: 'boolean' },

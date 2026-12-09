@@ -25,6 +25,21 @@ pedagogy:
   - Explain how one intermediate claim shared by many items cuts them all off into a single line.
 algorithm:
   paradigm: search
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 600 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, fanIn]
+    url_bytes: 1800
+    note: 'Each row says that its from vertex supports its to vertex. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 160 of them; edges to ids past the first 160 are left out and the Input readout says how many. The weight column is read but not used: a line of support holds or fails as a whole. The conclusion is your largest id; tap a vertex to make it the conclusion. Evidence is every vertex under the conclusion that nothing supports (no row ends at it); support that only runs round a cycle has no evidence under it and adds no line. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: lines-capped-by-the-conclusions-supports
     statement: >-

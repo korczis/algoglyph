@@ -12,6 +12,8 @@ export const kernel: GraphKernel<RankResult> = {
   pick: 's',
   endpoints: 's',
   view: { colour: 'value', size: true },
+  // a reader's edge list (ADR 0010): each row a link the surfer follows from `from` to `to`, as PageRank reads it
+  reads: { directed: true },
   names: { value: 'Rank' },
   readouts: ['rounds', 'scans', 'change'],
   chart: { title: 'Total change per round (log)', x: 'rounds', y: 'L1 change', series: ['change'], log: true },

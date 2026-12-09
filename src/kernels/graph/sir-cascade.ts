@@ -17,6 +17,8 @@ export const kernel: GraphKernel<SirResult> = {
   ],
   pick: 's',
   endpoints: 's',
+  // a reader's edge list (ADR 0010), each row an undirected contact the story crosses either way
+  reads: { directed: false },
   names: { frontier: 'Spreading (I)', done: 'Recovered (R)', tree: 'Transmissions' },
   readouts: ['frontier', 'done', 'maxFrontier', 'rounds', 'scans'],
   chart: { title: 'Susceptible, spreading, recovered', x: 'rounds', y: 'vertices', series: ['unseen', 'frontier', 'done'] },

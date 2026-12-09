@@ -32,6 +32,21 @@ bounds:
   model: "edges examined: each vertex scans its out-edges once"
   best: "m on every input"
   worst: "m on every input"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 1000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, crossHoldings]
+    url_bytes: 1800
+    note: 'Each row is a holding of the from company in the to company. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 240 of them; edges to ids past the first 240 are left out and the Input readout says how many. The weight column is read but not used: a ring of holdings is circular whatever the shares. A company holding itself is a cycle of one. Cycles closed counts the back edges of one depth-first search in id order: each closes a different cycle, though a graph may have more cycles than that, and Verdict says acyclic exactly when there are none. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: every-out-edge-once
     statement: >-

@@ -1,6 +1,28 @@
+import type { Graph } from '../../engines/graph/graph';
 import type { GraphKernel } from '../../engines/graph/trace';
 
 export interface DagSpResult { dist: number[]; parentEdge: number[]; order: number[] }
+
+/**
+ * One directed cycle among the vertices Kahn never ordered (a reader's table may have one): from
+ * the smallest of them, step back along an in-edge from another unordered vertex, which every
+ * unordered vertex has, until a vertex repeats; the loop closed is a cycle, given forwards.
+ */
+function aCycle(g: Graph, ordered: boolean[]): string {
+  const at = new Map<number, number>(); const back: number[] = [];
+  for (let v = ordered.indexOf(false); v >= 0 && !at.has(v);) {
+    at.set(v, back.length); back.push(v);
+    const e = g.in[v].find((f) => !ordered[g.eu[f]]);
+    v = e === undefined ? -1 : g.eu[e];
+    if (v >= 0 && at.has(v)) {
+      const c = back.slice(at.get(v));
+      const cycle = [c[0], ...c.slice(1).reverse(), c[0]];
+      const shown = cycle.length > 13 ? [...cycle.slice(0, 12), '...'] : cycle;
+      return `${c.length} vertices: ${shown.join(' → ')}`;
+    }
+  }
+  return 'none found';
+}
 
 // A topological order first (Kahn: repeatedly take a vertex with no unprocessed in-edges),
 // then each vertex's out-edges are relaxed once, in that order. Every predecessor is final
@@ -8,6 +30,9 @@ export interface DagSpResult { dist: number[]; parentEdge: number[]; order: numb
 export const kernel: GraphKernel<DagSpResult> = {
   goal: 'sssp',
   inputs: ['signed-dag', 'dag'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`; a cycle is reported, not
+  // followed
+  reads: { directed: true },
   n: { min: 4, max: 400, value: 80 },
   pick: 's',
   endpoints: 's',
@@ -55,12 +80,23 @@ export const kernel: GraphKernel<DagSpResult> = {
     yield;
     return { dist, parentEdge, order };
   },
-  report(r) {
-    const fin = r.dist.filter(Number.isFinite);
+  report(r, g) {
+    // only an ordered vertex has a final distance: on a DAG that is every vertex, but on a reader's
+    // table with a cycle Kahn never orders a vertex on the cycle or behind one, and the readouts
+    // leave those out and say how many they are
+    const fin = r.order.map((v) => r.dist[v]).filter(Number.isFinite);
     // the farthest distance in a row of its own, so that its first number is the distance
-    return [
+    const rows = fin.length ? [
       { label: 'Reached', value: `${fin.length} vertices, distances ${Math.min(...fin)} to ${Math.max(...fin)}` },
       { label: 'Farthest', value: `${Math.max(...fin)} from the source` },
-    ];
+    ] : [{ label: 'Reached', value: 'none: the source is on a cycle or behind one' }];
+    const left = g.n - r.order.length;
+    if (left) {
+      const ordered = new Array<boolean>(g.n).fill(false);
+      for (const v of r.order) ordered[v] = true;
+      rows.push({ label: 'Not a DAG', value: `${left} of ${g.n} vertices on a cycle or behind one, never ordered: no distance computed for them` },
+        { label: 'A cycle', value: aCycle(g, ordered) });
+    }
+    return rows;
   },
 };

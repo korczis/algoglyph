@@ -27,6 +27,8 @@ export const kernel: GraphKernel<ActivationResult> = {
   endpoints: 's',
   view: { colour: 'value', size: true },
   // the sum of the activations: 1 / (1 - d) at threshold 0, as each round passes on d of the pulse
+  // a reader's edge list (ADR 0010), each row an undirected association of strength weight
+  reads: { directed: false },
   names: { frontier: 'Firing', done: 'Activated', value: 'Activation', total: 'Total activation' },
   readouts: ['rounds', 'scans', 'frontier', 'done', 'change', 'total'],
   chart: { title: 'Vertices firing, round by round', x: 'rounds', y: 'vertices', series: ['frontier', 'done'] },
