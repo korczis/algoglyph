@@ -59,6 +59,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy
         id: deployment
@@ -72,3 +74,14 @@ jobs:
           done
           echo "production serves ${served:-nothing}, expected $GITHUB_SHA" >&2
           exit 1
+
+  # The same production proof pages.yml runs: the commit is served, the install line installs a
+  # host whose answers are the native ones, and the page's WebMCP tools answer in a real browser.
+  verify:
+    name: Verify production
+    needs: deploy
+    uses: ./.github/workflows/verify.yml
+    with:
+      sha: ${{ github.sha }}
+      base_url: ${{ needs.deploy.outputs.page_url }}
+      runner: ubuntu-latest
