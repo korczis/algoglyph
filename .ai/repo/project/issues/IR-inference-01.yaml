@@ -12,7 +12,7 @@ scope:
   - algorithms/ach-matrix
   - catalogue/entries/ach-matrix.md
   - algorithms/bayes-update
-  - catalogue/entries/bayes-update.md
+  - algorithms/bayes-update/README.md
   - algorithms/dempster-shafer
   - catalogue/entries/dempster-shafer.md
   - algorithms/noisy-or

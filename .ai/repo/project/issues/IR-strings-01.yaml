@@ -14,9 +14,9 @@ scope:
   - algorithms/brute-force-search
   - catalogue/entries/brute-force-search.md
   - algorithms/knuth-morris-pratt
-  - catalogue/entries/knuth-morris-pratt.md
+  - algorithms/knuth-morris-pratt/README.md
   - algorithms/rabin-karp
-  - catalogue/entries/rabin-karp.md
+  - algorithms/rabin-karp/README.md
   - algorithms/recursive-descent-parser
   - catalogue/entries/recursive-descent-parser.md
   - algorithms/regex-nfa

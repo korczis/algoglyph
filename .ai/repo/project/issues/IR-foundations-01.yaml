@@ -38,13 +38,13 @@ scope:
   - algorithms/knapsack-dp
   - catalogue/entries/knapsack-dp.md
   - algorithms/longest-common-subsequence
-  - catalogue/entries/longest-common-subsequence.md
+  - algorithms/longest-common-subsequence/README.md
   - algorithms/matrix-chain
   - catalogue/entries/matrix-chain.md
   - algorithms/optimal-bst
   - catalogue/entries/optimal-bst.md
   - algorithms/n-queens
-  - catalogue/entries/n-queens.md
+  - algorithms/n-queens/README.md
   - algorithms/permutation-generation
   - catalogue/entries/permutation-generation.md
 depends_on: []

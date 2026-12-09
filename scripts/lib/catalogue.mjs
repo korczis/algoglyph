@@ -766,6 +766,9 @@ export function loadCatalogue(root, { code = true } = {}) {
       lean: existsSync(join(root, 'algorithms'))
         ? readdirSync(join(root, 'algorithms')).filter((d) => existsSync(join(root, 'algorithms', d, 'algorithm.lean')))
         : [],
+      // the entries in their own folder, algorithms/<id>/README.md (ADR 0021); the rest are
+      // catalogue/entries/<id>.md (the model carries no file paths, the plan derives them)
+      inFolder: files.filter((f) => f.rel.startsWith('algorithms/')).map((f) => f.id),
       facets,
       relationTypes: [...relTypes.values()],
       nodes,

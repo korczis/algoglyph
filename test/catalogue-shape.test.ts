@@ -1,14 +1,14 @@
 // ADR 0020: every wing between the bounds of config/catalogue.yaml, and the derived plan cut into
 // batches a mesh worker takes alone. The shape checks, the batch cutter and the plan of this
 // repository's own catalogue.
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { derivePlan, fullyBacked, rhaiBacked, wingBatches } from '../scripts/lib/plan.mjs';
+import { derivePlan, entryFile, fullyBacked, rhaiBacked, wingBatches } from '../scripts/lib/plan.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { balancedBatches, checkShape, loadShape, wingSizeErrors } from '../scripts/lib/shape.mjs';
 
@@ -123,6 +123,18 @@ describe('the derived plan', () => {
         seen.set(p, i.id);
       }
     }
+  });
+
+  it('every scope names each entry by its own file, wherever it lives', () => {
+    expect(model.inFolder.length, 'an entry in its own folder (ADR 0021)').toBeGreaterThan(0);
+    for (const id of model.entries.map((x: { id: string }) => x.id)) {
+      expect(existsSync(join(root, entryFile(model, id))), id).toBe(true);
+    }
+    for (const i of issues) {
+      const named = i.objective.split(': ').pop()!.replace(/\.$/, '').split(', ');
+      for (const id of named) expect(i.scope, `${id} in ${i.id}`).toContain(entryFile(model, id));
+    }
+    expect(entryFile({}, 'x')).toBe('catalogue/entries/x.md');
   });
 
   it('one milestone per unfinished wing; every issue points at one', () => {

@@ -40,7 +40,7 @@ scope:
   - algorithms/d-ary-heapsort
   - catalogue/entries/d-ary-heapsort.md
   - algorithms/heapsort
-  - catalogue/entries/heapsort.md
+  - algorithms/heapsort/README.md
   - algorithms/poplar-sort
   - catalogue/entries/poplar-sort.md
   - algorithms/smoothsort

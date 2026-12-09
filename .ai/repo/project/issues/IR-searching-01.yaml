@@ -10,7 +10,7 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: bina
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/binary-search
-  - catalogue/entries/binary-search.md
+  - algorithms/binary-search/README.md
   - algorithms/interpolation-search
   - catalogue/entries/interpolation-search.md
   - algorithms/sequential-search

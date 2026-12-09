@@ -28,9 +28,9 @@ scope:
   - algorithms/collatz-coral
   - catalogue/entries/collatz-coral.md
   - algorithms/euclid-gcd
-  - catalogue/entries/euclid-gcd.md
+  - algorithms/euclid-gcd/README.md
   - algorithms/sieve-of-eratosthenes
-  - catalogue/entries/sieve-of-eratosthenes.md
+  - algorithms/sieve-of-eratosthenes/README.md
   - algorithms/mandelbrot-julia
   - catalogue/entries/mandelbrot-julia.md
 depends_on: []

@@ -28,7 +28,7 @@ scope:
   - algorithms/gnome-sort
   - catalogue/entries/gnome-sort.md
   - algorithms/insertion-sort
-  - catalogue/entries/insertion-sort.md
+  - algorithms/insertion-sort/README.md
   - algorithms/library-sort
   - catalogue/entries/library-sort.md
   - algorithms/odd-even-sort

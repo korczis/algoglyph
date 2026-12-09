@@ -41,10 +41,14 @@ export function wingBatches(entries, batch, liveEngines) {
   return out;
 }
 
-const scopeOf = (e) => [
+/** An entry's own file: algorithms/<id>/README.md once in its folder (ADR 0021), else its old one. */
+export const entryFile = (model, id) => ((model.inFolder ?? []).includes(id)
+  ? `algorithms/${id}/README.md` : `catalogue/entries/${id}.md`);
+
+const scopeOf = (model) => (e) => [
   e.engine === 'custom' ? `src/plates/${e.id}` : `src/kernels/${e.engine}/${e.id}.ts`,
   `algorithms/${e.id}`,
-  `catalogue/entries/${e.id}.md`,
+  entryFile(model, e.id),
 ];
 const RHAI_LEAN = 'Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) '
   + 'and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; '
@@ -105,7 +109,7 @@ export function derivePlan(model) {
         objective: `${builds ? `Build the ${engine} engine and its harness test, then make` : 'Make'} live, `
           + `each with its Rhai package: ${b.entries.map((e) => e.id).join(', ')}.`,
         why: 'Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing.',
-        scope: [...owned, ...b.entries.flatMap(scopeOf)],
+        scope: [...owned, ...b.entries.flatMap(scopeOf(model))],
         depends_on: !builds && builtBy.has(engine) ? [builtBy.get(engine)] : [],
         acceptance_criteria: [
           'Every entry named in the objective has status live, and its kernel or plate exists.',
@@ -129,7 +133,7 @@ export function derivePlan(model) {
         profile: 'implementation',
         objective: `Back each live entry with its Rhai package and its Lean 4 file: ${b.map((e) => e.id).join(', ')}.`,
         why: 'Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015).',
-        scope: b.flatMap((e) => [`algorithms/${e.id}`, `catalogue/entries/${e.id}.md`]),
+        scope: b.flatMap((e) => [`algorithms/${e.id}`, entryFile(model, e.id)]),
         depends_on: [],
         acceptance_criteria: [
           RHAI_LEAN,
