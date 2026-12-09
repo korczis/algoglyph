@@ -24,6 +24,14 @@ function byMatrices(lengths: number[], angles: number[]): [number, number] {
   for (let i = 0; i < lengths.length; i++) T = mul(T, joint(angles[i], lengths[i]));
   return [T[0][2], T[1][2]];
 }
+/** The last link's direction (degrees), read off the rotation block of the same product. */
+function headingByMatrices(lengths: number[], angles: number[]): number {
+  let T: M = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let i = 0; i < lengths.length; i++) T = mul(T, joint(angles[i], lengths[i]));
+  return (Math.atan2(T[1][0], T[0][0]) * 180) / Math.PI;
+}
+/** a − b wrapped into [−180, 180). */
+const wrapDeg = (a: number, b: number): number => ((((a - b) % 360) + 540) % 360) - 180;
 
 function mount(params: Params = {}, theme: Theme = 'dark', width = 800, thumbnail = false) {
   let rows: Stat[] = []; let chart: Chart | null = null;
@@ -69,7 +77,8 @@ describe('forward-kinematics-of-a-limb: the chain', () => {
           expect(pts[i][1]).toBeCloseTo(jy, 9);
         }
         expect(reach(L, A)).toBeCloseTo(Math.hypot(mx, my), 9);
-        expect(angleSum(A)).toBeCloseTo(A.reduce((s, a) => s + a, 0), 9);
+        // the last link points along the angle sum, as the matrix product's rotation says
+        expect(wrapDeg(angleSum(A), headingByMatrices(L, A))).toBeCloseTo(0, 9);
       }
     }
   });
@@ -155,7 +164,11 @@ describe('forward-kinematics-of-a-limb: the plate', () => {
   it('draws the chart of reach against the elbow from the chain itself', () => {
     const c = reachCurve(20, 40, 150);
     for (const [a, r] of c.series[0].points) expect(r).toBeCloseTo(Math.sqrt(400 + 1600 + 1600 * Math.cos((a * Math.PI) / 180)), 9);
-    expect(c.series[1].points).toEqual([[150, reach([20, 40], [0, 150])]]);
+    // this pose's point, by the law of cosines: √(20² + 40² + 2·20·40·cos 150°)
+    expect(c.series[1].points).toHaveLength(1);
+    const [[a150, r150]] = c.series[1].points;
+    expect(a150).toBe(150);
+    expect(r150).toBeCloseTo(Math.sqrt(400 + 1600 + 1600 * Math.cos((150 * Math.PI) / 180)), 9);
   });
 
   it('turns the shoulder when the upper arm is dragged, carrying the forearm, and holds the elbow', () => {
