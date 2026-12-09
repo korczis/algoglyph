@@ -124,9 +124,20 @@ export async function auditCinerama({ p, kind, nodeKey = '', model, where, fail,
   if (!(await moveTo(p, sel, 'ArrowLeft', left))) fail(where, `the left arrow did not bring ${left} to the centre`);
   if (!(await moveTo(p, sel, 'ArrowRight', here))) fail(where, `the right arrow did not bring ${here} back`);
 
-  // live: the centre screen runs its plate
-  const still = await animating(p, sel);
-  if (still) fail(where, still);
+  // live: the centre screen runs its plate. A plate may rest at the end of its run (or be a still
+  // plate by its pacing), so up to three neighbouring slides are tried; one moving canvas proves
+  // the strip live, and the ids that held still are named if none moves
+  const held = [];
+  for (let k = 0; k < 3; k++) {
+    const id = await centre(p, sel);
+    const why = await animating(p, sel);
+    if (!why) break;
+    held.push(`${id} (${why})`);
+    const next = await p.evaluate((s) => document.querySelector(`${s} [data-slide][data-offset="1"]`)?.getAttribute('data-slide'), sel);
+    await p.locator(sel).focus();
+    if (k < 2 && !(await moveTo(p, sel, 'ArrowRight', next))) { fail(where, `the right arrow did not bring ${next} to the centre`); break; }
+  }
+  if (held.length === 3) fail(where, `no centre screen ran: ${held.join('; ')}`);
   // the side screens show their pictures, rendered in this browser
   await p.waitForFunction((s) => [...document.querySelectorAll(`${s} [data-cinerama-thumb]`)]
     .every((i) => i.getAttribute('src')?.startsWith('data:image')), sel, { timeout: 180000, polling: 500 })
