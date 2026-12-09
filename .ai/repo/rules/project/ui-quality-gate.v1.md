@@ -30,6 +30,13 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   scroll offset, and at 1440 px finds the canvas and the first chart in view together in beside
   and over, in full screen as well (plate and lab), the overlay inside the canvas, the choice
   surviving a reload and `C` cycling it (and doing nothing on a plate without charts).
+- The landing and every node page open with the cinerama (`src/ui/cinerama.ts`, ADR 0022), one
+  component: its slides are what the catalogue derives (one live plate per wing on the landing,
+  every live plate of the node on its page, each with its wing's live/total fraction), every
+  screen is a link to its plate, the centre screen runs its plate (its canvas's pixels change
+  between frames) and nothing runs once the reader leaves; the `landing` and `wings` sections
+  (`scripts/lib/audit-cinerama.mjs`) prove it with keys, the full view and Escape, a click, both
+  themes and both widths, and reduced motion leaves it still.
 - The site works offline after one visit: its `offline` section loads the built site once, finds
   the service worker in control with every hashed asset in the cache of the build's revision,
   then stops the server and sets the context offline, and a cold reload of the landing page, a
