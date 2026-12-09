@@ -16,7 +16,7 @@ describe('flow cli', () => {
     const list = nodes();
     expect(list.map((n) => n.type)).toEqual([...REGISTRY.keys()]);
     const fft = list.find((n) => n.type === 'fft')!;
-    expect(fft.outputs).toEqual([{ id: 'out', type: 'Series<$U, axis Hz>' }]);
+    expect(fft.outputs).toEqual([{ id: 'out', type: 'Series<$U, axis Hz>', kind: 'series' }]);
     expect(list.find((n) => n.type === 'grid')).toMatchObject({ level: 'derived' });
   });
 

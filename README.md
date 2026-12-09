@@ -3203,7 +3203,7 @@ the Flowbite Pro verifier when present, the browser gate with its line coverage 
 | Install channel: the Node MCP host, its manifest and `install.sh`, the end-to-end check | `src/mcp/`, `src/core/capability-host.ts`, `scripts/lib/vite-install.mjs`, `scripts/install-check.mjs` |
 | WebMCP: in-page tools, their worker, the origin-trial token, the browser check | `src/webmcp/`, `config/webmcp.yaml`, `scripts/lib/vite-webmcp.mjs`, `scripts/webmcp-check.mjs` |
 | MCP routes: the derived files, `POST mcp` in the service worker, the `#/mcp` page, the browser check | `src/mcp-routes/`, `src/sw.ts`, `scripts/lib/vite-mcp-routes.mjs`, `scripts/mcp-routes-check.mjs` |
-| Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `docs/design/flow/` |
+| Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan, types), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `scripts/lib/audit-flow-types.mjs`, `docs/design/flow/` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
 | Line coverage of changed code: V8 coverage of the browser gate, the build's source maps, the exemptions | `scripts/coverage.mjs`, `scripts/lib/v8-coverage.mjs`, `scripts/lib/coverage-core.mjs`, `scripts/lib/vite-sourcemaps.mjs`, `config/coverage.yaml` |
 | README derived sections | `scripts/build-readme.mjs` |

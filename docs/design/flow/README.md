@@ -19,7 +19,7 @@ light theme the same roles take the theme's light grounds.
 | [ref-03](ref-03.jpg) | Workflow Registry | `#/flow` | planned | the examples (`src/flow/presets.ts`) and the MCP tools (`mcp/tools.json`) |
 | [ref-04](ref-04.jpg) | MCP Connection | `#/mcp` | planned, issue #57 | only what exists: the install line, the service worker's `POST /mcp`, WebMCP; no fake *Connect* |
 | [ref-05](ref-05.jpg) | Tool Contract | `#/mcp?tool=<name>` | planned | the tool schemas and native example replies; Test Call through the same `POST /mcp` |
-| [ref-06](ref-06.jpg) | Types & Components | `#/flow` | planned | the port types (`src/flow/types.ts`) and `canConnect()` |
+| [ref-06](ref-06.jpg) | Types & Components | `#/flow`, the library's Types tab | shipped | `KINDS` and the port types (`src/flow/types.ts`), `typeSystem()` and `signature()` (`src/flow/studio-model.ts`), and `canConnect()` |
 | [ref-07](ref-07.jpg) | Run Inspector | `#/flow`, dock's Run tab | shipped in part | `timeline()` of the runtime's `Execution`: order, status, time and reuse per node on one axis. Not yet: per-node input and output previews |
 | [ref-08](ref-08.jpg) | Share & Restore | `#/flow`, Share menu | shipped in part | the link (`encodeLink`), Copy link, Export and Import JSON; Restore: a pasted link decoded by `decodeLink`, previewed by `docSummary()` (nodes, edges, ports, parameters), opened only on request. Not yet: versions, include toggles |
 | [ref-10](ref-10.jpg) | From intent to result | `#/workflow` | planned | the workflow screen (`src/workflow/`) |
@@ -41,6 +41,13 @@ collection, and Back returns to the studio. The graph stays in the address bar a
   listed first under Favorites; the list is this browser's (`localStorage`, kept by
   `src/main.ts`, never by `src/flow/`) and never travels in a link. The catalogue coverage
   panel sits at its foot.
+- **Types & Components** (the library's Types tab, ref-06). `typeSystem()` lists every kind a
+  port carries (`KINDS` in `src/flow/types.ts`: Series, Points, Table, Readouts), what it holds,
+  the blocks whose outputs make it and whose inputs take it; choosing a kind marks its ports on
+  the canvas until Escape. The inspector's Info tab prints the block's type schema
+  (`signature()`: inputs, the outputs the checker resolved, parameters). A connection the type
+  system refuses is an alert: what was asked, `Expected:` and `Got:` types, and `canConnect()`'s
+  reason; no edge is added, and Escape cancels it.
 - **Canvas** (centre). Cards with typed ports on one SVG cable layer, zoom, fit, auto layout,
   panning by dragging the background (a canvas that fits needs none, and a drag on it moves
   nothing; the pan ends with the button), and a minimap (from 768 px) whose frame is the part of the canvas in view.
@@ -76,4 +83,7 @@ computes for the page's own link. `scripts/lib/audit-flow-files.mjs` attaches a 
 checks that the export saves what `flow run --side` computes for the page's link and the same
 file, that a file over either limit is refused unread, that Full screen enters the Fullscreen
 API and, with the API taken away, maximises with a focused exit, and that a drag on a canvas
-that cannot scroll moves nothing and ends with its button.
+that cannot scroll moves nothing and ends with its button. `scripts/lib/audit-flow-types.mjs`
+checks the Types tab against `flow nodes` (every kind, the blocks that make and take it), the
+marks against the ports' kinds, a type schema against `flow check`, and a refused connection's
+alert against the reason `flow check` gives for the same edge.

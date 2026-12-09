@@ -31,8 +31,8 @@ export function nodes(reg: Registry = REGISTRY) {
     category: d.category,
     level: d.origin ? 'derived' : 'declared',
     entries: d.origin ? d.origin.entries.length : d.entry ? 1 : 0,
-    inputs: d.inputs.map((p) => ({ id: p.id, type: show(p.type), required: Boolean(p.required) })),
-    outputs: d.outputs.map((p) => ({ id: p.id, type: show(p.type) })),
+    inputs: d.inputs.map((p) => ({ id: p.id, type: show(p.type), kind: p.type.kind, required: Boolean(p.required) })),
+    outputs: d.outputs.map((p) => ({ id: p.id, type: show(p.type), kind: p.type.kind })),
     params: d.params.map((p) => ({
       key: p.key, kind: p.kind, value: p.value,
       ...(p.kind === 'select' ? { options: p.options.map((o) => o.value) } : {}),

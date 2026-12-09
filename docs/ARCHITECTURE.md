@@ -729,7 +729,8 @@ command line: the library with `flow nodes`, the fields with each node's schema,
 edit's R² with `flow run` of the page's own link; `scripts/lib/audit-flow-files.mjs` compares a
 CSV file's export with `flow run --side csv=<file>` and drives full screen (the Fullscreen API,
 and the maximised fallback where a browser has none), the refusals of oversized files and a
-canvas that cannot scroll.
+canvas that cannot scroll; `scripts/lib/audit-flow-types.mjs` compares the Types tab (ref-06)
+with `flow nodes`, and a type schema and a refused connection's reason with `flow check`.
 
 ## Livebooks
 
