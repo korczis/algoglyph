@@ -29,16 +29,25 @@ async function moveTo(p, sel, key, want) {
 
 /** Two pictures of the centre's live canvas, `gap` ms apart, differ: the plate is running. */
 async function animating(p, sel, tries = 6, gap = 1200) {
-  const host = p.locator(`${sel} [data-cinerama-live]`);
+  // a clipped picture of the page where the canvas is: a locator's screenshot waits for the
+  // element to hold still, which a running canvas under load may never do (light 1440 px, 2026-12-09)
+  const shot = async () => {
+    const r = await p.evaluate((s) => {
+      const b = document.querySelector(`${s} [data-cinerama-live]`)?.getBoundingClientRect();
+      return b && b.width > 0 ? { x: b.x, y: b.y, width: b.width, height: b.height } : null;
+    }, sel);
+    return r ? p.screenshot({ clip: r, animations: 'allow', timeout: 30000 }).catch(() => null) : null;
+  };
   const ok = await p.waitForFunction((s) => document.querySelector(`${s} [data-cinerama-live] canvas`)
     && document.querySelector(`${s} [data-cinerama-live]`)?.getAttribute('data-running') === 'true', sel, { timeout: 120000 })
     .then(() => true, () => false);
   if (!ok) return 'the centre screen never started its plate';
+  await p.locator(`${sel} [data-cinerama-live]`).scrollIntoViewIfNeeded();
   for (let t = 0; t < tries; t++) {
-    const a = await host.screenshot({ animations: 'allow' });
+    const a = await shot();
     await p.waitForTimeout(gap);
-    const b = await host.screenshot({ animations: 'allow' });
-    if (!a.equals(b)) return null;
+    const b = await shot();
+    if (a && b && !a.equals(b)) return null;
   }
   return `the centre screen's canvas did not change over ${tries} pairs of frames ${gap} ms apart`;
 }
@@ -74,7 +83,9 @@ export async function auditCinerama({ p, kind, nodeKey = '', model, where, fail,
   const screens = await p.locator(`${sel} [data-slide]`).evaluateAll((els) => els.map((el) => ({
     id: el.getAttribute('data-slide'), offset: Number(el.getAttribute('data-offset')),
     href: el.querySelector('[data-cinerama-open]')?.getAttribute('href') ?? null,
-    turned: getComputedStyle(el).transform.startsWith('matrix3d'),
+    // the declared pose, not the computed one: a screen still in its transition from the centre
+    // computes as a flat matrix for a frame (the landing's clock had just moved it)
+    turned: /rotateY\((-?[1-9]\d*(\.\d+)?)deg\)/.test(el.style.transform),
   })));
   if (screens.length < 3) fail(where, `the strip shows ${screens.length} screen(s), not three or more`);
   for (const s of screens) {

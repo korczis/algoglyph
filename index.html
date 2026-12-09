@@ -621,9 +621,12 @@
             <!-- The node's live plates as a cinerama (src/ui/cinerama.ts, ADR 0023): the same
                  component as the home page, its screens derived from the catalogue -->
             <template x-if="node && stripFor(nodeKey).length">
-              <div class="min-w-0 p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" data-cinerama="node"
-                x-data="cinerama" x-effect="sync({ items: stripFor(nodeKey), thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id),
-                  active: view === 'browse', label: 'Live plates of ' + node.title })"></div>
+              <!-- the margin is the wrapper's: the strip's full view is fixed to the viewport's edges -->
+              <div class="mb-6">
+                <div class="min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" data-cinerama="node"
+                  x-data="cinerama" x-effect="sync({ items: stripFor(nodeKey), thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id),
+                    active: view === 'browse', label: 'Live plates of ' + node.title })"></div>
+              </div>
             </template>
 
             <!-- Shelves below this node: chips that scroll sideways on a phone -->
