@@ -215,3 +215,28 @@ export function minimapBox(nodes: readonly { at: [number, number]; w: number; h:
   const x0 = Math.min(...xs); const y0 = Math.min(...ys);
   return { x: x0, y: y0, w: Math.max(1, Math.max(...xs) - x0), h: Math.max(1, Math.max(...ys) - y0) };
 }
+
+// ---- Share & Restore: a pasted link, previewed before it is opened (docs/design/flow, ref-08) -----
+
+/** The query of a FlowLink pasted whole (`…#/flow?g=…`) or as its query alone (`g=…`); null otherwise. */
+export function linkQuery(text: string): string | null {
+  const t = text.trim();
+  const at = t.indexOf('#/flow?');
+  if (at >= 0) return t.slice(at + 7);
+  if (/^[?]?g=/.test(t)) return t.replace(/^\?/, '');
+  return null;
+}
+
+export interface DocSummary { nodes: number; edges: number; ports: number; params: number; titles: string[] }
+
+/** What a restored graph holds, counted from its document and the registry, before it is opened. */
+export function docSummary(doc: GraphDoc, reg: Registry): DocSummary {
+  const defs = doc.nodes.map((n) => reg.get(n.type));
+  return {
+    nodes: doc.nodes.length,
+    edges: doc.edges.length,
+    ports: defs.reduce((s, d) => s + (d ? d.inputs.length + d.outputs.length : 0), 0),
+    params: defs.reduce((s, d) => s + (d?.params.length ?? 0), 0),
+    titles: doc.nodes.map((n, i) => `${defs[i]?.title ?? n.type} (${n.id})`),
+  };
+}
