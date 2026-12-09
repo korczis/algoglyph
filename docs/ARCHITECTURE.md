@@ -483,11 +483,26 @@ controls the page): the kernel's reference map, the same map with its only gap m
 steps, no walls, the right ends, cost equal to the shortest length); the changed map must change
 the cost, the oversized grid must be refused with `limit_exceeded` by both, the two transports must
 answer alike, and a plain HTTP `POST /mcp` outside the browser must not be answered, because the
-static host has no MCP backend. CI runs it after the MCP routes check; `scripts/verify-all.sh` runs
+static host has no MCP backend. The same run sends 30 seeded requests to every certified tool
+(`CERTIFIED` in `scripts/lib/mcp-certificates.mjs`) through both transports. Each answer must
+pass its certificate, and the two transports must answer byte-equal.
+CI runs it after the MCP routes check; `scripts/verify-all.sh` runs
 it too. `just mcp-e2e-real` is the whole acceptance with nothing stood in: the SDK clients against
 the native server, `webmcp-check`, `mcp-routes-check`, `mcp-proof` and `install-check --real-claude`
 (the real `claude` CLI in a fresh HOME), on the build of `HEAD` served on 127.0.0.1; it refuses to
 run without the real CLI, a native server, or a `dist/` built from `HEAD`.
+
+**Answers that carry their proof** (ADR 0026, rule `project.mcp-answers-certified`). When a tool's
+problem has a certificate, a short checker judges every answer without trusting the kernel:
+- shortest path: LP-dual potentials prove the path cost is the lower bound;
+- topological sort: an order with every edge forward, or a cycle of real edges;
+- gcd: the division trace plus Bézout coefficients recovered from it.
+
+`test/mcp-certificates.test.ts` sends 300 seeded requests per tool through the native server's own
+`tools/call`. Every answer must be certified and its counters predicted exactly from the documented
+strategy, and every mutant (a corrupted answer) must be rejected by its checker. Seeded inputs use
+Fisher–Yates (knowledge `random-comparator-shuffle-is-not-portable`), so a browser rebuilds the
+same input as Node.
 ### Charts
 
 A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named series of
