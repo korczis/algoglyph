@@ -236,7 +236,54 @@ fixtures (`examples/one-euro/beta-against-lag.rhai`, `#/p/one-euro-filter`;
 | Rhai | `just capabilities rhai examples/pathfinding/compare-heuristics.rhai --input crates/algoglyph-kernels/fixtures/pathfinding/reference.json` |
 | HTTP (local host) | `just capabilities http --addr 127.0.0.1:8787`, then `curl -s -XPOST --data @crates/algoglyph-kernels/fixtures/pathfinding/reference.json 127.0.0.1:8787/capabilities/algoglyph.pathfinding.compare/invoke` |
 | MCP (stdio) | `algoglyph capabilities mcp`; `node examples/pathfinding/mcp-client.mjs` is a client of it |
+| MCP from the site (Node) | `curl -fsSL https://korczis.github.io/algoglyph/install.sh \| sh`, then restart Claude Code (the install channel, below) |
 | Majordomus | blocked on Majordomus 1.5.0: a repository cannot register an executable capability, and its recipe is withheld from machine surfaces (ADR 0013) |
+
+### Install channel
+
+ADR 0017, rule `project.install-channel`, issue #47. The site installs the MCP server into Claude
+Code with one line, shown on the home page, on the workflow screen and in the README:
+
+```sh
+curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
+```
+
+- **One protocol, in Rust.** `algoglyph_runtime::mcp::reply(registry, line)` answers one line of
+  the stdio transport with the line the native server writes; `mcp::serve` writes exactly it.
+  The lab module (`crates/algoglyph-lab`, the whole registry in wasm) answers it as the op
+  `{"op":"mcp","line":…}`. `src/core/capability-host.ts` (`CapabilityHost`: `reply`, `tools`,
+  `call`) wraps the lab's exports and is pure, so the Node host and the page's WebMCP share it and
+  hold no protocol code: names, schemas, results and refusals are the native server's byte for
+  byte, for every capability the registry holds, algorithm packages included.
+- **The host.** `src/mcp/host.ts` (entry `src/mcp/cli.ts`) reads standard input line by line and
+  writes the lab's replies; `--self-test [manifest]` starts the file as a separate process, as a
+  client would, and compares each reply's SHA-256 with the manifest's; `--version` names the build.
+  It needs Node 18 or newer and nothing else.
+- **Derived at build** (`scripts/lib/vite-install.mjs`, a plugin of the site's build, so the
+  tested build is the deployed one): `mcp/algoglyph-mcp.mjs` (the host bundled into one file),
+  `mcp/manifest.json` (`algoglyph.install/v1`: the revision, each file's URL, SHA-256 and size,
+  the tool names, the self-test's requests and the digest of each answer, computed by the host's
+  code over the lab) and `install.sh` (from `src/mcp/install.sh`, every `@NAME@` filled by the
+  build; an unknown one stops it). The lab module is the asset the page itself emits for its
+  livebooks, named by the manifest, never a copy.
+- **install.sh** (POSIX sh, the whole script read before anything runs): checks Node, downloads
+  the manifest and its files (`ALGOGLYPH_INSTALL_BASE` names another copy of the site), checks
+  every SHA-256 and size, runs the self-test, installs into
+  `${XDG_DATA_HOME:-~/.local/share}/algoglyph/<revision>/`, switches the link `current` with one
+  rename and removes older revisions, then `claude mcp remove`/`add -s user algoglyph -- <node>
+  <dir>/current/algoglyph-mcp.mjs` and refuses to finish unless `claude mcp get algoglyph` reports
+  it connected. A version manager's shim is replaced by the executable it resolves to. Without
+  `claude` it prints the `mcpServers` entry to add by hand. Any failure before registering leaves
+  nothing installed or registered. Running it again is the update; `--uninstall` removes both.
+- **Checked**: `test/capability-host.test.ts` (the published tools; the fixtures; the native
+  binary line for line on one session that calls every capability), `test/install-channel.test.ts`
+  (the build's functions, the host's self-test, and the line end to end against a local server:
+  `scripts/install-check.mjs` in a fresh HOME with a stand-in `claude` that connects to what is
+  registered, the official MCP SDK through `examples/*/mcp-client.mjs`, the update, the uninstall;
+  a tampered file, a failing self-test, a wrong manifest, no `claude`, no Node), the browser gate's
+  `install` section (the line and both copy buttons in a real browser, the served files against
+  their manifest), and after every deploy `verify.yml` runs `install-check.mjs` against production
+  with the deployed commit.
 
 ### Workflow: intent → plan → run
 
@@ -279,7 +326,8 @@ with them (`scripts/lib/audit-workflow.mjs`).
 
 #### Workflow over MCP (Claude Code)
 
-Build the binary once, then register it with Claude Code from the repository's root:
+The install channel above registers the same tools with one line, without a checkout. From a
+checkout, build the binary once, then register it with Claude Code from the repository's root:
 
 ```sh
 cargo build --release -p algoglyph-cli
@@ -638,5 +686,6 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
+| `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |

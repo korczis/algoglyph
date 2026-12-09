@@ -23,6 +23,7 @@ import type { Stage } from './core/stage';
 import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
 import { BOOKS } from './livebook/books';
+import { COPIED_MS, copyText, installCard } from './mcp/card';
 
 import type { View } from './core/route';
 import type { Studio } from './flow/studio';
@@ -227,6 +228,8 @@ Alpine.data('app', () => ({
   // figure collections with a routed page (ADR 0009); none is shown before its source review
   collections: liveCollections(),
   mosaic: spread(LIVE, MOSAIC_SIZE),
+  // the install channel's line (src/mcp/card.ts): Claude Code gets the MCP server from this site
+  install: installCard(),
   // sections across the wings (catalogue/facets.yaml), each with its entries in catalogue order
   facets: CATALOGUE.facets.map((f) => ({ ...f, items: facetEntries(f.id) })),
   /** The facet the browse view shows, or '' (#/<facet id>). */
@@ -433,6 +436,13 @@ Alpine.data('app', () => ({
   },
 
   go(hash: string) { if (location.hash !== hash) location.hash = hash; },
+  /** Copy the install (or uninstall) line; where the browser refuses, select it for the reader. */
+  async copyInstall(which: 'line' | 'uninstall') {
+    const ok = await copyText(this.install[which]);
+    if (!ok) (document.getElementById(`install-${which}`) as HTMLInputElement | null)?.select();
+    this.install.copied = ok ? which : '';
+    if (ok) setTimeout(() => { if (this.install.copied === which) this.install.copied = ''; }, COPIED_MS);
+  },
   openRandom() {
     const p = pick(LIVE.filter((x) => x.id !== this.currentId));
     if (p) this.go(`#/p/${p.id}`);

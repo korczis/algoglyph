@@ -1,6 +1,7 @@
 name: Verify production
 
-# Proves that GitHub Pages serves a given commit and that the site answers. Called by
+# Proves that GitHub Pages serves a given commit, that the site answers, and that the install
+# channel's line installs from production a host whose answers are the native ones. Called by
 # pages.yml after every deploy; run by hand to check production at any time:
 #   gh workflow run verify.yml --ref main      (scripts/deploy.sh verify)
 on:
@@ -57,3 +58,18 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code}' "${BASE_URL}${asset}")"
           echo "$code ${BASE_URL}${asset}"
           test "$code" = 200
+      # The install channel from production (docs/ARCHITECTURE.md, "Install channel"): the line the
+      # pages show, run in a fresh HOME with a stand-in claude that connects to what is registered;
+      # the installed host must name the deployed commit and give, through the official MCP SDK
+      # (examples/*/mcp-client.mjs), the kernels' committed native outputs and plan ids.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.EXPECTED }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: npm ci
+        run: npm ci
+      - name: The install line from production installs, verifies, registers and serves the native answers
+        run: node scripts/install-check.mjs --base "$BASE_URL" --revision "$EXPECTED"

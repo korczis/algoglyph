@@ -264,6 +264,47 @@
               </div>
             </div>
 
+            <!-- The install channel: Claude Code gets the MCP server from this site in one line (src/mcp/card.ts);
+                 adapted from the Pro copy-to-clipboard input -->
+            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="install-title" data-install>
+              <div class="grid gap-6 lg:grid-cols-12">
+                <div class="min-w-0 lg:col-span-7">
+                  <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">MCP server for Claude Code</p>
+                  <h2 id="install-title" class="mb-2 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Every capability as a tool in Claude Code</h2>
+                  <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Paste one line into a terminal, then restart Claude Code. Its <code class="font-mono">algoglyph_*</code> tools answer exactly what <code class="font-mono">algoglyph capabilities mcp</code> answers, from the WebAssembly this site runs, on your machine.</p>
+                  <label for="install-line" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Install or update</label>
+                  <div class="relative">
+                    <input id="install-line" type="text" readonly :value="install.line" data-install-line class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                      <button type="button" @click="copyInstall('line')" data-install-copy="line" :aria-label="install.copied === 'line' ? 'Copied' : 'Copy the install line'" class="absolute inline-flex items-center justify-center px-2 py-1.5 -translate-y-1/2 rounded-lg end-1.5 top-1/2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-700">
+                        <svg x-show="install.copied !== 'line'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
+                        <svg x-show="install.copied === 'line'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
+                      </button>
+                  </div>
+                  <p class="mt-2 text-sm text-primary-700 min-h-5 dark:text-primary-400" role="status" aria-live="polite" x-text="install.copied ? 'Copied to the clipboard' : ''"></p>
+                </div>
+                <dl class="min-w-0 space-y-3 text-sm lg:col-span-5">
+                  <div>
+                    <dt class="font-semibold text-gray-900 dark:text-white">What it does</dt>
+                    <dd class="text-gray-600 dark:text-gray-400">Needs Node.js <span x-text="install.node"></span> or newer. Downloads the MCP host and the capability runtime, checks each file's SHA-256 against the build's manifest, runs a self-test, then registers <code class="font-mono">algoglyph</code> for your user with <code class="font-mono">claude mcp add -s user</code>. Running it again updates it.</dd>
+                  </div>
+                  <div>
+                    <dt class="font-semibold text-gray-900 dark:text-white">Verify</dt>
+                    <dd class="text-gray-600 dark:text-gray-400"><code class="font-mono">claude mcp get algoglyph</code> says Connected; the line itself refuses to register a server that fails a check.</dd>
+                  </div>
+                  <div>
+                    <dt class="font-semibold text-gray-900 dark:text-white"><label for="install-uninstall">Uninstall</label></dt>
+                    <dd class="relative mt-1">
+                      <input id="install-uninstall" type="text" readonly :value="install.uninstall" data-install-uninstall class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                      <button type="button" @click="copyInstall('uninstall')" data-install-copy="uninstall" :aria-label="install.copied === 'uninstall' ? 'Copied' : 'Copy the uninstall line'" class="absolute inline-flex items-center justify-center px-2 py-1.5 -translate-y-1/2 rounded-lg end-1.5 top-1/2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-700">
+                        <svg x-show="install.copied !== 'uninstall'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
+                        <svg x-show="install.copied === 'uninstall'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
+                      </button>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+
             <!-- Three journeys: explore the catalogue, experiment in a livebook, extend with a package -->
             <section class="mb-4" aria-labelledby="journeys-title" data-journeys>
               <h2 id="journeys-title" class="sr-only">Where to start</h2>

@@ -9,6 +9,7 @@
 import type { Envelope } from '../core/capability';
 import type { Catalogue, InputSource, Interpretation, Mode, Plan, RunResult, SearchResult } from './api';
 import { createClient, type Client } from './client';
+import { copyText, installCard } from '../mcp/card';
 import {
   activeExample, bindingKey, exportDoc, graphModel, inspect, linkQuery, readQuery, resultView, Tickets,
   typeLabel, type ResultView, type RunMeta,
@@ -49,7 +50,7 @@ const FACT = 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-prim
 /** The most bytes of a reader's CSV read, checked before reading (the kernel caps a request at 1 MiB). */
 export const CSV_BYTES = 512 * 1024;
 /** Where the how-to for Claude Code over MCP lives. */
-export const MCP_DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#workflow-over-mcp-claude-code';
+export const MCP_DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#install-channel';
 
 export interface ScreenOptions {
   query: string;
@@ -137,13 +138,24 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   const embedBox = h('div', { class: 'hidden items-center', 'data-wf-embed': true }, embed, h('label', { for: 'wf-embed', class: 'ms-2 text-sm text-gray-900 dark:text-gray-300' }, 'Embed my CSV in the export (else only its SHA-256)'));
   const exportBtn = h('button', { id: 'wf-export', type: 'button', class: BTN, disabled: true, onclick: () => download() }, 'Export JSON');
   const where = h('p', { class: MUTED, 'data-wf-where': true });
+  // the install channel's line (src/mcp/card.ts), copied with one click
+  const install = installCard();
+  const mcpInput = h('input', { id: 'wf-install-line', type: 'text', readonly: true, value: install.line, 'aria-label': 'Install line', class: `${INPUT} font-mono pe-24`, 'data-wf-install': true });
+  const mcpCopy = h('button', { type: 'button', class: `${BTN} absolute end-1.5 top-1/2 -translate-y-1/2 py-1`, 'data-wf-install-copy': true,
+    onclick: async () => {
+      const ok = await copyText(install.line);
+      if (!ok) mcpInput.select();
+      mcpCopy.textContent = ok ? 'Copied' : 'Select and copy';
+    } }, 'Copy');
+  const mcpLine = h('div', { class: 'relative mt-2' }, mcpInput, mcpCopy);
   const resultCard = h('section', { class: CARD, 'aria-labelledby': 'wf-result-title' },
     h('h2', { id: 'wf-result-title', class: H2 }, 'Result'),
     result, metric,
     h('div', { class: 'flex flex-wrap items-center gap-4 mt-4' }, exportBtn, embedBox),
     h('div', { class: 'mt-3' }, where),
-    h('p', { class: `${MUTED} mt-2` }, 'The same plan and run over MCP, from Claude Code: ',
-      h('a', { href: MCP_DOC, class: 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400', 'data-wf-mcp': true }, 'how to connect it')));
+    h('p', { class: `${MUTED} mt-2` }, 'The same plan and run over MCP, from Claude Code: paste this line into a terminal, restart Claude Code, and the tools are there (',
+      h('a', { href: MCP_DOC, class: 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400', 'data-wf-mcp': true }, 'how it works'), ').'),
+    mcpLine);
 
   const root = h('div', { 'data-workflow': true, 'data-wf-phase': 'loading', class: 'grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' },
     h('div', {}, errorBox, left),
