@@ -519,7 +519,34 @@ the breadth-first-search package, with two branches) and its runbook
 module in Node; the browser gate's `book` section (`--only book`) runs them in Chromium: evaluate,
 stale and re-evaluate, reload from IndexedDB, re-evaluate offline, the keyboard, the runbook's
 approval, a Smart Cell, and a gist that is refused on a wrong digest and previewed until trusted.
-There is no service worker: a cold reload offline is not supported.
+A cold reload works offline as well: see [Offline](#offline).
+
+## Offline
+
+A cold reload works with the network off: the shell, the catalogue, every plate, the wasm
+kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its policy is
+`src/core/offline.ts`, pure functions the worker, the build and `test/offline.test.ts` share.
+
+- **Built after the site.** `scripts/lib/vite-offline.mjs` lists the build output once Vite has
+  written it, derives the precache list (every file but `sw.js`, source maps and dot files; a
+  build without `index.html` is refused) and builds `dist/sw.js` with the list and the revision
+  inlined. Nothing is typed by hand; a new plate or chunk is cached because it is in `dist/`.
+- **One cache per build.** The cache is `algoglyph-offline-<revision>`, the commit
+  `revision.txt` names. Install fetches every listed file past the HTTP cache; activation
+  deletes every other `algoglyph-offline-*` cache and claims the open pages.
+- **The policy.** A navigation goes to the network and falls back to the cached `index.html`
+  (every route is a hash of that one document). `revision.txt` and `capabilities.json` go to the
+  network first and to the cache only when it fails. Everything else in scope, the hashed
+  assets, is answered from the cache first; a miss is fetched and kept. A request to another
+  origin, outside the scope or not a GET is never answered or cached by the worker.
+- **Production only.** `src/main.ts` registers `sw.js` at Vite's `base` (scope `/algoglyph/` on
+  Pages) only when `import.meta.env.PROD`; `npm run dev` never registers or builds it.
+- **Proved in a browser.** The gate's `offline` section (`node scripts/audit-ui.mjs --only
+  offline`) loads the built site once, checks the worker controls the page and every hashed
+  asset is in this revision's cache, then stops the server and sets the context offline: a cold
+  reload of the landing page, a plate (the maze runner once catalogued, else `#/p/pathfinding-compare`) and
+  `#/book` renders with readouts, and the Pathfinding Laboratory evaluates, with no console
+  error.
 
 ## Tooling
 
@@ -594,7 +621,7 @@ just verify                        # everything CI runs, in CI's order
 | main-thread budget (`project.viz-component-layer`) | `test/budget/` over every live plate and lab: every width and heavy corner, past the end of a run, during a slider drag; CPU time calibrated by a reference workload; budgets in `config/budgets.yaml`; run alone (`npm run test:budget`) | verify, CI |
 | every claim holds (ADR 0007) | `test/claims.test.ts`: the plate run headless with the claim's setup until its readouts settle; the named readout's first number against `expect`; `evidence.claims` derived by `scripts/lib/catalogue.mjs` | verify, CI |
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
-| `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
+| `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |
