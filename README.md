@@ -2970,6 +2970,15 @@ generators, Dijkstra distances and ASCII, JSON and PNG output, with `just maze` 
 original's flags and `algoglyph maze -r` serving its REST host. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
+**An MCP server in the page.** In a browser that offers WebMCP, the site registers every tool
+of `algoglyph capabilities mcp` as an in-page tool for a browser agent (`document.modelContext`):
+the same names, schemas and result text, byte for byte, answered by the native server's own code
+in the lab module, in a Web Worker, with nothing sent anywhere. The landing page lists the tools
+and says whether your browser offers them. WebMCP is an origin trial in Chrome 149+ and Edge 150+,
+and is on in any Chromium started with `--enable-features=WebMCP`; the site's trial token lives
+in `config/webmcp.yaml`. `scripts/webmcp-check.mjs` proves it in Chromium before every deploy and
+on production after it (ADR 0016, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#webmcp)).
+
 **Livebooks.** [`#/book`](https://korczis.github.io/algoglyph/#/book) holds live documents:
 Markdown whose cells compute in the page, on the same registry compiled to one WebAssembly lab
 (ADR 0015). Every capability is a Smart Cell whose controls and views are derived from its
@@ -3049,6 +3058,8 @@ the Flowbite Pro verifier when present, the browser gate, `majordomus doctor`.
 | Shell (Flowbite Pro markup, Alpine state) | `index.html`, `src/main.ts`, `src/styles/` |
 | Unit tests (reference values, integrator invariants) | `test/` |
 | Offline service worker and its cache policy | `src/sw.ts`, `src/core/offline.ts`, `scripts/lib/vite-offline.mjs` |
+| Install channel: the Node MCP host, its manifest and `install.sh`, the end-to-end check | `src/mcp/`, `src/core/capability-host.ts`, `scripts/lib/vite-install.mjs`, `scripts/install-check.mjs` |
+| WebMCP: in-page tools, their worker, the origin-trial token, the browser check | `src/webmcp/`, `config/webmcp.yaml`, `scripts/lib/vite-webmcp.mjs`, `scripts/webmcp-check.mjs` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate) | `scripts/audit-ui.mjs` |
 | README derived sections | `scripts/build-readme.mjs` |
 | CI, Pages deploy, production verification | `.github/workflows/` |

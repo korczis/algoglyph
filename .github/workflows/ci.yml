@@ -145,6 +145,19 @@ jobs:
         run: node scripts/build-readme.mjs --check
       - name: Build (stamps dist/revision.txt with the commit)
         run: npx vite build
+      # ADR 0016: the built page in Chromium with --enable-features=WebMCP lists every tool the
+      # native server lists, and every tool answers every example and fixture with the text of
+      # `algoglyph capabilities mcp` (the binary built above), byte for byte. Playwright's own
+      # Chromium on every runner: Google Chrome offers WebMCP only to an origin-trial page.
+      # Nothing is installed system-wide on the self-hosted runner (ADR 0003).
+      - name: WebMCP in the page (scripts/webmcp-check.mjs)
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
+            npx playwright-core install --with-deps chromium
+          else
+            npx playwright-core install chromium
+          fi
+          AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph
       - name: Upload the site
         uses: actions/upload-artifact@v7
         with:

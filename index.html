@@ -264,14 +264,19 @@
               </div>
             </div>
 
-            <!-- The install channel: Claude Code gets the MCP server from this site in one line (src/mcp/card.ts);
-                 adapted from the Pro copy-to-clipboard input -->
-            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="install-title" data-install>
-              <div class="grid gap-6 lg:grid-cols-12">
-                <div class="min-w-0 lg:col-span-7">
-                  <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">MCP server for Claude Code</p>
-                  <h2 id="install-title" class="mb-2 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Every capability as a tool in Claude Code</h2>
-                  <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Paste one line into a terminal, then restart Claude Code. Its <code class="font-mono">algoglyph_*</code> tools answer exactly what <code class="font-mono">algoglyph capabilities mcp</code> answers, from the WebAssembly this site runs, on your machine.</p>
+            <!-- algoglyph as an MCP server: in Claude Code through the install channel (ADR 0017,
+                 src/mcp/card.ts; adapted from the Pro copy-to-clipboard input) and in this page through
+                 WebMCP (ADR 0016); adapted from the Pro marketing feature section -->
+            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="mcp-title" data-mcp-section data-webmcp-section @webmcp.window="webmcpTools = $event.detail">
+              <div class="max-w-screen-md mb-6">
+                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">MCP server</p>
+                <h2 id="mcp-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Every capability as an MCP tool, in Claude Code and in this page</h2>
+                <p class="text-base text-gray-500 sm:text-lg dark:text-gray-400">The names, schemas and result text of <code class="font-mono text-sm">algoglyph capabilities mcp</code>, byte for byte, computed by the same Rust code compiled to WebAssembly.</p>
+              </div>
+              <div class="grid gap-6 mb-6 lg:grid-cols-2">
+                <div class="min-w-0" data-install>
+                  <h3 id="install-title" class="mb-2 text-lg font-bold text-gray-900 dark:text-white">In Claude Code: one line</h3>
+                  <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Paste it into a terminal, then restart Claude Code. The tools run on your machine, from the WebAssembly this site serves.</p>
                   <label for="install-line" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Install or update</label>
                   <div class="relative">
                     <input id="install-line" type="text" readonly :value="install.line" data-install-line class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
@@ -281,28 +286,43 @@
                       </button>
                   </div>
                   <p class="mt-2 text-sm text-primary-700 min-h-5 dark:text-primary-400" role="status" aria-live="polite" x-text="install.copied ? 'Copied to the clipboard' : ''"></p>
+                  <dl class="mt-2 space-y-3 text-sm">
+                    <div>
+                      <dt class="font-semibold text-gray-900 dark:text-white">What it does</dt>
+                      <dd class="text-gray-600 dark:text-gray-400">Needs Node.js <span x-text="install.node"></span> or newer. Downloads the MCP host and the capability runtime, checks each file's SHA-256 against the build's manifest, runs a self-test, then registers <code class="font-mono">algoglyph</code> for your user with <code class="font-mono">claude mcp add -s user</code>. Running it again updates it.</dd>
+                    </div>
+                    <div>
+                      <dt class="font-semibold text-gray-900 dark:text-white">Verify</dt>
+                      <dd class="text-gray-600 dark:text-gray-400"><code class="font-mono">claude mcp get algoglyph</code> says Connected; the line itself refuses to register a server that fails a check.</dd>
+                    </div>
+                    <div>
+                      <dt class="font-semibold text-gray-900 dark:text-white"><label for="install-uninstall">Uninstall</label></dt>
+                      <dd class="relative mt-1">
+                        <input id="install-uninstall" type="text" readonly :value="install.uninstall" data-install-uninstall class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                        <button type="button" @click="copyInstall('uninstall')" data-install-copy="uninstall" :aria-label="install.copied === 'uninstall' ? 'Copied' : 'Copy the uninstall line'" class="absolute inline-flex items-center justify-center px-2 py-1.5 -translate-y-1/2 rounded-lg end-1.5 top-1/2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-700">
+                          <svg x-show="install.copied !== 'uninstall'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
+                          <svg x-show="install.copied === 'uninstall'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
+                        </button>
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
-                <dl class="min-w-0 space-y-3 text-sm lg:col-span-5">
-                  <div>
-                    <dt class="font-semibold text-gray-900 dark:text-white">What it does</dt>
-                    <dd class="text-gray-600 dark:text-gray-400">Needs Node.js <span x-text="install.node"></span> or newer. Downloads the MCP host and the capability runtime, checks each file's SHA-256 against the build's manifest, runs a self-test, then registers <code class="font-mono">algoglyph</code> for your user with <code class="font-mono">claude mcp add -s user</code>. Running it again updates it.</dd>
-                  </div>
-                  <div>
-                    <dt class="font-semibold text-gray-900 dark:text-white">Verify</dt>
-                    <dd class="text-gray-600 dark:text-gray-400"><code class="font-mono">claude mcp get algoglyph</code> says Connected; the line itself refuses to register a server that fails a check.</dd>
-                  </div>
-                  <div>
-                    <dt class="font-semibold text-gray-900 dark:text-white"><label for="install-uninstall">Uninstall</label></dt>
-                    <dd class="relative mt-1">
-                      <input id="install-uninstall" type="text" readonly :value="install.uninstall" data-install-uninstall class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-                      <button type="button" @click="copyInstall('uninstall')" data-install-copy="uninstall" :aria-label="install.copied === 'uninstall' ? 'Copied' : 'Copy the uninstall line'" class="absolute inline-flex items-center justify-center px-2 py-1.5 -translate-y-1/2 rounded-lg end-1.5 top-1/2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-700">
-                        <svg x-show="install.copied !== 'uninstall'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
-                        <svg x-show="install.copied === 'uninstall'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
-                      </button>
-                    </dd>
-                  </div>
-                </dl>
+                <div class="min-w-0">
+                  <h3 id="webmcp-title" class="mb-2 text-lg font-bold text-gray-900 dark:text-white">In this page: WebMCP for browser agents</h3>
+                  <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">In a browser with WebMCP, the page registers every runtime capability as a tool an agent can call. Nothing leaves the page.</p>
+                  <p data-webmcp-status class="mb-4 text-sm font-medium" :class="webmcp ? 'text-green-700 dark:text-green-400' : 'text-gray-700 dark:text-gray-300'">
+                    <span x-show="webmcp" x-text="webmcpTools ? 'Your browser offers WebMCP: ' + webmcpTools + ' tools are registered on this page.' : 'Your browser offers WebMCP: the tools are being registered.'"></span>
+                    <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in Chrome 149 and later and Edge 150 and later; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
+                  </p>
+                </div>
               </div>
+              <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white"><span x-text="capabilities.length"></span> tools, one per capability of <a :href="capabilitiesUrl" class="font-medium underline normal-case text-primary-700 hover:no-underline dark:text-primary-400">capabilities.json</a></h3>
+              <ul class="flex flex-wrap gap-2 mb-4" data-webmcp-tools>
+                <template x-for="c in capabilities" :key="c.id">
+                  <li><a :href="c.catalogue.length ? '#/p/' + c.catalogue[0] : capabilitiesUrl" :title="c.title + ' (' + c.id + ' v' + c.contract_version + ')'" data-webmcp-tool :data-tool="c.id.replaceAll('.', '_')" class="inline-block bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" x-text="c.id.replaceAll('.', '_')"></a></li>
+                </template>
+              </ul>
+              <p class="text-gray-500 dark:text-gray-400">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
             </section>
 
             <!-- Three journeys: explore the catalogue, experiment in a livebook, extend with a package -->
@@ -416,6 +436,7 @@
                 </div>
               </div>
             </section>
+
           </div>
         </template>
 

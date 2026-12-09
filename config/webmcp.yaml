@@ -1,0 +1,12 @@
+# WebMCP in the page (ADR 0016, src/webmcp/). The one place the site's WebMCP origin-trial
+# token lives. A browser offers `document.modelContext` to a page of an origin that carries a
+# valid token for the trial (Chrome 149 and later, Edge 150 and later); without one, only a
+# browser started with `--enable-features=WebMCP` or chrome://flags/#enable-webmcp-testing does.
+#
+# The token is the owner's: register the origin https://korczis.github.io for the WebMCP trial at
+# https://developer.chrome.com/origintrials/ (a Google account), paste the token below, and push.
+# The build then writes <meta http-equiv="origin-trial" content="<token>"> into index.html
+# (scripts/lib/vite-webmcp.mjs); empty, it writes nothing. A token is public by design: it is
+# served to every visitor in the page's own markup.
+version: 1
+origin_trial_token: ''

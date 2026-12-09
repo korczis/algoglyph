@@ -58,10 +58,7 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code}' "${BASE_URL}${asset}")"
           echo "$code ${BASE_URL}${asset}"
           test "$code" = 200
-      # The install channel from production (docs/ARCHITECTURE.md, "Install channel"): the line the
-      # pages show, run in a fresh HOME with a stand-in claude that connects to what is registered;
-      # the installed host must name the deployed commit and give, through the official MCP SDK
-      # (examples/*/mcp-client.mjs), the kernels' committed native outputs and plan ids.
+      # The MCP server from production, both ways (ADR 0016, ADR 0017), on the deployed commit.
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.EXPECTED }}
@@ -71,5 +68,20 @@ jobs:
           cache: npm
       - name: npm ci
         run: npm ci
+      # The install channel (docs/ARCHITECTURE.md, "Install channel"): the line the pages show, run
+      # in a fresh HOME with a stand-in claude that connects to what is registered; the installed
+      # host must name the deployed commit and give, through the official MCP SDK
+      # (examples/*/mcp-client.mjs), the kernels' committed native outputs and plan ids.
       - name: The install line from production installs, verifies, registers and serves the native answers
         run: node scripts/install-check.mjs --base "$BASE_URL" --revision "$EXPECTED"
+      # WebMCP: the live page is an MCP server for browser agents. Its tools, in Chromium with
+      # --enable-features=WebMCP, answer every example and fixture as the native server's code in
+      # the lab module production serves, byte for byte (scripts/webmcp-check.mjs --url).
+      - name: WebMCP on production (every tool answers as `algoglyph capabilities mcp`)
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
+            npx playwright-core install --with-deps chromium
+          else
+            npx playwright-core install chromium
+          fi
+          AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --url "$BASE_URL"
