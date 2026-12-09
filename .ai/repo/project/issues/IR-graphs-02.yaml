@@ -14,7 +14,7 @@ scope:
   - algorithms/prim-mst
   - catalogue/entries/prim-mst.md
   - algorithms/bellman-ford
-  - catalogue/entries/bellman-ford.md
+  - algorithms/bellman-ford/README.md
   - algorithms/credible-path
   - catalogue/entries/credible-path.md
   - algorithms/dag-shortest-paths
@@ -22,13 +22,13 @@ scope:
   - algorithms/dijkstra
   - catalogue/entries/dijkstra.md
   - algorithms/floyd-warshall
-  - catalogue/entries/floyd-warshall.md
+  - algorithms/floyd-warshall/README.md
   - algorithms/pathfinding-compare
   - catalogue/entries/pathfinding-compare.md
   - algorithms/pathfinding-terrain
   - catalogue/entries/pathfinding-terrain.md
   - algorithms/track-planning
-  - catalogue/entries/track-planning.md
+  - algorithms/track-planning/README.md
   - algorithms/yen-k-shortest
   - catalogue/entries/yen-k-shortest.md
   - algorithms/bipartite-matching

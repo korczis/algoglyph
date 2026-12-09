@@ -10,9 +10,9 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: acti
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/action-plan
-  - catalogue/entries/action-plan.md
+  - algorithms/action-plan/README.md
   - algorithms/bin-packing
-  - catalogue/entries/bin-packing.md
+  - algorithms/bin-packing/README.md
   - algorithms/critical-path
   - catalogue/entries/critical-path.md
   - algorithms/kahn-waves

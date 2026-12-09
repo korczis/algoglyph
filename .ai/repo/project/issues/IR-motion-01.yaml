@@ -10,21 +10,21 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: forw
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/forward-kinematics-of-a-limb
-  - catalogue/entries/forward-kinematics-of-a-limb.md
+  - algorithms/forward-kinematics-of-a-limb/README.md
   - algorithms/joint-angle
-  - catalogue/entries/joint-angle.md
+  - algorithms/joint-angle/README.md
   - algorithms/landmark-filters
-  - catalogue/entries/landmark-filters.md
+  - algorithms/landmark-filters/README.md
   - algorithms/rep-counting
-  - catalogue/entries/rep-counting.md
+  - algorithms/rep-counting/README.md
   - algorithms/kinetic-chain
-  - catalogue/entries/kinetic-chain.md
+  - algorithms/kinetic-chain/README.md
   - algorithms/punch-impulse
-  - catalogue/entries/punch-impulse.md
+  - algorithms/punch-impulse/README.md
   - algorithms/dynamic-time-warping
-  - catalogue/entries/dynamic-time-warping.md
+  - algorithms/dynamic-time-warping/README.md
   - algorithms/reaction-time
-  - catalogue/entries/reaction-time.md
+  - algorithms/reaction-time/README.md
 depends_on: []
 acceptance_criteria:
   - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).

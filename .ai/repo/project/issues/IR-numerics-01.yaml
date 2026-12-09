@@ -16,7 +16,7 @@ scope:
   - algorithms/linear-congruential
   - catalogue/entries/linear-congruential.md
   - algorithms/complex-limits
-  - catalogue/entries/complex-limits.md
+  - algorithms/complex-limits/README.md
   - algorithms/horner-evaluation
   - catalogue/entries/horner-evaluation.md
   - algorithms/karatsuba

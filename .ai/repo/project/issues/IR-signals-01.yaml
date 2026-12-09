@@ -14,7 +14,7 @@ scope:
   - algorithms/fft-butterfly
   - catalogue/entries/fft-butterfly.md
   - algorithms/fourier-epicycles
-  - catalogue/entries/fourier-epicycles.md
+  - algorithms/fourier-epicycles/README.md
   - algorithms/hilbert-analytic
   - catalogue/entries/hilbert-analytic.md
   - algorithms/stft-spectrogram
@@ -26,13 +26,13 @@ scope:
   - algorithms/fm-synthesis
   - catalogue/entries/fm-synthesis.md
   - algorithms/human-pointing
-  - catalogue/entries/human-pointing.md
+  - algorithms/human-pointing/README.md
   - algorithms/noise-colours
   - catalogue/entries/noise-colours.md
   - algorithms/biquad-filters
   - catalogue/entries/biquad-filters.md
   - algorithms/one-euro-filter
-  - catalogue/entries/one-euro-filter.md
+  - algorithms/one-euro-filter/README.md
   - algorithms/sine-sweep-ir
   - catalogue/entries/sine-sweep-ir.md
   - algorithms/xcorr-alignment
