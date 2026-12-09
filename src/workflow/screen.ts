@@ -10,6 +10,7 @@ import type { Envelope } from '../core/capability';
 import type { Catalogue, InputSource, Interpretation, Mode, Plan, RunResult, SearchResult } from './api';
 import { createClient, type Client } from './client';
 import { copyText, installCard } from '../mcp/card';
+import { codeBlock, setCode } from '../ui/shell';
 import {
   activeExample, bindingKey, exportDoc, graphModel, inspect, linkQuery, readQuery, resultView, Tickets,
   typeLabel, type ResultView, type RunMeta,
@@ -96,7 +97,8 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     h('label', { for: 'wf-csv', class: LABEL }, 'Your CSV (from,to,cost)'), csv,
     h('label', { for: 'wf-file', class: LABEL }, 'Or upload a file'), file,
     h('p', { class: MUTED }, 'Your CSV stays in this tab: it is read here and never sent anywhere. A copied link never carries it.'));
-  const sample = h('pre', { tabindex: 0, class: 'p-3 mt-2 overflow-x-auto text-xs rounded-lg bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200', 'data-wf-sample': true });
+  // every code surface is the terminal shell's block (src/ui/shell.ts, ADR 0024)
+  const sample = codeBlock('', 'text', { label: 'sample.csv', attrs: { 'data-wf-sample': '', 'aria-label': 'The sample data' } });
   const sampleBox = h('details', { class: 'mt-3' }, h('summary', { class: 'text-sm font-medium cursor-pointer text-primary-700 dark:text-primary-400' }, 'Show the sample data'), sample);
   const start = h('input', { id: 'wf-start', class: INPUT, autocomplete: 'off', oninput: () => { endpoints = 'fields'; schedule(); } });
   const target = h('input', { id: 'wf-target', class: INPUT, autocomplete: 'off', oninput: () => { endpoints = 'fields'; schedule(); } });
@@ -236,7 +238,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     sampleBox.classList.toggle('hidden', own);
     embedBox.classList.toggle('hidden', !own);
     embedBox.classList.toggle('flex', own);
-    sample.textContent = search?.fixtures.find((f) => f.id === inputSel.value)?.csv ?? '';
+    setCode(sample, search?.fixtures.find((f) => f.id === inputSel.value)?.csv ?? '');
   }
 
   async function readUpload(): Promise<void> {
@@ -423,7 +425,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     const kids: (Node | string)[] = [];
     if (id === 'input') {
       kids.push(h('h3', { class: 'text-base font-semibold text-gray-900 dark:text-white' }, 'Input'),
-        h('pre', { tabindex: 0, class: 'mt-2 p-3 overflow-x-auto text-xs rounded-lg bg-gray-50 dark:bg-gray-900 dark:text-gray-200', 'data-wf-inspect': 'input' }, fmtJson(plan.input)));
+        codeBlock(fmtJson(plan.input), 'json', { label: 'input', attrs: { 'data-wf-inspect': 'input', 'aria-label': 'Input' } }));
     } else {
       const x = inspect(plan, run, id);
       const step = cat.steps.find((s) => s.id === x.node?.step);
@@ -433,11 +435,11 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
         ...(step?.plate ? [h('a', { href: `#/p/${step.plate}`, class: 'text-sm font-medium underline text-primary-700 hover:no-underline dark:text-primary-400', 'data-wf-plate': step.plate }, 'See it drawn on its plate')] : []),
         h('p', { class: 'mt-2 text-sm text-gray-700 dark:text-gray-300' }, `Preconditions: ${step?.preconditions.join(', ') || 'none'}. Guarantees: ${step?.guarantees.join(', ')}.`),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Parameters'),
-        h('pre', { tabindex: 0, class: 'mt-1 p-3 overflow-x-auto text-xs rounded-lg bg-gray-50 dark:bg-gray-900 dark:text-gray-200', 'data-wf-inspect': 'params' }, fmtJson(x.params)),
+        codeBlock(fmtJson(x.params), 'json', { label: 'parameters', attrs: { 'data-wf-inspect': 'params', 'aria-label': 'Parameters' } }),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Inputs'),
-        h('pre', { tabindex: 0, class: 'mt-1 p-3 overflow-x-auto text-xs rounded-lg bg-gray-50 dark:bg-gray-900 dark:text-gray-200 max-h-64', 'data-wf-inspect': 'inputs' }, fmtJson(x.inputs)),
+        codeBlock(fmtJson(x.inputs), 'json', { label: 'inputs', attrs: { 'data-wf-inspect': 'inputs', 'aria-label': 'Inputs' } }),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Outputs'),
-        h('pre', { tabindex: 0, class: 'mt-1 p-3 overflow-x-auto text-xs rounded-lg bg-gray-50 dark:bg-gray-900 dark:text-gray-200 max-h-64', 'data-wf-inspect': 'outputs' }, x.outputs ? fmtJson(x.outputs) : 'Not run yet.'),
+        codeBlock(x.outputs ? fmtJson(x.outputs) : 'Not run yet.', x.outputs ? 'json' : 'text', { label: 'outputs', attrs: { 'data-wf-inspect': 'outputs', 'aria-label': 'Outputs' } }),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Why'),
         h('ul', { class: 'text-sm list-disc list-inside text-gray-700 dark:text-gray-300' }, ...x.reasons.map((r) => h('li', {}, r.text))));
     }

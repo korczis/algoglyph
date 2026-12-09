@@ -110,8 +110,9 @@ describe('Markdown, rendered', () => {
   });
 
   it('highlights code blocks with the editor\'s grammars and escapes raw HTML', () => {
-    expect(r.html).toContain('<pre class="ag-editor ag-code" data-code-lang="rhai" tabindex="0"><code><span class="tok-keyword">fn</span>');
-    expect(r.html).toContain('data-code-lang="text" tabindex="0"><code>plain &lt;b&gt;');
+    // each fence is the terminal shell's block (src/ui/shell-model.ts), highlighted, one span a line
+    expect(r.html).toContain('<pre class="ag-shell-code" tabindex="0" data-code-lang="rhai" data-shell-numbers><code><span class="ag-shell-line"><span class="tok-keyword">fn</span>');
+    expect(r.html).toContain('data-code-lang="text" data-shell-numbers><code><span class="ag-shell-line">plain &lt;b&gt;');
     expect(r.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(r.html).not.toContain('<script>');
   });

@@ -93,7 +93,11 @@ export function runCommands(id: string, rhaiPath: string, input: string): { file
 }
 
 /** The IDE's state in the URL. */
-export interface IdeQuery { file: string; theme: 'dark' | 'light'; view: 'preview' | 'source'; max: boolean; h: string }
+export interface IdeQuery {
+  file: string; theme: 'dark' | 'light'; view: 'preview' | 'source'; max: boolean; h: string;
+  /** The run panel's terminal shell (src/ui/shell.ts): its tab, theme and maximised state. */
+  shell: string;
+}
 
 export function parseIdeQuery(query: string): IdeQuery {
   const q = new URLSearchParams(query);
@@ -103,6 +107,7 @@ export function parseIdeQuery(query: string): IdeQuery {
     view: q.get('view') === 'source' ? 'source' : 'preview',
     max: q.get('max') === '1',
     h: q.get('h') ?? '',
+    shell: q.get('shell') ?? '',
   };
 }
 
@@ -113,5 +118,6 @@ export function ideQueryString(s: IdeQuery): string {
   if (s.view === 'source') q.set('view', 'source');
   if (s.max) q.set('max', '1');
   if (s.h) q.set('h', s.h);
+  if (s.shell) q.set('shell', s.shell);
   return q.toString();
 }

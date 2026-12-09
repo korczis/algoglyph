@@ -1,10 +1,12 @@
 // Markdown, rendered (ADR 0019; korczis/algoglyph#55): one renderer (marked) for every document the site
-// shows a reader — a plate's docs in the IDE — with code blocks highlighted by the IDE's own
+// shows a reader — a plate's docs in the IDE and in the terminal shell — with each code block the
+// shell's own block (src/ui/shell-model.ts codeBlockHtml, ADR 0024), highlighted by the IDE's
 // grammars (src/ide/languages.ts), headings with anchors, front matter shown as YAML, links into
 // the site followed inside the page, relative links opened on GitHub, raw HTML shown as text, and
 // every name that has a page linked (src/ide/links.ts). Pure: test/ide-markdown.test.ts.
 import { Marked, type Tokens } from 'marked';
-import { escapeHtml, fenceLang, highlightToHtml } from './languages';
+import { codeBlockHtml } from '../ui/shell-model';
+import { escapeHtml, fenceLang } from './languages';
 import { anchor, resolveDocLink, type Linker } from './links';
 
 export interface Heading { depth: number; text: string; id: string }
@@ -62,8 +64,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
         return `<h${depth} id="${id}" data-heading="${id}">${this.parser.parseInline(tokens)}${link}</h${depth}>\n`;
       },
       code({ text, lang }: Tokens.Code) {
-        const l = fenceLang(lang ?? '');
-        return `<pre class="ag-editor ag-code" data-code-lang="${l}" tabindex="0"><code>${highlightToHtml(text, l)}</code></pre>\n`;
+        return codeBlockHtml(text, fenceLang(lang ?? ''));
       },
       codespan({ text }: Tokens.Codespan) {
         // marked hands the span over with its entities escaped; the name is the raw text

@@ -104,7 +104,7 @@
             <a href="#/collection" data-nav-collection class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'browse' && collection ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'browse' && collection ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Collection</span>
-              <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="facts.planned ? facts.live + ' / ' + (facts.live + facts.planned) : facts.live"></span>
+              <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" data-sidebar-count x-text="facts.live + ' / ' + (facts.live + facts.planned)"></span>
             </a>
           </li>
           <li>
@@ -151,7 +151,7 @@
                 <a :href="'#/c/' + w.key" class="flex items-center flex-1 min-w-0 p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === w.key ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === w.key ? 'page' : null" :title="w.title + ': ' + pct(w) + '% live'">
                   <svg class="w-6 h-6 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-sidebar-ring><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gray-600"></circle><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" class="stroke-primary-600 dark:stroke-primary-400" :stroke-dasharray="pct(w) + ' 100'"></circle></svg>
                   <span class="flex-1 ml-3 truncate" x-text="w.title"></span>
-                  <span class="ml-2 inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="w.planned ? w.live + ' / ' + (w.live + w.planned) : w.live"></span>
+                  <span class="ml-2 inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" data-sidebar-count x-text="w.live + ' / ' + (w.live + w.planned)"></span>
                 </a>
                 <button type="button" class="p-2.5 ml-1 text-gray-500 rounded-lg hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700" :aria-expanded="open[w.key]" :aria-controls="'wing-' + w.id" @click="open[w.key] = !open[w.key]">
                   <span class="sr-only" x-text="(open[w.key] ? 'Collapse ' : 'Expand ') + w.title"></span>
@@ -164,7 +164,7 @@
                     <a :href="'#/c/' + s.key" class="flex items-center w-full p-2 pl-4 text-sm text-gray-900 rounded-lg hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === s.key || (current && current.taxonomy === s.key) ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === s.key ? 'page' : null" :title="s.title + ': ' + pct(s) + '% live'">
                       <svg class="w-4 h-4 ml-1 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-sidebar-ring><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gray-600"></circle><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" class="stroke-primary-600 dark:stroke-primary-400" :stroke-dasharray="pct(s) + ' 100'"></circle></svg>
                       <span class="flex-1 ml-4 truncate" x-text="s.title"></span>
-                      <span class="ml-2 inline-flex items-center justify-center px-2 h-5 text-xs font-medium rounded-full text-gray-700 bg-gray-100 dark:bg-gray-700 dark:text-gray-200" x-text="s.planned ? s.live + ' / ' + (s.live + s.planned) : s.live"></span>
+                      <span class="ml-2 inline-flex items-center justify-center px-2 h-5 text-xs font-medium rounded-full text-gray-700 bg-gray-100 dark:bg-gray-700 dark:text-gray-200" data-sidebar-count x-text="s.live + ' / ' + (s.live + s.planned)"></span>
                     </a>
                   </li>
                 </template>
@@ -514,7 +514,7 @@
                 <p class="mb-3 text-base text-gray-600 sm:text-lg dark:text-gray-300">In a browser with WebMCP, the page registers every runtime capability as a tool an agent can call: the names, schemas and result text of <code class="font-mono text-sm">algoglyph capabilities mcp</code>, byte for byte. Nothing leaves the page.</p>
                 <p data-webmcp-status class="text-sm font-medium" :class="webmcp ? 'text-green-700 dark:text-green-400' : 'text-gray-700 dark:text-gray-300'">
                   <span x-show="webmcp" x-text="webmcpTools ? 'Your browser offers WebMCP: ' + webmcpTools + ' tools are registered on this page.' : 'Your browser offers WebMCP: the tools are being registered.'"></span>
-                  <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in Chrome 149 and later and Edge 150 and later; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
+                  <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in @WEBMCP_TRIAL@; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
                 </p>
               </div>
               <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white"><span x-text="capabilities.length"></span> tools, one per capability of <a :href="capabilitiesUrl" class="font-medium underline normal-case text-primary-700 hover:no-underline dark:text-primary-400">capabilities.json</a></h3>
@@ -1299,6 +1299,13 @@
               </section>
             </template>
           </div>
+
+          <!-- Try it (ADR 0024): the plate's Rhai package in the terminal shell (src/ui/shell.ts), its source, its docs and a prompt that runs it in this tab -->
+          <section x-show="tryShell" x-cloak class="min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="try-title" data-try-shell>
+            <h2 id="try-title" class="mb-1 text-xl font-bold leading-none text-gray-900 dark:text-white">Try it</h2>
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">The algorithm as its Rhai package: type a request at the prompt and the package runs in this browser, in the lab module (the native runtime compiled to WebAssembly), with its own check. The same package is the MCP tool and the API.</p>
+            <div id="plate-shell-host" class="min-w-0" data-plate-shell-host></div>
+          </section>
 
           <!-- How to read a plate -->
           <template x-if="current">
