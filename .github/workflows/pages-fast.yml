@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages-fast-hosted
+  group: pages-fast-noenv
   cancel-in-progress: false
 
 jobs:
