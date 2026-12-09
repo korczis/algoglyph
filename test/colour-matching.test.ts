@@ -250,7 +250,7 @@ describe('colour-matching: planted slips fail every claim between them', () => {
     expect(row).toEqual(['metamer-match', 'metamer-match-outside', 'positive-inside', 'signs-agree-near-edge', 'weights-cramer']);
     expect(floor).toEqual(['gaussian-light-erf', 'linearity-lights', 'linearity-lit', 'metamer-match', 'metamer-match-outside', 'negative-outside', 'signs-agree-outside', 'weights-cramer']);
     expect(new Set([...lobe, ...row, ...floor]).size).toBe(claims.length);
-  }, 60_000);
+  });
 });
 
 // keep the probe of the observer the plate shares honest: the observer is the fit on the grid
