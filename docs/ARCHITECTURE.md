@@ -613,7 +613,8 @@ types.ts    port types with units, unify()            node.ts     the NodeDef co
 graph.ts    the document, check(), canConnect(),      store.ts    intents → validated revisions,
             parseGraph(), links                                   undo/redo, provenance
 runtime.ts  finite, incremental, cancellable run      nodes.ts    the node library over kernels
-presets.ts  the examples and the layout               studio.ts   the editor (DOM + SVG)
+presets.ts  the examples and the layout               studio.ts   the studio (DOM + SVG)
+studio-model.ts  what the studio's panes show: library, fields, I/O rows, log lines, minimap
 derive.ts   catalogue → family nodes, coverage         adapters.ts engine adapters (one per engine)
 cli.ts      the same, headless, answering in JSON      (scripts/flow.mjs, npm run flow)
 canon.ts    the canonical parts of a workflow          link.ts     FlowLink: both link versions,
@@ -679,6 +680,15 @@ whose fingerprints changed. A reader's table stays in the tab: the document and 
 the approved schema, never a value. The browser gate's `flow` section (`--only flow`) runs
 every example, a refused connection, a keyboard move with Undo, an attached table, a second
 derived kernel chosen and run, and the coverage panel against its tally.
+
+The studio (`studio.ts`, `docs/design/flow/README.md`) is full viewport: a top bar, an icon
+rail, the block library, the canvas with its minimap, the inspector and a dock of results and
+log. What its panes show is derived in `studio-model.ts`, which touches no DOM: the library is
+the registry grouped and searched, a field is its parameter's declaration, an I/O row is the
+graph's edge, a log line is the runtime's trace. Below 1024 px the library and the inspector are
+drawers. Its browser checks (`scripts/lib/audit-flow-studio.mjs`) compare the page with the
+command line: the library with `flow nodes`, the fields with each node's schema, and a parameter
+edit's R² with `flow run` of the page's own link.
 
 ## Livebooks
 

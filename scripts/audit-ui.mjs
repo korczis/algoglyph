@@ -47,13 +47,14 @@
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.
 //
-//   node scripts/audit-ui.mjs [--dist dist] [--screenshots <dir>] [--previews <dir>] [--only data,plates,...]
-//                             [--shard k/n] [--base <url> --only ide] [--ide-sample id,id]
+//   node scripts/audit-ui.mjs [--dist dist | --url <site>] [--screenshots <dir>] [--previews <dir>]
+//                             [--only data,plates,...] [--shard k/n] [--ide-sample id,id]
 //
-// --base judges a served site instead of dist/ (production: https://korczis.github.io/algoglyph/),
-// for the sections that read only what the site serves; the repository's bytes are read at the
-// commit its revision.txt names. --ide-sample narrows the ide section's derived sample to the
-// plates named (a negative control on a planted defect), refusing one that is not in it.
+// --url judges a deployed site instead of --dist (e.g. --url https://korczis.github.io/algoglyph/
+// --only flow after a deploy); the offline section needs --dist, since it stops its own server.
+// The ide section reads the repository's bytes at the commit the site's revision.txt names.
+// --ide-sample narrows the ide section's derived sample to the plates named (a negative control
+// on a planted defect), refusing one that is not in it.
 //
 // --previews also writes the published preview images in the same browser launch: every
 // plate's canvas at desktop width as <id>.jpg (dark) and <id>-light.jpg, the landing page as
@@ -68,6 +69,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
+import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
@@ -80,6 +82,8 @@ const opt = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const DIST = resolve(opt('--dist', 'dist'));
+// --url <site>: judge a deployed site (production) instead of serving --dist here
+const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
 // --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide: run those
@@ -91,13 +95,6 @@ for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
 }
 const section = (s) => ONLY.length === 0 || ONLY.includes(s);
-// a served site is judged only by the sections that read nothing but what it serves
-const BASE = opt('--base', '');
-const SERVED = ['ide'];
-if (BASE && (!ONLY.length || ONLY.some((s) => !SERVED.includes(s)))) {
-  console.error(`audit-ui: --base judges a served site with --only ${SERVED.join(',')} alone`);
-  process.exit(2);
-}
 // --shard k/n: the k-th of n parts, so CI can run the gate as n jobs side by side. Plates, wings,
 // data pages and labs are dealt round-robin (each part gets every n-th), the wing pages by their
 // cards (the thumbnails each proves), heaviest first to the lightest part; the collection, the planned page and the figure pages run in part 1 alone. The n parts
@@ -134,7 +131,7 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.txt': 'text/plain', '.png': 'image/png', '.webp': 'image/webp',
 };
 
-if (!BASE && !existsSync(join(DIST, 'index.html'))) {
+if (!URL_ARG && !existsSync(join(DIST, 'index.html'))) {
   console.error(`audit-ui: ${DIST}/index.html missing; run npm run build first`);
   process.exit(2);
 }
@@ -154,11 +151,11 @@ async function listen() {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   return { srv, url: `http://127.0.0.1:${srv.address().port}/` };
 }
-const { srv: server, url: base } = BASE
-  ? { srv: { close: () => undefined }, url: BASE.endsWith('/') ? BASE : `${BASE}/` }
+const { srv: server, url: base } = URL_ARG
+  ? { srv: { close() {} }, url: URL_ARG.endsWith('/') ? URL_ARG : `${URL_ARG}/` }
   : await listen();
-// the commit the served site was built from: its bytes are the repository's at that commit
-const REV = BASE ? (await (await fetch(`${base}revision.txt`)).text()).trim() : '';
+// the commit a deployed site was built from: the ide section reads the repository's bytes there
+const REV = URL_ARG ? (await (await fetch(`${base}revision.txt`)).text()).trim() : '';
 
 const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
@@ -1110,7 +1107,7 @@ try {
           return v && v !== b;
         }, before, { timeout: 10000 }).then(() => true, () => false);
         if (!before || !moved) fail(where, `moving a point did not change the fit's R² (${before})`);
-        await p.click('text=Undo');
+        await p.click('[data-flow-undo]');
         const back = await p.waitForFunction((b) => [...document.querySelectorAll('[data-flow-readout] tr')]
           .find((tr) => tr.querySelector('th')?.textContent === 'R²')?.querySelector('td')?.dataset.value === b, before, { timeout: 10000 })
           .then(() => true, () => false);
@@ -1171,6 +1168,8 @@ try {
           const link = await p.getAttribute('[data-flow-inspector] a[href^="#/p/"]', 'href');
           if (link !== `#/p/${other}`) fail(where, `the inspector links ${link}, not the chosen kernel's plate`);
         }
+        // the coverage panel sits at the foot of the library, a drawer on a phone
+        if ((await p.getAttribute('#flow-library', 'data-open')) !== 'true') await p.click('[data-flow-pane-toggle="library"]');
         await p.click('[data-flow-coverage-panel] summary');
         const levels = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-flow-tally]')]
           .map((x) => [x.dataset.flowTally, Number(x.textContent.split(': ')[1])])));
@@ -1180,6 +1179,12 @@ try {
         if (listed !== levels.inferred) fail(where, `${listed} inferred entries listed, the tally says ${levels.inferred}`);
         await axe(p, `${where} coverage`);
         await auditFlowLink({ p, browser, base, where: `${where} link`, fail, viewport: { width: w, height: h }, colorScheme: theme, newPage: page });
+        const titles = new Map(model.entries.map((e) => [e.id, e.title]));
+        try {
+          await auditFlowStudio({ p, base, where: `${where} studio`, fail, desktop, theme, w, h, shots: SHOTS, axe, titleOf: (id) => titles.get(id) });
+        } catch (e) {
+          fail(`${where} studio`, `stopped: ${e.message.split('\n')[0]}`);
+        }
       }
 
       // where the charts sit (src/core/layout.ts): in every layout the page passes axe without

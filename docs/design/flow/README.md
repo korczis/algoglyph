@@ -1,0 +1,58 @@
+# The flow studio: references and what is derived
+
+The owner's reference screens for `#/flow` (uploaded 2026-12-09) and, for each, the route that
+answers it, what it shows and where every value on it comes from. A screen is *shipped* when it is
+on `main`, deployed, and checked by the browser gate (`scripts/audit-ui.mjs --only flow`, its
+studio checks in `scripts/lib/audit-flow-studio.mjs`); until then it is *planned*, with the data
+it will read named here.
+
+The design language is the site's Flowbite Pro theme with four studio tokens in
+`src/styles/app.css` (`--color-studio-ground`, `-panel`, `-raised`, `-line`): a deep navy ground,
+panels a step lighter with fine lines, cyan for the primary action (Run), violet for selection,
+small radii, a dot-grid canvas (`.flow-canvas`), typed ports whose colour, dash and shape all say
+the kind of value, a thin icon rail, and the breadcrumb `algoglyph / Flow / <screen>`. In the
+light theme the same roles take the theme's light grounds.
+
+| Reference | Screen | Route | Status | Derived from |
+|-----------|--------|-------|--------|--------------|
+| [ref-02](ref-02.jpg), [ref-09](ref-09.jpg), [ref-11](ref-11.jpg) | Studio shell and Flow Manager | `#/flow` | shipped | below |
+| [ref-03](ref-03.jpg) | Workflow Registry | `#/flow` | planned | the examples (`src/flow/presets.ts`) and the MCP tools (`mcp/tools.json`) |
+| [ref-04](ref-04.jpg) | MCP Connection | `#/mcp` | planned | only what exists: the install line, the service worker's `POST /mcp`, WebMCP; no fake *Connect* |
+| [ref-05](ref-05.jpg) | Tool Contract | `#/mcp?tool=<name>` | planned | the tool schemas and native example replies; Test Call through the same `POST /mcp` |
+| [ref-06](ref-06.jpg) | Types & Components | `#/flow` | planned | the port types (`src/flow/types.ts`) and `canConnect()` |
+| [ref-07](ref-07.jpg) | Run Inspector | `#/flow` | planned | the runtime's `Execution`: order, status, time, reuse per node |
+| [ref-08](ref-08.jpg) | Share & Restore | `#/flow` | partly shipped | the Share menu: the link (`encodeLink`), Export and Import JSON |
+| [ref-10](ref-10.jpg) | From intent to result | `#/workflow` | planned | the workflow screen (`src/workflow/`) |
+
+## Studio shell and Flow Manager (`#/flow`)
+
+The studio fills the viewport while `#/flow` is open: `body.studio-open` hides the site's top
+bar, sidebar and footer; Escape (once nothing else is open) or the close button returns to the
+collection, and Back returns to the studio. The graph stays in the address bar as a FlowLink.
+
+- **Top bar.** The breadcrumb, the example picker, Undo and Redo, the pane toggles, the theme,
+  Share (copy the link, Export JSON, Import JSON), Run (every node again, nothing reused), Stop
+  (cancels the run in flight) and Leave.
+- **Icon rail.** The neighbouring routes: the collection, the Flow Manager, `#/workflow`, `#/mcp`.
+- **Block library** (left). Its groups (Sources, Processors, Views), tiles, counts and search
+  are `library()` in `src/flow/studio-model.ts` over the node registry (`REGISTRY`); a derived
+  node shows how many catalogue kernels it runs, and the search also finds a node by the title
+  of a kernel it runs. Click a block to add it, or drag it onto the canvas. The catalogue
+  coverage panel sits at its foot.
+- **Canvas** (centre). Cards with typed ports on one SVG cable layer, zoom, fit, auto layout,
+  panning, and a minimap (from 768 px) whose frame is the part of the canvas in view.
+- **Inspector** (right). Parameters are `fields()` of the selected node's parameter schema;
+  I/O lists its ports with the type the graph resolved and the connections `canConnect()` allows;
+  Info names the block, its node type, its level (declared or derived) and its catalogue entry.
+- **Dock** (bottom). Results: one card per view node with its chart, scatter, readouts or CSV
+  export. Log: `runLines()` of every run (the revision, each node in execution order, ran or
+  reused or waiting or failed with the reason, a summary) and every change the store committed.
+- **Narrow screens.** Below 1024 px the library and the inspector are drawers over the canvas,
+  one at a time, closed by Escape or the backdrop; nothing scrolls sideways.
+- **Keys.** Ctrl/⌘+K or `/` finds a block, Ctrl/⌘+Z and Shift+Ctrl/⌘+Z undo and redo, Delete
+  removes the selected node, Escape steps back one level at a time.
+
+The gate checks all of it at 390 and 1440 px in both themes, against the command line's own
+registry and runtime (`scripts/flow.mjs nodes`, `run -`): the library equals the registry, each
+node's fields equal its schema, and a parameter edited on the page computes the R² the runtime
+computes for the page's own link.

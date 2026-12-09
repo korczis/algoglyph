@@ -53,7 +53,8 @@ export async function auditFlowLink({ p, browser, base, where, fail, viewport, c
   // Copy link puts the same link on the clipboard and says so
   await p.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
   await p.evaluate(() => navigator.clipboard.writeText(''));
-  await p.click('text=Copy link');
+  await p.click('[data-flow-share]');
+  await p.click('[data-flow-copy-link]');
   const said = await p.waitForFunction(() => /Link copied|clipboard is not available/.test(document.querySelector('[data-flow-status]')?.textContent ?? ''), null, { timeout: 5000 })
     .then(() => p.textContent('[data-flow-status]'), () => '');
   // the gate's browser has a clipboard and the permission: anything but the link on it is a failure
@@ -176,7 +177,8 @@ export async function auditFlowLink({ p, browser, base, where, fail, viewport, c
       // other values in the second half, so that it does not compress to a repeat of the first
       await c.setInputFiles('#flow-import', { name: 'big.algoglyph-flow.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(twice)) });
       await c.waitForFunction((n) => document.querySelectorAll('[data-flow] [data-node]').length === n, twice.nodes.length, { timeout: 15000 }).catch(() => {});
-      await c.click('text=Copy link');
+      await c.click('[data-flow-share]');
+      await c.click('[data-flow-copy-link]');
       const refused = await c.waitForFunction(() => /^Not copied: this graph's link is \d+ characters, over the \d+/.test(document.querySelector('[data-flow-status]')?.textContent ?? ''), null, { timeout: 5000 })
         .then(() => true, () => false);
       if (!refused) fail(where, `a link past the budget was copied: ${await c.textContent('[data-flow-status]')}`);

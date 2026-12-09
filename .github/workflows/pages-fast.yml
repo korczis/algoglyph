@@ -19,9 +19,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages-fast-noenv
-  cancel-in-progress: false
+# Only the deploy job holds a concurrency group (see `deploy`): a group over the whole workflow
+# kept a run's production check holding it, so 83b5b7df waited for a hosted runner to verify
+# a3e78245 (2026-12-09).
 
 jobs:
   build:
@@ -59,13 +59,39 @@ jobs:
     # No `environment:`: the github-pages environment queued this job behind the stuck
     # self-hosted runs (deployment 8417693466 sat 'queued' for 20 minutes); deploy-pages needs
     # only the pages and id-token permissions.
+    # Two deploys never race, and a waiting one is replaced by a newer one; the run's verify is
+    # outside the group, so it never holds back the next commit's deploy.
+    concurrency:
+      group: pages-fast-deploy
+      cancel-in-progress: false
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
+      deployed: ${{ steps.newest.outputs.newest }}
     steps:
+      # Runs finish out of order on hosted runners, so a run whose commit main has left behind
+      # deploys nothing: it would roll production back, and the newer commit's run deploys it.
+      # If the head cannot be read, the run deploys: failing closed would leave production behind.
+      - name: Only the newest commit on main deploys
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github.sha' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/commits/main" || true)"
+          if [ -z "$head" ] || [ "$head" = "$GITHUB_SHA" ]; then
+            [ -n "$head" ] || echo "::warning::the head of main could not be read; deploying"
+            echo newest=true >> "$GITHUB_OUTPUT"
+          else
+            echo "main is at $head; its own run deploys it, so $GITHUB_SHA does not"
+            echo newest=false >> "$GITHUB_OUTPUT"
+          fi
       - name: Deploy
         id: deployment
+        if: steps.newest.outputs.newest == 'true'
         uses: actions/deploy-pages@v5
       - name: Production serves this commit
+        if: steps.newest.outputs.newest == 'true'
         run: |
           for i in $(seq 1 30); do
             served="$(curl -fsS "${{ steps.deployment.outputs.page_url }}revision.txt?nocache=$GITHUB_SHA" | tr -d '[:space:]' || true)"
@@ -80,6 +106,7 @@ jobs:
   verify:
     name: Verify production
     needs: deploy
+    if: needs.deploy.outputs.deployed == 'true'
     uses: ./.github/workflows/verify.yml
     with:
       sha: ${{ github.sha }}
