@@ -9,6 +9,12 @@ export const SW_FILE = 'sw.js';
 export const CACHE_PREFIX = 'algoglyph-offline-';
 /** The page every navigation falls back to (the routes are hashes of one document). */
 export const FALLBACK = 'index.html';
+/**
+ * Folders the worker caches when they are first read, not when it installs: the sources of every
+ * plate (ADR 0019, scripts/lib/vite-sources.mjs) are megabytes that only the IDE reads, so a
+ * visit pays for the files it opens and a file once opened works offline (cache-first).
+ */
+export const LAZY: readonly string[] = ['sources/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
 export const NETWORK_FIRST: readonly string[] = ['revision.txt', 'capabilities.json'];
 
@@ -28,13 +34,14 @@ export function staleCaches(names: readonly string[], current: string): string[]
 
 /**
  * The precache list from the files of a build (paths relative to its root): every file but the
- * worker itself, source maps and dot files, sorted. A build without the fallback page is refused.
+ * worker itself, source maps, dot files and the LAZY folders, sorted. A build without the
+ * fallback page is refused.
  */
 export function precacheList(files: readonly string[]): string[] {
   const keep = files
     .map((f) => f.replaceAll('\\', '/').replace(/^\.?\//, ''))
     .filter((f) => f && f !== SW_FILE && !f.endsWith('.map')
-      && !f.split('/').some((s) => s.startsWith('.')));
+      && !f.split('/').some((s) => s.startsWith('.')) && !LAZY.some((d) => f.startsWith(d)));
   if (!keep.includes(FALLBACK)) throw new Error(`offline: the build has no ${FALLBACK}`);
   return [...new Set(keep)].sort();
 }
