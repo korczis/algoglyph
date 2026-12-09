@@ -125,9 +125,11 @@ const PATHS = {
   readout: 'M5 4h14v16H5zm3 4h8m-8 4h8m-8 4h5',
   export: 'M12 4v11m0 0-4-4m4 4 4-4M5 19h14',
   node: 'M5 5h14v14H5z',
+  star: 'm12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z',
+  starred: 'm12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z',
 } as const;
 type IconName = keyof typeof PATHS;
-const FILLED = new Set<IconName>(['play', 'stop']);
+const FILLED = new Set<IconName>(['play', 'stop', 'starred']);
 const DOTTED = new Set<IconName>(['points', 'scatter']);
 
 function icon(name: IconName, cls = 'w-4 h-4'): Node {
@@ -163,6 +165,8 @@ export interface StudioOptions {
   writeLink(query: string): void;
   /** Switches the site's theme (the site's own toggle is out of sight while the studio is open). */
   toggleTheme?(): void;
+  /** The reader's favourite blocks (node types), kept by the page (src/main.ts), never by the flow. */
+  favorites?: { read(): string[]; write(types: string[]): void };
 }
 
 export interface Studio { unmount(): void }
@@ -213,6 +217,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   let proposal: Record<string, Schema> = {};
   let inspectorTab = 'params';
   const collapsed = new Set<Category>();
+  let favorites = (opt.favorites?.read() ?? []).filter((t) => reg.has(t));
   const wide = window.matchMedia('(min-width: 1024px)');
 
   // ---- top bar ---------------------------------------------------------------------------------
@@ -583,9 +588,13 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   // ---- library -------------------------------------------------------------------------------------
   function renderPalette() {
     const term = search.value.trim();
-    const lib = library(reg, term, [], titleOf);
+    const lib = library(reg, term, favorites, titleOf);
     libCount.textContent = term ? `${lib.shown} of ${lib.total}` : `${lib.total} blocks`;
-    paletteList.replaceChildren(...lib.groups.map((g) => {
+    const favs = lib.favorites.length ? h('section', { 'data-flow-favorites': true },
+      h('h3', { class: 'flex items-center gap-1.5 px-1 py-1 text-xs font-semibold tracking-wide text-gray-700 uppercase dark:text-gray-300' },
+        icon('star', 'w-3 h-3 text-amber-500'), `Favorites (${lib.favorites.length})`),
+      h('ul', { class: 'mt-1 space-y-1' }, ...lib.favorites.map((it) => h('li', {}, libraryButton(it, 'favorites'))))) : '';
+    paletteList.replaceChildren(favs, ...lib.groups.map((g) => {
       if (!g.items.length) return '';
       const open = !collapsed.has(g.category) || Boolean(term);
       const listId = `flow-group-${g.category}`;
@@ -595,15 +604,29 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
           'aria-expanded': String(open), 'aria-controls': listId,
           onclick: () => { if (collapsed.has(g.category)) collapsed.delete(g.category); else collapsed.add(g.category); renderPalette(); },
         }, icon('chevron', `w-3 h-3 transition-transform ${open ? 'rotate-90' : ''}`), `${g.title} (${g.items.length})`)),
-        h('ul', { id: listId, class: `mt-1 space-y-1 ${open ? '' : 'hidden'}` }, ...g.items.map((it) => h('li', {}, libraryButton(it)))));
+        h('ul', { id: listId, class: `mt-1 space-y-1 ${open ? '' : 'hidden'}` }, ...g.items.map((it) => h('li', {}, libraryButton(it, 'group')))));
     }), lib.shown ? '' : h('p', { class: `px-1 text-sm ${MUTED}` }, `No block matches “${term}”.`));
   }
 
-  function libraryButton(it: LibraryItem): HTMLElement {
+  /** Star or unstar a block: the list is the reader's, written through the page, never in a link. */
+  function toggleFavorite(type: string) {
+    favorites = favorites.includes(type) ? favorites.filter((t) => t !== type) : [...favorites, type];
+    opt.favorites?.write(favorites);
+    renderPalette();
+    paletteList.querySelector<HTMLElement>(`[data-flow-group] [data-flow-fav="${CSS.escape(type)}"]`)?.focus();
+  }
+
+  function libraryButton(it: LibraryItem, where: 'group' | 'favorites'): HTMLElement {
     const d = reg.get(it.type) as AnyNodeDef;
-    return h('button', {
-      type: 'button', draggable: 'true', 'data-flow-add': it.type,
-      class: 'flex items-start w-full gap-2.5 p-2 text-left border border-transparent rounded-lg hover:bg-gray-100 hover:border-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:hover:bg-studio-raised dark:hover:border-studio-line',
+    const star = h('button', {
+      type: 'button', class: `${SBTN} shrink-0 ${it.favorite ? 'text-amber-500 dark:text-amber-400' : ''}`,
+      'aria-label': `${it.favorite ? 'Unstar' : 'Star'} ${it.title}`, 'aria-pressed': String(it.favorite),
+      ...(where === 'group' ? { 'data-flow-fav': it.type } : {}),
+      onclick: () => toggleFavorite(it.type),
+    }, icon(it.favorite ? 'starred' : 'star'));
+    return h('div', { class: 'flex items-start gap-1' }, h('button', {
+      type: 'button', draggable: 'true', [where === 'group' ? 'data-flow-add' : 'data-flow-add-favorite']: it.type,
+      class: 'flex items-start flex-1 min-w-0 gap-2.5 p-2 text-left border border-transparent rounded-lg hover:bg-gray-100 hover:border-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:hover:bg-studio-raised dark:hover:border-studio-line',
       onclick: () => addNode(d),
       ondragstart: (e: Event) => {
         const dt = (e as DragEvent).dataTransfer;
@@ -619,7 +642,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       h('span', { class: `block text-xs line-clamp-2 ${MUTED}` }, it.summary),
       it.kernels ? h('span', { class: `mt-1 inline-block text-xs font-medium px-2 py-0.5 rounded-sm ${LEVEL.derived}`, 'data-flow-derived': it.kernels },
         `Derived from the catalogue: ${it.kernels} kernels`) : '',
-      it.match ? h('span', { class: 'block mt-1 text-xs text-violet-700 dark:text-violet-300', 'data-flow-match': true }, `Runs ${it.match}`) : ''));
+      it.match ? h('span', { class: 'block mt-1 text-xs text-violet-700 dark:text-violet-300', 'data-flow-match': true }, `Runs ${it.match}`) : '')), star);
   }
 
   function addNode(d: AnyNodeDef, at?: [number, number]) {

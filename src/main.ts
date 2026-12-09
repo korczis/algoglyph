@@ -66,6 +66,9 @@ let studio: Studio | null = null;
 let studioQuery = '';
 let studioToken = 0;
 
+/** The flow studio's starred blocks: this browser's own list, never part of a link. */
+const FLOW_FAVORITES_KEY = 'algoglyph.flow.favorites';
+
 async function openStudio(query: string, toggleTheme: () => void): Promise<void> {
   const token = ++studioToken;
   const { mountStudio } = await import('./flow/studio');
@@ -81,6 +84,14 @@ async function openStudio(query: string, toggleTheme: () => void): Promise<void>
       history.replaceState(null, '', `#/flow?${q}`);
     },
     toggleTheme,
+    favorites: {
+      read: () => {
+        try { return JSON.parse(localStorage.getItem(FLOW_FAVORITES_KEY) ?? '[]').filter((t: unknown) => typeof t === 'string'); } catch { return []; }
+      },
+      write: (types) => {
+        try { localStorage.setItem(FLOW_FAVORITES_KEY, JSON.stringify(types)); } catch { /* this page only */ }
+      },
+    },
   });
 }
 

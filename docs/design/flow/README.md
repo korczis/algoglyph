@@ -37,8 +37,10 @@ collection, and Back returns to the studio. The graph stays in the address bar a
 - **Block library** (left). Its groups (Sources, Processors, Views), tiles, counts and search
   are `library()` in `src/flow/studio-model.ts` over the node registry (`REGISTRY`); a derived
   node shows how many catalogue kernels it runs, and the search also finds a node by the title
-  of a kernel it runs. Click a block to add it, or drag it onto the canvas. The catalogue
-  coverage panel sits at its foot.
+  of a kernel it runs. Click a block to add it, or drag it onto the canvas. A starred block is
+  listed first under Favorites; the list is this browser's (`localStorage`, kept by
+  `src/main.ts`, never by `src/flow/`) and never travels in a link. The catalogue coverage
+  panel sits at its foot.
 - **Canvas** (centre). Cards with typed ports on one SVG cable layer, zoom, fit, auto layout,
   panning, and a minimap (from 768 px) whose frame is the part of the canvas in view.
 - **Inspector** (right). Parameters are `fields()` of the selected node's parameter schema;

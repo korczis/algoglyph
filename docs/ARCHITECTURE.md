@@ -686,7 +686,8 @@ rail, the block library, the canvas with its minimap, the inspector and a dock o
 log. What its panes show is derived in `studio-model.ts`, which touches no DOM: the library is
 the registry grouped and searched, a field is its parameter's declaration, an I/O row is the
 graph's edge, a log line is the runtime's trace. Below 1024 px the library and the inspector are
-drawers. Its browser checks (`scripts/lib/audit-flow-studio.mjs`) compare the page with the
+drawers. Starred blocks are the reader's own list, kept in `localStorage` by `src/main.ts`
+(no file under `src/flow/` names a storage API). Its browser checks (`scripts/lib/audit-flow-studio.mjs`) compare the page with the
 command line: the library with `flow nodes`, the fields with each node's schema, and a parameter
 edit's R² with `flow run` of the page's own link.
 

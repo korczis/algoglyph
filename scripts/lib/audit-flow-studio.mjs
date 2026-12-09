@@ -157,6 +157,16 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   await p.fill('#flow-search', 'qqq no such block');
   if (await p.evaluate(() => document.querySelectorAll('[data-flow-add]').length)) fail(where, 'nonsense found a block');
   await p.fill('#flow-search', '');
+  // a starred block is listed first, survives a reload (this browser's list), and unstars
+  const favs = () => p.evaluate(() => [...document.querySelectorAll('[data-flow-favorites] [data-flow-add-favorite]')].map((b) => b.dataset.flowAddFavorite));
+  await p.click('[data-flow-fav="fit"]');
+  if (JSON.stringify(await favs()) !== '["fit"]' || (await p.getAttribute('[data-flow-fav="fit"]', 'aria-pressed')) !== 'true') fail(where, `starring fit listed ${JSON.stringify(await favs())}`);
+  await p.reload({ waitUntil: 'load' });
+  await settled(p);
+  if (JSON.stringify(await favs()) !== '["fit"]') fail(where, `after a reload the favourites are ${JSON.stringify(await favs())}`);
+  await openLibrary();
+  await p.click('[data-flow-fav="fit"]');
+  if ((await favs()).length || (await p.evaluate(() => localStorage.getItem('algoglyph.flow.favorites'))) !== '[]') fail(where, 'unstarring fit left it a favourite');
   if (!desktop) await closeAll();
 
   // ---- every node's fields are its parameter schema; its values are the page's own document -----
