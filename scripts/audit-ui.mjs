@@ -3,7 +3,7 @@
 // Chrome launch and checks, in light and dark, at phone and desktop widths:
 //   - axe-core finds no WCAG 2.0/2.1/2.2 A or AA violation on the collection, a wing, a planned
 //     entry, a plate and a lab
-//   - no console error or uncaught exception anywhere
+//   - no console error, Flowbite warning or uncaught exception anywhere
 //   - no horizontal overflow
 //   - every facet (catalogue/facets.yaml) is linked from the sidebar and shown on the landing
 //     page, and its page at #/<id> shows exactly its live entries and passes axe
@@ -183,6 +183,10 @@ async function page(context, label) {
   p.setDefaultTimeout(90000);
   p.on('console', (m) => {
     if (m.type() === 'error') fail(label, `console error: ${m.text()}`);
+    // a Flowbite warning is a component asked for before or without its instance (#61)
+    else if (m.type() === 'warning' && m.text().startsWith('Flowbite')) {
+      fail(label, `console warning: ${m.text()}`);
+    }
   });
   p.on('pageerror', (e) => fail(label, `uncaught: ${e.message}`));
   return p;
