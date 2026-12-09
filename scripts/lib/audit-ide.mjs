@@ -15,7 +15,7 @@
 //     reason and Reset brings the repository's script back;
 //   - Escape leaves the IDE for the plate; axe passes and nothing overflows.
 // The other passes (light, phone) open a smaller spread the same way: bar, IDE, highlight, axe,
-// overflow, Escape.
+// overflow, Escape; the light passes open the IDE in its light theme (`theme=light`).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -79,10 +79,15 @@ async function bar(p, base, id, rec, where, fail) {
   return tools;
 }
 
-/** Open a file in the IDE through its route (the tree is a drawer on a phone). */
-async function openFile(p, base, id, path, view = '') {
-  await p.goto(`${base}#/ide/${enc(id)}?file=${enc(path)}${view ? `&view=${view}` : ''}`, { waitUntil: 'load' });
+/**
+ * Open a file in the IDE through its route (the tree is a drawer on a phone), in the pass's
+ * theme: the IDE opens dark, and the light passes judge it light (`theme=light` in its link).
+ */
+async function openFile(p, base, id, path, theme) {
+  await p.goto(`${base}#/ide/${enc(id)}?file=${enc(path)}${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
   await ready(p, path);
+  await p.waitForFunction((t) => document.querySelector('[data-ide]')?.dataset.ideTheme === t
+    && document.documentElement.classList.contains('dark') === (t === 'dark'), theme, { timeout: 30000 });
 }
 
 /** A file opened as source: highlighted, its integrity a match, its Copy equal to `want`. */
@@ -183,6 +188,7 @@ async function plate(p, ctx, id, whole) {
   // the docs, rendered
   await p.click('[data-code-docs] [data-code-docs-link="docs"]');
   await ready(p, rec.plate.docs);
+  await openFile(p, base, id, rec.plate.docs, theme);
   const doc = await p.evaluate(() => {
     const pv = document.querySelector('[data-ide-preview]');
     return {
@@ -211,12 +217,12 @@ async function plate(p, ctx, id, whole) {
   const files = whole ? [own, wasm].filter(Boolean) : [own ?? wasm].filter(Boolean);
   for (const f of files) {
     const r = rec.files[f];
-    await openFile(p, base, id, f);
+    await openFile(p, base, id, f, theme);
     const want = r.url.startsWith('sources/files/') ? repoText(f, rev) : await (await fetch(`${base}${r.url}`)).text();
     await source(p, where, f, want, fail);
   }
   if (rec.plate.rhai) {
-    await openFile(p, base, id, rec.plate.rhai);
+    await openFile(p, base, id, rec.plate.rhai, theme);
     if (whole) {
       await source(p, where, rec.plate.rhai, repoText(rec.plate.rhai, rev), fail);
       await runs(p, base, rec, where, fail, log);

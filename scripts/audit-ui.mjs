@@ -22,6 +22,8 @@
 //     (the old outcome and guess cleared), runs again without a guess, resets the run, restores
 //     the default scenario, and its shared link, opened again, restores the scenario and the same
 //     outcome; axe passes in the guess and the outcome states
+//   - Home and Collection (scripts/lib/audit-home.mjs): Home is the sidebar's first link and current
+//     at #/; Collection opens #/collection, every entry without the hero, and is then current
 //   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the carousel
 //     moves by buttons, dots and arrow keys, pauses, draws its shown plate and stays still under
 //     reduced motion, the demo's answer is the fixture's text, the demo button opens its plate
@@ -70,6 +72,7 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
+import { auditHome } from './lib/audit-home.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
@@ -348,6 +351,7 @@ try {
       await axe(p, `${label} collection`);
       log(`${label}: collection audited`);
       if (SHOTS) await p.screenshot({ path: join(SHOTS, `collection-${theme}-${w}.png`), fullPage: false });
+      await auditHome({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, total: model.entries.length, liveCount: live.length });
       if (PREVIEWS && desktop) {
         const suffix = theme === 'dark' ? '' : '-light';
         await p.screenshot({ ...JPEG, path: join(PREVIEWS, `gallery${suffix}.jpg`) });

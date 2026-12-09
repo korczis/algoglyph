@@ -247,4 +247,12 @@ describe('the collection status filter in the route', () => {
     expect(parseRoute('#/?status=bogus').status).toBeUndefined();
     expect(parseRoute('#/').status).toBeUndefined();
   });
+
+  it('opens the whole collection at #/collection, and the home page at #/ and on what does not resolve', () => {
+    expect(parseRoute('#/collection')).toEqual({ view: 'browse', key: '', id: '', query: '', status: undefined, collection: true });
+    expect(parseRoute('#/collection?status=live')).toMatchObject({ view: 'browse', collection: true, status: 'live' });
+    expect(parseRoute('#/').collection).toBeUndefined();
+    expect(parseRoute('#/')).toEqual({ view: 'browse', key: '', id: '', query: '' });
+    expect(parseRoute('#/collection/more').collection).toBeUndefined();
+  });
 });
