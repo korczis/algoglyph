@@ -113,7 +113,11 @@ export async function auditFlowFiles({ p, base, where, fail, desktop, axe, cli, 
     return null;
   });
   if (!bg) { fail(where, 'no background to drag on the one-node canvas'); return; }
-  const docBefore = JSON.stringify(await pageDoc(p));
+  // the import's link is written 300 ms after it: compare against the one-node graph, not the one before
+  let oneDoc = await pageDoc(p);
+  for (let i = 0; i < 40 && oneDoc?.nodes.length !== 1; i++) { await p.waitForTimeout(150); oneDoc = await pageDoc(p); }
+  if (oneDoc?.nodes.length !== 1) { fail(where, `the page's link never held the imported one-node graph: ${JSON.stringify(oneDoc?.nodes.map((n) => n.id))}`); return; }
+  const docBefore = JSON.stringify(oneDoc);
   await p.mouse.move(bg[0], bg[1]);
   await p.mouse.down();
   await p.mouse.move(bg[0] - 100, bg[1] - 80, { steps: 4 });

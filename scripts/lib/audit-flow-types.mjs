@@ -15,6 +15,18 @@ export async function auditFlowTypes({ p, base, where, fail, desktop, axe, cli, 
     if ((await p.getAttribute('#flow-library', 'data-open')) !== 'true') await p.click('[data-flow-pane-toggle="library"]');
     await p.click('#flow-lib-types-tab');
   };
+  // the page writes its link 300 ms after a change: the document it holds is the canvas's only once
+  // the link names every node on the canvas, so a read waits for that
+  const canvasDoc = async () => {
+    let doc = null;
+    for (let i = 0; i < 40; i++) {
+      doc = await pageDoc(p);
+      const ids = await p.evaluate(() => [...document.querySelectorAll('[data-flow] [data-node]')].map((x) => x.dataset.node).sort().join());
+      if (doc && doc.nodes.map((x) => x.id).sort().join() === ids) return doc;
+      await p.waitForTimeout(150);
+    }
+    return doc;
+  };
   await p.goto(`${base}#/flow?preset=fit`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
   if (!(await settled(p))) { fail(where, 'the fit example did not settle'); return; }
@@ -68,7 +80,7 @@ export async function auditFlowTypes({ p, base, where, fail, desktop, axe, cli, 
   if (await p.$('[data-flow] [data-port][data-marked]')) fail(where, 'Escape did not clear the port marks');
 
   // ---- a block's type schema: its inputs, and the outputs the checker resolved ----------------------
-  const doc = await pageDoc(p);
+  const doc = await canvasDoc();
   const checked = cli(['check', '-'], JSON.stringify(doc));
   const fit = nodes.find((x) => x.type === 'fit');
   const expected = [
@@ -93,9 +105,8 @@ export async function auditFlowTypes({ p, base, where, fail, desktop, axe, cli, 
   await p.click(`[data-flow-add="${sink.type}"]`);
   const to = await p.evaluate(() => document.querySelector('[data-flow] [data-node][data-selected="true"]')?.dataset.node);
   if (!desktop) await closeAll();
-  // the page writes its link 300 ms after a change: read it once it holds the added block
-  let before = await pageDoc(p);
-  for (let i = 0; i < 20 && !before?.nodes.some((x) => x.id === to); i++) { await p.waitForTimeout(150); before = await pageDoc(p); }
+  const before = await canvasDoc();
+  if (!before?.nodes.some((x) => x.id === to)) { fail(where, `the page's link never held the added ${to}`); return; }
   const edge = { from: { node: 'fit', port: from.id }, to: { node: to, port: sink.inputs[0].id } };
   const dir = mkdtempSync(join(tmpdir(), 'audit-flow-types-'));
   writeFileSync(join(dir, 'with.json'), JSON.stringify({ ...before, edges: [...before.edges, edge] }));
