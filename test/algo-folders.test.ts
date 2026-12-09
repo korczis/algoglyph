@@ -403,6 +403,11 @@ describe('migrate', () => {
       .toBe("import a from 'pkg';\nexport * from './z';\nvi.mock('../algorithms/a/plate/');\n");
     expect(algo.rewriteSpecifiers(plan, 'src/m.ts', 'src/m.ts', "import t from '../test/a.test';")).toBe("import t from '../algorithms/a/tests/a.test';");
     expect(algo.rewritePaths(plan, 'test/a.test.ts and src/plates/a/b.ts and src/plates/ab')).toBe('algorithms/a/tests/a.test.ts and algorithms/a/plate/b.ts and src/plates/ab');
+    // relative and GitHub paths are rewritten; the same path under another directory (a frozen
+    // fixture) is not
+    const blob = 'https://github.com/o/r/blob/main';
+    expect(algo.rewritePaths(plan, `'../../src/plates/a/b' ${blob}/test/a.test.ts 'fixtures/old/src/plates/a/b' fixtures/test/a.test.ts`))
+      .toBe(`'../../algorithms/a/plate/b' ${blob}/algorithms/a/tests/a.test.ts 'fixtures/old/src/plates/a/b' fixtures/test/a.test.ts`);
   });
 });
 

@@ -372,16 +372,21 @@ export function rewriteSpecifiers(plan, oldFile, newFile, text) {
   });
 }
 
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// A repository path starts the text or a word, follows `./` or `../`, or a GitHub blob/tree
+// link; never a named directory: test/fixtures/x/src/plates/a is a frozen copy, not src/plates/a.
+const PATH_START = '(?<=^|[^\\w./-]|(?:^|[^\\w.-])(?:\\.\\.?/)+|/(?:blob|tree)/[\\w.-]+/)';
+
 /** Repository paths written in text (docs, configs, tests' messages) rewritten through a plan. */
 export function rewritePaths(plan, text) {
   let out = text;
   for (const m of plan.moves) {
     if (m.from.startsWith('src/plates/')) continue;
-    out = out.split(m.from).join(m.to);
+    out = out.replace(new RegExp(`${PATH_START}${escape(m.from)}`, 'g'), m.to);
   }
   for (const d of plan.prefixes) {
     const bare = d.from.replace(/\/$/, '');
-    out = out.replace(new RegExp(`${bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])/?`, 'g'),
+    out = out.replace(new RegExp(`${PATH_START}${escape(bare)}(?![\\w-])/?`, 'g'),
       (s) => (s.endsWith('/') ? d.to : d.to.replace(/\/$/, '')));
   }
   return out;

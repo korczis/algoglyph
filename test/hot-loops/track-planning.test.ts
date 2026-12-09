@@ -4,7 +4,7 @@
 // parameter nudged) must fail the same comparison.
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
-import before from '../fixtures/hot-loops-before/algorithms/track-planning/plate/plate';
+import before from '../fixtures/hot-loops-before/src/plates/track-planning/plate';
 import now from '../../algorithms/track-planning/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
