@@ -35,6 +35,9 @@ export default defineConfig({
   base: process.env.ALGOGLYPH_BASE ?? './',
   // the offline service worker (src/sw.ts), cache named by the same revision
   plugins: [tailwindcss(), catalogue(), pacing(), revision(), offline({ revision: gitRevision })],
+  // the same commit inside the bundle: a workflow link's reference names the build that made it
+  // (src/flow/build.ts)
+  define: { __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()) },
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1600,

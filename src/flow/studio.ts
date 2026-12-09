@@ -12,7 +12,9 @@ import {
   canConnect, check, edgeKey, parseGraph, serialiseGraph,
   type Edge, type GraphDoc, type NodeInstance,
 } from './graph';
-import { decodeLink, encodeLink } from './link';
+import { BUILD } from './build';
+import { decodeLink, encodeLink, URL_BUDGET, type LinkResult } from './link';
+import { assess } from './repro';
 import type { AnyNodeDef, Category, PortDecl } from './node';
 import { coverage, tally, type Level } from './derive';
 import { ADAPTERS, DECLARED, inferSchema, POINT_BOX, REGISTRY, seriesCsv, type PointSet, type Schema } from './nodes';
@@ -71,11 +73,14 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   let notice = '';
   // why the link was refused; while it is set nothing has run and the address bar is the reader's
   let refusal = '';
+  /** What the opened link claims about a recorded run, judged once this tab has run the graph. */
+  let claim: Extract<LinkResult, { ok: true }> | null = null;
   if (q.has('g')) {
     // either link version (src/flow/link.ts); a refused link is said, never opened as something else
     const r = decodeLink(opt.query, reg);
     if (r.ok) {
       initial = r.doc;
+      if (r.reference) claim = r;
       const said: string[] = [];
       if (r.defaulted.length) said.push(`The link does not name ${r.defaulted.join(', ')}: this build's defaults apply there.`);
       if (r.ignored.length) {
@@ -220,11 +225,29 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       exec = x;
       runMs = performance.now() - t0;
       renderResults();
+      judgeClaim(doc, x);
     })();
     inFlight = job;
     await job;
     if (inFlight === job) inFlight = null;
     if (pending && !inFlight) { pending = false; void execute(); }
+  }
+
+  /**
+   * A run link's reference against the run this tab just finished (src/flow/repro.ts): said once
+   * for the graph the link opened, and never again after the reader changes it.
+   */
+  function judgeClaim(doc: GraphDoc, x: Execution) {
+    if (!claim || doc !== initial) { if (doc !== initial) claim = null; return; }
+    const a = assess({
+      doc, reg, execution: x, reference: claim.reference, referenceInputs: claim.inputs, defaulted: claim.defaulted, build: BUILD,
+      inputs: Object.fromEntries([...sides].map(([id, v]) => [id, v.digest])),
+    });
+    const last = a.checks[a.checks.length - 1];
+    const first = a.checks.find((c) => c.ok === false) ?? last;
+    status.dataset.flowReplay = a.level === 'verified' ? 'verified' : first.ok === null ? 'pending' : 'differs';
+    status.textContent = a.level === 'verified' ? `Replay verified. ${last.text}` : `Replay not verified. ${first.text}`;
+    if (a.level === 'verified' || first.ok === false && !/not attached/.test(first.text)) claim = null;
   }
 
   // ---- palette ---------------------------------------------------------------------------------
@@ -841,6 +864,10 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   async function copyLink() {
     const url = `${location.origin}${location.pathname}#/flow?${encodeLink(store.graph, reg).query}`;
+    if (url.length > URL_BUDGET) {
+      status.textContent = `Not copied: this graph's link is ${url.length} characters, over the ${URL_BUDGET} this site shares as a link, and a cut link is refused. Export JSON carries it whole.`;
+      return;
+    }
     try {
       await navigator.clipboard.writeText(url);
       status.textContent = sides.size ? 'Link copied. It carries the graph, not the table you attached.' : 'Link copied.';

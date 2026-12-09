@@ -429,6 +429,8 @@ derive.ts   catalogue → family nodes, coverage         adapters.ts engine adap
 cli.ts      the same, headless, answering in JSON      (scripts/flow.mjs, npm run flow)
 canon.ts    the canonical parts of a workflow          link.ts     FlowLink: both link versions,
             and its reconstruction                                 bounded decoding
+identity.ts content hashes, node capabilities          repro.ts    what a link may promise: levels
+build.ts    the commit this build was made from                    derived from a run
 ```
 
 A workflow travels as a link (ADR 0014, `docs/rfc/0002-flowlink-v2.md`): `canon.ts` splits a
@@ -439,13 +441,26 @@ changes the `ui` part only; a parameter out of its range, an unknown version and
 part are refused by name. Links written before version 2 stay readable
 (`test/fixtures/flow/v1-links.json`).
 
+A part is written by the shorter of two codecs: `j`, its JSON, or `d`, raw DEFLATE by the pinned
+`fflate` primed with the wire's own words; inflation stops at the document's byte limit. `h` is a
+check over what `g` and `p` carry, so a damaged link is refused. `identity.ts` hashes the
+canonical texts (topology, configuration, workflow, presentation; SHA-256) and reads each node's
+capability from its definition; `repro.ts` derives what a link may promise, in four levels:
+structural, compatible, deterministic, and verified only when a run in this tab or on the command
+line reproduced, bit for bit, the outputs a run link recorded (`ref`). GitHub Pages serves one
+build, so a link runs on the code deployed when it is opened; a reference names the build it was
+made with (`build.ts`) and the page says when that is another one. `npm run flow -- link
+<encode|decode|inspect|hash|verify>` is the same code headless, and `npm run flow -- sizes
+--markdown` writes `docs/flowlink-sizes.md`, the measured size of every example in both link
+versions. `docs/FLOWLINK.md` is the guide.
+
 Kernels reach the flow by derivation, not by a list: one adapter per engine turns every live
 entry of that engine into a choice of one family node, run by the engine's headless runner and
 reporting the engine's own measurement. Every live entry is declared (a node names it), derived
 (an adapter runs it) or inferred (the reason, and a proposed node where the engine has a
 headless runner); the editor's *Catalogue coverage* panel computes the levels on each open.
 
-`npm run flow -- <nodes|coverage|preset|check|run|kernel|kernels|serve>` answers from the same registry, validator
+`npm run flow -- <nodes|coverage|preset|check|run|kernel|kernels|link|sizes|serve>` answers from the same registry, validator
 and runtime without a browser: `check -` reads a proposed document from standard input and
 exits 1 when it is refused, so an agent's graph is decided exactly as an import in the page.
 `kernel <id> <file|-> [--trace]` runs one catalogue kernel on a caller's own graph (`{n, edges:

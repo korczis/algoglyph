@@ -57,6 +57,7 @@
     "@lezer/highlight": "1.2.5",
     "alpinejs": "3.17.5",
     "echarts": "6.1.0",
+    "fflate": "0.8.4",
     "flowbite": "4.0.2",
     "p5": "2.3.4",
     "three": "0.187.0"

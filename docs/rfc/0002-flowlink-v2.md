@@ -1,12 +1,13 @@
 # RFC 0002 — FlowLink v2: portable, versioned and content-addressable workflow links
 
-Status: §3 to §9 (canonical form, the version 2 wire with codec `j`, separated configuration and
-seed, explicit overrides, bounded decoding, version 1 compatibility) are implemented in
-`src/flow/canon.ts` and `src/flow/link.ts` and enforced by `test/flow-canon.test.ts`,
-`test/flow-link.test.ts` and the browser gate's `flow` section. §10 (compression), §11 (content
-identity) and §12 (reproducibility levels) are proposed here and land in later slices; until a
-section says "implemented", nothing in the product claims it. ADR 0014 records the decision;
-ADR 0011 and rule `project.typed-flow` stay as they are.
+Status: implemented. The canonical form (`src/flow/canon.ts`), the version 2 wire with codecs
+`j` and `d`, separated configuration and seed, explicit overrides, the link check, bounded
+decoding and version 1 compatibility (`src/flow/link.ts`), content identity
+(`src/flow/identity.ts`) and reproducibility levels (`src/flow/repro.ts`) are enforced by
+`test/flow-canon.test.ts`, `test/flow-link.test.ts`, `test/flow-link-v1.test.ts`,
+`test/flow-identity.test.ts` and the browser gate's `flow` section. The editor's share panel and
+the product page are not part of this RFC's code yet (§14). ADR 0014 records the decision; ADR
+0011 and rule `project.typed-flow` stay as they are. Guide: `docs/FLOWLINK.md`.
 
 Examined: `origin/main` at b5c14bfc5c0ce42068aca195c8ded4e2d24b21aa on 2026-12-08. Every claim
 names the file it rests on.
@@ -81,7 +82,8 @@ Rules that decide identity:
 
 ```text
 #/flow?g=ag2.<codec>.<topology>&p=<codec>.<configuration>&seed=<n>&ui=<codec>.<presentation>
-       [&set.<node>.<parameter>=<value>]…
+       &h=<check>[&set.<node>.<parameter>=<value>]…
+       [&ref=<workflow>.<contract>.<outputs>.<build>][&in.<node>=<digest>]…
 ```
 
 | key | schema | carries | required |
@@ -91,10 +93,13 @@ Rules that decide identity:
 | `seed` | — | a decimal integer from 1 | yes |
 | `ui` | `algoglyph.flowlink-ui/v1` | `{schema, at: {<id>: [x, y]}}` | no: without it the cards are laid out by `layout()` |
 | `set.<node>.<key>` | — | one parameter as text, applied over `p` | no |
+| `h` | — | sixteen hex digits of SHA-256 over what `g` and `p` carry | no; written by the encoder |
+| `ref` | — | a recorded run: workflow hash, contract hash, outputs hash (sixteen hex digits each) and the build | no: a reproducible run link |
+| `in.<node>` | — | sixteen hex digits of the digest of the text that run had attached to a provider | no |
 
 `ag2` is the link version; the schema inside each part is that part's own version, so the
 configuration format can move without touching the topology format. A codec is one lower-case
-letter: `j` is the part's canonical JSON as UTF-8, then base64url without padding. The encoder
+letter: `j` is the part's canonical JSON as UTF-8, then base64url without padding; `d` is §10. The encoder
 tries every codec it knows and writes the shortest token, the first in a fixed order on a tie,
 so one document always gives one query (`encodeLink`).
 
@@ -144,12 +149,13 @@ caller can branch on (`LinkErrorCode`):
 | token syntax, a part named once | `syntax` |
 | link version, part schema | `version` |
 | codec known | `codec` |
-| encoded and decoded size, node and edge counts (`LIMITS` of `graph.ts`, not a copy) | `size` |
+| encoded and decoded size, bounded inflation, node and edge counts (`LIMITS` of `graph.ts`, not a copy) | `size` |
 | base64url with one spelling per payload (no dropped trailing bits), strict UTF-8 | `encoding` |
 | JSON without a reviver, no byte order mark | `json` |
 | nesting depth | `depth` |
 | exact shape of each part: no unknown key | `shape` |
 | seed | `seed` |
+| the check `h` against what `g` and `p` carry | `digest` |
 | pinned defaults digest | `defaults` |
 | ids, types, ports, parameters, state, cycles: `parseGraph()` and `check()` | `graph` |
 
@@ -171,8 +177,10 @@ rules: no DOM, network, storage or code loading).
 Rule `project.user-data-stays-local` applies unchanged. `encodeLink` reads the document only;
 text a reader attached lives in the tab's memory (`studio.ts` `sides`) and has no path into it.
 The link of a graph with a table carries the schema the reader approved (column keys and units),
-never a value and no digest. A link opened elsewhere shows the table node waiting for a CSV. A
-URL fragment is not sent to the server, and it is not a secret: it is in the address bar, in
+never a value. A plain link carries no digest either. A reproducible run link (§12) may name the
+digest of the attached text (`in.<node>`), so that someone who has the same file can attach it
+and compare; a digest identifies data to those who hold it and carries none of it. A link opened
+elsewhere shows the table node waiting for a CSV. A URL fragment is not sent to the server, and it is not a secret: it is in the address bar, in
 history and wherever the link is pasted.
 
 ## 8. The editor
@@ -181,7 +189,7 @@ history and wherever the link is pasted.
 address bar (debounced, `history.replaceState`, no navigation) and on Copy link. Export and
 import stay the version 1 document: the file format did not change.
 
-## 9. Test matrix (implemented parts)
+## 9. Test matrix
 
 | area | test |
 | --- | --- |
@@ -196,31 +204,105 @@ import stay the version 1 document: the file format did not change.
 | a reader's table | `a reader's table never enters a link` |
 | a reopened link against an independent sort; incremental re-runs | `a reopened link computes what was shared` |
 | the query limit, unread keys, version 1 overrides, off-step overrides, one token per payload | `test/flow-link-hardening.test.ts` |
-| a real browser: write, the clipboard's content, reopen in a clean context, overrides on both versions, unread keys named, refusals as alerts that run nothing and keep the address bar | `scripts/lib/audit-flowlink.mjs` |
+| codec `d`: frozen bytes, an independent inflater, a bomb, truncation | `test/flow-identity.test.ts` `codec d` |
+| frozen version 2 links; the check | `frozen version 2 links stay readable`, `the check` |
+| hashes against `node:crypto`; what moves each one; capabilities | `content identity`, `the outputs of a run` |
+| levels, the frozen run link, tampered references, missing and other data | `reproducibility levels are derived` |
+| budget, synthetic graphs, the sizes document | `the URL budget` |
+| the command line | `the command line` |
+| a real browser: write, the clipboard's content, reopen in a clean context, overrides on both versions, unread keys named, refusals as alerts that run nothing and keep the address bar, replay, a long link, the budget | `scripts/lib/audit-flowlink.mjs` |
 
-## 10. Compression (proposed)
+## 10. Compression: codec `d`
 
-A second codec, `d`: canonical JSON, raw DEFLATE by one pinned pure-JavaScript implementation
-with fixed options, base64url. Decompression is bounded by `LIMITS.bytes` before a byte past it
-is produced. The encoder already picks the shorter token per part. Sizes of every example in
-every format will be generated by a command, not typed; if `d` does not shorten real links it
-is not shipped.
+Canonical JSON, raw DEFLATE, base64url. The compressor is `fflate`, pinned to one exact version
+in `package.json`, at level 9, primed with a dictionary of the wire's own words: the three
+schema ids and the keys of the three parts (`CODEC_DICTIONARY` in `link.ts`). The dictionary
+names no node type, port or parameter, so the registry can change without touching the codec.
+Compressor, options and dictionary together are the codec: changing any of them is a new letter.
 
-## 11. Content identity (proposed)
+- **Deterministic.** `fflate` is pure JavaScript with no platform dependency, so the same text
+  gives the same bytes in every engine. `test/fixtures/flow/v2-links.json` freezes the token of
+  every part of every example; `codec d` in `test/flow-identity.test.ts` re-encodes each one and
+  compares bytes.
+- **Not private to one implementation.** The same test inflates every frozen token with
+  `node:zlib` and the dictionary, and decodes a stream `node:zlib` wrote at another level.
+- **Bounded.** Inflation writes into a buffer of `LIMITS.bytes + 1` that is never grown. A part
+  that would inflate past the limit is refused with code `size`; the test's stream expands to
+  thirty-two mebibytes and stores none of it.
+- **Chosen per part.** The encoder writes the shorter token, `j` on a tie.
 
-SHA-256 over canonical text: `topologyHash`, `configurationHash`, `presentationHash`, a workflow
-hash over topology, configuration and the seed where it matters, and an execution hash that adds
-the digests of attached inputs and the contract of the node types used. A hash identifies; it
-is not a signature and proves nothing about who wrote a link.
+Measured sizes of every example and of three seeded graphs the examples do not reach
+(parameter-dominated, state-heavy, at the node limit) are in `docs/flowlink-sizes.md`, written
+by `npm run flow -- sizes --markdown` and refused by a test when stale. Codec `j` alone is about
+the size of version 1; `d` is what shortens a link. `npm run flow -- sizes --timings` prints
+this machine's encode, decode and hash times; they are a few milliseconds at the node limit and
+are not written into any document.
 
-## 12. Reproducibility (proposed)
+**Budget.** The site shares a link of at most `URL_BUDGET` characters, the whole URL. Past it
+Copy link refuses, says the length and points to Export JSON: chat tools, mail and proxies cut
+long URLs, and a cut link is a refused link. There is no shortener and no store; a hash cannot
+fetch a graph from nowhere. The browser gate opens a link that uses most of the budget.
 
-Four levels, each derived, never a badge typed in: structural (the link decodes and validates),
-compatible (this build has every node type and its contract is the one the link names),
-deterministic (every input is present; the same build and inputs give the same values), verified
-replay (a run in this tab produced the output digest the link recorded). GitHub Pages serves one
-build, so an old link runs on new code; the link can say which build it was written with, and
-the page can say that it is another one.
+## 11. Content identity (`src/flow/identity.ts`)
+
+SHA-256 over canonical text, each tested against `node:crypto`:
+
+| hash | over | changes when |
+| --- | --- | --- |
+| `topology` | `canonicalTopology` | a node, its type, an id or an edge changes |
+| `configuration` | `canonicalConfiguration` | an effective parameter or node-owned state changes |
+| `workflow` | `canonicalExecution` | topology, configuration, or the seed when a node reads it |
+| `presentation` | `canonicalPresentation` | a card moves; nothing else moves it |
+| `contractHash` | each node's typed surface as configured | a port, a parameter contract or the entry a node runs changes |
+| `executionHash` | workflow, input digests, contract | any of the three |
+| `outputsHash` | every output of a finished run, bit for bit | the run computes another value |
+
+A node's surface leaves out the options of a family node's kernel choice and keeps the chosen
+entry, so an entry going live elsewhere in the catalogue does not change the contract of a graph
+that does not use it. `capabilities()` reads, per node, its level (declared or derived), the
+catalogue entries it runs, how it depends on the outside (pure, seeded, external input) and its
+contract hash; nothing is typed in. A link shows sixteen hex digits; the tools print the whole
+hash. A hash identifies. It is not a signature and proves nothing about who wrote a link. The
+runtime's incremental cache keeps its own in-memory fingerprints (`runtime.ts`), unchanged.
+
+The check `h` is separate from identity on purpose: it covers what `g` and `p` carry, as
+carried, so it does not depend on the registry, and it leaves the seed and the overrides outside,
+because those are the part of a link a person may edit.
+
+## 12. Reproducibility (`src/flow/repro.ts`)
+
+Idempotence, determinism, replay, content identity and bitwise equality are different facts.
+`assess()` derives four levels and stops at the first that does not hold:
+
+| level | holds when | fails with |
+| --- | --- | --- |
+| structural | the link decodes and the graph validates | (a refused link is not opened) |
+| compatible | this build has every node type, the link named every parameter, and the contracts are the ones a reference names | the defaulted parameters, or both contract hashes |
+| deterministic | every provider that reads attached text has it, and no node failed | the nodes that wait for data |
+| verified | a run here produced the outputs hash the link recorded | "another workflow", "other data", or both output hashes |
+
+"Verified" is never shown without an actual run and a recorded reference: without a reference
+the check reads "records no reference run", before a run "nothing to compare yet". A
+reproducible run link is a link plus `ref`, made by `npm run flow -- link encode --run` from a
+finished run (`referenceOf`). The editor judges a `ref` once its first run of the opened graph
+finishes and says the verdict in its status line; `npm run flow -- link verify` does the same
+and exits 1 when a recorded run is not reproduced.
+
+Limits stated where they apply:
+
+- **One build.** GitHub Pages serves the current build. An old link runs on new code. `ref`
+  names the build it was made with; the verdict says when this build is another one. A link
+  cannot summon old code.
+- **Floating point.** Sorted integer keys and operation counts are exact in every engine. Values
+  from transcendental functions may differ in their last bits between JavaScript engines; a
+  bitwise comparison then says "computes other values", which is true.
+- **Contracts are not code.** A contract hash covers a node's typed surface, not its
+  implementation. The outputs hash is what notices a changed kernel.
+- **The executor is TypeScript.** The flow's nodes run in the page's TypeScript runtime and in
+  the same runtime headless. The Rust and WebAssembly capabilities of ADR 0013 are another
+  surface; no flow node runs through them, and no cross-runtime equivalence is claimed here.
+- **External data.** A link never carries a reader's table. Without it the graph is not
+  deterministic here, and says which node waits.
 
 ## 13. Rejected
 
@@ -236,3 +318,10 @@ the page can say that it is another one.
   not enough.
 - **Clamping out-of-range values**, as plate links do (`src/core/share.ts`). A plate link redraws
   a picture; a workflow link claims a computation, so a value outside the contract is refused.
+
+## 14. Not in this RFC's code yet
+
+- The editor's share panel (identity, level, sizes, a button for a run link) and the product
+  page. The editor already reads and writes links and says a run link's verdict.
+- A capability that runs through the Rust registry as a flow node. When one exists, its
+  identity joins `capabilities()` from the registry's manifest; it is not listed by hand.

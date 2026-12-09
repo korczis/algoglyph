@@ -49,6 +49,17 @@ about what a later build will compute from it. Design and measurements:
    never opened as another workflow. The limits are `LIMITS` of `graph.ts`.
 7. **Version 1 links stay readable for good**, proven by fixtures frozen before version 2.
 8. **A reader's data never enters a link** (ADR 0010, rule `project.user-data-stays-local`).
+9. **Compression is one frozen codec per letter.** `d` is raw DEFLATE by `fflate` pinned to an
+   exact version, level 9, with a dictionary of the wire's own words; inflation is bounded by
+   the document's byte limit. The encoder writes the shorter of `j` and `d` per part.
+10. **A link carries a check** (`h`) over what `g` and `p` carry; the seed and the overrides
+    stay outside it, because a person may edit them.
+11. **Identity is SHA-256 of canonical text**, one hash per concern, plus a contract hash of
+    the nodes' typed surfaces and an outputs hash of a finished run. A hash identifies; it
+    authenticates nothing.
+12. **Reproducibility is derived in four levels** (structural, compatible, deterministic,
+    verified) and "verified" requires an actual run that reproduced a recorded reference.
+    The site serves one build, so a link never promises old code.
 
 ## Alternatives rejected
 
@@ -64,7 +75,10 @@ about what a later build will compute from it. Design and measurements:
   (`test/flow-boundaries.test.ts`); the editor reads and writes links only through them.
 - A node type, port or parameter cannot be removed without a migration: the version 1 fixtures
   and the version 2 round trips fail.
-- Compression, content hashes and reproducibility levels (RFC 0002 §10 to §12) build on the
-  canonical text and change no decision above.
+- `fflate` is the project's one runtime dependency of the flow; its version is exact, and the
+  frozen tokens of `test/fixtures/flow/v2-links.json` fail when an upgrade changes a byte.
+- `src/flow/identity.ts`, `src/flow/repro.ts` and `src/flow/build.ts` are headless too.
+- The alternatives measured for compression: `CompressionStream` is asynchronous and its bytes
+  are not pinned across browsers; a binary format was not needed (`docs/flowlink-sizes.md`).
 - This decision is proposed until the owner accepts it; the code it describes is tested and
   ships behind the same gates as the rest of the flow.

@@ -3,17 +3,22 @@
 // opens it to the same workflow with the same parameters and the same measured counts, a link
 // written before version 2 still opens, explicit overrides apply to both versions, nothing a
 // link says is dropped silently, and a refused link is an alert that runs nothing, keeps the
-// address bar and stays until it is dismissed.
+// address bar and stays until it is dismissed, a
+// recorded run is replayed and compared, and a link past the budget is not copied.
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-/** The text every part of the page's link carries (codec j: base64url of JSON), joined by newlines. */
-export const linkText = (p) => p.evaluate(() => {
-  const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
-  return ['g', 'p', 'ui'].map((k) => {
-    const t = q.get(k) ?? '';
-    try { return atob(t.slice(t.lastIndexOf('.') + 1).replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; }
-  }).join('\n');
-});
+const decode = (url) => {
+  // the command line's decoder is the page's (src/flow/link.ts): the gate reads a link with it
+  const r = spawnSync(process.execPath, ['scripts/flow.mjs', 'link', 'decode', url], { encoding: 'utf8' });
+  try { return JSON.parse(r.stdout); } catch { return { ok: false, errors: [r.stderr || r.stdout] }; }
+};
+
+/** The document the page's link decodes to, as text; empty when the link is refused. */
+export const linkText = async (p) => {
+  const r = decode(await p.evaluate(() => location.href));
+  return r.ok ? JSON.stringify(r.document) : '';
+};
 
 const counts = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-flow-readout="counts"] tr')]
   .map((tr) => [tr.querySelector('th')?.textContent ?? '', tr.querySelector('td')?.dataset.value ?? ''])));
@@ -39,7 +44,7 @@ export async function auditFlowLink({ p, browser, base, where, fail, viewport, c
   // the address bar holds the version 2 link of what is on screen, written without navigating
   await p.waitForFunction(() => location.hash.includes('g=ag2.') && location.hash.includes('seed='), null, { timeout: 5000 }).catch(() => {});
   const hash = await p.evaluate(() => location.hash);
-  if (!/^#\/flow\?g=ag2\.[a-z]\.[A-Za-z0-9_-]+&p=[a-z]\.[A-Za-z0-9_-]+&seed=\d+&ui=[a-z]\.[A-Za-z0-9_-]+$/.test(hash)) {
+  if (!/^#\/flow\?g=ag2\.[a-z]\.[A-Za-z0-9_-]+&p=[a-z]\.[A-Za-z0-9_-]+&seed=\d+&ui=[a-z]\.[A-Za-z0-9_-]+&h=[0-9a-f]{16}$/.test(hash)) {
     fail(where, `the address bar does not hold a version 2 link: ${hash.slice(0, 80)}`);
     return;
   }
@@ -111,6 +116,7 @@ export async function auditFlowLink({ p, browser, base, where, fail, viewport, c
       [`${body}&set.keys.n=4096`, /n = 4096 is outside/],
       [`${body}&set.keys.n=63.6`, /set\.keys\.n=63\.6 is not a value of that control; the nearest is 64/],
       [body.replace(/&seed=\d+/, ''), /names no seed/],
+      [body.replace(/h=[0-9a-f]{4}/, 'h=0000'), /cut short or changed on the way/],
       [`${body}&${'x=1&'.repeat(80000)}y=1`, /a link is at most \d+/],
     ]) {
       const label = `a refused link (${q.slice(0, 24)}…)`;
@@ -143,6 +149,38 @@ export async function auditFlowLink({ p, browser, base, where, fail, viewport, c
     await c.selectOption('#flow-preset', 'sorting');
     const rewritten = await c.waitForFunction(() => location.hash.startsWith('#/flow?g=ag2.') && location.hash.length < 4000, null, { timeout: 5000 }).then(() => true, () => false);
     if (!rewritten) fail(where, 'an edit after a refused link did not write the edited graph\'s link');
+    // a reproducible run link, frozen when the codec shipped: this build runs it and compares the
+    // outputs bit for bit; the same link with another recorded digest is said to differ
+    const v2 = JSON.parse(readFileSync('test/fixtures/flow/v2-links.json', 'utf8'));
+    const replay = async (q) => {
+      await c.goto('about:blank');
+      await c.goto(`${base}#/flow?${q}`, { waitUntil: 'load' });
+      await c.waitForFunction(() => ['verified', 'differs'].includes(document.querySelector('[data-flow-status]')?.dataset.flowReplay), null, { timeout: 30000 }).catch(() => {});
+      return c.evaluate(() => { const el = document.querySelector('[data-flow-status]'); return [el?.dataset.flowReplay ?? '', el?.textContent ?? '']; });
+    };
+    const [verdict, said2] = await replay(v2.run.query);
+    if (verdict !== 'verified' || !/reproduced the recorded outputs bit for bit/.test(said2)) fail(where, `the frozen run link was not verified: ${verdict} ${said2}`);
+    const [other, said3] = await replay(v2.run.query.replace(/(ref=[0-9a-f]{16}\.[0-9a-f]{16}\.)[0-9a-f]{16}/, `$1${'0'.repeat(16)}`));
+    if (other !== 'differs' || !/computes other values here/.test(said3)) fail(where, `a run link with another digest was not said to differ: ${other} ${said3}`);
+    // a long link (the state-heavy graph, most of the budget) opens whole
+    await c.goto('about:blank');
+    await c.goto(`${base}#/flow?${v2.long.query}`, { waitUntil: 'load' });
+    if (!(await settled(c))) fail(where, 'the long link did not run');
+    const long = decode(`${base}#/flow?${v2.long.query}`);
+    const drawn = await c.evaluate(() => document.querySelectorAll('[data-flow] [data-node]').length);
+    if (!long.ok || drawn !== long.document.nodes.length) fail(where, `the long link drew ${drawn} nodes of ${long.document?.nodes.length}`);
+    if (/refused/.test(await c.textContent('[data-flow-status]') ?? '')) fail(where, 'the long link was refused');
+    // past the budget the editor does not copy a link that would be cut; it says how long and what to do
+    if (long.ok) {
+      const twice = { ...long.document, nodes: [...long.document.nodes, ...long.document.nodes.map((n) => ({ ...n, id: `more-${n.id}`, at: [n.at[0] + 320, n.at[1]], ...(n.state?.pts ? { state: { pts: n.state.pts.map(([x, y]) => [-x, -y]) } } : {}) }))] };
+      // other values in the second half, so that it does not compress to a repeat of the first
+      await c.setInputFiles('#flow-import', { name: 'big.algoglyph-flow.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(twice)) });
+      await c.waitForFunction((n) => document.querySelectorAll('[data-flow] [data-node]').length === n, twice.nodes.length, { timeout: 15000 }).catch(() => {});
+      await c.click('text=Copy link');
+      const refused = await c.waitForFunction(() => /^Not copied: this graph's link is \d+ characters, over the \d+/.test(document.querySelector('[data-flow-status]')?.textContent ?? ''), null, { timeout: 5000 })
+        .then(() => true, () => false);
+      if (!refused) fail(where, `a link past the budget was copied: ${await c.textContent('[data-flow-status]')}`);
+    }
   } finally {
     await clean.close();
   }
