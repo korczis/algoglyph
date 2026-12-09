@@ -32,10 +32,15 @@ env:
   LANG: C.UTF-8
   LC_ALL: C.UTF-8
 
-# A branch push supersedes that branch's earlier run; main's runs (called by pages.yml, which
-# keeps its own group) are never cancelled from here.
+# One run per branch: a push supersedes that branch's earlier run, and a push to a branch with an
+# open pull request starts two events (push and pull_request) for the same commit, so both share
+# the branch's group and the later cancels the earlier. Keyed by the branch name (head_ref on a
+# pull request, ref_name on a push) rather than github.ref, which differs between the two events
+# (refs/pull/N/merge, refs/heads/<branch>) and let both run in full on the hosted runners
+# (2026-12-08: every PR push queued two 7-job runs). main's runs (called by pages.yml, which keeps
+# its own group) are never cancelled from here.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
