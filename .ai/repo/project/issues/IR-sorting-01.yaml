@@ -6,49 +6,49 @@ title: "Sorting and selection: Rhai and Lean, batch 1"
 slug: sorting-and-selection-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: sort-tapestry, binary-insertion-sort, bubble-sort, circle-sort, comb-sort, cycle-sort, double-selection-sort, exchange-sort, gnome-sort, insertion-sort, library-sort, odd-even-sort, pair-insertion-sort, selection-sort, shaker-sort, shellsort-knuth, shellsort-sedgewick, two-way-insertion-sort, avl-tree-sort, cartesian-tree-sort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: patience-sorting, splaysort, tree-sort, blockquicksort, dual-pivot-quicksort, ipnsort, multi-pivot-quicksort, pdqsort, proportion-extend-sort, quicksort, quicksort-median-of-three, quicksort-three-way, randomized-quicksort, adaptiveshiverssort, block-merge-sort, driftsort, glidesort, grailsort, in-place-merge-sort, k-way-merge-sort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/sort-tapestry
-  - catalogue/entries/sort-tapestry.md
-  - algorithms/binary-insertion-sort
-  - catalogue/entries/binary-insertion-sort.md
-  - algorithms/bubble-sort
-  - catalogue/entries/bubble-sort.md
-  - algorithms/circle-sort
-  - catalogue/entries/circle-sort.md
-  - algorithms/comb-sort
-  - catalogue/entries/comb-sort.md
-  - algorithms/cycle-sort
-  - catalogue/entries/cycle-sort.md
-  - algorithms/double-selection-sort
-  - catalogue/entries/double-selection-sort.md
-  - algorithms/exchange-sort
-  - catalogue/entries/exchange-sort.md
-  - algorithms/gnome-sort
-  - catalogue/entries/gnome-sort.md
-  - algorithms/insertion-sort
-  - catalogue/entries/insertion-sort.md
-  - algorithms/library-sort
-  - catalogue/entries/library-sort.md
-  - algorithms/odd-even-sort
-  - catalogue/entries/odd-even-sort.md
-  - algorithms/pair-insertion-sort
-  - catalogue/entries/pair-insertion-sort.md
-  - algorithms/selection-sort
-  - catalogue/entries/selection-sort.md
-  - algorithms/shaker-sort
-  - catalogue/entries/shaker-sort.md
-  - algorithms/shellsort-knuth
-  - catalogue/entries/shellsort-knuth.md
-  - algorithms/shellsort-sedgewick
-  - catalogue/entries/shellsort-sedgewick.md
-  - algorithms/two-way-insertion-sort
-  - catalogue/entries/two-way-insertion-sort.md
-  - algorithms/avl-tree-sort
-  - catalogue/entries/avl-tree-sort.md
-  - algorithms/cartesian-tree-sort
-  - catalogue/entries/cartesian-tree-sort.md
+  - algorithms/patience-sorting
+  - catalogue/entries/patience-sorting.md
+  - algorithms/splaysort
+  - catalogue/entries/splaysort.md
+  - algorithms/tree-sort
+  - catalogue/entries/tree-sort.md
+  - algorithms/blockquicksort
+  - catalogue/entries/blockquicksort.md
+  - algorithms/dual-pivot-quicksort
+  - catalogue/entries/dual-pivot-quicksort.md
+  - algorithms/ipnsort
+  - catalogue/entries/ipnsort.md
+  - algorithms/multi-pivot-quicksort
+  - catalogue/entries/multi-pivot-quicksort.md
+  - algorithms/pdqsort
+  - catalogue/entries/pdqsort.md
+  - algorithms/proportion-extend-sort
+  - catalogue/entries/proportion-extend-sort.md
+  - algorithms/quicksort
+  - catalogue/entries/quicksort.md
+  - algorithms/quicksort-median-of-three
+  - catalogue/entries/quicksort-median-of-three.md
+  - algorithms/quicksort-three-way
+  - catalogue/entries/quicksort-three-way.md
+  - algorithms/randomized-quicksort
+  - catalogue/entries/randomized-quicksort.md
+  - algorithms/adaptiveshiverssort
+  - catalogue/entries/adaptiveshiverssort.md
+  - algorithms/block-merge-sort
+  - catalogue/entries/block-merge-sort.md
+  - algorithms/driftsort
+  - catalogue/entries/driftsort.md
+  - algorithms/glidesort
+  - catalogue/entries/glidesort.md
+  - algorithms/grailsort
+  - catalogue/entries/grailsort.md
+  - algorithms/in-place-merge-sort
+  - catalogue/entries/in-place-merge-sort.md
+  - algorithms/k-way-merge-sort
+  - catalogue/entries/k-way-merge-sort.md
 depends_on: []
 acceptance_criteria:
   - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
