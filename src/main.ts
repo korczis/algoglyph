@@ -24,7 +24,8 @@ import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
 import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
-import { Autoplay, nearby, showcase, slideLabel, wrap } from './landing/carousel';
+import { nodeStrip, showcase, type Slide } from './landing/carousel';
+import { Cinerama, type CineramaState } from './ui/cinerama';
 import { demo } from './landing/demo';
 import { built, proofCards } from './landing/proof';
 
@@ -43,10 +44,8 @@ const LOG_STEPS = 1000;
 const THUMB_CACHE = 'algoglyph:thumb:v3';
 const FACTS = facts(CATALOGUE);
 const LIVE = ENTRIES.filter((e) => e.status === 'live');
-// the home page's carousel: one live plate per wing (src/landing/carousel.ts)
-const SLIDES = showcase(ENTRIES, roots());
-// its clock is not reactive: Alpine never proxies a timer
-let autoplay: Autoplay | null = null;
+// the home page's cinerama: one live plate per wing (src/landing/carousel.ts, src/ui/cinerama.ts)
+const SLIDES = showcase(ENTRIES, roots(), codeDocs.tools);
 // p5 and the stage load with the first plate or thumbnail, not with the catalogue pages
 const stageModule = () => import('./core/stage');
 // the running wall (#/<facet>?view=running) loads with its first visit, p5 and the stage with it
@@ -312,11 +311,9 @@ Alpine.data('app', () => ({
   labs: CATALOGUE.labs,
   // figure collections with a routed page (ADR 0009); none is shown before its source review
   collections: liveCollections(),
-  // the landing (src/landing): the carousel's slides and position, the demo's real tool call and
-  // answer, the proof's derived numbers, the live demo the hero opens
+  // the landing (src/landing): the cinerama's slides, the demo's real tool call and answer, the
+  // proof's derived numbers, the live demo the hero opens
   slides: SLIDES,
-  slide: 0,
-  slidesPlaying: !reducedMotion,
   demo: demo(),
   proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
     ...built(), toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
@@ -394,7 +391,7 @@ Alpine.data('app', () => ({
     thumbs = new ThumbQueue(
       (id, signal) => this.renderThumb(id, signal),
       (id) => this.view === 'browse' && !this.thumbs[id]
-        && !!document.querySelector(`[data-thumb="${CSS.escape(id)}"]`),
+        && !!document.querySelector(`[data-thumb="${CSS.escape(id)}"], [data-cinerama-thumb="${CSS.escape(id)}"]`),
     );
     thumbObserver = new IntersectionObserver((seen) => {
       for (const s of seen) {
@@ -413,11 +410,6 @@ Alpine.data('app', () => ({
     });
     this.route();
     watchSidebar();
-    // the carousel moves only on the home page and only while the tab is shown
-    autoplay = new Autoplay(() => {
-      if (this.view === 'browse' && !this.nodeKey && !this.facetId && !document.hidden) this.slideStep(1);
-    }, reducedMotion);
-    autoplay.resume();
   },
 
   // ---- catalogue views -------------------------------------------------------------------
@@ -547,18 +539,13 @@ Alpine.data('app', () => ({
     this.install.copied = ok ? which : '';
     if (ok) setTimeout(() => { if (this.install.copied === which) this.install.copied = ''; }, COPIED_MS);
   },
-  // ---- the landing's carousel (src/landing/carousel.ts) -----------------------------------
-  slideLabel(i: number): string { return slideLabel(i, this.slides.length); },
-  slideTo(i: number) {
-    this.slide = wrap(i, 0, this.slides.length);
-    for (const j of nearby(this.slide, this.slides.length)) this.queueThumb(this.slides[j].id);
+  // ---- the cinerama's screens (src/ui/cinerama.ts) ----------------------------------------
+  /** A node page's header strip: every live plate under the node, badged with its wing. */
+  stripFor(key: string): Slide[] {
+    const n = node(key);
+    const w = n ? node(n.path[0] ?? n.key) ?? n : undefined;
+    return n && w ? nodeStrip(under(key), w, codeDocs.tools) : [];
   },
-  slideStep(d: number) {
-    this.slideTo(wrap(this.slide, d, this.slides.length));
-    autoplay?.resume();
-  },
-  toggleSlides() { this.slidesPlaying = autoplay?.toggle() ?? false; },
-  holdSlides(on: boolean) { autoplay?.hold(on); },
   scrollToId(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   },
@@ -1178,7 +1165,10 @@ Alpine.data('app', () => ({
       return;
     }
     const cards = [...document.querySelectorAll<HTMLElement>('[data-thumb]')];
-    thumbs?.keep(new Set(cards.map((el) => el.dataset.thumb ?? '')));
+    // a cinerama's side screens queue their own pictures (src/ui/cinerama.ts): keep them too
+    const screens = [...document.querySelectorAll<HTMLElement>('[data-cinerama-thumb]')];
+    thumbs?.keep(new Set([...cards.map((el) => el.dataset.thumb ?? ''),
+      ...screens.map((el) => el.dataset.cineramaThumb ?? '')]));
     cards.forEach((el) => thumbObserver?.observe(el));
   },
   queueThumb(id: string) {
@@ -1226,6 +1216,26 @@ Alpine.data('app', () => ({
 declare global {
   interface Window { Alpine: typeof Alpine }
 }
+
+// the cinerama (src/ui/cinerama.ts, ADR 0022): the landing's and each node page's strip of live
+// screens. The instance lives in this closure, never in Alpine's reactive data; markup passes
+// the page's slides, thumbnails, theme and thumbnail queue through `sync` (x-effect)
+Alpine.data('cinerama', () => {
+  let c: Cinerama | null = null;
+  return {
+    init(this: { $el: HTMLElement }) {
+      c = new Cinerama(this.$el, {
+        label: this.$el.dataset.cineramaLabel ?? 'Live plates',
+        autoplay: this.$el.dataset.cineramaAutoplay === 'true',
+      }, { load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, paused: reducedMotion });
+    },
+    sync(state: CineramaState) { c?.sync(state); },
+    destroy() {
+      c?.close();
+      c = null;
+    },
+  };
+});
 
 window.Alpine = Alpine;
 Alpine.start();

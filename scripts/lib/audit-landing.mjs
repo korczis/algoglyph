@@ -1,12 +1,15 @@
 // The browser gate's landing section (scripts/audit-ui.mjs --only landing): in a real browser, at
 // the width and theme it is given, the home page's hero copies the install line for the site it
 // was served from (installLine, src/mcp/manifest.ts) and says so, the secondary call to action
-// opens the live demo plate, the carousel (src/landing/carousel.ts) moves by its buttons, its dots
-// and the arrow keys, pauses and plays, draws the shown plate, and does not play for a reader who
-// asked for reduced motion; the demo's answer is the text the kernel's committed fixture gives,
-// printed as the MCP server prints it. axe and overflow on the home page.
+// opens the live demo plate, the cinerama (src/ui/cinerama.ts, ADR 0022) shows one live plate per
+// wing as the catalogue derives it, runs the centre plate, links every screen to its plate and
+// moves by its buttons, its dots and the arrow keys (scripts/lib/audit-cinerama.mjs), pauses and
+// plays, and neither plays nor runs its centre for a reader who asked for reduced motion; the
+// demo's answer is the text the kernel's committed fixture gives, printed as the MCP server
+// prints it. axe and overflow on the home page.
 import { readFileSync } from 'node:fs';
 import { installLine } from '../../src/mcp/manifest.ts';
+import { auditCinerama } from './audit-cinerama.mjs';
 
 /** A value printed as serde_json prints a `Value`: compact, every object's keys in byte order. */
 function serde(v) {
@@ -19,10 +22,10 @@ function serde(v) {
 }
 
 const clipboard = (p) => p.evaluate(() => navigator.clipboard.readText());
-const shown = (p) => p.locator('[data-carousel-landing] [data-slide]').evaluateAll((els) => els
-  .filter((el) => el.checkVisibility()).map((el) => el.getAttribute('aria-label')));
+const LANDING = '[data-cinerama="landing"]';
+const centreOf = (p) => p.evaluate((s) => document.querySelector(`${s} [data-slide][data-offset="0"]`)?.getAttribute('data-slide'), LANDING);
 
-export async function auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots, theme, width }) {
+export async function auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots, theme, width, model }) {
   const where = `${label} landing`;
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
   const p = await page(context, where);
@@ -52,38 +55,33 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     if (!wings.length) fail(where, 'the sidebar lists no wing');
     for (const w of wings) if (!/^\d+ 100$/.test(w.ring ?? '')) fail(where, `the sidebar wing "${w.title}" has no derived ring (${w.ring})`);
 
-    // the carousel: one slide shown, moved by next, previous, a dot and the arrow keys
-    const n = await p.locator('[data-carousel-landing] [data-slide]').count();
-    if (n < 2) fail(where, `the carousel has ${n} slide(s)`);
-    // pause first, so the clock never moves a slide under the checks
-    if ((await p.getAttribute('[data-carousel-play]', 'aria-label')) === 'Pause the carousel') await p.click('[data-carousel-play]');
-    if ((await p.getAttribute('[data-carousel-play]', 'aria-label')) !== 'Play the carousel') fail(where, 'the pause button does not pause');
-    // a slide is shown once Alpine has rendered the move: wait for it rather than read at once
-    const expectSlide = async (k, why) => {
-      const ok = await p.waitForFunction((want) => {
-        const on = [...document.querySelectorAll('[data-carousel-landing] [data-slide]')].filter((el) => el.checkVisibility());
-        return on.length === 1 && on[0].getAttribute('aria-label')?.startsWith(want);
-      }, `${k} of ${n}:`, { timeout: 5000 }).then(() => true, () => false);
-      if (!ok) fail(where, `${why}: ${JSON.stringify(await shown(p))} shown, not slide ${k} of ${n}`);
+    // the cinerama: derived, live, linked, keyed, maximised (scripts/lib/audit-cinerama.mjs)
+    const n = await auditCinerama({ p, kind: 'landing', model, where: `${where} cinerama`, fail, walk: true, width });
+    // its buttons and dots move it, wrapping at both ends; the clock is paused by auditCinerama
+    const expectCentre = async (id, why) => {
+      const ok = await p.waitForFunction(([s, w]) => document.querySelector(`${s} [data-slide][data-offset="0"]`)?.getAttribute('data-slide') === w,
+        [LANDING, id], { timeout: 5000 }).then(() => true, () => false);
+      if (!ok) fail(where, `${why}: ${await centreOf(p)} in the centre, not ${id}`);
     };
-    await p.locator('[data-carousel-dot]').nth(0).click();
-    await expectSlide(1, 'the first dot');
-    await p.click('[data-carousel-step="1"]');
-    await expectSlide(2, 'the next button');
-    await p.click('[data-carousel-step="-1"]');
-    await expectSlide(1, 'the previous button');
-    await p.focus('[data-carousel-step="1"]');
-    await p.keyboard.press('ArrowLeft');
-    await expectSlide(n, 'the left arrow from the first slide');
-    await p.keyboard.press('ArrowRight');
-    await expectSlide(1, 'the right arrow from the last slide');
-    await p.locator('[data-carousel-dot]').nth(1).click();
-    await expectSlide(2, 'the second dot');
-    if ((await p.locator('[data-carousel-dot][aria-current="true"]').count()) !== 1) fail(where, 'not exactly one dot is current');
-    // the shown plate draws itself in the browser
-    await p.waitForFunction(() => [...document.querySelectorAll('[data-carousel-landing] [data-thumb]')]
-      .filter((t) => t.checkVisibility()).every((t) => t.querySelector('img')?.getAttribute('src')?.startsWith('data:image')),
-    null, { timeout: 120000 }).catch(() => fail(where, 'the shown slide has no picture'));
+    const dots = p.locator(`${LANDING} [data-carousel-dot]`);
+    if ((await dots.count()) !== n) fail(where, `the cinerama has ${await dots.count()} dots for ${n} slides`);
+    await dots.nth(0).click();
+    const first = await centreOf(p);
+    const right = await p.evaluate((s) => document.querySelector(`${s} [data-slide][data-offset="1"]`)?.getAttribute('data-slide'), LANDING);
+    const last = await p.evaluate((s) => document.querySelector(`${s} [data-slide][data-offset="-1"]`)?.getAttribute('data-slide'), LANDING);
+    await p.click(`${LANDING} [data-carousel-step="1"]`);
+    await expectCentre(right, 'the next button');
+    await p.click(`${LANDING} [data-carousel-step="-1"]`);
+    await expectCentre(first, 'the previous button');
+    await p.click(`${LANDING} [data-carousel-step="-1"]`);
+    await expectCentre(last, 'the previous button from the first slide');
+    await dots.nth(0).click();
+    await expectCentre(first, 'the first dot');
+    if ((await p.locator(`${LANDING} [data-carousel-dot][aria-current="true"]`).count()) !== 1) fail(where, 'not exactly one dot is current');
+    if ((await p.getAttribute(`${LANDING} [data-carousel-play]`, 'aria-label')) !== 'Play the carousel') fail(where, 'the pause button does not pause');
+    await p.click(`${LANDING} [data-carousel-play]`);
+    if ((await p.getAttribute(`${LANDING} [data-carousel-play]`, 'aria-label')) !== 'Pause the carousel') fail(where, 'the play button does not play');
+    await p.click(`${LANDING} [data-carousel-play]`);
 
     // the demo: the answer the server prints for the kernel's reference request
     const envelope = JSON.parse(readFileSync('crates/algoglyph-kernels/fixtures/pathfinding/reference.summary.json', 'utf8'));
@@ -100,7 +98,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     await p.click('[data-landing-cta="demo"]');
     await p.waitForFunction((h) => location.hash === h, demo, { timeout: 10000 })
       .catch(() => fail(where, 'the demo button did not open the plate'));
-    log(`${where}: hero copy, ${n} slides, controls, keys, demo answer and the demo plate checked`);
+    log(`${where}: hero copy, the cinerama's ${n} live slides, controls, keys, demo answer and the demo plate checked`);
   } catch (e) {
     fail(where, `stopped: ${e.message.split('\n')[0]}`);
   }
@@ -112,8 +110,13 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
   const q = await page(still, `${where} reduced motion`);
   try {
     await q.goto(base);
-    await q.waitForSelector('[data-carousel-play]');
-    if ((await q.getAttribute('[data-carousel-play]', 'aria-label')) !== 'Play the carousel') fail(where, 'the carousel plays under reduced motion');
+    await q.waitForSelector(`${LANDING} [data-carousel-play]`);
+    if ((await q.getAttribute(`${LANDING} [data-carousel-play]`, 'aria-label')) !== 'Play the carousel') fail(where, 'the carousel plays under reduced motion');
+    // the centre screen mounts its plate paused: its first frame, never a running loop
+    await q.waitForSelector(`${LANDING} [data-cinerama-live] canvas`, { timeout: 120000 });
+    await q.waitForTimeout(500);
+    const running = await q.getAttribute(`${LANDING} [data-cinerama-live]`, 'data-running');
+    if (running !== 'false') fail(where, `the centre screen runs (${running}) under reduced motion`);
   } catch (e) {
     fail(where, `reduced motion stopped: ${e.message.split('\n')[0]}`);
   }
