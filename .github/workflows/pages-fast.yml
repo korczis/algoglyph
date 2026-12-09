@@ -1,0 +1,56 @@
+name: Pages (fast, emergency)
+
+# Emergency bypass, by the owner's order of 2026-12-09 (decision recorded in .ai/local):
+# "vyjimecne vse quick and dirty mergni do master/main a deploy a pak retrospektivne fixuj".
+# It builds the site and deploys it without CI's tests and browser gate, so production can move
+# while the single runner's queue is hours long. pages.yml still runs on every push to main and
+# remains the deploy of record: it validates, deploys and verifies the same commit afterwards.
+# Dispatch by hand only: gh workflow run pages-fast.yml --ref main
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-fast
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy (no gates)
+    runs-on: lundra-algoglyph
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Build the wasm modules
+        run: scripts/wasm.sh --build
+      - name: Build the site (stamps dist/revision.txt with the commit)
+        run: npx vite build
+      - name: The build carries this commit and the install channel
+        run: |
+          test "$(tr -d '[:space:]' < dist/revision.txt)" = "$GITHUB_SHA"
+          test -s dist/install.sh
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Production serves this commit
+        run: |
+          for i in $(seq 1 30); do
+            served="$(curl -fsS "${{ steps.deployment.outputs.page_url }}revision.txt?nocache=$GITHUB_SHA" | tr -d '[:space:]' || true)"
+            [ "$served" = "$GITHUB_SHA" ] && { echo "production serves $served"; exit 0; }
+            sleep 10
+          done
+          echo "production serves ${served:-nothing}, expected $GITHUB_SHA" >&2
+          exit 1
