@@ -1370,7 +1370,11 @@ try {
           // the livebooks: the index reads capabilities.json, the laboratory computes on the lab
           await op.goto(`${ob}#/book`);
           await op.reload({ waitUntil: 'load' });
-          if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6))) fail(where, '#/book lists no Smart Cells offline');
+          if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6))) {
+            // the grid says why: still reading the manifest, or the error it could not read it with
+            const said = await op.evaluate(() => document.querySelector('[data-smart-cells]')?.textContent?.trim() ?? 'no grid');
+            fail(where, `#/book lists no Smart Cells offline: ${said.slice(0, 160)}`);
+          }
           await op.goto(`${ob}#/book/pathfinding-laboratory`);
           await op.reload({ waitUntil: 'load' });
           if (!(await until(() => document.querySelectorAll('[data-cell]').length > 0))) fail(where, 'the laboratory did not open offline');

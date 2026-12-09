@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
-  CACHE_PREFIX, cacheName, FALLBACK, precache, precacheList, prune, registerOffline, respond,
+  CACHE_PREFIX, cacheName, FALLBACK, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline, respond,
   staleCaches, strategy, SW_FILE, type CacheLike, type Offline, type StorageLike,
 } from '../src/core/offline';
 import { distFiles } from '../scripts/lib/vite-offline.mjs';
@@ -135,6 +135,49 @@ describe('the cache policy', () => {
     const off = offline(down, caches).o;
     expect(await text(respond(off, get(at('revision.txt?t=1'))))).toBe(`cached ${at('revision.txt')}`);
     await expect(respond(off, get(at('capabilities.json')))).rejects.toThrow(/Failed to fetch/);
+  });
+
+  it('answers an error page of the network with the copy this build installed', async () => {
+    const { o, caches } = offline(async () => new Response('gone', { status: 503 }));
+    await precache(o, ['capabilities.json', 'index.html']);
+    expect(await text(respond(o, get(at('capabilities.json'))))).toBe(`cached ${at('capabilities.json')}`);
+    expect(await text(respond(o, get(at('#/book'), 'navigate')))).toBe(`cached ${at('index.html')}`);
+    // a network-first file falls back on a 4xx as well; a navigation keeps its 404
+    const missing = offline(async () => new Response('no such page', { status: 404 }), caches).o;
+    expect(await text(respond(missing, get(at('capabilities.json'))))).toBe(`cached ${at('capabilities.json')}`);
+    expect((await respond(missing, get(at('docs/nothing'), 'navigate')))?.status).toBe(404);
+    // with no copy installed the network's own answer is still the truest one
+    const bare = offline(async () => new Response('gone', { status: 404 })).o;
+    expect((await respond(bare, get(at('revision.txt'))))?.status).toBe(404);
+    expect(caches.store.get(o.cache)?.get(at('capabilities.json'))).toBe(`cached ${at('capabilities.json')}`);
+  });
+
+  it('passes the redirect of a navigation through rather than answering it from the cache', async () => {
+    // the worker sees a navigation's redirect as an opaque redirect: status 0, not ok
+    const redirect = { ok: false, status: 0, type: 'opaqueredirect' } as unknown as Response;
+    const { o } = offline(async () => redirect);
+    await precache(o, ['index.html']);
+    expect(await respond(o, get(at('docs'), 'navigate'))).toBe(redirect);
+  });
+
+  it('answers from the cache when the network hangs, and waits for it when nothing is cached', async () => {
+    const never = () => new Promise<Response>(() => undefined);
+    const { o } = offline(never);
+    o.timeout = 20;
+    await precache(o, ['capabilities.json']);
+    expect(await text(respond(o, get(at('capabilities.json'))))).toBe(`cached ${at('capabilities.json')}`);
+    const slow = offline(() => new Promise((r) => setTimeout(() => r(new Response('slow but live')), 60))).o;
+    slow.timeout = 20;
+    expect(await text(respond(slow, get(at('revision.txt'))))).toBe('slow but live');
+    // a network that fails after the timeout, with nothing cached, fails the request
+    const late = offline(() => new Promise((_, no) => setTimeout(() => no(new TypeError('Failed to fetch')), 40))).o;
+    late.timeout = 10;
+    await expect(respond(late, get(at('revision.txt')))).rejects.toThrow(/Failed to fetch/);
+  });
+
+  it('waits NETWORK_TIMEOUT_MS by default, a few seconds', () => {
+    expect(NETWORK_TIMEOUT_MS).toBeGreaterThanOrEqual(1000);
+    expect(NETWORK_TIMEOUT_MS).toBeLessThanOrEqual(10000);
   });
 
   it('answers hashed assets from the cache first and keeps what it had to fetch', async () => {
