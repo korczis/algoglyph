@@ -5,6 +5,7 @@
 //   catalogue/taxonomy.yaml        the classification tree, any depth, in display order
 //   catalogue/labs.yaml            comparison labs: id, title, summary, engine, metrics
 //   catalogue/sources.yaml         cited works and practice areas
+//   catalogue/sources/<id>.yaml    optional: a cited work's algorithms by chapter and section (inventory.mjs)
 //   catalogue/entries/<id>.md      one algorithm: YAML front matter + body (summary, notes)
 //   catalogue/<family>-sidecar.yaml  optional: entry id -> kernel of a compiled module, played
 //                                  by the adapter src/kernels/<family>-wasm/index.ts
@@ -16,6 +17,7 @@ import { parse as parseYaml } from 'yaml';
 import { claimErrors } from './claims.mjs';
 import { dataErrors } from './data.mjs';
 import { loadFigures } from './figures.mjs';
+import { INVENTORY_DIR, loadInventories } from './inventory.mjs';
 import { check, loadSchema } from './schema.mjs';
 import { loadShape, wingSizeErrors } from './shape.mjs';
 
@@ -290,7 +292,7 @@ export function plateMode(e, source, errors) {
 }
 
 /** First segments of the site's routes (src/core/route.ts): no facet may take one. */
-export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'collection'];
+export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'collection', 'sources'];
 
 /**
  * Facets (catalogue/facets.yaml): sections of the collection across its wings, each the entries
@@ -491,6 +493,9 @@ export function loadCatalogue(root, { code = true } = {}) {
   const capabilities = readCapabilities(join(root, CAPABILITIES), code ? errors : [],
     code && entries.some((e) => e.capability));
   if (code) checkCapabilities(entries, capabilities, errors);
+
+  // source inventories (ADR 0028): each row's entry exists, and cites its source with the section
+  const inventories = loadInventories(root, entries, sources, errors);
 
   // references the schema saw, resolved now that every entry is known
   const known = new Set(entries.map((e) => e.id));
@@ -771,6 +776,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       entries: entries.map(({ file: _file, ...e }) => e),
       labs: [...labs.values()],
       sources: [...sources.values()],
+      inventories,
       sidecar: Object.fromEntries(backed),
       capabilities: [...capabilities.values()].map((c) => ({ id: c.id, contract_version: c.contract_version,
         title: c.title, catalogue: c.catalogue ?? [],
@@ -780,6 +786,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       chapters: figures.chapters,
     },
     files: [join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'), join(root, 'config/catalogue.yaml'),
+      ...(existsSync(join(root, INVENTORY_DIR)) ? readdirSync(join(root, INVENTORY_DIR)).filter((f) => f.endsWith('.yaml')).map((f) => join(root, INVENTORY_DIR, f)) : []),
       ...(existsSync(join(dir, 'facets.yaml')) ? [join(dir, 'facets.yaml')] : []),
       ...files.map((f) => join(dir, 'entries', f)), ...sidecarFiles.map((f) => join(root, f)),
       ...figures.files, ...(existsSync(join(root, CAPABILITIES)) ? [join(root, CAPABILITIES)] : [])],

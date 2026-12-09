@@ -6,9 +6,30 @@ title: "Evidence and decisions: batch 4, the numeric plates"
 slug: evidence-and-decisions-batch-4-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: james-stein-estimator, kalman-filter, kaplan-meier, kernel-density-estimation, rts-smoother, unscented-kalman-filter, viterbi-decoding, bayes-factor, benjamini-hochberg, fisher-exact-test, holm-bonferroni, kolmogorov-smirnov, log-rank-test, mann-whitney-u, one-way-anova, pearson-chi-squared, students-t-test, wilcoxon-signed-rank, adaboost, fisher-lda."
+objective: "Make live, each with its Rhai package: alpha-beta-filter, assumed-density-filtering, baum-welch, empirical-bayes-shrinkage, expectation-maximisation, extended-kalman-filter, hmm-forward-backward, james-stein-estimator, kalman-filter, kaplan-meier, kernel-density-estimation, kl-divergence, laplace-approximation, lds-em-learning, mutual-information-estimation, rts-smoother, unscented-kalman-filter, viterbi-decoding, bayes-factor, benjamini-hochberg."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/alpha-beta-filter.ts
+  - algorithms/alpha-beta-filter
+  - catalogue/entries/alpha-beta-filter.md
+  - src/kernels/numeric/assumed-density-filtering.ts
+  - algorithms/assumed-density-filtering
+  - catalogue/entries/assumed-density-filtering.md
+  - src/kernels/numeric/baum-welch.ts
+  - algorithms/baum-welch
+  - catalogue/entries/baum-welch.md
+  - src/kernels/numeric/empirical-bayes-shrinkage.ts
+  - algorithms/empirical-bayes-shrinkage
+  - catalogue/entries/empirical-bayes-shrinkage.md
+  - src/kernels/numeric/expectation-maximisation.ts
+  - algorithms/expectation-maximisation
+  - catalogue/entries/expectation-maximisation.md
+  - src/kernels/numeric/extended-kalman-filter.ts
+  - algorithms/extended-kalman-filter
+  - catalogue/entries/extended-kalman-filter.md
+  - src/kernels/numeric/hmm-forward-backward.ts
+  - algorithms/hmm-forward-backward
+  - catalogue/entries/hmm-forward-backward.md
   - src/kernels/numeric/james-stein-estimator.ts
   - algorithms/james-stein-estimator
   - catalogue/entries/james-stein-estimator.md
@@ -21,6 +42,18 @@ scope:
   - src/kernels/numeric/kernel-density-estimation.ts
   - algorithms/kernel-density-estimation
   - catalogue/entries/kernel-density-estimation.md
+  - src/kernels/numeric/kl-divergence.ts
+  - algorithms/kl-divergence
+  - catalogue/entries/kl-divergence.md
+  - src/kernels/numeric/laplace-approximation.ts
+  - algorithms/laplace-approximation
+  - catalogue/entries/laplace-approximation.md
+  - src/kernels/numeric/lds-em-learning.ts
+  - algorithms/lds-em-learning
+  - catalogue/entries/lds-em-learning.md
+  - src/kernels/numeric/mutual-information-estimation.ts
+  - algorithms/mutual-information-estimation
+  - catalogue/entries/mutual-information-estimation.md
   - src/kernels/numeric/rts-smoother.ts
   - algorithms/rts-smoother
   - catalogue/entries/rts-smoother.md
@@ -36,39 +69,6 @@ scope:
   - src/kernels/numeric/benjamini-hochberg.ts
   - algorithms/benjamini-hochberg
   - catalogue/entries/benjamini-hochberg.md
-  - src/kernels/numeric/fisher-exact-test.ts
-  - algorithms/fisher-exact-test
-  - catalogue/entries/fisher-exact-test.md
-  - src/kernels/numeric/holm-bonferroni.ts
-  - algorithms/holm-bonferroni
-  - catalogue/entries/holm-bonferroni.md
-  - src/kernels/numeric/kolmogorov-smirnov.ts
-  - algorithms/kolmogorov-smirnov
-  - catalogue/entries/kolmogorov-smirnov.md
-  - src/kernels/numeric/log-rank-test.ts
-  - algorithms/log-rank-test
-  - catalogue/entries/log-rank-test.md
-  - src/kernels/numeric/mann-whitney-u.ts
-  - algorithms/mann-whitney-u
-  - catalogue/entries/mann-whitney-u.md
-  - src/kernels/numeric/one-way-anova.ts
-  - algorithms/one-way-anova
-  - catalogue/entries/one-way-anova.md
-  - src/kernels/numeric/pearson-chi-squared.ts
-  - algorithms/pearson-chi-squared
-  - catalogue/entries/pearson-chi-squared.md
-  - src/kernels/numeric/students-t-test.ts
-  - algorithms/students-t-test
-  - catalogue/entries/students-t-test.md
-  - src/kernels/numeric/wilcoxon-signed-rank.ts
-  - algorithms/wilcoxon-signed-rank
-  - catalogue/entries/wilcoxon-signed-rank.md
-  - src/kernels/numeric/adaboost.ts
-  - algorithms/adaboost
-  - catalogue/entries/adaboost.md
-  - src/kernels/numeric/fisher-lda.ts
-  - algorithms/fisher-lda
-  - catalogue/entries/fisher-lda.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

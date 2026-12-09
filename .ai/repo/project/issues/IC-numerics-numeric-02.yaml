@@ -6,7 +6,7 @@ title: "Numbers and computation: batch 2, the numeric plates"
 slug: numbers-and-computation-batch-2-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: givens-rotations, householder-qr, jacobi-eigenvalue, lanczos-iteration, modified-gram-schmidt, power-iteration, rayleigh-quotient-iteration, thomas-tridiagonal, de-boor-b-splines, fritsch-carlson-monotone, gauss-newton, levenberg-marquardt, loess, total-least-squares."
+objective: "Make live, each with its Rhai package: givens-rotations, householder-qr, jacobi-eigenvalue, kernel-pca, lanczos-iteration, modified-gram-schmidt, partial-least-squares, power-iteration, rayleigh-quotient-iteration, sparse-coding-dictionary-learning, thomas-tridiagonal, de-boor-b-splines, fritsch-carlson-monotone, gauss-newton, huber-robust-regression, ledoit-wolf-shrinkage."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/numeric/givens-rotations.ts
@@ -18,18 +18,27 @@ scope:
   - src/kernels/numeric/jacobi-eigenvalue.ts
   - algorithms/jacobi-eigenvalue
   - catalogue/entries/jacobi-eigenvalue.md
+  - src/kernels/numeric/kernel-pca.ts
+  - algorithms/kernel-pca
+  - catalogue/entries/kernel-pca.md
   - src/kernels/numeric/lanczos-iteration.ts
   - algorithms/lanczos-iteration
   - catalogue/entries/lanczos-iteration.md
   - src/kernels/numeric/modified-gram-schmidt.ts
   - algorithms/modified-gram-schmidt
   - catalogue/entries/modified-gram-schmidt.md
+  - src/kernels/numeric/partial-least-squares.ts
+  - algorithms/partial-least-squares
+  - catalogue/entries/partial-least-squares.md
   - src/kernels/numeric/power-iteration.ts
   - algorithms/power-iteration
   - catalogue/entries/power-iteration.md
   - src/kernels/numeric/rayleigh-quotient-iteration.ts
   - algorithms/rayleigh-quotient-iteration
   - catalogue/entries/rayleigh-quotient-iteration.md
+  - src/kernels/numeric/sparse-coding-dictionary-learning.ts
+  - algorithms/sparse-coding-dictionary-learning
+  - catalogue/entries/sparse-coding-dictionary-learning.md
   - src/kernels/numeric/thomas-tridiagonal.ts
   - algorithms/thomas-tridiagonal
   - catalogue/entries/thomas-tridiagonal.md
@@ -42,15 +51,12 @@ scope:
   - src/kernels/numeric/gauss-newton.ts
   - algorithms/gauss-newton
   - catalogue/entries/gauss-newton.md
-  - src/kernels/numeric/levenberg-marquardt.ts
-  - algorithms/levenberg-marquardt
-  - catalogue/entries/levenberg-marquardt.md
-  - src/kernels/numeric/loess.ts
-  - algorithms/loess
-  - catalogue/entries/loess.md
-  - src/kernels/numeric/total-least-squares.ts
-  - algorithms/total-least-squares
-  - catalogue/entries/total-least-squares.md
+  - src/kernels/numeric/huber-robust-regression.ts
+  - algorithms/huber-robust-regression
+  - catalogue/entries/huber-robust-regression.md
+  - src/kernels/numeric/ledoit-wolf-shrinkage.ts
+  - algorithms/ledoit-wolf-shrinkage
+  - catalogue/entries/ledoit-wolf-shrinkage.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

@@ -133,6 +133,13 @@
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="capabilities.length"></span>
             </a>
           </li>
+          <li>
+            <a href="#/sources" data-nav-sources class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'sources' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'sources' ? 'page' : null">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Sources</span>
+              <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="sourcesCount"></span>
+            </a>
+          </li>
           <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
           <template x-for="f in facets" :key="'facet-' + f.id">
             <li>
@@ -765,6 +772,11 @@
         <div id="mcp-host" data-mcp-host></div>
       </section>
 
+      <!-- The Sources page (src/sources, ADR 0028): the cited works and, per work, its chapters and algorithms -->
+      <section x-show="view === 'sources'" x-cloak aria-label="Sources" data-sources-page>
+        <div id="sources-host" data-sources-host></div>
+      </section>
+
       <!-- A plate's code and docs (src/ide, ADR 0019): a full-viewport IDE over the plate's real sources -->
       <section x-show="view === 'ide'" x-cloak aria-labelledby="ide-heading" data-ide-page>
         <h1 id="ide-heading" class="sr-only" x-text="'Code and docs: ' + (view === 'ide' && currentId ? currentId : '')"></h1>
@@ -917,8 +929,8 @@
                 </div>
                 <div x-show="current.sources.length">
                   <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
-                  <template x-for="s in current.sources" :key="'ps' + s.id">
-                    <dd class="text-gray-900 dark:text-white"><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><cite x-text="sourceTitle(s.id)"></cite><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                  <template x-for="s in current.sources" :key="'ps' + s.id + (s.ref || '')">
+                    <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                   </template>
                 </div>
                 <div>
@@ -1387,8 +1399,8 @@
                   </div>
                   <div x-show="current.sources.length">
                     <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
-                    <template x-for="s in current.sources" :key="'s' + s.id">
-                      <dd class="text-gray-900 dark:text-white"><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><cite x-text="sourceTitle(s.id)"></cite><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                    <template x-for="s in current.sources" :key="'s' + s.id + (s.ref || '')">
+                      <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                     </template>
                   </div>
                   <div>

@@ -14,6 +14,7 @@ import {
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { parseRoute } from './core/route';
+import { citationHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
@@ -160,6 +161,16 @@ async function openMcp(query: string): Promise<void> {
       history.replaceState(null, '', `#/mcp?${q}`);
     },
   });
+}
+
+// the Sources page (src/sources, ADR 0028): rendered afresh for each route, its state the URL
+let sourcesPage: { unmount(): void } | null = null;
+async function openSources(id: string, query: string): Promise<void> {
+  const { mountSources } = await import('./sources/page');
+  const host = document.getElementById('sources-host');
+  if (!host) return;
+  sourcesPage?.unmount();
+  sourcesPage = mountSources(host, id, query);
 }
 
 // a plate's code and docs (src/ide, ADR 0019): loaded with the first visit, like the MCP page; a
@@ -505,6 +516,8 @@ Alpine.data('app', () => ({
   labsHere(): Lab[] { return this.facetId ? [] : labsUnder(this.nodeKey); },
   runnable(id: string): boolean { return labRunnable(id); },
   labEntries(l: Lab): Entry[] { return l.entries.map((id) => entry(id)).filter(Boolean) as Entry[]; },
+  sourceHref(id: string, ref?: string): string { return citationHref(id, ref); },
+  sourcesCount: sourceViews().length,
   sourceTitle(id: string): string { return source(id)?.title ?? id; },
   sourceAuthor(id: string): string { return source(id)?.author ?? ''; },
   wingOf(e: Entry): TaxNode | undefined { return node(e.path[0]); },
@@ -673,6 +686,24 @@ Alpine.data('app', () => ({
       } else {
         void openIde(r.id, r.query);
       }
+      return;
+    }
+    if (r.view !== 'sources') { sourcesPage?.unmount(); sourcesPage = null; }
+    if (r.view === 'sources') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'sources';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = `${r.key ? source(r.key)?.title ?? 'Sources' : 'Sources'} · algoglyph`;
+      window.scrollTo({ top: 0 });
+      void openSources(r.key, r.query);
       return;
     }
     if (r.view !== 'mcp') closeMcp();

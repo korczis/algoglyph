@@ -6,7 +6,7 @@ title: "Dynamics and complexity: batch 3, the numeric plates"
 slug: dynamics-and-complexity-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: arnold-cat-map, chirikov-standard-map, chua-circuit, duffing-oscillator, henon-heiles, henon-map, ikeda-map, kaplan-yorke-dimension, logistic-map, lorenz-96, lyapunov-spectrum-qr, ogy-control, rossler-attractor, tent-map, convergent-cross-mapping, dynamic-mode-decomposition, false-nearest-neighbours."
+objective: "Make live, each with its Rhai package: arnold-cat-map, chirikov-standard-map, chua-circuit, duffing-oscillator, henon-heiles, henon-map, ikeda-map, kaplan-yorke-dimension, logistic-map, lorenz-96, lyapunov-spectrum-qr, ogy-control, rossler-attractor, tent-map, convergent-cross-mapping, dynamic-bayesian-network-filtering, dynamic-mode-decomposition, factorial-hmm."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/numeric/arnold-cat-map.ts
@@ -54,12 +54,15 @@ scope:
   - src/kernels/numeric/convergent-cross-mapping.ts
   - algorithms/convergent-cross-mapping
   - catalogue/entries/convergent-cross-mapping.md
+  - src/kernels/numeric/dynamic-bayesian-network-filtering.ts
+  - algorithms/dynamic-bayesian-network-filtering
+  - catalogue/entries/dynamic-bayesian-network-filtering.md
   - src/kernels/numeric/dynamic-mode-decomposition.ts
   - algorithms/dynamic-mode-decomposition
   - catalogue/entries/dynamic-mode-decomposition.md
-  - src/kernels/numeric/false-nearest-neighbours.ts
-  - algorithms/false-nearest-neighbours
-  - catalogue/entries/false-nearest-neighbours.md
+  - src/kernels/numeric/factorial-hmm.ts
+  - algorithms/factorial-hmm
+  - catalogue/entries/factorial-hmm.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
