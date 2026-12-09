@@ -336,9 +336,9 @@ async function tryIt(p, ctx, id, rec, whole) {
     if (!doc.blocks || !doc.lit) fail(where, `the docs tab's code blocks are not the shell's highlighted blocks (${doc.blocks} blocks, ${doc.lit} tokens)`);
   }
   if (whole && doc?.blocks) {
-    // a block's own Copy copies its code, the line numbers left out
+    // a block's own Copy copies its code, the line numbers left out (a fence, not the folded front matter)
     await p.evaluate(() => navigator.clipboard.writeText(''));
-    const block = p.locator(`${sh} [data-shell-doc] [data-shell-block]`).first();
+    const block = p.locator(`${sh} [data-shell-doc] [data-shell-block]:visible`).first();
     await block.locator('[data-shell-copy]').click();
     const code = await block.locator('pre').textContent();
     const copied = await p.waitForFunction(() => navigator.clipboard.readText().then((x) => x || null), null, { timeout: 10000 }).then((h) => h.jsonValue()).catch(() => '');
@@ -410,8 +410,10 @@ async function mcpShell(ctx, tool) {
 /** A plate a Rhai package does not compute has no "try it" shell. */
 async function noTryIt(p, base, id, where, fail) {
   await p.goto(`${base}#/p/${id}`, { waitUntil: 'load' });
-  await p.locator('[data-code-docs]').waitFor({ state: 'visible', timeout: 60000 });
-  if (await p.locator('[data-try-shell]').isVisible()) fail(where, 'a plate without a Rhai package shows a "try it" shell');
+  // this plate's bar, not the one the page showed before the route changed
+  await p.waitForFunction((i) => document.querySelector('[data-code-docs] [data-code-docs-link="ide"]')?.getAttribute('href') === `#/ide/${i}`, id, { timeout: 60000 });
+  const hidden = await p.locator('[data-try-shell]').waitFor({ state: 'hidden', timeout: 10000 }).then(() => true).catch(() => false);
+  if (!hidden) fail(where, 'a plate without a Rhai package shows a "try it" shell');
 }
 
 /**
