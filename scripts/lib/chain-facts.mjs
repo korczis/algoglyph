@@ -16,8 +16,20 @@ function cargoNames(text) {
 }
 
 /**
+ * The local action a deploy is gated on: the step whose id the `actions/deploy-pages` step's `if`
+ * reads, when that step runs `./.github/actions/<name>`. Null when the deploy is not gated.
+ */
+function guardOf(text) {
+  const steps = text.split(/\n(?=\s*- )/);
+  const deploy = steps.find((s) => /uses:\s*actions\/deploy-pages@/.test(s));
+  const id = deploy && /if:\s*steps\.([\w-]+)\.outputs/.exec(deploy)?.[1];
+  const step = id && steps.find((s) => new RegExp(`\\bid:\\s*${id}\\s*$`, 'm').test(s));
+  return (step && /uses:\s*\.\/(\.github\/actions\/[\w-]+)/.exec(step)?.[1]) || null;
+}
+
+/**
  * @param {string} root  the repository
- * @returns {{ crates: string[], rust: number, rhai: number, wasm: string[], deploy: string[] }}
+ * @returns {import('../../src/landing/chain').ChainFacts}
  */
 export function chainFacts(root) {
   const dirs = readdirSync(join(root, 'crates'), { withFileTypes: true })
@@ -34,11 +46,15 @@ export function chainFacts(root) {
   const deploy = readdirSync(wf).filter((f) => /\.ya?ml$/.test(f)).sort()
     .filter((f) => /uses:\s*actions\/deploy-pages@/.test(readFileSync(join(wf, f), 'utf8')))
     .map((f) => `.github/workflows/${f}`);
+  const guards = [...new Set(deploy.map((w) => guardOf(readFileSync(join(root, w), 'utf8'))).filter(Boolean))]
+    .sort().map((path) => ({ path,
+      name: /^name:\s*(.+?)\s*$/m.exec(readFileSync(join(root, path, 'action.yml'), 'utf8'))?.[1] ?? path }));
   return {
     crates: crates.map((c) => c.pkg).filter(Boolean),
     rust: kinds.filter((k) => k === 'rust').length,
     rhai: kinds.filter((k) => k === 'rhai').length,
     wasm,
     deploy,
+    guards,
   };
 }

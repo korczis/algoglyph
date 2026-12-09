@@ -23,6 +23,8 @@ export interface ChainFacts {
   wasm: string[];
   /** The workflows that deploy to GitHub Pages. */
   deploy: string[];
+  /** The local actions those deploys are gated on, with each action's own name. */
+  guards: { path: string; name: string }[];
 }
 
 /** The MCP files and route the build derives (src/mcp-routes/routes.ts), relative to the site. */
@@ -73,8 +75,9 @@ export function chainStages(f: ChainFacts, r: ChainRoutes, site: string, repo: s
         + `document.modelContext and POST ${r.endpoint} from the service worker, all written by the `
         + 'build from the registry', href: `${site}${r.card}` },
     { key: 'github', step: 4, title: STAGE_TITLES[3], value: count(f.deploy.length, 'workflow'),
-      detail: `${list(f.deploy.map(base))} deploy only the newest commit on main; production `
-        + 'serves revision.txt and is verified in a real browser after every deploy',
+      detail: `${list(f.deploy.map(base))} deploy to GitHub Pages`
+        + (f.guards.length ? `, gated by ${list(f.guards.map((g) => `${g.name.replace(/^./, (c) => c.toLowerCase())} (${g.path})`))}` : '')
+        + '; production serves revision.txt and is verified in a real browser after every deploy',
       href: `${repo}/deployments/github-pages` },
   ];
 }

@@ -13,7 +13,7 @@ import { builtChain, chainMermaid, chainStages, checkChain, WEBMCP_DOCS, type Ch
 const ROUTES = { manifest: 'capabilities.json', card: '.well-known/mcp.json', tools: 'mcp/tools.json',
   toolsDir: 'mcp/tools', endpoint: 'mcp' };
 const FACTS: ChainFacts = { crates: ['a-cli', 'a-kernels'], rust: 3, rhai: 2, wasm: ['a_kernels.wasm'],
-  deploy: ['.github/workflows/pages.yml'] };
+  deploy: ['.github/workflows/pages.yml'], guards: [{ path: '.github/actions/fwd', name: 'Only a newer commit deploys' }] };
 const COMPLETE = `Rust, then WebAssembly, then Derived Pages (MCP), then GitHub Pages: ${WEBMCP_DOCS}`;
 
 describe('the facts, read from the repository', () => {
@@ -28,6 +28,9 @@ describe('the facts, read from the repository', () => {
     for (const m of f.wasm) expect(readFileSync('scripts/wasm.sh', 'utf8')).toContain(`src/wasm/${m}`);
     expect(f.deploy.length).toBeGreaterThan(0);
     for (const w of f.deploy) expect(readFileSync(w, 'utf8')).toMatch(/uses:\s*actions\/deploy-pages@/);
+    // every deploy here is gated, and each gate is a local action whose own name the chain shows
+    expect(f.guards.length).toBeGreaterThan(0);
+    for (const g of f.guards) expect(readFileSync(join(g.path, 'action.yml'), 'utf8')).toContain(`name: ${g.name}`);
   });
 
   it('is what the build carries to the home page', () => {
@@ -47,11 +50,16 @@ describe('the facts, read from the repository', () => {
       put('scripts/wasm.sh', 'OUT=src/wasm/xk.wasm\nLAB_OUT=src/wasm/x_lab.wasm\nOTHER=src/wasm/stray.wasm\n');
       put('public/capabilities.json', JSON.stringify({ capabilities: [
         { cell: { origin: { kind: 'rust' } } }, { cell: { origin: { kind: 'rhai' } } }, { cell: {} }] }));
-      put('.github/workflows/pages.yml', 'jobs:\n  d:\n    steps:\n      - uses: actions/deploy-pages@v5\n');
+      put('.github/workflows/pages.yml', 'jobs:\n  d:\n    steps:\n      - name: Guard\n        id: fwd\n'
+        + '        uses: ./.github/actions/fwd\n      - name: Deploy\n        if: steps.fwd.outputs.forward == \'true\'\n'
+        + '        uses: actions/deploy-pages@v5\n');
+      put('.github/actions/fwd/action.yml', 'name: Only a newer commit deploys\nruns:\n  using: composite\n');
+      put('.github/workflows/plain.yml', 'jobs:\n  d:\n    steps:\n      - uses: actions/deploy-pages@v5\n');
       put('.github/workflows/ci.yml', 'jobs:\n  t:\n    steps:\n      - run: npm test\n');
       put('.github/workflows/notes.txt', 'uses: actions/deploy-pages@v5');
       expect(chainFacts(root)).toEqual({ crates: ['x-kernels', 'x-lab'], rust: 1, rhai: 1,
-        wasm: ['xk.wasm', 'x_lab.wasm'], deploy: ['.github/workflows/pages.yml'] });
+        wasm: ['xk.wasm', 'x_lab.wasm'], deploy: ['.github/workflows/pages.yml', '.github/workflows/plain.yml'],
+        guards: [{ path: '.github/actions/fwd', name: 'Only a newer commit deploys' }] });
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -70,7 +78,10 @@ describe('the four stages', () => {
     expect(stages[1].detail.startsWith('a_kernels.wasm, compiled')).toBe(true);
     expect(stages[2].detail).toContain('capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/');
     expect(stages[2].href).toBe('https://site/.well-known/mcp.json');
-    expect(stages[3].detail.startsWith('pages.yml deploy')).toBe(true);
+    expect(stages[3].detail).toBe('pages.yml deploy to GitHub Pages, gated by only a newer commit deploys '
+      + '(.github/actions/fwd); production serves revision.txt and is verified in a real browser after every deploy');
+    const ungated = chainStages({ ...FACTS, guards: [] }, ROUTES, '', '');
+    expect(ungated[3].detail.startsWith('pages.yml deploy to GitHub Pages; production')).toBe(true);
     expect(stages[3].href).toBe('https://repo/deployments/github-pages');
   });
 
