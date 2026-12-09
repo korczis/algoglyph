@@ -253,6 +253,12 @@ sources:
     year: 1993
     kind: paper
     url: https://doi.org/10.1126/science.261.5118.189
+  - id: wyman-sloan-shirley-2013
+    title: 'Simple Analytic Approximations to the CIE XYZ Color Matching Functions (Journal of Computer Graphics Techniques 2(2), 1–11)'
+    author: Chris Wyman, Peter-Pike Sloan, Peter Shirley
+    year: 2013
+    kind: paper
+    url: https://jcgt.org/published/0002/02/01/
   - id: turing-1952-morphogenesis
     title: 'The chemical basis of morphogenesis (Philosophical Transactions of the Royal Society B 237(641), 37–72)'
     author: A. M. Turing
