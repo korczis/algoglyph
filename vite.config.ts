@@ -36,6 +36,8 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 1600,
   },
+  // the workflow's Web Worker (src/workflow/worker.ts) loads the wasm with a top-level await
+  worker: { format: 'es' },
   test: {
     include: ['test/**/*.test.ts'],
     globalSetup: ['test/setup/wasm.ts'],
