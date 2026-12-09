@@ -14,6 +14,10 @@ node scripts/catalogue.mjs --check
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 
+step "Lean 4 proofs (the pinned toolchain; no sorry, admit or axiom; a planted sorry refused)"
+node scripts/lean.mjs
+node scripts/lean.mjs --negative-control
+
 step "Rust kernels (native tests, wasm32 build)"
 scripts/wasm.sh
 

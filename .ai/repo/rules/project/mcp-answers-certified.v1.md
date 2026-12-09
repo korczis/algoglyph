@@ -29,7 +29,9 @@ show the checker itself works. The owner asked that it be enforced in the reposi
 - Every other served tool is in `UNCERTIFIED` with a decision. A `candidate` has a certificate a
   short checker can verify and names it; it joins `CERTIFIED` in the change that next touches its
   kernel, or sooner. A tool marked `none` says why its answers cannot be certified. A new tool is
-  classified in the change that serves it.
+  classified in the change that serves it. A tool whose manifest summary says it sorts integer keys is classified
+  without a hand-written entry: it is a candidate with the sorting certificate (`SORT_CERTIFICATE`,
+  derived from `public/capabilities.json`).
 - Visible: the home page's proof shows a "Certified MCP tools" card. Its count and its candidates
   come from `CERTIFIED` and `UNCERTIFIED` through the build (`__ALGOGLYPH_CERTIFIED__`,
   `src/landing/proof.ts`), and it links this rule.

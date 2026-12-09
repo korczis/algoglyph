@@ -13,6 +13,8 @@ export const CERTIFIED: Record<string, CertifiedTool>;
 /** Every other served tool: a certificate candidate, or why its answers cannot be certified. */
 export const UNCERTIFIED: Record<string, { status: 'candidate'; certificate: string } | { status: 'none'; reason: string }>;
 export function classify(served: string[]): string[];
+/** The certificate every served sorting tool shares (derived from the manifest's summaries). */
+export const SORT_CERTIFICATE: string;
 export function rng(seed: number): () => number;
 export function shuffle<T>(xs: readonly T[], r: () => number): T[];
 export function vertices(edges: { from: string; to: string }[]): string[];

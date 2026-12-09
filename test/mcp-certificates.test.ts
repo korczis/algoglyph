@@ -6,17 +6,21 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
-import { CERTIFIED, UNCERTIFIED, classify, certifyGcd, certifyShortestPath, certifyTopologicalSort, rng, shuffle } from '../scripts/lib/mcp-certificates.mjs';
+import { CERTIFIED, SORT_CERTIFICATE, UNCERTIFIED, classify, certifyGcd, certifyShortestPath, certifyTopologicalSort, rng, shuffle } from '../scripts/lib/mcp-certificates.mjs';
 
 const SEEDS = 300;
 const lab = new CapabilityHost((await WebAssembly.instantiate(readFileSync('src/wasm/algoglyph_lab.wasm'), {})).instance.exports);
-const manifest = JSON.parse(readFileSync('public/capabilities.json', 'utf8')) as { capabilities: { id: string }[] };
+const manifest = JSON.parse(readFileSync('public/capabilities.json', 'utf8')) as { capabilities: { id: string; summary?: string }[] };
 
 describe('the certified tools', () => {
   it('are tools the registry serves, and every other served tool is classified', () => {
     const served = manifest.capabilities.map((c) => c.id.replaceAll('.', '_'));
     expect(classify(served)).toEqual([]);
     expect(served.length).toBe(Object.keys(CERTIFIED).length + Object.keys(UNCERTIFIED).length);
+    // every tool the manifest says sorts integer keys is a candidate with the sorting certificate
+    const sorting = manifest.capabilities.filter((c) => /^Sort (a list|one row) of (non-negative )?integer keys\b/.test((c as { summary?: string }).summary ?? ''));
+    expect(sorting.length).toBeGreaterThan(0);
+    for (const c of sorting) expect(UNCERTIFIED[c.id.replaceAll('.', '_')], c.id).toEqual({ status: 'candidate', certificate: SORT_CERTIFICATE });
     // negative controls: a new tool, a dropped tool, a decision without its reason
     expect(classify([...served, 'algoglyph_new-tool'])).toEqual(['algoglyph_new-tool: served, neither certified nor classified']);
     expect(classify(served.filter((t) => t !== 'algoglyph_graph_dijkstra'))).toEqual(['algoglyph_graph_dijkstra: classified, but not served']);

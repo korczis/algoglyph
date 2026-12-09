@@ -9,6 +9,20 @@ and the two properties its `fn check` asserts of every result: the keys come out
 The sorted block grows in both directions inside an output area: each key goes after the last
 key not greater than it, and the shorter side of that place shifts to open it. Which side shifts
 changes the moves, not the block, so the list model inserts into the block as a list.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `twoWayInsertionSort_sorted`: the result is ascending, `Sorted (twoWayInsertionSort l)`, for every list `l`.
+- `twoWayInsertionSort_perm`: the result is a permutation of the input.
+- `twoWayInsertionSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`aux_writes`, `comparisons`, `left_shifts`, `right_shifts`,
+  `writes`): no theorem here states them.
 -/
 
 namespace TwoWayInsertionSort

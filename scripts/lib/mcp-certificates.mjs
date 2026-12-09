@@ -7,6 +7,7 @@
 // The generators are seeded (mulberry32) and portable: a shuffle is Fisher-Yates, never
 // `sort(() => r() - 0.5)`, whose order differs between Node's V8 and Chromium's (132 of 500
 // graphs differed on 2026-12-09, knowledge note random-comparator-shuffle-is-not-portable).
+import { readFileSync } from 'node:fs';
 
 /** mulberry32: a seeded PRNG, so every input is reproducible from its seed. */
 export function rng(seed) {
@@ -293,6 +294,16 @@ export const UNCERTIFIED = {
   algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },
   algoglyph_workflow_run: { status: 'none', reason: 'runs the plan’s steps; each step’s own answer is what a certificate judges' },
 };
+
+// Every served tool whose manifest summary says it sorts integer keys shares the sorting
+// certificate. The decision is derived from public/capabilities.json, so a new sorting tool is
+// classified when it is served, never typed in here.
+const SORTING = /^Sort (a list|one row) of (non-negative )?integer keys\b/;
+export const SORT_CERTIFICATE = 'the output is ascending and a permutation of the input (equal multisets)';
+for (const c of JSON.parse(readFileSync(new URL('../../public/capabilities.json', import.meta.url), 'utf8')).capabilities) {
+  const t = c.id.replaceAll('.', '_');
+  if (SORTING.test(c.summary) && !CERTIFIED[t] && !UNCERTIFIED[t]) UNCERTIFIED[t] = { status: 'candidate', certificate: SORT_CERTIFICATE };
+}
 
 /** Findings: a served tool with no decision, a decision for a tool not served, a tool in both. */
 export function classify(served) {

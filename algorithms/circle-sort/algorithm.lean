@@ -11,6 +11,22 @@ on round the circle (an odd middle key against its right neighbour), then sweeps
 same way; sweeps repeat until one exchanges nothing. Every step is an exchange, so the keys are
 only rearranged: that is proved. That the sweeps end with the keys sorted, within the n + 1
 sweeps the model allows, is left unproved (an explicit `sorry` in `circleSort_sorted`).
+
+Proved (by `lake build`, with no `admit` and no axiom beyond Lean's own):
+- `circleSort_perm`: the result is a permutation of the input.
+- `circleSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- `circleSort_sorted`, that the result is ascending: that a sweep exchanging nothing finds the
+  keys sorted, and that one comes within the n + 1 sweeps the model runs: an open goal listed in
+  `config/lean-open-goals.yaml`.
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `exchanges`, `sweeps`, `writes`): no theorem here
+  states them.
 -/
 
 namespace CircleSort
@@ -99,6 +115,7 @@ theorem circleSort_perm (l : List Nat) : (circleSort l).Perm l := by
   unfold circleSort
   simpa using (sweeps_perm (l.length + 1) l.toArray).toList
 
+set_option warn.sorry false in
 /-- What `fn check` asserts first: the result is ascending. Not proved here: it needs that a
 sweep exchanging nothing finds the keys sorted, and that one comes within n + 1 sweeps. -/
 theorem circleSort_sorted (l : List Nat) : Sorted (circleSort l) := by

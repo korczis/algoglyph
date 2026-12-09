@@ -10,6 +10,20 @@ Each pass over the unsorted middle finds its smallest and its largest key and pu
 two ends. The list model takes the smallest out (`erase`), then the largest of what is left; the
 array kernel finds both in one scan and exchanges them to the ends, which orders the middle
 differently but leaves the same keys there, and the next pass again takes its extremes.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `doubleSelectionSort_sorted`: the result is ascending, `Sorted (doubleSelectionSort l)`, for every list `l`.
+- `doubleSelectionSort_perm`: the result is a permutation of the input.
+- `doubleSelectionSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `exchanges`, `passes`, `writes`): no theorem here
+  states them.
 -/
 
 namespace DoubleSelectionSort

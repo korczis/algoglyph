@@ -10,6 +10,18 @@ the equal keys already placed there, and it follows each cycle of the permutatio
 closes. So the array it leaves holds, for each value v in increasing order, as many copies of v
 as the input has, each run starting at the count of keys smaller than v. The model builds that
 array (`spread`) from the counts; the cycles change only the order of the writes.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `cycleSort_sorted`: the result is ascending, `Sorted (cycleSort l)`, for every list `l`.
+- `cycleSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `cycles`, `writes`): no theorem here states them.
 -/
 
 namespace CycleSort

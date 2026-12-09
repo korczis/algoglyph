@@ -138,6 +138,68 @@ const watToken = (() => {
 
 export interface LineState { fence: boolean; front: boolean; line: number }
 
+export interface LeanState { comment: number; str: boolean }
+
+/**
+ * Lean 4's command and term keywords; `sorry` and `admit` are marked invalid: the gate refuses
+ * them outside the open goals config/lean-open-goals.yaml lists.
+ */
+export const LEAN_KEYWORDS: readonly string[] = ['abbrev', 'at', 'axiom', 'by', 'calc', 'class',
+  'decreasing_by', 'def', 'deriving', 'do', 'else', 'end', 'example', 'for', 'from', 'fun', 'have',
+  'if', 'import', 'in', 'induction', 'inductive', 'instance', 'lemma', 'let', 'match', 'mutual',
+  'namespace', 'noncomputable', 'open', 'partial', 'private', 'protected', 'return', 'section',
+  'set_option', 'show', 'structure', 'suffices', 'termination_by', 'then', 'theorem', 'universe',
+  'variable', 'where', 'with'];
+/** Tactics a proof reads by. */
+export const LEAN_TACTICS: readonly string[] = ['aesop', 'apply', 'assumption', 'cases',
+  'constructor', 'contradiction', 'decide', 'exact', 'exact_mod_cast', 'exfalso', 'exists', 'ext',
+  'funext', 'generalizing', 'grind', 'intro', 'intros', 'linarith', 'next', 'norm_num', 'obtain',
+  'omega', 'push_cast', 'rcases', 'refine', 'rename_i', 'rfl', 'rintro', 'rw', 'simp', 'simp_all',
+  'simp_arith', 'simpa', 'specialize', 'split', 'subst', 'trivial', 'unfold', 'use', 'using'];
+
+/** Lean 4: nested `/- -/` comments, `--` lines, strings, `@[attributes]`, «names», `quoted names, unicode operators. */
+export function leanToken(stream: StringStream, st: LeanState): string | null {
+  if (st.comment > 0) {
+    while (!stream.eol()) {
+      if (stream.match('/-')) st.comment++;
+      else if (stream.match('-/')) { st.comment--; if (st.comment === 0) break; } else stream.next();
+    }
+    return 'comment';
+  }
+  if (st.str) {
+    let esc = false;
+    let ch: string | void;
+    while ((ch = stream.next()) !== undefined) {
+      if (ch === '"' && !esc) { st.str = false; break; }
+      esc = !esc && ch === '\\';
+    }
+    return 'string';
+  }
+  if (stream.eatSpace()) return null;
+  if (stream.match('--')) { stream.skipToEnd(); return 'comment'; }
+  if (stream.match('/-')) { st.comment = 1; return leanToken(stream, st); }
+  if (stream.match(/^@\[[^\]]*\]?/)) return 'meta';
+  if (stream.match(/^«[^»]*»?/)) return 'variableName';
+  if (stream.peek() === '"') { stream.next(); st.str = true; return leanToken(stream, st); }
+  if (stream.match(/^'(\\.|[^'\\])'/)) return 'string';
+  if (stream.match(/^`+[\p{L}_][\p{L}\p{N}_'.]*/u)) return 'atom';
+  if (stream.match(/^0x[0-9a-fA-F]+|^\d+(\.\d+)?/)) return 'number';
+  if (stream.match(/^[λ∀∃¬∧∨→←↔≤≥≠∣·⟨⟩∘×∈∉⊆∪∩]|^(:=|=>|->|<-|<->|\|>|<\||[-+*/%<>=!&|^~?:])/)) {
+    return /^[⟨⟩]$/.test(stream.current()) ? 'bracket' : 'operator';
+  }
+  if (stream.match(/^[\p{L}_][\p{L}\p{N}_'!?]*(\.[\p{L}_][\p{L}\p{N}_'!?]*)*/u)) {
+    const w = stream.current();
+    if (w === 'sorry' || w === 'admit') return 'invalid';
+    if (LEAN_KEYWORDS.includes(w)) return 'keyword';
+    if (LEAN_TACTICS.includes(w)) return 'macroName';
+    if (['True', 'False', 'true', 'false'].includes(w)) return 'atom';
+    const last = w.split('.').at(-1)!;
+    return /^[A-Z]/.test(last) ? 'typeName' : 'variableName';
+  }
+  const ch = stream.next()!;
+  return /[{}()[\]]/.test(ch) ? 'bracket' : 'punctuation';
+}
+
 /** YAML: comments, keys, strings, numbers, atoms. */
 export function yamlToken(stream: StringStream): string | null {
   if (stream.sol() && stream.match(/^---\s*$/)) return 'meta';
@@ -180,55 +242,6 @@ export function markdownToken(stream: StringStream, st: LineState): string | nul
   stream.next();
   while (!stream.eol() && !/[`*_[!|h]/.test(stream.peek()!)) stream.next();
   return null;
-}
-
-export interface LeanState { comment: number; str: boolean }
-
-const LEAN_KEYWORDS = new Set(['theorem', 'lemma', 'def', 'example', 'abbrev', 'structure', 'inductive', 'class',
-  'instance', 'where', 'match', 'with', 'fun', 'let', 'have', 'show', 'from', 'by', 'at', 'if', 'then', 'else', 'do',
-  'return', 'open', 'namespace', 'section', 'end', 'variable', 'universe', 'import', 'deriving', 'calc', 'mutual',
-  'termination_by', 'decreasing_by', 'private', 'protected', 'noncomputable', 'partial', 'axiom', 'for', 'in']);
-const LEAN_TACTICS = new Set(['intro', 'intros', 'apply', 'exact', 'rw', 'simp', 'simp_all', 'induction', 'cases',
-  'rcases', 'obtain', 'omega', 'decide', 'linarith', 'norm_num', 'constructor', 'refine', 'use', 'unfold', 'rfl',
-  'sorry', 'trivial', 'contradiction', 'exists', 'ext', 'funext', 'subst', 'specialize', 'assumption', 'aesop']);
-const LEAN_TYPES = new Set(['Nat', 'Int', 'Bool', 'Prop', 'Type', 'Sort', 'List', 'Array', 'String', 'Float', 'Option',
-  'Fin', 'Unit', 'True', 'False']);
-
-/** Lean 4: `--` and nested `/- -/` comments, strings, `@[attributes]`, keywords, tactics, types and its operators. */
-export function leanToken(stream: StringStream, st: LeanState): string | null {
-  if (st.comment > 0) {
-    while (!stream.eol()) {
-      if (stream.match('/-')) st.comment++;
-      else if (stream.match('-/')) { st.comment--; if (st.comment === 0) break; } else stream.next();
-    }
-    return 'comment';
-  }
-  if (st.str) {
-    let esc = false;
-    let ch: string | void;
-    while ((ch = stream.next()) !== undefined) {
-      if (ch === '"' && !esc) { st.str = false; break; }
-      esc = !esc && ch === '\\';
-    }
-    return 'string';
-  }
-  if (stream.eatSpace()) return null;
-  if (stream.match('--')) { stream.skipToEnd(); return 'comment'; }
-  if (stream.match('/-')) { st.comment = 1; return leanToken(stream, st); }
-  if (stream.match('"')) { st.str = true; return leanToken(stream, st); }
-  if (stream.match(/^@\[[^\]]*\]?/)) return 'meta';
-  if (stream.match(/^'(\\.|[^'\\])'/)) return 'string';
-  if (stream.match(/^\d+(\.\d+)?/)) return 'number';
-  if (stream.match(/^[A-Za-z_\u03b1-\u03ba\u03bc-\u03c9\u0391-\u03a9][\w'.!?\u2080-\u2089]*/)) {
-    const w = stream.current();
-    if (LEAN_KEYWORDS.has(w)) return 'keyword';
-    if (LEAN_TACTICS.has(w)) return 'macroName';
-    if (LEAN_TYPES.has(w) || /^[A-Z]/.test(w)) return 'typeName';
-    return 'variableName';
-  }
-  if (stream.match(/^(:=|=>|->|<-|<->|\u2192|\u2190|\u2194|\u21a6|\u2200|\u2203|\u03bb|\u2264|\u2265|\u2260|\u2227|\u2228|\u00ac|\u00d7|\u2218|\u27e8|\u27e9|[-+*/%<>=!&|^~?:])/)) return 'operator';
-  const ch = stream.next()!;
-  return /[{}()[\]]/.test(ch) ? 'bracket' : 'punctuation';
 }
 
 export interface ShellState { str: string | null; command: boolean }

@@ -47,7 +47,7 @@ const scopeOf = (e) => [
   `catalogue/entries/${e.id}.md`,
 ];
 const RHAI_LEAN = 'Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) '
-  + 'and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; '
+  + 'and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); '
   + 'both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).';
 
 /** The plan the catalogue implies: a milestone per unfinished wing, an issue per batch. */

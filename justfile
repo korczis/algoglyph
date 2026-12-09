@@ -52,6 +52,11 @@ audit *args:
 facts *args:
     npm run facts -- "$@"
 
+[group('gates')]
+[doc('The Lean 4 proofs (algorithms/*/algorithm.lean, pinned by lean-toolchain): build and axiom audit by default; check (pin, scan, headers; no build), control (a planted sorry, an unlisted open goal and a proved listed goal must be refused); open goals: config/lean-open-goals.yaml')]
+lean mode='':
+    case "$1" in '') npm run lean ;; check) npm run lean -- --check ;; control) npm run lean -- --negative-control ;; *) echo "usage: just lean [check|control]" >&2; exit 2 ;; esac
+
 # ---- catalogue ----------------------------------------------------------------------------
 
 [group('catalogue')]

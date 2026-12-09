@@ -10,6 +10,19 @@ The first key is the sorted prefix; after it the keys go in two at a time: the p
 the larger key is inserted (in the array, shifting keys two places), then the smaller one from
 there (shifting by one). An odd last key goes in alone. Each lands after the last key not greater
 than it, where `insert` puts it.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `pairInsertionSort_sorted`: the result is ascending, `Sorted (pairInsertionSort l)`, for every list `l`.
+- `pairInsertionSort_perm`: the result is a permutation of the input.
+- `pairInsertionSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `pairs`, `writes`): no theorem here states them.
 -/
 
 namespace PairInsertionSort

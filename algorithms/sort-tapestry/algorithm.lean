@@ -12,6 +12,17 @@ entries the tapestry overviews. The batch that wrote this file proves them for t
 cocktail shaker, insertion, selection and comb sorts in their own files (the tapestry's variants
 count differently but leave the same keys); Shell with Ciura's gaps, Lomuto quicksort, heapsort,
 bottom-up merge sort and LSD radix sort have none here.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `checkRow_iff`: the check accepts a row exactly when it is ascending and every key comes out as
+  often as it went in.
+- `ascending_iff`: the pairwise reading of a row is `Sorted`.
+- `sameKeys_iff`: the two-way tally is equality of every key's count.
+
+Not proved:
+- That the `fn check` of `algorithm.rhai` computes `checkRow`: the script reads arrays of integers
+  and no proof connects it to this list definition.
+- That any of the tapestry's algorithms sorts, or the comparisons and writes each row reports.
 -/
 
 namespace SortTapestry

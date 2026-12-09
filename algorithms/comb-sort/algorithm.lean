@@ -9,6 +9,20 @@ Bubble passes over keys a gap apart (`combPass`, by exchanges on an array) for t
 n → ⌊10g/13⌋ → … while they exceed 1; once the gap is 1 the passes go on until one exchanges
 nothing, which is bubble sort with its early stop (`bubbleSort`). That last phase alone makes the
 result ascending; every pass only exchanges keys.
+
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+- `combSort_sorted`: the result is ascending, `Sorted (combSort l)`, for every list `l`.
+- `combSort_perm`: the result is a permutation of the input.
+- `combSort_count`: every key comes out exactly as often as it went in, the property
+  `fn check` tests by tallying.
+
+Not proved:
+- That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
+  is a function on lists of natural numbers, and no proof connects the two.
+  `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
+  `fn check` instead.
+- The counts the result reports (`comparisons`, `exchanges`, `gaps`, `passes`, `writes`): no
+  theorem here states them.
 -/
 
 namespace CombSort
