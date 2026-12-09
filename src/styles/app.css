@@ -279,6 +279,15 @@ body.studio-open > nav[aria-label='Top'],
 body.studio-open > #sidebar,
 body.studio-open > div > footer { display: none; }
 body.studio-open [data-flow-shell] { position: fixed; inset: 0; z-index: 40; }
+/* a result maximised over the studio where the Fullscreen API is missing (an iPhone): the whole
+   viewport, its own ground, a scatter fitted inside it */
+[data-flow-maximized] {
+  position: fixed !important; inset: 0; z-index: 60; width: 100% !important; height: 100% !important;
+  max-height: none !important; margin: 0 !important; padding: 1rem; border-radius: 0 !important;
+  background-color: #fff; overflow: auto;
+}
+.dark [data-flow-maximized] { background-color: var(--color-studio-ground); }
+[data-flow-maximized] > svg { width: 100%; height: calc(100% - 4rem); }
 /* the canvas: a dot grid that scrolls with the graph */
 .flow-canvas {
   background-color: var(--color-gray-50);

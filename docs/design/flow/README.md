@@ -42,20 +42,28 @@ collection, and Back returns to the studio. The graph stays in the address bar a
   `src/main.ts`, never by `src/flow/`) and never travels in a link. The catalogue coverage
   panel sits at its foot.
 - **Canvas** (centre). Cards with typed ports on one SVG cable layer, zoom, fit, auto layout,
-  panning, and a minimap (from 768 px) whose frame is the part of the canvas in view.
+  panning by dragging the background (a canvas that fits needs none, and a drag on it moves
+  nothing; the pan ends with the button), and a minimap (from 768 px) whose frame is the part of the canvas in view.
 - **Inspector** (right). Parameters are `fields()` of the selected node's parameter schema;
   I/O lists its ports with the type the graph resolved and the connections `canConnect()` allows;
   Info names the block, its node type, its level (declared or derived) and its catalogue entry.
 - **Dock** (bottom). Results: one card per view node with its chart, scatter, readouts or CSV
-  export. Log: `runLines()` of every run (the revision, each node in execution order, ran or
+  export (`Save N rows as CSV`, the series the runtime holds, axis and value each headed with
+  its unit). Full screen puts a chart or a scatter in the Fullscreen API; where a browser has
+  none for an element (Safari on an iPhone) or refuses it, the result is maximised over the
+  studio with its own Exit button, and Escape leaves either without leaving the studio. Log: `runLines()` of every run (the revision, each node in execution order, ran or
   reused or waiting or failed with the reason, a summary) and every change the store committed.
 - **Run.** The dock's Run tab lays the last run out on one time axis: the runtime runs one node
   at a time in execution order, so each bar starts where the nodes before it ended, a reused
   node takes no time, and a click on a row selects its node.
 - **Narrow screens.** Below 1024 px the library and the inspector are drawers over the canvas,
   one at a time, closed by Escape or the backdrop; nothing scrolls sideways.
-- **Share & Restore.** The Share menu copies the graph's link, exports and imports it as JSON,
-  and restores a pasted link: the link's own decoder reads it, the menu previews what it holds
+- **Your table.** A `csv` node reads a file chosen in its inspector (or pasted text) in this tab
+  only, up to 256 KB: the header proposes a schema, every unit `1` until the reader declares it,
+  and nothing runs before the schema is approved. A link carries the schema, never the table;
+  `npm run flow -- run <doc> --side csv=<file>` runs the same graph on the same file.
+- **Share & Restore.** The Share menu copies the graph's link, exports and imports it as JSON
+  (a document over 64 KB is refused unread), and restores a pasted link: the link's own decoder reads it, the menu previews what it holds
   (nodes, edges, ports, parameters, every node by title) and opens it only on request; a
   refused link is said with the decoder's reason and opens nothing.
 - **Keys.** Ctrl/⌘+K or `/` finds a block, Ctrl/⌘+Z and Shift+Ctrl/⌘+Z undo and redo, Delete
@@ -64,4 +72,8 @@ collection, and Back returns to the studio. The graph stays in the address bar a
 The gate checks all of it at 390 and 1440 px in both themes, against the command line's own
 registry and runtime (`scripts/flow.mjs nodes`, `run -`): the library equals the registry, each
 node's fields equal its schema, and a parameter edited on the page computes the R² the runtime
-computes for the page's own link.
+computes for the page's own link. `scripts/lib/audit-flow-files.mjs` attaches a CSV file and
+checks that the export saves what `flow run --side` computes for the page's link and the same
+file, that a file over either limit is refused unread, that Full screen enters the Fullscreen
+API and, with the API taken away, maximises with a focused exit, and that a drag on a canvas
+that cannot scroll moves nothing and ends with its button.

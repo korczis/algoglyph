@@ -969,6 +969,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   /** One card per view in the graph, in the order the graph lists them. */
   function renderDock() {
+    unmaximise();
     previews.clear();
     const views = store.graph.nodes.filter((n) => reg.get(n.type)?.view);
     resultsRow.replaceChildren(...views.map((n) => {
@@ -1026,11 +1027,41 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     return t ? `${t.status}${t.cached ? ', reused' : t.status === 'done' ? `, ${t.ms.toFixed(2)} ms` : ''}, ran ${runtime.runs.get(id) ?? 0} time(s) so far${t.reason ? `. ${t.reason}` : ''}` : 'not run';
   }
 
+  // Full screen through the Fullscreen API. Where a browser has none for an element (Safari on an
+  // iPhone) or refuses the request, the element is maximised over the studio instead, with its
+  // own exit button; Escape leaves either.
+  let maximised: { target: HTMLElement; exit: HTMLElement; button: HTMLElement } | null = null;
+  function unmaximise(): boolean {
+    if (!maximised) return false;
+    const { target, exit, button } = maximised;
+    maximised = null;
+    delete target.dataset.flowMaximized;
+    exit.remove();
+    if (button.isConnected) button.focus();
+    return true;
+  }
+  function maximise(target: HTMLElement, button: HTMLElement, label: string) {
+    unmaximise();
+    target.dataset.flowMaximized = 'true';
+    const exit = h('button', {
+      type: 'button', class: `${GHOST} fixed top-3 right-3 z-[61] shadow-lg`, 'data-flow-unmaximize': true,
+      'aria-label': `Exit full screen: ${label}`, onclick: () => unmaximise(),
+    }, icon('close'), h('span', {}, 'Exit full screen'));
+    root.append(exit);
+    maximised = { target, exit, button };
+    exit.focus();
+  }
   function expandButton(target: HTMLElement, label: string) {
-    return h('button', {
+    const button = h('button', {
       type: 'button', class: 'mt-2 text-xs font-medium text-violet-700 hover:underline dark:text-violet-300',
-      onclick: (e: Event) => { e.stopPropagation(); void target.requestFullscreen?.(); }, 'aria-label': `Full screen: ${label}`,
+      'data-flow-fullscreen': label, 'aria-label': `Full screen: ${label}`,
+      onclick: (e: Event) => {
+        e.stopPropagation();
+        if (typeof target.requestFullscreen === 'function') target.requestFullscreen().catch(() => maximise(target, button, label));
+        else maximise(target, button, label);
+      },
     }, 'Full screen');
+    return button;
   }
 
   async function drawChart(n: NodeInstance, pv: HTMLElement) {
@@ -1537,6 +1568,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       e.preventDefault();
       announce(e.shiftKey ? store.redo() : store.undo());
     } else if (e.key === 'Escape') {
+      if (document.fullscreenElement && root.contains(document.fullscreenElement)) { void document.exitFullscreen(); return; }
+      if (unmaximise()) return;
       if (share.isVisible()) { share.hide(); shareBtn.focus(); return; }
       if (armed) { armed = null; status.textContent = 'Connection cancelled.'; renderGraph(); return; }
       if (closeDrawers()) return;

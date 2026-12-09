@@ -5,9 +5,11 @@
 // node's fields are its parameter schema; a parameter edited on the page computes what the
 // command line's runtime computes for the page's own link; the log says the runtime's events;
 // the Run tab lays the run out in the runtime's order; Run, Stop, Undo, Redo, zoom, fit, the minimap, add by click and by drag, Delete, the
-// inspector's tabs, the share menu, the keys and Escape do what their labels say.
+// inspector's tabs, the share menu, the keys and Escape do what their labels say; files, the
+// export, full screen and the pan are scripts/lib/audit-flow-files.mjs.
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { auditFlowFiles } from './audit-flow-files.mjs';
 import { linkText } from './audit-flowlink.mjs';
 
 /** The flow's command line (scripts/flow.mjs): the registry and the runtime, without a browser. */
@@ -458,6 +460,8 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   // ---- screenshots, then Escape and Leave give the site back, and Back returns ------------------
   if (desktop) await select('fit');
   if (shots) await p.screenshot({ path: join(shots, `flow-studio-${theme}-${w}.png`) });
+  // ---- a CSV file, its export, refused files, full screen, a canvas that cannot scroll -----------
+  await auditFlowFiles({ p, base, where, fail, desktop, axe, cli, settled, says, pageDoc, select, closeAll, shown, rect, nodeCount });
   await p.goto(`${base}#/flow?preset=fit`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
   await settled(p);
