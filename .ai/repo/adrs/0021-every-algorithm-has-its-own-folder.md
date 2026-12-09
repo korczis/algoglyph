@@ -35,7 +35,7 @@ interactivity in the browser, consistent top-notch quality enforced through `.ai
 all tooling as soon as possible; find the related issues, milestones and records and finish
 them, open no new ones; keep the workflow preview sketches in mind, we want them as soon as
 possible: components, data-driven, declarative, tied to the above). And (verbatim): "pri praci s
-flow managerem & friends bych drzel na zreteli prismatic-majordomus prompt-manager +
+flow managerem & friends bych drzel na zreteli majordomus prompt-manager +
 intentet-manger and their ides, at to pak zas sestkrat nepredlavame" (when working on the flow
 manager and friends, keep the Majordomus prompt manager and intent manager and their IDEs in
 mind, so that it is not rebuilt six times).
