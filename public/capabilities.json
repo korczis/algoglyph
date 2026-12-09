@@ -2557,6 +2557,284 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:f6d2b05af35eed7f5976d6a5345dfd9d75771a9bd5f7fd1bfde3c0208b9eac74",
+        "origin": {
+          "check": true,
+          "digest": "sha256:caaa4bf8ad669edf224f7448862b7215d39691ec666f6e4bc2cfce5c44b326f5",
+          "entry": "binary-search",
+          "kind": "rhai",
+          "package": "binary-search",
+          "path": "algorithms/binary-search/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 31,
+            "help": "the key to look for",
+            "label": "Key",
+            "path": "key",
+            "type": "integer"
+          },
+          {
+            "default": [
+              2,
+              3,
+              5,
+              7,
+              11,
+              13,
+              17,
+              19,
+              23,
+              29,
+              31,
+              37,
+              41,
+              43,
+              47
+            ],
+            "help": "the keys, in ascending order",
+            "label": "Keys",
+            "max_items": 4096,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "bound",
+              "found",
+              "index",
+              "n",
+              "probes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "hi",
+              "lo",
+              "mid",
+              "probe",
+              "value",
+              "went"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "key": 31,
+            "keys": [
+              2,
+              3,
+              5,
+              7,
+              11,
+              13,
+              17,
+              19,
+              23,
+              29,
+              31,
+              37,
+              41,
+              43,
+              47
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.binary-search",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "description": "the key to look for",
+            "type": "integer"
+          },
+          "keys": {
+            "description": "the keys, in ascending order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "keys"
+        ],
+        "title": "Binary search request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "bound": {
+            "type": "integer"
+          },
+          "found": {
+            "type": "boolean"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "probes": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "hi": {
+                  "type": "integer"
+                },
+                "lo": {
+                  "type": "integer"
+                },
+                "mid": {
+                  "type": "integer"
+                },
+                "probe": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                },
+                "went": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "hi",
+                "lo",
+                "mid",
+                "probe",
+                "value",
+                "went"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "bound",
+          "found",
+          "index",
+          "n",
+          "probes",
+          "steps"
+        ],
+        "title": "Binary search result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Find a key in an ascending list by keeping an interval that must hold it and probing its middle: the key is there, or it can only be in the left half, or only in the right.",
+      "title": "Binary search"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:bc867fce1febe1345ab428afc50da291d32af5d2d01f1627a8e049a5f0b31742",
         "origin": {
           "check": true,
@@ -4342,6 +4620,476 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:5def94d132b43300139a7e1fb2a8b2ed1a4d90e4b7e911075495eef1b25ca1a8",
+        "origin": {
+          "check": true,
+          "digest": "sha256:94a015733866b228fb5bcc8ab9d49c6748fa2d4b908dbb105af48d6fdd7ae314",
+          "entry": "knuth-morris-pratt",
+          "kind": "rhai",
+          "package": "knuth-morris-pratt",
+          "path": "algorithms/knuth-morris-pratt/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": "ababc",
+            "help": "the pattern, 1 to 64 characters",
+            "label": "Pattern",
+            "path": "pattern",
+            "type": "string"
+          },
+          {
+            "default": "abababcabababcababcababababc",
+            "help": "the text to search, at most 2048 characters",
+            "label": "Text",
+            "path": "text",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "count",
+              "m",
+              "n",
+              "prefix_comparisons",
+              "search_comparisons"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "matches",
+            "kind": "chart"
+          },
+          {
+            "key": "pi",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "at",
+              "kept",
+              "matched"
+            ],
+            "key": "slides",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "pattern": "ababc",
+            "text": "abababcabababcababcababababc"
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.knuth-morris-pratt",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pattern": {
+            "description": "the pattern, 1 to 64 characters",
+            "type": "string"
+          },
+          "text": {
+            "description": "the text to search, at most 2048 characters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern",
+          "text"
+        ],
+        "title": "Knuth–Morris–Pratt request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "m": {
+            "type": "integer"
+          },
+          "matches": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "pi": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "prefix_comparisons": {
+            "type": "integer"
+          },
+          "search_comparisons": {
+            "type": "integer"
+          },
+          "slides": {
+            "items": {
+              "properties": {
+                "at": {
+                  "type": "integer"
+                },
+                "kept": {
+                  "type": "integer"
+                },
+                "matched": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "at",
+                "kept",
+                "matched"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "comparisons",
+          "count",
+          "m",
+          "matches",
+          "n",
+          "pi",
+          "prefix_comparisons",
+          "search_comparisons",
+          "slides"
+        ],
+        "title": "Knuth–Morris–Pratt result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Find every occurrence of a pattern in a text without ever moving back in the text: match the pattern against itself first to fill its prefix function, then after a mismatch slide the pattern so that the characters already known to match still do.",
+      "title": "Knuth–Morris–Pratt"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:58b719c2099d952ea9608d68969d048fa9e95954ef4c8e168d173fe40e9f4bd8",
+        "origin": {
+          "check": true,
+          "digest": "sha256:be234a564c75e0040914ff1bb8f50572db038e163b9b774f5d81e9bdc40e84c5",
+          "entry": "longest-common-subsequence",
+          "kind": "rhai",
+          "package": "longest-common-subsequence",
+          "path": "algorithms/longest-common-subsequence/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": "ABCBDAB",
+            "help": "the rows, at most 64 characters",
+            "label": "First string",
+            "path": "a",
+            "type": "string"
+          },
+          {
+            "default": "BDCABA",
+            "help": "the columns, at most 64 characters",
+            "label": "Second string",
+            "path": "b",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "cells",
+              "lcs",
+              "length",
+              "matching_cells"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "path",
+            "kind": "points"
+          },
+          {
+            "key": "table",
+            "kind": "grid"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": "ABCBDAB",
+            "b": "BDCABA"
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.longest-common-subsequence",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "the rows, at most 64 characters",
+            "type": "string"
+          },
+          "b": {
+            "description": "the columns, at most 64 characters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "Longest common subsequence request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cells": {
+            "type": "integer"
+          },
+          "lcs": {
+            "type": "string"
+          },
+          "length": {
+            "type": "integer"
+          },
+          "matching_cells": {
+            "type": "integer"
+          },
+          "path": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "table": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cells",
+          "lcs",
+          "length",
+          "matching_cells",
+          "path",
+          "table"
+        ],
+        "title": "Longest common subsequence result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The longest sequence of characters both strings contain in the same order, not necessarily side by side: fill a table over every pair of prefixes, then read one such sequence back from its corner.",
+      "title": "Longest common subsequence"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:c7fde207de044ad142b8936d7e623259d7e143c7a90ff916e2adb85080527723",
         "origin": {
           "check": true,
@@ -4841,6 +5589,306 @@
       },
       "summary": "Sort a list of integer keys by partitioning: take the rightmost key of a subarray as its pivot, scan from the left for a key not smaller and from the right for a key not larger, exchange them, and when the scans cross put the pivot between the two sides; then sort each side the same way.",
       "title": "Quicksort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:e16a926da1a4c8b653582dbec21061eab90275f61a1e89ae38f82d4d0e964848",
+        "origin": {
+          "check": true,
+          "digest": "sha256:d0855e441e1230eba0b395f25d41e006b03273a24cfe360cbd7c28dc753df897",
+          "entry": "rabin-karp",
+          "kind": "rhai",
+          "package": "rabin-karp",
+          "path": "algorithms/rabin-karp/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 13,
+            "help": "a prime spreads the hashes best",
+            "label": "Modulus q",
+            "max": 1000003,
+            "min": 2,
+            "path": "modulus",
+            "type": "integer"
+          },
+          {
+            "default": "been",
+            "help": "the pattern, 1 to 64 characters",
+            "label": "Pattern",
+            "path": "pattern",
+            "type": "string"
+          },
+          {
+            "default": 256,
+            "label": "Radix R",
+            "max": 1024,
+            "min": 2,
+            "path": "radix",
+            "type": "integer"
+          },
+          {
+            "default": "it has not been easy, but it has been worth it: we have been here before",
+            "help": "the text to search, at most 2048 characters",
+            "label": "Text",
+            "path": "text",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "count",
+              "hash_hits",
+              "hash_updates",
+              "m",
+              "n",
+              "pattern_hash",
+              "spurious"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "at",
+              "comparisons",
+              "hash",
+              "matched"
+            ],
+            "key": "hits",
+            "kind": "table"
+          },
+          {
+            "key": "matches",
+            "kind": "chart"
+          },
+          {
+            "key": "window_hashes",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "modulus": 13,
+            "pattern": "been",
+            "radix": 256,
+            "text": "it has not been easy, but it has been worth it: we have been here before"
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.rabin-karp",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "modulus": {
+            "description": "a prime spreads the hashes best",
+            "maximum": 1000003,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "pattern": {
+            "description": "the pattern, 1 to 64 characters",
+            "type": "string"
+          },
+          "radix": {
+            "maximum": 1024,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "text": {
+            "description": "the text to search, at most 2048 characters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "modulus",
+          "pattern",
+          "radix",
+          "text"
+        ],
+        "title": "Rabin–Karp request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "hash_hits": {
+            "type": "integer"
+          },
+          "hash_updates": {
+            "type": "integer"
+          },
+          "hits": {
+            "items": {
+              "properties": {
+                "at": {
+                  "type": "integer"
+                },
+                "comparisons": {
+                  "type": "integer"
+                },
+                "hash": {
+                  "type": "integer"
+                },
+                "matched": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "at",
+                "comparisons",
+                "hash",
+                "matched"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "m": {
+            "type": "integer"
+          },
+          "matches": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "pattern_hash": {
+            "type": "integer"
+          },
+          "spurious": {
+            "type": "integer"
+          },
+          "window_hashes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "comparisons",
+          "count",
+          "hash_hits",
+          "hash_updates",
+          "hits",
+          "m",
+          "matches",
+          "n",
+          "pattern_hash",
+          "spurious",
+          "window_hashes"
+        ],
+        "title": "Rabin–Karp result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Find every occurrence of a pattern in a text by fingerprints: read each window of m characters as a number in base R modulo q, roll it one position in constant work, and compare characters only where a window's hash equals the pattern's.",
+      "title": "Rabin–Karp"
     },
     {
       "catalogue": [],
