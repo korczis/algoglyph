@@ -68,7 +68,16 @@ export interface Offline {
   cache: string;
   /** the worker's scope, an absolute URL ending in / */
   scope: string;
+  /** how long the network may take before a cached copy answers; NETWORK_TIMEOUT_MS by default */
+  timeout?: number;
 }
+
+/**
+ * How long a network-first request may take before the copy this build installed answers it: a
+ * reader whose network hangs (a captive portal, a dead link that never refuses) is not left with
+ * an empty page.
+ */
+export const NETWORK_TIMEOUT_MS = 4000;
 
 /** Install: every file of the build into this build's cache, past the HTTP cache. */
 export async function precache(o: Offline, files: readonly string[]): Promise<void> {
@@ -92,16 +101,32 @@ export function respond(o: Offline, req: Request): Promise<Response> | null {
 async function serve(o: Offline, s: Strategy, req: Request): Promise<Response> {
   const cache = await o.caches.open(o.cache);
   if (s === 'navigate' || s === 'network-first') {
+    // a navigation is the one document whatever its path; the network-first files are
+    // answered from the copy this build installed, so the cache never mixes two builds
+    const cached = () => (s === 'navigate'
+      ? cache.match(new URL(FALLBACK, o.scope).href)
+      : cache.match(req, { ignoreSearch: true }));
+    const net = o.fetch(req);
+    // a late network answer that the cache has already replaced must not surface as an
+    // unhandled rejection
+    net.catch(() => undefined);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<'late'>((r) => {
+      timer = setTimeout(() => r('late'), o.timeout ?? NETWORK_TIMEOUT_MS);
+    });
     try {
-      return await o.fetch(req);
+      const first = await Promise.race([net, late]);
+      if (first === 'late') return (await cached()) ?? (await net);
+      if (first.ok) return first;
+      // an error page (a 404, a 5xx, or whatever else answers where the site was) is worse
+      // than this build's own copy; with no copy it is still the truest answer
+      return (await cached()) ?? first;
     } catch (err) {
-      // a navigation is the one document whatever its path; the network-first files are
-      // answered from the copy this build installed, so the cache never mixes two builds
-      const hit = s === 'navigate'
-        ? await cache.match(new URL(FALLBACK, o.scope).href)
-        : await cache.match(req, { ignoreSearch: true });
+      const hit = await cached();
       if (hit) return hit;
       throw err;
+    } finally {
+      clearTimeout(timer);
     }
   }
   const hit = await cache.match(req);
