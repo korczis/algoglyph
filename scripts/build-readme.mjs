@@ -14,6 +14,9 @@ import { loadCatalogue } from './lib/catalogue.mjs';
 import { SITE } from '../src/core/site.ts';
 import { installLine, NODE_MAJOR, SERVER_NAME, uninstallLine } from '../src/mcp/manifest.ts';
 import { CARD_FILE, MCP_ENDPOINT, PAGE_ROUTE, TOOLS_DIR, TOOLS_FILE } from '../src/mcp-routes/routes.ts';
+import { CHAIN_DOC, chainMermaid, chainStages, checkChain, MCP_SPEC, WEBMCP_DOCS } from '../src/landing/chain.ts';
+import { REPO } from '../src/landing/proof.ts';
+import { chainFacts } from './lib/chain-facts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README = resolve(ROOT, 'README.md');
@@ -167,6 +170,31 @@ function installRegion() {
   ].join('\n');
 }
 
+// The delivery chain (ADR 0021, rule project.delivery-chain): Rust → WebAssembly → derived Pages
+// that follow the MCP convention → GitHub Pages, each stage's facts read from the repository.
+function chainRegion() {
+  const stages = chainStages(chainFacts(ROOT), { manifest: 'capabilities.json', card: CARD_FILE,
+    tools: TOOLS_FILE, toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, SITE, REPO);
+  const body = [
+    NOTICE.replace('%s', '').replace('catalogue/. ', 'crates/, scripts/wasm.sh, public/capabilities.json and .github/workflows/. '),
+    '### From Rust to an MCP server on GitHub Pages',
+    '',
+    'Every tool takes one path, and every number below is read from the repository when this',
+    'README is written:',
+    '',
+    chainMermaid(stages),
+    '',
+    ...stages.map((s) => `${s.step}. **[${s.title}](${s.href})**: ${s.value}. ${s.detail}.`),
+    '',
+    `A browser agent finds the tools through [WebMCP](${WEBMCP_DOCS}), Chrome's proposed web standard`,
+    'for pages that offer tools to agents; every other client speaks the',
+    `[Model Context Protocol](${MCP_SPEC}) to the same server. [How the chain works](${CHAIN_DOC}).`,
+  ].join('\n');
+  const missing = checkChain(body);
+  if (missing.length) fail(`the chain region is incomplete: ${missing.join('; ')}`);
+  return body;
+}
+
 function splice(text, region, body) {
   const begin = `<!-- algoglyph:derived:begin ${region} -->`;
   const end = `<!-- algoglyph:derived:end ${region} -->`;
@@ -184,6 +212,7 @@ let next = splice(current, 'counts', countsRegion(model));
 next = splice(next, 'facets', facetsRegion(model));
 next = splice(next, 'catalogue', catalogueRegion(model));
 next = splice(next, 'install', installRegion());
+next = splice(next, 'chain', chainRegion());
 
 const where = relative(process.cwd(), README) || 'README.md';
 if (check) {

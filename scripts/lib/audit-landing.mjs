@@ -4,9 +4,15 @@
 // opens the live demo plate, the carousel (src/landing/carousel.ts) moves by its buttons, its dots
 // and the arrow keys, pauses and plays, draws the shown plate, and does not play for a reader who
 // asked for reduced motion; the demo's answer is the text the kernel's committed fixture gives,
-// printed as the MCP server prints it. axe and overflow on the home page.
+// printed as the MCP server prints it; the delivery chain (src/landing/chain.ts) shows its four
+// stages in order with the values this repository gives and links Chrome's WebMCP documentation.
+// axe and overflow on the home page.
 import { readFileSync } from 'node:fs';
 import { installLine } from '../../src/mcp/manifest.ts';
+import { chainStages, checkChain, STAGE_TITLES } from '../../src/landing/chain.ts';
+import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from '../../src/mcp-routes/routes.ts';
+import { REPO } from '../../src/landing/proof.ts';
+import { chainFacts } from './chain-facts.mjs';
 
 /** A value printed as serde_json prints a `Value`: compact, every object's keys in byte order. */
 function serde(v) {
@@ -90,6 +96,20 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     await p.click('[data-landing-result] summary');
     if ((await p.textContent('[data-landing-result-text]')) !== serde(envelope.result)) fail(where, 'the demo\'s answer is not the fixture\'s text');
 
+    // the delivery chain: Rust → WebAssembly → derived Pages (MCP) → GitHub Pages, as the repository says
+    await p.locator('[data-landing-chain]').scrollIntoViewIfNeeded();
+    const stages = chainStages(chainFacts(process.cwd()), { manifest: 'capabilities.json', card: CARD_FILE,
+      tools: TOOLS_FILE, toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, '', REPO);
+    const got = await p.locator('[data-landing-chain]').evaluate((el) => ({
+      visible: el.checkVisibility(),
+      stages: [...el.querySelectorAll('[data-chain-stage]')].map((li) => ({ key: li.dataset.chainStage,
+        title: li.querySelector('[data-chain-title]')?.textContent, value: li.querySelector('[data-chain-value]')?.textContent })),
+      text: `${el.innerText} ${el.querySelector('[data-chain-webmcp]')?.href ?? ''}` }));
+    if (!got.visible) fail(where, 'the delivery chain is not shown');
+    const show = (xs) => JSON.stringify(xs.map((x) => [x.key, x.title, x.value]));
+    if (show(got.stages) !== show(stages)) fail(where, `the chain shows ${show(got.stages)}, not ${show(stages)}`);
+    for (const f of checkChain(got.text, STAGE_TITLES)) fail(where, `the chain section: ${f}`);
+
     await axe(p, where);
     await overflow(p, where);
     if (shots) await p.locator('[data-landing-hero]').screenshot({ path: `${shots}/landing-${theme}-${width}.png` });
@@ -100,7 +120,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     await p.click('[data-landing-cta="demo"]');
     await p.waitForFunction((h) => location.hash === h, demo, { timeout: 10000 })
       .catch(() => fail(where, 'the demo button did not open the plate'));
-    log(`${where}: hero copy, ${n} slides, controls, keys, demo answer and the demo plate checked`);
+    log(`${where}: hero copy, ${n} slides, controls, keys, demo answer, the delivery chain and the demo plate checked`);
   } catch (e) {
     fail(where, `stopped: ${e.message.split('\n')[0]}`);
   }
