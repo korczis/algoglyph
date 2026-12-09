@@ -6,6 +6,40 @@ be extended. The decision behind it is ADR 0004
 rules that hold it in place are `project.catalogue-integrity`, `project.viz-component-layer`,
 `project.no-fake-science` and `project.ui-quality-gate` under `.ai/repo/rules/project/`.
 
+## Delivery chain
+
+Every capability reaches its callers by one path, and every explanation of the project shows it
+in this order (ADR 0025, rule `project.delivery-chain`):
+
+```text
+Rust                      crates/: the kernels (algoglyph-kernels), the registry and the MCP server
+  │                       (algoglyph-runtime), the lab (algoglyph-lab), the CLI (algoglyph-cli);
+  │                       Rhai packages (algorithms/<name>/) run on the same runtime
+  ▼  scripts/wasm.sh      cargo rustc --crate-type cdylib --target wasm32-unknown-unknown
+WebAssembly               src/wasm/algoglyph_kernels.wasm, src/wasm/algoglyph_lab.wasm (build
+  │                       outputs); the lab module answers MCP with algoglyph_runtime::mcp::reply
+  ▼  Vite plugins         scripts/lib/vite-mcp-routes.mjs, vite-webmcp.mjs, vite-install.mjs
+Derived Pages (MCP)       capabilities.json, .well-known/mcp.json, mcp/tools.json, mcp/tools/*,
+  │                       WebMCP tools on document.modelContext, POST <base>/mcp from the service
+  │                       worker: every one the native server's own answer, never hand-written
+  ▼  .github/workflows/   pages.yml (validate, deploy, verify) and pages-fast.yml
+GitHub Pages              https://korczis.github.io/algoglyph/, revision.txt verified after each deploy
+```
+
+Browser agents reach the tools through WebMCP, Chrome's proposed web standard for pages that
+offer tools to agents (<https://developer.chrome.com/docs/ai/webmcp>: an origin trial from Chrome
+149, `chrome://flags/#enable-webmcp-testing` on a developer's machine, DevTools and the Model
+Context Tool Inspector extension to debug it). Every other client speaks the Model Context
+Protocol (<https://modelcontextprotocol.io/specification/2025-06-18>) to the same server: Claude
+Code through the install channel, any HTTP client through the MCP routes.
+
+The stages' facts (crate names, module names, tool count, deploy workflows) are never typed in a
+public explanation: `scripts/lib/chain-facts.mjs` reads them from the repository and
+`src/landing/chain.ts` turns them into the stages that the README's derived `chain` region
+(`scripts/build-readme.mjs`) and the home page's `data-landing-chain` section (through the
+build's `__ALGOGLYPH_CHAIN__`) both show. `checkChain` refuses an explanation that misses a
+stage, puts one out of order or omits the WebMCP link.
+
 ## One source
 
 ```text
@@ -298,9 +332,13 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
   secondary one that opens the plate of the capability the install's self-test runs.
 - **Carousel** (`src/landing/carousel.ts`). One live plate per wing, preferring one that computes
   with a capability, each drawn in the reader's browser by its own code from its poster seed (the
-  gallery's thumbnail queue). Previous/next buttons, a dot per slide, arrow keys, pause and play;
-  it holds while pointed at or focused, and it does not play for a reader who asked for reduced
-  motion until they press play.
+  gallery's thumbnail queue). The slide shown runs its plate live through the wall's running-card
+  mechanism (`src/core/wall.ts`, one card): its still frame is the poster until the first frame,
+  a move to another slide frees the previous stage, leaving the home page frees it too, so at most
+  one plate runs. Previous/next buttons, a dot per slide, arrow keys, pause and play; it holds
+  while pointed at or focused, and for a reader who asked for reduced motion it neither plays nor
+  runs: every slide is a still frame, said to be one, until they press play or Run live. Every
+  slide is a link to its plate.
 - **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
   Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
   is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
@@ -309,13 +347,21 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
   plates and labs (the catalogue), test files (counted by `vite.config.ts` as
   `__ALGOGLYPH_TEST_FILES__`) and the commit the site was built from (`__ALGOGLYPH_REVISION__`, the
   same commit `revision.txt` serves and the deploy is verified against).
+- **Delivery chain** (`src/landing/chain.ts`, [Delivery chain](#delivery-chain)). Rust →
+  WebAssembly → Derived Pages (MCP) → GitHub Pages, each stage with the facts the build read
+  (`__ALGOGLYPH_CHAIN__`), and the link to Chrome's WebMCP documentation.
 - **WebMCP**, the ways in, the collection, who it is for, an FAQ (what `install.sh` does, that no
   data leaves the machine, updating and removing, cost, offline) and a closing call to action.
 
 `test/landing.test.ts` holds the modules (the demo's text against the WebAssembly runtime); the
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
-themes at both widths: the hero's copy, every carousel control and key, reduced motion, the demo's
-answer and the demo plate, with axe and overflow.
+themes at both widths: the hero's copy, every carousel control and key, the shown slide's canvas
+changing between two samples a second apart, the next slide's plate replacing it (never two
+running), the slide opening its plate, reduced motion (a still frame until Run live), the demo's
+answer, the delivery chain's stages and values, and the demo plate, with axe and overflow. Its
+`collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and the
+current page at `#/`, then Collection, which opens `#/collection` with every entry and no hero, then
+Home again, and presses `G`.
 
 ### Workflow: intent → plan → run
 
@@ -601,7 +647,8 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 
 | Route | View |
 |-------|------|
-| `#/` | the collection |
+| `#/` | the home page: the hero, the carousel and the sections (the sidebar's first link, Home) |
+| `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
@@ -900,4 +947,5 @@ just verify                        # everything CI runs, in CI's order
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | `project.plate-code-and-docs` | `test/ide-*.test.ts` (the derivation on a fixture tree and the repository, the wasm reader, the grammars, the bar, the linker, the renderer), the build's refusal of a tool it did not emit, the browser gate's `ide` section (every Rhai plate and one per wing: the bar, the docs, the bytes, the run) | verify, CI before every deploy, against production with `--url` |
+| `project.delivery-chain` | `build-readme.mjs --check` (the derived `chain` region, refused when incomplete), `test/delivery-chain.test.ts` (the facts on a fixture tree and the repository, the stages, the check with its negative controls, the README, this document and the home page), the browser gate's `landing` section (the four stages with the repository's values, the WebMCP link) | verify, CI before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |

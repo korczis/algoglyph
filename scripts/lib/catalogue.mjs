@@ -271,7 +271,7 @@ export function plateMode(e, source, errors) {
 }
 
 /** First segments of the site's routes (src/core/route.ts): no facet may take one. */
-export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide'];
+export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'collection'];
 
 /**
  * Facets (catalogue/facets.yaml): sections of the collection across its wings, each the entries
@@ -729,7 +729,7 @@ export function loadCatalogue(root, { code = true } = {}) {
   if (shapeRead.shape) errors.push(...wingSizeErrors(nodes, shapeRead.shape.wing));
   // figure occurrences (ADR 0009): derived after the evidence, which decides what is routed
   for (const e of entries) e.figures = [];
-  const figures = loadFigures(root, { entries, sources, errors });
+  const figures = loadFigures(root, { entries, sources, errors, reserved: RESERVED_ROUTES });
   const facets = loadFacets(dir, entries, [...RESERVED_ROUTES, ...figures.collections.map((c) => c.id)], code, errors);
   return {
     errors,

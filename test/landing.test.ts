@@ -119,8 +119,8 @@ describe('the proof', () => {
     expect(cards.map((c) => [c.key, c.value, c.href])).toEqual([
       ['tools', String(capabilities), './capabilities.json'],
       ['certified', '2', CERTIFIED_RULE],
-      ['live', String(live), '#/?status=live'],
-      ['labs', String(labs), '#/?status=all'],
+      ['live', String(live), '#/collection?status=live'],
+      ['labs', String(labs), '#/collection?status=all'],
       ['tests', String(tests), `${REPO}/tree/main/test`],
       ['revision', 'aaaaaaa', `${REPO}/commit/${rev}`],
     ]);

@@ -51,8 +51,8 @@ export function proofCards(p: ProofInput): ProofCard[] {
       detail: `every answer checked by a proof certificate on every commit; ${p.certified.candidates} more tools have one named`,
       href: CERTIFIED_RULE }] : []),
     { key: 'live', value: String(p.live), label: 'Live plates',
-      detail: 'each runs its own code in your browser', href: '#/?status=live' },
-    { key: 'labs', value: String(p.labs), label: 'Labs', detail: 'algorithms raced side by side', href: '#/?status=all' },
+      detail: 'each runs its own code in your browser', href: '#/collection?status=live' },
+    { key: 'labs', value: String(p.labs), label: 'Labs', detail: 'algorithms raced side by side', href: '#/collection?status=all' },
   ];
   if (p.tests !== null) {
     cards.push({ key: 'tests', value: String(p.tests), label: 'Test files',
