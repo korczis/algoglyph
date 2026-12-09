@@ -58,6 +58,12 @@ else
   AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph
   step "MCP routes (derived files, POST /mcp in the service worker, the #/mcp page)"
   AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native target/debug/algoglyph
+  step "one algorithm through every MCP path, against an independent oracle (scripts/mcp-proof.mjs)"
+  port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
+  python3 -m http.server "$port" --bind 127.0.0.1 --directory dist >/dev/null 2>&1 & srv=$!
+  until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
+  AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native target/debug/algoglyph || { kill $srv; exit 1; }
+  kill $srv
 fi
 
 if command -v majordomus >/dev/null 2>&1; then

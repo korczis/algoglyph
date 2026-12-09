@@ -474,6 +474,20 @@ Proved against the native server:
 - The server card is a dot directory: `upload-artifact` and `upload-pages-artifact` keep it only
   with `include-hidden-files: true` (ci.yml, pages.yml, pages-fast.yml).
 
+
+**One algorithm through every path, judged by an oracle that is not ours.** `scripts/mcp-proof.mjs`
+calls `algoglyph_pathfinding_compare` three times through the native server (the official MCP SDK
+over stdio) and through the page's service worker (`POST <base>/mcp` in Chromium, once the worker
+controls the page): the kernel's reference map, the same map with its only gap moved to y=12, and a
+65-wide grid. Every found path is checked by a breadth-first search written in the script (unit
+steps, no walls, the right ends, cost equal to the shortest length); the changed map must change
+the cost, the oversized grid must be refused with `limit_exceeded` by both, the two transports must
+answer alike, and a plain HTTP `POST /mcp` outside the browser must not be answered, because the
+static host has no MCP backend. CI runs it after the MCP routes check; `scripts/verify-all.sh` runs
+it too. `just mcp-e2e-real` is the whole acceptance with nothing stood in: the SDK clients against
+the native server, `webmcp-check`, `mcp-routes-check`, `mcp-proof` and `install-check --real-claude`
+(the real `claude` CLI in a fresh HOME), on the build of `HEAD` served on 127.0.0.1; it refuses to
+run without the real CLI, a native server, or a `dist/` built from `HEAD`.
 ### Charts
 
 A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named series of

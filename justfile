@@ -164,6 +164,27 @@ maze-bench:
 test-rs *args:
     cargo test --workspace "$@"
 
+[group('rust')]
+[doc('The MCP acceptance with nothing stood in: the native server, the browser (service worker, WebMCP) and the real claude CLI on the built site')]
+mcp-e2e-real native='target/debug/algoglyph':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    command -v claude >/dev/null || { echo "mcp-e2e-real: the real claude CLI is required (no stand-in)" >&2; exit 2; }
+    [ -x "{{native}}" ] || { echo "mcp-e2e-real: no native server at {{native}} (cargo build -p algoglyph-cli)" >&2; exit 2; }
+    rev="$(git rev-parse HEAD)"
+    [ "$(tr -d '[:space:]' < dist/revision.txt 2>/dev/null)" = "$rev" ] || { echo "mcp-e2e-real: dist/ is not the build of $rev (npm run build)" >&2; exit 2; }
+    port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
+    python3 -m http.server "$port" --bind 127.0.0.1 --directory dist >/dev/null 2>&1 & srv=$!
+    trap 'kill $srv' EXIT
+    until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
+    node examples/pathfinding/mcp-client.mjs "{{native}}"
+    node examples/workflow/mcp-client.mjs "{{native}}"
+    AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native "{{native}}"
+    AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native "{{native}}"
+    AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native "{{native}}"
+    node scripts/install-check.mjs --base "http://127.0.0.1:$port/" --revision "$rev" --real-claude
+    echo "mcp-e2e-real: ok ($rev)"
+
 # ---- delivery -----------------------------------------------------------------------------
 
 [group('delivery')]

@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// One algorithm through every MCP entry point, against an oracle that is not ours: the native
+// server (the official MCP SDK over stdio) and the page's service worker (POST <base>/mcp in real
+// Chromium, once the worker controls the page) each answer three cases of
+// algoglyph_pathfinding_compare, and every found path is checked by an independent breadth-first
+// search written here: valid steps, no walls, the right ends, and cost = the shortest length.
+//   case 1  the kernel's reference map                       (committed fixture)
+//   case 2  the same map with its only gap moved from y=2 to y=12: the path and cost must change
+//   case 3  a 65-wide grid, beyond the contract's limit: both must refuse (limit_exceeded)
+// The two transports must also answer byte-equal. A plain HTTP POST to the static server, outside
+// the browser, must NOT be answered: GitHub Pages has no MCP backend, only the worker does.
+// Exit 1 on any finding.
+//
+//   node scripts/mcp-proof.mjs --url http://127.0.0.1:8787/ --native target/debug/algoglyph [--out dir]
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { chromium } from 'playwright-core';
+
+const args = process.argv.slice(2);
+const opt = (name, dflt) => { const i = args.indexOf(name); return i < 0 ? dflt : args[i + 1]; };
+const url = (opt('--url') ?? '').replace(/\/?$/, '/');
+const bin = opt('--native') && resolve(opt('--native'));
+const out = opt('--out') && resolve(opt('--out'));
+if (!url || !bin) { console.error('mcp-proof: --url and --native are required'); process.exit(2); }
+
+const TOOL = 'algoglyph_pathfinding_compare';
+const ref = JSON.parse(readFileSync('crates/algoglyph-kernels/fixtures/pathfinding/reference.json', 'utf8'));
+const moved = ref.grid.walls.filter(([x, y]) => !(x === 10 && y === 12)).concat([[10, 2]]);
+const cases = {
+  valid: { ...ref, detail: 'summary' },
+  changed: { ...ref, detail: 'summary', grid: { ...ref.grid, walls: moved } },
+  invalid: { ...ref, detail: 'summary', grid: { ...ref.grid, width: 65 } },
+};
+const findings = [];
+const fail = (m) => findings.push(m);
+
+// the oracle: breadth-first search on the 4-connected unit-cost grid, independent of the kernels
+function bfs({ grid, start, goal }) {
+  const wall = new Set(grid.walls.map(([x, y]) => `${x},${y}`));
+  const dist = new Map([[`${start}`, 0]]);
+  const q = [start];
+  while (q.length) {
+    const [x, y] = q.shift();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = [x + dx, y + dy];
+      if (n[0] < 0 || n[1] < 0 || n[0] >= grid.width || n[1] >= grid.height) continue;
+      if (wall.has(`${n}`) || dist.has(`${n}`)) continue;
+      dist.set(`${n}`, dist.get(`${x},${y}`) + 1);
+      q.push(n);
+    }
+  }
+  return dist.get(`${goal}`) ?? null;
+}
+function checkPath(name, who, input, res) {
+  const wall = new Set(input.grid.walls.map(([x, y]) => `${x},${y}`));
+  const shortest = bfs(input);
+  for (const algo of ['dijkstra', 'astar']) {
+    const r = res[algo];
+    if (r.status !== 'found') { fail(`${who} ${name} ${algo}: status ${r.status}`); continue; }
+    const p = r.path;
+    if (`${p[0]}` !== `${input.start}` || `${p.at(-1)}` !== `${input.goal}`) fail(`${who} ${name} ${algo}: wrong ends`);
+    p.forEach(([x, y], i) => {
+      if (wall.has(`${x},${y}`)) fail(`${who} ${name} ${algo}: path enters the wall ${x},${y}`);
+      if (i && Math.abs(x - p[i - 1][0]) + Math.abs(y - p[i - 1][1]) !== 1) fail(`${who} ${name} ${algo}: step ${i} is not one cell`);
+    });
+    if (r.cost !== p.length - 1) fail(`${who} ${name} ${algo}: cost ${r.cost} but ${p.length - 1} steps`);
+    if (r.cost !== shortest) fail(`${who} ${name} ${algo}: cost ${r.cost}, the oracle's shortest is ${shortest}`);
+  }
+  return shortest;
+}
+
+// 1. native: the official SDK over stdio
+const client = new Client({ name: 'algoglyph-proof', version: '1' });
+await client.connect(new StdioClientTransport({ command: bin, args: ['capabilities', 'mcp'] }));
+const { tools } = await client.listTools();
+const native = {};
+for (const [name, a] of Object.entries(cases)) native[name] = await client.callTool({ name: TOOL, arguments: a });
+await client.close();
+
+// 2. browser: the page's service worker answers POST <base>/mcp
+const channel = process.env.AUDIT_CHANNEL ?? '';
+const browser = await chromium.launch({ ...(channel ? { channel } : {}), headless: true });
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+await page.goto(url, { waitUntil: 'load' });
+await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 60000 })
+  .catch(async () => { await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 60000 }); });
+const controlled = await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? null);
+const rpc = (body) => page.evaluate(async ([u, b]) => {
+  const r = await fetch(new URL('mcp', u), { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(b) });
+  return { status: r.status, text: await r.text() };
+}, [url, body]);
+const init = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'proof', version: '1' } } });
+const list = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+const sw = {};
+let id = 10;
+for (const [name, a] of Object.entries(cases)) {
+  const r = await rpc({ jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: TOOL, arguments: a } });
+  sw[name] = { status: r.status, result: JSON.parse(r.text).result };
+}
+await browser.close();
+
+// 3. outside the browser the static server has no MCP endpoint
+const plain = await fetch(new URL('mcp', url), { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' });
+
+// judge
+if (!tools.some((t) => t.name === TOOL)) fail(`native tools/list has no ${TOOL}`);
+const swTools = JSON.parse(list.text).result?.tools ?? [];
+if (swTools.length !== tools.length) fail(`tool count differs: native ${tools.length}, worker ${swTools.length}`);
+if (!controlled) fail('no service worker controls the page');
+if (init.status !== 200) fail(`worker initialize answered HTTP ${init.status}`);
+const costs = {};
+for (const name of ['valid', 'changed']) {
+  const n = native[name];
+  if (n.isError) { fail(`native ${name}: refused ${n.content[0].text}`); continue; }
+  costs[name] = checkPath(name, 'native', cases[name], n.structuredContent);
+  const w = sw[name].result;
+  if (w?.isError) { fail(`worker ${name}: refused`); continue; }
+  checkPath(name, 'worker', cases[name], w.structuredContent);
+  if (!isDeepStrictEqual(w.structuredContent, n.structuredContent)) fail(`${name}: worker and native differ`);
+}
+if (costs.valid === costs.changed) fail(`moving the gap did not change the cost (${costs.valid})`);
+for (const [who, r] of [['native', native.invalid], ['worker', sw.invalid.result]]) {
+  const e = r?.isError ? JSON.parse(r.content[0].text).error : null;
+  if (!e || e.code !== 'limit_exceeded') fail(`${who} invalid: not refused with limit_exceeded: ${JSON.stringify(r).slice(0, 200)}`);
+}
+if (plain.status >= 200 && plain.status < 300) fail(`a plain HTTP POST outside the browser was answered (${plain.status})`);
+if (errors.length) fail(`browser errors: ${errors.join(' | ')}`);
+
+const summary = {
+  tool: TOOL, native_tools: tools.length, worker_tools: swTools.length, worker: controlled,
+  cost: { valid: costs.valid, changed: costs.changed },
+  oracle: { valid: bfs(cases.valid), changed: bfs(cases.changed) },
+  refusal: { native: native.invalid.isError, worker: sw.invalid.result?.isError },
+  plain_post_outside_browser: plain.status, findings,
+};
+if (out) {
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'native-mcp.json'), JSON.stringify({ cases, native }, null, 2));
+  writeFileSync(join(out, 'browser-mcp.json'), JSON.stringify({ url, controlled, init, sw }, null, 2));
+}
+console.log(JSON.stringify(summary));
+process.exit(findings.length ? 1 : 0);
