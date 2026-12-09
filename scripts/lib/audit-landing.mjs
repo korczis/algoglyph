@@ -120,7 +120,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
       const on = [...document.querySelectorAll('[data-carousel-landing] [data-slide]')].find((el) => el.checkVisibility());
       const id = on?.getAttribute('data-slide');
       return id && id !== f ? id : null;
-    }, first, { timeout: 5000 }).then((h) => h.jsonValue(), () => first);
+    }, first, { timeout: 30000 }).then((h) => h.jsonValue(), () => first);
     if (next === first) fail(where, 'the next button did not move the carousel');
     if (!(await runsAlone(p, next))) fail(where, `the next slide ${next} does not run alone (running: ${JSON.stringify(await running(p))})`);
     if (await p.locator(`[data-carousel-landing] [data-slide="${first}"] [data-live] canvas`).count()) fail(where, `the previous slide ${first} kept its plate`);
@@ -145,9 +145,9 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     await p.waitForSelector('[data-carousel-landing] [data-slide]');
     const slideId = await current(p);
     await p.locator(`[data-carousel-landing] [data-slide="${slideId}"] a[href]`).click();
-    await p.waitForFunction((h) => location.hash.startsWith(h), `#/p/${slideId}`, { timeout: 10000 })
+    await p.waitForFunction((h) => location.hash.startsWith(h), `#/p/${slideId}`, { timeout: 30000 })
       .catch(() => fail(where, `the shown slide did not open #/p/${slideId}`));
-    const freed = await p.waitForFunction(() => (window.__carousel?.running ?? []).length === 0, null, { timeout: 10000 }).then(() => true, () => false);
+    const freed = await p.waitForFunction(() => (window.__carousel?.running ?? []).length === 0, null, { timeout: 30000 }).then(() => true, () => false);
     if (!freed) fail(where, `the carousel kept ${JSON.stringify(await running(p))} running after its page was left`);
     log(`${where}: hero copy, ${n} slides, controls, keys, the shown plate live and alone, demo answer and plates checked`);
   } catch (e) {

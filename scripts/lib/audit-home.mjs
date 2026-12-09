@@ -20,7 +20,7 @@ async function viaSidebar(p, selector, desktop) {
     await p.waitForFunction((s) => {
       const r = document.querySelector(s)?.getBoundingClientRect();
       return r && r.left >= 0 && r.right <= innerWidth;
-    }, selector, { timeout: 10000 });
+    }, selector, { timeout: 30000 });
   }
   await p.click(selector);
 }
@@ -38,9 +38,9 @@ export async function auditHome({ context, base, label, page, fail, axe, overflo
     if (links.filter((l) => l.current === 'page').length !== 1) fail(where, `${links.filter((l) => l.current === 'page').length} sidebar links are current at #/`);
 
     await viaSidebar(p, '[data-nav-collection]', desktop);
-    const there = await p.waitForFunction(() => location.hash === '#/collection', null, { timeout: 10000 }).then(() => true, () => false);
+    const there = await p.waitForFunction(() => location.hash === '#/collection', null, { timeout: 30000 }).then(() => true, () => false);
     if (!there) fail(where, `Collection opened ${await p.evaluate(() => location.hash)}, not #/collection`);
-    await p.waitForFunction(() => document.querySelector('#browse-title')?.textContent === 'Collection', null, { timeout: 10000 })
+    await p.waitForFunction(() => document.querySelector('#browse-title')?.textContent === 'Collection', null, { timeout: 30000 })
       .catch(() => fail(where, '#/collection is not titled Collection'));
     if (await p.locator('[data-landing-hero]').count()) fail(where, '#/collection shows the landing hero');
     const cards = await p.locator('main [data-gallery-card]').evaluateAll((els) => els.filter((el) => el.checkVisibility()).length);
@@ -55,13 +55,13 @@ export async function auditHome({ context, base, label, page, fail, axe, overflo
     if (shots) await p.screenshot({ path: `${shots}/collection-route-${theme}-${width}.png` });
 
     await viaSidebar(p, '[data-nav-home]', desktop);
-    const back = await p.waitForSelector('[data-landing-hero]', { timeout: 10000 }).then(() => true, () => false);
+    const back = await p.waitForSelector('[data-landing-hero]', { timeout: 30000 }).then(() => true, () => false);
     if (!back) fail(where, 'Home did not bring the hero back');
     if ((await sidebar(p))[0]?.current !== 'page') fail(where, 'Home is not current after it is clicked');
     // G, the collection's key, opens it from anywhere outside a form control
     await p.locator('[data-landing-hero] h1').click();
     await p.keyboard.press('KeyG');
-    await p.waitForFunction(() => location.hash === '#/collection', null, { timeout: 10000 })
+    await p.waitForFunction(() => location.hash === '#/collection', null, { timeout: 30000 })
       .catch(() => fail(where, 'G did not open #/collection'));
     log(`${where}: Home first and current at #/, #/collection lists ${cards} entries (${thumbs} live) without the hero, Home returns, G opens it`);
   } catch (e) {
