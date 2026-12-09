@@ -34,6 +34,7 @@ import type { BookPage } from './livebook/view';
 import type { Screen as WorkflowScreen } from './workflow/screen';
 import type { McpPage } from './mcp-routes/page';
 import type { IdePage } from './ide/page';
+import type { Shell } from './ui/shell';
 import codeDocs from 'virtual:code-docs';
 import { codeDocsBar, type BarLink } from './ide/links';
 import { CARD_FILE, TOOLS_FILE } from './mcp-routes/routes';
@@ -186,6 +187,41 @@ async function openIde(id: string, query: string): Promise<void> {
     },
     leave: () => { location.hash = `#/p/${encodeURIComponent(id)}`; },
   });
+}
+
+// a plate's "try it" shell (src/ide/try.ts, ADR 0024): loaded on a plate a Rhai package computes;
+// its state (tab, theme, maximised) rides in the plate's link as `shell=…`
+let plateShell: Shell | null = null;
+let plateShellId = '';
+let plateShellState = '';
+let plateShellAbort: AbortController | null = null;
+
+async function openPlateShell(id: string, writeHash: () => void): Promise<void> {
+  const host = document.getElementById('plate-shell-host');
+  if (!host) return;
+  if (plateShell && plateShellId === id && host.contains(plateShell.root)) { plateShell.setState(plateShellState); return; }
+  if (plateShellId === id && plateShellAbort) return;
+  closePlateShell();
+  plateShellId = id;
+  const ctl = new AbortController();
+  plateShellAbort = ctl;
+  try {
+    const { mountTryShell } = await import('./ide/try');
+    if (ctl.signal.aborted) return;
+    const sh = await mountTryShell(host, { id, state: plateShellState, signal: ctl.signal, onState: (v) => { plateShellState = v; writeHash(); } });
+    if (ctl.signal.aborted) { sh?.destroy(); return; }
+    plateShell = sh;
+  } catch (err) {
+    if (!ctl.signal.aborted) console.warn('the try-it shell did not load', err);
+  }
+}
+
+function closePlateShell(): void {
+  plateShellAbort?.abort();
+  plateShellAbort = null;
+  plateShell?.destroy();
+  plateShell = null;
+  plateShellId = '';
 }
 
 function closeIde(): void {
@@ -453,6 +489,11 @@ Alpine.data('app', () => ({
     const e = this.view === 'plate' ? entry(this.currentId) : undefined;
     return e?.status === 'live' ? codeDocsBar(e.id, codeDocs) : [];
   },
+  /** A live plate a Rhai package computes shows the "try it" shell (src/ide/try.ts, ADR 0024). */
+  get tryShell(): boolean {
+    const e = this.view === 'plate' ? entry(this.currentId) : undefined;
+    return e?.status === 'live' && !!codeDocs.rhai?.[e.id];
+  },
   get currentTrail(): TaxNode[] { return this.current ? trail(this.current.taxonomy) : []; },
   children(key: string): TaxNode[] { return children(key); },
   shelves(): TaxNode[] { return this.nodeKey ? children(this.nodeKey) : []; },
@@ -584,6 +625,12 @@ Alpine.data('app', () => ({
     // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)
     document.body.classList.toggle('studio-open', r.view === 'flow');
     if (r.view !== 'book') closeBook();
+    if (r.view !== 'plate') closePlateShell();
+    else {
+      plateShellState = new URLSearchParams(r.query).get('shell') ?? '';
+      if (r.id !== plateShellId) closePlateShell();
+      if (codeDocs.rhai?.[r.id] && entry(r.id)?.status === 'live') this.$nextTick(() => void openPlateShell(r.id, () => this.writeHash()));
+    }
     if (r.view === 'book') {
       stage?.unmount();
       plateCode = null;
@@ -814,7 +861,9 @@ Alpine.data('app', () => ({
       ? serialise(plateCode.params, this.params, this.seed, this.base(), store?.tokens(this.params) ?? {})
       : `seed=${this.seed}`;
     const path = this.view === 'figure' ? this.figureKey : `${this.view === 'lab' ? 'lab' : 'p'}/${this.currentId}`;
-    const hash = `#/${path}?${query}`;
+    // the try-it shell's own state (src/ui/shell.ts), kept after the plate's knobs
+    const shell = this.view === 'plate' && plateShellState ? `&shell=${encodeURIComponent(plateShellState)}` : '';
+    const hash = `#/${path}?${query}${shell}`;
     if (location.hash !== hash) history.replaceState(null, '', hash);
   },
 

@@ -1254,6 +1254,13 @@
             </template>
           </div>
 
+          <!-- Try it (ADR 0024): the plate's Rhai package in the terminal shell (src/ui/shell.ts), its source, its docs and a prompt that runs it in this tab -->
+          <section x-show="tryShell" x-cloak class="min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="try-title" data-try-shell>
+            <h2 id="try-title" class="mb-1 text-xl font-bold leading-none text-gray-900 dark:text-white">Try it</h2>
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">The algorithm as its Rhai package: type a request at the prompt and the package runs in this browser, in the lab module (the native runtime compiled to WebAssembly), with its own check. The same package is the MCP tool and the API.</p>
+            <div id="plate-shell-host" class="min-w-0" data-plate-shell-host></div>
+          </section>
+
           <!-- How to read a plate -->
           <template x-if="current">
             <div class="p-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800 xl:col-span-3">

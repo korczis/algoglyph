@@ -69,10 +69,10 @@ describe('what the IDE says and runs', () => {
   });
 
   it('keeps the IDE\'s state in the URL and leaves defaults out', () => {
-    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '' });
-    const q = parseIdeQuery('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it');
-    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it' });
-    expect(ideQueryString(q)).toBe('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it');
+    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '', shell: '' });
+    const q = parseIdeQuery('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
+    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it', shell: 'light.max' });
+    expect(ideQueryString(q)).toBe('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
     expect(ideQueryString(parseIdeQuery('theme=dark&view=preview'))).toBe('');
   });
 });

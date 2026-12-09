@@ -552,6 +552,36 @@ and its sources, and every link and badge on the way is derived when the site is
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
   and runs against production with `--url`.
 
+### The terminal shell
+
+ADR 0024, rule `project.code-surfaces-use-the-shell`. Every code or Markdown surface of the page
+is one component, `src/ui/shell.ts` (DOM) over `src/ui/shell-model.ts` (pure):
+
+- **The pane.** A title bar with traffic-light dots, Theme and Maximise; tabs over files; a
+  terminal (`role="log"`) and a prompt. Flowbite Pro buttons, tabs and badges; the palette is CSS
+  variables on `.ag-shell` (`src/styles/app.css`), so a shell set to dark or light is that inside
+  a page of either theme (`auto` follows the page; Tailwind's dark variant yields to a light
+  shell). Maximise fills the viewport and Escape restores it; the tab, the theme and the
+  maximised state are `shell=<tab>.<theme>.max` in the host's route.
+- **Files.** Code highlighted by the IDE's grammars (`src/ide/languages.ts`: Rhai, Lean 4,
+  TypeScript, Rust, JSON, YAML, WAT, Markdown, shell), its lines numbered by CSS so a copy is the
+  source; Markdown rendered by `renderDoc` (the one renderer, its fences the shell's own
+  `codeBlockHtml`). A file's bar shows its derived provenance and `fileLinks`: each MCP tool and
+  its API route file, or "Not callable via MCP yet"; the docs; the IDE; the Smart Cell; GitHub.
+- **The prompt.** JSON (or `example`, `run`, `examples`, `open`, `theme`, `max`, `clear`, `help`)
+  runs on the shell's runner and prints the output highlighted with the run's check; ArrowUp and
+  ArrowDown walk the history. `rhaiRunner` runs a Rhai package in the lab module in a worker;
+  the MCP page's runner calls the chosen tool through `POST /mcp`.
+- **Where it is reused.** The IDE's run panel (its terminal runs the package as edited, Run goes
+  through it); the plate page's "Try it" (`src/ide/try.ts`) on every live plate a Rhai package
+  computes (`virtual:code-docs` `rhai`): the package's source and docs as tabs and a prompt; the
+  MCP page (`src/mcp-routes/page.ts`): request and response as tabs, the prompt calls the tool.
+  The static `codeBlock` frames the livebooks' values, prints and fences and the workflow screen.
+- **Enforced.** `test/ui-shell-boundary.test.ts` refuses a `<pre>`, a highlighter or renderer
+  call, `marked` or another highlighting or Markdown library outside the shell, by file and line,
+  with each exemption printed; the `ide` section of the browser gate drives the shell in all
+  three places at 390 and 1440 px in both themes.
+
 ## Pacing
 
 How fast a run is drawn is derived, never typed (ADR 0008). `config/pacing.yaml` holds the
@@ -591,7 +621,8 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |
 | `#/book`, `#/book/<id>`, `#/book/cell/<capability id>`, `#/book/new` | the livebooks: the index, a shipped document (`livebooks/<id>.livemd`), a one-cell livebook on a capability, a blank one (ADR 0015) |
 | `#/book/gist/<id>/<revision>?digest=sha256:<hex>` | one revision of a public gist, refused unless its text has that digest; a preview until trusted |
-| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor and a heading of a rendered document; every part optional |
+| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>&shell=<state>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor, a heading of a rendered document and its terminal's state; every part optional |
+| `…&shell=<tab>.<theme>.max` | the terminal shell's state on any page that hosts one (ADR 0024): `#/p/<id>` (its "Try it"), `#/ide/<id>`, `#/mcp`; each part optional, e.g. `shell=docs.light` |
 | `#/<collection>` and `#/<collection>/<vol>/<ch>` | a figure collection, or one chapter of it (ADR 0009) |
 | `#/<collection>/<vol>/<ch>/<fig>?seed=<n>&<key>=<value>` | a figure page: its plate with the figure's setup |
 

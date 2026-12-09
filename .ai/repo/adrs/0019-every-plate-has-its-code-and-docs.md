@@ -78,3 +78,7 @@ could only be learned by reading the repository.
   changed source byte, a missing tool file) is part of the evidence.
 - Later slices: editable input editors on `#/workflow`, `#/mcp` and livebooks (#55), the bar on
   the catalogue cards (a card is one link today), and Lean 4 proofs when the repository has some.
+- ADR 0024 (2026-12-09) makes every code and Markdown surface, this IDE's run output and its
+  rendered documents' code blocks included, one reused terminal shell (`src/ui/shell.ts`), with a
+  "Try it" shell on every Rhai plate's page and on `#/mcp`; rule
+  `project.code-surfaces-use-the-shell`.

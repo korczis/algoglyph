@@ -16,6 +16,15 @@
 //   - Escape leaves the IDE for the plate; axe passes and nothing overflows.
 // The other passes (light, phone) open a smaller spread the same way: bar, IDE, highlight, axe,
 // overflow, Escape.
+// The terminal shell (src/ui/shell.ts, ADR 0024) is driven wherever it is reused, in every pass
+// (both themes, 390 and 1440 px): on a Rhai plate's page (its "try it" shell: the source tab
+// highlighted with its provenance and its MCP, API, docs and IDE links resolving, the docs tab
+// rendered with highlighted fences, a request typed at the prompt run equal to the tool's
+// reference with the check passed, a refused line, the history on ArrowUp, the tabs' arrow keys
+// kept from the page's), in the IDE's run panel (the prompt runs the package) and on the MCP page
+// (the prompt calls the tool through the service worker); in each, the theme toggle changes the
+// shell's colours and its link, Maximise fills the viewport and Escape restores it without
+// leaving the page, and axe passes with the shell in either theme.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -124,10 +133,10 @@ async function runs(p, base, rec, where, fail, log) {
   await p.click('[data-ide-run-button]');
   const s = await status();
   if (s !== 'ok') { fail(where, `${rhai} did not run: ${await p.textContent('[data-ide-error]')}`); return; }
-  const out = await p.getAttribute('[data-ide-output]', 'data-json');
+  const last = await lastResult(p, 'ide');
+  const out = last?.json;
   if (out !== JSON.stringify(want)) fail(where, `${rhai} returned ${out?.slice(0, 120)}…, not its tool's reference ${JSON.stringify(want).slice(0, 120)}…`);
-  const check = await p.getAttribute('[data-ide-output]', 'data-check');
-  if (check !== 'true') fail(where, `${rhai}: its own check returned ${check}`);
+  if (last?.checkValue !== 'true') fail(where, `${rhai}: its own check returned ${last?.checkValue}`);
   // a planted syntax error is reported with its reason, and Reset restores the repository's script
   await p.click('[data-ide-editor] .cm-content');
   await p.keyboard.press('ControlOrMeta+End');
@@ -140,6 +149,269 @@ async function runs(p, base, rec, where, fail, log) {
   log(`ide ${where}: ${pkg} ran equal to its tool's reference; a planted error reads ${reason}`);
   await p.click('[data-ide-reset]');
   if ((await p.getAttribute(`[data-ide-tab="${rhai}"] [data-ide-modified]`, 'data-ide-modified')) !== 'false') fail(where, 'Reset did not restore the script');
+}
+
+/** The last result a shell printed: its status, its check, its output's JSON, its error. */
+function lastResult(p, shell) {
+  return p.evaluate((s) => {
+    const all = [...document.querySelectorAll(`[data-shell="${s}"] [data-shell-result]`)];
+    const r = all.at(-1);
+    if (!r) return null;
+    const o = r.querySelector('[data-shell-output]');
+    return {
+      n: all.length, status: r.dataset.shellStatus, check: r.dataset.shellCheck, json: o?.dataset.json ?? null,
+      checkValue: o?.dataset.check ?? null, error: r.querySelector('[data-shell-error]')?.textContent ?? '',
+    };
+  }, shell);
+}
+
+/** Type `line` at a shell's prompt, press Enter and wait for its result (or its refusal). */
+async function prompt(p, shell, line, expectResult = true) {
+  const sel = `[data-shell="${shell}"]`;
+  const before = await p.evaluate((s) => document.querySelectorAll(`${s} [data-shell-result], ${s} [data-shell-command-error]`).length, sel);
+  await p.fill(`${sel} [data-shell-input]`, line);
+  await p.press(`${sel} [data-shell-input]`, 'Enter');
+  await p.waitForFunction(({ s, n }) => document.querySelectorAll(`${s} [data-shell-result], ${s} [data-shell-command-error]`).length > n
+    && !document.querySelector(s)?.hasAttribute('data-shell-busy'), { s: sel, n: before }, { timeout: 90000 });
+  return expectResult ? lastResult(p, shell) : null;
+}
+
+/** The theme toggle (colours and link), Maximise (the whole viewport) and Escape (restored, still here). */
+async function themeAndMax(p, shell, where, fail, axe, overflow, stays) {
+  const root = `[data-shell="${shell}"]`;
+  const look = () => p.evaluate((r) => {
+    const el = document.querySelector(r);
+    return { theme: el.dataset.shellTheme, bg: getComputedStyle(el).backgroundColor, hash: decodeURIComponent(location.hash) };
+  }, root);
+  const a = await look();
+  await p.click(`${root} [data-shell-theme-toggle]`);
+  const b = await look();
+  if (b.theme === a.theme || !['dark', 'light'].includes(b.theme)) fail(where, `the ${shell} shell's theme toggle went from ${a.theme} to ${b.theme}`);
+  if (b.bg === a.bg) fail(where, `the ${shell} shell's theme toggle did not change its colours (${b.bg})`);
+  if (!/[?&]shell=[^&]*\b(dark|light)\b/.test(b.hash)) fail(where, `the ${shell} shell's theme is not in the link (${b.hash})`);
+  await axe(p, `${where} ${shell} shell ${b.theme}`);
+  await p.click(`${root} [data-shell-max]`);
+  const box = await p.evaluate((r) => {
+    const x = document.querySelector(r).getBoundingClientRect();
+    return { w: x.width, h: x.height, left: x.left, top: x.top, vw: window.innerWidth, vh: window.innerHeight, hash: decodeURIComponent(location.hash) };
+  }, root);
+  if (Math.abs(box.w - box.vw) > 1 || Math.abs(box.h - box.vh) > 1 || Math.abs(box.left) > 1 || Math.abs(box.top) > 1) {
+    fail(where, `the maximised ${shell} shell covers ${box.w}x${box.h} at ${box.left},${box.top}, not the ${box.vw}x${box.vh} viewport`);
+  }
+  if (!/[?&]shell=[^&]*\bmax\b/.test(box.hash)) fail(where, `the ${shell} shell's maximised state is not in the link`);
+  await overflow(p, `${where} ${shell} shell maximised`);
+  await p.keyboard.press('Escape');
+  const after = await p.evaluate((r) => ({ max: document.querySelector(r)?.hasAttribute('data-max'), hash: decodeURIComponent(location.hash) }), root);
+  if (after.max !== false) fail(where, `Escape did not restore the maximised ${shell} shell`);
+  if (!stays.test(after.hash)) fail(where, `Escape on the maximised ${shell} shell left the page (at ${after.hash})`);
+  // back to the theme it had: the next check reads the page as the pass set it
+  await p.click(`${root} [data-shell-theme-toggle]`);
+  return b.theme;
+}
+
+/** The tool's reference result (its first example's response), as the shell shows an output. */
+async function reference(base, tool) {
+  return (await referenceCall(base, tool)).result;
+}
+
+/** The tool's first example: its arguments and its response's result. */
+async function referenceCall(base, tool) {
+  const fixture = await json(`${base}mcp/tools/${tool}.json`);
+  const ex = fixture.examples?.[0];
+  const ref = ex?.response?.result;
+  return { args: ex?.request?.params?.arguments, result: ref?.structuredContent ?? JSON.parse(ref?.content?.[0]?.text ?? 'null') };
+}
+
+/** A Rhai plate's "try it" shell on its page (src/ide/try.ts). */
+async function tryIt(p, ctx, id, rec, whole) {
+  const { base, fail, axe, overflow, log, rev, shots, theme, width } = ctx;
+  const where = `${ctx.label} shell ${id}`;
+  const rhai = rec.plate.rhai;
+  const sh = '[data-shell="plate"]';
+  await p.goto(`${base}#/p/${id}`, { waitUntil: 'load' });
+  await p.locator(`${sh} [data-shell-input]`).waitFor({ state: 'visible', timeout: 60000 });
+  await p.locator(sh).scrollIntoViewIfNeeded();
+  // the terminal: the package's reference input, run here, equal to its tool's reference
+  const pkg = rhai.split('/').at(-2);
+  const tool = `algoglyph_${pkg}`;
+  const call = await referenceCall(base, tool);
+  const want = JSON.stringify(call.result);
+  const r = await prompt(p, 'plate', 'example');
+  if (r?.status !== 'ok') fail(where, `example did not run: ${r?.error}`);
+  else if (r.json !== want) fail(where, `example returned ${r.json?.slice(0, 120)}…, not its tool's reference ${want.slice(0, 120)}…`);
+  if (r?.check !== 'passed') fail(where, `the package's own check reads ${r?.check}`);
+  // JSON typed at the prompt runs too, and a line that is not JSON is refused with its reason
+  const typed = await prompt(p, 'plate', JSON.stringify(call.args));
+  if (typed?.status !== 'ok' || typed.json !== want) fail(where, `the reference input typed as JSON did not give the reference (${typed?.status}: ${typed?.error || typed?.json?.slice(0, 80)})`);
+  await prompt(p, 'plate', '{"oops":', false);
+  const refusedLine = await p.locator(`${sh} [data-shell-command-error]`).last().textContent();
+  if (!/^not JSON: /.test(refusedLine ?? '')) fail(where, `a line that is not JSON was not refused (${refusedLine})`);
+  // the history: ArrowUp walks back through what was typed
+  await p.focus(`${sh} [data-shell-input]`);
+  await p.keyboard.press('ArrowUp');
+  const up1 = await p.inputValue(`${sh} [data-shell-input]`);
+  await p.keyboard.press('ArrowUp');
+  await p.keyboard.press('ArrowUp');
+  const up3 = await p.inputValue(`${sh} [data-shell-input]`);
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('ArrowDown');
+  const down = await p.inputValue(`${sh} [data-shell-input]`);
+  if (up1 !== '{"oops":' || up3 !== 'example' || down !== '{"oops":') fail(where, `the history reads ${JSON.stringify([up1, up3, down])}`);
+  await p.fill(`${sh} [data-shell-input]`, '');
+  if (whole) {
+    // the rest of the prompt's commands, each seen to do what help says
+    const said = async (line) => {
+      const n = await p.locator(`${sh} [data-shell-log] > *`).count();
+      await p.fill(`${sh} [data-shell-input]`, line);
+      await p.press(`${sh} [data-shell-input]`, 'Enter');
+      await p.waitForFunction(({ s, k }) => document.querySelector(`${s} [data-shell-log]`)?.children.length !== k && !document.querySelector(s)?.hasAttribute('data-shell-busy'), { s: sh, k: n }, { timeout: 90000 });
+      return p.evaluate((s) => document.querySelector(`${s} [data-shell-log]`)?.textContent ?? '', sh);
+    };
+    if (!/tabs: source, docs, terminal/.test(await said('help'))) fail(where, 'help does not list the tabs');
+    await said('examples');
+    if (!(await p.locator(`${sh} [data-shell-example]`).count())) fail(where, 'examples lists none');
+    await said('run');
+    const again = await lastResult(p, 'plate');
+    if (again?.json !== want) fail(where, `run without input did not rerun the last input (${again?.json?.slice(0, 80)})`);
+    await said('theme light');
+    if ((await p.getAttribute(sh, 'data-shell-theme')) !== 'light') fail(where, 'theme light did not set the theme');
+    await said('theme');
+    if ((await p.getAttribute(sh, 'data-shell-theme')) !== 'dark') fail(where, 'theme did not toggle the theme');
+    await said('max');
+    if (!(await p.$(`${sh}[data-max]`))) fail(where, 'max did not maximise');
+    await said('max');
+    if (await p.$(`${sh}[data-max]`)) fail(where, 'max did not restore');
+    if (!/no tab nope/.test(await said('open nope'))) fail(where, 'open of a missing tab was not refused');
+    await said('clear');
+    if (await p.locator(`${sh} [data-shell-log] > *`).count()) fail(where, 'clear left the terminal with lines');
+    await p.fill(`${sh} [data-shell-input]`, '');
+    await p.press(`${sh} [data-shell-input]`, 'Enter');
+    await p.goto(`${base}#/p/${id}`, { waitUntil: 'load' });
+    await p.locator(`${sh} [data-shell-input]`).waitFor({ state: 'visible', timeout: 60000 });
+  }
+  // the source: highlighted, with the provenance the build derived and links that resolve
+  await p.click(`${sh} [data-shell-tab="source"]`);
+  const src = await p.waitForFunction((s) => {
+    const panel = document.querySelector(`${s} [data-shell-panel="source"]`);
+    const pre = panel?.querySelector('pre');
+    if (!pre || !pre.querySelector('[class*="tok-"]')) return null;
+    return {
+      provenance: panel.querySelector('[data-shell-filebar] [data-provenance]')?.dataset.provenance,
+      links: Object.fromEntries([...panel.querySelectorAll('[data-shell-link]')].map((a) => [a.dataset.shellLink, a.getAttribute('href') ?? ''])),
+      mcp: [...panel.querySelectorAll('[data-shell-link="mcp"]')].map((a) => a.getAttribute('href')),
+    };
+  }, sh, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => null);
+  if (!src) fail(where, `${rhai} is not highlighted in the source tab`);
+  else {
+    if (src.provenance !== rec.files[rhai].provenance) fail(where, `the source tab shows ${src.provenance}, not ${rec.files[rhai].provenance}`);
+    const tools = rec.plate.tools.map((t) => t.name);
+    if (JSON.stringify(src.mcp) !== JSON.stringify(tools.map((t) => `#/mcp?tool=${enc(t)}`))) fail(where, `the source tab's MCP links are ${JSON.stringify(src.mcp)}`);
+    if (src.links.ide !== `#/ide/${enc(id)}?file=${enc(rhai)}`) fail(where, `the source tab's IDE link is ${src.links.ide}`);
+    if (src.links.docs !== `#/ide/${enc(id)}?file=${enc(rec.plate.docs)}`) fail(where, `the source tab's docs link is ${src.links.docs}`);
+    if (src.links.cell !== `#/book/cell/algoglyph.${pkg}`) fail(where, `the source tab's Smart Cell link is ${src.links.cell}`);
+    if (src.links.github !== `https://github.com/korczis/algoglyph/blob/main/${rhai}`) fail(where, `the source tab's GitHub link is ${src.links.github}`);
+    let name = '';
+    try { name = (await json(src.links.api)).name; } catch { /* not served */ }
+    if (name !== tools[0]) fail(where, `the API link ${src.links.api} does not serve the tool ${tools[0]}`);
+  }
+  if (whole) {
+    await p.evaluate(() => navigator.clipboard.writeText(''));
+    await p.click(`${sh} [data-shell-copy-file="source"]`);
+    const copied = await p.waitForFunction(() => navigator.clipboard.readText().then((s) => s || null), null, { timeout: 10000 }).then((h) => h.jsonValue()).catch(() => '');
+    if (copied !== repoText(rhai, rev)) fail(where, `the source tab's Copy copied ${copied.length} bytes that differ from the repository's`);
+  }
+  // the tabs' arrow keys move between tabs and never reach the page (the next plate)
+  await p.focus(`${sh} [data-shell-tab="source"]`);
+  await p.keyboard.press('ArrowRight');
+  const moved = await p.evaluate((s) => ({ tab: document.querySelector(s)?.dataset.shellTab, hash: location.hash }), sh);
+  if (moved.tab !== 'docs' || !moved.hash.startsWith(`#/p/${id}`)) fail(where, `ArrowRight on the tabs went to ${moved.tab} at ${moved.hash}`);
+  // the docs: rendered, their fences highlighted in the shell's blocks
+  const doc = await p.waitForFunction((s) => {
+    const d = document.querySelector(`${s} [data-shell-doc]`);
+    return d ? { headings: d.querySelectorAll('h1, h2').length, blocks: d.querySelectorAll('[data-shell-block]').length, lit: d.querySelectorAll('[data-shell-block] [class*="tok-"]').length, raw: /^#{1,6}\s/m.test([...d.querySelectorAll('p')].map((x) => x.textContent).join('\n')) } : null;
+  }, sh, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => null);
+  if (!doc?.headings) fail(where, `${rec.plate.docs} is not rendered in the docs tab`);
+  else {
+    if (doc.raw) fail(where, 'the docs tab shows raw Markdown headings');
+    if (!doc.blocks || !doc.lit) fail(where, `the docs tab's code blocks are not the shell's highlighted blocks (${doc.blocks} blocks, ${doc.lit} tokens)`);
+  }
+  if (whole && doc?.blocks) {
+    // a block's own Copy copies its code, the line numbers left out
+    await p.evaluate(() => navigator.clipboard.writeText(''));
+    const block = p.locator(`${sh} [data-shell-doc] [data-shell-block]`).first();
+    await block.locator('[data-shell-copy]').click();
+    const code = await block.locator('pre').textContent();
+    const copied = await p.waitForFunction(() => navigator.clipboard.readText().then((x) => x || null), null, { timeout: 10000 }).then((h) => h.jsonValue()).catch(() => '');
+    if (copied !== code) fail(where, 'a code block\'s Copy did not copy its code');
+  }
+  await axe(p, `${where} docs tab`);
+  await overflow(p, `${where} docs tab`);
+  // the theme and the maximised pane, and the link that carries them
+  const set = await themeAndMax(p, 'plate', where, fail, axe, overflow, new RegExp(`^#/p/${id}(\\?|$)`));
+  if (whole) {
+    // a deep link opens the shell as it was: the docs tab, in the theme chosen
+    await p.goto(`${base}#/p/${id}?shell=docs.${set}`, { waitUntil: 'load' });
+    const opened = await p.waitForFunction(() => {
+      const el = document.querySelector('[data-shell="plate"]');
+      return el?.dataset.shellTab ? { tab: el.dataset.shellTab, theme: el.dataset.shellTheme } : null;
+    }, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+    if (opened?.tab !== 'docs' || opened?.theme !== set) fail(where, `the link shell=docs.${set} opened ${JSON.stringify(opened)}`);
+  }
+  if (shots && (whole || width < 1024)) await p.screenshot({ path: `${shots}/shell-${id}-${theme}-${width}.png`, fullPage: false });
+  log(`shell ${where}: example and typed JSON ran equal to ${tool}'s reference; history, tabs, docs, theme, maximise and Escape hold`);
+}
+
+/** The IDE's terminal: its prompt runs the package; theme, maximise, Escape keeps the IDE. */
+async function ideShell(p, ctx, id, rec) {
+  const { base, fail, axe, overflow } = ctx;
+  const where = `${ctx.label} shell ide ${id}`;
+  await p.locator('[data-shell="ide"] [data-shell-input]').waitFor({ state: 'attached', timeout: 60000 });
+  const pkg = rec.plate.rhai.split('/').at(-2);
+  const want = JSON.stringify(await reference(base, `algoglyph_${pkg}`));
+  const r = await prompt(p, 'ide', 'example');
+  if (r?.status !== 'ok' || r.json !== want || r.check !== 'passed') fail(where, `example at the IDE's prompt: ${r?.status} ${r?.check} ${r?.error || r?.json?.slice(0, 80)}`);
+  await themeAndMax(p, 'ide', where, fail, axe, overflow, new RegExp(`^#/ide/${id}(\\?|$)`));
+  if (!(await p.$('[data-ide]'))) fail(where, 'Escape on the maximised shell left the IDE');
+}
+
+/** The MCP page's shell: its prompt calls the chosen tool through the service worker. */
+async function mcpShell(ctx, tool) {
+  const { browser, base, fail, page, label, axe, overflow, width, theme, log } = ctx;
+  const where = `${label} shell mcp`;
+  const c = await browser.newContext({ viewport: { width, height: width < 1024 ? 844 : 900 }, colorScheme: theme, serviceWorkers: 'allow' });
+  await c.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+  try {
+    const p = await page(c, where);
+    await p.goto(base, { waitUntil: 'load' });
+    await p.waitForFunction(() => navigator.serviceWorker?.ready.then(() => true), null, { timeout: 60000 });
+    await p.goto(`${base}#/mcp?tool=${enc(tool)}`, { waitUntil: 'load' });
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForFunction((t) => document.querySelector('[data-mcp-tool]')?.value === t && document.querySelector('[data-mcp-status]')?.dataset.mcpStatus === 'ready', tool, { timeout: 60000 });
+    const want = JSON.stringify(await reference(base, tool));
+    const r = await prompt(p, 'mcp', 'example');
+    if (r?.status !== 'ok' || r.json !== want) fail(where, `example at the MCP prompt: ${r?.status} ${r?.error || r?.json?.slice(0, 80)}, not ${want.slice(0, 80)}`);
+    const shown = await p.evaluate(() => {
+      try { return JSON.parse(document.querySelector('[data-mcp-response]')?.textContent ?? '').result ? 'result' : 'no result'; } catch { return 'not JSON'; }
+    });
+    if (shown !== 'result') fail(where, `the response tab after a prompt call reads ${shown}`);
+    await prompt(p, 'mcp', 'open request', false).catch(() => undefined);
+    const tab = await p.evaluate(() => document.querySelector('[data-shell="mcp"]')?.dataset.shellTab);
+    if (tab !== 'request') fail(where, `open request showed ${tab}`);
+    await axe(p, `${where} request tab`);
+    await themeAndMax(p, 'mcp', where, fail, axe, overflow, /^#\/mcp(\?|$)/);
+    log(`shell ${where}: ${tool} called at the prompt, equal to its reference`);
+  } catch (e) {
+    fail(where, `stopped: ${e.message.split('\n')[0]}`);
+  } finally {
+    await c.close();
+  }
+}
+
+/** A plate a Rhai package does not compute has no "try it" shell. */
+async function noTryIt(p, base, id, where, fail) {
+  await p.goto(`${base}#/p/${id}`, { waitUntil: 'load' });
+  await p.locator('[data-code-docs]').waitFor({ state: 'visible', timeout: 60000 });
+  if (await p.locator('[data-try-shell]').isVisible()) fail(where, 'a plate without a Rhai package shows a "try it" shell');
 }
 
 /**
@@ -171,6 +443,8 @@ async function plate(p, ctx, id, whole) {
   const where = `${label} ide ${id}`;
   const rec = await json(`${base}sources/plates/${id}.json`);
   const tools = await bar(p, base, id, rec, where, fail);
+  if (rec.plate.rhai) await tryIt(p, ctx, id, rec, whole);
+  else await noTryIt(p, base, id, where, fail);
   if (whole && tools.length) {
     // the link leads to the tool's route; that the route chooses it is judged once, with a worker
     await p.click('[data-code-docs] [data-code-docs-link="mcp"]');
@@ -221,6 +495,7 @@ async function plate(p, ctx, id, whole) {
       await source(p, where, rec.plate.rhai, repoText(rec.plate.rhai, rev), fail);
       await runs(p, base, rec, where, fail, log);
     }
+    await ideShell(p, ctx, id, rec);
     await axe(p, `${where} rhai`);
     await overflow(p, `${where} rhai`);
     if (shots && (whole || width < 1024)) await p.screenshot({ path: `${shots}/ide-${id}-rhai-${theme}-${width}.png` });
@@ -247,6 +522,13 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
   }
   log(`ide ${label}: ${list.length} plate(s)${whole ? ' walked whole' : ''}`);
   await p.close();
+  // the MCP page's shell, at both widths, in the dark passes (a context of its own: the worker)
+  if (theme === 'dark') {
+    for (const id of list) {
+      const rhai = (await json(`${base}sources/plates/${id}.json`)).plate.rhai;
+      if (rhai) { await mcpShell(ctx, `algoglyph_${rhai.split('/').at(-2)}`); break; }
+    }
+  }
 }
 
 /** The spread of the sample: its first plate (a Rhai one), its middle one and its last. */

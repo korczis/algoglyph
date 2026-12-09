@@ -5,7 +5,11 @@
 // took and who answered. Nothing names a tool here: every name, schema and example comes from the
 // routes. Text from a reply or a reader is only ever set as textContent or a value, never markup.
 // Flowbite Pro cards, form controls and badges, as the workflow screen (src/workflow/screen.ts).
+// The request and the response are the terminal shell's tabs (src/ui/shell.ts, ADR 0024), and its
+// prompt calls the chosen tool with the JSON typed there, its history on the arrow keys.
 import { siteBase } from '../mcp/card';
+import { mountShell, type Shell } from '../ui/shell';
+import { SHELL_PARAM, type RunOutcome } from '../ui/shell-model';
 import { controlled, endpoint, post, pretty, ranLocally, type Exchange } from './client';
 import { CARD_FILE, INDEX_FILE, PROTOCOL, TOOLS_FILE, toolFile } from './routes';
 
@@ -35,7 +39,6 @@ const OK = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
 const WAIT = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
 const PLAIN = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
-const PRE = 'max-w-full p-3 overflow-auto max-h-96 font-mono text-xs text-gray-900 bg-gray-50 border border-gray-200 rounded-lg whitespace-pre dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700';
 const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
 
 /** How long the page waits for the service worker to take it over on a first visit. */
@@ -71,8 +74,8 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   const callBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-mcp-call': '', disabled: true, onclick: () => void call() }, 'Call through POST /mcp');
   const notice = h('div', { class: 'hidden p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-mcp-error': '' });
   const meta = h('div', { class: 'flex flex-wrap items-center gap-2 mb-3', 'data-mcp-meta': '' });
-  const request = h('pre', { class: PRE, 'data-mcp-request': '', tabindex: 0, 'aria-label': 'JSON-RPC request' });
-  const response = h('pre', { class: PRE, 'data-mcp-response': '', tabindex: 0, 'aria-label': 'JSON-RPC response' });
+  const exchange = h('div', { class: 'min-w-0', 'data-mcp-exchange': '' });
+  let shellState = new URLSearchParams(opts.query).get(SHELL_PARAM) ?? '';
   const toolRoute = h('span', { 'data-mcp-tool-route': '' });
 
   const fail = (text: string) => {
@@ -109,13 +112,41 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
       h('section', { class: CARD, 'aria-labelledby': 'mcp-exchange-title' },
         h('h2', { id: 'mcp-exchange-title', class: H2 }, 'Request and response'),
         meta,
-        h('div', { class: 'grid gap-4 lg:grid-cols-2' },
-          h('div', { class: 'min-w-0' }, h('h3', { class: 'mb-2 text-sm font-semibold text-gray-900 dark:text-white' }, 'Request'), request),
-          h('div', { class: 'min-w-0' }, h('h3', { class: 'mb-2 text-sm font-semibold text-gray-900 dark:text-white' }, 'Response'), response)))));
+        exchange)));
+
+  const link = () => {
+    const q = new URLSearchParams();
+    if (select.value) q.set('tool', select.value);
+    if (shellState) q.set(SHELL_PARAM, shellState);
+    opts.writeLink(q.toString());
+  };
+  // the exchange: the last request and response as tabs, and a prompt that calls the chosen tool
+  const shell: Shell = mountShell(exchange, {
+    id: 'mcp', title: 'POST /mcp · tools/call', tab: 'response', height: 'h-96',
+    files: [
+      { id: 'request', label: 'request.json', lang: 'json', text: '', attrs: { 'data-mcp-request': '', 'aria-label': 'JSON-RPC request' } },
+      { id: 'response', label: 'response.json', lang: 'json', text: '', attrs: { 'data-mcp-response': '', 'aria-label': 'JSON-RPC response' } },
+    ],
+    runner: {
+      prompt: () => select.value || 'mcp',
+      examples: async () => examples.map((ex) => ({ name: ex.name, input: ex.request.params.arguments })),
+      run: async (input) => {
+        const started = performance.now();
+        if (select.disabled) return { ok: false, error: { reason: 'no_server', message: 'no service worker answers the route yet' }, ms: 0 };
+        args.value = JSON.stringify(input, null, 2);
+        const x = (await rpc('tools/call', { name: select.value, arguments: input })).x;
+        show(x);
+        return outcomeOf(x, performance.now() - started);
+      },
+    },
+    state: shellState,
+    onState: (v) => { shellState = v; link(); },
+    greeting: ['Type the tool\'s arguments as JSON, example, examples or help; the call goes through POST /mcp.'],
+  });
 
   const show = (x: Exchange) => {
-    request.textContent = pretty(x.request);
-    response.textContent = x.response ? pretty(x.response) : `(${x.status}: no body)`;
+    shell.setFile('request', pretty(x.request));
+    shell.setFile('response', x.response ? pretty(x.response) : `(${x.status}: no body)`);
     let isError = false;
     try {
       const r = JSON.parse(x.response);
@@ -129,6 +160,18 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
       h('span', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-400', 'data-mcp-answered-by': x.answeredBy }, x.answeredBy || 'no x-algoglyph-mcp header'));
   };
 
+  /** A call's outcome for the terminal: the tool's result, or what went wrong. */
+  const outcomeOf = (x: Exchange, ms: number): RunOutcome => {
+    let body: { result?: { isError?: boolean; structuredContent?: unknown; content?: { text?: string }[] }; error?: { message: string } } = {};
+    try { body = JSON.parse(x.response || 'null') ?? {}; } catch { /* the status says it */ }
+    if (x.status !== 200 || body.error) return { ok: false, error: { reason: body.error ? 'rpc_error' : `http_${x.status}`, message: body.error?.message ?? `HTTP ${x.status}` }, ms };
+    const r = body.result ?? {};
+    let output: unknown = r.structuredContent;
+    if (output === undefined) { try { output = JSON.parse(r.content?.[0]?.text ?? 'null'); } catch { output = r.content?.[0]?.text ?? null; } }
+    if (r.isError) return { ok: false, error: { reason: 'tool_error', message: typeof output === 'string' ? output : JSON.stringify(output) }, ms };
+    return { ok: true, output, check: null, ms };
+  };
+
   const rpc = async (method: string, params?: unknown): Promise<{ x: Exchange; body: { result?: unknown; error?: { message: string } } }> => {
     const x = await post(base, { jsonrpc: '2.0', id: next++, method, ...(params === undefined ? {} : { params }) });
     return { x, body: JSON.parse(x.response || 'null') ?? {} };
@@ -140,7 +183,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     select.value = name;
     describe.textContent = t.description;
     toolRoute.replaceChildren(routeLink(toolFile(name), `${name}.json`));
-    opts.writeLink(new URLSearchParams({ tool: name }).toString());
+    link();
     try {
       const res = await fetch(`${base}${toolFile(name)}`, { signal: alive.signal });
       examples = res.ok ? ((await res.json()) as ToolFile).examples : [];
@@ -214,6 +257,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   return {
     unmount() {
       alive.abort();
+      shell.destroy();
       host.replaceChildren();
     },
   };

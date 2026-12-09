@@ -144,8 +144,8 @@ describe('the YAML and Markdown tokenizers', () => {
 
 describe('the languages a file and a fence name', () => {
   it('maps a fence\'s info string to a grammar', () => {
-    expect(['ts', 'JS tsx', 'rs', 'rhai', 'jsonc', 'yml', 'md', 'wasm', 'sh', ''].map(fenceLang))
-      .toEqual(['typescript', 'typescript', 'rust', 'rhai', 'json', 'yaml', 'markdown', 'wat', 'text', 'text']);
+    expect(['ts', 'JS tsx', 'rs', 'rhai', 'jsonc', 'yml', 'md', 'wasm', 'sh', 'lean', 'cobol', ''].map(fenceLang))
+      .toEqual(['typescript', 'typescript', 'rust', 'rhai', 'json', 'yaml', 'markdown', 'wat', 'shell', 'lean4', 'text', 'text']);
   });
 
   it('gives every language a grammar and plain text none', () => {
