@@ -564,9 +564,14 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     if (pending && !inFlight) { pending = false; void execute(); }
   }
 
-  /** Run: every node executes again, nothing reused (the runtime forgets its cache first). */
+  /**
+   * Run: every node executes again, nothing reused (the runtime forgets its cache first). A refusal
+   * still in the status bar (every one is spelled "Refused: ") was about an earlier act; the run is
+   * about the graph as it is now, so the status bar lets the refusal go, as an edit does.
+   */
   function runAll() {
     runtime.clear();
+    if (status.textContent?.startsWith('Refused: ')) announce({ ok: true });
     pushLog([{ level: 'info', text: `Run requested: every node of revision ${store.revision} runs again` }]);
     void execute();
   }

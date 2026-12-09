@@ -452,6 +452,25 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   // an import the parser refuses is said, and nothing changes
   await p.setInputFiles('#flow-import', { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{"version": 99}') });
   if (!(await says(p, /^Refused: /))) fail(where, `a broken import said: ${await p.textContent('[data-flow-status]')}`);
+  // a refusal is about the act refused: once a run or an edit moves on, the status bar describes
+  // the graph as it is now, never a refusal left over (a refused link and a refused import above)
+  const statusText = async () => (await p.textContent('[data-flow-status]')) ?? '';
+  if (!desktop) await closeAll();
+  await p.click('[data-flow-run-all]');
+  await settled(p);
+  if ((await statusText()).includes('Refused')) fail(where, `after a refusal and a run, the status bar still says: ${await statusText()}`);
+  await p.setInputFiles('#flow-import', { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{"version": 99}') });
+  if (!(await says(p, /^Refused: /))) fail(where, `a second broken import said: ${await statusText()}`);
+  await select('fit');
+  const degreeWas = await p.inputValue('#flow-p-fit-degree');
+  await p.fill('#flow-p-fit-degree', String(Number(degreeWas) === 2 ? 3 : 2));
+  await p.locator('#flow-p-fit-degree').blur();
+  await settled(p);
+  if ((await statusText()).includes('Refused')) fail(where, `after a refusal and an edit, the status bar still says: ${await statusText()}`);
+  await p.fill('#flow-p-fit-degree', degreeWas);
+  await p.locator('#flow-p-fit-degree').blur();
+  await settled(p);
+  if (!desktop) await closeAll();
   if (desktop) {
     await p.click('[data-flow-theme]');
     const flipped = await p.evaluate(() => document.documentElement.classList.contains('dark'));

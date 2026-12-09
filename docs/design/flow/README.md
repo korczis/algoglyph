@@ -73,13 +73,17 @@ collection, and Back returns to the studio. The graph stays in the address bar a
   (a document over 64 KB is refused unread), and restores a pasted link: the link's own decoder reads it, the menu previews what it holds
   (nodes, edges, ports, parameters, every node by title) and opens it only on request; a
   refused link is said with the decoder's reason and opens nothing.
+- **Status bar.** It says the last act: what an edit, a restore or an import did, or why it was
+  refused. A refusal is about the act refused, so the next edit or Run lets it go: the bar never
+  shows a refusal beside the run of a graph it is no longer about.
 - **Keys.** Ctrl/⌘+K or `/` finds a block, Ctrl/⌘+Z and Shift+Ctrl/⌘+Z undo and redo, Delete
   removes the selected node, Escape steps back one level at a time.
 
 The gate checks all of it at 390 and 1440 px in both themes, against the command line's own
 registry and runtime (`scripts/flow.mjs nodes`, `run -`): the library equals the registry, each
 node's fields equal its schema, and a parameter edited on the page computes the R² the runtime
-computes for the page's own link. `scripts/lib/audit-flow-files.mjs` attaches a CSV file and
+computes for the page's own link; after a refused import, a run and then an edit each leave no
+refusal in the status bar. `scripts/lib/audit-flow-files.mjs` attaches a CSV file and
 checks that the export saves what `flow run --side` computes for the page's link and the same
 file, that a file over either limit is refused unread, that Full screen enters the Fullscreen
 API and, with the API taken away, maximises with a focused exit, and that a drag on a canvas
