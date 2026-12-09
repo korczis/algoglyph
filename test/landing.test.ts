@@ -117,8 +117,8 @@ describe('the proof', () => {
     const cards = proofCards({ capabilities, live, labs, tests, revision: rev, toolsHref: './capabilities.json' });
     expect(cards.map((c) => [c.key, c.value, c.href])).toEqual([
       ['tools', String(capabilities), './capabilities.json'],
-      ['live', String(live), '#/?status=live'],
-      ['labs', String(labs), '#/?status=all'],
+      ['live', String(live), '#/collection?status=live'],
+      ['labs', String(labs), '#/collection?status=all'],
       ['tests', String(tests), `${REPO}/tree/main/test`],
       ['revision', 'aaaaaaa', `${REPO}/commit/${rev}`],
     ]);
