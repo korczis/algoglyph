@@ -1758,6 +1758,12 @@ sources:
     publisher: Butterworth-Heinemann
     year: 1976
     kind: book
+  - id: horn-1987
+    title: Closed-Form Solution of Absolute Orientation Using Unit Quaternions (Journal of the Optical Society of America A 4, 629–642)
+    author: Berthold K. P. Horn
+    year: 1987
+    kind: paper
+    url: https://doi.org/10.1364/JOSAA.4.000629
   - id: yoshida-1990
     title: Construction of Higher Order Symplectic Integrators (Physics Letters A 150, 262)
     author: Haruo Yoshida
