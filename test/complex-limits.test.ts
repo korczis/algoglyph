@@ -3,7 +3,7 @@
 // convergence, each rate claim's prediction tightening as N grows, the stated leading terms
 // against their formulas, and a planted slip (z's imaginary part 1 % large inside the sequences)
 // failing every claim through the instrument.
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { expOf, predictedRatio, seriesLimit } from '../src/plates/complex-limits/limit';
 import { compound, partialSums } from '../src/plates/complex-limits/sequence';
 import { limitsOf, R_RATE, type Setting } from '../src/plates/complex-limits/plate';
@@ -15,6 +15,8 @@ const ID = 'complex-limits';
 const { model } = loadCatalogue(process.cwd()) as { model: { entries: { id: string; claims: Claim[] }[] } };
 const claims = model.entries.find((e) => e.id === ID)!.claims;
 const started = performance.now();
+// the runtime is reported, never judged: time is the budget gate's, in CPU time (test/suite-contract.test.ts)
+afterAll(() => console.log(`complex-limits.test.ts: ${((performance.now() - started) / 1000).toFixed(1)} s`));
 
 function setting(c?: Claim): Setting {
   const p = { sequence: 'compound', re: 0, im: 1, doublings: 12, terms: 30, ...(c?.setup?.params ?? {}) } as Record<string, unknown>;
@@ -104,11 +106,5 @@ describe('complex-limits: a planted slip fails every claim', () => {
     vi.doUnmock('../src/plates/complex-limits/sequence');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
-  });
-
-  it('reports its runtime, under 20 s', () => {
-    const s = (performance.now() - started) / 1000;
-    console.log(`complex-limits.test.ts: ${s.toFixed(2)} s`);
-    expect(s).toBeLessThan(20);
   });
 });
