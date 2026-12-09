@@ -114,7 +114,7 @@ function addCopy(fig: Element): void {
   const bar = fig.querySelector('.ag-shell-bar');
   const pre = fig.querySelector<HTMLElement>('pre.ag-shell-code');
   if (!bar || !pre) return;
-  const btn = h('button', { type: 'button', class: 'ag-shell-copy', 'data-shell-copy': '', 'aria-label': 'Copy the code' }, 'Copy');
+  const btn = h('button', { type: 'button', class: 'ag-shell-copy', 'data-shell-copy': '', title: 'Copy the code' }, 'Copy');
   btn.addEventListener('click', () => void copy(pre.textContent ?? '', btn));
   bar.append(btn);
 }

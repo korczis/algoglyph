@@ -336,8 +336,10 @@ async function tryIt(p, ctx, id, rec, whole) {
     if (!doc.blocks || !doc.lit) fail(where, `the docs tab's code blocks are not the shell's highlighted blocks (${doc.blocks} blocks, ${doc.lit} tokens)`);
   }
   if (whole && doc?.blocks) {
-    // a block's own Copy copies its code, the line numbers left out (a fence, not the folded front matter)
+    // a block's own Copy copies its code, the line numbers left out: a fence, or the front matter
+    // unfolded when the docs have no fence (quicksort's have none)
     await p.evaluate(() => navigator.clipboard.writeText(''));
+    if (!(await p.locator(`${sh} [data-shell-doc] [data-shell-block]:visible`).count())) await p.click(`${sh} [data-shell-front] > summary`);
     const block = p.locator(`${sh} [data-shell-doc] [data-shell-block]:visible`).first();
     await block.locator('[data-shell-copy]').click();
     const code = await block.locator('pre').textContent();
