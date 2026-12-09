@@ -28,6 +28,7 @@ tags:
   - selection rules
   - powder diffraction
   - three-dimensional FFT
+  - 3D
 complexity: O(N³ log N) for the 32³ transform; 342 reflections read off it
 interaction: Choose the crystal, its cube edge and the X-rays' wavelength; the layer of the reciprocal lattice shown; drag the cell to turn it. The diffractometer scans 2θ from 0° to 180° as the run goes.
 motivation: A crystal diffracts X-rays only in the directions where the waves from every cell agree, and within those, the atoms of one cell may still cancel; which reflections vanish tells a body-centred crystal from a face-centred one without ever seeing an atom.

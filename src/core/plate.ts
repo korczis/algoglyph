@@ -6,7 +6,8 @@ import type { PaceDecl, PaceReport } from './pace';
 import type { DataTable } from './data';
 import type { Palette, RGB } from './palette';
 
-export type Mode = '2d' | 'webgl';
+/** 'three' draws with three.js through src/core/three-view.ts onto a 2D canvas. */
+export type Mode = '2d' | 'webgl' | 'three';
 export type Theme = 'dark' | 'light';
 
 interface ParamBase {
@@ -58,6 +59,23 @@ export interface Stat {
   value: string;
 }
 
+/** One question a reader answers before a run (a plate's `predict`): the page adds "Not sure". */
+export interface Question {
+  id: string;
+  prompt: string;
+  options: { value: string; label: string }[];
+}
+
+/**
+ * What a finished run says, published by the plate (`ctx.outcome`): for each question of its
+ * `predict` the option the run measured, and sentences derived from that run alone. The page
+ * holds a reader's guesses against it; they never travel in a link.
+ */
+export interface Outcome {
+  answers: Record<string, string>;
+  lines: string[];
+}
+
 /** A declarative chart of measured values (rendered with ECharts, one y-axis, ADR 0004). */
 export interface Chart {
   title: string;
@@ -86,11 +104,27 @@ export interface PlateContext {
   /** True while the stage renders a gallery thumbnail rather than the live plate. */
   readonly thumbnail: boolean;
   /**
+   * False where the canvas takes no input (a card of a section's running wall): a plate then
+   * listens to no key or pointer on the page. Absent means the plate's own page, which does.
+   */
+  readonly interactive?: boolean;
+  /**
+   * True while the frame being drawn will be overwritten before anyone sees it: a thumbnail keeps
+   * only its last frame, so an earlier one needs the step and not the picture. Absent where every
+   * frame is shown.
+   */
+  unseen?(): boolean;
+  /**
    * A reader's own data for a declared input (ADR 0010), validated by src/core/data.ts; null
    * when none is attached. Read it only while a select picks `data:<id>`. Absent in contexts
    * that never carry data (thumbnails, claims, pacing).
    */
   data?(id: string): DataTable | null;
+  /**
+   * Publish what the finished run answers to the plate's `predict` questions; null withdraws
+   * it. Absent where nobody guesses (thumbnails, claims, pacing).
+   */
+  outcome?(o: Outcome | null): void;
 }
 
 /** What a plate hands the stage: one frame of work and optional pointer handlers. */
@@ -102,8 +136,17 @@ export interface Sim {
   dragged?(x: number, y: number): void;
   /** Return to the starting view without rebuilding (e.g. undo zooms); the stage offers it. */
   reset?(): void;
+  /**
+   * Advance exactly one unit of the run (the stage's Step); the draw that follows renders it
+   * without advancing again. Without it a Step draws one frame at the plate's pace.
+   */
+  step?(): void;
+  /** Take the run to its end at once (an experiment's Skip to the result); the next draw shows it. */
+  finish?(): void;
   /** The run's pace as it stands (src/core/pace.ts): every paced plate reports it. */
   pace?(): PaceReport;
+  /** Let go of what outlives the canvas (a three.js renderer, listeners on the page). */
+  dispose?(): void;
 }
 
 /** What a plate's code provides: behaviour only. Everything a person reads about the plate
@@ -114,6 +157,13 @@ export interface PlateCode {
   mode: Mode;
   /** Width / height of the canvas. */
   aspect: number;
+  /**
+   * Width / height at a given canvas width, when the layout changes with it (two panels side by
+   * side on a wide canvas, stacked on a narrow one); `aspect` otherwise.
+   */
+  aspectAt?(width: number): number;
+  /** Questions a reader may answer before the run; the page then starts the plate paused. */
+  predict?: Question[];
   params: ParamDef[];
   /** Frames rendered for the gallery thumbnail. */
   thumbnailFrames?: number;

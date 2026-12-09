@@ -16,10 +16,39 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["sorting"]
+default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "workflow", "maze"]
+# Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
+fluids = []
 # The sorting kernels (src/sorting/), ported from the sorting atlas.
 sorting = []
+# The One Euro filter (src/filter/one_euro.rs) and nothing else: no dependency, no C ABI. What
+# another crate takes with default-features = false.
+one-euro = []
+# What the capabilities share (src/contract.rs): the request cap, refusals and the envelope.
+# JSON in and out, so the browser and every native client share one entry point.
+contract = ["dep:serde", "dep:serde_json"]
+# Dijkstra and A* on a grid (src/pathfinding/): the capability algoglyph.pathfinding.compare.
+pathfinding = ["contract"]
+# The filter as the capability algoglyph.filter.one-euro (src/filter/capability.rs). Its numbers
+# are fractions, so they are parsed exactly: the same request gives the same bits however often
+# a transport reads and writes it again.
+one-euro-capability = ["one-euro", "contract", "serde_json?/float_roundtrip"]
+# Intent → plan → run over weighted directed graphs (src/workflow/): CSV import, Dijkstra, A*,
+# the comparison, the planner and its one plan validator; the capabilities
+# algoglyph.workflow.{search,interpret,plan,run} and the steps algoglyph.graph.*.
+workflow = ["contract"]
+# Mazes (src/maze/), ported from github.com/korczis/maze-rs: the capability algoglyph.maze.generate.
+maze = ["contract", "dep:base64", "dep:csscolorparser", "dep:png"]
+# JSON Schemas derived from the contracts' types, for the native tooling (algoglyph-runtime);
+# never in the wasm build.
+schema = ["pathfinding", "one-euro-capability", "workflow", "maze", "dep:schemars"]
 
 [dependencies]
+base64 = { version = "0.23", optional = true }
+csscolorparser = { version = "0.9", optional = true }
+png = { version = "0.18", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+schemars = { version = "1", optional = true }
 
 # [profile.release] lives in the workspace root (Cargo.toml): a member's profile is ignored.

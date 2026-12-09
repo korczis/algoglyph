@@ -4,19 +4,24 @@
 //   #/c/<taxonomy path>    a node of the taxonomy
 //   #/p/<id>?seed=…&…      a plate; the query carries its seed and changed parameters
 //   #/lab/<id>?seed=…&…    a lab, the same query format
-//   #/flow?g=…|preset=…     the flow editor (docs/rfc/0001-typed-reactive-dag.md); g is a graph
+//   #/flow?g=…|preset=…     the flow editor (docs/rfc/0001-typed-reactive-dag.md); g is a graph,
+//                          a link of either version (src/flow/link.ts, docs/rfc/0002-flowlink-v2.md)
+//   #/book[/<path>][?…]     the livebooks (ADR 0015); the path names a document (src/livebook/view.ts)
+//   #/workflow?text=…&mode=…&start=…&target=…&input=…   intent → plan → run (src/workflow)
+//   #/<facet>              a section across the wings (catalogue/facets.yaml), e.g. #/3d
+//   #/<facet>?view=running  the same section with every card running its plate live
 //   #/<collection>                       a figure collection (ADR 0009), e.g. #/feynman
 //   #/<collection>/<vol>/<ch>            one chapter of it, e.g. #/feynman/III/01
 //   #/<collection>/<vol>/<ch>/<fig>?…    a figure page on its plate, the plate's query format
 // Anything that does not resolve (an unknown id, a malformed percent-encoding, a figure whose
 // page is not routed) is the collection.
 import {
-  CATALOGUE, entry, figureAt, lab as findLab, node, routedChapters, type Chapter, type Collection,
-  type Status,
+  CATALOGUE, entry, facet as findFacet, figureAt, lab as findLab, node, routedChapters, type Chapter,
+  type Collection, type Status,
 } from './catalogue';
 import { parseSeed } from './share';
 
-export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow';
+export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'book' | 'workflow';
 
 export interface Route {
   view: View;
@@ -26,6 +31,10 @@ export interface Route {
   query: string;
   /** The collection's status filter, on the browse views. */
   status?: Status | 'all';
+  /** A facet's id, when the browse view shows one (catalogue/facets.yaml). */
+  facet?: string;
+  /** A facet whose cards each run their plate live (#/<facet>?view=running, src/core/wall.ts). */
+  running?: boolean;
 }
 
 /** What the figure routes resolve against; the catalogue's own by default (tests pass fixtures). */
@@ -53,10 +62,16 @@ export function parseRoute(hash: string,
     return { view: 'plate', key: '', id: parts[1], seed, query };
   }
   if (parts[0] === 'flow' && parts.length === 1) return { view: 'flow', key: '', id: '', query };
+  if (parts[0] === 'book') return { view: 'book', key: parts.slice(1).join('/'), id: '', query };
+  if (parts[0] === 'workflow' && parts.length === 1) return { view: 'workflow', key: '', id: '', query };
   if (parts[0] === 'lab' && parts[1] && findLab(parts[1])) {
     return { view: 'lab', key: '', id: parts[1], seed, query };
   }
-  const coll = parts[0] && !['p', 'c', 'lab', 'flow'].includes(parts[0])
+  if (parts.length === 1 && findFacet(parts[0])) {
+    const running = new URLSearchParams(query).get('view') === 'running';
+    return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0], ...(running ? { running } : {}) };
+  }
+  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow'].includes(parts[0])
     ? figures.collections.find((c) => c.id === parts[0]) : undefined;
   if (coll && parts.length === 4) {
     const key = parts.join('/');

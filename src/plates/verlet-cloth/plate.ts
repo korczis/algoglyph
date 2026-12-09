@@ -107,9 +107,11 @@ export const verletCloth: PlateCode = {
         for (let s = 0; s < steps; s++) step(sheet, forces);
         stop.advance(steps);
 
+        angle += 0.0015;
+        if (ctx.unseen?.()) return;
+
         p.background(...ctx.bg);
         if (!ctx.thumbnail) p.orbitControl(1, 1, 0.3);
-        angle += 0.0015;
         p.rotateX(-0.3);
         p.rotateY(angle);
         const k = (Math.min(ctx.width, ctx.height) * 0.62) / rows;

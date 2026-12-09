@@ -91,9 +91,11 @@ export const makeLorenz = (cap: number): PlateCode => ({
           steps++;
         }
 
+        if (bool(params, 'spin')) angle += 0.0025;
+        if (ctx.unseen?.()) return;
+
         p.background(...ctx.bg);
         if (!ctx.thumbnail) p.orbitControl(1, 1, 0.3);
-        if (bool(params, 'spin')) angle += 0.0025;
         const k = Math.min(ctx.width, ctx.height) / 62;
         p.rotateX(-0.35);
         p.rotateY(angle);

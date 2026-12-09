@@ -32,10 +32,15 @@ env:
   LANG: C.UTF-8
   LC_ALL: C.UTF-8
 
-# A branch push supersedes that branch's earlier run; main's runs (called by pages.yml, which
-# keeps its own group) are never cancelled from here.
+# One run per branch: a push supersedes that branch's earlier run, and a push to a branch with an
+# open pull request starts two events (push and pull_request) for the same commit, so both share
+# the branch's group and the later cancels the earlier. Keyed by the branch name (head_ref on a
+# pull request, ref_name on a push) rather than github.ref, which differs between the two events
+# (refs/pull/N/merge, refs/heads/<branch>) and let both run in full on the hosted runners
+# (2026-12-08: every PR push queued two 7-job runs). main's runs (called by pages.yml, which keeps
+# its own group) are never cancelled from here.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -99,17 +104,31 @@ jobs:
     # for the whole job, run 43297581949). The browser gate is now the browser job below, in
     # parts on a hosted runner; without it this job is steps 1-12 (20 min hosted, run
     # 43298143648), and 90 min leaves the budget gate on lundra its room.
-    timeout-minutes: 90
+    # Re-measured on lundra, 417 plates: run 45662340166 took 56 min (unit 15.6, budget 33.9), and
+    # run 47608072531 was cut at 90 min twice with every step 1.5-2x slower (unit 27.5, budget
+    # 50.8, pacing 4.1; lundra at load 23 on 8 cores, shared with other builds) and ~95 min
+    # needed. The same tree takes 33 min on a hosted runner (run 47598166032). 150 min keeps
+    # room over the loaded measurement and still stops a hang long before the 6 h default.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Derived facts (no hand-typed counts, plate numbers or dangling links)
         run: node scripts/check-facts.mjs
       # The CLI's tests include its equivalence with the Node facts gate (needs npm ci, done above).
-      - name: Rust kernels (native tests, wasm32 build; the .wasm is never committed) and the CLI
+      # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
+      # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the
+      # official MCP SDK, a client that is not ours, runs the reference map through the server.
+      # kernel-alone.sh holds what another crate takes: the One Euro filter with nothing else in it.
+      - name: Rust kernels (native tests, wasm32 build; the .wasm is never committed), the runtime and the CLI
         run: |
           scripts/wasm.sh
-          cargo test -p algoglyph-cli --locked
+          scripts/kernel-alone.sh
+          cargo test -p algoglyph-cli -p algoglyph-runtime -p algoglyph-lab --locked
+          cargo run --quiet --locked -p algoglyph-cli -- capabilities export --check
+          cargo run --quiet --locked -p algoglyph-cli -- algorithms readme --check
+          node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
+          node examples/workflow/mcp-client.mjs target/debug/algoglyph
       - name: Catalogue (schema, references, live and code agree, derived plan current)
         run: node scripts/catalogue.mjs --check
       - name: Typecheck

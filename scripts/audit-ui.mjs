@@ -5,6 +5,8 @@
 //     entry, a plate and a lab
 //   - no console error or uncaught exception anywhere
 //   - no horizontal overflow
+//   - every facet (catalogue/facets.yaml) is linked from the sidebar and shown on the landing
+//     page, and its page at #/<id> shows exactly its live entries and passes axe
 //   - every live entry's thumbnail renders on its wing page (dark, desktop; one wait per card)
 //   - every live plate and every runnable lab mounts a canvas of non-zero size and publishes a
 //     readout
@@ -14,8 +16,27 @@
 //   - every documented field an entry declares is on its page (dark desktop pass, every plate):
 //     its objectives, prerequisites, paradigm, bounds model and difficulty, and one card per
 //     claim (ADR 0007; that a claim's readout exists is test/claims.test.ts's to prove)
+//   - every plate that asks for a guess (a predict card) is an experiment the gate walks through,
+//     in the dark theme at both widths: reached from its shelf, it opens paused and still, takes a
+//     guess, runs both searches to an outcome with a verdict per question, changes one condition
+//     (the old outcome and guess cleared), runs again without a guess, resets the run, restores
+//     the default scenario, and its shared link, opened again, restores the scenario and the same
+//     outcome; axe passes in the guess and the outcome states
+//   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
+//     intents planned, run and exported, every shown node, binding and value equal to the export
+//     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
+//     and no request off the page, a stale result cleared, the route opened directly
+//   - every game (a live entry tagged `game`) is played, in the dark theme at both widths: drawn
+//     by three.js, started by a key on the desktop and by a press on the canvas on a phone, its keys never taken by
+//     the page's shortcuts (R reseeds, D restores the defaults, arrows change the plate), every
+//     player's view rendered, a hint counted, a key in a form control left to it, a race won along
+//     the way out by keys alone, the next maze opened with Enter, the one- and two-player layouts
+//     raced, and full screen giving the canvas more room
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
+//   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
+//     of the build in a cache named by its revision; with the context offline and its server
+//     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.
 //
@@ -28,12 +49,15 @@
 //
 // One launch per run on purpose: each headless Chrome launch on macOS leaves a large
 // code-signing clone behind, so the gate opens many pages in one browser.
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
+import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { auditWorkflow } from './lib/audit-workflow.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -43,9 +67,10 @@ const opt = (name, fallback) => {
 const DIST = resolve(opt('--dist', 'dist'));
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow: run those sections alone (each still
-// in both themes and both widths). The default runs every section; CI and verify never pass it.
-const SECTIONS = ['collection', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow'];
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games: run those
+// sections alone (each still in both themes and both widths). The default runs every section; CI and
+// verify never pass it.
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -92,7 +117,7 @@ if (!existsSync(join(DIST, 'index.html'))) {
   process.exit(2);
 }
 
-const server = createServer((req, res) => {
+const serveDist = (req, res) => {
   const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
   let file = join(DIST, path);
   if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) {
@@ -100,9 +125,14 @@ const server = createServer((req, res) => {
   }
   res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).pipe(res);
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
+};
+/** dist/ on a port of its own; the offline section stops its own server to take the network away. */
+async function listen() {
+  const srv = createServer(serveDist);
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  return { srv, url: `http://127.0.0.1:${srv.address().port}/` };
+}
+const { srv: server, url: base } = await listen();
 
 const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
@@ -155,6 +185,11 @@ if (errors.length) {
   process.exit(2);
 }
 const live = model.entries.filter((e) => e.status === 'live');
+// the experiments: live plates that ask for a guess first, which their entry tags `experiment`;
+// a capability alone does not make one (one-euro-filter computes with one and asks nothing)
+const experiments = live.filter((e) => e.tags.includes('experiment'));
+// the games: live plates their entry tags `game`, played with real keys and taps
+const games = live.filter((e) => e.tags.includes('game'));
 const planned = model.entries.filter((e) => e.status === 'planned');
 const labs = model.labs.filter((l) => l.entries.filter((id) => live.some((e) => e.id === id)).length >= 2);
 // figure pages exist only once their chapter is reviewed and their plate is live and tested
@@ -170,6 +205,10 @@ const indexes = [...new Set(figures.map((f) => f.route.split('/').slice(0, 2).jo
 const BROWSER = parseYaml(readFileSync('config/budgets.yaml', 'utf8')).browser;
 const THUMB_MS = BROWSER.thumb_ms;
 const READOUT_MS = BROWSER.readout_ms;
+
+// the running wall's cap, read from its source so the gate and the page cannot disagree
+const MAX_RUNNING = Number(/export const MAX_RUNNING = (\d+);/.exec(readFileSync('src/core/wall.ts', 'utf8'))?.[1]);
+if (!MAX_RUNNING) throw new Error('audit-ui: MAX_RUNNING not found in src/core/wall.ts');
 
 const RETRIES = BROWSER.readout_retries;
 const MAX_RETRIES = BROWSER.max_retries;
@@ -240,10 +279,14 @@ try {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
       const label = `${theme} ${w}px`;
       const desktop = w >= 1024;
+      // the service worker is blocked here: a page it controls is served from its cache, past
+      // page.route, so the held-back module checks would test nothing. The offline section below
+      // runs the worker in its own context.
       const context = await browser.newContext({
         viewport: { width: w, height: h },
         colorScheme: theme,
         reducedMotion: 'no-preference',
+        serviceWorkers: 'block',
       });
       await context.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
       // every off-screen thumbnail render appends one host to <body> (src/core/stage.ts thumbnail)
@@ -280,6 +323,85 @@ try {
           await p.setViewportSize({ width: w, height: h });
         }
       }
+      }
+
+      // the facets (catalogue/facets.yaml): each linked from the sidebar and shown on the landing
+      // page, and its page at #/<id> shows exactly its live entries, audited for overflow and axe
+      for (const f of (section('facets') && first ? model.facets : [])) {
+        const where = `${label} facet ${f.id}`;
+        await p.goto(base, { waitUntil: 'load' });
+        await p.waitForSelector(`[data-facet-home="${f.id}"]`, { timeout: READOUT_MS })
+          .catch(() => fail(where, 'not shown on the landing page'));
+        if (!(await p.locator(`[data-facet-link="${f.id}"]`).count())) fail(where, 'no sidebar link');
+        await p.goto(`${base}#/${f.id}`, { waitUntil: 'load' });
+        await p.waitForFunction((t) => [...document.querySelectorAll('#browse-title')]
+          .some((el) => el.checkVisibility() && el.textContent === t), f.title, { timeout: READOUT_MS })
+          .catch(() => fail(where, `the page is not titled ${f.title}`));
+        const want = f.entries.filter((id) => live.some((e) => e.id === id)).sort();
+        const shown = (await p.locator('main [data-thumb]').evaluateAll((els) => els
+          .filter((el) => el.checkVisibility()).map((el) => el.getAttribute('data-thumb')))).sort();
+        if (JSON.stringify(shown) !== JSON.stringify(want)) {
+          fail(where, `shows ${shown.join(', ')}; its live entries are ${want.join(', ')}`);
+        }
+        await overflow(p, where);
+        await axe(p, where);
+        log(`${where}: ${shown.length} plate(s) shown`);
+
+        // the running wall (src/core/wall.ts): reached from the page's own toggle, every live
+        // card runs its plate on a canvas of its own, never more than MAX_RUNNING at once, the
+        // readouts move, and leaving the page frees every stage
+        const run = `${where} running`;
+        await p.click('[data-wall-toggle="running"]');
+        await p.waitForFunction((x) => location.hash === `#/${x}?view=running`, f.id, { timeout: READOUT_MS })
+          .catch(() => fail(run, 'the toggle does not open the running view'));
+        // every change of a card's readout from one value to another, counted in the page for the
+        // whole walk: a ray tracer converges on a small card within seconds and a game waits for
+        // its players, so the cards left in view at the end may all have stopped, which is a
+        // correct wall (Browser gate 1/4 on #21 and #22 read only those)
+        await p.evaluate(() => {
+          const seen = new Map();
+          window.__wallMoves = 0;
+          const read = () => {
+            for (const el of document.querySelectorAll('main [data-wall-stat]')) {
+              const key = el.getAttribute('data-wall-stat') ?? '';
+              const text = el.textContent ?? '';
+              const was = seen.get(key);
+              if (was && text && was !== text) window.__wallMoves++;
+              if (text) seen.set(key, text);
+            }
+          };
+          new MutationObserver(read).observe(document.querySelector('main'), { subtree: true, childList: true, characterData: true });
+        });
+        let most = 0;
+        for (const id of want) {
+          await p.locator(`main [data-thumb="${id}"]`).scrollIntoViewIfNeeded();
+          await p.waitForFunction((x) => document.querySelector(`main [data-live="${x}"] canvas`)?.clientWidth > 0,
+            id, { timeout: READOUT_MS, polling: 200 }).catch(() => fail(run, `${id} runs no canvas`));
+          most = Math.max(most, await p.evaluate(() => window.__wall?.running.length ?? 0));
+        }
+        if (most > MAX_RUNNING) fail(run, `${most} cards ran at once, past ${MAX_RUNNING}`);
+        await p.waitForFunction(() => window.__wallMoves > 0, null, { timeout: READOUT_MS, polling: 200 })
+          .catch(() => fail(run, 'no running card moved its readout'));
+        // a theme change remounts the cards on the other ground; the last card is in view
+        const last = want[want.length - 1];
+        const ground = () => p.evaluate((x) => {
+          const c = document.querySelector(`main [data-live="${x}"] canvas`);
+          return c ? c.dataset.ground ?? (c.dataset.ground = String(Math.random())) : '';
+        }, last);
+        const mark = await ground();
+        for (const _ of [0, 1]) {
+          await p.keyboard.press('t');
+          await p.waitForFunction(([x, m]) => {
+            const c = document.querySelector(`main [data-live="${x}"] canvas`);
+            return c && c.clientWidth > 0 && c.dataset.ground !== m;
+          }, [last, mark], { timeout: READOUT_MS, polling: 200 }).catch(() => fail(run, `${last} did not remount on a theme change`));
+        }
+        await overflow(p, run);
+        await axe(p, run);
+        await p.goto(base, { waitUntil: 'load' });
+        const left = await p.evaluate(() => (window.__wall?.running.length ?? 0) + document.querySelectorAll('[data-live] canvas').length);
+        if (left) fail(run, `${left} stage(s) still running after leaving the page`);
+        log(`${run}: ${want.length} plate(s) ran, at most ${most} at once`);
       }
 
       // the wings: each page audited for overflow; axe on the first; thumbnails proven card by
@@ -345,6 +467,9 @@ try {
         await p.waitForTimeout(PREVIEWS && desktop ? 6000 : 600);
         await overflow(p, where);
         if (i === 0) await axe(p, where);
+        if (await p.locator('[data-predict]').isVisible() && !experiments.some((x) => x.id === e.id)) {
+          fail(where, 'asks for a guess, but its entry is not tagged experiment, so the experiment walkthrough skips it');
+        }
         if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `plate-${theme}-${e.id}.png`), fullPage: false });
         if (PREVIEWS && desktop) {
           const canvas = p.locator('#stage canvas');
@@ -353,6 +478,280 @@ try {
             await canvas.first().screenshot({ ...JPEG, path: join(PREVIEWS, `${e.id}${suffix}.jpg`) });
           }
         }
+      }
+
+      // the experiments: predict, run both, compare, change a condition, run again, share
+      for (const e of (section('experiments') && theme === 'dark' ? share(experiments) : [])) {
+        const where = `${label} experiment ${e.id}`;
+        log(where);
+        const readouts = () => p.evaluate(() => [...document.querySelectorAll('#main dl [data-readout]')]
+          .map((d) => `${d.dataset.readout}=${d.querySelector('dd')?.textContent}`).join('|'));
+        // a run is judged by its progress, not by a clock: the wait for its outcome goes on while
+        // the readouts keep changing and fails once they stand still for readout_ms (a run that
+        // never ends) or after 15 min in all. A frame rate sampled once misjudged a loaded machine,
+        // where one run went from 2 frames a second to under one (load 140, swiftshader)
+        const outcomeShown = async () => {
+          const started = Date.now();
+          let last = await readouts();
+          let moved = Date.now();
+          while (Date.now() - started < 900000) {
+            if (await p.locator('[data-outcome]').isVisible()) return true;
+            await p.waitForTimeout(1000);
+            const now = await readouts();
+            if (now !== last) { last = now; moved = Date.now(); } else if (Date.now() - moved > READOUT_MS) return false;
+          }
+          return false;
+        };
+        const outcomeLines = () => p.evaluate(() => [...document.querySelectorAll('[data-outcome] li')].map((l) => l.textContent).join('\n'));
+        // reached the way a reader reaches it: from its shelf
+        await p.goto(`${base}#/c/${e.taxonomy}`, { waitUntil: 'load' });
+        await p.click(`main a[href="#/p/${e.id}"]`);
+        await p.waitForFunction((id) => location.hash.startsWith(`#/p/${id}`), e.id);
+        await readout(p, where, `${base}#/p/${e.id}`);
+        if (!await p.waitForSelector('[data-predict]', { state: 'visible', timeout: READOUT_MS }).then(() => true, () => false)) {
+          fail(where, 'no predict card'); continue;
+        }
+        // a fast pace for the gate (the pace is not part of the scenario, so the guess stage stays)
+        await p.evaluate(() => { location.hash = `${location.hash}&pace=256`; });
+        await p.waitForFunction(() => location.hash.includes('pace=256'));
+        await p.waitForTimeout(400);
+        const still = await readouts();
+        await p.waitForTimeout(1200);
+        if (await readouts() !== still) fail(where, 'the run advanced before the reader pressed Run both');
+        if (await p.locator('[data-outcome]').isVisible()) fail(where, 'an outcome is shown before the run');
+        await axe(p, `${where} guess`);
+        // the map is what the guess is about: on a desktop at least half of it shows beside the
+        // questions, and the card's run controls are the only ones
+        if (desktop) {
+          await p.evaluate(() => scrollTo(0, 0));
+          const shown = await p.evaluate(() => {
+            const r = document.querySelector('#stage').getBoundingClientRect();
+            return Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / r.height;
+          });
+          if (shown < 0.5) fail(where, `only ${Math.round(shown * 100)} % of the map shows while the reader guesses`);
+        }
+        if (await p.locator('#main').getByRole('button', { name: /^(Play|Pause|Step|Reseed|Defaults)$/ }).filter({ visible: true }).count()) {
+          fail(where, 'the toolbar repeats the run controls of the predict card');
+        }
+        // a guess: the first option of every question
+        const questions = await p.locator('[data-predict] fieldset').count();
+        for (let q = 0; q < questions; q++) await p.locator('[data-predict] fieldset').nth(q).locator('input[type=radio]').first().check();
+        const radio = p.locator('[data-predict] fieldset input[type=radio]').first();
+        const stands = async (what) => {
+          const at = await readouts();
+          await p.waitForTimeout(1200);
+          if (await readouts() !== at) fail(where, `${what}: the run moved on its own`);
+        };
+        // one Step moves the run and leaves it paused (that it moves each search by exactly one
+        // cell is test/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
+        const unstepped = await readouts();
+        await p.click('[data-step]');
+        await p.waitForFunction((b) => [...document.querySelectorAll('#main dl [data-readout]')]
+          .map((d) => `${d.dataset.readout}=${d.querySelector('dd')?.textContent}`).join('|') !== b, unstepped, { timeout: READOUT_MS })
+          .catch(() => fail(where, 'Step once did not move the run'));
+        await stands('after Step once');
+        if (!await radio.isDisabled()) fail(where, 'the guess can still change after a step');
+        await p.click('[data-run-both]');
+        if (!await radio.isDisabled()) fail(where, 'the guess can still change during the run');
+        if (!await outcomeShown()) { fail(where, 'the run reached no outcome'); continue; }
+        const verdicts = (await p.locator('[data-verdict]').allTextContents()).map((v) => v.replace(/\s+/g, ' ').trim());
+        if (verdicts.length !== questions || verdicts.some((v) => !/you said .*measured/.test(v))) fail(where, `verdicts: ${verdicts.join(' / ')}`);
+        const first = await outcomeLines();
+        if (!/finished/.test(await p.locator('#stage-card').innerText())) fail(where, 'a finished run is not shown as finished');
+        await axe(p, `${where} outcome`);
+        await overflow(p, `${where} outcome`);
+        const link = await p.evaluate(() => location.href);
+        // a remount of the same scenario (a width change; a theme change is the same path) never
+        // starts the run by itself and never reopens the guess the outcome judged
+        await p.setViewportSize({ width: w + 120, height: h });
+        await p.waitForTimeout(1500);
+        await stands('after a width change');
+        if (!await radio.isDisabled() || await p.locator('[data-predict] input[type=radio]:checked').count() !== questions) {
+          fail(where, 'a width change reopened or dropped the guess');
+        }
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(1500);
+        // the remount replays from the start on request; the locked guess is judged again
+        await p.click('[data-run-both]');
+        if (!await outcomeShown()) { fail(where, 'after a width change the run reached no outcome'); continue; }
+        if (await outcomeLines() !== first) fail(where, 'after a width change the same scenario gave another outcome');
+        // change one condition: the outcome and the guess are cleared, the link moves
+        const change = p.locator('[data-change]').first();
+        if (!await change.isVisible()) { fail(where, 'no condition to change beside the outcome'); continue; }
+        await change.click();
+        await p.waitForFunction((l) => location.href !== l, link);
+        if (await p.locator('[data-outcome]').isVisible()) fail(where, 'the old outcome survived a change of the map');
+        if (await p.locator('[data-predict] input[type=radio]:checked').count()) fail(where, 'the old guess survived a change of the map');
+        await p.click('[data-run-both]');
+        if (!await outcomeShown()) fail(where, 'the changed scenario reached no outcome');
+        const unguessed = (await p.locator('[data-verdict]').allTextContents()).map((v) => v.replace(/\s+/g, ' ').trim());
+        if (unguessed.some((v) => !v.startsWith('No guess'))) fail(where, `without a guess the verdicts read: ${unguessed.join(' / ')}`);
+        // Reset run: the same scenario from its first step, paused, no outcome
+        await p.click('[data-reset-run]');
+        await p.waitForSelector('[data-outcome]', { state: 'hidden', timeout: 5000 }).catch(() => fail(where, 'Reset run left the outcome'));
+        await stands('after Reset run');
+        if (!await radio.isDisabled()) fail(where, 'Reset run reopened the guess of a scenario already run');
+        // Restore default scenario: the first map and a fresh, open guess
+        await p.click('[data-restore-default]');
+        await p.waitForFunction(() => !location.hash.includes('pace=') && !/[?&](map|gap|goal|heuristic)=/.test(location.hash))
+          .catch(() => fail(where, `Restore default scenario left ${p.url()}`));
+        await stands('after Restore default scenario');
+        if (await radio.isDisabled() || await p.locator('[data-predict] input[type=radio]:checked').count()) {
+          fail(where, 'Restore default scenario did not give a fresh guess');
+        }
+        // pressed on the default map itself (the same scenario), it still clears a guess
+        await radio.check();
+        await p.click('[data-restore-default]');
+        await p.waitForTimeout(800);
+        if (await p.locator('[data-predict] input[type=radio]:checked').count()) fail(where, 'Restore default scenario kept a guess on the default map');
+        await stands('after Restore default scenario on the default map');
+        // the shared link, opened again (a reload, not about:blank, where the theme's init script
+        // has no storage), is the same scenario and gives the same outcome
+        await p.goto(link, { waitUntil: 'load' });
+        await p.reload({ waitUntil: 'load' });
+        await readout(p, where, link);
+        if (await p.evaluate(() => location.href) !== link) fail(where, `the shared link reopened as ${p.url()}`);
+        // skipped to its end, a run gives the outcome its replay gives
+        await p.click('[data-run-both]');
+        await p.click('[data-skip]', { timeout: READOUT_MS }).catch(() => fail(where, 'no Skip to the result during a run'));
+        if (!await outcomeShown()) fail(where, 'the shared link reached no outcome');
+        else if (await outcomeLines() !== first) fail(where, 'the shared link gave a different outcome');
+        // the card shows before the stage's module has loaded: a guess and a Run both pressed in
+        // that window are kept, not undone by the first mount
+        let release = () => {};
+        const held = new Promise((done) => { release = done; });
+        const stageFile = /\/stage-[^/]*\.js/;
+        let caught = 0;
+        await p.route(stageFile, async (r) => { caught++; await held; await r.continue(); });
+        await p.reload({ waitUntil: 'commit' });
+        await p.locator('[data-predict] input[type=radio]').first().check({ timeout: READOUT_MS });
+        if (await p.locator('[data-step]').isEnabled()) fail(where, 'Step once is offered before there is a run to step');
+        await p.click('[data-run-both]');
+        if (!caught) fail(where, 'the stage module was not held back, so an early Run both went untested');
+        release();
+        await p.click('[data-skip]', { timeout: READOUT_MS }).catch(() => fail(where, 'a Run both pressed while the stage loaded was lost'));
+        if (!await outcomeShown()) fail(where, 'an early Run both reached no outcome');
+        if (!await p.locator('[data-predict] input[type=radio]').first().isChecked()) fail(where, 'a guess made while the stage loaded was lost');
+        await p.unroute(stageFile);
+        // a picture for the run's artefacts, not a check: the viewport like every other screenshot
+        // here (a full-page capture timed out on a loaded machine and ended the whole run)
+        if (SHOTS) await p.screenshot({ path: join(SHOTS, `experiment-${theme}-${w}-${e.id}.png`), fullPage: false });
+      }
+
+      // the games: drawn by three.js, started, played to a win with keys alone, the next maze
+      for (const e of (section('games') && theme === 'dark' ? share(games) : [])) {
+        const where = `${label} game ${e.id}`;
+        const players = desktop ? 3 : 2;
+        // a small maze from above (the keys then point on the map) and a slow rival
+        const url = `${base}#/p/${e.id}?players=${players}&size=5&camera=above&rivalSpeed=0.5&seed=7`;
+        await p.goto(url, { waitUntil: 'load' });
+        const canvas = p.locator('#stage canvas');
+        // read without waiting: a stage that is remounting has no canvas for a moment, and a
+        // locator would wait out its whole timeout and end the gate (CI run 48116576360)
+        const data = () => p.evaluate(() => ({ ...document.querySelector('#stage canvas')?.dataset }));
+        const until = (test, ms = READOUT_MS) => p.waitForFunction(test, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'ready')) { fail(where, 'never ready to play'); continue; }
+        if ((await data()).renderer !== 'three') fail(where, 'not drawn by three.js (no WebGL 2?)');
+        const hash = await p.evaluate(() => location.hash);
+        if (desktop) await p.keyboard.press('KeyD');
+        else await canvas.click({ position: { x: 40, y: 40 } });
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'play')) { fail(where, `a ${desktop ? 'key' : 'press'} did not start the race`); continue; }
+        // the views differ: a camera per player, each its own picture
+        const views = await canvas.evaluate((c, n) => {
+          const g = c.getContext('2d');
+          const at = n === 3 ? [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75]] : [[0.5, 0.25], [0.5, 0.75]];
+          return at.map(([x, y]) => {
+            const d = g.getImageData(Math.round(c.width * x) - 40, Math.round(c.height * y) - 40, 80, 80).data;
+            let sum = 0;
+            let sq = 0;
+            for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; sum += v; sq += v * v; }
+            const n4 = d.length / 4;
+            return Math.sqrt(sq / n4 - (sum / n4) ** 2);
+          });
+        }, players, { timeout: READOUT_MS }).catch(() => [0]);
+        if (views.some((sd) => sd < 4)) fail(where, `a player's view is flat (deviation ${views.map((v) => v.toFixed(1)).join(', ')})`);
+        // a hint is counted; R (reseed) and a shortcut key during a race stay the game's
+        await p.keyboard.press('KeyQ');
+        await p.keyboard.press('KeyR');
+        await p.keyboard.press('KeyG');
+        if (!await until(() => /1 hints/.test(document.querySelector('#main dl [data-readout="P1 steps"] dd')?.textContent ?? ''))) fail(where, 'the hint key was not counted');
+        // a key typed into a form control is the control's, never the game's
+        const focused = await p.evaluate(() => {
+          const select = document.querySelector('#main select');
+          if (!select) return false;
+          window.__typed = 'never seen';
+          select.addEventListener('keydown', (k) => { window.__typed = k.defaultPrevented ? 'taken' : 'kept'; }, { once: true });
+          select.focus();
+          return true;
+        });
+        if (focused) await p.keyboard.press('KeyD');
+        const verdictTyped = focused ? await p.evaluate(() => window.__typed) : 'not tried: no select';
+        if (verdictTyped !== 'kept') fail(where, `a key in a select was ${verdictTyped}`);
+        await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+        // the focused control scrolled the page; the stage runs only while it is on screen
+        await canvas.scrollIntoViewIfNeeded();
+        // player 1 walks the way out, one cell a key, by W A S D alone
+        const key = { R: 'KeyD', L: 'KeyA', D: 'KeyS', U: 'KeyW' };
+        let moves = 0;
+        for (; moves < 60; moves++) {
+          const st = await data();
+          if (st.phase !== 'play' || !st.way) break;
+          const k = key[st.way[0]];
+          await p.keyboard.down(k);
+          const moved = await p.waitForFunction((c) => document.querySelector('#stage canvas')?.dataset.cell !== c, st.cell, { timeout: 15000, polling: 30 }).then(() => true, () => false);
+          await p.keyboard.up(k);
+          if (!moved) break;
+        }
+        const end = await data();
+        if (end.phase !== 'won') fail(where, `the race was not won by keys (${moves} moves, at cell ${end.cell}, way ${end.way})`);
+        if (await p.evaluate(() => location.hash) !== hash) fail(where, `a game key reached the page's shortcuts: ${hash} became ${await p.evaluate(() => location.hash)}`);
+        if (!(await p.locator('#main dl [data-readout="P1 wins"] dd').textContent().catch(() => ''))?.startsWith('1')) fail(where, 'no win read out for player 1');
+        // the next maze opens once the hands have had time off the keys (real time, not frames)
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.next === 'ready')) fail(where, 'the next maze never became ready');
+        await p.keyboard.press('Enter');
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.round === '1')) fail(where, 'Enter did not open the next maze');
+        if (SHOTS) await p.screenshot({ path: join(SHOTS, `game-${theme}-${w}-${e.id}.png`), fullPage: false });
+        log(`${where}: won in ${moves} moves`);
+        // a card of the running wall shows the maze and takes no key from the page: the race
+        // never starts there, and / still reaches the page's search
+        await p.goto(`${base}#/3d?view=running`, { waitUntil: 'load' });
+        await p.locator(`main [data-thumb="${e.id}"]`).scrollIntoViewIfNeeded();
+        const card = `main [data-live="${e.id}"] canvas`;
+        if (!await until(() => !!document.querySelector('main [data-live="maze-runner"] canvas')?.dataset.phase)) fail(where, 'no running card of the game');
+        else {
+          await p.keyboard.press('KeyW');
+          await p.keyboard.press('Enter');
+          await p.waitForTimeout(800);
+          const phase = await p.locator(card).evaluate((c) => c.dataset.phase).catch(() => '');
+          if (phase !== 'ready') fail(where, `a key on the running wall reached the game's card (phase ${phase})`);
+          await p.keyboard.press('Slash');
+          const searched = await p.evaluate(() => /search/.test(document.activeElement?.id ?? ''));
+          if (!searched) fail(where, 'with the game card on the page, / no longer reaches the search');
+          // the search keeps the focus across the next hash change: give it back, or the next
+          // key is typed into the search, which leaves the page (CI run 48116576360)
+          await p.keyboard.press('Escape');
+          await p.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+        }
+        if (!desktop) continue;
+        // the other layouts: one player with the whole map in a corner, two side by side without it
+        for (const q of ['players=1&map=full', 'players=2&map=none&camera=eyes']) {
+          await p.goto(`${base}#/p/${e.id}?${q}&size=6&seed=3`, { waitUntil: 'load' });
+          // the same plate remounts on a new hash: wait for the fresh game, round 0, not the last one
+          if (!await until(() => { const d = document.querySelector('#stage canvas')?.dataset; return d?.phase === 'ready' && d.round === '0'; })) { fail(where, `${q}: never ready`); continue; }
+          await p.keyboard.press('KeyW');
+          if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'play')) fail(where, `${q}: no race`);
+          if ((await data()).renderer !== 'three') fail(where, `${q}: not drawn by three.js`);
+        }
+        // full screen (the plate view with its readouts column, src/core/layout.ts) gives the
+        // canvas more room than the page did: the stage remounts at the size it now has
+        const before = await p.evaluate(() => document.querySelector('#stage canvas')?.getBoundingClientRect().height ?? 0);
+        await p.keyboard.press('KeyF');
+        const fuller = await p.waitForFunction((b) => {
+          const c = document.querySelector('#stage canvas');
+          return !!document.fullscreenElement && !!c && c.getBoundingClientRect().height > b + 24;
+        }, before, { timeout: 15000, polling: 100 }).then(() => true, () => false);
+        if (!fuller) fail(where, `full screen kept the canvas at ${before}px of ${h}`);
+        await p.evaluate(() => document.fullscreenElement && document.exitFullscreen());
       }
 
       // a reader's own data (ADR 0010): refused with its row named, attached, run on, announced as
@@ -486,6 +885,154 @@ try {
       // and runs with no node failing; a refused connection says why; a point moved with the
       // keyboard changes the fit's readout and Undo brings it back; a reader's table reaches the
       // chart under the schema they approve, with no request leaving the page and no value in the link
+      // the livebooks (ADR 0015): the Pathfinding Laboratory computed on the real lab module in a
+      // worker, its stale propagation, its re-evaluation, reload from IndexedDB, evaluation with the
+      // network off, the keyboard, the runbook's approval gate and report, a derived Smart Cell,
+      // and a gist import that runs nothing until trusted and refuses a link whose digest differs
+      if (section('book') && first) {
+        const where = `${label} book`;
+        log(where);
+        // its own context: it goes offline and keeps IndexedDB, and neither may touch the other pages
+        const bc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
+        await bc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        const bp = await page(bc, where);
+        const status = (id) => bp.evaluate((c) => document.querySelector(`[data-cell="${c}"]`)?.dataset.status ?? '', id);
+        const until = (fn, arg, timeout = 120000) => bp.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
+        const cellsAre = (want, ids) => until(([w, list]) => {
+          const all = [...document.querySelectorAll('[data-cell]')].filter((c) => !list || list.includes(c.dataset.cell));
+          return all.length > 0 && all.every((c) => c.dataset.status === w);
+        }, [want, ids ?? null]);
+        // the landing's Experiment journey opens the laboratory
+        await bp.goto(base, { waitUntil: 'load' });
+        await bp.click('[data-journey="experiment"]');
+        if (!(await until(() => document.querySelectorAll('[data-cell]').length === 10, null, 60000))) fail(where, 'the Experiment journey did not open the laboratory');
+        await bp.click('[data-evaluate-all]');
+        if (!(await cellsAre('evaluated'))) {
+          const bad = await bp.evaluate(() => [...document.querySelectorAll('[data-cell]')].map((c) => `${c.dataset.cell}=${c.dataset.status}`).join(' '));
+          fail(where, `not every cell evaluated: ${bad}`);
+        }
+        const held = await bp.evaluate(() => [...document.querySelectorAll('[data-assertion]')].map((a) => a.dataset.ok));
+        if (held.length !== 9 || held.some((x) => x !== 'true')) fail(where, `assertions: ${held.join(',')}`);
+        if (await bp.evaluate(() => document.querySelectorAll('[data-cell="search"] [data-map]').length) !== 2) fail(where, 'the search drew no map per algorithm');
+        if (!/^10 of 10 cells evaluated \(10 computed/.test(await bp.textContent('[data-book-status]') ?? '')) fail(where, `status: ${await bp.textContent('[data-book-status]')}`);
+        await overflow(bp, where);
+        await axe(bp, where);
+        if (SHOTS) await bp.screenshot({ path: join(SHOTS, `book-${theme}-${w}.png`) });
+        if (desktop) try {
+          // a parameter changes: exactly its cell and what reads it go stale
+          await bp.selectOption('[data-cell="blind"] select[data-param="heuristic"]', '"manhattan"');
+          if (!(await cellsAre('stale', ['blind', 'blind_correct']))) fail(where, 'changing h did not stale blind and blind_correct');
+          for (const id of ['map', 'search', 'metrics', 'bfs', 'correct', 'closed', 'closed_search', 'closed_correct']) {
+            if (await status(id) !== 'evaluated') fail(where, `${id} lost its result: ${await status(id)}`);
+          }
+          await bp.click('[data-evaluate-stale]');
+          if (!(await until(() => document.querySelector('[data-cell="blind_correct"]')?.dataset.status === 'failed'))) fail(where, 'with the guess on, the h = 0 assertion still held');
+          // reload: the edited copy and the results kept for current fingerprints come back, cached
+          await bp.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelector('[data-revert]') && document.querySelector('[data-cell="search"]')?.dataset.status === 'evaluated', null, 60000))) fail(where, 'reload restored neither the draft nor the results');
+          if (!/cached/.test(await bp.textContent('[data-cell="search"] [data-cell-origin]') ?? '')) fail(where, 'a restored result is not labelled cached');
+          await bp.click('[data-revert]');
+          if (!(await until(() => !document.querySelector('[data-revert]') && document.querySelector('[data-cell="blind"]')?.dataset.status === 'evaluated', null, 60000))) fail(where, 'reverting did not restore the shipped document');
+          // offline: the lab is in the page; a forced re-evaluation computes with no network
+          await bc.setOffline(true);
+          await bp.click('[data-reevaluate="search"]');
+          if (!(await until(() => /computed/.test(document.querySelector('[data-cell="search"] [data-cell-origin]')?.textContent ?? '')
+            && document.querySelector('[data-cell="search"]')?.dataset.status === 'evaluated'))) fail(where, 'no re-evaluation offline');
+          await bc.setOffline(false);
+          // the keyboard: Ctrl+Enter in a Rhai editor evaluates its cell
+          await bp.click('[data-cell="metrics"] .cm-content');
+          await bp.keyboard.press('End');
+          await bp.keyboard.type(' ');
+          await bp.keyboard.press('Control+Enter');
+          if (!(await until(() => /computed/.test(document.querySelector('[data-cell="metrics"] [data-cell-origin]')?.textContent ?? '')))) fail(where, 'Ctrl+Enter did not evaluate');
+          // the toolbar: Export and Evidence download, Share opens, Update lock and Cancel leave
+          // nothing running, Reset forgets every result
+          for (const [button, name] of [['[data-export]', /\.livemd$/], ['[data-evidence]', /\.evidence\.json$/]]) {
+            const [dl] = await Promise.all([bp.waitForEvent('download', { timeout: 30000 }), bp.click(button)]);
+            if (!name.test(dl.suggestedFilename())) fail(where, `${button} downloaded ${dl.suggestedFilename()}`);
+          }
+          await bp.click('[data-share-toggle]');
+          if (!(await bp.isVisible('[data-share] form'))) fail(where, 'Share did not open');
+          await bp.click('[data-update-lock]');
+          await bp.click('[data-evaluate-all]');
+          await bp.click('[data-cancel]');
+          if (!(await until(() => ![...document.querySelectorAll('[data-cell]')].some((c) => c.dataset.status === 'running'), null, 30000))) fail(where, 'Cancel left a cell running');
+          await bp.click('[data-reset]');
+          if (!(await until(() => [...document.querySelectorAll('[data-cell]')].every((c) => ['ready', 'not_evaluated'].includes(c.dataset.status)), null, 30000))) fail(where, 'Reset kept results');
+          // Source, Apply: a document with a package, its Smart Cell, and a link that must not survive
+          await bp.goto(`${base}#/book/new`, { waitUntil: 'load' });
+          await until(() => document.querySelector('[data-source-toggle]'), null, 30000);
+          await bp.click('[data-source-toggle]');
+          await bp.fill('[data-source] textarea', [
+            '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Packaged', '',
+            'A [link](javascript:alert(1)) that must render as text.', '', '## Square', '',
+            '<!-- algoglyph:{"cell":"square","kind":"package"} -->', '', '```rhai', '//! # Square', '//!', '//! A number squared.',
+            'fn example() { #{ x: 3 } }', 'fn run(i) { #{ y: i.x * i.x } }', 'fn check(i, o) { o.y == i.x * i.x }', '```', '',
+            '<!-- algoglyph:{"cell":"nine","kind":"smart","capability":"user.square","version":1} -->', '', '```json', '{"x": 9}', '```', '',
+          ].join('\n'));
+          await bp.click('[data-source] button:has-text("Apply")');
+          if (await bp.evaluate(() => document.querySelectorAll('a[href^="javascript"]').length)) fail(where, 'a javascript: link was rendered');
+          await bp.click('[data-evaluate-all]');
+          if (!(await cellsAre('evaluated'))) fail(where, 'the package and its Smart Cell did not evaluate in the browser');
+          if ((await bp.textContent('[data-cell="nine"] [data-readout="y"] dd'))?.trim() !== '81') fail(where, 'user.square(9) is not 81');
+          await bp.click('[data-revert]');
+          // the runbook waits for approval, then runs the laboratory and reports
+          await bp.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
+          await bp.click('[data-run-runbook]');
+          if (!(await until(() => document.querySelector('[data-step="run-the-experiment"]')?.dataset.stepStatus === 'awaiting_approval'))) fail(where, 'the runbook did not wait for approval');
+          await bp.click('[data-approve="run-the-experiment"]');
+          await bp.click('[data-run-runbook]');
+          if (!(await until(() => /Runbook passed/.test(document.querySelector('[data-runbook-report]')?.textContent ?? '')))) fail(where, `runbook: ${await bp.textContent('[data-runbook-report]')}`);
+          await axe(bp, `${where} runbook`);
+          // every capability is a Smart Cell; one runs from its derived controls
+          await bp.goto(`${base}#/book`, { waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6, null, 30000))) fail(where, 'the index lists no Smart Cells');
+          await axe(bp, `${where} index`);
+          // every Academy topic leads to a working example: its document opens and its section exists
+          const topics = await bp.evaluate(() => [...document.querySelectorAll('[data-academy-link]')].map((x) => [x.dataset.academyLink, x.getAttribute('href')]));
+          if (topics.length < 10) fail(where, `${topics.length} Academy topics`);
+          for (const [id, href] of topics) {
+            await bp.goto(`${base}${href}`, { waitUntil: 'load' });
+            const section = new URLSearchParams(href.split('?')[1] ?? '').get('section');
+            const ok = await until((sec) => document.querySelectorAll('[data-cell]').length > 0
+              && (!sec || document.getElementById(`sec-${sec}`)), section, 30000);
+            if (!ok) fail(where, `Academy ${id}: ${href} shows no working example`);
+          }
+          await bp.goto(`${base}#/book`, { waitUntil: 'load' });
+          await until(() => document.querySelectorAll('[data-capability]').length >= 6, null, 30000);
+          await bp.click('[data-open-cell="algoglyph.euclid-gcd"]');
+          await until(() => document.querySelector('[data-smart-form]'), null, 30000);
+          await bp.fill('[data-param="a"]', '1071');
+          await bp.press('[data-param="a"]', 'Tab');
+          await bp.click('[data-evaluate-all]');
+          if (!(await until(() => document.querySelector('[data-readout="gcd"] dd')?.textContent !== undefined
+            && document.querySelector('[data-cell]')?.dataset.status === 'evaluated'))) fail(where, 'the Euclid Smart Cell did not evaluate');
+          // a gist: previewed untrusted, refused on a wrong digest
+          const text = readFileSync(resolve('livebooks/pathfinding-laboratory.livemd'), 'utf8');
+          const digest = `sha256:${createHash('sha256').update(text).digest('hex')}`;
+          const gid = 'a'.repeat(32);
+          const rev = 'b'.repeat(40);
+          await bp.route('https://api.github.com/gists/**', (r) => r.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify({ id: gid, owner: { login: 'someone' }, history: [{ version: rev }], files: { 'lab.livemd': { filename: 'lab.livemd', content: text, size: text.length } } }),
+          }));
+          await bp.goto(`${base}#/book/gist/${gid}/${rev}`, { waitUntil: 'load' });
+          if (!(await until(() => /names no digest/.test(document.querySelector('[data-book-page]')?.textContent ?? ''), null, 30000))) fail(where, 'a link with no digest was not refused');
+          await bp.goto(`${base}#/book/gist/${gid}/${rev}?digest=sha256:${'0'.repeat(64)}`, { waitUntil: 'load' });
+          if (!(await until(() => /refused/.test(document.querySelector('[data-book-page]')?.textContent ?? ''), null, 30000))) fail(where, 'a wrong digest was not refused');
+          await bp.goto(`${base}#/book/gist/${gid}/${rev}?digest=${digest}`, { waitUntil: 'load' });
+          if (!(await until(() => document.querySelector('[data-trust]'), null, 30000))) fail(where, 'an imported gist was not a preview');
+          if (!(await cellsAre('blocked'))) fail(where, 'an untrusted import is not blocked');
+          await axe(bp, `${where} gist preview`);
+          await bp.click('[data-trust]');
+          await bp.click('[data-evaluate-all]');
+          if (!(await cellsAre('evaluated'))) fail(where, 'a trusted import did not evaluate');
+          await bp.unroute('https://api.github.com/gists/**');
+        } catch (e) {
+          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+        }
+        await bc.close();
+      }
       if (section('flow') && first) {
         const where = `${label} flow`;
         log(where);
@@ -534,7 +1081,11 @@ try {
           .then(() => true, () => false);
         if (!back) fail(where, 'Undo did not restore the fit');
         // a refused connection: a spectrum in Hz into a chart of a signal in seconds
+        // A goto that changes only the hash keeps the fit's document: its settled badges and its R²
+        // cell answered the waits below before the spectrum rendered (PR #37 shard 1/4, light
+        // 390px). A reload gives the spectrum a fresh document, so both waits read only its own.
         await p.goto(`${base}#/flow?preset=spectrum`, { waitUntil: 'load' });
+        await p.reload({ waitUntil: 'load' });
         await settled();
         // negative control: this example renders no R², so the wait above must report it missing
         if (await r2Ready(2000)) fail(where, 'the R² wait passed on a page that renders no R²');
@@ -559,10 +1110,7 @@ try {
           .then(() => true, () => false);
         if (!ran) fail(where, 'the attached table did not reach the chart');
         await p.waitForTimeout(500);
-        const link = await p.evaluate(() => {
-          const g = new URLSearchParams(location.hash.split('?')[1] ?? '').get('g') ?? '';
-          try { return atob(g.replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; }
-        });
+        const link = await linkText(p);
         if (!link.includes('"unit":"m"')) fail(where, 'the link does not carry the approved schema');
         // the inspector with a node's controls open (a form of its own) passes axe too
         await axe(p, `${where} inspector`);
@@ -596,6 +1144,255 @@ try {
         const listed = await p.evaluate(() => document.querySelectorAll('[data-flow-coverage="inferred"]').length);
         if (listed !== levels.inferred) fail(where, `${listed} inferred entries listed, the tally says ${levels.inferred}`);
         await axe(p, `${where} coverage`);
+        await auditFlowLink({ p, browser, base, where: `${where} link`, fail, viewport: { width: w, height: h }, colorScheme: theme, newPage: page });
+      }
+
+      // where the charts sit (src/core/layout.ts): in every layout the page passes axe without
+      // overflow; beside and over show the canvas and its first chart at once, in full screen too;
+      // the choice survives a reload and C cycles it. A fresh context, so no other section's
+      // storage decides the default, and none of this one's leaks into theirs.
+      if (section('layout') && first) {
+        const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
+        await lc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        const lp = await page(lc, `${label} layout`);
+        const lab = labs.find((l) => l.id === 'sorting') ?? labs[0];
+        const subjects = [`#/p/fibonacci-sphere?seed=4242`, ...(lab ? [`#/lab/${lab.id}?seed=4242`] : [])];
+        const layoutOf = () => lp.evaluate(() => document.getElementById('plate-view')?.dataset.layout);
+        const charted = () => lp.waitForFunction(() => [...document.querySelectorAll('[data-chart]')]
+          .some((c) => c.querySelector('canvas') && c.getBoundingClientRect().height > 0), null, { timeout: READOUT_MS, polling: 200 })
+          .then(() => true, () => false);
+        // the canvas and the first chart, after the canvas is brought to the top of the viewport
+        const together = () => lp.evaluate(() => {
+          const card = document.getElementById('stage-card');
+          const full = document.fullscreenElement;
+          if (full) full.scrollTop += card.getBoundingClientRect().top - 16;
+          else window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - 72 });
+          const inside = (r) => r.width > 0 && r.height > 0 && r.top >= -1 && r.left >= -1
+            && r.bottom <= window.innerHeight + 1 && r.right <= window.innerWidth + 1;
+          const canvas = document.querySelector('#stage canvas')?.getBoundingClientRect();
+          const chart = [...document.querySelectorAll('[data-chart]')].find((c) => c.getBoundingClientRect().height > 0);
+          if (!canvas || !chart) return { ok: false, why: 'no canvas or no chart' };
+          // an overlay scrolls its charts: what shows of the chart is its part inside the overlay
+          const box = document.getElementById('charts').getBoundingClientRect();
+          const r = chart.getBoundingClientRect();
+          const seen = { top: Math.max(r.top, box.top), bottom: Math.min(r.bottom, box.bottom),
+            left: Math.max(r.left, box.left), right: Math.min(r.right, box.right) };
+          seen.width = seen.right - seen.left;
+          seen.height = seen.bottom - seen.top;
+          return { ok: inside(canvas) && inside(seen) && seen.height >= 80,
+            why: `canvas ${Math.round(canvas.top)}..${Math.round(canvas.bottom)}, chart ${Math.round(seen.top)}..${Math.round(seen.bottom)} of ${window.innerHeight}` };
+        });
+        // the charts never cover the readouts, parameters and links of the side column, nor the
+        // article under the grid: at several scroll offsets of the page (or of the full-screen
+        // container), no point inside their visible part hits the charts
+        const covered = () => lp.evaluate(async () => {
+          const box = document.fullscreenElement ?? document.scrollingElement;
+          const hits = [];
+          const span = box.scrollHeight - box.clientHeight;
+          for (const y of [0, 400, 800, span / 2, span]) {
+            box.scrollTop = Math.max(0, Math.min(span, y));
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            for (const el of document.querySelectorAll('#plate-view > :not(.plate-main):not(.plate-charts)')) {
+              const s = el.getBoundingClientRect();
+              const top = Math.max(s.top, 0);
+              const bottom = Math.min(s.bottom, window.innerHeight);
+              for (let i = 1; i < 8 && bottom > top && s.width > 0; i++) {
+                for (let j = 1; j < 5; j++) {
+                  const px = s.left + (s.width * j) / 5;
+                  const py = top + ((bottom - top) * i) / 8;
+                  if (document.elementFromPoint(px, py)?.closest('#charts')) hits.push(`scroll ${Math.round(box.scrollTop)}: (${Math.round(px)}, ${Math.round(py)})`);
+                }
+              }
+            }
+          }
+          box.scrollTop = 0;
+          return hits;
+        });
+        // over: the overlay starts at the canvas's top edge and ends inside the canvas
+        const onCanvas = () => lp.evaluate(() => {
+          const c = document.getElementById('stage').getBoundingClientRect();
+          const o = document.getElementById('charts').getBoundingClientRect();
+          const ok = o.top >= c.top - 1 && o.top <= c.top + 16 && o.bottom <= c.bottom + 1;
+          return { ok, why: `overlay ${Math.round(o.top)}..${Math.round(o.bottom)}, canvas ${Math.round(c.top)}..${Math.round(c.bottom)}` };
+        });
+        for (const [si, route] of subjects.entries()) {
+          const where = `${label} layout ${route.split('?')[0]}`;
+          log(where);
+          await lp.goto(`${base}${route}`, { waitUntil: 'load' });
+          await lp.evaluate(() => localStorage.removeItem('chart-layout'));
+          await lp.reload({ waitUntil: 'load' });
+          const want = desktop ? 'beside' : 'below';
+          if (await layoutOf() !== want) fail(where, `the default layout is ${await layoutOf()}, not ${want} at ${w}px`);
+          if (!(await charted())) { fail(where, 'no chart was published'); continue; }
+          for (const l of ['beside', 'over', 'below']) {
+            await lp.click(`[data-layout-choice="${l}"]`);
+            // the stage remounts at a new width after its 200 ms debounce; let it settle
+            await lp.waitForTimeout(900);
+            if (await layoutOf() !== l) fail(where, `choosing ${l} left the layout ${await layoutOf()}`);
+            const pressed = await lp.getAttribute(`[data-layout-choice="${l}"]`, 'aria-pressed');
+            if (pressed !== 'true') fail(where, `${l} is chosen but not aria-pressed`);
+            if (!(await charted())) fail(where, `${l}: the chart is not drawn`);
+            await overflow(lp, `${where} ${l}`);
+            if (si === 0) await axe(lp, `${where} ${l}`);
+            if (desktop && l !== 'below') {
+              const t = await together();
+              if (!t.ok) fail(where, `${l}: the canvas and the chart are not in view at once (${t.why})`);
+            }
+            if (l === 'over') {
+              const o = await onCanvas();
+              if (!o.ok) fail(where, `over: the overlay leaves the canvas (${o.why})`);
+            }
+            const hits = await covered();
+            if (hits.length) fail(where, `${l}: the charts cover the side column at ${hits.length} point(s), first ${hits[0]}`);
+            if (SHOTS && desktop && si === 0) await lp.screenshot({ path: join(SHOTS, `layout-${theme}-${l}.png`) });
+          }
+          // full screen (F) holds the canvas and its charts together
+          if (desktop) {
+            for (const l of ['beside', 'over']) {
+              await lp.click(`[data-layout-choice="${l}"]`);
+              await charted();
+              await lp.evaluate(() => document.activeElement?.blur());
+              await lp.keyboard.press('f');
+              const full = await lp.waitForFunction(() => document.fullscreenElement?.id === 'plate-view', null, { timeout: 5000 })
+                .then(() => true, () => false);
+              if (!full) { fail(where, `${l}: F did not put the plate and its charts in full screen`); continue; }
+              await lp.waitForTimeout(900);
+              await charted();
+              const t = await together();
+              if (!t.ok) fail(where, `${l} in full screen: the canvas and the chart are not in view at once (${t.why})`);
+              if (l === 'over') {
+                const o = await onCanvas();
+                if (!o.ok) fail(where, `over in full screen: the overlay leaves the canvas (${o.why})`);
+              }
+              const hits = await covered();
+              if (hits.length) fail(where, `${l} in full screen: the charts cover the side column at ${hits.length} point(s), first ${hits[0]}`);
+              await lp.evaluate(() => document.exitFullscreen());
+              await lp.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+            }
+          if (si > 0) continue;
+          // over collapses to its header and opens again
+          await lp.click('[data-layout-choice="over"]');
+          const shown = (state) => lp.waitForSelector('#charts-body', { state, timeout: 5000 }).then(() => true, () => false);
+          await lp.click('[data-charts-toggle]');
+          if (!(await shown('hidden'))) fail(where, 'Hide left the charts over the canvas');
+          await lp.click('[data-charts-toggle]');
+          if (!(await shown('visible'))) fail(where, 'Show did not bring the charts back');
+          // the choice is this browser's, so it survives a reload
+          await lp.reload({ waitUntil: 'load' });
+          if (await layoutOf() !== 'over') fail(where, `after a reload the layout is ${await layoutOf()}, not over`);
+          // C cycles beside, over, below (once a chart exists: without one C does nothing)
+          await charted();
+          await lp.evaluate(() => document.activeElement?.blur());
+          for (const next of ['below', 'beside', 'over']) {
+            await lp.keyboard.press('c');
+            if (await layoutOf() !== next) fail(where, `C gave ${await layoutOf()}, not ${next}`);
+          }
+          }
+        }
+        // a plate that publishes no chart has no layout to choose: no group, and C changes nothing
+        // (at 1024..1279 px a change would remount the canvas for no chart at all)
+        {
+          const where = `${label} layout #/p/action-plan`;
+          const url = `${base}#/p/action-plan?seed=4242`;
+          await lp.goto(url, { waitUntil: 'load' });
+          // a hash change keeps the previous page's canvas and readouts until this plate mounts:
+          // wait for this plate's own canvas, not for any canvas
+          const title = live.find((e) => e.id === 'action-plan')?.title ?? '';
+          await lp.waitForFunction((t) => document.querySelector('#stage canvas')?.getAttribute('aria-label')?.startsWith(`${t}:`),
+            title, { timeout: READOUT_MS, polling: 200 }).catch(() => fail(where, 'the plate did not mount'));
+          await readout(lp, where, url);
+          const hidden = await lp.waitForSelector('[data-layout-choice="beside"]', { state: 'hidden', timeout: 5000 })
+            .then(() => true, () => false);
+          if (!hidden) {
+            const titles = await lp.evaluate(() => [...document.querySelectorAll('#charts h2')].map((x) => x.textContent).join(', '));
+            fail(where, `the layout group shows on a plate without charts (charts: ${titles})`);
+          }
+          const before = await layoutOf();
+          await lp.evaluate(() => document.activeElement?.blur());
+          await lp.keyboard.press('c');
+          if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
+        }
+        await lc.close();
+      }
+
+      // offline (docs/ARCHITECTURE.md#offline): the first visit installs the service worker; then
+      // the context goes offline and the site's own server stops, so a cold reload has nothing but
+      // the worker's cache: the landing page, a plate on the wasm kernels and a livebook on the lab
+      // module render with readouts and no console error. Its own context and server, so no other
+      // section runs under this worker or without the network.
+      if (section('offline') && first) {
+        const where = `${label} offline`;
+        log(where);
+        const { srv, url: ob } = await listen();
+        const oc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference' });
+        await oc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        const op = await page(oc, where);
+        const until = (fn, arg, timeout = READOUT_MS) => op.waitForFunction(fn, arg, { timeout, polling: 200 }).then(() => true, () => false);
+        const plate = live.find((e) => e.id === 'maze-runner') ?? live.find((e) => e.id === 'pathfinding-compare') ?? live[0];
+        try {
+          await op.goto(ob, { waitUntil: 'load' });
+          const revision = readFileSync(join(DIST, 'revision.txt'), 'utf8').trim();
+          const installed = await op.evaluate(async (ms) => {
+            const timeout = new Promise((r) => setTimeout(() => r(null), ms));
+            const reg = await Promise.race([navigator.serviceWorker.ready, timeout]);
+            if (!reg) return null;
+            if (!navigator.serviceWorker.controller) {
+              await Promise.race([new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), timeout]);
+            }
+            const names = await caches.keys();
+            const urls = Object.fromEntries(await Promise.all(names.map(async (n) => [n, (await (await caches.open(n)).keys()).map((q) => new URL(q.url).pathname.slice(1))])));
+            return { scope: reg.scope, controlled: Boolean(navigator.serviceWorker.controller), names, urls };
+          }, 120000);
+          if (!installed) throw new Error('no service worker became active');
+          if (installed.scope !== ob) fail(where, `the worker's scope is ${installed.scope}, not the base ${ob}`);
+          if (!installed.controlled) fail(where, 'the worker does not control the page');
+          const own = `algoglyph-offline-${revision}`;
+          const cached = installed.urls[own] ?? [];
+          if (!installed.names.includes(own)) fail(where, `no cache ${own}: ${installed.names.join(', ')}`);
+          // every hashed asset of this build, and the files the page asks for by name
+          const assets = readdirSync(join(DIST, 'assets')).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`);
+          const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
+          if (missing.length) fail(where, `${missing.length} file(s) not precached: ${missing.slice(0, 5).join(', ')}`);
+          if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
+          await new Promise((r) => { srv.close(r); srv.closeAllConnections(); });
+          await oc.setOffline(true);
+          // the landing page, reloaded cold
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-journey]').length > 0
+            && [...document.querySelectorAll('main [data-thumb] img')].some((i) => i.getAttribute('src')?.startsWith('data:image'))))) {
+            fail(where, 'the landing page rendered no journey or thumbnail offline');
+          }
+          // a plate, reloaded cold on its own route
+          const plateUrl = `${ob}#/p/${plate.id}`;
+          await op.goto(plateUrl);
+          await op.reload({ waitUntil: 'load' });
+          await readout(op, `${where} ${plate.id}`, plateUrl);
+          // the livebooks: the index reads capabilities.json, the laboratory computes on the lab
+          await op.goto(`${ob}#/book`);
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6))) {
+            // the grid says why: still reading the manifest, or the error it could not read it with
+            const said = await op.evaluate(() => document.querySelector('[data-smart-cells]')?.textContent?.trim() ?? 'no grid');
+            fail(where, `#/book lists no Smart Cells offline: ${said.slice(0, 160)}`);
+          }
+          await op.goto(`${ob}#/book/pathfinding-laboratory`);
+          await op.reload({ waitUntil: 'load' });
+          if (!(await until(() => document.querySelectorAll('[data-cell]').length > 0))) fail(where, 'the laboratory did not open offline');
+          await op.click('[data-evaluate-all]');
+          if (!(await until(() => {
+            const cells = [...document.querySelectorAll('[data-cell]')];
+            return cells.length > 0 && cells.every((c) => c.dataset.status === 'evaluated');
+          }, null, 120000))) fail(where, 'the laboratory did not evaluate offline');
+          if (!(await op.evaluate(() => document.querySelectorAll('[data-assertion]').length))) fail(where, 'the laboratory published no assertion offline');
+          await overflow(op, where);
+        } catch (e) {
+          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+        }
+        await oc.close();
+        if (srv.listening) srv.close();
+      }
+      if (section('workflow') && first) {
+        await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });
       }
       await context.close();
     }

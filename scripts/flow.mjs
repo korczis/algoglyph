@@ -10,6 +10,8 @@
 //   npm run flow -- run <file|->           run it; each node's status and summarised outputs (exit 1 on a failed node)
 //   npm run flow -- kernel <id> <file|-> [--trace]   one catalogue kernel on your data (graph: {n, edges, s, t, side?, params?}; any other: its data form, e.g. knapsack {weights, values, capacity}, simplex {A, b, c})
 //   npm run flow -- kernels                the kernels `kernel` reads caller data for, with the shape each reads
+//   npm run flow -- link <encode|decode|inspect|hash|verify> <file|-|url> [--no-ui] [--pinned] [--codec j|d] [--run] [--base <url>]   a workflow link (docs/rfc/0002-flowlink-v2.md): encode a document, decode a link, inspect or hash either, verify a link by running it (exit 1 when refused or not reproduced)
+//   npm run flow -- sizes [--markdown|--timings]   every example's size as a version 1 and a version 2 link, measured by the encoders (--timings adds this machine's encode, decode and hash times)
 //   npm run flow -- serve                  one long-lived process: a JSON request per stdin line, a JSON answer per stdout line
 //   npm run flow -- help
 //
@@ -26,6 +28,8 @@ const [cmd = 'help', ...rest] = process.argv.slice(2);
 const opt = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
 async function input(arg) {
   if (!arg) throw new Error(`${cmd} needs a graph file, or - for standard input`);
+  // a link is its own input: a whole URL or a #/flow query, never a path
+  if (cmd === 'link' && /#\/flow\?|^g=/.test(arg)) return arg;
   if (arg !== '-') return readFileSync(resolve(process.cwd(), arg), 'utf8');
   let text = '';
   for await (const chunk of process.stdin) text += chunk;
@@ -34,7 +38,8 @@ async function input(arg) {
 /**
  * One process for many requests (a planner that replans): each stdin line is a JSON request
  * {id?, cmd, ...}, answered by one stdout line {id, ...answer}. cmd is one of: kernel (kernel,
- * input, trace?), kernels, check (graph), run (graph), nodes, coverage (level?), preset (preset?).
+ * input, trace?), kernels, check (graph), run (graph), nodes, coverage (level?), preset (preset?),
+ * link (sub, input, options?), sizes (base?).
  * A request that fails is answered {id, ok: false, errors}; the process keeps serving until stdin closes.
  */
 async function serve(cli) {
@@ -48,7 +53,9 @@ async function serve(cli) {
       case 'nodes': return { ok: true, nodes: cli.nodes() };
       case 'coverage': return { ok: true, ...cli.entries(q.level) };
       case 'preset': return { ok: true, preset: cli.preset(q.preset) };
-      default: return { ok: false, errors: [`unknown cmd ${q.cmd}; one of kernel, kernels, check, run, nodes, coverage, preset`] };
+      case 'link': return cli.link(String(q.sub), text(q.input ?? ''), q.options ?? {});
+      case 'sizes': return { ok: true, sizes: cli.linkSizes(q.base) };
+      default: return { ok: false, errors: [`unknown cmd ${q.cmd}; one of kernel, kernels, check, run, nodes, coverage, preset, link, sizes`] };
     }
   };
   const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
@@ -69,7 +76,7 @@ const print = (v) => process.stdout.write(`${typeof v === 'string' ? v : JSON.st
 // not read yet, cutting any answer past the pipe's buffer (64 KiB) mid-JSON, so the exit status is
 // set with process.exitCode and the event loop is left to drain.
 if (cmd === 'help' || cmd === '--help') {
-  print(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 16).map((l) => l.slice(3)).join('\n'));
+  print(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 18).map((l) => l.slice(3)).join('\n'));
 } else {
 const vite = await createServer({ root: ROOT, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
 let code = 0;
@@ -83,6 +90,13 @@ try {
     case 'kernel': { const r = await cli.runKernel(rest[0], await input(rest[1]), { trace: rest.includes('--trace') }); print(r); code = r.ok ? 0 : 1; break; }
     case 'kernels': print(await cli.runnable()); break;
     case 'serve': code = await serve(cli); break;
+    case 'link': {
+      const r = await cli.link(rest[0] ?? '', await input(rest[1]), {
+        ui: !rest.includes('--no-ui'), pinned: rest.includes('--pinned'), run: rest.includes('--run'), codec: opt('--codec'), base: opt('--base'),
+      });
+      print(r); code = r.ok ? 0 : 1; break;
+    }
+    case 'sizes': print(rest.includes('--markdown') ? cli.sizesMarkdown() : cli.linkSizes(opt('--base'), undefined, rest.includes('--timings'))); break;
     case 'run': { const r = await cli.run(await input(rest[0])); print(r); code = r.ok ? 0 : 1; break; }
     default: throw new Error(`unknown command ${cmd}; try: npm run flow -- help`);
   }

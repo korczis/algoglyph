@@ -33,6 +33,7 @@
     "flow": "node scripts/flow.mjs"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/alpinejs": "3.17.0",
     "@types/node": "22.20.5",
@@ -46,8 +47,17 @@
     "yaml": "2.9.1"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@lezer/highlight": "1.2.5",
     "alpinejs": "3.17.5",
     "echarts": "6.1.0",
+    "fflate": "0.8.4",
     "flowbite": "4.0.2",
     "p5": "2.3.4",
     "three": "0.187.0"

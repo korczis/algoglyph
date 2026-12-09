@@ -155,3 +155,21 @@ nodes:
       - { id: replication, title: Replication and consensus, summary: Many copies that agree, eventually or by vote. }
       - { id: flow-control, title: Flow control, summary: Rates, retries, breakers and locks that keep a system polite. }
       - { id: integrity, title: Integrity, summary: Hashes, trees and chains that make tampering visible. }
+
+  - id: rendering
+    title: Rendering and 3D
+    summary: Light carried from a 3D scene to the pixels of a picture, every pixel computed on the page by rays cast, traced, sampled or marched.
+    children:
+      - { id: ray-casting, title: Ray casting and acceleration, summary: The nearest surface along a ray, and the hierarchies that find it without testing everything. }
+      - { id: ray-tracing, title: Recursive ray tracing, summary: Mirrors, glass and shadows followed ray by ray, to a depth. }
+      - { id: global-illumination, title: Path tracing, summary: The rendering equation estimated by Monte Carlo, light bouncing until it is absorbed. }
+      - { id: ray-marching, title: Ray marching, summary: Stepping along a ray by the distance to the nearest surface, through implicit shapes and fractals. }
+
+  - id: motion
+    title: Human motion
+    summary: The body as a camera sees it — landmarks and the angles between them, the noise they carry, a movement filtered, counted, timed and graded, and the mechanics of sequencing and impact behind it.
+    children:
+      - { id: kinematics, title: Joints and landmarks, summary: Angles measured from tracked points, and what landmark noise and a body turned from the camera do to them. }
+      - { id: tracking, title: Tracking and counting, summary: Smoothing a landmark's path without losing the movement, and turning a noisy joint angle into counted repetitions. }
+      - { id: striking, title: Sequencing and impact, summary: The kinetic chain that builds a punch's speed from hips to fist, and the collision that ends it. }
+      - { id: grading, title: Timing and grading, summary: Reaction times read from a camera, and a movement compared with a template whatever its tempo. }

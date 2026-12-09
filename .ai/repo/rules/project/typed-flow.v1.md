@@ -33,6 +33,15 @@ that patches a value in place, a node that re-implements a kernel "just for the 
 - A node that computes calls an existing kernel or shared helper; a node's numbers are tested
   against an independent reference (rule `project.no-fake-science`).
 - A reader's table stays out of the document and every link (rule `project.user-data-stays-local`).
+- A link of either version is read only by `decodeLink()` (`src/flow/link.ts`), which bounds and
+  checks it and ends in `parseGraph()`; a refused link names its reason and is never opened as
+  another workflow. A link is written only from the canonical parts of `src/flow/canon.ts`, in
+  which a card's position is never part of what is computed (ADR 0014).
+- A link's compressed part inflates into a buffer bounded by the document's byte limit; the
+  codec (compressor version, options, dictionary) is frozen under its letter, and a change is a
+  new letter. A content hash is SHA-256 of a canonical text. A reproducibility level is derived
+  by `assess()` (`src/flow/repro.ts`); "verified" is said only after a run reproduced, bit for
+  bit, the outputs a link recorded.
 - Kernels reach the flow by derivation (RFC §5): one adapter per engine turns every live entry of
   that engine into a choice of one family node, read from the catalogue; no list of kernel ids
   is written in code. An adapter states what it refuses and why.
@@ -63,17 +72,17 @@ stochastic kernel reporting its engine's own measurement, every selection kernel
 copy) `test/flow-obligations.test.ts` (an engine adapter without a test that runs its node, or
 without a derived row in the RFC's migration matrix; a command-line command missing from its help
 or from docs/ARCHITECTURE.md; a kernel with a data form that `test/flow-cli.test.ts` never runs), `test/flow-cli.test.ts` (the command line accepts and refuses exactly what the
-editor does and exits non-zero on a refusal) or `test/flow-boundaries.test.ts` (DOM, network, storage and markup
+editor does and exits non-zero on a refusal) `test/flow-canon.test.ts` (a listing in another order or a moved card changes the canonical execution; a changed parameter, state or relevant seed does not), `test/flow-link.test.ts` (a frozen version 1 link stops opening, a version 2 link does not round-trip, a malformed or hostile link is accepted or repaired, a table value reaches a link), `test/flow-link-hardening.test.ts` (a query past the limit is parsed, an unread key or an off-step override passes unreported, a version 1 link drops an override, a payload has two tokens), `test/flow-identity.test.ts` (codec d writes other bytes than the frozen ones or another inflater reads other text, a decompression bomb is inflated, a damaged link opens, a hash is not SHA-256 of its canonical text or moves when it should not, a level is claimed that no run or reference supports, `docs/flowlink-sizes.md` is not what the encoders measure) or `test/flow-boundaries.test.ts` (DOM, network, storage and markup
 boundaries; views write only intents). `node scripts/audit-ui.mjs` fails its `flow` section when
 an example does not run or a node fails, a refused connection is drawn or not explained, a
 keyboard move does not change the fit or Undo does not restore it, a request leaves the page
-while a table is attached, the link carries a table value, a derived node offers fewer than two
+while a table is attached, the link carries a table value, the editor does not write a version 2 link or a clean browser context does not reopen it to the same parameters and counts, Copy link leaves anything but the link on the clipboard, a refused link raises no alert, runs a node or is replaced in the address bar before the reader acts, a frozen run link is not replayed and said verified or a changed one is not said to differ, a link past the budget is copied, a derived node offers fewer than two
 kernels or a chosen one does not run or link its plate, the coverage panel lists other than its
 tally, or axe finds a violation. Each blocks
 `npm run verify` and CI.
 
 # Verification
 
-`npx vitest run test/flow-graph.test.ts test/flow-runtime.test.ts test/flow-derive.test.ts test/flow-boundaries.test.ts`
+`npx vitest run test/flow-graph.test.ts test/flow-runtime.test.ts test/flow-derive.test.ts test/flow-boundaries.test.ts test/flow-canon.test.ts test/flow-link.test.ts test/flow-link-hardening.test.ts test/flow-identity.test.ts`
 and `node scripts/audit-ui.mjs --only flow`; a reviewer checks that a new node adapts an
 existing kernel and cites its reference test.

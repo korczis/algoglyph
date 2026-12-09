@@ -9,10 +9,15 @@ import { defaultParams, EVENT_CAP, trace as graphTrace, work as graphWork, type 
 import { trace as gridTrace, type GridKernel } from '../engines/grid/trace';
 import { kernelLoader } from '../registry';
 import { coverage, tally, type Coverage, type Level } from './derive';
-import { check, parseGraph, serialiseGraph } from './graph';
+import { BUILD } from './build';
+import { check, decodeGraph, encodeGraph, LIMITS, parseGraph, SCHEMA, serialiseGraph, type GraphDoc, type NodeInstance } from './graph';
+import { capabilities, contractHash, executionHash, identity } from './identity';
+import { decodeLink, encodeLink, URL_BUDGET, type LinkOptions } from './link';
+import { assess, referenceOf } from './repro';
 import type { Registry } from './node';
 import { ADAPTERS, DECLARED, REGISTRY } from './nodes';
-import { PRESETS } from './presets';
+import { instance, layout, PRESETS } from './presets';
+import { mulberry32 } from '../core/random';
 import { Runtime, type SideData } from './runtime';
 import { show, type Value } from './types';
 
@@ -96,6 +101,189 @@ export async function run(text: string, side: SideData = () => undefined, reg: R
       };
     }),
   };
+}
+
+/** Where the site is served: the base a printed link starts with unless the caller names another. */
+export const SITE = 'https://korczis.github.io/algoglyph/';
+
+export interface LinkCliOptions {
+  /** Leave the card positions out of the link. */
+  ui?: boolean;
+  /** Leave defaults out and name their digest (link.ts `pinned`). */
+  pinned?: boolean;
+  /** Restrict the codecs (`j`, `d`); default: the shortest. */
+  codec?: string;
+  /** Run the graph and write a reproducible run link (repro.ts). */
+  run?: boolean;
+  base?: string;
+}
+
+type Opened = { ok: true; doc: GraphDoc; from: 'document' | 'link'; link?: Extract<ReturnType<typeof decodeLink>, { ok: true }>; query?: string }
+  | { ok: false; code: string; errors: string[] };
+
+/** A graph from what a caller hands over: an exported document, a whole URL, or a `#/flow` query. */
+function opened(text: string, reg: Registry): Opened {
+  const t = text.trim();
+  if (t.startsWith('{')) {
+    const r = parseGraph(t, reg);
+    return r.ok ? { ok: true, doc: r.doc, from: 'document' } : { ok: false, code: 'graph', errors: r.errors };
+  }
+  const at = t.indexOf('#/flow?');
+  const query = at >= 0 ? t.slice(at + 7) : t.replace(/^[#?]/, '');
+  const r = decodeLink(query, reg);
+  return r.ok ? { ok: true, doc: r.doc, from: 'link', link: r, query } : { ok: false, code: r.code, errors: r.errors };
+}
+
+const hashes = (doc: GraphDoc, reg: Registry) => ({ ...identity(doc, reg), contract: contractHash(doc, reg), execution: executionHash(doc, reg) });
+
+/**
+ * The link commands (docs/rfc/0002-flowlink-v2.md): the browser's canonicalisation, codec and
+ * validator, headless. `encode` a document (or re-encode a link) as a version 2 link; `decode` a
+ * link to its document; `inspect` either: parts, sizes, identity, each node's capability and the
+ * reproducibility level; `hash` either; `verify` a link by running it and, when it carries a
+ * reference, comparing the outputs. A refusal answers `{ok: false, code, errors}`.
+ */
+export async function link(sub: string, text: string, opt: LinkCliOptions = {}, reg: Registry = REGISTRY) {
+  if (!['encode', 'decode', 'inspect', 'hash', 'verify'].includes(sub)) {
+    return { ok: false as const, code: 'usage', errors: [`unknown link command ${sub}; one of encode, decode, inspect, hash, verify`] };
+  }
+  const o = opened(text, reg);
+  if (!o.ok) return o;
+  const { doc } = o;
+  const base = opt.base ?? SITE;
+  const run = async () => new Runtime(reg).run(doc);
+  switch (sub) {
+    case 'encode': {
+      const options: LinkOptions = {
+        presentation: opt.ui !== false, defaults: opt.pinned ? 'pinned' : 'explicit',
+        ...(opt.codec ? { codecs: opt.codec.split(',') } : {}),
+      };
+      if (opt.run) {
+        const x = await run();
+        const reference = x && referenceOf(doc, reg, x, BUILD);
+        if (!reference) return { ok: false as const, code: 'run', errors: ['the graph did not finish a run here, so there is no reference to record (a node waits for data or failed)'] };
+        options.run = { reference };
+      }
+      const e = encodeLink(doc, reg, options);
+      const url = `${base}#/flow?${e.query}`;
+      return { ok: true as const, url, query: e.query, chars: url.length, budget: URL_BUDGET, withinBudget: url.length <= URL_BUDGET, parts: e.parts, identity: identity(doc, reg) };
+    }
+    case 'decode':
+      return { ok: true as const, version: o.link?.version ?? 0, defaulted: o.link?.defaulted ?? [], ignored: o.link?.ignored ?? [], document: JSON.parse(serialiseGraph(doc)) as unknown };
+    case 'hash':
+      return { ok: true as const, ...hashes(doc, reg) };
+    case 'inspect': {
+      const e = encodeLink(doc, reg);
+      return {
+        ok: true as const,
+        source: o.from, version: o.link?.version ?? null, checked: o.link?.checked ?? false,
+        nodes: doc.nodes.length, edges: doc.edges.length, seed: doc.seed,
+        chars: o.query !== undefined ? base.length + 7 + o.query.length : null,
+        canonical: { chars: base.length + 7 + e.query.length, parts: e.parts, withinBudget: base.length + 7 + e.query.length <= URL_BUDGET, budget: URL_BUDGET },
+        identity: hashes(doc, reg),
+        capabilities: capabilities(doc, reg),
+        defaulted: o.link?.defaulted ?? [], ignored: o.link?.ignored ?? [],
+        reference: o.link?.reference ?? null, inputs: o.link?.inputs ?? {},
+        build: BUILD,
+        reproducibility: assess({ doc, reg, reference: o.link?.reference, referenceInputs: o.link?.inputs, defaulted: o.link?.defaulted, build: BUILD }),
+      };
+    }
+    default: {
+      const x = await run();
+      const a = assess({ doc, reg, execution: x, reference: o.link?.reference, referenceInputs: o.link?.inputs, defaulted: o.link?.defaulted, build: BUILD });
+      const failed = x ? [...x.nodes.values()].filter((t) => t.status === 'error').map((t) => `${t.id}: ${t.reason}`) : ['the run was superseded'];
+      // a link that records a reference is verified only by reproducing it; one without is verified to run
+      const ok = failed.length === 0 && (o.link?.reference ? a.level === 'verified' : a.checks.every((c) => c.ok !== false));
+      return { ok, ...(ok ? {} : { code: 'replay', errors: [...failed, ...a.checks.filter((c) => c.ok === false).map((c) => c.text)] }), level: a.level, checks: a.checks, build: BUILD, identity: hashes(doc, reg) };
+    }
+  }
+}
+
+/**
+ * Sizes of every example in every format, from the encoders themselves: the version 1 document
+ * and token, version 2 with JSON parts, with the shortest codec, without positions, with pinned
+ * defaults. Characters of the whole URL at `base`. Nothing here is typed in.
+ */
+export function linkSizes(base: string = SITE, reg: Registry = REGISTRY, timed = false) {
+  const url = (q: string) => base.length + 7 + q.length;
+  const median = (f: () => unknown) => {
+    const ts = Array.from({ length: 15 }, () => { const t0 = performance.now(); f(); return performance.now() - t0; }).sort((a, b) => a - b);
+    return Math.round(ts[7] * 1000) / 1000;
+  };
+  return [...PRESETS.map((p) => ({ name: p.id, doc: p.build(reg) })), ...benchGraphs(reg)].map(({ name, doc: d }) => {
+    const json = serialiseGraph(d);
+    const q = (o: LinkOptions) => encodeLink(d, reg, o);
+    const best = q({});
+    return {
+      preset: name, nodes: d.nodes.length, edges: d.edges.length,
+      v1Json: new TextEncoder().encode(json).length,
+      v1Url: url(`g=${encodeGraph(d)}`),
+      v2CanonicalJson: Object.values(q({ codecs: ['j'] }).parts).reduce((n, x) => n + x.bytes, 0),
+      v2JsonUrl: url(q({ codecs: ['j'] }).query),
+      v2Url: url(best.query),
+      v2Codecs: Object.values(best.parts).map((x) => x.codec).join(''),
+      v2NoUiUrl: url(q({ presentation: false }).query),
+      v2PinnedNoUiUrl: url(q({ presentation: false, defaults: 'pinned' }).query),
+      withinBudget: url(best.query) <= URL_BUDGET,
+      // wall time on this machine, median of 15: never written into a document
+      ...(timed ? { ms: { encode: median(() => q({})), encodeJson: median(() => q({ codecs: ['j'] })), decode: median(() => decodeLink(best.query, reg)), decodeV1: median(() => decodeGraph(encodeGraph(d), reg)), hash: median(() => identity(d, reg)) } } : {}),
+    };
+  });
+}
+
+/**
+ * Graphs the examples do not reach, built from the registry with seeded values: one dominated by
+ * parameters, one by node-owned state, and one at the document's node limit.
+ */
+export function benchGraphs(reg: Registry = REGISTRY): { name: string; doc: GraphDoc }[] {
+  const rnd = mulberry32(20261208);
+  const edge = (from: string, fp: string, to: string, tp: string) => ({ from: { node: from, port: fp }, to: { node: to, port: tp } });
+  const graph = (nodes: NodeInstance[], edges: GraphDoc['edges']): GraphDoc => layout({ schema: SCHEMA, seed: 4242, nodes, edges }, reg);
+  const params = Array.from({ length: 12 }, (_, i) => [
+    instance(reg, `signal-${i + 1}`, 'signal', { f1: 1 + Math.floor(rnd() * 120), f2: 1 + Math.floor(rnd() * 120), a2: Math.round(rnd() * 20) / 20, noise: Math.round(rnd() * 20) / 20 }),
+    instance(reg, `wave-${i + 1}`, 'chart'),
+  ]);
+  const state = Array.from({ length: 12 }, (_, i) => ({
+    ...instance(reg, `points-${i + 1}`, 'points'),
+    state: { pts: Array.from({ length: 64 }, () => [Math.round((rnd() * 2 - 1) * 1000) / 1000, Math.round((rnd() * 3 - 1.5) * 1000) / 1000]) },
+  }));
+  const third = Math.floor(LIMITS.nodes / 3);
+  const limit = Array.from({ length: third }, (_, i) => [
+    instance(reg, `keys-${i + 1}`, 'keys', { n: 8 * (1 + Math.floor(rnd() * 128)) }), instance(reg, `sort-${i + 1}`, 'sort'), instance(reg, `counts-${i + 1}`, 'readout'),
+  ]);
+  return [
+    { name: 'synthetic: parameters', doc: graph(params.flat(), params.map(([a, b]) => edge(a.id, 'signal', b.id, 'a'))) },
+    { name: 'synthetic: state', doc: graph(state, []) },
+    { name: 'synthetic: node limit', doc: graph(limit.flat(), limit.flatMap(([k, s0, c]) => [edge(k.id, 'keys', s0.id, 'in'), edge(s0.id, 'counts', c.id, 'in')])) },
+  ];
+}
+
+/** docs/flowlink-sizes.md, whole: `npm run flow -- sizes --markdown`; a test refuses a stale file. */
+export function sizesMarkdown(reg: Registry = REGISTRY): string {
+  const rows = linkSizes(SITE, reg);
+  const pct = (a: number, b: number) => `${Math.round((100 * a) / b)} %`;
+  return [
+    '# FlowLink sizes',
+    '',
+    'Generated by `npm run flow -- sizes --markdown` from the encoders in `src/flow/link.ts` and',
+    '`src/flow/graph.ts`; `test/flow-identity.test.ts` refuses this file when it is stale. Every',
+    'number is the length in characters of the whole URL at',
+    `\`${SITE}\`, or a size in bytes where the column says so. The graphs are the`,
+    'editor\'s examples (`src/flow/presets.ts`) and three seeded graphs the examples do not reach',
+    '(`benchGraphs` in `src/flow/cli.ts`). Design: `docs/rfc/0002-flowlink-v2.md` §10.',
+    '',
+    '| graph | nodes | edges | v1 JSON bytes | v1 URL | v2 canonical JSON bytes | v2 URL, codec j | v2 URL, shortest codec | codecs chosen (g, p, ui) | v2 against v1 | v2 without positions | v2 without positions, pinned defaults |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |',
+    ...rows.map((r) => `| ${r.preset} | ${r.nodes} | ${r.edges} | ${r.v1Json} | ${r.v1Url} | ${r.v2CanonicalJson} | ${r.v2JsonUrl} | ${r.v2Url} | ${r.v2Codecs} | ${pct(r.v2Url, r.v1Url)} | ${r.v2NoUiUrl} | ${r.v2PinnedNoUiUrl} |`),
+    '',
+    'Reading it: codec `j` alone (JSON as base64url) is about the size of version 1, because the',
+    'parts repeat their schema ids and write every parameter. Codec `d` (raw DEFLATE primed with the',
+    'wire\'s own words) is what makes a version 2 link shorter; the encoder writes whichever token is',
+    'shorter for each part. A version 2 link also carries a sixteen-digit check (`h`), counted above.',
+    `The site shares a link of at most ${URL_BUDGET} characters (\`URL_BUDGET\`); past it the editor`,
+    'refuses to copy and points to Export JSON.',
+    '',
+  ].join('\n');
 }
 
 /** Bounds on a caller's graph: refused past them, never truncated. */

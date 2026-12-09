@@ -1,23 +1,33 @@
 import './styles/app.css';
 import Alpine from 'alpinejs';
 import 'flowbite';
-import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, figure as findFigure, lab as findLab,
+import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, facet as findFacet, facetEntries,
+  figure as findFigure, lab as findLab,
   labsUnder, linkGroups, liveCollections, node, prose, roots, routedChapters, search, source, trail, under,
-  type Chapter, type Collection, type Entry, type Figure, type Lab, type Status, type TaxNode } from './core/catalogue';
+  type Chapter, type Collection, type Entry, type Facet, type Figure, type Lab, type Status, type TaxNode,
+} from './core/catalogue';
 import { type Claim, expectationText, setupText } from './core/claims';
 import { factCards, facts, pick, spread } from './core/facts';
-import { defaults, type Chart, type ParamDef, type Params, type Plate, type Stat, type Theme } from './core/plate';
+import {
+  defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
+} from './core/plate';
+import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { parseRoute } from './core/route';
 import { optionValue, parseData, type DataError } from './core/data';
+import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
 import { DataStore, readFile } from './core/upload';
 import { ThumbQueue } from './core/thumbs';
 import type { Stage } from './core/stage';
+import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
+import { BOOKS } from './livebook/books';
 
 import type { View } from './core/route';
 import type { Studio } from './flow/studio';
+import type { BookPage } from './livebook/view';
+import type { Screen as WorkflowScreen } from './workflow/screen';
 
 const LOG_STEPS = 1000;
 
@@ -27,8 +37,11 @@ const LIVE = ENTRIES.filter((e) => e.status === 'live');
 const MOSAIC_SIZE = 9;
 // p5 and the stage load with the first plate or thumbnail, not with the catalogue pages
 const stageModule = () => import('./core/stage');
+// the running wall (#/<facet>?view=running) loads with its first visit, p5 and the stage with it
+const wallModule = () => import('./core/wall');
 // ECharts loads with the first chart a plate publishes
 const chartModule = () => import('./core/charts');
+const readLayout = () => storedLayout(() => localStorage.getItem(LAYOUT_KEY));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Not reactive on purpose: p5 instances must never be wrapped in Alpine proxies.
@@ -61,6 +74,56 @@ async function openStudio(query: string): Promise<void> {
   });
 }
 
+// the livebooks (ADR 0015): loaded with the first visit; a route is the page's own key and query
+let bookPage: BookPage | null = null;
+let bookRoute = '';
+let bookToken = 0;
+
+async function openBook(key: string, query: string): Promise<void> {
+  const token = ++bookToken;
+  const { mountBook } = await import('./livebook/view');
+  const host = document.getElementById('book-host');
+  if (token !== bookToken || !host) return;
+  bookPage?.unmount();
+  bookRoute = `${key}?${query}`;
+  bookPage = mountBook(host, { key, query, theme: currentTheme, go: (hash) => { location.hash = hash; } });
+}
+
+function closeBook(): void {
+  bookToken++;
+  bookPage?.unmount();
+  bookPage = null;
+  bookRoute = '';
+}
+
+// the workflow screen (src/workflow): loaded with the first visit, like the editor
+let workflow: WorkflowScreen | null = null;
+let workflowQuery = '';
+let workflowToken = 0;
+
+async function openWorkflow(query: string): Promise<void> {
+  const token = ++workflowToken;
+  const { mountScreen } = await import('./workflow/screen');
+  const host = document.getElementById('workflow-host');
+  if (token !== workflowToken || !host) return;
+  workflow?.unmount();
+  workflowQuery = query;
+  workflow = mountScreen(host, {
+    query,
+    writeLink: (q) => {
+      workflowQuery = q;
+      history.replaceState(null, '', `#/workflow?${q}`);
+    },
+  });
+}
+
+function closeWorkflow(): void {
+  workflowToken++;
+  workflow?.unmount();
+  workflow = null;
+  workflowQuery = '';
+}
+
 function closeStudio(): void {
   studioToken++;
   studio?.unmount();
@@ -85,6 +148,24 @@ const hashWriter = new HashWriter(250);
 let thumbObserver: IntersectionObserver | null = null;
 // the gallery's queue: renders only while the collection is shown (src/core/thumbs.ts)
 let thumbs: ThumbQueue | null = null;
+// a facet's cards running their plates live (src/core/wall.ts); never proxied
+let wall: Wall | null = null;
+let wallToken = 0;
+
+function closeWall(): void {
+  wallToken++;
+  wall?.close();
+  wall = null;
+}
+
+/**
+ * What makes two mounts the same scenario for a guess: the seed and every parameter except the
+ * pace and the purely cosmetic ones, which change how a run looks, never what it answers.
+ */
+function scenarioOf(plate: Plate, params: Params, seed: number): string {
+  const keys = plate.params.filter((d) => d.key !== PACE_KEY && !d.cosmetic).map((d) => d.key);
+  return JSON.stringify([seed, ...keys.map((k) => params[k])]);
+}
 
 function currentTheme(): Theme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
@@ -146,10 +227,20 @@ Alpine.data('app', () => ({
   // figure collections with a routed page (ADR 0009); none is shown before its source review
   collections: liveCollections(),
   mosaic: spread(LIVE, MOSAIC_SIZE),
+  // sections across the wings (catalogue/facets.yaml), each with its entries in catalogue order
+  facets: CATALOGUE.facets.map((f) => ({ ...f, items: facetEntries(f.id) })),
+  /** The facet the browse view shows, or '' (#/<facet id>). */
+  facetId: '',
+  /** The facet's cards run their plates live (#/<facet>?view=running). */
+  wallOn: false,
+  /** Each running card's first readout, shown on the card. */
+  wallStats: {} as Record<string, string>,
   open: Object.fromEntries(CATALOGUE.roots.map((k) => [k, false])) as Record<string, boolean>,
   query: '',
   status: 'all' as Status | 'all',
   view: 'browse' as View,
+  /** The shipped livebooks and runbooks (livebooks/*.livemd), for the sidebar and the journeys. */
+  books: BOOKS.map((b) => ({ id: b.id, title: b.doc.title, kind: b.doc.kind })),
   nodeKey: '',
   currentId: '',
   /** `<collection>/<vol>/<ch>/<fig>` on a figure page; the collection or chapter on its index. */
@@ -161,7 +252,23 @@ Alpine.data('app', () => ({
   // what the plate publishes, one panel per chart title, in the order the titles first appear
   charts: [] as Chart[],
   chartViews: {} as Record<string, 'chart' | 'table'>,
+  // where the charts sit (src/core/layout.ts): the reader's choice, else by the viewport's width
+  layoutChoice: readLayout(),
+  wide: window.innerWidth >= WIDE_PX,
+  chartsOpen: true,
   running: false,
+  // a plate's prediction (its `predict`): the reader's guesses stay in this tab, never in a link;
+  // a new scenario clears them, every new run clears the outcome
+  predictQs: [] as Question[],
+  guesses: {} as Record<string, string>,
+  outcome: null as Outcome | null,
+  runStarted: false,
+  scenarioKey: '',
+  // the scenario a run has started on: its guess stays locked until the scenario changes or the
+  // default is restored, so a reset or a remount (theme, width) never reopens it after the fact
+  ranKey: '',
+  // only Run both starts the next mount of a predict plate playing; every other mount is paused
+  playNext: false,
   loading: false,
   error: '',
   paused: reducedMotion,
@@ -176,12 +283,18 @@ Alpine.data('app', () => ({
   keys: [
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
     ['S', 'Save PNG'], ['F', 'Full screen'], ['← →', 'Previous / next live plate'], ['G', 'Collection'],
-    ['T', 'Toggle theme'], ['/', 'Search'], ['V', 'Reset the view (where a plate offers it)'],
+    ['C', 'Charts beside, over or below the plate'], ['T', 'Toggle theme'], ['/', 'Search'], ['V', 'Reset the view (where a plate offers it)'],
   ] as [string, string][],
 
   init() {
     window.addEventListener('hashchange', () => this.route());
     window.addEventListener('keydown', (e) => this.key(e));
+    window.addEventListener('resize', () => { this.wide = window.innerWidth >= WIDE_PX; });
+    const fit = new ResizeObserver(() => this.placeCharts());
+    for (const id of ['stage', 'plate-main']) {
+      const el = document.getElementById(id);
+      if (el) fit.observe(el);
+    }
     thumbs = new ThumbQueue(
       (id, signal) => this.renderThumb(id, signal),
       (id) => this.view === 'browse' && !this.thumbs[id]
@@ -208,6 +321,7 @@ Alpine.data('app', () => ({
 
   // ---- catalogue views -------------------------------------------------------------------
   get node(): TaxNode | undefined { return this.nodeKey ? node(this.nodeKey) : undefined; },
+  get facet(): Facet | undefined { return this.facetId ? findFacet(this.facetId) : undefined; },
   get trail(): TaxNode[] { return this.nodeKey ? trail(this.nodeKey) : []; },
   get current(): Entry | undefined {
     return this.view === 'plate' || this.view === 'figure' ? entry(this.currentId) : undefined;
@@ -236,7 +350,8 @@ Alpine.data('app', () => ({
   get currentTrail(): TaxNode[] { return this.current ? trail(this.current.taxonomy) : []; },
   children(key: string): TaxNode[] { return children(key); },
   shelves(): TaxNode[] { return this.nodeKey ? children(this.nodeKey) : []; },
-  labsHere(): Lab[] { return labsUnder(this.nodeKey); },
+  /** Labs of the wing or shelf shown (all of them for the collection); a facet shows none. */
+  labsHere(): Lab[] { return this.facetId ? [] : labsUnder(this.nodeKey); },
   runnable(id: string): boolean { return labRunnable(id); },
   labEntries(l: Lab): Entry[] { return l.entries.map((id) => entry(id)).filter(Boolean) as Entry[]; },
   sourceTitle(id: string): string { return source(id)?.title ?? id; },
@@ -271,12 +386,13 @@ Alpine.data('app', () => ({
   /** The entries the browse view lists: the node's subtree, or every match of a search. */
   shown(): Entry[] {
     const q = this.query.trim();
-    if (!this.nodeKey && !q) return [];
-    const scope = under(this.nodeKey);
-    return search(scope, q).filter((e) => this.status === 'all' || e.status === this.status);
+    if (!this.nodeKey && !this.facetId && !q) return [];
+    return search(this.scope(), q).filter((e) => this.status === 'all' || e.status === this.status);
   },
+  /** What the browse view lists before search and status: a facet's entries, or a node's subtree. */
+  scope(): Entry[] { return this.facetId ? facetEntries(this.facetId) : under(this.nodeKey); },
   scopeCount(s: Status | 'all'): number {
-    const scope = search(under(this.nodeKey), this.query.trim());
+    const scope = search(this.scope(), this.query.trim());
     return s === 'all' ? scope.length : scope.filter((e) => e.status === s).length;
   },
   pct(n: TaxNode): number { return Math.round((100 * n.live) / Math.max(1, n.live + n.planned)); },
@@ -330,7 +446,53 @@ Alpine.data('app', () => ({
     hashWriter.cancel();
     closeDrawer();
     const r = parseRoute(location.hash);
+    // a facet is a browse view of its own; every other route leaves it
+    this.facetId = r.facet ?? '';
+    // the wall runs only on its own route: a plate, a lab or another page owns the main thread
+    this.wallOn = !!r.running;
+    if (!r.running) closeWall();
     if (r.view !== 'flow') closeStudio();
+    if (r.view !== 'book') closeBook();
+    if (r.view === 'book') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'book';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = 'Livebooks · algoglyph';
+      if (!bookPage || `${r.key}?${r.query}` !== bookRoute) {
+        window.scrollTo({ top: 0 });
+        void openBook(r.key, r.query);
+      }
+      return;
+    }
+    if (r.view !== 'workflow') closeWorkflow();
+    if (r.view === 'workflow') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'workflow';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = 'From intent to result · algoglyph';
+      // a link the screen wrote itself is its own state; any other one is opened afresh
+      if (!workflow || r.query !== workflowQuery) {
+        window.scrollTo({ top: 0 });
+        void openWorkflow(r.query);
+      }
+      return;
+    }
     if (r.view === 'flow') {
       stage?.unmount();
       plateCode = null;
@@ -376,7 +538,8 @@ Alpine.data('app', () => ({
       this.currentId = '';
       this.status = r.status ?? 'all';
       if (r.key) this.open[r.key.split('/')[0]] = true;
-      document.title = r.key ? `${node(r.key)?.title} · algoglyph` : 'algoglyph';
+      document.title = r.key ? `${node(r.key)?.title} · algoglyph`
+        : r.facet ? `${findFacet(r.facet)?.title} · algoglyph` : 'algoglyph';
       this.$nextTick(() => this.observeThumbs());
       return;
     }
@@ -391,6 +554,14 @@ Alpine.data('app', () => ({
     if (changed) {
       this.currentId = r.id;
       this.canReset = false;
+      // the pause a guess imposed belongs to that plate: the next one starts as any plate does
+      if (this.predictQs.length) this.paused = reducedMotion;
+      this.predictQs = [];
+      this.ranKey = '';
+      this.playNext = false;
+      this.guesses = {};
+      this.outcome = null;
+      this.scenarioKey = '';
       this.stats = [];
       this.resetChart();
       this.defs = [];
@@ -445,6 +616,7 @@ Alpine.data('app', () => ({
         if (!p) throw new Error(view === 'lab' ? `this lab needs at least ${CATALOGUE.labMin} live plates` : 'not runnable');
         plateCode = p;
         this.defs = p.params;
+        this.predictQs = p.predict ?? [];
         store = view === 'plate' ? new DataStore(entry(id)?.data ?? []) : null;
         store?.fromLink(dataTokens(pendingQuery));
         this.params = { ...defaults(p), ...this.base(), ...parseShared(p.params, pendingQuery).params };
@@ -488,14 +660,36 @@ Alpine.data('app', () => ({
       if (attempt < 60) requestAnimationFrame(() => void this.mount(attempt + 1));
       return;
     }
+    // a plate that asks for a guess mounts paused (a new scenario, a reset, a theme or width
+    // change alike) unless Run both asked for this mount, so a run never starts unasked
+    const key = scenarioOf(plateCode, this.params, this.seed);
+    if (key !== this.scenarioKey) {
+      // the first mount keeps a guess made while the stage was still loading
+      if (this.scenarioKey) this.guesses = {};
+      this.scenarioKey = key;
+      this.ranKey = '';
+    }
+    if (this.playNext) this.ranKey = key;
+    if (plateCode.predict?.length) this.paused = !this.playNext;
+    this.playNext = false;
+    this.outcome = null;
+    this.runStarted = !this.paused;
+    const mountedId = this.currentId;
+    const mountedView = this.view;
     stage.mount(plateCode, {
       params: this.params,
       seed: this.seed,
       theme: this.theme,
       paused: this.paused,
       onStats: (rows) => { this.stats = rows; },
-      onChart: (c) => { this.putChart(c); },
+      // a sim whose work outlives its unmount (a lab's measurements) never charts onto the next page
+      onChart: (c) => { if (this.currentId === mountedId && this.view === mountedView) this.putChart(c); },
       onLoopChange: (running) => { this.running = running; },
+      onOutcome: (o) => {
+        this.outcome = o;
+        // the result appears under the map: bring it into view once, as the answer to Run both
+        if (o) requestAnimationFrame(() => this.bring('[data-outcome]'));
+      },
       data: (id) => store?.table(id) ?? null,
     });
     this.canReset = stage.canReset();
@@ -589,18 +783,93 @@ Alpine.data('app', () => ({
     this.writeHash();
     void this.mount();
   },
-  togglePause() { this.paused = !this.paused; stage?.setPaused(this.paused); },
-  step() { this.paused = true; stage?.step(); },
+  togglePause() {
+    this.paused = !this.paused;
+    if (!this.paused) { this.runStarted = true; this.ranKey = this.scenarioKey; }
+    stage?.setPaused(this.paused);
+  },
+  step() {
+    this.paused = true;
+    this.runStarted = true;
+    this.ranKey = this.scenarioKey;
+    this.bring('#stage-card');
+    stage?.step();
+  },
+  /** Take a started run to its end at once; its outcome is what the replay would have shown. */
+  skip() {
+    this.bring('#stage-card');
+    stage?.finish();
+  },
+  /** A plate that asks for a guess carries its own run controls, so the toolbar shows none. */
+  guided(): boolean {
+    return this.view === 'plate' && this.predictQs.length > 0;
+  },
+  /** A guess is locked once a run of this scenario has started, until the scenario changes. */
+  guessLocked(): boolean {
+    return this.runStarted || !!this.outcome || (this.ranKey !== '' && this.ranKey === this.scenarioKey);
+  },
+  /**
+   * Scroll an element into view as little as needed. A plate runs only while its stage is on
+   * screen (src/core/stage.ts), so Run both must not start a run the reader cannot see.
+   */
+  bring(selector: string) {
+    document.querySelector(selector)?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+  },
+  /** Run the scenario: from where it stands, or again from the start once it has finished. */
+  runBoth() {
+    this.bring('#stage-card');
+    // the card shows before the stage has loaded: the mount on its way starts the run
+    if (!this.scenarioKey) {
+      this.playNext = true;
+      return;
+    }
+    this.ranKey = this.scenarioKey;
+    if (this.outcome) {
+      this.playNext = true;
+      void this.mount();
+      return;
+    }
+    this.paused = false;
+    this.runStarted = true;
+    stage?.setPaused(false);
+  },
+  /** The same scenario from its first step, paused: the guess and the map stay. */
+  resetRun() {
+    this.paused = true;
+    void this.mount();
+  },
+  /** A question's option label for a value; '' for none. */
+  optionLabel(q: Question, value: string): string {
+    return q.options.find((o) => o.value === value)?.label ?? '';
+  },
+  /** How the reader's guess compares with what the run measured. */
+  verdict(q: Question): { right: boolean | null; text: string } {
+    if (!this.outcome) return { right: null, text: '' };
+    const measured = this.optionLabel(q, this.outcome.answers[q.id] ?? '');
+    const guess = this.guesses[q.id];
+    if (!guess) return { right: null, text: `No guess. Measured: ${measured}.` };
+    const right = guess === this.outcome.answers[q.id];
+    return { right, text: `${right ? 'Right' : 'Not this time'}: you said ${this.optionLabel(q, guess)}; measured: ${measured}.` };
+  },
+  /** The capability a plate computes with, as the manifest of this build describes it. */
+  capabilityOf(e: Entry | undefined): { id: string; contract_version: number } | undefined {
+    return e?.capability ? CATALOGUE.capabilities.find((c) => c.id === e.capability) : undefined;
+  },
+  capabilitiesUrl: `${import.meta.env.BASE_URL}capabilities.json`,
   reseed() { this.seed = freshSeed(); this.writeHash(); void this.mount(); },
   resetParams() {
     if (!plateCode) return;
+    // Restore default scenario: the first map and a fresh guess, even when the map already is it
+    this.guesses = {};
+    this.ranKey = '';
     Object.assign(this.params, defaults(plateCode), this.base());
     this.syncData();
     void this.mount();
   },
   save() { stage?.save(`algoglyph-${this.currentId}-${this.seed}`); },
   fullscreen() {
-    const el = document.getElementById('stage-card');
+    // the canvas and its charts together, so a full-screen plate still shows what it measures
+    const el = document.getElementById('plate-view');
     if (!el) return;
     if (document.fullscreenElement) void document.exitFullscreen();
     else void el.requestFullscreen?.();
@@ -623,6 +892,7 @@ Alpine.data('app', () => ({
     try { localStorage.setItem('color-theme', this.theme); } catch { /* this page only */ }
     document.dispatchEvent(new CustomEvent('dark-mode', { detail: this.theme }));
     if (this.view !== 'browse') void this.mount();
+    wall?.restart();
     void this.drawChart();
     this.thumbs = {};
     thumbs?.clear();
@@ -630,6 +900,28 @@ Alpine.data('app', () => ({
   },
 
   // ---- charts: what a plate publishes, as an ECharts line chart or as a table -----------------
+  get layout(): ChartLayout { return chartLayout(this.layoutChoice, this.wide ? WIDE_PX : 0); },
+  setLayout(l: ChartLayout) {
+    this.layoutChoice = l;
+    this.chartsOpen = true;
+    try { localStorage.setItem(LAYOUT_KEY, l); } catch { /* this page only */ }
+    // the stage remounts itself at its new width; the overlay follows the canvas it covers
+    this.$nextTick(() => this.placeCharts());
+  },
+  /**
+   * Over the canvas: the overlay starts at the canvas's top and is never taller than it. Measured
+   * from the grid area it shares with the canvas, which moves with the canvas whatever scrolls
+   * and whatever padding full screen adds.
+   */
+  placeCharts() {
+    const view = document.getElementById('plate-view');
+    const main = document.getElementById('plate-main');
+    const host = document.getElementById('stage');
+    if (!view || !main || !host) return;
+    const top = host.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    view.style.setProperty('--stage-top', `${Math.round(top)}px`);
+    view.style.setProperty('--stage-h', `${host.clientHeight}px`);
+  },
   /** A chart replaces the panel of its title, or opens the next one. */
   putChart(c: Chart) {
     const i = this.charts.findIndex((x) => x.title === c.title);
@@ -670,10 +962,42 @@ Alpine.data('app', () => ({
   },
 
   // ---- lazy thumbnails: rendered for cards in view, one at a time ---------------------------
+  /** The query of a facet's page with its status filter kept, running or as pictures. */
+  facetHref(running: boolean): string {
+    const q = new URLSearchParams();
+    if (this.status !== 'all') q.set('status', this.status);
+    if (running) q.set('view', 'running');
+    const s = q.toString();
+    return `#/${this.facetId}${s ? `?${s}` : ''}`;
+  },
+  async observeWall() {
+    const token = ++wallToken;
+    const { Wall } = await wallModule();
+    if (token !== wallToken || !this.wallOn || this.view !== 'browse') return;
+    wall ??= new Wall({
+      load: async (id) => (await loadPlate(id)) ?? null,
+      seed: posterSeed,
+      theme: () => this.theme,
+      paused: reducedMotion,
+      onStat: (id, text) => {
+        if (text) this.wallStats[id] = text;
+        else delete this.wallStats[id];
+      },
+    });
+    wall.observe([...document.querySelectorAll<HTMLElement>('main [data-live]')]);
+    (window as unknown as { __wall?: Wall }).__wall = wall;
+  },
+
   observeThumbs() {
     if (!thumbObserver || this.view !== 'browse') return;
     // disconnect delivers no leaving callbacks: cards gone from the page leave the queue here
     thumbObserver.disconnect();
+    if (this.wallOn) {
+      // the running cards draw themselves: no thumbnail takes their frames
+      thumbs?.keep(new Set());
+      void this.observeWall();
+      return;
+    }
     const cards = [...document.querySelectorAll<HTMLElement>('[data-thumb]')];
     thumbs?.keep(new Set(cards.map((el) => el.dataset.thumb ?? '')));
     cards.forEach((el) => thumbObserver?.observe(el));
@@ -714,6 +1038,7 @@ Alpine.data('app', () => ({
     else if (k === 'v') this.resetView();
     else if (k === 's') this.save();
     else if (k === 'f') this.fullscreen();
+    else if (k === 'c' && this.charts.length) this.setLayout(nextLayout(this.layout));
     else if (k === 'arrowleft' && this.view === 'plate') this.go(`#/p/${this.neighbour(-1).id}`);
     else if (k === 'arrowright' && this.view === 'plate') this.go(`#/p/${this.neighbour(1).id}`);
   },
@@ -725,3 +1050,5 @@ declare global {
 
 window.Alpine = Alpine;
 Alpine.start();
+// the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
+if (import.meta.env.PROD) void import('./core/offline').then((m) => m.registerOffline());
