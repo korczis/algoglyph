@@ -15,6 +15,7 @@ const cli = (args, input) => {
   const r = spawnSync(process.execPath, ['scripts/flow.mjs', ...args], { encoding: 'utf8', input, maxBuffer: 64 << 20 });
   try { return JSON.parse(r.stdout); } catch { return null; }
 };
+const decode = (url) => cli(['link', 'decode', url]) ?? { ok: false, errors: ['the command line did not answer'] };
 let NODES = null;
 const registry = () => (NODES ??= cli(['nodes']) ?? []);
 
@@ -157,6 +158,16 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   await p.fill('#flow-search', 'qqq no such block');
   if (await p.evaluate(() => document.querySelectorAll('[data-flow-add]').length)) fail(where, 'nonsense found a block');
   await p.fill('#flow-search', '');
+  // a starred block is listed first, survives a reload (this browser's list), and unstars
+  const favs = () => p.evaluate(() => [...document.querySelectorAll('[data-flow-favorites] [data-flow-add-favorite]')].map((b) => b.dataset.flowAddFavorite));
+  await p.click('[data-flow-fav="fit"]');
+  if (JSON.stringify(await favs()) !== '["fit"]' || (await p.getAttribute('[data-flow-fav="fit"]', 'aria-pressed')) !== 'true') fail(where, `starring fit listed ${JSON.stringify(await favs())}`);
+  await p.reload({ waitUntil: 'load' });
+  await settled(p);
+  if (JSON.stringify(await favs()) !== '["fit"]') fail(where, `after a reload the favourites are ${JSON.stringify(await favs())}`);
+  await openLibrary();
+  await p.click('[data-flow-fav="fit"]');
+  if ((await favs()).length || (await p.evaluate(() => localStorage.getItem('algoglyph.flow.favorites'))) !== '[]') fail(where, 'unstarring fit left it a favourite');
   if (!desktop) await closeAll();
 
   // ---- every node's fields are its parameter schema; its values are the page's own document -----
@@ -371,6 +382,40 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   await axe(p, `${where} share menu`);
   await p.keyboard.press('Escape');
   if (await shown(p, '#flow-share-menu')) fail(where, 'Escape did not close the share menu');
+  // Restore (ref-08): the link copied above, pasted once another example is open, is previewed with
+  // what the link's own decoder reads, and opens only on request; a refused link opens nothing
+  await p.selectOption('#flow-preset', 'spectrum');
+  await settled(p);
+  const restored = decode(url);
+  await p.click('[data-flow-share]');
+  await p.fill('#flow-restore-url', url);
+  await p.click('[data-flow-restore-load]');
+  if (!restored.ok) fail(where, `the command line refused the page's own link: ${restored.errors?.[0]}`);
+  else {
+    const defs = restored.document.nodes.map((n) => nodes.find((x) => x.type === n.type));
+    const expected = {
+      nodes: restored.document.nodes.length, edges: restored.document.edges.length,
+      ports: defs.reduce((a, d) => a + d.inputs.length + d.outputs.length, 0), params: defs.reduce((a, d) => a + d.params.length, 0),
+    };
+    const preview = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-flow-restore-count]')].map((x) => [x.dataset.flowRestoreCount, Number(x.textContent)])));
+    if (JSON.stringify(preview) !== JSON.stringify(expected)) fail(where, `the restore preview counts ${JSON.stringify(preview)}, the decoder ${JSON.stringify(expected)}`);
+    await noOverflow('restore preview');
+    await axe(p, `${where} restore preview`);
+    const shownBefore = await p.evaluate(() => [...document.querySelectorAll('[data-flow] [data-node]')].map((n) => n.dataset.node).sort().join());
+    await p.click('[data-flow-restore-open]');
+    const ids = await p.evaluate(() => [...document.querySelectorAll('[data-flow] [data-node]')].map((n) => n.dataset.node).sort().join());
+    if (ids !== restored.document.nodes.map((n) => n.id).sort().join() || ids === shownBefore) fail(where, `Open workflow drew ${ids}, the link holds ${restored.document.nodes.map((n) => n.id).join()}`);
+    if (await shown(p, '#flow-share-menu')) fail(where, 'Open workflow left the share menu open');
+  }
+  const bad = `${base}#/flow?g=ag3.j.e30&seed=1`;
+  await p.click('[data-flow-share]');
+  await p.fill('#flow-restore-url', bad);
+  await p.click('[data-flow-restore-load]');
+  const why = decode(bad).errors?.[0] ?? '';
+  const refusedText = await p.textContent('[data-flow-restore-refused]').catch(() => '');
+  if (!why || !refusedText.includes(why) || await p.$('[data-flow-restore-open]')) fail(where, `a refused link previewed: ${refusedText} (the decoder: ${why})`);
+  await p.keyboard.press('Escape');
+  await settled(p);
   await p.locator('[data-flow-canvas]').focus();
   await p.keyboard.press('Control+k');
   if (!(await p.evaluate(() => document.activeElement?.id === 'flow-search')) || !(await shown(p, '#flow-library'))) fail(where, 'Ctrl+K did not find a block');

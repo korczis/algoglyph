@@ -4737,6 +4737,15 @@ differs from its default (`#/p/<id>?seed=<n>&<key>=<value>`, the same for `#/lab
 checked against its control by `src/core/share.ts`. A copied link therefore gives the same
 frames.
 
+**Every plate shows its code and docs.** A live plate's page carries a bar derived by the build
+(ADR 0019, rule `project.plate-code-and-docs`, [Code and docs](docs/ARCHITECTURE.md#code-and-docs)):
+a link to each MCP tool that computes the plate, or the plain statement "Not callable via MCP
+yet"; its docs, rendered; and `#/ide/<plate>`, an IDE over the plate's real sources (its module,
+what it imports, its engine, the Rust behind its wasm, the module's exports read from its bytes,
+its Rhai package and its README), each file badged hand-written, derived, generic, WASM, dynamic
+or Lean 4 ("no proof yet") by the derivation, never by hand. A Rhai package is editable there
+and runs in the page on the lab module, beside the native command that runs the same script.
+
 **Readouts are measured.** Every number a plate shows is computed from the simulation's own
 state, never a constant or an estimate; physics plates use a named integrator (RK4, leapfrog,
 Verlet, explicit finite differences) and report a conserved quantity or its drift where one

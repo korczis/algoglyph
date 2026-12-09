@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
-  CACHE_PREFIX, cacheName, FALLBACK, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline, respond,
+  CACHE_PREFIX, cacheName, FALLBACK, LAZY, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline, respond,
   staleCaches, strategy, SW_FILE, type CacheLike, type Offline, type StorageLike,
 } from '../src/core/offline';
 import { distFiles } from '../scripts/lib/vite-offline.mjs';
@@ -71,6 +71,12 @@ describe('the precache list is derived from the build output', () => {
       .toEqual(['assets/a.js', 'index.html', 'revision.txt']);
     expect(precacheList(['assets/.hidden/x.js', FALLBACK])).toEqual([FALLBACK]);
     expect(() => precacheList(['assets/a.js', SW_FILE])).toThrow(/no index.html/);
+  });
+
+  it('leaves the lazy folders (the plates\' sources, ADR 0019) to be cached when first read', () => {
+    expect(LAZY).toContain('sources/');
+    expect(precacheList([FALLBACK, 'sources/manifest.json', 'sources/files/src/core/plate.ts', 'mcp/tools/x.json']))
+      .toEqual([FALLBACK, 'mcp/tools/x.json']);
   });
 });
 

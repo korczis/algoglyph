@@ -68,24 +68,16 @@ jobs:
       page_url: ${{ steps.deployment.outputs.page_url }}
       deployed: ${{ steps.newest.outputs.newest }}
     steps:
-      # Runs finish out of order on hosted runners, so a run whose commit main has left behind
-      # deploys nothing: it would roll production back, and the newer commit's run deploys it.
-      # If the head cannot be read, the run deploys: failing closed would leave production behind.
+      # A commit main has left behind deploys nothing (.github/actions/newest-on-main).
+      - name: The guard, alone
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/actions/newest-on-main
       - name: Only the newest commit on main deploys
         id: newest
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          head="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
-            -H 'Accept: application/vnd.github.sha' \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/commits/main" || true)"
-          if [ -z "$head" ] || [ "$head" = "$GITHUB_SHA" ]; then
-            [ -n "$head" ] || echo "::warning::the head of main could not be read; deploying"
-            echo newest=true >> "$GITHUB_OUTPUT"
-          else
-            echo "main is at $head; its own run deploys it, so $GITHUB_SHA does not"
-            echo newest=false >> "$GITHUB_OUTPUT"
-          fi
+        uses: ./.github/actions/newest-on-main
+        with:
+          token: ${{ github.token }}
       - name: Deploy
         id: deployment
         if: steps.newest.outputs.newest == 'true'

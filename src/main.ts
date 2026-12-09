@@ -33,6 +33,9 @@ import type { Studio } from './flow/studio';
 import type { BookPage } from './livebook/view';
 import type { Screen as WorkflowScreen } from './workflow/screen';
 import type { McpPage } from './mcp-routes/page';
+import type { IdePage } from './ide/page';
+import codeDocs from 'virtual:code-docs';
+import { codeDocsBar, type BarLink } from './ide/links';
 import { CARD_FILE, TOOLS_FILE } from './mcp-routes/routes';
 
 const LOG_STEPS = 1000;
@@ -66,6 +69,9 @@ let studio: Studio | null = null;
 let studioQuery = '';
 let studioToken = 0;
 
+/** The flow studio's starred blocks: this browser's own list, never part of a link. */
+const FLOW_FAVORITES_KEY = 'algoglyph.flow.favorites';
+
 async function openStudio(query: string, toggleTheme: () => void): Promise<void> {
   const token = ++studioToken;
   const { mountStudio } = await import('./flow/studio');
@@ -81,6 +87,14 @@ async function openStudio(query: string, toggleTheme: () => void): Promise<void>
       history.replaceState(null, '', `#/flow?${q}`);
     },
     toggleTheme,
+    favorites: {
+      read: () => {
+        try { return JSON.parse(localStorage.getItem(FLOW_FAVORITES_KEY) ?? '[]').filter((t: unknown) => typeof t === 'string'); } catch { return []; }
+      },
+      write: (types) => {
+        try { localStorage.setItem(FLOW_FAVORITES_KEY, JSON.stringify(types)); } catch { /* this page only */ }
+      },
+    },
   });
 }
 
@@ -146,6 +160,40 @@ async function openMcp(query: string): Promise<void> {
       history.replaceState(null, '', `#/mcp?${q}`);
     },
   });
+}
+
+// a plate's code and docs (src/ide, ADR 0019): loaded with the first visit, like the MCP page; a
+// route inside the same plate's IDE (a heading, another file) is handed to it, not remounted
+let idePage: IdePage | null = null;
+let ideId = '';
+let ideQuery = '';
+let ideToken = 0;
+
+async function openIde(id: string, query: string): Promise<void> {
+  const token = ++ideToken;
+  const { mountIde } = await import('./ide/page');
+  const host = document.getElementById('ide-host');
+  if (token !== ideToken || !host) return;
+  idePage?.unmount();
+  ideId = id;
+  ideQuery = query;
+  idePage = mountIde(host, {
+    id,
+    query,
+    writeLink: (q) => {
+      ideQuery = q;
+      history.replaceState(null, '', `#/ide/${encodeURIComponent(id)}${q ? `?${q}` : ''}`);
+    },
+    leave: () => { location.hash = `#/p/${encodeURIComponent(id)}`; },
+  });
+}
+
+function closeIde(): void {
+  ideToken++;
+  idePage?.unmount();
+  idePage = null;
+  ideId = '';
+  ideQuery = '';
 }
 
 function closeMcp(): void {
@@ -400,6 +448,11 @@ Alpine.data('app', () => ({
     return this.view === 'figure' ? { ...(this.currentFigure?.figure.setup ?? {}) } : {};
   },
   get currentLab(): Lab | undefined { return this.view === 'lab' ? findLab(this.currentId) : undefined; },
+  /** A live plate's code-and-docs bar (src/ide/links.ts): its MCP tools, its docs, its IDE. */
+  get codeBar(): BarLink[] {
+    const e = this.view === 'plate' ? entry(this.currentId) : undefined;
+    return e?.status === 'live' ? codeDocsBar(e.id, codeDocs) : [];
+  },
   get currentTrail(): TaxNode[] { return this.current ? trail(this.current.taxonomy) : []; },
   children(key: string): TaxNode[] { return children(key); },
   shelves(): TaxNode[] { return this.nodeKey ? children(this.nodeKey) : []; },
@@ -547,6 +600,27 @@ Alpine.data('app', () => ({
       if (!bookPage || `${r.key}?${r.query}` !== bookRoute) {
         window.scrollTo({ top: 0 });
         void openBook(r.key, r.query);
+      }
+      return;
+    }
+    if (r.view !== 'ide') closeIde();
+    if (r.view === 'ide') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'ide';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = r.id;
+      document.title = `Code and docs: ${entry(r.id)?.title ?? r.id} · algoglyph`;
+      if (idePage && ideId === r.id) {
+        if (r.query !== ideQuery) { ideQuery = r.query; idePage.update(r.query); }
+      } else {
+        void openIde(r.id, r.query);
       }
       return;
     }

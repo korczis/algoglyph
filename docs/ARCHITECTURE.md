@@ -516,6 +516,42 @@ implements `Sim.dispose`, which the stage calls on unmount and at a thumbnail's 
 context is given back at once (`forceContextLoss`). All three kinds are gathered by the facet
 `#/3d`, whose `mode: [webgl, three]` obliges every plate drawn so to carry its tag.
 
+### Code and docs
+
+ADR 0019, rule `project.plate-code-and-docs`. Every live plate leads to its MCP tools, its docs
+and its sources, and every link and badge on the way is derived when the site is built.
+
+- **The manifest.** `scripts/lib/vite-sources.mjs` runs the pure walk of `src/ide/sources.ts`
+  over the tracked files: the plate module and the TypeScript it imports, its engine and kernel,
+  a sidecar's compiled kernel, the Rust its wasm calls (`use` within a crate; another crate is
+  entered only from a start), the exports of the module it calls (`ag_<prefix>_*`, read from the
+  module's bytes by `src/ide/wasm-abi.ts` and written as a WAT listing), its Rhai package, its
+  docs (the package README, else the catalogue entry) and the MCP tool files the bundle holds
+  for it. It emits `sources/manifest.json`, `sources/plates/<id>.json` (what the IDE reads),
+  `sources/names.json` (the ADRs and rules a document may link) and the repository's bytes under
+  `sources/files/`, and fails the build when a plate names a tool it did not emit. The
+  `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`).
+- **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
+  file whose header names its generator is derived, a tool file is derived by
+  `scripts/lib/vite-mcp-routes.mjs`, a listing is WASM, the plate as the tab runs it is dynamic,
+  and a Lean 4 file is listed when one exists ("no proof yet" otherwise).
+- **The bar.** `virtual:code-docs` hands the page each plate's tools and non-default docs;
+  `codeDocsBar` (`src/ide/links.ts`) turns them into the links on the plate page, or "Not
+  callable via MCP yet" when no tool computes the plate.
+- **The IDE.** `src/ide/page.ts`: the tree with provenance badges and a legend, tabs, CodeMirror
+  with the site's grammars (`src/ide/languages.ts`), the outline (`src/ide/model.ts`), an
+  inspector whose SHA-256 is checked in the browser against the record, and a run panel. The
+  plate's Rhai package is the one editable file: Run asks the lab module to `describe` it (its
+  contract, examples and check) and `eval` it with the driver `rhaiDriver` appends, and the panel
+  shows the native `just capabilities rhai` and `invoke` commands for the same input.
+- **Rendered Markdown.** `src/ide/markdown.ts` (marked): code blocks highlighted by the same
+  grammars, headings with anchors into the IDE's link, raw HTML shown as text, relative links to
+  GitHub, and every plate, tool, capability id, ADR and rule a document names linked
+  (`nameIndex`, `linker`).
+- **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
+  plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
+  and runs against production with `--url`.
+
 ## Pacing
 
 How fast a run is drawn is derived, never typed (ADR 0008). `config/pacing.yaml` holds the
@@ -555,6 +591,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |
 | `#/book`, `#/book/<id>`, `#/book/cell/<capability id>`, `#/book/new` | the livebooks: the index, a shipped document (`livebooks/<id>.livemd`), a one-cell livebook on a capability, a blank one (ADR 0015) |
 | `#/book/gist/<id>/<revision>?digest=sha256:<hex>` | one revision of a public gist, refused unless its text has that digest; a preview until trusted |
+| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor and a heading of a rendered document; every part optional |
 | `#/<collection>` and `#/<collection>/<vol>/<ch>` | a figure collection, or one chapter of it (ADR 0009) |
 | `#/<collection>/<vol>/<ch>/<fig>?seed=<n>&<key>=<value>` | a figure page: its plate with the figure's setup |
 
@@ -686,7 +723,8 @@ rail, the block library, the canvas with its minimap, the inspector and a dock o
 log. What its panes show is derived in `studio-model.ts`, which touches no DOM: the library is
 the registry grouped and searched, a field is its parameter's declaration, an I/O row is the
 graph's edge, a log line is the runtime's trace. Below 1024 px the library and the inspector are
-drawers. Its browser checks (`scripts/lib/audit-flow-studio.mjs`) compare the page with the
+drawers. Starred blocks are the reader's own list, kept in `localStorage` by `src/main.ts`
+(no file under `src/flow/` names a storage API). Its browser checks (`scripts/lib/audit-flow-studio.mjs`) compare the page with the
 command line: the library with `flow nodes`, the fields with each node's schema, and a parameter
 edit's R² with `flow run` of the page's own link.
 
@@ -842,4 +880,5 @@ just verify                        # everything CI runs, in CI's order
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
+| `project.plate-code-and-docs` | `test/ide-*.test.ts` (the derivation on a fixture tree and the repository, the wasm reader, the grammars, the bar, the linker, the renderer), the build's refusal of a tool it did not emit, the browser gate's `ide` section (every Rhai plate and one per wing: the bar, the docs, the bytes, the run) | verify, CI before every deploy, against production with `--url` |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |
