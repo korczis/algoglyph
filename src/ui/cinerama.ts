@@ -1,4 +1,4 @@
-// The cinerama (ADR 0022): a wide, gently curved strip of plate screens, the centre one large and
+// The cinerama (ADR 0023): a wide, gently curved strip of plate screens, the centre one large and
 // running its plate live, its neighbours angled towards the reader like the side panels of a
 // Cinerama screen and showing their thumbnails. One component, used by the home page (one live
 // plate per wing, index.html data-cinerama="landing") and by every node's page header (its live

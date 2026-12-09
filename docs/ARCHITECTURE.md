@@ -296,7 +296,7 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 - **Hero.** The value proposition, a primary call to action that copies the install line
   (`installCard`, `src/mcp/card.ts`: derived from the URL the page was served from) and a
   secondary one that opens the plate of the capability the install's self-test runs.
-- **Cinerama** (`src/ui/cinerama.ts`, ADR 0022; slides derived by `src/landing/carousel.ts`). One
+- **Cinerama** (`src/ui/cinerama.ts`, ADR 0023; slides derived by `src/landing/carousel.ts`). One
   live plate per wing, in the wings' order, preferring one that computes with a capability, shown
   as a wide, gently curved strip: the centre screen runs the plate's own code (one stage, mounted
   once the strip settles, paused off screen and under reduced motion, destroyed on every move),

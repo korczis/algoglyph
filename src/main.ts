@@ -1217,7 +1217,7 @@ declare global {
   interface Window { Alpine: typeof Alpine }
 }
 
-// the cinerama (src/ui/cinerama.ts, ADR 0022): the landing's and each node page's strip of live
+// the cinerama (src/ui/cinerama.ts, ADR 0023): the landing's and each node page's strip of live
 // screens. The instance lives in this closure, never in Alpine's reactive data; markup passes
 // the page's slides, thumbnails, theme and thumbnail queue through `sync` (x-effect)
 Alpine.data('cinerama', () => {

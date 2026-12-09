@@ -1,4 +1,4 @@
-// The cinerama's pure parts (src/ui/cinerama.ts, ADR 0022): which screens stand around the
+// The cinerama's pure parts (src/ui/cinerama.ts, ADR 0023): which screens stand around the
 // centre, how wide the centre is, and how each screen is posed on the curve. The component in a
 // real browser (live centre, links, keys, full view, themes, widths) is the browser gate's landing
 // and wings sections (scripts/lib/audit-landing.mjs, scripts/lib/audit-cinerama.mjs).

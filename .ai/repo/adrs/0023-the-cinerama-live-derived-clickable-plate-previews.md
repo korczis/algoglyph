@@ -1,6 +1,6 @@
 ---
 schema: adr/v1
-id: adr-0022
+id: adr-0023
 kind: adr
 title: "The cinerama: live, derived, clickable plate previews on one curved strip"
 status: accepted
@@ -14,7 +14,7 @@ provenance:
   origin: authored
 ---
 
-# 22. The cinerama
+# 23. The cinerama
 
 ## Context
 

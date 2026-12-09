@@ -1,7 +1,7 @@
 // The browser gate's landing section (scripts/audit-ui.mjs --only landing): in a real browser, at
 // the width and theme it is given, the home page's hero copies the install line for the site it
 // was served from (installLine, src/mcp/manifest.ts) and says so, the secondary call to action
-// opens the live demo plate, the cinerama (src/ui/cinerama.ts, ADR 0022) shows one live plate per
+// opens the live demo plate, the cinerama (src/ui/cinerama.ts, ADR 0023) shows one live plate per
 // wing as the catalogue derives it, runs the centre plate, links every screen to its plate and
 // moves by its buttons, its dots and the arrow keys (scripts/lib/audit-cinerama.mjs), pauses and
 // plays, and neither plays nor runs its centre for a reader who asked for reduced motion; the

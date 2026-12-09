@@ -1,4 +1,4 @@
-// The browser gate's cinerama checks (src/ui/cinerama.ts, ADR 0022), shared by the landing section
+// The browser gate's cinerama checks (src/ui/cinerama.ts, ADR 0023), shared by the landing section
 // (scripts/lib/audit-landing.mjs) and the wings section (scripts/audit-ui.mjs): in a real browser,
 // at the theme and width the pass is given, the strip shows three or more screens turned on a
 // curve, every screen is a link to its plate, the caption links the plate, its code and its MCP
