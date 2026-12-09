@@ -26,7 +26,7 @@ import { cardHeight, HEAD_H, layout, NODE_W, PORT_H, PRESETS, instance } from '.
 import { Runtime, type Execution, type NodeTrace } from './runtime';
 import { FlowStore, type Commit, type Intent, type Origin } from './store';
 import {
-  docSummary, entryOf, fields, glyphOf, library, linkQuery, minimapBox, ports, runLines, subtitle,
+  docSummary, entryOf, fields, glyphOf, library, linkQuery, minimapBox, ports, runLines, subtitle, timeline,
   type Field, type Glyph, type LibraryItem, type LogLine,
 } from './studio-model';
 import { show, type PointsValue, type PortType, type RecordValue, type SeriesValue, type Value } from './types';
@@ -336,11 +336,14 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const logList = h('ol', { class: 'p-2 space-y-0.5 font-mono text-xs', 'data-flow-log-events': true });
   const resultsTab = h('button', { type: 'button', role: 'tab', id: 'flow-dock-results-tab', 'aria-controls': 'flow-dock-results', class: TAB, 'data-flow-tab': 'results' }, 'Results');
   const logTab = h('button', { type: 'button', role: 'tab', id: 'flow-dock-log-tab', 'aria-controls': 'flow-dock-log', class: TAB, 'data-flow-tab': 'log' }, 'Log');
+  const runTab = h('button', { type: 'button', role: 'tab', id: 'flow-dock-run-tab', 'aria-controls': 'flow-dock-run', class: TAB, 'data-flow-tab': 'run' }, 'Run');
+  const runList = h('ol', { class: 'p-2 space-y-1 text-xs', 'data-flow-timeline': true });
+  const runPanel = h('div', { id: 'flow-dock-run', role: 'tabpanel', 'aria-labelledby': 'flow-dock-run-tab', class: 'hidden h-full max-h-72 lg:max-h-none overflow-y-auto', tabindex: 0 }, runList);
   const resultsPanel = h('div', { id: 'flow-dock-results', role: 'tabpanel', 'aria-labelledby': 'flow-dock-results-tab', class: 'h-full overflow-y-auto' }, resultsRow);
   const logPanel = h('div', { id: 'flow-dock-log', role: 'tabpanel', 'aria-labelledby': 'flow-dock-log-tab', class: 'hidden h-full max-h-72 lg:max-h-none overflow-y-auto', tabindex: 0 }, logList);
-  const dockBody = h('div', { id: 'flow-dock-body', class: 'lg:flex-1 lg:min-h-0' }, resultsPanel, logPanel);
+  const dockBody = h('div', { id: 'flow-dock-body', class: 'lg:flex-1 lg:min-h-0' }, resultsPanel, runPanel, logPanel);
   const dockToggle = h('button', { type: 'button', class: SBTN, 'aria-label': 'Hide the results dock', 'aria-expanded': 'true', 'aria-controls': 'flow-dock-body', 'data-flow-dock-toggle': true, onclick: () => toggleDock() }, icon('dock'));
-  const dockTablist = h('div', { role: 'tablist', 'aria-label': 'Dock', class: 'flex flex-1 gap-1', 'data-flow-dock-tabs': true }, resultsTab, logTab);
+  const dockTablist = h('div', { role: 'tablist', 'aria-label': 'Dock', class: 'flex flex-1 gap-1', 'data-flow-dock-tabs': true }, resultsTab, runTab, logTab);
   const dock = h('section', { class: `flex flex-col border-t ${PANEL} lg:h-72 shrink-0`, 'aria-label': 'Results and log', 'data-flow-dock': true },
     h('div', { class: 'flex items-center gap-1 px-2 border-b border-gray-200 dark:border-studio-line' }, dockTablist, dockToggle),
     dockBody);
@@ -380,6 +383,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   }, { id: 'flow-share-menu', override: true });
   const dockTabs = new Tabs(dockTablist, [
     { id: 'results', triggerEl: resultsTab, targetEl: resultsPanel },
+    { id: 'run', triggerEl: runTab, targetEl: runPanel },
     { id: 'log', triggerEl: logTab, targetEl: logPanel },
   ], { defaultTabId: 'results', activeClasses: TAB_ON, inactiveClasses: TAB_OFF, onShow: (t) => roving(t as unknown as TabsLike) }, { id: 'flow-dock-tabs', override: true });
   arrowKeys(dockTablist, dockTabs as unknown as TabsLike);
@@ -537,6 +541,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       runMs = performance.now() - t0;
       pushLog(runLines(x, rev, runMs));
       renderResults();
+      renderTimeline(x, rev);
       judgeClaim(doc, x);
     })();
     inFlight = job;
@@ -592,6 +597,32 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     }
     while (logList.childElementCount > LOG_CAP) logList.firstElementChild?.remove();
     logPanel.scrollTop = logPanel.scrollHeight;
+  }
+
+  // ---- the run timeline: each node of the last run on one axis, in the order the runtime ran them ----
+  const BAR: Record<NodeTrace['status'], string> = { done: 'bg-cyan-500', waiting: 'bg-yellow-400', blocked: 'bg-gray-400', error: 'bg-red-500' };
+  function renderTimeline(x: Execution, rev: number) {
+    const tl = timeline(x);
+    const span = tl.total || 1;
+    runList.replaceChildren(
+      h('li', { class: `flex justify-between ${MUTED}`, 'data-flow-timeline-total': tl.total.toFixed(3) },
+        h('span', {}, `Revision ${rev}: ${tl.rows.length} node(s), one after another`), h('span', { class: 'font-mono' }, `${tl.total.toFixed(2)} ms`)),
+      ...tl.rows.map((r) => {
+        const d = reg.get(store.graph.nodes.find((n) => n.id === r.id)?.type ?? '');
+        return h('li', {
+          class: 'grid items-center grid-cols-[minmax(7rem,12rem)_1fr_4.5rem] gap-2 px-1 py-0.5 rounded cursor-pointer hover:bg-gray-100 dark:hover:bg-studio-raised',
+          'data-flow-timeline-row': r.id, 'data-status': r.status, 'data-start': r.start.toFixed(3), 'data-ms': r.ms.toFixed(3), ...(r.cached ? { 'data-reused': 'true' } : {}),
+          onclick: () => select(r.id),
+        },
+        h('button', { type: 'button', class: 'min-w-0 text-left truncate text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 rounded', 'aria-label': `Select ${r.id}` }, `${d?.title ?? r.id} (${r.id})`),
+        h('span', { class: 'relative h-3 rounded bg-gray-100 dark:bg-studio-ground', 'aria-hidden': 'true' },
+          h('span', {
+            class: `absolute inset-y-0 rounded ${r.cached ? 'border border-cyan-500' : BAR[r.status]}`,
+            style: `left:${(100 * r.start / span).toFixed(2)}%;width:${Math.max(0.8, 100 * r.ms / span).toFixed(2)}%`,
+          })),
+        h('span', { class: 'font-mono text-right tabular-nums text-gray-700 dark:text-gray-300', title: r.reason || undefined },
+          r.cached ? 'reused' : r.status === 'done' ? `${r.ms.toFixed(2)} ms` : r.status));
+      }));
   }
 
   // ---- library -------------------------------------------------------------------------------------

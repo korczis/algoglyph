@@ -4,7 +4,7 @@
 // sideways overflow either way; the library is the node registry the command line lists; a
 // node's fields are its parameter schema; a parameter edited on the page computes what the
 // command line's runtime computes for the page's own link; the log says the runtime's events;
-// Run, Stop, Undo, Redo, zoom, fit, the minimap, add by click and by drag, Delete, the
+// the Run tab lays the run out in the runtime's order; Run, Stop, Undo, Redo, zoom, fit, the minimap, add by click and by drag, Delete, the
 // inspector's tabs, the share menu, the keys and Escape do what their labels say.
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -258,6 +258,26 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
       }
       const ran = run.order.filter((id) => down.has(id)).length;
       if (!block.some((l) => new RegExp(`^Run of revision ${rev[1]}: ${ran} ran, ${run.order.length - ran} reused in `).test(l.text))) fail(where, 'the log has no summary of the run');
+      // the Run tab (ref-07): the same run on one axis, in the runtime's order and statuses, each node
+      // starting when the ones before it ended, the nodes the edit did not reach reused
+      await p.click('#flow-dock-run-tab');
+      const rows = await p.evaluate(() => [...document.querySelectorAll('[data-flow-timeline-row]')].map((r) => ({
+        id: r.dataset.flowTimelineRow, status: r.dataset.status, start: Number(r.dataset.start), ms: Number(r.dataset.ms), reused: r.dataset.reused === 'true',
+      })));
+      if (JSON.stringify(rows.map((r) => [r.id, r.status])) !== JSON.stringify(run.nodes.map((n) => [n.id, n.status]))) fail(where, `the Run tab lists ${JSON.stringify(rows.map((r) => [r.id, r.status]))}, the runtime ${JSON.stringify(run.nodes.map((n) => [n.id, n.status]))}`);
+      let at = 0;
+      for (const r of rows) {
+        if (Math.abs(r.start - at) > 0.002) fail(where, `${r.id} starts at ${r.start} ms on the Run tab, after ${at} ms of the nodes before it`);
+        if (r.reused !== !down.has(r.id)) fail(where, `the Run tab says ${r.id} ${r.reused ? 'was reused' : 'ran'}, the edit ${down.has(r.id) ? 'reaches' : 'does not reach'} it`);
+        at += r.ms;
+      }
+      const lastRow = rows.at(-1);
+      if (lastRow) {
+        await p.click(`[data-flow-timeline-row="${lastRow.id}"] button`);
+        if ((await p.getAttribute(`[data-node="${lastRow.id}"]`, 'data-selected')) !== 'true') fail(where, `a click on ${lastRow.id}'s row did not select it`);
+        if (!desktop) await closeAll();
+      }
+      await p.click('#flow-dock-log-tab');
     }
     if (shots) await p.screenshot({ path: join(shots, `flow-studio-log-${theme}-${w}.png`) });
     await p.click('#flow-dock-results-tab');
@@ -267,6 +287,7 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   const undone = await p.waitForFunction((b) => [...document.querySelectorAll('[data-flow-readout] tr')]
     .find((tr) => tr.querySelector('th')?.textContent === 'R²')?.querySelector('td')?.dataset.value === b, before, { timeout: 10000 }).then(() => true, () => false);
   if (!undone) fail(where, 'Undo did not restore R²');
+  await select('fit');
   await p.focus('[data-flow-canvas]');
   await p.keyboard.press('Control+Shift+z');
   if ((await p.inputValue('#flow-p-fit-degree')) !== String(next)) fail(where, `Shift+Ctrl+Z did not redo degree ${next}`);

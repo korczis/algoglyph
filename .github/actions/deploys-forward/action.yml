@@ -1,0 +1,53 @@
+name: Only a commit newer than production deploys
+description: >
+  Says whether deploying this run's commit moves production forward. Runs finish out of order
+  (hosted runners, a self-hosted queue), so a late run of an old commit would roll production
+  back: on 2026-12-09 a fast run of 6d49e8f0, queued for an hour, deployed over a3e78245. A run
+  deploys when production serves an ancestor of its commit, and deploys nothing when production
+  already serves its commit or a newer one. Comparing with what is served, not with the head of
+  main, lets a run deploy even after main has moved on, so frequent pushes never starve
+  production. If either side cannot be read, the run deploys: failing closed would leave
+  production behind.
+inputs:
+  token:
+    description: A token that may read the repository's commits
+    required: true
+  site:
+    description: The deployed site, ending in a slash (default the repository's github.io site)
+    default: ''
+outputs:
+  forward:
+    description: "'true' when deploying this commit moves production forward (or cannot be judged)"
+    value: ${{ steps.forward.outputs.forward }}
+runs:
+  using: composite
+  steps:
+    - id: forward
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        SITE: ${{ inputs.site }}
+      run: |
+        site="${SITE:-https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/}"
+        served="$(curl -fsS "${site}revision.txt?nocache=$GITHUB_SHA" | tr -d '[:space:]' || true)"
+        state=''
+        if [ -n "$served" ]; then
+          state="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/compare/$served...$GITHUB_SHA" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["status"])' || true)"
+        fi
+        case "$state" in
+          identical)
+            echo "production already serves $GITHUB_SHA"
+            echo forward=false >> "$GITHUB_OUTPUT" ;;
+          behind)
+            echo "production serves $served, newer than $GITHUB_SHA: deploying would roll it back"
+            echo forward=false >> "$GITHUB_OUTPUT" ;;
+          ahead)
+            echo "$GITHUB_SHA is newer than the served $served"
+            echo forward=true >> "$GITHUB_OUTPUT" ;;
+          *)
+            echo "::warning::cannot judge $GITHUB_SHA against the served '${served}' (${state:-no answer}); deploying"
+            echo forward=true >> "$GITHUB_OUTPUT" ;;
+        esac
