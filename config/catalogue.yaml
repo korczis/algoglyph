@@ -1,0 +1,18 @@
+# The shape of the collection (ADR 0020): how large each wing is, and how the work that makes a
+# planned entry live is cut into batches a mesh worker takes without a person in the loop.
+# Read by scripts/lib/catalogue.mjs (the wing bounds, refused by `npm run catalogue -- --check`)
+# and by scripts/lib/plan.mjs (the batches of the derived plan under .ai/repo/project/).
+version: 1
+
+# Every wing holds this many entries, live and planned together; one outside the bounds is
+# refused. The owner, 2026-12-09: "každá z kategorií by měla mít ~ stejný počet (~100 - 250)".
+wing:
+  min: 100
+  max: 250
+
+# One derived issue is one batch: entries of one wing and one engine, in shelf order, at most
+# `max` per issue. The remainder of a wing and engine joins the previous batch when it is
+# smaller than `min`, so that no batch is a sliver (a batch never exceeds max + min - 1).
+batch:
+  min: 10
+  max: 20
