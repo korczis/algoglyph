@@ -54,6 +54,13 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
       ring: el.querySelector('[data-sidebar-ring] [stroke-dasharray]')?.getAttribute('stroke-dasharray') ?? null })));
     if (!wings.length) fail(where, 'the sidebar lists no wing');
     for (const w of wings) if (!/^\d+ 100$/.test(w.ring ?? '')) fail(where, `the sidebar wing "${w.title}" has no derived ring (${w.ring})`);
+    // every count chip (the collection, each wing, each shelf) says live / catalogued, never a bare number
+    const counts = await p.locator('[data-sidebar-count]').evaluateAll((els) => els.map((el) => el.textContent.trim()));
+    if (counts.length <= wings.length) fail(where, `the sidebar has ${counts.length} count chip(s) for ${wings.length} wing(s)`);
+    for (const c of counts) {
+      const m = /^(\d+) \/ (\d+)$/.exec(c);
+      if (!m || +m[1] > +m[2]) fail(where, `a sidebar count chip says "${c}", not live / catalogued`);
+    }
 
     // the cinerama: derived, live, linked, keyed, maximised (scripts/lib/audit-cinerama.mjs)
     const n = await auditCinerama({ p, kind: 'landing', model, where: `${where} cinerama`, fail, walk: true, width });

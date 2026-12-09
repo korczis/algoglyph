@@ -3,6 +3,8 @@
 // elements with text set as text, so an imported document can carry no markup, script or style;
 // a link leads only to http(s) or to a route of this site.
 import { h } from '../core/dom';
+import { fenceLang } from '../ide/languages';
+import { codeBlock } from '../ui/shell';
 
 const LINK = /^(https?:\/\/|#\/)/;
 
@@ -35,7 +37,8 @@ export function prose(md: string): HTMLElement {
       i++;
       while (i < lines.length && !lines[i].startsWith(fence[1])) body.push(lines[i++]);
       i++;
-      box.append(h('pre', { class: 'p-3 overflow-auto text-sm rounded-lg bg-gray-50 dark:bg-gray-700 dark:text-gray-100' }, body.join('\n')));
+      // a fence is the terminal shell's block (src/ui/shell.ts, ADR 0024), highlighted by its info string
+      box.append(codeBlock(body.join('\n'), fenceLang(line.slice(fence[1].length))));
       continue;
     }
     const head = /^(#{3,6})\s+(.*)$/.exec(line);

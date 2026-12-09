@@ -6,7 +6,9 @@
 
 @plugin 'flowbite/plugin';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* dark: the page's .dark, except inside a terminal shell (src/ui/shell.ts) the reader set to light;
+   a shell set to dark carries .dark itself (ADR 0024) */
+@custom-variant dark (&:where(.dark, .dark *):not(:where([data-shell-theme="light"], [data-shell-theme="light"] *)));
 
 /* Flowbite Pro theme: one primary accent (a phosphor orange), Inter-first sans, a mono for data */
 @theme {
@@ -244,33 +246,97 @@
 
 /* a rendered document (src/ide/markdown.ts): Flowbite Pro's type scale on the page's own tokens */
 .ag-markdown { font-size: 0.9375rem; line-height: 1.7; color: var(--color-gray-800); }
-.dark .ag-markdown { color: var(--color-gray-200); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) { color: var(--color-gray-200); }
 .ag-markdown > * { max-width: 72rem; }
 .ag-markdown h1, .ag-markdown h2, .ag-markdown h3, .ag-markdown h4 { color: var(--color-gray-900); font-weight: 700; line-height: 1.3; margin: 1.4em 0 0.5em; scroll-margin-top: 1rem; }
-.dark .ag-markdown h1, .dark .ag-markdown h2, .dark .ag-markdown h3, .dark .ag-markdown h4 { color: var(--color-white); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) h1, .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) h2, .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) h3, .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) h4 { color: var(--color-white); }
 .ag-markdown h1 { font-size: 1.6rem; margin-top: 0.2em; }
 .ag-markdown h2 { font-size: 1.3rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--color-gray-200); }
-.dark .ag-markdown h2 { border-bottom-color: var(--color-gray-700); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) h2 { border-bottom-color: var(--color-gray-700); }
 .ag-markdown h3 { font-size: 1.1rem; }
 .ag-markdown p, .ag-markdown ul, .ag-markdown ol, .ag-markdown pre, .ag-markdown .ag-table, .ag-markdown details { margin: 0.75em 0; }
 .ag-markdown ul { list-style: disc; padding-left: 1.5em; }
 .ag-markdown ol { list-style: decimal; padding-left: 1.5em; }
 .ag-markdown a { color: var(--color-primary-700); font-weight: 500; text-decoration: underline; }
-.dark .ag-markdown a { color: var(--color-primary-400); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) a { color: var(--color-primary-400); }
 .ag-markdown a:hover { text-decoration: none; }
 .ag-markdown a.ag-anchor { margin-left: 0.4em; color: var(--color-gray-500); text-decoration: none; opacity: 0.7; }
 .ag-markdown :not(pre) > code, .ag-markdown a > code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.375rem; background: var(--color-gray-100); color: var(--color-gray-900); }
-.dark .ag-markdown :not(pre) > code, .dark .ag-markdown a > code { background: var(--color-gray-800); color: var(--color-gray-100); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) :not(pre) > code, .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) a > code { background: var(--color-gray-800); color: var(--color-gray-100); }
 .ag-markdown blockquote { border-left: 4px solid var(--color-gray-300); padding-left: 1em; color: var(--color-gray-600); }
-.dark .ag-markdown blockquote { border-left-color: var(--color-gray-600); color: var(--color-gray-400); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) blockquote { border-left-color: var(--color-gray-600); color: var(--color-gray-400); }
 .ag-markdown .ag-table { overflow-x: auto; }
 .ag-markdown table { border-collapse: collapse; font-size: 0.875rem; }
 .ag-markdown th, .ag-markdown td { border: 1px solid var(--color-gray-200); padding: 0.35em 0.75em; text-align: left; vertical-align: top; }
-.dark .ag-markdown th, .dark .ag-markdown td { border-color: var(--color-gray-700); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) th, .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) td { border-color: var(--color-gray-700); }
 .ag-markdown th { background: var(--color-gray-50); font-weight: 600; }
-.dark .ag-markdown th { background: var(--color-gray-800); }
-.ag-code { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; padding: 0.75rem 1rem; border-radius: 0.5rem; overflow-x: auto; white-space: pre; background: var(--color-gray-50); color: var(--color-gray-900); border: 1px solid var(--color-gray-200); }
-.dark .ag-code { background: var(--color-gray-950); color: var(--color-gray-100); border-color: var(--color-gray-700); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) th { background: var(--color-gray-800); }
+
+/* The terminal shell (src/ui/shell.ts, ADR 0024): the one frame of every code and Markdown surface.
+   Its palette is variables, light by default and dark wherever the dark variant holds, so a shell
+   the reader set to light or dark is that inside a page of either theme. */
+.ag-shell {
+  --sh-bg: var(--color-white); --sh-bar: var(--color-gray-100); --sh-fg: var(--color-gray-900);
+  --sh-border: var(--color-gray-200); --sh-gutter: var(--color-gray-500); --sh-prompt: var(--color-green-700);
+  --sh-kw: var(--color-purple-700); --sh-str: var(--color-green-800); --sh-num: var(--color-blue-700);
+  --sh-atom: var(--color-red-700); --sh-com: var(--color-gray-600); --sh-prop: var(--color-amber-800);
+  --sh-fn: var(--color-primary-800); --sh-op: var(--color-gray-700); --sh-type: var(--color-teal-800);
+  --sh-meta: var(--color-pink-800); --sh-head: var(--color-primary-800); --sh-link: var(--color-blue-800);
+  --sh-var: var(--color-indigo-700);
+  background: var(--sh-bg); color: var(--sh-fg);
+}
+.ag-shell:where(.dark, .dark *):not(:where([data-shell-theme="light"], [data-shell-theme="light"] *)) {
+  --sh-bg: var(--color-gray-950); --sh-bar: var(--color-gray-800); --sh-fg: var(--color-gray-100);
+  --sh-border: var(--color-gray-700); --sh-gutter: var(--color-gray-400); --sh-prompt: var(--color-green-400);
+  --sh-kw: var(--color-purple-300); --sh-str: var(--color-green-300); --sh-num: var(--color-blue-300);
+  --sh-atom: var(--color-red-300); --sh-com: var(--color-gray-400); --sh-prop: var(--color-amber-300);
+  --sh-fn: var(--color-primary-300); --sh-op: var(--color-gray-300); --sh-type: var(--color-teal-300);
+  --sh-meta: var(--color-pink-300); --sh-head: var(--color-primary-300); --sh-link: var(--color-blue-300);
+  --sh-var: var(--color-indigo-300);
+}
+.ag-shell-bar { background: var(--sh-bar); border-bottom: 1px solid var(--sh-border); }
+.ag-shell-tabs { background: var(--sh-bar); }
+.ag-shell-dots { display: inline-flex; gap: 0.375rem; flex-shrink: 0; }
+.ag-shell-dots i { width: 0.75rem; height: 0.75rem; border-radius: 9999px; background: #ff5f57; }
+.ag-shell-dots i:nth-child(2) { background: #febc2e; }
+.ag-shell-dots i:nth-child(3) { background: #28c840; }
+.ag-shell-block { margin: 0.75em 0; border: 1px solid var(--sh-border); border-radius: 0.5rem; overflow: hidden; }
+.ag-shell-block .ag-shell-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.75rem; }
+.ag-shell-label { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); font-size: 0.75rem; color: var(--sh-fg); }
+.ag-shell-copy { font-size: 0.75rem; line-height: 1rem; padding: 0.125rem 0.5rem; border: 1px solid var(--sh-border); border-radius: 0.375rem; background: var(--sh-bg); color: var(--sh-fg); }
+.ag-shell-copy:hover { border-color: var(--color-primary-500); }
+.ag-shell-copy:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 1px; }
+.ag-shell-code { margin: 0; padding: 0.75rem 1rem; overflow: auto; white-space: pre; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; background: var(--sh-bg); color: var(--sh-fg); }
+.ag-shell-block pre.ag-shell-code, .ag-markdown .ag-shell-block pre.ag-shell-code { margin: 0; max-height: 32rem; }
+.ag-shell-code:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
+.ag-shell-code[data-shell-numbers] { counter-reset: ag-line; }
+.ag-shell-code[data-shell-numbers] .ag-shell-line::before {
+  counter-increment: ag-line; content: counter(ag-line); display: inline-block; width: 2.5em; margin-right: 1em;
+  text-align: right; color: var(--sh-gutter); user-select: none;
+}
+.ag-shell-out { padding: 0.5rem 0.75rem; border: 1px solid var(--sh-border); border-radius: 0.375rem; max-height: 16rem; }
+.ag-shell-prompt { color: var(--sh-prompt); }
+.ag-shell-promptline { background: var(--sh-bg); }
+.ag-shell-promptline:focus-within { box-shadow: inset 0 0 0 2px var(--color-primary-500); }
+.ag-shell-input:focus { outline: none; }
+.ag-shell-pane[data-max] { position: fixed; inset: 0; z-index: 70; border-radius: 0; }
+.ag-shell-pane[data-max] .ag-shell-body { height: auto; flex: 1 1 auto; }
+.ag-shell .tok-keyword { color: var(--sh-kw); font-weight: 600; }
+.ag-shell .tok-string, .ag-shell .tok-string2, .ag-shell .tok-literal { color: var(--sh-str); }
+.ag-shell .tok-number { color: var(--sh-num); }
+.ag-shell .tok-atom, .ag-shell .tok-bool { color: var(--sh-atom); }
+.ag-shell .tok-comment { color: var(--sh-com); font-style: italic; }
+.ag-shell .tok-propertyName, .ag-shell .tok-labelName { color: var(--sh-prop); }
+.ag-shell .tok-variableName { color: var(--sh-fg); }
+.ag-shell .tok-variableName.tok-function, .ag-shell .tok-function { color: var(--sh-fn); }
+.ag-shell .tok-variableName2 { color: var(--sh-var); }
+.ag-shell .tok-operator, .ag-shell .tok-punctuation { color: var(--sh-op); }
+.ag-shell .tok-typeName, .ag-shell .tok-className, .ag-shell .tok-namespace { color: var(--sh-type); }
+.ag-shell .tok-macroName, .ag-shell .tok-meta { color: var(--sh-meta); }
+.ag-shell .tok-heading { color: var(--sh-head); font-weight: 700; }
+.ag-shell .tok-link, .ag-shell .tok-url { color: var(--sh-link); text-decoration: underline; }
+.ag-shell .tok-strong { font-weight: 700; }
+.ag-shell .tok-emphasis { font-style: italic; }
 
 /* the flow studio (src/flow/studio.ts): full viewport while #/flow is open; the site's top bar,
    sidebar and footer step aside, and Escape or Leave returns to them */

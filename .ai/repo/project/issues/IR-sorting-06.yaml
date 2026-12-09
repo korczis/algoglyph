@@ -6,49 +6,49 @@ title: "Sorting and selection: Rhai and Lean, batch 6"
 slug: sorting-and-selection-rhai-packages-batch-6
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: ips4o, mapreduce-sort, parallel-counting-sort, parallel-merge-sort, parallel-quicksort, parallel-radix-sort, parallel-samplesort, ps4o, psrs, samplesort, terasort, balanced-multiway-merge, buffer-tree-sort, cascade-merge-sort, external-bucket-sort, external-merge-sort, external-quicksort, external-radix-sort, external-samplesort, funnel-sort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: oscillating-merge-sort, polyphase-merge-sort, replacement-selection, tape-merge-sort, two-phase-multiway-merge-sort, quickselect, bead-sort, burnt-pancake-sort, pancake-sort, spaghetti-sort, tag-sort, bogobogosort, bogosort, bozosort, miracle-sort, sleep-sort, slowsort, stalin-sort, stooge-sort, worstsort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/ips4o
-  - catalogue/entries/ips4o.md
-  - algorithms/mapreduce-sort
-  - catalogue/entries/mapreduce-sort.md
-  - algorithms/parallel-counting-sort
-  - catalogue/entries/parallel-counting-sort.md
-  - algorithms/parallel-merge-sort
-  - catalogue/entries/parallel-merge-sort.md
-  - algorithms/parallel-quicksort
-  - catalogue/entries/parallel-quicksort.md
-  - algorithms/parallel-radix-sort
-  - catalogue/entries/parallel-radix-sort.md
-  - algorithms/parallel-samplesort
-  - catalogue/entries/parallel-samplesort.md
-  - algorithms/ps4o
-  - catalogue/entries/ps4o.md
-  - algorithms/psrs
-  - catalogue/entries/psrs.md
-  - algorithms/samplesort
-  - catalogue/entries/samplesort.md
-  - algorithms/terasort
-  - catalogue/entries/terasort.md
-  - algorithms/balanced-multiway-merge
-  - catalogue/entries/balanced-multiway-merge.md
-  - algorithms/buffer-tree-sort
-  - catalogue/entries/buffer-tree-sort.md
-  - algorithms/cascade-merge-sort
-  - catalogue/entries/cascade-merge-sort.md
-  - algorithms/external-bucket-sort
-  - catalogue/entries/external-bucket-sort.md
-  - algorithms/external-merge-sort
-  - catalogue/entries/external-merge-sort.md
-  - algorithms/external-quicksort
-  - catalogue/entries/external-quicksort.md
-  - algorithms/external-radix-sort
-  - catalogue/entries/external-radix-sort.md
-  - algorithms/external-samplesort
-  - catalogue/entries/external-samplesort.md
-  - algorithms/funnel-sort
-  - catalogue/entries/funnel-sort.md
+  - algorithms/oscillating-merge-sort
+  - catalogue/entries/oscillating-merge-sort.md
+  - algorithms/polyphase-merge-sort
+  - catalogue/entries/polyphase-merge-sort.md
+  - algorithms/replacement-selection
+  - catalogue/entries/replacement-selection.md
+  - algorithms/tape-merge-sort
+  - catalogue/entries/tape-merge-sort.md
+  - algorithms/two-phase-multiway-merge-sort
+  - catalogue/entries/two-phase-multiway-merge-sort.md
+  - algorithms/quickselect
+  - catalogue/entries/quickselect.md
+  - algorithms/bead-sort
+  - catalogue/entries/bead-sort.md
+  - algorithms/burnt-pancake-sort
+  - catalogue/entries/burnt-pancake-sort.md
+  - algorithms/pancake-sort
+  - catalogue/entries/pancake-sort.md
+  - algorithms/spaghetti-sort
+  - catalogue/entries/spaghetti-sort.md
+  - algorithms/tag-sort
+  - catalogue/entries/tag-sort.md
+  - algorithms/bogobogosort
+  - catalogue/entries/bogobogosort.md
+  - algorithms/bogosort
+  - catalogue/entries/bogosort.md
+  - algorithms/bozosort
+  - catalogue/entries/bozosort.md
+  - algorithms/miracle-sort
+  - catalogue/entries/miracle-sort.md
+  - algorithms/sleep-sort
+  - catalogue/entries/sleep-sort.md
+  - algorithms/slowsort
+  - catalogue/entries/slowsort.md
+  - algorithms/stalin-sort
+  - catalogue/entries/stalin-sort.md
+  - algorithms/stooge-sort
+  - catalogue/entries/stooge-sort.md
+  - algorithms/worstsort
+  - catalogue/entries/worstsort.md
 depends_on: []
 acceptance_criteria:
   - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).

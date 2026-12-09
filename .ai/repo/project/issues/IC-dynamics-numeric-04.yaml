@@ -6,18 +6,21 @@ title: "Dynamics and complexity: batch 4, the numeric plates"
 slug: dynamics-and-complexity-batch-4-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: mathieu-stability-chart, melnikov-method, pseudo-arclength-continuation, next-generation-r0, pair-approximation, ross-macdonald, rvachev-longini, seir-model, hawk-dove-ess, lotka-volterra, nicholson-bailey, quasispecies, replicator-dynamics, rosenzweig-macarthur, daisyworld, kobayashi-dendrite."
+objective: "Make live, each with its Rhai package: melnikov-method, pseudo-arclength-continuation, edge-based-compartmental-model, message-passing-epidemics, next-generation-r0, pair-approximation, ross-macdonald, rvachev-longini, seir-model, hawk-dove-ess, lotka-volterra, nicholson-bailey, quasispecies, replicator-dynamics, rosenzweig-macarthur, daisyworld, kobayashi-dendrite."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/numeric/mathieu-stability-chart.ts
-  - algorithms/mathieu-stability-chart
-  - catalogue/entries/mathieu-stability-chart.md
   - src/kernels/numeric/melnikov-method.ts
   - algorithms/melnikov-method
   - catalogue/entries/melnikov-method.md
   - src/kernels/numeric/pseudo-arclength-continuation.ts
   - algorithms/pseudo-arclength-continuation
   - catalogue/entries/pseudo-arclength-continuation.md
+  - src/kernels/numeric/edge-based-compartmental-model.ts
+  - algorithms/edge-based-compartmental-model
+  - catalogue/entries/edge-based-compartmental-model.md
+  - src/kernels/numeric/message-passing-epidemics.ts
+  - algorithms/message-passing-epidemics
+  - catalogue/entries/message-passing-epidemics.md
   - src/kernels/numeric/next-generation-r0.ts
   - algorithms/next-generation-r0
   - catalogue/entries/next-generation-r0.md

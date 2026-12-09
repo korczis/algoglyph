@@ -6,7 +6,7 @@ title: "Numbers and computation: batch 7, the mixed plates"
 slug: numbers-and-computation-batch-7-mixed-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: reverse-mode-autodiff, cuthill-mckee, linear-sieve, sieve-of-atkin, box-counting-dimension, diamond-square, multigrid-v-cycle, stern-brocot-tree, prufer-sequence, koch-snowflake, l-system, newton-fractal, baby-step-giant-step, lehmer-code, restricted-growth-set-partitions."
+objective: "Make live, each with its Rhai package: reverse-mode-autodiff, cuthill-mckee, linear-sieve, sieve-of-atkin, box-counting-dimension, burning-ship-fractal, diamond-square, lyapunov-fractal, multigrid-v-cycle, stern-brocot-tree, prufer-sequence, koch-snowflake, l-system, newton-fractal, baby-step-giant-step, lehmer-code, multiset-permutations-prefix-shifts, restricted-growth-set-partitions."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/graph/reverse-mode-autodiff.ts
@@ -24,9 +24,15 @@ scope:
   - src/kernels/grid/box-counting-dimension.ts
   - algorithms/box-counting-dimension
   - catalogue/entries/box-counting-dimension.md
+  - src/kernels/grid/burning-ship-fractal.ts
+  - algorithms/burning-ship-fractal
+  - catalogue/entries/burning-ship-fractal.md
   - src/kernels/grid/diamond-square.ts
   - algorithms/diamond-square
   - catalogue/entries/diamond-square.md
+  - src/kernels/grid/lyapunov-fractal.ts
+  - algorithms/lyapunov-fractal
+  - catalogue/entries/lyapunov-fractal.md
   - src/kernels/grid/multigrid-v-cycle.ts
   - algorithms/multigrid-v-cycle
   - catalogue/entries/multigrid-v-cycle.md
@@ -51,6 +57,9 @@ scope:
   - src/kernels/array/lehmer-code.ts
   - algorithms/lehmer-code
   - catalogue/entries/lehmer-code.md
+  - src/kernels/array/multiset-permutations-prefix-shifts.ts
+  - algorithms/multiset-permutations-prefix-shifts
+  - catalogue/entries/multiset-permutations-prefix-shifts.md
   - src/kernels/array/restricted-growth-set-partitions.ts
   - algorithms/restricted-growth-set-partitions
   - catalogue/entries/restricted-growth-set-partitions.md
