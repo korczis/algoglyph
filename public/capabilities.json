@@ -1734,6 +1734,234 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:5e6739898d7a7f2d5d95fe641df2285cdff012f583780e46584e1854823aa968",
+        "origin": {
+          "check": true,
+          "digest": "sha256:3b19dff0112b10c2e1fa7174a518e2e8d89668d1d285837a8e723c686247137a",
+          "entry": "avl-tree-sort",
+          "kind": "rhai",
+          "package": "avl-tree-sort",
+          "path": "algorithms/avl-tree-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 512,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "aux_writes",
+              "comparisons",
+              "height",
+              "n",
+              "rotations",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.avl-tree-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "AVL tree sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "aux_writes": {
+            "type": "integer"
+          },
+          "comparisons": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "rotations": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aux_writes",
+          "comparisons",
+          "height",
+          "n",
+          "rotations",
+          "sorted",
+          "writes"
+        ],
+        "title": "AVL tree sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by inserting them one by one into an AVL tree, a binary search tree that restores, after every insertion, with a single or a double rotation, the rule that the heights of two sibling subtrees differ by at most one; then walk the tree in order and write the keys back.",
+      "title": "AVL tree sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:dbb5afaf680339331ea4105d0fbdab0548950e3749ee05f53c8354de81fef00d",
         "origin": {
           "check": true,
@@ -2557,6 +2785,224 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:708223d5e5ee8cec7792bbceece8df4db79b36b22290adb9de5bc9cabc995d1f",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b0d32c217162079367acd72a0d2b2005378f64143e750f9f9307f2d619e2b902",
+          "entry": "binary-insertion-sort",
+          "kind": "rhai",
+          "package": "binary-insertion-sort",
+          "path": "algorithms/binary-insertion-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "n",
+              "shifts",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.binary-insertion-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Binary insertion sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "shifts": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "n",
+          "shifts",
+          "sorted",
+          "writes"
+        ],
+        "title": "Binary insertion sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by insertion, finding each key's place in the sorted prefix by binary search: the search stops after the last key not greater than it, the larger keys move one place right, and the key drops into the gap.",
+      "title": "Binary insertion sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:f6d2b05af35eed7f5976d6a5345dfd9d75771a9bd5f7fd1bfde3c0208b9eac74",
         "origin": {
           "check": true,
@@ -3224,6 +3670,909 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:2de7ea1208cd537ac4bd6cc40b8eb85da841cb7b1b7ec5943c459a86b045095a",
+        "origin": {
+          "check": true,
+          "digest": "sha256:dd78b2a381e90d366426d9cf30809f3012514593c25b016c253e6b7425f069b9",
+          "entry": "bubble-sort",
+          "kind": "rhai",
+          "package": "bubble-sort",
+          "path": "algorithms/bubble-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "n",
+              "passes",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.bubble-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Bubble sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "passes": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "n",
+          "passes",
+          "sorted",
+          "writes"
+        ],
+        "title": "Bubble sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by passes over the unsorted prefix, exchanging every adjacent pair out of order: each pass carries the largest key of the prefix to its end, the prefix shrinks by one, and the sort stops after a pass without an exchange.",
+      "title": "Bubble sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:ca9c862c97d862ff685079f47601bf199e2f19a334c2c2d4e5f822e636e5cc3e",
+        "origin": {
+          "check": true,
+          "digest": "sha256:dffda72158b201fa7cdde92494080e7f4d19946d131b26b68edac073cad09c71",
+          "entry": "cartesian-tree-sort",
+          "kind": "rhai",
+          "package": "cartesian-tree-sort",
+          "path": "algorithms/cartesian-tree-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 512,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "aux_writes",
+              "comparisons",
+              "n",
+              "widest_queue",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.cartesian-tree-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Cartesian tree sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "aux_writes": {
+            "type": "integer"
+          },
+          "comparisons": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "widest_queue": {
+            "type": "integer"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aux_writes",
+          "comparisons",
+          "n",
+          "sorted",
+          "widest_queue",
+          "writes"
+        ],
+        "title": "Cartesian tree sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys through their Cartesian tree, the binary tree that is a min-heap and whose in-order walk is the input, built in one pass with a stack along its right spine; then a priority queue starts with the root, and each step takes out the smallest queued node, writes its key and queues its two children.",
+      "title": "Cartesian tree sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:dae88d909d81ee368ec19017c3b111ae5b02947b506dd66ccf252b25b59bbf9a",
+        "origin": {
+          "check": true,
+          "digest": "sha256:ae9ab2118f67d1153389f6b157dc19fc64319a0612f56e1700f0f546ca0abcee",
+          "entry": "circle-sort",
+          "kind": "rhai",
+          "package": "circle-sort",
+          "path": "algorithms/circle-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 512,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "n",
+              "sweeps",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.circle-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Circle sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "sweeps": {
+            "type": "integer"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "n",
+          "sorted",
+          "sweeps",
+          "writes"
+        ],
+        "title": "Circle sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by sweeps: compare-exchange the first key with the last, the second with the second last and so on round the circle (an odd middle key against its right neighbour), then sweep both halves the same way, recursively; repeat whole sweeps until one exchanges nothing.",
+      "title": "Circle sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:f445d04c9ace9654bcdf91a52bb646b8c7fa351b1a6563f7ea9c7bd5cd13f4dc",
+        "origin": {
+          "check": true,
+          "digest": "sha256:21bf109325e91a14a53f4331b18e7d7cf76efa5ba4428f9b4d5c8b38eb24200f",
+          "entry": "comb-sort",
+          "kind": "rhai",
+          "package": "comb-sort",
+          "path": "algorithms/comb-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 512,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "n",
+              "passes",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "gaps",
+            "kind": "chart"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.comb-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Comb sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "gaps": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "passes": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "gaps",
+          "n",
+          "passes",
+          "sorted",
+          "writes"
+        ],
+        "title": "Comb sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by bubble passes over keys a gap apart: the gap starts at n and shrinks to ⌊10g/13⌋ (the shrink factor 1.3) before every pass, and once it is 1 the passes go on until one exchanges nothing.",
+      "title": "Comb sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:d79a90cffa11f7e1d0a70b48b188957176f1dceb4ca43dfe4552617ae04d244b",
         "origin": {
           "check": true,
@@ -3517,6 +4866,447 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:27f819745fab966dee5714218f8238a95eea43eabd20afa93b0b43ce66834198",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b8a30e6f4eeee7877beb84eaeba631e623b50466efe8137ca3136438f655af6f",
+          "entry": "cycle-sort",
+          "kind": "rhai",
+          "package": "cycle-sort",
+          "path": "algorithms/cycle-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "cycles",
+              "n",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.cycle-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Cycle sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "cycles": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "cycles",
+          "n",
+          "sorted",
+          "writes"
+        ],
+        "title": "Cycle sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys with the fewest array writes: for each start position count the keys after it that are smaller than the key held there, which is that key's final place (moved past equal keys already placed); write it there, pick up the key it displaces and follow the cycle until it closes at the start.",
+      "title": "Cycle sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:2c854d2203e6dbb47af875a78c3e2af64209eb19e105561d1b129f071b22e821",
+        "origin": {
+          "check": true,
+          "digest": "sha256:bcc978f2118bd9e97c7e636b86d7c883adbf53895ac99082ff9e3669eb99a7db",
+          "entry": "double-selection-sort",
+          "kind": "rhai",
+          "package": "double-selection-sort",
+          "path": "algorithms/double-selection-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "n",
+              "passes",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.double-selection-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Double selection sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "passes": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "n",
+          "passes",
+          "sorted",
+          "writes"
+        ],
+        "title": "Double selection sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by passes over the unsorted middle that find its minimum and its maximum together and exchange them to the two ends, so the middle shrinks by two keys a pass and there are ⌊n/2⌋ passes.",
+      "title": "Double selection sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263",
         "origin": {
           "check": true,
@@ -3747,6 +5537,224 @@
       },
       "summary": "The greatest common divisor of two positive integers by repeated remainder: replace the pair (a, b) with (b, a mod b) until the remainder is zero; the last divisor is the answer.",
       "title": "Euclid's algorithm"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:41cc4e759ff343e51fa16fa9e5c7faac37c41ca04588dd4952688fae41d5811b",
+        "origin": {
+          "check": true,
+          "digest": "sha256:5927cd98305c50098ee05b1d972c01e030ffb34f63c5b0f7fba52c96b8210bff",
+          "entry": "exchange-sort",
+          "kind": "rhai",
+          "package": "exchange-sort",
+          "path": "algorithms/exchange-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "n",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.exchange-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Exchange sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "n",
+          "sorted",
+          "writes"
+        ],
+        "title": "Exchange sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by comparing each position with every later one and exchanging the two whenever the later key is smaller, so that after its inner loop each position holds the minimum of the keys from it onwards.",
+      "title": "Exchange sort"
     },
     {
       "catalogue": [],
@@ -4098,6 +6106,224 @@
       },
       "summary": "The shortest distance between every pair of vertices of a directed graph with weighted edges, negative weights allowed: enter the edges into a matrix, then in round k let every path pass through vertex k, keeping d[i][k] + d[k][j] wherever it beats d[i][j].",
       "title": "Floyd–Warshall"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:4e3f66fbed08c87d08467b7f4d84b77e909abf1fe7529bbf3433e4b9b905ba41",
+        "origin": {
+          "check": true,
+          "digest": "sha256:7962471a1dbdf4374d4fe14aa00c8cdec81b2f6efc78cfac956861479c342908",
+          "entry": "gnome-sort",
+          "kind": "rhai",
+          "package": "gnome-sort",
+          "path": "algorithms/gnome-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "n",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.gnome-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Gnome sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "n",
+          "sorted",
+          "writes"
+        ],
+        "title": "Gnome sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys with a single position that steps forward while its two neighbours are in order and, after exchanging a pair out of order, steps back: insertion sort by adjacent exchanges, without a nested loop.",
+      "title": "Gnome sort"
     },
     {
       "catalogue": [],
@@ -4887,6 +7113,229 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:214c80d95d72348d81810a02b308e3c927dbaff8982817e6f78e08ea633dddc9",
+        "origin": {
+          "check": true,
+          "digest": "sha256:cf657de741e11489311670f7303301a4f03968ab15ff2c6ecae4af5837c60371",
+          "entry": "library-sort",
+          "kind": "rhai",
+          "package": "library-sort",
+          "path": "algorithms/library-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "aux_writes",
+              "comparisons",
+              "n",
+              "rebalances",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.library-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Library sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "aux_writes": {
+            "type": "integer"
+          },
+          "comparisons": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "rebalances": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aux_writes",
+          "comparisons",
+          "n",
+          "rebalances",
+          "sorted",
+          "writes"
+        ],
+        "title": "Library sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by insertion into a shelf with gaps, like books on a library shelf that leaves space: a binary search over the occupied cells finds each key's place after the equal keys, and an insertion only shifts keys up to the nearest gap. After 1, 2, 4, … keys the shelf is rebalanced, the keys spread out with a gap after each.",
+      "title": "Library sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:58b719c2099d952ea9608d68969d048fa9e95954ef4c8e168d173fe40e9f4bd8",
         "origin": {
           "check": true,
@@ -5333,6 +7782,452 @@
       },
       "summary": "Place n queens on an n × n board so that none attacks another, row by row: in each row try every column, take a square only if no queen above shares its column or either diagonal, and when a row has no free square left take back the queen above it and move it on.",
       "title": "Eight queens by backtracking"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:f43b4862df15401b07e9531940b6678a5ea50c309f7da44dcf1013eedde8c7fd",
+        "origin": {
+          "check": true,
+          "digest": "sha256:f4354f02d828f73b778e1b3d05cc2efbeca48a5bd146e08d982c72bae6f6b76d",
+          "entry": "odd-even-sort",
+          "kind": "rhai",
+          "package": "odd-even-sort",
+          "path": "algorithms/odd-even-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "last_exchange_round",
+              "n",
+              "rounds",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.odd-even-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Odd-even transposition sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "last_exchange_round": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "rounds": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "last_exchange_round",
+          "n",
+          "rounds",
+          "sorted",
+          "writes"
+        ],
+        "title": "Odd-even transposition sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by rounds that alternate between the odd pairs (1, 2), (3, 4), … and the even pairs (0, 1), (2, 3), …, exchanging every pair out of order; the pairs of a round are disjoint, so on a parallel machine a round is one step with one processor per pair. The sort stops after an odd and an even round with no exchange.",
+      "title": "Odd-even transposition sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:1a66a35926c227cc9d790986976a26b24c0a126d02b0d492bb7b79dc0402b67e",
+        "origin": {
+          "check": true,
+          "digest": "sha256:d89bbea5b1a7ee4125d6ead646bc4095e75fd0907e9edc7e78ad5402c0db92a0",
+          "entry": "pair-insertion-sort",
+          "kind": "rhai",
+          "package": "pair-insertion-sort",
+          "path": "algorithms/pair-insertion-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "n",
+              "pairs",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.pair-insertion-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Pair insertion sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "pairs": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "n",
+          "pairs",
+          "sorted",
+          "writes"
+        ],
+        "title": "Pair insertion sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by inserting them two at a time, as Java's dual-pivot quicksort does on small ranges: order the pair, move the larger key into place shifting the sorted keys two positions right, then continue from there with the smaller key shifting by one, so the keys both pass move once. An odd last key is inserted alone.",
+      "title": "Pair insertion sort"
     },
     {
       "catalogue": [],
@@ -5907,6 +8802,905 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:9221e7d4c10e6a4934401c409699437c2a4df0236e18c0faad6ea1de4c460c71",
+        "origin": {
+          "check": true,
+          "digest": "sha256:af15419cac5bcc15b3fc5739bb39b9db6239448953f32770eec0a376b27010e7",
+          "entry": "selection-sort",
+          "kind": "rhai",
+          "package": "selection-sort",
+          "path": "algorithms/selection-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "n",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.selection-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Selection sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "n",
+          "sorted",
+          "writes"
+        ],
+        "title": "Selection sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by selecting, for each position from the left, the smallest key of the rest and exchanging it into that position.",
+      "title": "Selection sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:3d5ddc6082531ca799326736af1b3f4b58dc1b1c69da4ddf5f3b142f66ec3b6c",
+        "origin": {
+          "check": true,
+          "digest": "sha256:0f0fd63bcfc86d5109f297cbd18ede3fa28a2be8c3565408f905dfd4a5739b81",
+          "entry": "shaker-sort",
+          "kind": "rhai",
+          "package": "shaker-sort",
+          "path": "algorithms/shaker-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "exchanges",
+              "n",
+              "passes",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.shaker-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Cocktail shaker sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "exchanges": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "passes": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "exchanges",
+          "n",
+          "passes",
+          "sorted",
+          "writes"
+        ],
+        "title": "Cocktail shaker sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by bubble passes in alternating directions: a forward pass carries the largest key of the window to its right end, a backward pass the smallest to its left end, and each end of the window moves to the last exchange the pass made, past the keys already in order.",
+      "title": "Cocktail shaker sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:51ec396305d2fc7038a08df2a3e470e4103f73df9b4cc32f954d3999e9f39801",
+        "origin": {
+          "check": true,
+          "digest": "sha256:2ca17f67e48699b502026f405044b90564f08a283dad7151b41afa05a88775f0",
+          "entry": "shellsort-knuth",
+          "kind": "rhai",
+          "package": "shellsort-knuth",
+          "path": "algorithms/shellsort-knuth/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 1024,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "n",
+              "shifts",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "gaps",
+            "kind": "chart"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.shellsort-knuth",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Shellsort, 3h + 1 increments request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "gaps": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "shifts": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "gaps",
+          "n",
+          "shifts",
+          "sorted",
+          "writes"
+        ],
+        "title": "Shellsort, 3h + 1 increments result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by insertion sorts over keys h apart, for the decreasing increments 1, 4, 13, 40, 121, … (h = 3h + 1, Knuth's sequence) below n: each pass leaves the keys h apart in order, and the last, with h = 1, is a straight insertion sort over keys already nearly in place.",
+      "title": "Shellsort, 3h + 1 increments"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:3987fb7407499f2bc3ea7fb730794ded873c1e0080c2c395e19d191392a15bd5",
+        "origin": {
+          "check": true,
+          "digest": "sha256:810381efa62fdba22bb5df7a5200b65b758d50e59d5539213001b86118f96041",
+          "entry": "shellsort-sedgewick",
+          "kind": "rhai",
+          "package": "shellsort-sedgewick",
+          "path": "algorithms/shellsort-sedgewick/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 1024,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "n",
+              "shifts",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "gaps",
+            "kind": "chart"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.shellsort-sedgewick",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Shellsort, Sedgewick increments request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": "integer"
+          },
+          "gaps": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "shifts": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comparisons",
+          "gaps",
+          "n",
+          "shifts",
+          "sorted",
+          "writes"
+        ],
+        "title": "Shellsort, Sedgewick increments result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys by insertion sorts over keys h apart, for Sedgewick's 1986 increments 1, 8, 23, 77, 281, … (4^k + 3·2^(k − 1) + 1) below n, largest first; the last pass, with h = 1, is a straight insertion sort over keys already nearly in place.",
+      "title": "Shellsort, Sedgewick increments"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:690acb345a5cf3f2c879fbaed47203ef976740c511f1fc962fba555a5e0373db",
         "origin": {
           "check": true,
@@ -6120,6 +9914,245 @@
       },
       "summary": "Every prime up to n: walk the numbers from 2, and for each one not yet crossed out, cross out its multiples from its square on. What is left standing is prime.",
       "title": "Sieve of Eratosthenes"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6",
+        "origin": {
+          "check": true,
+          "digest": "sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098",
+          "entry": "sort-tapestry",
+          "kind": "rhai",
+          "package": "sort-tapestry",
+          "path": "algorithms/sort-tapestry/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              9,
+              3,
+              14,
+              0,
+              11,
+              6,
+              15,
+              1,
+              12,
+              7,
+              4,
+              13,
+              2,
+              10,
+              5,
+              8
+            ],
+            "help": "one row of non-negative integer keys, in their input order",
+            "label": "Keys",
+            "max_items": 192,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "n"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "algorithm",
+              "comparisons",
+              "writes"
+            ],
+            "key": "algorithms",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              9,
+              3,
+              14,
+              0,
+              11,
+              6,
+              15,
+              1,
+              12,
+              7,
+              4,
+              13,
+              2,
+              10,
+              5,
+              8
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.sort-tapestry",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "one row of non-negative integer keys, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 192,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Sort Tapestry request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "algorithms": {
+            "items": {
+              "properties": {
+                "algorithm": {
+                  "type": "string"
+                },
+                "comparisons": {
+                  "type": "integer"
+                },
+                "sorted": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "writes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "algorithm",
+                "comparisons",
+                "sorted",
+                "writes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "n": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "algorithms",
+          "n"
+        ],
+        "title": "Sort Tapestry result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort one row of non-negative integer keys with each of the tapestry's algorithms (bubble, cocktail shaker, insertion, selection, Shell with Ciura's gaps, comb, Lomuto quicksort, heapsort, bottom-up merge and LSD radix in base 4) and set their costs side by side, counted as the tapestry counts them.",
+      "title": "Sort Tapestry"
     },
     {
       "catalogue": [],
@@ -6518,6 +10551,234 @@
       },
       "summary": "Order the vertices of a directed acyclic graph so that every edge points forward: run a depth-first search from every vertex not yet visited and take the reverse of the order in which the vertices finish.",
       "title": "Topological sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:82bacb4be4d7fad0cee00c3670f8aeab68a8da96b0377335644c726672ffb3ea",
+        "origin": {
+          "check": true,
+          "digest": "sha256:c89695552b9a43f2376d5a45dc84d71583e917ba33a822326c33b5a2d1b210a3",
+          "entry": "two-way-insertion-sort",
+          "kind": "rhai",
+          "package": "two-way-insertion-sort",
+          "path": "algorithms/two-way-insertion-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 256,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "aux_writes",
+              "comparisons",
+              "left_shifts",
+              "n",
+              "right_shifts",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.two-way-insertion-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Two-way insertion sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "aux_writes": {
+            "type": "integer"
+          },
+          "comparisons": {
+            "type": "integer"
+          },
+          "left_shifts": {
+            "type": "integer"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "right_shifts": {
+            "type": "integer"
+          },
+          "sorted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aux_writes",
+          "comparisons",
+          "left_shifts",
+          "n",
+          "right_shifts",
+          "sorted",
+          "writes"
+        ],
+        "title": "Two-way insertion sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys into an output area of 2n + 1 cells that starts with the first key in its middle: a binary search after the equal keys finds each new key's place in the sorted block, and the block opens there by shifting whichever side of the place is shorter, so it grows in both directions. The block is copied back at the end.",
+      "title": "Two-way insertion sort"
     },
     {
       "catalogue": [],

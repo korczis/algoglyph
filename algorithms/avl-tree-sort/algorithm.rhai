@@ -1,0 +1,222 @@
+//! # AVL tree sort
+//!
+//! Sort a list of integer keys by inserting them one by one into an AVL tree, a binary search tree
+//! that restores, after every insertion, with a single or a double rotation, the rule that the
+//! heights of two sibling subtrees differ by at most one; then walk the tree in order and write the
+//! keys back.
+//!
+//! A comparison is the new key against a node on its way down, so an insertion costs at most the
+//! height of the tree, which the balance keeps below 1.44 lg(n + 2): O(n log n) comparisons on
+//! every input, sorted or reversed included. Each node is one auxiliary write when it is created;
+//! the walk is n array writes. Equal keys go right, so the in-order walk keeps their order: the
+//! sort is stable.
+
+fn example() {
+    #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+}
+
+fn meta() {
+    #{
+        entry: "avl-tree-sort",
+        params: #{
+            keys: #{ max_items: 512, help: "the integer keys to sort, in their input order" },
+        },
+    }
+}
+
+// The tree is a map of arrays indexed by node (the input position): key, left, right, height,
+// -1 for no child; each function is called on it (`tree.insert(root, i)`) and changes it in place.
+fn height_of(x) {
+    if x < 0 { 0 } else { this.height[x] }
+}
+
+fn fix(x) {
+    let l = this.height_of(this.left[x]);
+    let r = this.height_of(this.right[x]);
+    let m = if l > r { l } else { r };
+    this.height[x] = 1 + m;
+}
+
+fn rotate_right(y) {
+    let x = this.left[y];
+    this.left[y] = this.right[x];
+    this.right[x] = y;
+    this.fix(y);
+    this.fix(x);
+    x
+}
+
+fn rotate_left(x) {
+    let y = this.right[x];
+    this.right[x] = this.left[y];
+    this.left[y] = x;
+    this.fix(x);
+    this.fix(y);
+    y
+}
+
+fn rebalance(x) {
+    this.fix(x);
+    let b = this.height_of(this.left[x]) - this.height_of(this.right[x]);
+    if b > 1 {
+        let l = this.left[x];
+        if this.height_of(this.left[l]) < this.height_of(this.right[l]) {
+            this.left[x] = this.rotate_left(l);
+            this.rotations += 1;
+        }
+        this.rotations += 1;
+        return this.rotate_right(x);
+    }
+    if b < -1 {
+        let r = this.right[x];
+        if this.height_of(this.right[r]) < this.height_of(this.left[r]) {
+            this.right[x] = this.rotate_right(r);
+            this.rotations += 1;
+        }
+        this.rotations += 1;
+        return this.rotate_left(x);
+    }
+    x
+}
+
+fn insert(node, id) {
+    if node < 0 {
+        return id;
+    }
+    this.comparisons += 1;
+    if this.key[id] < this.key[node] {
+        let l = this.left[node];
+        this.left[node] = this.insert(l, id);
+    } else {
+        let r = this.right[node];
+        this.right[node] = this.insert(r, id);
+    }
+    this.rebalance(node)
+}
+
+fn run(input) {
+    let a = input.keys;
+    let n = a.len();
+    let writes = 0;
+    let aux_writes = 0;
+    let tree = #{ key: [], left: [], right: [], height: [], comparisons: 0, rotations: 0 };
+    let root = -1;
+    if n >= 2 {
+        for i in 0..n {
+            tree.key.push(a[i]);
+            tree.left.push(-1);
+            tree.right.push(-1);
+            tree.height.push(1);
+            aux_writes += 1;
+            root = tree.insert(root, i);
+        }
+        let stack = [];
+        let cur = root;
+        let k = 0;
+        while cur >= 0 || stack.len() > 0 {
+            while cur >= 0 {
+                stack.push(cur);
+                cur = tree.left[cur];
+            }
+            let node = stack.pop();
+            a[k] = tree.key[node];
+            writes += 1;
+            k += 1;
+            cur = tree.right[node];
+        }
+    }
+    let height = if root >= 0 { tree.height[root] } else { 0 };
+    #{
+        n: n,
+        comparisons: tree.comparisons,
+        rotations: tree.rotations,
+        height: height,
+        writes: writes,
+        aux_writes: aux_writes,
+        sorted: a,
+    }
+}
+
+// The greatest height of an AVL tree of m nodes: the largest h whose sparsest AVL tree, N(h) =
+// N(h − 1) + N(h − 2) + 1 nodes, has at most m.
+fn most_height(m) {
+    let h = 0;
+    let p = 0;
+    let q = 1;
+    while q <= m {
+        let r = q + p + 1;
+        p = q;
+        q = r;
+        h += 1;
+    }
+    h
+}
+
+// Independent of `run`: the result is ascending and holds every key as often as the input does;
+// the walk is n writes; the tree is no higher than an AVL tree of n nodes can be, and the i-th
+// insertion compares at most as often as a tree of i nodes is high.
+fn check(input, output) {
+    let a = input.keys;
+    let n = a.len();
+    if !ascending(output.sorted) || !same_keys(a, output.sorted) {
+        return false;
+    }
+    if n < 2 {
+        return output.writes == 0;
+    }
+    let most = 0;
+    for i in 0..n {
+        most += most_height(i);
+    }
+    output.writes == n && output.height <= most_height(n) && output.comparisons <= most
+}
+
+// True when every key of `s` is at most the key after it.
+fn ascending(s) {
+    for i in 1..s.len() {
+        if s[i - 1] > s[i] {
+            return false;
+        }
+    }
+    true
+}
+
+// True when the ascending list `s` holds every key of `a` exactly as often: each key of `a` is
+// found by binary search at the start of its run in `s` and tallied there, and every run's tally
+// must equal its length.
+fn same_keys(a, s) {
+    let n = s.len();
+    if a.len() != n {
+        return false;
+    }
+    let taken = [];
+    taken.pad(n, 0);
+    for x in a {
+        let lo = 0;
+        let hi = n;
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            if s[mid] < x {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        if lo >= n || s[lo] != x {
+            return false;
+        }
+        taken[lo] += 1;
+    }
+    let i = 0;
+    while i < n {
+        let j = i;
+        while j < n && s[j] == s[i] {
+            j += 1;
+        }
+        if taken[i] != j - i {
+            return false;
+        }
+        i = j;
+    }
+    true
+}
