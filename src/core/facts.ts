@@ -41,14 +41,14 @@ export function factCards(f: Facts, firstLab = ''): Fact[] {
   const all = f.live + f.planned;
   return [
     { key: 'live', value: f.live, label: plural(f.live, 'Live plate', 'Live plates'),
-      detail: `${Math.round((100 * f.live) / Math.max(1, all))}% of ${all} catalogued`, href: '#/?status=live' },
+      detail: `${Math.round((100 * f.live) / Math.max(1, all))}% of ${all} catalogued`, href: '#/collection?status=live' },
     { key: 'planned', value: f.planned, label: 'Planned', detail: 'catalogued, not yet running',
-      href: '#/?status=planned' },
+      href: '#/collection?status=planned' },
     { key: 'wings', value: f.wings, label: plural(f.wings, 'Wing', 'Wings'),
-      detail: `${f.shelves} shelves below them`, href: '#/?status=all' },
+      detail: `${f.shelves} shelves below them`, href: '#/collection?status=all' },
     { key: 'labs', value: f.labs, label: plural(f.labs, 'Lab', 'Labs'),
-      detail: 'algorithms compared side by side', href: firstLab ? `#/lab/${firstLab}` : '#/?status=all' },
-    { key: 'tags', value: f.tags, label: 'Tags', detail: 'distinct, all searchable', href: '#/?status=all' },
+      detail: 'algorithms compared side by side', href: firstLab ? `#/lab/${firstLab}` : '#/collection?status=all' },
+    { key: 'tags', value: f.tags, label: 'Tags', detail: 'distinct, all searchable', href: '#/collection?status=all' },
   ];
 }
 
