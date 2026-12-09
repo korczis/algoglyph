@@ -20,7 +20,7 @@ export const MCP_GENERATOR = 'scripts/lib/vite-mcp-routes.mjs';
 export const SOURCES_GENERATOR = 'scripts/lib/vite-sources.mjs';
 
 export type Provenance = 'hand-written' | 'derived' | 'dynamic' | 'generic' | 'wasm' | 'lean4';
-export type Lang = 'typescript' | 'rust' | 'rhai' | 'json' | 'markdown' | 'yaml' | 'wat' | 'text';
+export type Lang = 'typescript' | 'rust' | 'rhai' | 'json' | 'markdown' | 'yaml' | 'wat' | 'lean4' | 'shell' | 'text';
 export type Role = 'docs' | 'entry' | 'plate' | 'kernel' | 'engine' | 'shared' | 'rhai' | 'rust' | 'wasm-abi'
   | 'mcp-tool' | 'wasm';
 
@@ -130,7 +130,7 @@ export const toolName = (capabilityId: string): string => capabilityId.replaceAl
 
 const LANGS: [RegExp, Lang][] = [
   [/\.(ts|mts|js|mjs)$/, 'typescript'], [/\.rs$/, 'rust'], [/\.rhai$/, 'rhai'], [/\.json$/, 'json'],
-  [/\.md$/, 'markdown'], [/\.ya?ml$/, 'yaml'], [/\.wat$/, 'wat'],
+  [/\.md$/, 'markdown'], [/\.ya?ml$/, 'yaml'], [/\.wat$/, 'wat'], [/\.lean$/, 'lean4'], [/\.(sh|bash|zsh)$/, 'shell'],
 ];
 export const langOf = (path: string): Lang => LANGS.find(([re]) => re.test(path))?.[1] ?? 'text';
 

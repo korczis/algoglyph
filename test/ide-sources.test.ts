@@ -277,6 +277,10 @@ describe('the build plugin', () => {
     const facts = codeDocsFacts(built.manifest);
     for (const [id, tools] of Object.entries(facts.tools)) expect(tools).toEqual(built.manifest.plates[id].tools.map((t) => t.name));
     for (const [id, docs] of Object.entries(facts.docs)) expect(docs).not.toBe(`catalogue/entries/${id}.md`);
+    // the try-it shell's packages: exactly the plates whose record names a Rhai package
+    const withRhai = Object.values(built.manifest.plates).filter((p) => p.rhai);
+    expect(withRhai.length).toBeGreaterThan(0);
+    expect(facts.rhai).toEqual(Object.fromEntries(withRhai.map((p) => [p.id, p.rhai])));
     expect(codeDocsModule(built.manifest)).toBe(`export default ${JSON.stringify(facts)};`);
   });
 

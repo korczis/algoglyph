@@ -4791,6 +4791,16 @@ its Rhai package and its README), each file badged hand-written, derived, generi
 or Lean 4 ("no proof yet") by the derivation, never by hand. A Rhai package is editable there
 and runs in the page on the lab module, beside the native command that runs the same script.
 
+**Try it in a terminal shell.** Every code or Markdown surface is one component, a sleek terminal
+shell (ADR 0024, rule `project.code-surfaces-use-the-shell`, [The terminal shell](docs/ARCHITECTURE.md#the-terminal-shell)):
+tabs of highlighted code (Rhai, Lean 4, TypeScript, Rust, JSON, YAML, shell) and rendered Markdown,
+each file with its provenance badge and its links to the MCP tool, the API route, the docs, the
+IDE and GitHub, and a prompt that runs what you type. A plate a Rhai package computes has one on
+its page: type a JSON request, or `example`, and the package runs in your browser with its own
+check; ArrowUp recalls, Maximise fills the window, Escape restores, and the link keeps the tab
+and the theme (`#/p/quicksort?shell=docs.light`). The IDE's run panel and `#/mcp` (where the
+prompt calls the chosen tool) are the same component.
+
 **Readouts are measured.** Every number a plate shows is computed from the simulation's own
 state, never a constant or an estimate; physics plates use a named integrator (RK4, leapfrog,
 Verlet, explicit finite differences) and report a conserved quantity or its drift where one

@@ -17,6 +17,8 @@ export interface CodeDocsFacts {
   tools: Record<string, string[]>;
   /** A plate's docs file when it is not its catalogue entry (the README of its Rhai package). */
   docs: Record<string, string>;
+  /** A plate's Rhai package, when one computes it: the plate page's "try it" shell (ADR 0024). */
+  rhai?: Record<string, string>;
 }
 
 export interface BarLink {

@@ -7,6 +7,7 @@
 import { fmt, h } from '../core/dom';
 import { INK, SERIES } from '../core/ink';
 import type { Chart, Theme } from '../core/plate';
+import { codeBlock } from '../ui/shell';
 import { at, type Result, type View } from './session';
 
 const chartModule = () => import('../core/charts');
@@ -268,15 +269,16 @@ function heat(rows: number[][], key: string, theme: Theme): HTMLElement {
 
 function value(v: unknown): HTMLElement {
   const text = JSON.stringify(v, null, 2) ?? 'null';
-  return h('pre', { class: 'p-3 overflow-auto text-sm rounded-lg max-h-80 bg-gray-50 text-gray-900 dark:bg-gray-700 dark:text-gray-100', 'data-view': 'value' },
-    text.length > 20000 ? `${text.slice(0, 20000)}\n… ${text.length - 20000} more characters` : text);
+  // the value in the terminal shell's frame (src/ui/shell.ts, ADR 0024), highlighted as JSON
+  return codeBlock(text.length > 20000 ? `${text.slice(0, 20000)}\n… ${text.length - 20000} more characters` : text, 'json',
+    { label: 'value', attrs: { 'data-view': 'value', 'aria-label': 'The value' } });
 }
 
 /** The views of a result, in the order they were inferred. */
 export function renderResult(r: Result, theme: Theme): HTMLElement {
   const box = h('div', { class: 'space-y-4', 'data-result': '' });
   if (r.prints.length) {
-    box.append(h('pre', { class: 'p-3 text-sm rounded-lg bg-gray-900 text-gray-100 overflow-auto max-h-48', 'data-prints': '' }, r.prints.join('\n')));
+    box.append(codeBlock(r.prints.join('\n'), 'text', { label: 'printed', numbers: false, attrs: { 'data-prints': '', 'aria-label': 'Printed' } }));
   }
   if (r.assertions) {
     box.append(h('ul', { class: 'space-y-1', 'data-assertions': '' }, ...r.assertions.map((a) => h('li', { class: 'flex items-center gap-2 text-sm', 'data-assertion': a.name, 'data-ok': String(a.ok) },
