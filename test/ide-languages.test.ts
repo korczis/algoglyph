@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clikeToken, escapeHtml, fenceLang, highlightToHtml, languageOf, leanToken, markdownToken, RUST, TYPESCRIPT, wat,
   yamlToken,
-  type CLikeState, type LineState,
+  type CLikeState, type LeanState, type LineState,
 } from '../src/ide/languages';
 
 /** Every non-blank token of `src` as [text, style], the state carried across lines. */
@@ -22,6 +22,7 @@ function tokens<S>(src: string, token: (s: StringStream, st: S) => string | null
   return out;
 }
 const clike = (): CLikeState => ({ comment: 0, str: null, raw: 0 });
+const leanState = (): LeanState => ({ comment: 0, str: false });
 const styleOf = (list: [string, string | null][], text: string) => list.find(([t]) => t === text)?.[1];
 
 describe('the C-family tokenizer', () => {
@@ -154,7 +155,7 @@ describe('the Lean 4 tokenizer', () => {
       'def s := "a \\" b" ++ `algorithms 42 ∀ x, x ≤ 1 → True',
       'theorem bad : 1 = 2 := by sorry',
     ].join('\n');
-    const t = tokens(src, leanToken, clike());
+    const t = tokens(src, leanToken, leanState());
     expect(styleOf(t, '/-! # Title')).toBe('comment');
     expect(styleOf(t, '  /- nested -/ still -/')).toBe('comment');
     expect(styleOf(t, '@[simp]')).toBe('meta');
@@ -179,23 +180,23 @@ describe('the Lean 4 tokenizer', () => {
   });
 
   it('keeps a block comment open across lines and a string open until its quote', () => {
-    const st = clike();
+    const st = leanState();
     tokens('/- a /- b -/', leanToken, st);
     expect(st.comment).toBe(1);
-    const s2 = clike();
+    const s2 = leanState();
     tokens('"open', leanToken, s2);
-    expect(s2.str).toBe('"');
+    expect(s2.str).toBe(true);
   });
 });
 
 describe('the languages a file and a fence name', () => {
   it('maps a fence\'s info string to a grammar', () => {
-    expect(['ts', 'JS tsx', 'rs', 'rhai', 'jsonc', 'yml', 'md', 'wasm', 'sh', ''].map(fenceLang))
-      .toEqual(['typescript', 'typescript', 'rust', 'rhai', 'json', 'yaml', 'markdown', 'wat', 'text', 'text']);
+    expect(['ts', 'JS tsx', 'rs', 'rhai', 'jsonc', 'yml', 'md', 'wasm', 'sh', 'lean', 'cobol', ''].map(fenceLang))
+      .toEqual(['typescript', 'typescript', 'rust', 'rhai', 'json', 'yaml', 'markdown', 'wat', 'shell', 'lean4', 'text', 'text']);
   });
 
   it('gives every language a grammar and plain text none', () => {
-    for (const l of ['typescript', 'rust', 'rhai', 'wat', 'yaml', 'markdown', 'json', 'lean'] as const) expect(languageOf(l)).not.toBeNull();
+    for (const l of ['typescript', 'rust', 'rhai', 'wat', 'yaml', 'markdown', 'json', 'lean4', 'shell'] as const) expect(languageOf(l)).not.toBeNull();
     expect(languageOf('text')).toBeNull();
   });
 

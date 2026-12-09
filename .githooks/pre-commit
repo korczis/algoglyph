@@ -16,6 +16,6 @@ if [ -f scripts/check-facts.mjs ] && [ -d node_modules/yaml ]; then
 fi
 # rule project.lean-proofs: a staged proof, lakefile or pin passes the pinned compiler's check,
 # the sorry/admit/axiom scan and the header check before it is committed (the build runs in verify)
-if git diff --cached --name-only | grep -qE '(\.lean|^lean-toolchain)$'; then
+if git diff --cached --name-only | grep -qE '(\.lean|^lean-toolchain|^config/lean-open-goals\.yaml)$'; then
   node scripts/lean.mjs --check || exit 1
 fi

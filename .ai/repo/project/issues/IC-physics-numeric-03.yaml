@@ -6,7 +6,7 @@ title: "Physics: batch 3, the numeric plates"
 slug: physics-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: velocity-verlet, yoshida-integrator, berendsen-thermostat, ewald-summation, lincs-constraints, nose-hoover-thermostat, sequential-impulses, stewart-trinkle-lcp, baraff-witkin-cloth, corotational-fem, discrete-elastic-rods, linear-fem-tetrahedra, projective-dynamics, xpbd, boris-pusher, cheng-knorr-vlasov, vay-pusher."
+objective: "Make live, each with its Rhai package: velocity-verlet, yoshida-integrator, berendsen-thermostat, ewald-summation, lincs-constraints, nose-hoover-thermostat, sequential-impulses, stewart-trinkle-lcp, baraff-witkin-cloth, corotational-fem, discrete-elastic-rods, linear-fem-tetrahedra, projective-dynamics, xpbd, boris-pusher, cheng-knorr-vlasov, higuera-cary-pusher, vay-pusher."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/numeric/velocity-verlet.ts
@@ -57,6 +57,9 @@ scope:
   - src/kernels/numeric/cheng-knorr-vlasov.ts
   - algorithms/cheng-knorr-vlasov
   - catalogue/entries/cheng-knorr-vlasov.md
+  - src/kernels/numeric/higuera-cary-pusher.ts
+  - algorithms/higuera-cary-pusher
+  - catalogue/entries/higuera-cary-pusher.md
   - src/kernels/numeric/vay-pusher.ts
   - algorithms/vay-pusher
   - catalogue/entries/vay-pusher.md

@@ -25,7 +25,7 @@ import { createServer } from 'node:http';
 import { createInterface } from 'node:readline';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import { loadWebmcp } from './lib/vite-webmcp.mjs';
+import { loadWebmcp, trialText } from './lib/vite-webmcp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -126,7 +126,7 @@ if (NATIVE) {
 const manifest = JSON.parse(await get('capabilities.json'));
 const fixture = (path) => JSON.parse(readFileSync(`crates/algoglyph-kernels/fixtures/${path}`, 'utf8'));
 const html = await get('');
-const { token } = loadWebmcp(process.cwd());
+const { token, trial } = loadWebmcp(process.cwd());
 const tag = /<meta http-equiv="origin-trial" content="([^"]*)"/.exec(html)?.[1] ?? '';
 check(tag === token, `the page's origin-trial tag is '${tag}', config/webmcp.yaml says '${token}'`);
 
@@ -206,6 +206,8 @@ try {
   page.on('pageerror', (e) => fail(`page error without WebMCP: ${e.message}`));
   await page.goto(base);
   await page.locator('[data-webmcp-status]').getByText('Your browser does not offer WebMCP').waitFor();
+  // the trial's browsers come from config/webmcp.yaml, never typed into the page
+  await page.locator('[data-webmcp-status]').getByText(`an origin trial in ${trialText(trial)};`).waitFor();
   check(!(await page.evaluate(() => 'modelContext' in document)), 'without the feature, document.modelContext exists');
 } finally {
   await plain.close();

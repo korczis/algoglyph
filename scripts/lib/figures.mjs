@@ -15,7 +15,7 @@ import { check, loadSchema, resolveRefs } from './schema.mjs';
 
 const CHAPTER_FILE = /^([a-z0-9][a-z0-9-]*?)-(I|II|III)-(\d{2})\.yaml$/;
 
-/** Route segments the site already owns (src/core/route.ts): no collection may take one. */
+/** Route segments the site owns when no caller names them (the catalogue passes RESERVED_ROUTES). */
 const RESERVED = ['p', 'c', 'lab'];
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -33,7 +33,7 @@ function read(file, errors, root) {
  * The collections and chapters, validated and derived. `entries` are the catalogue's entries with
  * their evidence already derived; `sources` the cited works by id. Errors are pushed, never thrown.
  */
-export function loadFigures(root, { entries, sources, errors }) {
+export function loadFigures(root, { entries, sources, errors, reserved = RESERVED }) {
   const dir = join(root, 'catalogue', 'figures');
   const out = { collections: [], chapters: [], files: [] };
   if (!existsSync(dir)) return out;
@@ -55,7 +55,7 @@ export function loadFigures(root, { entries, sources, errors }) {
     for (const e of shape) errors.push(`catalogue/figures/collections.yaml: ${e}`);
     for (const r of refs) if (r.type === 'source' && !sources.has(r.value)) errors.push(`catalogue/figures/collections.yaml: ${r.path}: source ${r.value} is not declared in sources.yaml`);
     if (collections.has(c.id)) errors.push(`catalogue/figures/collections.yaml: duplicate collection ${c.id}`);
-    if (RESERVED.includes(c.id)) errors.push(`catalogue/figures/collections.yaml: ${c.id} is a route of its own (${RESERVED.join(', ')})`);
+    if (reserved.includes(c.id)) errors.push(`catalogue/figures/collections.yaml: ${c.id} is a route of its own (${reserved.join(', ')})`);
     collections.set(c.id, { id: c.id, title: c.title, work: c.work, summary: c.summary, chapters: [] });
   }
 

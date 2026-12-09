@@ -1,0 +1,27 @@
+# The open goals of the Lean 4 proofs (rule project.lean-proofs, scripts/lean.mjs). Each entry is
+# a theorem that is stated and checked by the pinned compiler but whose proof is still an
+# explicit `sorry`, with the reason it is open. The gate:
+#   - prints every entry on every run, so the exemption is never silent;
+#   - passes a `sorry` only inside a listed theorem, marked in its file by the line
+#     `set_option warn.sorry false in` (the build keeps warnings as errors everywhere else);
+#   - refuses any other `sorry`, and any declaration that depends on `sorryAx` without being listed
+#     (a theorem that uses an open goal is open too, and must be listed or not committed);
+#   - refuses an entry whose theorem has no `sorry` left (it is proved: delete the entry), so this
+#     list only shrinks;
+#   - requires the file's "Not proved" list to name the theorem.
+# `theorem` is the full name Lean reports (namespace included). Data only: the gate has no list.
+version: 1
+
+open:
+  - file: algorithms/odd-even-sort/algorithm.lean
+    theorem: OddEvenSort.oddEvenSort_sorted
+    reason: >-
+      Habermann's theorem (1972) that n rounds of odd-even transposition sort any n keys, usually
+      proved by the 0-1 principle; neither is formalised here. The permutation half
+      (oddEvenSort_count) is proved.
+  - file: algorithms/circle-sort/algorithm.lean
+    theorem: CircleSort.circleSort_sorted
+    reason: >-
+      The sweep bound: that a sweep exchanging nothing finds the keys sorted, and that such a
+      sweep comes within the n + 1 sweeps the model runs. The permutation half (circleSort_count)
+      is proved.

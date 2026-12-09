@@ -9,6 +9,8 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `isort_sorted`: the output is ascending, `(isort l).Pairwise (· ≤ ·)`, for every list `l`.
 - `isort_perm`: the output is a permutation of the input, `(isort l).Perm l`: it holds every key
   exactly as often as the input does, the property the script's `fn check` tests by tallying.
+- `isort_count`: every key comes out exactly as often as it went in, `(isort l).count x =
+  l.count x`, which is what `fn check` tallies key by key.
 - `isort_length`: the output has the input's length.
 
 Not proved:
@@ -83,6 +85,10 @@ theorem isort_sorted (l : List Int) : Sorted (isort l) :=
 
 theorem isort_perm (l : List Int) : (isort l).Perm l := by
   simpa [isort] using foldl_perm l []
+
+/-- What `fn check` asserts second: every key comes out exactly as often as it went in. -/
+theorem isort_count (l : List Int) (x : Int) : (isort l).count x = l.count x :=
+  (isort_perm l).count_eq x
 
 theorem isort_length (l : List Int) : (isort l).length = l.length :=
   (isort_perm l).length_eq

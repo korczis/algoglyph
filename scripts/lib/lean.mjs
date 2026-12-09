@@ -4,9 +4,18 @@
 // scripts/build-readme.mjs derives the README's list of proofs from the same reading.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse as parseYaml } from 'yaml';
 
 /** The directory every proof lives under; the Lake library's one glob (lakefile.lean) is its name. */
 export const PROOF_ROOT = 'algorithms';
+/**
+ * The open goals: theorems stated and checked by Lean whose proof is still an explicit `sorry`,
+ * each with its reason. The gate passes a listed goal, refuses any other `sorry`, and refuses an
+ * entry whose theorem has been proved, so the list only shrinks.
+ */
+export const OPEN_GOALS_FILE = 'config/lean-open-goals.yaml';
+/** The line that marks an open goal in its file, so that `sorry` does not fail the strict build. */
+export const OPEN_GOAL_MARKER = 'set_option warn.sorry false in';
 /** The toolchain pin elan reads, and the gate compares with the running compiler. */
 export const TOOLCHAIN_FILE = 'lean-toolchain';
 /** The only axioms a theorem may depend on: Lean's own (propositional extensionality, choice,
@@ -20,7 +29,7 @@ export const ALLOWED_AXIOMS = Object.freeze(['propext', 'Classical.choice', 'Quo
  * them before Lean runs and names the line.
  */
 export const FORBIDDEN = Object.freeze([
-  { re: /\bsorry\b/, why: '`sorry` leaves a goal unproved' },
+  { re: /(?<![.\w])sorry\b/, why: '`sorry` leaves a goal unproved', open: true },
   { re: /\badmit\b/, why: '`admit` leaves a goal unproved' },
   { re: /\baxiom\b/, why: 'a declared `axiom` is assumed, not proved' },
   { re: /\bnative_decide\b/, why: '`native_decide` trusts the compiler (axiom Lean.ofReduceBool)' },
@@ -79,13 +88,148 @@ export function code(text) {
   return out;
 }
 
-/** The findings of the token scan: `{ path, line, why }` for each refused token. */
-export function scan(path, text) {
+/** The declaration keywords a body starts at: what `enclosing` and `declared` read. */
+const DECL = /^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*(?:def|theorem|lemma|abbrev|structure|inductive|instance|example)\s+([^\s(:{[]+)/;
+
+/**
+ * For each line of `text` (comments and strings blanked), the name of the declaration it belongs
+ * to: the nearest declaration at or above it, or null before the first.
+ */
+export function enclosing(text) {
+  let current = null;
+  return code(text).split('\n').map((l) => {
+    const m = DECL.exec(l);
+    if (m) current = m[1];
+    else if (/^\S/.test(l) && !/^set_option\b/.test(l)) current = null;
+    return current;
+  });
+}
+
+/** The declaration a marker line opens: the next declaration below line index `i`, or null. */
+function markedDecl(lines, i) {
+  for (let j = i + 1; j < lines.length; j++) {
+    const m = DECL.exec(lines[j]);
+    if (m) return m[1];
+    if (lines[j].trim() !== '') return null;
+  }
+  return null;
+}
+
+/** An open goal's theorem as the file declares it: the last component of its full name. */
+export const shortName = (theorem) => theorem.split('.').at(-1);
+
+/**
+ * The findings of the token scan: `{ path, line, why }` for each refused token. A `sorry` inside,
+ * and the open-goal marker in front of, a theorem `open` lists for this file are its open goal and
+ * pass; the same anywhere else is refused.
+ */
+export function scan(path, text, open = []) {
+  const listed = new Set(open.filter((g) => g.file === path).map((g) => shortName(g.theorem)));
+  const owner = enclosing(text);
+  const lines = code(text).split('\n');
   const findings = [];
-  code(text).split('\n').forEach((l, i) => {
-    for (const f of FORBIDDEN) if (f.re.test(l)) findings.push({ path, line: i + 1, why: f.why });
+  lines.forEach((l, i) => {
+    for (const f of FORBIDDEN) {
+      if (!f.re.test(l)) continue;
+      if (f.open && listed.has(owner[i])) continue;
+      findings.push({ path, line: i + 1, why: f.why });
+    }
+    if (/\bset_option\s+warn\.sorry\b/.test(l)) {
+      const target = markedDecl(lines, i);
+      if (!l.includes(OPEN_GOAL_MARKER) || !target || !listed.has(target)) {
+        findings.push({
+          path, line: i + 1,
+          why: `\`${OPEN_GOAL_MARKER}\` marks only a theorem ${OPEN_GOALS_FILE} lists as an open goal`,
+        });
+      }
+    }
   });
   return findings;
+}
+
+/**
+ * The open goals `OPEN_GOALS_FILE` lists, `{ file, theorem, reason }` each, and the errors of the
+ * list itself. A missing file is an empty list.
+ */
+export function readOpenGoals(root) {
+  const abs = join(root, OPEN_GOALS_FILE);
+  if (!existsSync(abs)) return { goals: [], errors: [] };
+  return parseOpenGoals(readFileSync(abs, 'utf8'));
+}
+
+/** `parseOpenGoals(yamlText)`: the list and its errors, without the filesystem. */
+export function parseOpenGoals(text) {
+  const doc = parseYaml(text) ?? {};
+  const errors = [];
+  const goals = Array.isArray(doc.open) ? doc.open : [];
+  if (doc.open !== undefined && !Array.isArray(doc.open)) errors.push('`open` is not a list');
+  const seen = new Set();
+  goals.forEach((g, i) => {
+    const at = `${OPEN_GOALS_FILE} open[${i}]`;
+    for (const k of ['file', 'theorem', 'reason']) {
+      if (typeof g?.[k] !== 'string' || !g[k].trim()) errors.push(`${at}: no \`${k}\``);
+    }
+    const key = `${g?.file}\t${g?.theorem}`;
+    if (seen.has(key)) errors.push(`${at}: ${g.theorem} is listed twice`);
+    seen.add(key);
+  });
+  return { goals: goals.filter((g) => g && typeof g === 'object'), errors };
+}
+
+/**
+ * What the list says against the files: every entry names a proof file and a theorem it declares,
+ * still open (a `sorry` in its body; one without is proved, and its entry goes), marked as an open
+ * goal, cited in the file's "Not proved" list and not in its "Proved" list. `texts` maps a path to
+ * its text.
+ */
+export function checkOpenGoals(goals, texts) {
+  const findings = [];
+  for (const g of goals) {
+    const at = `${OPEN_GOALS_FILE}: ${g.theorem}`;
+    const text = texts.get(g.file);
+    if (text === undefined) { findings.push(`${at}: ${g.file} is not a proof file`); continue; }
+    const name = shortName(g.theorem);
+    const lines = code(text).split('\n');
+    const owner = enclosing(text);
+    const at0 = owner.findIndex((n, i) => n === name && DECL.test(lines[i]));
+    if (at0 < 0) { findings.push(`${at}: ${g.file} declares no \`${name}\``); continue; }
+    const open = lines.some((l, i) => owner[i] === name && /(?<![.\w])sorry\b/.test(l));
+    if (!open) findings.push(`${at}: proved (no \`sorry\` left in it): delete its entry, the list only shrinks`);
+    let k = at0 - 1;
+    while (k >= 0 && lines[k].trim() === '') k--;
+    if (open && !(k >= 0 && lines[k].includes(OPEN_GOAL_MARKER))) {
+      findings.push(`${g.file}:${at0 + 1}: the open goal \`${name}\` needs \`${OPEN_GOAL_MARKER}\` on the line before it`);
+    }
+    const d = describe(g.file, text);
+    if (!d.notProved?.some((s) => s.includes(`\`${name}\``))) {
+      findings.push(`${g.file}: the "Not proved" list does not name the open goal \`${name}\``);
+    }
+    if (d.proved?.some((s) => s.includes(`\`${name}\``))) {
+      findings.push(`${g.file}: the "Proved" list cites the open goal \`${name}\``);
+    }
+  }
+  return findings;
+}
+
+/**
+ * The declarations the axiom audit refuses, given the open goals: any axiom beyond Lean's three,
+ * except `sorryAx` behind a listed theorem (or a declaration Lean generated inside it); and every
+ * listed theorem that no longer depends on `sorryAx`, since it is proved.
+ */
+export function auditFindings(decls, goals) {
+  const listed = new Set(goals.map((g) => g.theorem));
+  const ownedBy = (name) => [...listed].find((t) => name === t || name.startsWith(`${t}.`));
+  const out = [];
+  for (const d of decls) {
+    const bad = d.axioms.filter((a) => !ALLOWED_AXIOMS.includes(a) && !(a === 'sorryAx' && ownedBy(d.name)));
+    if (bad.length) out.push(`${d.name} (${d.module}) uses ${bad.join(', ')}`);
+  }
+  for (const t of listed) {
+    const d = decls.find((x) => x.name === t);
+    if (!d) out.push(`${t}: listed as an open goal, but no module declares it`);
+    else if (!d.axioms.includes('sorryAx')) out.push(`${t}: listed as an open goal, but it is proved: delete its entry`);
+  }
+  return out;
 }
 
 /** The leading module docstring (`/-! … -/`), or null. */
@@ -156,7 +300,12 @@ export function runningVersion(line) {
   return /Lean \(version ([^,\s]+)/.exec(line)?.[1] ?? null;
 }
 
-/** Every proof under `root`, read and described. */
-export function proofs(root) {
-  return discover(root).map((p) => ({ ...describe(p, readFileSync(join(root, p), 'utf8')), id: algorithmOf(p), module: moduleOf(p) }));
+/** Every proof under `root`, read and described, with the open goals the list names in it. */
+export function proofs(root, goals = readOpenGoals(root).goals) {
+  return discover(root).map((p) => ({
+    ...describe(p, readFileSync(join(root, p), 'utf8')),
+    id: algorithmOf(p),
+    module: moduleOf(p),
+    open: goals.filter((g) => g.file === p).map((g) => shortName(g.theorem)),
+  }));
 }

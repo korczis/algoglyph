@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe as group, expect, it } from 'vitest';
 import {
-  ALLOWED_AXIOMS, algorithmOf, code, describe, discover, moduleDoc, moduleOf, pinnedVersion, proofs,
+  ALLOWED_AXIOMS, algorithmOf, auditFindings, checkOpenGoals, code, describe, discover, enclosing,
+  moduleDoc, moduleOf, OPEN_GOAL_MARKER, parseOpenGoals, pinnedVersion, proofs, readOpenGoals,
   runningVersion, scan, theorems, TOOLCHAIN_FILE,
   // @ts-expect-error -- plain ESM shared with the node tooling
 } from '../scripts/lib/lean.mjs';
@@ -54,6 +55,102 @@ group('the token scan', () => {
     expect(c.split('\n')).toHaveLength(4);
     expect(c.split('\n')[3]).toBe('sorry');
     expect(c).not.toMatch(/one|two|a\\"b|-- c/);
+  });
+});
+
+const OPEN_FILE = 'algorithms/demo/algorithm.lean';
+const OPEN_TEXT = `/-!
+# Demo
+
+Proved:
+- \`demo_count\`: it holds.
+
+Not proved:
+- \`demo_sorted\`: an open goal.
+- That \`algorithm.rhai\` computes \`demo\`.
+-/
+
+namespace Demo
+
+theorem demo_count : True := trivial
+
+${OPEN_GOAL_MARKER}
+/-- The open goal. -/
+theorem demo_sorted : 1 = 1 := by
+  sorry
+
+end Demo
+`;
+const GOAL = { file: OPEN_FILE, theorem: 'Demo.demo_sorted', reason: 'a reason' };
+
+group('the open goals', () => {
+  it('passes a sorry and its marker only inside a listed theorem', () => {
+    expect(scan(OPEN_FILE, OPEN_TEXT, [GOAL])).toEqual([]);
+    const unlisted = scan(OPEN_FILE, OPEN_TEXT, []);
+    expect(unlisted.map((f: { line: number }) => f.line)).toEqual([16, 19]);
+    expect(unlisted[0].why).toMatch(/marks only a theorem/);
+    expect(unlisted[1].why).toMatch(/`sorry`/);
+    // listed for another file, the same theorem is refused
+    expect(scan('algorithms/other/algorithm.lean', OPEN_TEXT, [GOAL])).toHaveLength(2);
+    // a sorry in a neighbouring, unlisted theorem is refused though the file has a listed one
+    const more = `${OPEN_TEXT}\ntheorem other_t : 2 = 2 := by\n  sorry\n`;
+    expect(scan(OPEN_FILE, more, [GOAL]).map((f: { line: number }) => f.line)).toEqual([24]);
+    // a marker in front of an unlisted theorem is refused
+    const marked = OPEN_TEXT.replace('theorem demo_count', `${OPEN_GOAL_MARKER}\ntheorem demo_count`);
+    expect(scan(OPEN_FILE, marked, [GOAL])[0].why).toMatch(/marks only a theorem/);
+  });
+
+  it('refuses `sorry` as a term, not as the name of an option', () => {
+    expect(scan('x.lean', `${OPEN_GOAL_MARKER}\ntheorem t : True := trivial`, [])).toHaveLength(1);
+    expect(scan('x.lean', 'theorem t : True := by exact sorry', [])).toHaveLength(1);
+  });
+
+  it('reads each line\'s declaration', () => {
+    const owner = enclosing(OPEN_TEXT);
+    expect(owner[OPEN_TEXT.split('\n').indexOf('  sorry')]).toBe('demo_sorted');
+    expect(owner[OPEN_TEXT.split('\n').indexOf('end Demo')]).toBeNull();
+  });
+
+  it('accepts the committed shape and refuses a proved, unmarked, unnamed or missing goal', () => {
+    const texts = new Map([[OPEN_FILE, OPEN_TEXT]]);
+    expect(checkOpenGoals([GOAL], texts)).toEqual([]);
+    const proved = new Map([[OPEN_FILE, OPEN_TEXT.replace('  sorry', '  rfl')]]);
+    expect(checkOpenGoals([GOAL], proved).join()).toMatch(/proved .*delete its entry/);
+    const unmarked = new Map([[OPEN_FILE, OPEN_TEXT.replace(`${OPEN_GOAL_MARKER}\n`, '')]]);
+    expect(checkOpenGoals([GOAL], unmarked).join()).toMatch(/needs `set_option warn\.sorry false in`/);
+    const silent = new Map([[OPEN_FILE, OPEN_TEXT.replace('- `demo_sorted`: an open goal.\n', '')]]);
+    expect(checkOpenGoals([GOAL], silent).join()).toMatch(/"Not proved" list does not name/);
+    const claimed = new Map([[OPEN_FILE, OPEN_TEXT.replace('- `demo_count`: it holds.', '- `demo_sorted`: claimed.')]]);
+    expect(checkOpenGoals([GOAL], claimed).join()).toMatch(/"Proved" list cites the open goal/);
+    expect(checkOpenGoals([{ ...GOAL, theorem: 'Demo.demo_gone' }], texts).join()).toMatch(/declares no `demo_gone`/);
+    expect(checkOpenGoals([{ ...GOAL, file: 'algorithms/x/algorithm.lean' }], texts).join()).toMatch(/not a proof file/);
+  });
+
+  it('reads the list and refuses an entry without a file, theorem or reason, or one listed twice', () => {
+    const ok = parseOpenGoals('version: 1\nopen:\n  - file: a.lean\n    theorem: A.t\n    reason: why\n');
+    expect(ok).toEqual({ goals: [{ file: 'a.lean', theorem: 'A.t', reason: 'why' }], errors: [] });
+    const bad = parseOpenGoals('open:\n  - file: a.lean\n    theorem: A.t\n  - file: a.lean\n    theorem: A.t\n    reason: r\n');
+    expect(bad.errors.join()).toMatch(/no `reason`/);
+    expect(bad.errors.join()).toMatch(/listed twice/);
+    expect(parseOpenGoals('open: 3\n').errors).toEqual(['`open` is not a list']);
+    expect(parseOpenGoals('').goals).toEqual([]);
+  });
+
+  it('lets sorryAx stand only behind a listed theorem, and refuses a listed one that is proved', () => {
+    const decls = [
+      { module: 'M', name: 'Demo.demo_sorted', axioms: ['propext', 'sorryAx'] },
+      { module: 'M', name: 'Demo.demo_sorted.proof_1', axioms: ['sorryAx'] },
+      { module: 'M', name: 'Demo.demo_count', axioms: ['propext'] },
+      { module: 'M', name: 'Demo.uses_open', axioms: ['sorryAx'] },
+      { module: 'M', name: 'Demo.native', axioms: ['Lean.ofReduceBool'] },
+    ];
+    expect(auditFindings(decls, [GOAL])).toEqual([
+      'Demo.uses_open (M) uses sorryAx', 'Demo.native (M) uses Lean.ofReduceBool',
+    ]);
+    expect(auditFindings(decls, []).length).toBe(4);
+    const proved = { ...GOAL, theorem: 'Demo.demo_count' };
+    expect(auditFindings(decls.slice(2, 3), [proved])).toEqual(['Demo.demo_count: listed as an open goal, but it is proved: delete its entry']);
+    expect(auditFindings([], [GOAL])).toEqual(['Demo.demo_sorted: listed as an open goal, but no module declares it']);
   });
 });
 
@@ -125,7 +222,11 @@ group('the repository', () => {
   });
 
   it('has proofs, each in an algorithm folder beside its Rhai package, clean and with a header', () => {
-    const all = proofs(ROOT);
+    const { goals, errors } = readOpenGoals(ROOT);
+    expect(errors).toEqual([]);
+    const all = proofs(ROOT, goals);
+    const texts = new Map(all.map((p: { path: string }) => [p.path, readFileSync(join(ROOT, p.path), 'utf8')]));
+    expect(checkOpenGoals(goals, texts)).toEqual([]);
     expect(all.length).toBeGreaterThan(0);
     expect(all.map((p: { path: string }) => p.path)).toEqual(discover(ROOT));
     for (const p of all) {
@@ -133,7 +234,7 @@ group('the repository', () => {
       expect(readFileSync(join(ROOT, 'algorithms', p.id, 'algorithm.rhai'), 'utf8')).toContain(`entry: "${p.id}"`);
       expect(p.errors).toEqual([]);
       expect(p.theorems.length).toBeGreaterThan(0);
-      expect(scan(p.path, readFileSync(join(ROOT, p.path), 'utf8'))).toEqual([]);
+      expect(scan(p.path, texts.get(p.path), goals)).toEqual([]);
     }
   });
 });

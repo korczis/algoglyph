@@ -34,6 +34,7 @@ import type { BookPage } from './livebook/view';
 import type { Screen as WorkflowScreen } from './workflow/screen';
 import type { McpPage } from './mcp-routes/page';
 import type { IdePage } from './ide/page';
+import type { Shell } from './ui/shell';
 import codeDocs from 'virtual:code-docs';
 import { codeDocsBar, type BarLink } from './ide/links';
 import { CARD_FILE, TOOLS_FILE } from './mcp-routes/routes';
@@ -188,6 +189,41 @@ async function openIde(id: string, query: string): Promise<void> {
   });
 }
 
+// a plate's "try it" shell (src/ide/try.ts, ADR 0024): loaded on a plate a Rhai package computes;
+// its state (tab, theme, maximised) rides in the plate's link as `shell=…`
+let plateShell: Shell | null = null;
+let plateShellId = '';
+let plateShellState = '';
+let plateShellAbort: AbortController | null = null;
+
+async function openPlateShell(id: string, writeHash: () => void): Promise<void> {
+  const host = document.getElementById('plate-shell-host');
+  if (!host) return;
+  if (plateShell && plateShellId === id && host.contains(plateShell.root)) { plateShell.setState(plateShellState); return; }
+  if (plateShellId === id && plateShellAbort) return;
+  closePlateShell();
+  plateShellId = id;
+  const ctl = new AbortController();
+  plateShellAbort = ctl;
+  try {
+    const { mountTryShell } = await import('./ide/try');
+    if (ctl.signal.aborted) return;
+    const sh = await mountTryShell(host, { id, state: plateShellState, signal: ctl.signal, onState: (v) => { plateShellState = v; writeHash(); } });
+    if (ctl.signal.aborted) { sh?.destroy(); return; }
+    plateShell = sh;
+  } catch (err) {
+    if (!ctl.signal.aborted) console.warn('the try-it shell did not load', err);
+  }
+}
+
+function closePlateShell(): void {
+  plateShellAbort?.abort();
+  plateShellAbort = null;
+  plateShell?.destroy();
+  plateShell = null;
+  plateShellId = '';
+}
+
 function closeIde(): void {
   ideToken++;
   idePage?.unmount();
@@ -242,6 +278,16 @@ function closeWall(): void {
   wallToken++;
   wall?.close();
   wall = null;
+}
+// the landing carousel's shown plate, running live through the same wall: one card, the slide
+// shown, so at most one plate runs; every other slide keeps its still frame
+let carouselWall: Wall | null = null;
+let carouselToken = 0;
+
+function closeCarousel(): void {
+  carouselToken++;
+  carouselWall?.close();
+  carouselWall = null;
 }
 
 /**
@@ -317,6 +363,12 @@ Alpine.data('app', () => ({
   slides: SLIDES,
   slide: 0,
   slidesPlaying: !reducedMotion,
+  /** The shown slide runs its plate live; a reader who asked for reduced motion starts it. */
+  slideLive: !reducedMotion,
+  /** The running slide's first readout ("label: value"), shown on it; '' while it is still. */
+  slideStat: { id: '', text: '' },
+  /** #/collection: the whole collection's gallery, without the home page around it. */
+  collection: false,
   demo: demo(),
   proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
     ...built(), toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
@@ -453,6 +505,11 @@ Alpine.data('app', () => ({
     const e = this.view === 'plate' ? entry(this.currentId) : undefined;
     return e?.status === 'live' ? codeDocsBar(e.id, codeDocs) : [];
   },
+  /** A live plate a Rhai package computes shows the "try it" shell (src/ide/try.ts, ADR 0024). */
+  get tryShell(): boolean {
+    const e = this.view === 'plate' ? entry(this.currentId) : undefined;
+    return e?.status === 'live' && !!codeDocs.rhai?.[e.id];
+  },
   get currentTrail(): TaxNode[] { return this.current ? trail(this.current.taxonomy) : []; },
   children(key: string): TaxNode[] { return children(key); },
   shelves(): TaxNode[] { return this.nodeKey ? children(this.nodeKey) : []; },
@@ -492,7 +549,7 @@ Alpine.data('app', () => ({
   /** The entries the browse view lists: the node's subtree, or every match of a search. */
   shown(): Entry[] {
     const q = this.query.trim();
-    if (!this.nodeKey && !this.facetId && !q) return [];
+    if (!this.nodeKey && !this.facetId && !this.collection && !q) return [];
     return search(this.scope(), q).filter((e) => this.status === 'all' || e.status === this.status);
   },
   /** What the browse view lists before search and status: a facet's entries, or a node's subtree. */
@@ -552,6 +609,41 @@ Alpine.data('app', () => ({
   slideTo(i: number) {
     this.slide = wrap(i, 0, this.slides.length);
     for (const j of nearby(this.slide, this.slides.length)) this.queueThumb(this.slides[j].id);
+    this.$nextTick(() => void this.runSlide());
+  },
+  /** The home page is shown: the hero, the carousel and the sections. */
+  get home(): boolean {
+    return this.view === 'browse' && !this.nodeKey && !this.facetId && !this.collection && !this.query.trim();
+  },
+  /**
+   * Run the shown slide's plate live (src/core/wall.ts, one card): the previous slide's stage is
+   * destroyed, its still frame stays the poster until the first frame; off the home page, or
+   * still by the reader's choice, nothing runs.
+   */
+  async runSlide() {
+    const token = ++carouselToken;
+    const id = this.slides[this.slide]?.id;
+    if (!this.home || !this.slideLive || !id) { closeCarousel(); this.slideStat = { id: '', text: '' }; return; }
+    const { Wall } = await wallModule();
+    if (token !== carouselToken || !this.home) return;
+    carouselWall ??= new Wall({
+      load: async (x) => (await loadPlate(x)) ?? null,
+      seed: posterSeed,
+      theme: () => this.theme,
+      paused: false,
+      onStat: (x, text) => {
+        if (text) this.slideStat = { id: x, text };
+        else if (this.slideStat.id === x) this.slideStat = { id: '', text: '' };
+      },
+    });
+    const host = document.querySelector<HTMLElement>(`[data-carousel-landing] [data-slide="${CSS.escape(id)}"] [data-live]`);
+    carouselWall.observe(host ? [host] : []);
+    (window as unknown as { __carousel?: Wall }).__carousel = carouselWall;
+  },
+  /** The reader's choice: the shown plate live, or every slide a still frame. */
+  toggleSlideLive() {
+    this.slideLive = !this.slideLive;
+    void this.runSlide();
   },
   slideStep(d: number) {
     this.slideTo(wrap(this.slide, d, this.slides.length));
@@ -567,6 +659,7 @@ Alpine.data('app', () => ({
     if (p) this.go(`#/p/${p.id}`);
   },
   onSearch() {
+    void this.runSlide();
     if (this.view !== 'browse') this.go(this.nodeKey ? `#/c/${this.nodeKey}` : '#/');
     this.$nextTick(() => this.observeThumbs());
   },
@@ -580,10 +673,19 @@ Alpine.data('app', () => ({
     // the wall runs only on its own route: a plate, a lab or another page owns the main thread
     this.wallOn = !!r.running;
     if (!r.running) closeWall();
+    this.collection = !!r.collection;
+    // the carousel runs on the home page only: any other route frees its plate
+    if (r.view !== 'browse' || r.key || r.facet || r.collection) closeCarousel();
     if (r.view !== 'flow') closeStudio();
     // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)
     document.body.classList.toggle('studio-open', r.view === 'flow');
     if (r.view !== 'book') closeBook();
+    if (r.view !== 'plate') closePlateShell();
+    else {
+      plateShellState = new URLSearchParams(r.query).get('shell') ?? '';
+      if (r.id !== plateShellId) closePlateShell();
+      if (codeDocs.rhai?.[r.id] && entry(r.id)?.status === 'live') this.$nextTick(() => void openPlateShell(r.id, () => this.writeHash()));
+    }
     if (r.view === 'book') {
       stage?.unmount();
       plateCode = null;
@@ -712,7 +814,7 @@ Alpine.data('app', () => ({
       this.status = r.status ?? 'all';
       if (r.key) this.open[r.key.split('/')[0]] = true;
       document.title = r.key ? `${node(r.key)?.title} · algoglyph`
-        : r.facet ? `${findFacet(r.facet)?.title} · algoglyph` : 'algoglyph';
+        : r.facet ? `${findFacet(r.facet)?.title} · algoglyph` : r.collection ? 'Collection · algoglyph' : 'algoglyph';
       this.$nextTick(() => this.observeThumbs());
       return;
     }
@@ -814,7 +916,9 @@ Alpine.data('app', () => ({
       ? serialise(plateCode.params, this.params, this.seed, this.base(), store?.tokens(this.params) ?? {})
       : `seed=${this.seed}`;
     const path = this.view === 'figure' ? this.figureKey : `${this.view === 'lab' ? 'lab' : 'p'}/${this.currentId}`;
-    const hash = `#/${path}?${query}`;
+    // the try-it shell's own state (src/ui/shell.ts), kept after the plate's knobs
+    const shell = this.view === 'plate' && plateShellState ? `&shell=${encodeURIComponent(plateShellState)}` : '';
+    const hash = `#/${path}?${query}${shell}`;
     if (location.hash !== hash) history.replaceState(null, '', hash);
   },
 
@@ -1072,6 +1176,7 @@ Alpine.data('app', () => ({
     document.dispatchEvent(new CustomEvent('dark-mode', { detail: this.theme }));
     if (this.view !== 'browse') void this.mount();
     wall?.restart();
+    carouselWall?.restart();
     void this.drawChart();
     this.thumbs = {};
     thumbs?.clear();
@@ -1163,7 +1268,7 @@ Alpine.data('app', () => ({
         else delete this.wallStats[id];
       },
     });
-    wall.observe([...document.querySelectorAll<HTMLElement>('main [data-live]')]);
+    wall.observe([...document.querySelectorAll<HTMLElement>('main [data-live]:not([data-carousel-live])')]);
     (window as unknown as { __wall?: Wall }).__wall = wall;
   },
 
@@ -1204,7 +1309,7 @@ Alpine.data('app', () => ({
     if (t && (t.closest('input, select, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey)) return;
     const k = e.key.toLowerCase();
     if (k === 't') this.toggleTheme();
-    else if (k === 'g') this.go('#/');
+    else if (k === 'g') this.go('#/collection');
     else if (k === '/') {
       e.preventDefault();
       const id = window.innerWidth >= 768 ? 'topbar-search' : 'browse-search';

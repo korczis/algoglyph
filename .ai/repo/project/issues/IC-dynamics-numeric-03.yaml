@@ -6,7 +6,7 @@ title: "Dynamics and complexity: batch 3, the numeric plates"
 slug: dynamics-and-complexity-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: cahn-hilliard, complex-ginzburg-landau, fisher-kpp, fitzhugh-nagumo, gierer-meinhardt, kuramoto-sivashinsky, oregonator, swift-hohenberg, bifurcation-normal-forms, feigenbaum-constants, fixed-point-classification, floquet-multipliers, hodgkin-huxley, hopf-normal-form, izhikevich-neuron, lyapunov-direct-method."
+objective: "Make live, each with its Rhai package: cahn-hilliard, complex-ginzburg-landau, fisher-kpp, fitzhugh-nagumo, gierer-meinhardt, kuramoto-sivashinsky, oregonator, swift-hohenberg, bifurcation-normal-forms, feigenbaum-constants, fixed-point-classification, floquet-multipliers, hodgkin-huxley, hopf-normal-form, izhikevich-neuron, lyapunov-direct-method, mathieu-stability-chart."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/numeric/cahn-hilliard.ts
@@ -57,6 +57,9 @@ scope:
   - src/kernels/numeric/lyapunov-direct-method.ts
   - algorithms/lyapunov-direct-method
   - catalogue/entries/lyapunov-direct-method.md
+  - src/kernels/numeric/mathieu-stability-chart.ts
+  - algorithms/mathieu-stability-chart
+  - catalogue/entries/mathieu-stability-chart.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
