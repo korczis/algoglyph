@@ -1056,7 +1056,11 @@ try {
           .then(() => true, () => false);
         if (!back) fail(where, 'Undo did not restore the fit');
         // a refused connection: a spectrum in Hz into a chart of a signal in seconds
+        // A goto that changes only the hash keeps the fit's document: its settled badges and its R²
+        // cell answered the waits below before the spectrum rendered (PR #37 shard 1/4, light
+        // 390px). A reload gives the spectrum a fresh document, so both waits read only its own.
         await p.goto(`${base}#/flow?preset=spectrum`, { waitUntil: 'load' });
+        await p.reload({ waitUntil: 'load' });
         await settled();
         // negative control: this example renders no R², so the wait above must report it missing
         if (await r2Ready(2000)) fail(where, 'the R² wait passed on a page that renders no R²');
