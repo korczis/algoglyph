@@ -174,7 +174,10 @@ describe('coverage gate: what feeds it', () => {
     await context.close();
     await browser.close();
     expect(closed).toEqual(['page', 'page', 'context', 'browser']);
-    const [file] = readdirSync(dir);
+    const [file, ...more] = readdirSync(dir);
+    // one file per process, named so that two shards' files never overwrite each other
+    expect(more).toEqual([]);
+    expect(file).toMatch(new RegExp(`^v8-${process.pid}-[0-9a-f]{8}\\.json$`));
     // the first page skipped bytes 4..8, the second 6..9: only 6..8 ran on neither; the page's own
     // inline script, a URL that is none and a page whose coverage is gone are left out
     expect(JSON.parse(readFileSync(join(dir, file), 'utf8'))).toEqual({ scripts: { 'assets/app-1.js': [[0, 6], [8, 10]] } });

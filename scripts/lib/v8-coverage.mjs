@@ -2,12 +2,16 @@
 // AUDIT_COVERAGE=<dir> turns it on: every page the gate opens records which bytes of the site's
 // own scripts ran, from its first navigation to its close (its context's or the browser's
 // close counts), and the union over every page is written once, as intervals per script, to
-// <dir>/v8-<pid>.json. Without AUDIT_COVERAGE nothing is recorded and nothing is slower.
+// <dir>/v8-<pid>-<random>.json: CI's shards run on machines of their own whose process ids can
+// be the same, and their files meet in one folder. Without AUDIT_COVERAGE nothing is recorded and
+// nothing is slower.
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { executed, union } from './coverage-core.mjs';
 
 const DIR = process.env.AUDIT_COVERAGE ? resolve(process.env.AUDIT_COVERAGE) : '';
+const FILE = `v8-${process.pid}-${randomUUID().slice(0, 8)}.json`;
 const open = new Set();
 const ran = new Map();
 const wrapped = new WeakSet();
@@ -42,7 +46,7 @@ function before(target, name, first) {
 
 function write() {
   mkdirSync(DIR, { recursive: true });
-  writeFileSync(join(DIR, `v8-${process.pid}.json`), JSON.stringify({ scripts: Object.fromEntries(ran) }));
+  writeFileSync(join(DIR, FILE), JSON.stringify({ scripts: Object.fromEntries(ran) }));
 }
 
 /** Record a new page's coverage until it, its context or the browser closes. */
