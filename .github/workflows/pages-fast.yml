@@ -56,9 +56,9 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    # No `environment:`: the github-pages environment queued this job behind the stuck
+    # self-hosted runs (deployment 8417693466 sat 'queued' for 20 minutes); deploy-pages needs
+    # only the pages and id-token permissions.
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
