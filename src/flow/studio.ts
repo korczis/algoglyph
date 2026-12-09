@@ -1030,11 +1030,14 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   // Full screen through the Fullscreen API. Where a browser has none for an element (Safari on an
   // iPhone) or refuses the request, the element is maximised over the studio instead, with its
   // own exit button; Escape leaves either.
-  let maximised: { target: HTMLElement; exit: HTMLElement; button: HTMLElement } | null = null;
+  // While a result is maximised, everything else in the studio is inert: covered, so neither
+  // focusable nor a target, as under a modal dialog.
+  let maximised: { target: HTMLElement; exit: HTMLElement; button: HTMLElement; inert: HTMLElement[] } | null = null;
   function unmaximise(): boolean {
     if (!maximised) return false;
-    const { target, exit, button } = maximised;
+    const { target, exit, button, inert } = maximised;
     maximised = null;
+    for (const e of inert) e.inert = false;
     delete target.dataset.flowMaximized;
     exit.remove();
     if (button.isConnected) button.focus();
@@ -1043,12 +1046,18 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   function maximise(target: HTMLElement, button: HTMLElement, label: string) {
     unmaximise();
     target.dataset.flowMaximized = 'true';
+    const inert: HTMLElement[] = [];
+    for (let el: HTMLElement | null = target; el && el !== root; el = el.parentElement) {
+      for (const sib of el.parentElement?.children ?? []) {
+        if (sib !== el && sib instanceof HTMLElement && !sib.inert) { sib.inert = true; inert.push(sib); }
+      }
+    }
     const exit = h('button', {
       type: 'button', class: `${GHOST} fixed top-3 right-3 z-[61] shadow-lg`, 'data-flow-unmaximize': true,
       'aria-label': `Exit full screen: ${label}`, onclick: () => unmaximise(),
     }, icon('close'), h('span', {}, 'Exit full screen'));
     root.append(exit);
-    maximised = { target, exit, button };
+    maximised = { target, exit, button, inert };
     exit.focus();
   }
   function expandButton(target: HTMLElement, label: string) {
