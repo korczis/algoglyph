@@ -11,7 +11,7 @@ import { PRESETS } from '../src/flow/presets';
 import { show } from '../src/flow/types';
 import { Runtime, type Execution, type NodeTrace } from '../src/flow/runtime';
 import {
-  counts, docSummary, entryOf, field, fields, glyphOf, GROUPS, isUnit, library, linkQuery, minimapBox, ports, runLines, subtitle,
+  counts, docSummary, entryOf, field, fields, glyphOf, GROUPS, isUnit, library, linkQuery, minimapBox, ports, runLines, subtitle, timeline,
 } from '../src/flow/studio-model';
 
 const titleOf = (id: string) => entry(id)?.title;
@@ -237,5 +237,27 @@ describe('a restored link, previewed', () => {
     });
     const odd = docSummary({ ...doc, nodes: [{ ...doc.nodes[0], type: 'gone' }] }, REGISTRY);
     expect(odd).toMatchObject({ nodes: 1, ports: 0, params: 0, titles: [`gone (${doc.nodes[0].id})`] });
+  });
+});
+
+describe('the run timeline', () => {
+  it('lays each node after the ones before it, a reused node taking no time', () => {
+    const t = (id: string, ms: number, cached = false, status: NodeTrace['status'] = 'done', reason = ''): NodeTrace => ({ id, status, reason, cached, ms, outputs: {}, fingerprint: '' });
+    const x: Execution = { ok: true, errors: [], order: ['a', 'b', 'gone', 'c'], nodes: new Map([['a', t('a', 2)], ['b', t('b', 5, true)], ['c', t('c', 3, false, 'error', 'singular')]]) };
+    expect(timeline(x)).toEqual({
+      total: 5,
+      rows: [
+        { id: 'a', status: 'done', cached: false, ms: 2, start: 0, reason: '' },
+        { id: 'b', status: 'done', cached: true, ms: 0, start: 2, reason: '' },
+        { id: 'c', status: 'error', cached: false, ms: 3, start: 2, reason: 'singular' },
+      ],
+    });
+  });
+
+  it('follows a real run in its execution order', async () => {
+    const x = (await new Runtime(REGISTRY).run(preset('fit')))!;
+    const tl = timeline(x);
+    expect(tl.rows.map((r) => r.id)).toEqual(x.order);
+    expect(tl.total).toBeCloseTo([...x.nodes.values()].reduce((a, n) => a + n.ms, 0), 9);
   });
 });
