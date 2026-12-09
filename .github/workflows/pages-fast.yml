@@ -66,24 +66,24 @@ jobs:
       cancel-in-progress: false
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
-      deployed: ${{ steps.newest.outputs.newest }}
+      deployed: ${{ steps.forward.outputs.forward }}
     steps:
-      # A commit main has left behind deploys nothing (.github/actions/newest-on-main).
+      # Only a commit newer than production deploys (.github/actions/deploys-forward).
       - name: The guard, alone
         uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/actions/newest-on-main
-      - name: Only the newest commit on main deploys
-        id: newest
-        uses: ./.github/actions/newest-on-main
+          sparse-checkout: .github/actions/deploys-forward
+      - name: Only a commit newer than production deploys
+        id: forward
+        uses: ./.github/actions/deploys-forward
         with:
           token: ${{ github.token }}
       - name: Deploy
         id: deployment
-        if: steps.newest.outputs.newest == 'true'
+        if: steps.forward.outputs.forward == 'true'
         uses: actions/deploy-pages@v5
       - name: Production serves this commit
-        if: steps.newest.outputs.newest == 'true'
+        if: steps.forward.outputs.forward == 'true'
         run: |
           for i in $(seq 1 30); do
             served="$(curl -fsS "${{ steps.deployment.outputs.page_url }}revision.txt?nocache=$GITHUB_SHA" | tr -d '[:space:]' || true)"

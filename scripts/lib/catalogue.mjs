@@ -17,6 +17,7 @@ import { claimErrors } from './claims.mjs';
 import { dataErrors } from './data.mjs';
 import { loadFigures } from './figures.mjs';
 import { check, loadSchema } from './schema.mjs';
+import { loadShape, wingSizeErrors } from './shape.mjs';
 
 export const STATUSES = ['live', 'planned'];
 /** A lab compares at least this many entries; the site and the gate read the same constant. */
@@ -722,6 +723,10 @@ export function loadCatalogue(root, { code = true } = {}) {
     }
   }
   const nodes = [...byPath.entries()].map(([key, n]) => ({ key, ...n, ...count.get(key) }));
+  // the shape of the collection (ADR 0020): every wing between the bounds of config/catalogue.yaml
+  const shapeRead = loadShape(root);
+  errors.push(...shapeRead.errors);
+  if (shapeRead.shape) errors.push(...wingSizeErrors(nodes, shapeRead.shape.wing));
   // figure occurrences (ADR 0009): derived after the evidence, which decides what is routed
   for (const e of entries) e.figures = [];
   const figures = loadFigures(root, { entries, sources, errors, reserved: RESERVED_ROUTES });
@@ -730,6 +735,12 @@ export function loadCatalogue(root, { code = true } = {}) {
     errors,
     model: {
       labMin: LAB_MIN,
+      shape: shapeRead.shape,
+      // the entries a Lean 4 file backs: algorithms/<id>/algorithm.lean (ADR 0020), the path the
+      // IDE's Lean 4 tab finds by the entry's id (src/ide/sources.ts)
+      lean: existsSync(join(root, 'algorithms'))
+        ? readdirSync(join(root, 'algorithms')).filter((d) => existsSync(join(root, 'algorithms', d, 'algorithm.lean')))
+        : [],
       facets,
       relationTypes: [...relTypes.values()],
       nodes,
@@ -739,11 +750,13 @@ export function loadCatalogue(root, { code = true } = {}) {
       sources: [...sources.values()],
       sidecar: Object.fromEntries(backed),
       capabilities: [...capabilities.values()].map((c) => ({ id: c.id, contract_version: c.contract_version,
-        title: c.title, catalogue: c.catalogue ?? [] })),
+        title: c.title, catalogue: c.catalogue ?? [],
+        // the catalogue entry a Rhai package names in its meta() (ADR 0015, ADR 0020)
+        ...(c.cell?.origin?.kind === 'rhai' && c.cell.origin.entry ? { rhai: c.cell.origin.entry } : {}) })),
       collections: figures.collections,
       chapters: figures.chapters,
     },
-    files: [join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'),
+    files: [join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'), join(root, 'config/catalogue.yaml'),
       ...(existsSync(join(dir, 'facets.yaml')) ? [join(dir, 'facets.yaml')] : []),
       ...files.map((f) => join(dir, 'entries', f)), ...sidecarFiles.map((f) => join(root, f)),
       ...figures.files, ...(existsSync(join(root, CAPABILITIES)) ? [join(root, CAPABILITIES)] : [])],

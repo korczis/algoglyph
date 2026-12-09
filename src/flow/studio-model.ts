@@ -240,3 +240,25 @@ export function docSummary(doc: GraphDoc, reg: Registry): DocSummary {
     titles: doc.nodes.map((n, i) => `${defs[i]?.title ?? n.type} (${n.id})`),
   };
 }
+
+// ---- the run timeline (docs/design/flow, ref-07): the runtime runs one node at a time, in order ----
+
+export interface TimelineRow { id: string; status: NodeTrace['status']; cached: boolean; ms: number; start: number; reason: string }
+
+/**
+ * Each node of a run on one time axis. The runtime awaits one node after another in execution
+ * order (runtime.ts), so a node starts when the nodes before it have taken their time; a reused
+ * node takes none. Offsets are those sums, in ms from the run's first node.
+ */
+export function timeline(x: Execution): { rows: TimelineRow[]; total: number } {
+  let at = 0;
+  const rows: TimelineRow[] = [];
+  for (const id of x.order) {
+    const t = x.nodes.get(id);
+    if (!t) continue;
+    const ms = t.cached ? 0 : t.ms;
+    rows.push({ id, status: t.status, cached: t.cached, ms, start: at, reason: t.reason });
+    at += ms;
+  }
+  return { rows, total: at };
+}
