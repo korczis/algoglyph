@@ -4,7 +4,7 @@
 //! (`algoglyph_kernels::workflow`); the step capabilities are derived from the kernel's
 //! catalogue, so a step declared there is served here with no change to this file.
 use algoglyph_kernels::contract::Refusal;
-use algoglyph_kernels::workflow::{self as wf, catalogue::StepDecl, runner};
+use algoglyph_kernels::workflow::{self as wf, catalogue::StepDecl, planner, runner};
 use serde_json::{json, Value};
 
 use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError, Registry};
@@ -25,7 +25,23 @@ pub fn register(r: &mut Registry) {
 
 /// A step is a capability of its own when it reads one value that one input source provides.
 fn alone(s: &StepDecl) -> bool {
-    s.inputs.len() == 1 && !s.inputs[0].many
+    s.inputs.len() == 1 && !s.inputs[0].many && !planner::source_kinds(&s.inputs[0].type_id).is_empty()
+}
+
+/// A step's request schema: the shared `StepRequest`, its `input` narrowed to the source kinds
+/// that provide the type the step's port reads, so a request the schema allows is one the step
+/// accepts (#60: Dijkstra's schema offered `csv`, an EdgeTable, and refused it).
+pub fn step_schema(type_id: &str) -> Value {
+    let kinds = planner::source_kinds(type_id);
+    let mut v = schema_of::<runner::StepRequest>();
+    let src = &mut v["$defs"]["InputSource"];
+    let variants = src["oneOf"].as_array_mut().expect("InputSource is a oneOf of its kinds");
+    variants.retain(|x| x["properties"]["kind"]["const"].as_str().is_some_and(|k| kinds.contains(&k)));
+    assert_eq!(variants.len(), kinds.len(), "every source kind is a variant of InputSource");
+    let offered = kinds.iter().map(|k| format!("`{k}`")).collect::<Vec<_>>().join(" or ");
+    src["description"] = json!(format!("Where the input comes from: {offered}, the kinds that provide {}.", runner::article(type_id)));
+    v["properties"]["input"]["description"] = json!(format!("The source of the step's input ({}): {offered}.", runner::article(type_id)));
+    v
 }
 
 #[derive(Clone, Copy)]
@@ -187,16 +203,16 @@ impl Capability for Step {
             contract_version: s.version,
             title: s.label.clone(),
             summary: format!(
-                "{} Reads a {} ({}), answers a {}. Preconditions: {}. Guarantees: {}.",
+                "{} Reads {} ({}), answers {}. Preconditions: {}. Guarantees: {}.",
                 s.summary,
-                s.inputs[0].type_id,
+                runner::article(&s.inputs[0].type_id),
                 if params.is_empty() { "no parameters".to_string() } else { format!("parameters {}", params.join(", ")) },
-                s.outputs[0].type_id,
+                runner::article(&s.outputs[0].type_id),
                 if s.preconditions.is_empty() { "none".to_string() } else { s.preconditions.join(", ") },
                 s.guarantees.join(", ")
             ),
             catalogue: vec![],
-            input_schema: schema_of::<runner::StepRequest>(),
+            input_schema: step_schema(&s.inputs[0].type_id),
             output_schema: type_schema(&s.outputs[0].type_id),
             error_schema: schema_of::<wf::ContractError>(),
             limits: limits(),
@@ -234,5 +250,67 @@ mod tests {
         let e = r.invoke(wf::PLAN_ID, r#"{"intent":{"goal":"shortest_path","start":"A","target":"Z"},"input":{"kind":"fixture","id":"sample-map"}}"#).unwrap_err();
         assert_eq!((e.code.as_str(), e.reason.as_str()), ("invalid_input", "unknown_vertex"));
         assert_eq!(type_schema("ExpansionComparison"), schema_of::<runner::Comparison>());
+    }
+
+    /// One valid input of each source kind, the sample map's edges every time.
+    fn source(kind: &str) -> Value {
+        let csv = wf::catalogue::FIXTURES[0].1;
+        match kind {
+            "fixture" => json!({ "kind": "fixture", "id": "sample-map" }),
+            "csv" => json!({ "kind": "csv", "text": csv }),
+            _ => {
+                let edges: Vec<Value> = csv
+                    .lines()
+                    .skip(1)
+                    .map(|l| {
+                        let f: Vec<&str> = l.split(',').collect();
+                        json!({ "from": f[0], "to": f[1], "cost": f[2].parse::<f64>().expect("a cost") })
+                    })
+                    .collect();
+                json!({ "kind": "graph", "graph": { "edges": edges } })
+            }
+        }
+    }
+
+    /// #60: every `input.kind` a step's schema offers is accepted, called exactly as the schema
+    /// allows; every kind it does not offer is refused as a port type mismatch.
+    #[test]
+    fn a_step_schema_offers_exactly_the_input_kinds_the_step_accepts() {
+        let r = Registry::builtin();
+        let f = &wf::catalogue().fixtures[0];
+        let all: Vec<&str> = planner::SOURCE_TYPES.iter().map(|(k, _)| *k).collect();
+        let mut steps = 0;
+        for d in r.descriptors().into_iter().filter(|d| d.id.starts_with("algoglyph.graph.")) {
+            steps += 1;
+            let offered: Vec<&str> = d.input_schema["$defs"]["InputSource"]["oneOf"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|x| x["properties"]["kind"]["const"].as_str().unwrap())
+                .collect();
+            assert!(!offered.is_empty(), "{} offers no input kind", d.id);
+            let params = if d.rules["step"]["params"].as_array().is_some_and(|p| !p.is_empty()) {
+                json!({ "start": f.start, "target": f.target })
+            } else {
+                json!({})
+            };
+            for kind in &all {
+                let req = json!({ "input": source(kind), "params": params }).to_string();
+                match (offered.contains(kind), r.invoke(&d.id, &req)) {
+                    (true, Ok(_)) => {}
+                    (true, Err(e)) => panic!("{} offers input.kind {kind} and refuses it: {e}", d.id),
+                    (false, Ok(_)) => panic!("{} accepts input.kind {kind} and does not offer it", d.id),
+                    (false, Err(e)) => assert_eq!(e.reason, "port_type_mismatch", "{} {kind}: {e}", d.id),
+                }
+            }
+        }
+        assert_eq!(steps, 3, "import-csv, dijkstra and astar run alone");
+        let dijkstra = r.get("algoglyph.graph.dijkstra").unwrap().descriptor();
+        assert!(dijkstra.summary.contains("Reads a WeightedDigraph"), "{}", dijkstra.summary);
+        let csv = json!({ "input": source("csv"), "params": { "start": f.start, "target": f.target } });
+        let e = r.invoke("algoglyph.graph.dijkstra", &csv.to_string()).unwrap_err();
+        assert_eq!(e.message, "Dijkstra reads a WeightedDigraph, which input.kind \"graph\" provides; this input is an EdgeTable");
+        let import = r.get("algoglyph.graph.import-csv").unwrap().descriptor();
+        assert!(import.summary.contains("Reads an EdgeTable"), "{}", import.summary);
     }
 }

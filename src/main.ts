@@ -340,11 +340,21 @@ function watchSidebar(): void {
   syncSidebar();
 }
 
+/**
+ * Hide the phone drawer on a route change. The first route runs at Alpine's init, before
+ * Flowbite builds its instances on the window's load event; asking for the drawer then made
+ * Flowbite warn "Instance with ID sidebar does not exist" on every load (#61). A drawer not
+ * built yet is not open, so there is nothing to close.
+ */
 function closeDrawer(): void {
   const registry = (window as unknown as {
-    FlowbiteInstances?: { getInstance(kind: string, id: string): DrawerLike | undefined };
+    FlowbiteInstances?: {
+      instanceExists(kind: string, id: string): boolean;
+      getInstance(kind: string, id: string): DrawerLike | undefined;
+    };
   }).FlowbiteInstances;
-  const drawer = registry?.getInstance('Drawer', 'sidebar');
+  if (!registry?.instanceExists('Drawer', 'sidebar')) return;
+  const drawer = registry.getInstance('Drawer', 'sidebar');
   if (drawer?.isVisible() && window.innerWidth < 1024) drawer.hide();
 }
 
