@@ -7,6 +7,7 @@
 //   npm run catalogue -- list [--status live|planned] [--engine <e>] [--under <path>]
 //   npm run catalogue -- new <id> --title "<t>" --taxonomy <wing/shelf> --engine <e>
 //                                          [--kernel]   scaffold an entry (and a kernel)
+//   npm run catalogue -- unbacked [--under <path>]  live entries without a Rhai package and a Lean 4 file (ADR 0020)
 //   npm run catalogue -- plan [--write]    the .ai/repo/project milestones and issues derived
 //                                          from the planned entries (dry run without --write)
 //
@@ -16,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml, stringify } from 'yaml';
 import { ENGINES, loadCatalogue } from './lib/catalogue.mjs';
-import { derivePlan } from './lib/plan.mjs';
+import { derivePlan, fullyBacked, rhaiBacked } from './lib/plan.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -65,10 +66,10 @@ function planFiles(model) {
     // a generated file the catalogue no longer implies is removed, unless Majordomus recorded
     // plan state in it (it was started or verified): that is history and is kept
     const wanted = new Set(list.map((o) => `${o.id}.yaml`));
-    const prefix = dir === 'milestones' ? 'MC-' : 'IC-';
+    const prefixes = dir === 'milestones' ? ['MC-'] : ['IC-', 'IR-'];
     const dirPath = join(PROJECT, dir);
     for (const f of existsSync(dirPath) ? readdirSync(dirPath) : []) {
-      if (!f.startsWith(prefix) || wanted.has(f)) continue;
+      if (!prefixes.some((p) => f.startsWith(p)) || wanted.has(f)) continue;
       const old = parseYaml(readFileSync(join(dirPath, f), 'utf8')) ?? {};
       const state = Object.keys(old).filter((k) => !own.includes(k) && k !== 'created_at');
       if (!state.length) out.push({ file: join(dirPath, f), same: false, remove: true });
@@ -99,7 +100,10 @@ if (verb === 'validate') {
   if (stale) die(1, `${stale} derived plan file(s) are stale; run npm run catalogue -- plan --write`);
 } else if (verb === 'stats') {
   const model = load();
-  const count = (xs) => ({ live: xs.filter((e) => e.status === 'live').length, planned: xs.filter((e) => e.status === 'planned').length });
+  const backed = rhaiBacked(model);
+  const lean = new Set(model.lean);
+  const count = (xs) => ({ live: xs.filter((e) => e.status === 'live').length, planned: xs.filter((e) => e.status === 'planned').length,
+    rhai: xs.filter((e) => backed.has(e.id)).length, lean: xs.filter((e) => lean.has(e.id)).length });
   const stats = {
     total: count(model.entries),
     wings: Object.fromEntries(model.roots.map((k) => [k, count(model.entries.filter((e) => e.path[0] === k))])),
@@ -107,7 +111,7 @@ if (verb === 'validate') {
   };
   if (flag('--json')) console.log(JSON.stringify(stats, null, 2));
   else {
-    const row = (k, c) => `  ${k.padEnd(14)} ${String(c.live).padStart(4)} live ${String(c.planned).padStart(4)} planned`;
+    const row = (k, c) => `  ${k.padEnd(14)} ${String(c.live).padStart(4)} live ${String(c.planned).padStart(4)} planned ${String(c.rhai).padStart(4)} rhai ${String(c.lean).padStart(4)} lean`;
     console.log(`total\n${row('', stats.total)}\nwings`);
     for (const [k, c] of Object.entries(stats.wings)) console.log(row(k, c));
     console.log('engines');
@@ -123,6 +127,15 @@ if (verb === 'validate') {
     if (engine && e.engine !== engine) continue;
     if (under && !(e.taxonomy === under || e.taxonomy.startsWith(`${under}/`))) continue;
     console.log(`${e.no}  ${e.status.padEnd(7)}  ${e.engine.padEnd(10)}  ${e.taxonomy.padEnd(30)}  ${e.id}`);
+  }
+} else if (verb === 'unbacked') {
+  const model = load();
+  const backed = fullyBacked(model);
+  const under = opt('--under');
+  for (const e of model.entries) {
+    if (e.status !== 'live' || backed.has(e.id)) continue;
+    if (under && !(e.taxonomy === under || e.taxonomy.startsWith(`${under}/`))) continue;
+    console.log(`${e.no}  ${e.engine.padEnd(10)}  ${e.taxonomy.padEnd(30)}  ${e.id}`);
   }
 } else if (verb === 'new') {
   const id = args[1];

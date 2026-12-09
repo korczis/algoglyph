@@ -95,7 +95,13 @@
       <div class="space-y-2 divide-y divide-gray-200 dark:divide-gray-700">
         <ul class="pb-2 space-y-1 font-medium">
           <li>
-            <a href="#/" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'browse' && !nodeKey && !facetId ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'browse' && !nodeKey && !facetId ? 'page' : null">
+            <a href="#/" data-nav-home class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="home ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="home ? 'page' : null">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Home</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/collection" data-nav-collection class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'browse' && collection ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'browse' && collection ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Collection</span>
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="facts.planned ? facts.live + ' / ' + (facts.live + facts.planned) : facts.live"></span>
@@ -213,6 +219,14 @@
                 algoglyph
               </a>
             </li>
+            <template x-if="collection">
+              <li aria-current="page">
+                <div class="flex items-center">
+                  <svg class="w-6 h-6 text-gray-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
+                  <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">Collection</span>
+                </div>
+              </li>
+            </template>
             <template x-if="facet">
               <li aria-current="page">
                 <div class="flex items-center">
@@ -234,7 +248,7 @@
         </nav>
 
         <!-- Home -->
-        <template x-if="!nodeKey && !facetId && !query.trim()">
+        <template x-if="!nodeKey && !facetId && !collection && !query.trim()">
           <div>
             <!-- Hero: adapted from the Pro marketing hero with a carousel slider (hero-sections) and
                  the Pro default CTA buttons; the primary call to action copies the install channel's
@@ -285,7 +299,7 @@
                    catalogue (src/landing/carousel.ts), the centre screen running its own code -->
               <div class="min-w-0 lg:col-span-12" x-show="slides.length" data-cinerama="landing"
                 data-cinerama-label="Live plates, one per wing" data-cinerama-autoplay="true"
-                x-data="cinerama" x-effect="sync({ items: slides, thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id), active: view === 'browse' })"></div>
+                x-data="cinerama" x-effect="sync({ items: slides, thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id), active: home })"></div>
             </section>
 
             <!-- Get started in three steps: adapted from the Pro feature section (icons list); step 1
@@ -611,11 +625,11 @@
         </template>
 
         <!-- A node (wing or shelf), or search results -->
-        <template x-if="nodeKey || facetId || query.trim()">
+        <template x-if="nodeKey || facetId || collection || query.trim()">
           <div>
             <div class="mb-4">
-              <h1 id="browse-title" class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : 'Search'"></h1>
-              <p class="max-w-3xl mt-2 text-base text-gray-500 dark:text-gray-400" x-text="node ? node.summary : facet ? facet.summary : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
+              <h1 id="browse-title" class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : collection && !query.trim() ? 'Collection' : 'Search'"></h1>
+              <p class="max-w-3xl mt-2 text-base text-gray-500 dark:text-gray-400" x-text="node ? node.summary : facet ? facet.summary : collection && !query.trim() ? 'Every catalogued algorithm, wing by wing; a live one opens its plate.' : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
             </div>
 
             <!-- The node's live plates as a cinerama (src/ui/cinerama.ts, ADR 0023): the same
@@ -678,7 +692,7 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               <template x-for="e in shown()" :key="e.id">
-                <a :href="'#/p/' + e.id" class="flex flex-col overflow-hidden transition rounded-lg group focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800" :class="e.status === 'live' ? 'bg-white shadow hover:shadow-lg dark:bg-gray-800' : 'bg-gray-50 border-2 border-dashed border-gray-300 hover:border-primary-500 dark:bg-gray-900 dark:border-gray-600'">
+                <a :href="'#/p/' + e.id" :data-gallery-card="e.id" class="flex flex-col overflow-hidden transition rounded-lg group focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800" :class="e.status === 'live' ? 'bg-white shadow hover:shadow-lg dark:bg-gray-800' : 'bg-gray-50 border-2 border-dashed border-gray-300 hover:border-primary-500 dark:bg-gray-900 dark:border-gray-600'">
                   <div class="relative overflow-hidden aspect-[8/5]" :class="e.status === 'live' ? 'bg-gray-100 dark:bg-gray-950' : ''" :data-thumb="e.status === 'live' ? e.id : null">
                     <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
                     <div x-show="!thumbs[e.id]" class="flex flex-col items-center justify-center w-full h-full gap-1 p-4 text-center">
@@ -729,7 +743,7 @@
       <section x-show="view === 'workflow'" x-cloak aria-labelledby="workflow-title">
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
-            <li class="inline-flex items-center"><a href="#/" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
             <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">From intent to result</span></div></li>
           </ol>
         </nav>
@@ -742,7 +756,7 @@
       <section x-show="view === 'mcp'" x-cloak aria-labelledby="mcp-title" data-mcp-page>
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
-            <li class="inline-flex items-center"><a href="#/" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
             <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">MCP routes</span></div></li>
           </ol>
         </nav>

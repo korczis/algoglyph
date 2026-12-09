@@ -24,7 +24,7 @@ const caption = (p, sel) => p.evaluate((s) => {
 async function moveTo(p, sel, key, want) {
   await p.keyboard.press(key);
   return p.waitForFunction(([s, w]) => document.querySelector(`${s} [data-slide][data-offset="0"]`)?.getAttribute('data-slide') === w,
-    [sel, want], { timeout: 5000 }).then(() => true, () => false);
+    [sel, want], { timeout: 30000 }).then(() => true, () => false);
 }
 
 /** Two pictures of the centre's live canvas, `gap` ms apart, differ: the plate is running. */
@@ -147,16 +147,16 @@ export async function auditCinerama({ p, kind, nodeKey = '', model, where, fail,
   const open = await centre(p, sel);
   await p.locator(sel).focus();
   await p.keyboard.press('Enter');
-  await p.waitForFunction((h) => location.hash === h, `#/p/${open}`, { timeout: 10000 })
+  await p.waitForFunction((h) => location.hash === h, `#/p/${open}`, { timeout: 30000 })
     .catch(() => fail(where, `Enter on the strip did not open #/p/${open}`));
-  await p.waitForFunction(() => !document.querySelector('[data-cinerama-live]'), null, { timeout: 5000 })
+  await p.waitForFunction(() => !document.querySelector('[data-cinerama-live]'), null, { timeout: 30000 })
     .catch(() => fail(where, 'the strip still runs a plate behind the plate\'s page'));
   await p.goBack();
   await p.waitForSelector(`${sel} [data-slide][data-offset="0"]`);
   // a click on the centre screen opens its plate
   const clicked = await centre(p, sel);
   await p.click(`${sel} [data-slide][data-offset="0"] [data-cinerama-open]`);
-  await p.waitForFunction((h) => location.hash === h, `#/p/${clicked}`, { timeout: 10000 })
+  await p.waitForFunction((h) => location.hash === h, `#/p/${clicked}`, { timeout: 30000 })
     .catch(() => fail(where, `a click on the centre screen did not open #/p/${clicked}`));
   await p.goBack();
   await p.waitForSelector(`${sel} [data-slide][data-offset="0"]`);

@@ -328,6 +328,9 @@ changing between frames, every control and key, the full view and Escape, a clic
 plate and nothing left running behind it), reduced motion, the demo's answer and the demo plate,
 with axe and overflow. The `wings` section judges the first wing's header cinerama the same way;
 `test/cinerama.test.ts` holds the strip's pure layout (which screens, how wide, the curve).
+Its `collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and
+the current page at `#/`, then Collection, which opens `#/collection` with every entry and no
+hero, then Home again, and presses `G`.
 
 ### Workflow: intent → plan → run
 
@@ -594,7 +597,8 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 
 | Route | View |
 |-------|------|
-| `#/` | the collection |
+| `#/` | the home page: the hero, the carousel and the sections (the sidebar's first link, Home) |
+| `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |

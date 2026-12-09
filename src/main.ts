@@ -314,6 +314,8 @@ Alpine.data('app', () => ({
   // the landing (src/landing): the cinerama's slides, the demo's real tool call and answer, the
   // proof's derived numbers, the live demo the hero opens
   slides: SLIDES,
+  /** #/collection: the whole collection's gallery, without the home page around it. */
+  collection: false,
   demo: demo(),
   proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
     ...built(), toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
@@ -484,7 +486,7 @@ Alpine.data('app', () => ({
   /** The entries the browse view lists: the node's subtree, or every match of a search. */
   shown(): Entry[] {
     const q = this.query.trim();
-    if (!this.nodeKey && !this.facetId && !q) return [];
+    if (!this.nodeKey && !this.facetId && !this.collection && !q) return [];
     return search(this.scope(), q).filter((e) => this.status === 'all' || e.status === this.status);
   },
   /** What the browse view lists before search and status: a facet's entries, or a node's subtree. */
@@ -546,6 +548,10 @@ Alpine.data('app', () => ({
     const w = n ? node(n.path[0] ?? n.key) ?? n : undefined;
     return n && w ? nodeStrip(under(key), w, codeDocs.tools) : [];
   },
+  /** The home page is shown: the hero, the cinerama and the sections. */
+  get home(): boolean {
+    return this.view === 'browse' && !this.nodeKey && !this.facetId && !this.collection && !this.query.trim();
+  },
   scrollToId(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   },
@@ -567,6 +573,7 @@ Alpine.data('app', () => ({
     // the wall runs only on its own route: a plate, a lab or another page owns the main thread
     this.wallOn = !!r.running;
     if (!r.running) closeWall();
+    this.collection = !!r.collection;
     if (r.view !== 'flow') closeStudio();
     // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)
     document.body.classList.toggle('studio-open', r.view === 'flow');
@@ -699,7 +706,7 @@ Alpine.data('app', () => ({
       this.status = r.status ?? 'all';
       if (r.key) this.open[r.key.split('/')[0]] = true;
       document.title = r.key ? `${node(r.key)?.title} · algoglyph`
-        : r.facet ? `${findFacet(r.facet)?.title} · algoglyph` : 'algoglyph';
+        : r.facet ? `${findFacet(r.facet)?.title} · algoglyph` : r.collection ? 'Collection · algoglyph' : 'algoglyph';
       this.$nextTick(() => this.observeThumbs());
       return;
     }
@@ -1194,7 +1201,7 @@ Alpine.data('app', () => ({
     if (t && (t.closest('input, select, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey)) return;
     const k = e.key.toLowerCase();
     if (k === 't') this.toggleTheme();
-    else if (k === 'g') this.go('#/');
+    else if (k === 'g') this.go('#/collection');
     else if (k === '/') {
       e.preventDefault();
       const id = window.innerWidth >= 768 ? 'topbar-search' : 'browse-search';

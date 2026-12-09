@@ -37,6 +37,10 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   between frames) and nothing runs once the reader leaves; the `landing` and `wings` sections
   (`scripts/lib/audit-cinerama.mjs`) prove it with keys, the full view and Escape, a click, both
   themes and both widths, and reduced motion leaves it still.
+- The home page and the collection are reached by name: the `collection` section
+  (`scripts/lib/audit-home.mjs`) finds Home the sidebar's first link and the current page at `#/`,
+  Collection opening `#/collection` (every catalogued entry, no hero, then current), Home bringing
+  the hero back and `G` opening the collection.
 - The site works offline after one visit: its `offline` section loads the built site once, finds
   the service worker in control with every hashed asset in the cache of the build's revision,
   then stops the server and sets the context offline, and a cold reload of the landing page, a

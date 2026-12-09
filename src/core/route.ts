@@ -1,6 +1,6 @@
 // The site's routes, parsed in one place:
-//   #/?status=live|planned  the collection, filtered by lifecycle (the KPI cards link here)
-//   #/                     the collection
+//   #/                     the home page: the hero, the carousel and the sections
+//   #/?status=live|planned  the same, the status filter kept for the views it opens
 //   #/c/<taxonomy path>    a node of the taxonomy
 //   #/p/<id>?seed=…&…      a plate; the query carries its seed and changed parameters
 //   #/lab/<id>?seed=…&…    a lab, the same query format
@@ -10,6 +10,8 @@
 //   #/workflow?text=…&mode=…&start=…&target=…&input=…   intent → plan → run (src/workflow)
 //   #/mcp?tool=…            the MCP routes, called live through the service worker (src/mcp-routes)
 //   #/ide/<id>?file=…&theme=…&view=…&max=…&h=…   a plate's code and docs (src/ide, ADR 0019)
+//   #/collection?status=…   the whole collection's gallery, filtered by lifecycle (the KPI cards
+//                          link here), without the home page around it
 //   #/<facet>              a section across the wings (catalogue/facets.yaml), e.g. #/3d
 //   #/<facet>?view=running  the same section with every card running its plate live
 //   #/<collection>                       a figure collection (ADR 0009), e.g. #/feynman
@@ -37,6 +39,8 @@ export interface Route {
   facet?: string;
   /** A facet whose cards each run their plate live (#/<facet>?view=running, src/core/wall.ts). */
   running?: boolean;
+  /** The whole collection's gallery (#/collection), the home page's hero and sections left out. */
+  collection?: boolean;
 }
 
 /** What the figure routes resolve against; the catalogue's own by default (tests pass fixtures). */
@@ -67,6 +71,7 @@ export function parseRoute(hash: string,
   if (parts[0] === 'book') return { view: 'book', key: parts.slice(1).join('/'), id: '', query };
   if (parts[0] === 'workflow' && parts.length === 1) return { view: 'workflow', key: '', id: '', query };
   if (parts[0] === 'mcp' && parts.length === 1) return { view: 'mcp', key: '', id: '', query };
+  if (parts[0] === 'collection' && parts.length === 1) return { view: 'browse', key: '', id: '', query: '', status, collection: true };
   if (parts[0] === 'ide' && parts.length === 2 && entry(parts[1])?.status === 'live') return { view: 'ide', key: '', id: parts[1], query };
   if (parts[0] === 'lab' && parts[1] && findLab(parts[1])) {
     return { view: 'lab', key: '', id: parts[1], seed, query };
@@ -75,7 +80,7 @@ export function parseRoute(hash: string,
     const running = new URLSearchParams(query).get('view') === 'running';
     return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0], ...(running ? { running } : {}) };
   }
-  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide'].includes(parts[0])
+  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'collection'].includes(parts[0])
     ? figures.collections.find((c) => c.id === parts[0]) : undefined;
   if (coll && parts.length === 4) {
     const key = parts.join('/');

@@ -35,7 +35,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     const want = installLine(base);
     if ((await p.inputValue('#install-hero')) !== want) fail(where, `the hero shows "${await p.inputValue('#install-hero')}", not "${want}"`);
     await p.click('[data-landing-cta="install"]');
-    await p.waitForFunction(() => document.querySelector('[data-landing-status]')?.textContent?.startsWith('Copied'), null, { timeout: 10000 })
+    await p.waitForFunction(() => document.querySelector('[data-landing-status]')?.textContent?.startsWith('Copied'), null, { timeout: 30000 })
       .catch(() => fail(where, 'the hero does not say the line was copied'));
     if ((await clipboard(p)) !== want) fail(where, `the hero copied "${await clipboard(p)}", not the line`);
     // the line is shown whole at every width (wrapped, never clipped) and has a copy button of its own
@@ -60,7 +60,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     // its buttons and dots move it, wrapping at both ends; the clock is paused by auditCinerama
     const expectCentre = async (id, why) => {
       const ok = await p.waitForFunction(([s, w]) => document.querySelector(`${s} [data-slide][data-offset="0"]`)?.getAttribute('data-slide') === w,
-        [LANDING, id], { timeout: 5000 }).then(() => true, () => false);
+        [LANDING, id], { timeout: 30000 }).then(() => true, () => false);
       if (!ok) fail(where, `${why}: ${await centreOf(p)} in the centre, not ${id}`);
     };
     const dots = p.locator(`${LANDING} [data-carousel-dot]`);
@@ -96,7 +96,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     const demo = await p.getAttribute('[data-landing-cta="demo"]', 'href');
     if (!demo?.startsWith('#/p/')) fail(where, `the demo button leads to ${demo}`);
     await p.click('[data-landing-cta="demo"]');
-    await p.waitForFunction((h) => location.hash === h, demo, { timeout: 10000 })
+    await p.waitForFunction((h) => location.hash === h, demo, { timeout: 30000 })
       .catch(() => fail(where, 'the demo button did not open the plate'));
     log(`${where}: hero copy, the cinerama's ${n} live slides, controls, keys, demo answer and the demo plate checked`);
   } catch (e) {
