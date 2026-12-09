@@ -57,3 +57,23 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code}' "${BASE_URL}${asset}")"
           echo "$code ${BASE_URL}${asset}"
           test "$code" = 200
+      # ADR 0016: the live page is an MCP server for browser agents. Its tools, in Chromium with
+      # --enable-features=WebMCP, answer every example and fixture as the native server's code in
+      # the lab module production serves, byte for byte (scripts/webmcp-check.mjs --url).
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.EXPECTED }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: npm ci
+        run: npm ci
+      - name: WebMCP on production (every tool answers as `algoglyph capabilities mcp`)
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
+            npx playwright-core install --with-deps chromium
+          else
+            npx playwright-core install chromium
+          fi
+          AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --url "$BASE_URL"

@@ -7,6 +7,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
+import { webmcp } from './scripts/lib/vite-webmcp.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
 function gitRevision(): string {
@@ -33,8 +34,9 @@ function revision(): Plugin {
 
 export default defineConfig({
   base: process.env.ALGOGLYPH_BASE ?? './',
-  // the offline service worker (src/sw.ts), cache named by the same revision
-  plugins: [tailwindcss(), catalogue(), pacing(), revision(), offline({ revision: gitRevision })],
+  // the offline service worker (src/sw.ts), cache named by the same revision; WebMCP's
+  // origin-trial token from config/webmcp.yaml (ADR 0016)
+  plugins: [tailwindcss(), catalogue(), pacing(), webmcp(), revision(), offline({ revision: gitRevision })],
   // the same commit inside the bundle: a workflow link's reference names the build that made it
   // (src/flow/build.ts)
   define: { __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()) },

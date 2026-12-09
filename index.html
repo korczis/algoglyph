@@ -375,6 +375,25 @@
                 </div>
               </div>
             </section>
+
+            <!-- WebMCP (ADR 0016): adapted from the Pro marketing feature section, as "How it works" -->
+            <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="webmcp-title" data-webmcp-section @webmcp.window="webmcpTools = $event.detail">
+              <div class="max-w-screen-md mb-4">
+                <h2 id="webmcp-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">This page is an MCP server for browser agents</h2>
+                <p class="text-base text-gray-500 sm:text-lg dark:text-gray-400">In a browser with WebMCP, the page registers every runtime capability as a tool an agent can call: the names, schemas and result text of <code class="font-mono text-sm">algoglyph capabilities mcp</code>, byte for byte, computed by the same Rust code compiled to WebAssembly in your browser. Nothing leaves the page.</p>
+              </div>
+              <p data-webmcp-status class="mb-4 text-sm font-medium" :class="webmcp ? 'text-green-700 dark:text-green-400' : 'text-gray-700 dark:text-gray-300'">
+                <span x-show="webmcp" x-text="webmcpTools ? 'Your browser offers WebMCP: ' + webmcpTools + ' tools are registered on this page.' : 'Your browser offers WebMCP: the tools are being registered.'"></span>
+                <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in Chrome 149 and later and Edge 150 and later; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
+              </p>
+              <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white"><span x-text="capabilities.length"></span> tools, one per capability of <a :href="capabilitiesUrl" class="font-medium underline normal-case text-primary-700 hover:no-underline dark:text-primary-400">capabilities.json</a></h3>
+              <ul class="flex flex-wrap gap-2 mb-4" data-webmcp-tools>
+                <template x-for="c in capabilities" :key="c.id">
+                  <li><a :href="c.catalogue.length ? '#/p/' + c.catalogue[0] : capabilitiesUrl" :title="c.title + ' (' + c.id + ' v' + c.contract_version + ')'" data-webmcp-tool :data-tool="c.id.replaceAll('.', '_')" class="inline-block bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" x-text="c.id.replaceAll('.', '_')"></a></li>
+                </template>
+              </ul>
+              <p class="text-gray-500 dark:text-gray-400">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
+            </section>
           </div>
         </template>
 

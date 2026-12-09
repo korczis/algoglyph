@@ -856,6 +856,10 @@ Alpine.data('app', () => ({
     return e?.capability ? CATALOGUE.capabilities.find((c) => c.id === e.capability) : undefined;
   },
   capabilitiesUrl: `${import.meta.env.BASE_URL}capabilities.json`,
+  // WebMCP (ADR 0016): the tools are the manifest's capabilities; the count is what registered
+  capabilities: CATALOGUE.capabilities,
+  webmcp: 'modelContext' in document,
+  webmcpTools: 0,
   reseed() { this.seed = freshSeed(); this.writeHash(); void this.mount(); },
   resetParams() {
     if (!plateCode) return;
@@ -1052,3 +1056,6 @@ window.Alpine = Alpine;
 Alpine.start();
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
 if (import.meta.env.PROD) void import('./core/offline').then((m) => m.registerOffline());
+// WebMCP (ADR 0016): where the browser offers document.modelContext, every capability is an
+// in-page MCP tool; the module and the lab load only then, so no other visitor pays for them
+if ('modelContext' in document) void import('./webmcp').then((m) => m.register());

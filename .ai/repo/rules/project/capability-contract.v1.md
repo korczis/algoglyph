@@ -3,7 +3,7 @@ id: project.capability-contract
 version: 1
 kind: rule
 title: A runtime capability has one typed contract, one validation path and every interface tested against one fixture
-description: A capability's types, limits and refusals live in its kernel; schemas, the manifest, HTTP routes and MCP tools are derived from the registry; every interface (Rust, wasm, Rhai, HTTP, MCP) is tested against the kernel's committed outputs; the committed manifest is refused when stale.
+description: A capability's types, limits and refusals live in its kernel; schemas, the manifest, HTTP routes and MCP tools are derived from the registry; every interface (Rust, wasm, Rhai, HTTP, MCP, WebMCP) is tested against the kernel's committed outputs; the committed manifest is refused when stale.
 statement: Define a capability's request, result and error types once, in its kernel crate (crates/algoglyph-kernels), validate every request there and nowhere else (the browser through the wasm ABI, every native client through the runtime registry), derive its JSON Schemas, public/capabilities.json, the OpenAPI document, the MCP tool list and the Rhai functions from crates/algoglyph-runtime's Registry and never write one by hand, expose only capabilities the registry holds, keep its reference request and the native outputs of it in the kernel's fixtures and test every interface against them, and link the capability and its catalogue entry both ways.
 status: active
 class: blocking
@@ -44,7 +44,10 @@ those as a defect.
   kernel's ignored writer test. The wasm build reproduces them byte for byte
   (`test/pathfinding-compare.test.ts`, `test/one-euro-filter.test.ts`, `test/maze-runner.test.ts`); `crates/algoglyph-cli/tests/capabilities.rs` runs the real
   binary's `invoke`, Rhai, HTTP and MCP against them; the official MCP SDK does too
-  (`examples/pathfinding/mcp-client.mjs`).
+  (`examples/pathfinding/mcp-client.mjs`). The page's WebMCP tools (ADR 0016) are the native
+  server's own `tools/list` and `tools/call`, answered by the lab module in the browser, and
+  `scripts/webmcp-check.mjs` holds them in Chromium, on the built site and on production, to the
+  server's text byte for byte, for every example and fixture.
 - Linked both ways: a catalogue entry names its capability (`capability:`), the manifest lists
   that entry in the capability's `catalogue`, and `scripts/catalogue.mjs --check` refuses either
   side alone. The entry's page shows the capability id and version.
@@ -56,6 +59,6 @@ those as a defect.
 # Verification
 
 `cargo test -p algoglyph-kernels -p algoglyph-runtime -p algoglyph-cli`,
-`algoglyph capabilities export --check`, `node examples/pathfinding/mcp-client.mjs`,
+`algoglyph capabilities export --check`, `node examples/pathfinding/mcp-client.mjs`, `node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph` (and `--url` on production),
 `npx vitest run test/pathfinding-compare.test.ts test/one-euro-filter.test.ts test/maze-runner.test.ts`, `node scripts/catalogue.mjs --check` and the
 browser gate's experiment walkthrough and games section, in `npm run verify` and in CI before every deploy.

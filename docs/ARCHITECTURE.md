@@ -236,6 +236,7 @@ fixtures (`examples/one-euro/beta-against-lag.rhai`, `#/p/one-euro-filter`;
 | Rhai | `just capabilities rhai examples/pathfinding/compare-heuristics.rhai --input crates/algoglyph-kernels/fixtures/pathfinding/reference.json` |
 | HTTP (local host) | `just capabilities http --addr 127.0.0.1:8787`, then `curl -s -XPOST --data @crates/algoglyph-kernels/fixtures/pathfinding/reference.json 127.0.0.1:8787/capabilities/algoglyph.pathfinding.compare/invoke` |
 | MCP (stdio) | `algoglyph capabilities mcp`; `node examples/pathfinding/mcp-client.mjs` is a client of it |
+| WebMCP (in the page) | a browser agent on the site: `document.modelContext` lists every tool of the MCP server and runs it in the page ([WebMCP](#webmcp), ADR 0016) |
 | Majordomus | blocked on Majordomus 1.5.0: a repository cannot register an executable capability, and its recipe is withheld from machine surfaces (ADR 0013) |
 
 ### Workflow: intent → plan → run
@@ -298,6 +299,48 @@ only, and to reproduce the run you replace it with `{"kind":"csv","text":…}` h
 The digest is of the text without a leading byte-order mark and with CRLF line ends as LF, so the
 same file saved on any system gives it. Remove it with
 `claude mcp remove algoglyph`.
+
+### WebMCP
+
+ADR 0016. The page is an MCP server for a browser agent: where the browser offers WebMCP
+(`document.modelContext`), every tool `algoglyph capabilities mcp` lists is registered as an
+in-page tool, and every call answers with that server's result text, byte for byte. No tool is
+described or answered in TypeScript: the lab module (`crates/algoglyph-lab`, the whole registry
+compiled to wasm) runs the native server's own function, `algoglyph_runtime::mcp::reply`, through
+`src/core/capability-host.ts`, in a Web Worker (`src/webmcp/worker.ts`). Names, titles,
+descriptions, schemas, annotations and results are the registry's, and a capability added to the
+registry is a tool in the page with no change here.
+
+| Part | Where |
+|------|-------|
+| Registration | `src/main.ts`, one line: only when `'modelContext' in document` does it import `src/webmcp/index.ts`; no other visitor loads the module or starts the worker |
+| Tools | `registerTools`: one `document.modelContext.registerTool` per `tools/list` entry with its native `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`, all under one `AbortSignal` (aborting it unregisters them) |
+| A call | `execute(input)` hands the input to the worker unchanged: the browser validates nothing and fills no default, the kernel validates on the path every interface shares; the result is `{ content: [{ type: 'text', text }], structuredContent, isError: false }`, or `{ content, isError: true }` for a refusal, the native `tools/call`'s shape and text |
+| Landing card | `index.html` `data-webmcp-section`: the tools from the build's manifest (`CATALOGUE.capabilities`), each linking to its plate; whether this browser offers WebMCP and how many tools registered (the `webmcp` event `register` dispatches) |
+| Origin trial | `config/webmcp.yaml` `origin_trial_token`, written by `scripts/lib/vite-webmcp.mjs` as `<meta http-equiv="origin-trial">` when set and not at all when empty |
+
+Where it runs: Chrome 149 and later and Edge 150 and later as an origin trial, and any Chromium
+started with `--enable-features=WebMCP` (chrome://flags/#enable-webmcp-testing); Firefox and Safari
+have none. A visitor's Chrome offers the API to this origin only when the page carries a valid trial
+token, which is the owner's to register: at https://developer.chrome.com/origintrials/ open the
+WebMCP trial, register the origin `https://korczis.github.io`, put the token in
+`config/webmcp.yaml` and push. Until then the live tools answer a browser started with the feature.
+
+Proved against the native server, never against the page's own code:
+
+- `test/webmcp.test.ts` (vitest, the lab module in Node): the tools registered are the manifest's
+  capabilities, described as `tools/list` describes them; the pathfinding (summary and trace) and
+  maze reference requests give their committed fixtures printed as serde_json prints a `Value`
+  (compact, keys in byte order), the One Euro reference its fixture by value; an invalid request
+  gets the kernel's `invalid_input`/`malformed_request` and no structured content; and the
+  origin-trial configuration.
+- `scripts/webmcp-check.mjs` (Playwright, Chromium with `--enable-features=WebMCP`), on the built
+  site (`--dist`: `npm run verify` and CI's validate job) and on production (`--url`: the Verify
+  production job after every deploy). Its reference is the lab module the site serves, asked each
+  line in Node as `algoglyph capabilities mcp` would be, and with `--native` the binary itself.
+  `page.webmcp.tools()` lists exactly the server's tools; every example of every capability and
+  every fixture, through `page.webmcp.callTool`, gives the server's text byte for byte; the landing
+  card lists the same names; a browser without the feature gets no tools and the card says so.
 
 ### Charts
 

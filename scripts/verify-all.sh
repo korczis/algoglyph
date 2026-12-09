@@ -53,6 +53,9 @@ else
   # this playwright-core's revision is in the user cache, and installs nothing system-wide.
   [ -n "${AUDIT_CHANNEL:-}" ] || npx playwright-core install chromium
   node scripts/audit-ui.mjs
+  step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"
+  # Playwright's Chromium with --enable-features=WebMCP: Google Chrome needs the origin trial
+  AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph
 fi
 
 if command -v majordomus >/dev/null 2>&1; then
