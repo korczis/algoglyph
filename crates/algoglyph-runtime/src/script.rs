@@ -15,6 +15,7 @@
 //!                                  refuses a package whose example fails it)
 //!   fn meta()                      what cannot be inferred (optional): entry, version, bounds,
 //!                                  steps, units and labels of parameters, more examples
+//!                                  (at most MAX_EXAMPLES)
 //! ```
 //!
 //! The input schema inferred from the example is the request's contract: every request is checked
@@ -40,6 +41,10 @@ pub const DEFAULT_VERSION: u32 = 1;
 pub const MAX_OPERATIONS: u64 = 200_000_000;
 /// Items one input array may hold unless the package's meta says fewer.
 pub const MAX_ITEMS: u64 = 1 << 16;
+/// Examples `meta().examples` may name beside the reference request. Each one runs, and is
+/// checked, every time the package loads (an install in the browser included), each up to
+/// [`MAX_OPERATIONS`]: the bound keeps a load bounded.
+pub const MAX_EXAMPLES: usize = 8;
 /// The prefix of the packages this build ships; an installed package takes [`INSTALLED_PREFIX`].
 pub const BUILTIN_PREFIX: &str = "algoglyph.";
 pub const INSTALLED_PREFIX: &str = "user.";
@@ -365,6 +370,9 @@ impl ScriptCapability {
         }
         let mut examples = vec![Example { name: "reference".into(), input: example.clone() }];
         if let Some(more) = meta.get("examples").and_then(Value::as_object) {
+            if more.len() > MAX_EXAMPLES {
+                return Err(format!("meta().examples names {} examples; it may name at most {MAX_EXAMPLES}", more.len()));
+            }
             for (n, input) in more {
                 examples.push(Example { name: n.clone(), input: input.clone() });
             }
@@ -619,6 +627,10 @@ mod tests {
         assert!(refuse(&format!("{head}fn example() {{ #{{x:1}} }} fn run(i) {{ #{{}} }} fn meta() {{ #{{ prams: 1 }} }}")).contains("'prams'"));
         assert!(refuse(&format!("{head}fn example() {{ #{{x:1}} }} fn run(i) {{ #{{}} }} fn meta() {{ #{{ params: #{{ x: #{{ mni: 1 }} }} }} }}")).contains("'mni'"));
         assert!(refuse(&format!("{head}fn example() {{ #{{x:1}} }} fn run(i) {{ #{{}} }} fn meta() {{ #{{ params: #{{ y: #{{}} }} }} }}")).contains("does not have"));
+        let examples = |k: usize| (0..k).map(|i| format!("e{i}: #{{x:{i}}}")).collect::<Vec<_>>().join(", ");
+        let with = |k: usize| format!("{head}fn example() {{ #{{x:1}} }} fn run(i) {{ #{{}} }} fn meta() {{ #{{ examples: #{{ {} }} }} }}", examples(k));
+        assert!(refuse(&with(MAX_EXAMPLES + 1)).contains(&format!("at most {MAX_EXAMPLES}")));
+        assert_eq!(ScriptCapability::new(INSTALLED_PREFIX, "p", &with(MAX_EXAMPLES)).unwrap().descriptor.examples.len(), MAX_EXAMPLES + 1);
         assert!(refuse(&format!("{head}fn example() {{ #{{x:1}} }} fn run(i) {{ throw \"no\" }}")).contains("refused_by_algorithm"));
         assert!(refuse(&format!("{head}fn example() {{ #{{x:1}} }} fn run(i) {{ 3 }}")).contains("no map"));
         assert!(refuse(&format!("{head}fn example( {{")).contains("does not compile"));

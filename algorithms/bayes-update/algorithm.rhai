@@ -5,8 +5,9 @@
 //! for a 0) and renormalise.
 //!
 //! The grid's posterior mean is checked against the closed form of the conjugate prior,
-//! (a + events) / (a + b + observations). Only products and quotients are used, so the numbers are
-//! the same on every machine. `mean_by_step` is the posterior mean after each observation.
+//! (a + events) / (a + b + observations). Only the four arithmetic operations are used, and IEEE 754
+//! rounds each of them correctly, so the numbers are the same on every machine; no transcendental
+//! function is called. `mean_by_step` is the posterior mean after each observation.
 
 fn example() {
     #{ a: 2, b: 2, cells: 101, observations: [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0] }

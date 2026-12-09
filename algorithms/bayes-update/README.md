@@ -3,7 +3,7 @@
 check: true
 contract_digest: sha256:dbb5afaf680339331ea4105d0fbdab0548950e3749ee05f53c8354de81fef00d
 contract_version: 1
-digest: sha256:cdfadb210fe28bcb32e85200bd91d6286486b2b171305830f69dee60b9fc2a26
+digest: sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468
 entry: bayes-update
 id: algoglyph.bayes-update
 params:
@@ -24,7 +24,7 @@ views:
 
 The rate of an event, learnt from what was seen: start from a Beta(a, b) prior over a grid of rates, multiply every cell by the likelihood of each observation (the rate for a 1, one minus it for a 0) and renormalise.
 
-The grid's posterior mean is checked against the closed form of the conjugate prior, (a + events) / (a + b + observations). Only products and quotients are used, so the numbers are the same on every machine. `mean_by_step` is the posterior mean after each observation.
+The grid's posterior mean is checked against the closed form of the conjugate prior, (a + events) / (a + b + observations). Only the four arithmetic operations are used, and IEEE 754 rounds each of them correctly, so the numbers are the same on every machine; no transcendental function is called. `mean_by_step` is the posterior mean after each observation.
 
 ## Parameters
 
