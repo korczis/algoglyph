@@ -25,12 +25,14 @@
 pub mod cell;
 #[cfg(feature = "hosts")]
 pub mod http;
+pub mod maze;
 #[cfg(feature = "hosts")]
 pub mod mcp;
 pub mod one_euro;
 pub mod pathfinding;
 pub mod rhai_host;
 pub mod script;
+pub mod workflow;
 
 use std::sync::Arc;
 
@@ -171,6 +173,8 @@ impl Registry {
                 .unwrap_or_else(|e| panic!("algorithms/{name}/{}: {e}", script::SOURCE_FILE));
             r.register(Box::new(c));
         }
+        workflow::register(&mut r);
+        r.register(Box::new(maze::Generate));
         r
     }
 

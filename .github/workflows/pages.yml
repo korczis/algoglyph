@@ -12,9 +12,13 @@ on:
 permissions:
   contents: read
 
+# A running deploy is never cancelled: GitHub keeps it and holds only the newest pending run, so
+# production trails main by at most one deploy. Cancelling in progress starved it: on 2026-12-08
+# merges landed faster than a run (~1 h) finished, five in a row were cancelled and production
+# stayed on one commit while four merges waited (test/pages-concurrency.test.ts).
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   ci:

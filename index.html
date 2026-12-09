@@ -114,6 +114,12 @@
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="books.length"></span>
             </a>
           </li>
+          <li>
+            <a href="#/workflow" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'workflow' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'workflow' ? 'page' : null">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6M4 12h4M4 18h6M14 6l3 6-3 6M17 12h3"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Intent → result</span>
+            </a>
+          </li>
           <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
           <template x-for="f in facets" :key="'facet-' + f.id">
             <li>
@@ -227,7 +233,7 @@
                   <span class="font-medium">Seeded, measured, open source</span>
                 </p>
                 <h1 id="browse-title" class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl xl:text-5xl dark:text-white">Explore algorithms. Build live experiments. Share executable knowledge.</h1>
-                <p class="max-w-2xl mb-3 text-base text-gray-700 md:text-lg dark:text-gray-300">Create interactive livebooks, compose verified algorithms into workflows, install algorithm packages into the WebAssembly lab and share reproducible experiments with a GitHub Gist.</p>
+                <p class="max-w-2xl mb-3 text-base text-gray-700 md:text-lg dark:text-gray-300">Create interactive livebooks, compose algorithms into typed flows, install algorithm packages into the WebAssembly lab and share reproducible experiments with a GitHub Gist.</p>
                 <p class="max-w-2xl mb-6 text-base text-gray-500 lg:mb-8 dark:text-gray-400">
                   A catalogue of <span x-text="facts.live + facts.planned"></span> algorithms in <span x-text="facts.wings"></span> wings and <span x-text="facts.shelves"></span> shelves, from sorting and search trees to graphs, signals, chaos and distributed systems. Every knob is exposed, every readout is measured, labs race algorithms side by side, and a link redraws the picture.
                 </p>
@@ -239,6 +245,10 @@
                   <a :href="'#/lab/' + (labs[0] ? labs[0].id : '')" x-show="labs.length" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
                     <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
                     <span x-text="labs[0] ? 'Open the ' + labs[0].title.toLowerCase() : ''"></span>
+                  </a>
+                  <a href="#/workflow" data-landing-workflow class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                    <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h6M4 12h4M4 18h6M14 6l3 6-3 6M17 12h3"></path></svg>
+                    From intent to result
                   </a>
                 </div>
               </div>
@@ -410,6 +420,11 @@
                   <label for="browse-search" class="sr-only">Search the catalogue</label>
                   <input type="search" id="browse-search" x-model="query" @input="onSearch()" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" placeholder="Search, e.g. heap, Dijkstra">
                 </div>
+                <!-- A facet's cards as pictures, or each running its plate live (src/core/wall.ts) -->
+                <div x-show="facetId" class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Show the plates as">
+                  <a :href="facetHref(false)" data-wall-toggle="pictures" :aria-current="!wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-gray-200 rounded-s-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="!wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Pictures</a>
+                  <a :href="facetHref(true)" data-wall-toggle="running" :aria-current="wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-l-0 border-gray-200 rounded-e-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">All running</a>
+                </div>
                 <div class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Filter by status">
                   <template x-for="(s, i) in ['all', 'live', 'planned']" :key="s">
                     <button type="button" @click="status = s; $nextTick(() => observeThumbs())" :aria-pressed="status === s" class="grow px-3 py-2 text-sm font-medium border border-gray-200 sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="[status === s ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300', i === 0 ? 'rounded-s-lg' : '', i === 2 ? 'rounded-e-lg' : '', i ? 'border-l-0' : '']" x-text="(s === 'all' ? 'All' : s === 'live' ? 'Live' : 'Planned') + ' · ' + scopeCount(s)"></button>
@@ -424,11 +439,15 @@
                   <div class="relative overflow-hidden aspect-[8/5]" :class="e.status === 'live' ? 'bg-gray-100 dark:bg-gray-950' : ''" :data-thumb="e.status === 'live' ? e.id : null">
                     <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
                     <div x-show="!thumbs[e.id]" class="flex flex-col items-center justify-center w-full h-full gap-1 p-4 text-center">
-                      <span x-show="e.status === 'live'" class="font-mono text-xs text-gray-600 dark:text-gray-400">rendering…</span>
+                      <span x-show="e.status === 'live'" class="font-mono text-xs text-gray-600 dark:text-gray-400" x-text="wallOn ? 'starting…' : 'rendering…'"></span>
                       <template x-if="e.status === 'planned'">
                         <span class="font-mono text-xs text-gray-600 dark:text-gray-400" x-text="e.engine === 'custom' ? 'bespoke plate' : e.engine + ' engine'"></span>
                       </template>
                     </div>
+                    <template x-if="wallOn && e.status === 'live'">
+                      <div class="absolute inset-0 pointer-events-none" :data-live="e.id"></div>
+                    </template>
+                    <span x-show="wallOn && wallStats[e.id]" class="absolute bottom-2 inset-x-2 px-2 py-0.5 font-mono text-xs truncate rounded-md bg-gray-900/75 text-white backdrop-blur" :data-wall-stat="e.id" x-text="wallStats[e.id]"></span>
                     <span class="absolute top-3 left-3 px-2 py-0.5 font-mono text-xs font-medium rounded-md plate-no bg-gray-900/70 text-white backdrop-blur" x-text="'PL. ' + e.no"></span>
                     <span x-show="e.status === 'planned'" class="absolute top-3 right-3 bg-gray-200 text-gray-800 text-xs font-semibold px-2 py-0.5 rounded-md dark:bg-gray-700 dark:text-gray-200">Planned</span>
                   </div>
@@ -468,6 +487,19 @@
       <!-- The livebooks (ADR 0015): mounted by src/livebook/view.ts on #/book routes -->
       <section x-show="view === 'book'" x-cloak aria-labelledby="book-title">
         <div id="book-host" data-book-host></div>
+      </section>
+
+      <!-- Intent → plan → run (src/workflow): the plan and the computation are the Rust kernel's, in a Web Worker -->
+      <section x-show="view === 'workflow'" x-cloak aria-labelledby="workflow-title">
+        <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
+            <li class="inline-flex items-center"><a href="#/" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">From intent to result</span></div></li>
+          </ol>
+        </nav>
+        <h1 id="workflow-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">From intent to result</h1>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">Say what you want computed. The page reads the intent, derives a plan from the declared steps and the facts of your data, draws it, and runs it in your browser: no server, no key, no model. Every step, binding and number below comes from that plan and that run, and the export reproduces them.</p>
+        <div id="workflow-host" data-workflow-host></div>
       </section>
 
       <!-- A plate, a planned entry or a lab -->

@@ -194,7 +194,10 @@ export class Sweep {
   /**
    * Render until the film has `spp` passes or `work()` has grown by `budget` (at least one pixel).
    * `pixel(x, y)` renders one sample; `rowDone(y, span)` paints a finished row; `passDone()` runs
-   * after each completed pass. Returns whether any pixel was rendered.
+   * after each completed pass, in a frame of its own: it may repaint the whole film, and on top of
+   * a full budget of pixels that frame ran past the main-thread budget (sphere tracing at 1440 px,
+   * 46 ms against 41 ms on a hosted runner, runs 48103062002 and #23's). Returns whether the
+   * picture changed: a pixel was rendered or a pass was closed.
    */
   run(film: Film, spp: number, budget: number, work: () => number, pixel: (x: number, y: number) => void,
     rowDone: (y: number, span: number) => void, passDone: () => void): boolean {
@@ -205,9 +208,11 @@ export class Sweep {
         this.row = film.next();
         this.x = 0;
         if (!this.row) {
+          // the pass is complete; close it at the start of the next frame, and stop there
+          if (any) return true;
           film.endPass();
           passDone();
-          continue;
+          return true;
         }
       }
       const y = this.row[0];

@@ -354,3 +354,124 @@ describe('assertions and locks', () => {
     }
   });
 });
+
+// The independent review of #27: each finding is a test that failed before its fix.
+describe('review findings', () => {
+  const head = '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"r","kind":"livebook"} -->\n\n# R\n\n## S\n\n';
+  const gcd = (src: string, bind = '') => parse(`${head}<!-- algoglyph:{"cell":"n","kind":"input"} -->\n\n\`\`\`json\n{"a": 12}\n\`\`\`\n\n`
+    + `<!-- algoglyph:{"cell":"g","kind":"smart","capability":"algoglyph.euclid-gcd","version":1${bind}} -->\n\n\`\`\`json\n${src}\n\`\`\`\n`);
+
+  it('never writes through a prototype, whatever an imported binding names', async () => {
+    expect(() => setAt({}, '__proto__.polluted', 1)).toThrow(/not a path/);
+    expect(() => setAt({}, 'constructor.prototype.polluted', 1)).toThrow(/not a path/);
+    const d = gcd('{"b": 8}', ',"bind":{"__proto__.result":"n.a"}');
+    const s = session(d);
+    expect(s.g.diags.map((x) => x.message).join()).toMatch(/identifier paths only/);
+    await s.evaluateAll();
+    expect(({} as Record<string, unknown>).result).toBeUndefined();
+    expect(s.states.get('g')!.status).toBe('blocked');
+    // a binding to a field the capability does not take is refused before it runs
+    const t = session(gcd('{"b": 8}', ',"bind":{"zz":"n.a"}'));
+    expect(t.blockedBecause('g')).toMatch(/binds zz, which is no parameter/);
+    s.close();
+    t.close();
+  });
+
+  it('forgets a failure once the cell is changed: a failure of an earlier definition is not current', async () => {
+    const s = session(gcd('{"a": 0, "b": 8}'));
+    await s.evaluate(['g']);
+    expect(s.states.get('g')!.status).toBe('failed');
+    expect(s.evidence().summary.failed).toBe(1);
+    s.setDoc(gcd('{"a": 12, "b": 8}'));
+    expect(s.states.get('g')!.status).toBe('ready');
+    expect(s.evidence().summary.failed).toBe(0);
+    await s.evaluate(['g']);
+    expect(s.states.get('g')!.result!.value).toMatchObject({ gcd: 4 });
+    // undoing an edit makes the kept result current again
+    s.setDoc(gcd('{"a": 12, "b": 9}'));
+    expect(s.states.get('g')!.status).toBe('stale');
+    s.setDoc(gcd('{"a": 12, "b": 8}'));
+    expect(s.states.get('g')!.status).toBe('evaluated');
+    s.close();
+  });
+
+  it('fingerprints a notebook cell with the text of the livebook it runs', () => {
+    const rb = book('pathfinding-verification')!.doc;
+    const a = session(rb);
+    const b = session(rb, { books: (id) => `${book(id)?.text}\n` });
+    expect(a.fps.get('experiment')).not.toBe(b.fps.get('experiment'));
+    expect(a.fps.get('available')).toBe(b.fps.get('available'));
+    a.close();
+    b.close();
+  });
+
+  const pkg = (call: string) => parse(`${head}<!-- algoglyph:{"cell":"square","kind":"package"} -->\n\n\`\`\`rhai\n//! # Square\n//!\n//! A number squared.\nfn example() { #{ x: 3 } }\nfn run(i) { #{ y: i.x * i.x } }\nfn check(i, o) { if i.x > 50 { throw "too big to check" } o.y == i.x * i.x }\n\`\`\`\n\n`
+    + `<!-- algoglyph:{"cell":"use","kind":"rhai"} -->\n\n\`\`\`rhai\n${call}\n\`\`\`\n\n<!-- algoglyph:{"cell":"other","kind":"input"} -->\n\n\`\`\`json\n1\n\`\`\`\n\n`
+    + '<!-- algoglyph:{"cell":"big","kind":"smart","capability":"user.square","version":1} -->\n\n```json\n{"x": 7}\n```\n');
+
+  it('makes a package a Rhai cell calls a dependency, and installs it into a fresh worker first', async () => {
+    const s = session(pkg('user_square(#{ x: 5 }).y'));
+    expect(s.g.nodes.get('use')!.deps).toEqual(['square']);
+    await s.evaluate(['use']);
+    expect(s.states.get('use')!.result!.value).toBe(25);
+    // a new worker for the lane has nothing installed: the cell installs what it calls
+    s.cancel();
+    await s.evaluate(['use'], true);
+    expect(s.states.get('use')!.status).toBe('evaluated');
+    s.close();
+  });
+
+  it('keeps an installed package\'s Smart Cell current across an unrelated edit', async () => {
+    const d = pkg('1');
+    const s = session(d);
+    await s.evaluate(['big']);
+    expect(s.states.get('big')!.status).toBe('evaluated');
+    const e = structuredClone(d);
+    for (const { cell } of cells(e)) if (cell.id === 'other') cell.source = '2';
+    s.setDoc(e);
+    expect(s.states.get('big')!.status).toBe('evaluated');
+    s.close();
+  });
+
+  it('reports a check that could not run as a failure, never as no check', async () => {
+    const d = structuredClone(pkg('1'));
+    for (const { cell } of cells(d)) if (cell.id === 'big') cell.source = '{"x": 70}';
+    const s = session(d);
+    await s.evaluate(['big']);
+    expect(s.states.get('big')!.status).toBe('failed');
+    expect(s.states.get('big')!.error).toMatchObject({ reason: 'check_error' });
+    s.close();
+  });
+
+  it('cancels a cell that is really running, and ends a notebook cell\'s own session with it', async () => {
+    const closed: number[] = [];
+    let n = 0;
+    // a lab that answers nothing until it is cancelled, as a worker on a long run
+    const hanging = (): import('../src/livebook/client').LabClient => {
+      const me = n++;
+      const waiting: ((e: never) => void)[] = [];
+      return {
+        asked: 0,
+        ask: () => new Promise((r) => waiting.push(r as (e: never) => void)),
+        cancel: () => { closed.push(me); for (const w of waiting.splice(0)) w({ ok: false, error: { code: 'cancelled', reason: 'cancelled', field: null, message: 'cancelled' } } as never); },
+        close: () => { closed.push(me); },
+      };
+    };
+    const s = new Session(book('pathfinding-verification')!.doc, { lab: hanging, manifest: structuredClone(M), labDigest: LAB_DIGEST, trusted: true, books: (id) => book(id)?.text });
+    s.approve('run-the-experiment');
+    const run = s.evaluate(['experiment']);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(s.states.get('experiment')!.status).toBe('running');
+    s.cancel();
+    await run;
+    expect(s.states.get('experiment')!.status).toBe('cancelled');
+    // the main lane and the notebook's own session's lane both ended
+    expect(new Set(closed).size).toBeGreaterThanOrEqual(2);
+    s.close();
+  });
+
+  it('names a second cell with the same id instead of dropping it silently', () => {
+    const d = parse(`${head}<!-- algoglyph:{"cell":"a","kind":"input"} -->\n\n\`\`\`json\n1\n\`\`\`\n\n<!-- algoglyph:{"cell":"a","kind":"input"} -->\n\n\`\`\`json\n2\n\`\`\`\n`);
+    expect(graph(d).diags.map((x) => x.message)).toContain("a second cell is named 'a'; only the first one runs");
+  });
+});

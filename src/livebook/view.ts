@@ -144,7 +144,7 @@ export const ACADEMY: { id: string; title: string; text: string; book: string; s
   { id: 'gists', title: 'Sharing through a gist', text: 'Share copies the document; the link is pinned to the gist\'s revision and the SHA-256 of its text, and opens as a preview that runs nothing until trusted.', book: 'pathfinding-laboratory', section: 'provenance' },
   { id: 'packages', title: 'Algorithm packages in WebAssembly', text: 'One Rhai file is one algorithm: contract, controls, views and README follow from it. Open one as a Smart Cell and change its request.', book: 'cell/algoglyph.euclid-gcd' },
   { id: 'runbooks', title: 'Runbooks', text: 'Steps with preconditions, an action and postconditions, an approval given only in this tab, bounded retries and a report with the evidence.', book: 'pathfinding-verification', section: 'run-the-experiment' },
-  { id: 'privacy', title: 'Privacy and security', text: 'Nothing leaves the browser: drafts and results stay in IndexedDB, a shared document carries no session, and a cell can call only shipped capabilities and Rhai.', book: 'new' },
+  { id: 'privacy', title: 'Privacy and security', text: 'Nothing leaves the browser: drafts and results stay in IndexedDB, a shared document carries no session, a package installs only into this tab\'s workers, and a cell can call only shipped capabilities, packages and Rhai.', book: 'new' },
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -248,15 +248,17 @@ async function open(key: string, query: string): Promise<Opened> {
   if (parts[0] === 'gist') {
     const [id, revision] = [parts[1], parts[2]];
     if (!id || !revision) throw new Error('a gist link names its id and its revision');
-    const g = await fetchGist({ id, revision });
     const want = new URLSearchParams(query).get('digest');
-    if (want && want !== g.digest) {
+    // a link names the bytes it opens: without a digest it pins nothing, and is refused
+    if (!want) throw new Error('refused: the link names no digest of the text it opens; import the gist from the Livebooks page to get a pinned link');
+    const g = await fetchGist({ id, revision });
+    if (want !== g.digest) {
       throw new Error(`refused: revision ${revision.slice(0, 12)} of the gist holds text with digest ${g.digest.slice(7, 19)}, not ${want.slice(7, 19)} as the link says`);
     }
     const doc = parse(g.text);
     return {
       doc, key, trusted: false,
-      origin: [`Imported from gist ${g.id}${g.owner ? ` by ${g.owner}` : ''}, revision ${g.revision.slice(0, 12)}, text digest ${g.digest.slice(7, 19)}${want ? ' (matches the link)' : ''}. `],
+      origin: [`Imported from gist ${g.id}${g.owner ? ` by ${g.owner}` : ''}, revision ${g.revision.slice(0, 12)}, text digest ${g.digest.slice(7, 19)} (matches the link). `],
     };
   }
   if (parts[0] === 'cell' && parts[1]) {
@@ -545,7 +547,9 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       v.badge.className = `${PILL} ${BADGE[st.status]}`;
       v.badge.textContent = STATUS_WORDS[st.status];
       v.origin.textContent = st.result && st.origin ? `${st.origin === 'cache' ? 'cached' : 'computed'} · ${st.result.ran.ms} ms` : '';
-      const why = st.status === 'stale' ? alert('warn', 'Stale: the result below is for an earlier definition or input. It is not evidence until evaluated again.')
+      // a result for another fingerprint is labelled whatever the state (blocked, running, cancelled)
+      const old = !!st.result && st.result.fp !== s.fps.get(id);
+      const why = st.status === 'stale' || (old && st.status !== 'failed') ? alert('warn', `${st.status === 'stale' ? 'Stale' : `${STATUS_WORDS[st.status]}, with a stale result`}: the result below is for an earlier definition or input. It is not evidence until evaluated again.${st.reason && st.status !== 'stale' ? ` (${st.reason})` : ''}`)
         : st.status === 'failed' && st.error ? alert('error', h('strong', {}, `${st.error.reason}: `), st.error.message)
           : (st.status === 'blocked' || st.status === 'cancelled') && st.reason ? alert(st.status === 'blocked' ? 'warn' : 'info', `${STATUS_WORDS[st.status]}: ${st.reason}`)
             : null;

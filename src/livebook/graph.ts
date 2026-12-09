@@ -67,11 +67,17 @@ export function identifiers(source: string): Set<string> {
   return out;
 }
 
-/** What a cell reads: its declared `uses`, and what its source and bindings name. */
+/** A dotted path a binding may name: identifier segments, never one that reaches a prototype. */
+export const FORBIDDEN_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+export const safePath = (p: string): boolean => p.split('.').every((k) => /^[A-Za-z0-9_]+$/.test(k) && !FORBIDDEN_KEYS.has(k));
+
+/** What a cell reads: its declared `uses`, what its source and bindings name, and the packages
+ * it calls (`user_square(…)`, `invoke("user.square", …)`), whose source is part of its result. */
 function reads(c: Cell, known: Set<string>): string[] {
   const out = new Set<string>(c.uses ?? []);
   if (c.kind === 'rhai' || c.kind === 'assert') {
     for (const w of identifiers(c.source)) if (known.has(w) && w !== c.id) out.add(w);
+    for (const m of c.source.matchAll(/\buser[._]([a-z][a-z0-9_]*)/g)) if (known.has(m[1]) && m[1] !== c.id) out.add(m[1]);
   }
   if (c.kind === 'smart') {
     for (const ref of Object.values(c.bind ?? {})) out.add(ref.split('.')[0]);
@@ -114,7 +120,13 @@ export function graph(doc: Doc): Graph {
     return parent !== undefined && target.si <= parent.i;
   };
   for (const { cell, section } of all) {
-    if (nodes.has(cell.id)) continue;
+    if (nodes.has(cell.id)) {
+      diags.push({ cell: cell.id, message: `a second cell is named '${cell.id}'; only the first one runs` });
+      continue;
+    }
+    for (const [path, ref] of Object.entries(cell.bind ?? {})) {
+      if (!safePath(path) || !safePath(ref)) diags.push({ cell: cell.id, message: `binds '${path}' to '${ref}': a binding names identifier paths only` });
+    }
     const here = at.get(cell.id)!;
     const deps: string[] = [];
     for (const d of reads(cell, known)) {
@@ -153,6 +165,9 @@ export function graph(doc: Doc): Graph {
 
 /** Pins a fingerprint reads for a smart cell: the contract it was evaluated against. */
 export type PinOf = (capability: string) => string;
+/** What else a cell's result depends on that its definition does not show (a notebook cell: the
+ * digest of the livebook it runs). */
+export type ExtraOf = (cell: Cell) => string;
 
 const stable = (v: unknown): string => JSON.stringify(v, (_, x) => (
   x && typeof x === 'object' && !Array.isArray(x)
@@ -160,13 +175,13 @@ const stable = (v: unknown): string => JSON.stringify(v, (_, x) => (
 
 /** Every cell's fingerprint: its definition, the contract digest of its capability, the lab
  * module it runs in, and the fingerprints of what it reads. */
-export function fingerprints(g: Graph, pin: PinOf, lab: string): Map<string, string> {
+export function fingerprints(g: Graph, pin: PinOf, lab: string, extra: ExtraOf = () => ''): Map<string, string> {
   const fps = new Map<string, string>();
   for (const id of g.order) {
     const { cell } = g.nodes.get(id)!;
     const own = {
       kind: cell.kind, source: cell.source, capability: cell.capability ?? null, version: cell.version ?? null,
-      contract: cell.capability ? pin(cell.capability) : null, bind: cell.bind ?? null, lab,
+      contract: cell.capability ? pin(cell.capability) : null, bind: cell.bind ?? null, lab, extra: extra(cell),
       deps: [...g.nodes.get(id)!.deps].sort().map((d) => [d, fps.get(d) ?? '']),
     };
     fps.set(id, `sha256:${sha256Hex(stable(own))}`);

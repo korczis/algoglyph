@@ -76,7 +76,12 @@ document that runs.
    `ag_lab_output`, `ag_lab_contract`), with the operations `manifest`, `invoke` (with the
    capability's own check), `eval` (a Rhai cell with the values it reads in scope, its prints and
    its inferred views), `describe`, `install` and `views`. `scripts/wasm.sh` writes its SHA-256
-   beside it; that digest is the execution environment every result records.
+   beside it; that digest is the execution environment every result records. A cell is bounded
+   by the engine's operation limit and by a memory cap with a worker restart: the module is
+   linked with a 1 GiB maximum memory, a script that grows a value without end traps there, and
+   the worker that trapped ends and is replaced, never reused. Rhai's own string, array and map
+   size limits are deliberately not set: with any of them set the engine measures the whole value
+   on every write, which made ordinary scripts quadratic.
 5. **AlgoGlyph Live Markdown.** A document is Markdown, readable in any editor and diff
    (`livebooks/<id>.livemd`, schema `algoglyph.livebook/v1`):
    - a header comment names the schema, id and kind (`livebook` or `runbook`); `#` is the title;

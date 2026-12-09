@@ -31,8 +31,10 @@ echo "wasm.sh: $OUT ($(wc -c < "$OUT" | tr -d ' ') bytes)"
 # the lab: its hash is the execution environment a livebook's lock pins
 LAB=crates/algoglyph-lab
 LAB_OUT=src/wasm/algoglyph_lab.wasm
+# memory is capped at 1 GiB: a script that grows a string or an array without end traps there,
+# the worker ends and the page starts a fresh one (src/livebook/worker.ts), never the tab
 cargo rustc --manifest-path "$LAB/Cargo.toml" --release --quiet \
-  --target wasm32-unknown-unknown --crate-type cdylib
+  --target wasm32-unknown-unknown --crate-type cdylib -- -C link-arg=--max-memory=1073741824
 cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/algoglyph_lab.wasm" "$LAB_OUT"
 sha "$LAB_OUT" > "$LAB_OUT.sha256"
 echo "wasm.sh: $LAB_OUT ($(wc -c < "$LAB_OUT" | tr -d ' ') bytes)"

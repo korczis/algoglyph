@@ -1,0 +1,1 @@
+{"intent":{"goal":"shortest_path","start":"A","target":"B","compare_expansions":true,"heuristic":"auto"},"input":{"kind":"fixture","id":"sample-map"}}
