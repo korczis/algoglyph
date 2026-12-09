@@ -103,7 +103,8 @@ async function source(p, where, path, want, fail) {
 async function leaves(p, id, where, fail) {
   await p.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined));
   await p.keyboard.press('Escape');
-  const ok = await p.waitForFunction((i) => location.hash === `#/p/${i}`, id, { timeout: 10000 }).then(() => true).catch(() => false);
+  // the plate's page, which then writes its seed into the link (#/p/<id>?seed=…)
+  const ok = await p.waitForFunction((i) => new RegExp(`^#/p/${i}(\\?|$)`).test(location.hash) && document.querySelector('[data-ide]') === null, id, { timeout: 10000 }).then(() => true).catch(() => false);
   if (!ok) fail(where, `Escape did not return to #/p/${id} (at ${await p.evaluate(() => location.hash)})`);
 }
 
