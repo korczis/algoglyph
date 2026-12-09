@@ -6,31 +6,19 @@ title: "Numbers and computation: Rhai and Lean, batch 2"
 slug: numbers-and-computation-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: polynomial-interpolation, finite-differences, adaptive-quadrature, simpson-quadrature, particle-swarm, pick-path-routing, simplex-method, simulated-annealing, collatz-coral, sieve-of-eratosthenes, mandelbrot-julia."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: gaussian-elimination, pca-svd, cubic-splines, least-squares, polynomial-interpolation."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/gaussian-elimination
+  - catalogue/entries/gaussian-elimination.md
+  - algorithms/pca-svd
+  - catalogue/entries/pca-svd.md
+  - algorithms/cubic-splines
+  - catalogue/entries/cubic-splines.md
+  - algorithms/least-squares
+  - catalogue/entries/least-squares.md
   - algorithms/polynomial-interpolation
   - catalogue/entries/polynomial-interpolation.md
-  - algorithms/finite-differences
-  - catalogue/entries/finite-differences.md
-  - algorithms/adaptive-quadrature
-  - catalogue/entries/adaptive-quadrature.md
-  - algorithms/simpson-quadrature
-  - catalogue/entries/simpson-quadrature.md
-  - algorithms/particle-swarm
-  - catalogue/entries/particle-swarm.md
-  - algorithms/pick-path-routing
-  - catalogue/entries/pick-path-routing.md
-  - algorithms/simplex-method
-  - catalogue/entries/simplex-method.md
-  - algorithms/simulated-annealing
-  - catalogue/entries/simulated-annealing.md
-  - algorithms/collatz-coral
-  - catalogue/entries/collatz-coral.md
-  - algorithms/sieve-of-eratosthenes
-  - algorithms/sieve-of-eratosthenes/README.md
-  - algorithms/mandelbrot-julia
-  - catalogue/entries/mandelbrot-julia.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

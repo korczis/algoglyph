@@ -6,33 +6,9 @@ title: "Numbers and computation: batch 3, the numeric plates"
 slug: numbers-and-computation-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: rayleigh-quotient-iteration, thomas-tridiagonal, de-boor-b-splines, fritsch-carlson-monotone, gauss-newton, levenberg-marquardt, loess, total-least-squares, complex-step-derivative, forward-mode-autodiff, hyper-dual-numbers, richardson-extrapolation, ridders-derivative, spectral-differentiation, clenshaw-curtis-quadrature, gauss-kronrod-quadrature, gauss-legendre-quadrature, quasi-monte-carlo-integration, romberg-integration."
+objective: "Make live, each with its Rhai package: complex-step-derivative, forward-mode-autodiff, hyper-dual-numbers, richardson-extrapolation, ridders-derivative, spectral-differentiation, clenshaw-curtis-quadrature, gauss-kronrod-quadrature, gauss-legendre-quadrature, quasi-monte-carlo-integration, romberg-integration, tanh-sinh-quadrature, bfgs, golden-section-search, gradient-descent, karmarkar-interior-point."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/numeric/rayleigh-quotient-iteration.ts
-  - algorithms/rayleigh-quotient-iteration
-  - catalogue/entries/rayleigh-quotient-iteration.md
-  - src/kernels/numeric/thomas-tridiagonal.ts
-  - algorithms/thomas-tridiagonal
-  - catalogue/entries/thomas-tridiagonal.md
-  - src/kernels/numeric/de-boor-b-splines.ts
-  - algorithms/de-boor-b-splines
-  - catalogue/entries/de-boor-b-splines.md
-  - src/kernels/numeric/fritsch-carlson-monotone.ts
-  - algorithms/fritsch-carlson-monotone
-  - catalogue/entries/fritsch-carlson-monotone.md
-  - src/kernels/numeric/gauss-newton.ts
-  - algorithms/gauss-newton
-  - catalogue/entries/gauss-newton.md
-  - src/kernels/numeric/levenberg-marquardt.ts
-  - algorithms/levenberg-marquardt
-  - catalogue/entries/levenberg-marquardt.md
-  - src/kernels/numeric/loess.ts
-  - algorithms/loess
-  - catalogue/entries/loess.md
-  - src/kernels/numeric/total-least-squares.ts
-  - algorithms/total-least-squares
-  - catalogue/entries/total-least-squares.md
   - src/kernels/numeric/complex-step-derivative.ts
   - algorithms/complex-step-derivative
   - catalogue/entries/complex-step-derivative.md
@@ -66,6 +42,21 @@ scope:
   - src/kernels/numeric/romberg-integration.ts
   - algorithms/romberg-integration
   - catalogue/entries/romberg-integration.md
+  - src/kernels/numeric/tanh-sinh-quadrature.ts
+  - algorithms/tanh-sinh-quadrature
+  - catalogue/entries/tanh-sinh-quadrature.md
+  - src/kernels/numeric/bfgs.ts
+  - algorithms/bfgs
+  - catalogue/entries/bfgs.md
+  - src/kernels/numeric/golden-section-search.ts
+  - algorithms/golden-section-search
+  - catalogue/entries/golden-section-search.md
+  - src/kernels/numeric/gradient-descent.ts
+  - algorithms/gradient-descent
+  - catalogue/entries/gradient-descent.md
+  - src/kernels/numeric/karmarkar-interior-point.ts
+  - algorithms/karmarkar-interior-point
+  - catalogue/entries/karmarkar-interior-point.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

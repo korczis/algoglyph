@@ -3,7 +3,7 @@
 // claims' stated values, the round shapes' order against the leading term (2π/n)²/3, and a planted
 // slip (the first product of each edge's cross product 1 % large) failing every claim through the
 // instrument.
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { moments } from '../plate/polygon';
 import { closedForm, measure, rings, type Setting } from '../plate/shapes';
 import { R_ORDER, R_ROUND, shapeMoments } from '../plate/plate';
@@ -15,6 +15,8 @@ const ID = 'shape-moments';
 const { model } = loadCatalogue(process.cwd()) as { model: { entries: { id: string; claims: Claim[] }[] } };
 const claims = model.entries.find((e) => e.id === ID)!.claims;
 const started = performance.now();
+// the runtime is reported, never judged: time is the budget gate's, in CPU time (test/suite-contract.test.ts)
+afterAll(() => console.log(`shape-moments.test.ts: ${((performance.now() - started) / 1000).toFixed(1)} s`));
 
 function setting(over: Record<string, unknown> = {}): Setting {
   const d: Record<string, unknown> = {};
@@ -116,7 +118,7 @@ describe('shape-moments: a planted slip fails every claim', () => {
   it('the first product of each edge\'s cross product 1 % large moves every claim out of its band', async () => {
     type Mod = typeof import('../plate/polygon');
     vi.resetModules();
-    vi.doMock('../algorithms/shape-moments/plate/polygon', async (): Promise<Mod> => ({
+    vi.doMock('../plate/polygon', async (): Promise<Mod> => ({
       // moments() as in polygon.ts, but for c = 1.01·x₀y₁ − x₁y₀
       moments(xs, ys) {
         let area = 0; let sx = 0; let sy = 0; let xx = 0; let yy = 0; let xy = 0;
@@ -141,14 +143,8 @@ describe('shape-moments: a planted slip fails every claim', () => {
       if (f.length === 0) held.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/shape-moments/plate/polygon');
+    vi.doUnmock('../plate/polygon');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
-  });
-
-  it('reports its runtime, under 20 s', () => {
-    const s = (performance.now() - started) / 1000;
-    console.log(`shape-moments.test.ts: ${s.toFixed(2)} s`);
-    expect(s).toBeLessThan(20);
   });
 });

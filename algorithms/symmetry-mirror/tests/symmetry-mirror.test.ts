@@ -15,7 +15,7 @@ import type { Claim } from '../../../test/support/claims';
 import { mulberry32 } from '../../../src/core/random';
 
 const ID = 'symmetry-mirror';
-const MODULE = '../algorithms/symmetry-mirror/plate/mirror';
+const MODULE = '../plate/mirror';
 type Mirror = typeof import('../plate/mirror');
 const { model } = loadCatalogue(process.cwd()) as { model: { entries: { id: string; claims: Claim[] }[] } };
 const claims = model.entries.find((e) => e.id === ID)!.claims;

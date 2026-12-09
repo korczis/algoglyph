@@ -109,7 +109,7 @@ describe('thermo-diagrams: a planted slip fails every claim', () => {
   it('the legs integrated with γ one hundredth too large moves every claim out of its band', async () => {
     type Cycle = typeof import('../plate/cycle');
     vi.resetModules();
-    vi.doMock('../algorithms/thermo-diagrams/plate/cycle', async (orig) => {
+    vi.doMock('../plate/cycle', async (orig) => {
       const m = await orig<Cycle>();
       return { ...m, integrate: (l: Leg, g: number, n?: number) => m.integrate(l, g + 0.01, n) };
     });
@@ -120,7 +120,7 @@ describe('thermo-diagrams: a planted slip fails every claim', () => {
       if (f.length === 0) held.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/thermo-diagrams/plate/cycle');
+    vi.doUnmock('../plate/cycle');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
   });

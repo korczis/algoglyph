@@ -42,7 +42,7 @@ describe('scales-atlas: planted slips fail every claim between them', () => {
   type Scales = typeof import('../plate/scales');
   const failing = async (mock: (m: Scales) => Partial<Scales>) => {
     vi.resetModules();
-    vi.doMock('../algorithms/scales-atlas/plate/scales', async (orig) => { const m = await orig<Scales>(); return { ...m, ...mock(m) }; });
+    vi.doMock('../plate/scales', async (orig) => { const m = await orig<Scales>(); return { ...m, ...mock(m) }; });
     const planted = await import('../../../test/support/claims');
     const failed: string[] = [];
     for (const c of claims) {
@@ -50,7 +50,7 @@ describe('scales-atlas: planted slips fail every claim between them', () => {
       if (f.length > 0) failed.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/scales-atlas/plate/scales');
+    vi.doUnmock('../plate/scales');
     vi.resetModules();
     return failed;
   };

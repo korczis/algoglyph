@@ -80,7 +80,7 @@ describe('vector-algebra: planted slips fail every claim between them', () => {
   type Vectors = typeof import('../plate/vectors');
   const failing = async (mock: (m: Vectors) => Partial<Vectors>) => {
     vi.resetModules();
-    vi.doMock('../algorithms/vector-algebra/plate/vectors', async (orig) => { const m = await orig<Vectors>(); return { ...m, ...mock(m) }; });
+    vi.doMock('../plate/vectors', async (orig) => { const m = await orig<Vectors>(); return { ...m, ...mock(m) }; });
     const planted = await import('../../../test/support/claims');
     const failed: string[] = [];
     for (const c of claims) {
@@ -88,7 +88,7 @@ describe('vector-algebra: planted slips fail every claim between them', () => {
       if (f.length > 0) failed.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/vector-algebra/plate/vectors');
+    vi.doUnmock('../plate/vectors');
     vi.resetModules();
     return failed;
   };

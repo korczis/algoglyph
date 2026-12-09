@@ -110,7 +110,7 @@ describe('atmospheric-electricity: planted slips fail every claim', () => {
   for (const s of SLIPS) {
     it(`${s.name} moves each claim it names out of its band`, async () => {
       vi.resetModules();
-      vi.doMock('../algorithms/atmospheric-electricity/plate/circuit', async (orig) => {
+      vi.doMock('../plate/circuit', async (orig) => {
         const m = await orig<Circuit>();
         return { ...m, solve: s.slip(m) };
       });
@@ -121,7 +121,7 @@ describe('atmospheric-electricity: planted slips fail every claim', () => {
         if (f.length === 0) held.push(c.id);
         for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
       }
-      vi.doUnmock('../algorithms/atmospheric-electricity/plate/circuit');
+      vi.doUnmock('../plate/circuit');
       vi.resetModules();
       expect(held, 'claims the planted slip did not fail').toEqual([]);
     });

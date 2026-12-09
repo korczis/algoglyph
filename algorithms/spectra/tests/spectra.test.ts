@@ -160,7 +160,7 @@ describe('spectra: planted slips fail every claim between them', () => {
   type Lines = typeof import('../plate/lines');
   const failing = async (mock: (m: Lines) => Partial<Lines>) => {
     vi.resetModules();
-    vi.doMock('../algorithms/spectra/plate/lines', async (orig) => { const m = await orig<Lines>(); return { ...m, ...mock(m) }; });
+    vi.doMock('../plate/lines', async (orig) => { const m = await orig<Lines>(); return { ...m, ...mock(m) }; });
     const planted = await import('../../../test/support/claims');
     const failed: string[] = [];
     for (const c of claims) {
@@ -168,7 +168,7 @@ describe('spectra: planted slips fail every claim between them', () => {
       if (f.length > 0) failed.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/spectra/plate/lines');
+    vi.doUnmock('../plate/lines');
     vi.resetModules();
     return failed;
   };

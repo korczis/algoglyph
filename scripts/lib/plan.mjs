@@ -3,6 +3,13 @@
 // config/catalogue.yaml's size, each batch one issue with a disjoint scope, so mesh workers take
 // them in parallel and never collide. Pure: the CLI (scripts/catalogue.mjs plan) writes it, the
 // tests read it.
+//
+// The batches are stable: they are cut over the wing's whole entry list (live and planned, in
+// the order engine, shelf, id), never over the entries still open, so an issue id names the same
+// entries until they are done, and finishing one batch changes no other issue's id or members.
+// An issue lists only its open members and disappears when it has none. Adding, removing,
+// re-engining or re-shelving an entry of a wing, or reordering its shelves in
+// catalogue/taxonomy.yaml, may reshape that wing's batches; nothing else does.
 import { balancedBatches } from './shape.mjs';
 
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -20,18 +27,25 @@ export function fullyBacked(model) {
   return new Set([...rhaiBacked(model)].filter((id) => lean.has(id)));
 }
 
+// code-unit order: the same on every machine and locale (localeCompare is not)
+const byCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
 /**
- * `entries` (all of one wing) cut into batches: by engine while an engine's group fills a batch,
- * the groups smaller than `batch.min` pooled together, each list then balanced into batches of
- * at most `batch.max`. An engine with no live entry keeps its own batches; the first builds it.
+ * `entries` (all of one wing, whatever their status) cut into batches: by engine while an
+ * engine's group fills a batch, the groups smaller than `batch.min` pooled together, each list
+ * then balanced into batches of at most `batch.max`. The order is engine, then `shelfRank(e)`
+ * (the shelf's place in the taxonomy, so neighbours share a batch), then id. The cut never reads
+ * an entry's status, so the batches stay put while their entries go live.
  */
-export function wingBatches(entries, batch, liveEngines) {
+export function wingBatches(entries, batch, shelfRank = () => 0) {
+  const sorted = [...entries].sort((a, b) => byCode(a.engine, b.engine)
+    || shelfRank(a) - shelfRank(b) || byCode(a.id, b.id));
   const groups = new Map();
-  for (const e of entries) groups.set(e.engine, [...(groups.get(e.engine) ?? []), e]);
+  for (const e of sorted) groups.set(e.engine, [...(groups.get(e.engine) ?? []), e]);
   const out = [];
   const pool = [];
   for (const [engine, list] of groups) {
-    if (list.length < batch.min && (engine === 'custom' || liveEngines.has(engine))) pool.push(...list);
+    if (list.length < batch.min) pool.push(...list);
     else for (const b of balancedBatches(list, batch.max)) out.push({ engine, entries: b });
   }
   for (const b of balancedBatches(pool, batch.max)) {
@@ -59,8 +73,7 @@ export function derivePlan(model) {
   const batch = model.shape?.batch ?? { min: 10, max: 20 };
   const backed = fullyBacked(model);
   const order = new Map(model.nodes.map((n, i) => [n.key, i]));
-  const shelfOrder = (a, b) => (order.get(a.path.join('/')) ?? 0) - (order.get(b.path.join('/')) ?? 0)
-    || a.id.localeCompare(b.id);
+  const shelfRank = (e) => order.get(e.path.join('/')) ?? -1;
   const liveEngines = new Set(model.entries.filter((e) => e.status === 'live').map((e) => e.engine));
   const node = (k) => model.nodes.find((n) => n.key === k);
   const milestones = [];
@@ -68,10 +81,11 @@ export function derivePlan(model) {
   const builtBy = new Map();
   model.roots.forEach((wingKey, wi) => {
     const wing = node(wingKey);
-    const mine = model.entries.filter((e) => e.path[0] === wingKey).sort(shelfOrder);
-    const planned = mine.filter((e) => e.status === 'planned');
-    const unbacked = mine.filter((e) => e.status === 'live' && !backed.has(e.id));
-    if (!planned.length && !unbacked.length) return;
+    const mine = model.entries.filter((e) => e.path[0] === wingKey);
+    const planned = (b) => b.entries.filter((e) => e.status === 'planned');
+    const unbacked = (b) => b.entries.filter((e) => e.status === 'live' && !backed.has(e.id));
+    const batches = wingBatches(mine, batch, shelfRank).map((b, i) => ({ ...b, n: i + 1 }));
+    if (!batches.some((b) => planned(b).length || unbacked(b).length)) return;
     const mid = `MC-${wingKey}`;
     milestones.push({
       id: mid,
@@ -91,26 +105,33 @@ export function derivePlan(model) {
       validation: ['npm run catalogue -- --check', 'npm run verify'],
       evidence_required: ['milestone_verified'],
     });
-    wingBatches(planned, batch, liveEngines).forEach((b, i) => {
-      const engine = b.engine;
-      const id = `IC-${wingKey}-${engine}-${pad(i + 1)}`;
-      // the first batch of an engine with no live entry builds it (and its harness test); the
-      // others only add kernels to it, so every issue's scope is disjoint from every other's
-      const builds = !['custom', 'mixed'].includes(engine) && !liveEngines.has(engine) && !builtBy.has(engine);
-      if (builds) builtBy.set(engine, id);
-      const owned = builds ? [`src/engines/${engine}`, `test/kernels-${engine}.test.ts`] : [];
+    for (const b of batches) {
+      const open = planned(b);
+      if (!open.length) continue;
+      const { engine, n } = b;
+      const id = `IC-${wingKey}-${engine}-${pad(n)}`;
+      // the first batch holding an engine with no live entry builds it (and its harness test);
+      // the others only add kernels to it, so every issue's scope is disjoint from every other's
+      const unbuilt = [...new Set(open.map((e) => e.engine))]
+        .filter((g) => g !== 'custom' && !liveEngines.has(g));
+      const builds = unbuilt.filter((g) => !builtBy.has(g));
+      for (const g of builds) builtBy.set(g, id);
+      const owned = builds.flatMap((g) => [`src/engines/${g}`, `test/kernels-${g}.test.ts`]);
+      const after = [...new Set(unbuilt.filter((g) => builtBy.get(g) !== id).map((g) => builtBy.get(g)))];
+      const build = builds.length
+        ? `Build the ${builds.join(' and ')} engine${builds.length > 1 ? 's' : ''} and the harness test, then make`
+        : 'Make';
       issues.push({
         id,
         milestone: mid,
-        title: `${wing.title}: batch ${i + 1}, the ${engine === 'custom' ? 'bespoke' : engine} plates`,
-        slug: slug(`${wing.title} batch ${i + 1} ${engine} plates`),
+        title: `${wing.title}: batch ${n}, the ${engine === 'custom' ? 'bespoke' : engine} plates`,
+        slug: slug(`${wing.title} batch ${n} ${engine} plates`),
         priority: 'p2',
         profile: 'implementation',
-        objective: `${builds ? `Build the ${engine} engine and its harness test, then make` : 'Make'} live, `
-          + `each with its Rhai package: ${b.entries.map((e) => e.id).join(', ')}.`,
+        objective: `${build} live, each with its Rhai package: ${open.map((e) => e.id).join(', ')}.`,
         why: 'Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing.',
-        scope: [...owned, ...b.entries.flatMap(scopeOf(model))],
-        depends_on: !builds && builtBy.has(engine) ? [builtBy.get(engine)] : [],
+        scope: [...owned, ...open.flatMap(scopeOf(model))],
+        depends_on: after,
         acceptance_criteria: [
           'Every entry named in the objective has status live, and its kernel or plate exists.',
           'Its readouts are counted from its own run and its harness tests compare with an independent reference.',
@@ -122,18 +143,21 @@ export function derivePlan(model) {
         evidence_required: ['verified'],
         parallel_safe: true,
       });
-    });
-    balancedBatches(unbacked, batch.max).forEach((b, i) => {
+    }
+    // the same batches, numbered alike: IR-<wing>-NN backs the live members of batch NN
+    for (const b of batches) {
+      const open = unbacked(b);
+      if (!open.length) continue;
       issues.push({
-        id: `IR-${wingKey}-${pad(i + 1)}`,
+        id: `IR-${wingKey}-${pad(b.n)}`,
         milestone: mid,
-        title: `${wing.title}: Rhai and Lean, batch ${i + 1}`,
-        slug: slug(`${wing.title} rhai packages batch ${i + 1}`),
+        title: `${wing.title}: Rhai and Lean, batch ${b.n}`,
+        slug: slug(`${wing.title} rhai packages batch ${b.n}`),
         priority: 'p2',
         profile: 'implementation',
-        objective: `Back each live entry with its Rhai package and its Lean 4 file: ${b.map((e) => e.id).join(', ')}.`,
+        objective: `Back each live entry with its Rhai package and its Lean 4 file: ${open.map((e) => e.id).join(', ')}.`,
         why: 'Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015).',
-        scope: b.flatMap((e) => [`algorithms/${e.id}`, entryFile(model, e.id)]),
+        scope: open.flatMap((e) => [`algorithms/${e.id}`, entryFile(model, e.id)]),
         depends_on: [],
         acceptance_criteria: [
           RHAI_LEAN,
@@ -144,7 +168,7 @@ export function derivePlan(model) {
         evidence_required: ['verified'],
         parallel_safe: true,
       });
-    });
+    }
   });
   return { milestones, issues };
 }

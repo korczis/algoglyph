@@ -124,7 +124,7 @@ describe('kinematics-graphs: a planted slip fails every claim', () => {
   it('the step 1 % long in the difference quotients moves every claim out of its band', async () => {
     type Mod = typeof import('../plate/difference');
     vi.resetModules();
-    vi.doMock('../algorithms/kinematics-graphs/plate/difference', async (orig) => {
+    vi.doMock('../plate/difference', async (orig) => {
       const m = await orig<Mod>();
       return { ...m, differences: (x: Float64Array, h: number) => m.differences(x, h * 1.01) };
     });
@@ -135,7 +135,7 @@ describe('kinematics-graphs: a planted slip fails every claim', () => {
       if (f.length === 0) held.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/kinematics-graphs/plate/difference');
+    vi.doUnmock('../plate/difference');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
   });

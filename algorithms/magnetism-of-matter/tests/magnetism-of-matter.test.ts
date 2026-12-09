@@ -14,7 +14,7 @@ import { loadCatalogue } from '../../../scripts/lib/catalogue.mjs';
 import type { Claim } from '../../../test/support/claims';
 
 const ID = 'magnetism-of-matter';
-const MODULE = '../algorithms/magnetism-of-matter/plate/paramagnet';
+const MODULE = '../plate/paramagnet';
 type Para = typeof import('../plate/paramagnet');
 const { model } = loadCatalogue(process.cwd()) as { model: { entries: { id: string; claims: Claim[] }[] } };
 const claims = model.entries.find((e) => e.id === ID)!.claims;

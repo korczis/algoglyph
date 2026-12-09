@@ -77,7 +77,7 @@ describe('semiconductors: a planted slip fails every claim', () => {
   it('the donor density 1 % high in the solver moves every claim out of its band', async () => {
     type Junction = typeof import('../plate/junction');
     vi.resetModules();
-    vi.doMock('../algorithms/semiconductors/plate/junction', async (orig) => {
+    vi.doMock('../plate/junction', async (orig) => {
       const m = await orig<Junction>();
       return { ...m, solve: (na: number, nd: number, ...rest: Parameters<Junction['solve']> extends [number, number, ...infer R] ? R : never) =>
         m.solve(na, nd * 1.01, ...rest) };
@@ -89,7 +89,7 @@ describe('semiconductors: a planted slip fails every claim', () => {
       if (f.length === 0) held.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/semiconductors/plate/junction');
+    vi.doUnmock('../plate/junction');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
   });

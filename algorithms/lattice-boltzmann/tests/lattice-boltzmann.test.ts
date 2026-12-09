@@ -138,7 +138,7 @@ async function heldUnder(path: string, slip: (m: Record<string, unknown>) => Rec
 
 describe('lattice-boltzmann: planted slips fail every claim', () => {
   it('a diagonal weight of 1/37 instead of 1/36 (the rest weight taking up the mass), a run that still runs', async () => {
-    const held = await heldUnder('../algorithms/lattice-boltzmann/plate/lbm', (m) => {
+    const held = await heldUnder('../plate/lbm', (m) => {
       const Base = m.Flow as typeof Flow;
       class Slipped extends Base {
         constructor(...a: ConstructorParameters<typeof Flow>) {
@@ -155,7 +155,7 @@ describe('lattice-boltzmann: planted slips fail every claim', () => {
   });
 
   it('the viscosity read as τ/3, without its −½', async () => {
-    const held = await heldUnder('../algorithms/lattice-boltzmann/plate/oracles', (m) => ({ ...m, viscosity: (tau: number) => tau / 3 }));
+    const held = await heldUnder('../plate/oracles', (m) => ({ ...m, viscosity: (tau: number) => tau / 3 }));
     expect(held, 'claims the planted viscosity did not fail').toEqual([]);
   });
 });

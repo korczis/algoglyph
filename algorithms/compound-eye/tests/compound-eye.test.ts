@@ -13,7 +13,7 @@ import { loadCatalogue } from '../../../scripts/lib/catalogue.mjs';
 import type { Claim } from '../../../test/support/claims';
 
 const ID = 'compound-eye';
-const MODULE = '../algorithms/compound-eye/plate/eye';
+const MODULE = '../plate/eye';
 const { model } = loadCatalogue(process.cwd()) as { model: { entries: { id: string; claims: Claim[] }[] } };
 const claims = model.entries.find((e) => e.id === ID)!.claims;
 

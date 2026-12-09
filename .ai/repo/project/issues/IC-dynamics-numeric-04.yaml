@@ -6,60 +6,54 @@ title: "Dynamics and complexity: batch 4, the numeric plates"
 slug: dynamics-and-complexity-batch-4-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: melnikov-method, pseudo-arclength-continuation, edge-based-compartmental-model, message-passing-epidemics, next-generation-r0, pair-approximation, ross-macdonald, rvachev-longini, seir-model, hawk-dove-ess, lotka-volterra, nicholson-bailey, quasispecies, replicator-dynamics, rosenzweig-macarthur, daisyworld, kobayashi-dendrite."
+objective: "Make live, each with its Rhai package: grassberger-procaccia, sindy, binary-segmentation, pelt, chimera-states, circle-map, master-stability-function, mirollo-strogatz, ott-antonsen, swarmalators, van-der-pol, winfree-model, cucker-smale, intelligent-driver-model, social-force."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/numeric/melnikov-method.ts
-  - algorithms/melnikov-method
-  - catalogue/entries/melnikov-method.md
-  - src/kernels/numeric/pseudo-arclength-continuation.ts
-  - algorithms/pseudo-arclength-continuation
-  - catalogue/entries/pseudo-arclength-continuation.md
-  - src/kernels/numeric/edge-based-compartmental-model.ts
-  - algorithms/edge-based-compartmental-model
-  - catalogue/entries/edge-based-compartmental-model.md
-  - src/kernels/numeric/message-passing-epidemics.ts
-  - algorithms/message-passing-epidemics
-  - catalogue/entries/message-passing-epidemics.md
-  - src/kernels/numeric/next-generation-r0.ts
-  - algorithms/next-generation-r0
-  - catalogue/entries/next-generation-r0.md
-  - src/kernels/numeric/pair-approximation.ts
-  - algorithms/pair-approximation
-  - catalogue/entries/pair-approximation.md
-  - src/kernels/numeric/ross-macdonald.ts
-  - algorithms/ross-macdonald
-  - catalogue/entries/ross-macdonald.md
-  - src/kernels/numeric/rvachev-longini.ts
-  - algorithms/rvachev-longini
-  - catalogue/entries/rvachev-longini.md
-  - src/kernels/numeric/seir-model.ts
-  - algorithms/seir-model
-  - catalogue/entries/seir-model.md
-  - src/kernels/numeric/hawk-dove-ess.ts
-  - algorithms/hawk-dove-ess
-  - catalogue/entries/hawk-dove-ess.md
-  - src/kernels/numeric/lotka-volterra.ts
-  - algorithms/lotka-volterra
-  - catalogue/entries/lotka-volterra.md
-  - src/kernels/numeric/nicholson-bailey.ts
-  - algorithms/nicholson-bailey
-  - catalogue/entries/nicholson-bailey.md
-  - src/kernels/numeric/quasispecies.ts
-  - algorithms/quasispecies
-  - catalogue/entries/quasispecies.md
-  - src/kernels/numeric/replicator-dynamics.ts
-  - algorithms/replicator-dynamics
-  - catalogue/entries/replicator-dynamics.md
-  - src/kernels/numeric/rosenzweig-macarthur.ts
-  - algorithms/rosenzweig-macarthur
-  - catalogue/entries/rosenzweig-macarthur.md
-  - src/kernels/numeric/daisyworld.ts
-  - algorithms/daisyworld
-  - catalogue/entries/daisyworld.md
-  - src/kernels/numeric/kobayashi-dendrite.ts
-  - algorithms/kobayashi-dendrite
-  - catalogue/entries/kobayashi-dendrite.md
+  - src/kernels/numeric/grassberger-procaccia.ts
+  - algorithms/grassberger-procaccia
+  - catalogue/entries/grassberger-procaccia.md
+  - src/kernels/numeric/sindy.ts
+  - algorithms/sindy
+  - catalogue/entries/sindy.md
+  - src/kernels/numeric/binary-segmentation.ts
+  - algorithms/binary-segmentation
+  - catalogue/entries/binary-segmentation.md
+  - src/kernels/numeric/pelt.ts
+  - algorithms/pelt
+  - catalogue/entries/pelt.md
+  - src/kernels/numeric/chimera-states.ts
+  - algorithms/chimera-states
+  - catalogue/entries/chimera-states.md
+  - src/kernels/numeric/circle-map.ts
+  - algorithms/circle-map
+  - catalogue/entries/circle-map.md
+  - src/kernels/numeric/master-stability-function.ts
+  - algorithms/master-stability-function
+  - catalogue/entries/master-stability-function.md
+  - src/kernels/numeric/mirollo-strogatz.ts
+  - algorithms/mirollo-strogatz
+  - catalogue/entries/mirollo-strogatz.md
+  - src/kernels/numeric/ott-antonsen.ts
+  - algorithms/ott-antonsen
+  - catalogue/entries/ott-antonsen.md
+  - src/kernels/numeric/swarmalators.ts
+  - algorithms/swarmalators
+  - catalogue/entries/swarmalators.md
+  - src/kernels/numeric/van-der-pol.ts
+  - algorithms/van-der-pol
+  - catalogue/entries/van-der-pol.md
+  - src/kernels/numeric/winfree-model.ts
+  - algorithms/winfree-model
+  - catalogue/entries/winfree-model.md
+  - src/kernels/numeric/cucker-smale.ts
+  - algorithms/cucker-smale
+  - catalogue/entries/cucker-smale.md
+  - src/kernels/numeric/intelligent-driver-model.ts
+  - algorithms/intelligent-driver-model
+  - catalogue/entries/intelligent-driver-model.md
+  - src/kernels/numeric/social-force.ts
+  - algorithms/social-force
+  - catalogue/entries/social-force.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

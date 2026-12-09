@@ -79,7 +79,7 @@ describe('amplitude-arrows: a planted slip fails every claim', () => {
   it('the front face\'s arrow not turned half a turn (+r) moves every claim out of its band', async () => {
     type Arrows = typeof import('../plate/arrows');
     vi.resetModules();
-    vi.doMock('../algorithms/amplitude-arrows/plate/arrows', async (orig) => {
+    vi.doMock('../plate/arrows', async (orig) => {
       const m = await orig<Arrows>();
       return { ...m, reflected: (p: Plate, max?: number, tiny?: number) => {
         const a = m.reflected(p, max, tiny);
@@ -94,7 +94,7 @@ describe('amplitude-arrows: a planted slip fails every claim', () => {
       if (f.length === 0) held.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/amplitude-arrows/plate/arrows');
+    vi.doUnmock('../plate/arrows');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
   });

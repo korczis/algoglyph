@@ -88,7 +88,7 @@ describe('complex-limits: a planted slip fails every claim', () => {
   it('z\'s imaginary part 1 % large inside the sequences moves every claim out of its band', async () => {
     type Mod = typeof import('../plate/sequence');
     vi.resetModules();
-    vi.doMock('../algorithms/complex-limits/plate/sequence', async (orig) => {
+    vi.doMock('../plate/sequence', async (orig) => {
       const m = await orig<Mod>();
       return {
         ...m,
@@ -103,7 +103,7 @@ describe('complex-limits: a planted slip fails every claim', () => {
       if (f.length === 0) held.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/complex-limits/plate/sequence');
+    vi.doUnmock('../plate/sequence');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
   });

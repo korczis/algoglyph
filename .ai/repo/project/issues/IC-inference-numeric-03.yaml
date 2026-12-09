@@ -6,7 +6,7 @@ title: "Evidence and decisions: batch 3, the numeric plates"
 slug: evidence-and-decisions-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: ahp, data-envelopment-analysis, epsilon-constraint, goal-programming, maut, promethee, vikor, delta-method, jackknife, peaks-over-threshold, polynomial-chaos, wilson-score-interval, bass-diffusion, alpha-beta-filter, baum-welch, expectation-maximisation, extended-kalman-filter, hmm-forward-backward, james-stein-estimator."
+objective: "Make live, each with its Rhai package: ahp, data-envelopment-analysis, epsilon-constraint, goal-programming, maut, promethee, vikor, delta-method, jackknife, peaks-over-threshold, polynomial-chaos, wilson-score-interval, bass-diffusion, alpha-beta-filter, baum-welch, expectation-maximisation, extended-kalman-filter, hmm-forward-backward."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/numeric/ahp.ts
@@ -63,9 +63,6 @@ scope:
   - src/kernels/numeric/hmm-forward-backward.ts
   - algorithms/hmm-forward-backward
   - catalogue/entries/hmm-forward-backward.md
-  - src/kernels/numeric/james-stein-estimator.ts
-  - algorithms/james-stein-estimator
-  - catalogue/entries/james-stein-estimator.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

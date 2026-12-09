@@ -296,15 +296,19 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 - **Hero.** The value proposition, a primary call to action that copies the install line
   (`installCard`, `src/mcp/card.ts`: derived from the URL the page was served from) and a
   secondary one that opens the plate of the capability the install's self-test runs.
-- **Carousel** (`src/landing/carousel.ts`). One live plate per wing, preferring one that computes
-  with a capability, each drawn in the reader's browser by its own code from its poster seed (the
-  gallery's thumbnail queue). The slide shown runs its plate live through the wall's running-card
-  mechanism (`src/core/wall.ts`, one card): its still frame is the poster until the first frame,
-  a move to another slide frees the previous stage, leaving the home page frees it too, so at most
-  one plate runs. Previous/next buttons, a dot per slide, arrow keys, pause and play; it holds
-  while pointed at or focused, and for a reader who asked for reduced motion it neither plays nor
-  runs: every slide is a still frame, said to be one, until they press play or Run live. Every
-  slide is a link to its plate.
+- **Cinerama** (`src/ui/cinerama.ts`, ADR 0023; slides derived by `src/landing/carousel.ts`). One
+  live plate per wing, in the wings' order, preferring one that computes with a capability, shown
+  as a wide, gently curved strip: the centre screen runs the plate's own code (one stage, mounted
+  once the strip settles, paused off screen and under reduced motion, destroyed on every move),
+  its neighbours (two a side on a wide strip, one on a phone) are turned on a concave curve and
+  show their thumbnails. Every screen is a link to `#/p/<id>`; the caption badges the wing with its
+  live/total fraction from the catalogue model and links the plate, its code (`#/ide/<id>`) and
+  each MCP tool that covers it (`#/mcp?tool=`), or says plainly that none does. Previous/next
+  buttons, a dot per slide, arrow keys, Enter opens the centre plate, a full view fills the
+  viewport and Escape leaves it, pause and play; it holds while pointed at, focused or full, and
+  it does not play for a reader who asked for reduced motion until they press play. The same
+  component heads every node's page (`#/c/<wing>`, `#/c/<wing>/<shelf>`) with the node's live
+  plates in catalogue order.
 - **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
   Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
   is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
@@ -318,13 +322,15 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 
 `test/landing.test.ts` holds the modules (the demo's text against the WebAssembly runtime); the
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
-themes at both widths: the hero's copy, every carousel control and key, the shown slide's canvas
-changing between two samples a second apart, the next slide's plate replacing it (never two
-running), the slide opening its plate, reduced motion (a still frame until Run live), the demo's
-answer and the demo plate, with axe and overflow. Its `collection` section
-(`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and the current page at `#/`,
-then Collection, which opens `#/collection` with every entry and no hero, then Home again, and
-presses `G`.
+themes at both widths: the hero's copy, the cinerama (`scripts/lib/audit-cinerama.mjs`: slides
+equal to the catalogue's derivation, every screen a link to its plate, the centre canvas's pixels
+changing between frames, every control and key, the full view and Escape, a click opening the
+plate and nothing left running behind it), reduced motion, the demo's answer and the demo plate,
+with axe and overflow. The `wings` section judges the first wing's header cinerama the same way;
+`test/cinerama.test.ts` holds the strip's pure layout (which screens, how wide, the curve).
+Its `collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and
+the current page at `#/`, then Collection, which opens `#/collection` with every entry and no
+hero, then Home again, and presses `G`.
 
 ### Workflow: intent → plan → run
 
@@ -381,6 +387,9 @@ sentence to the normalised intent), `_plan` (intent and input to the validated D
 reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
 (`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
 `{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
+A fixture and a CSV are an `EdgeTable`, a typed graph a `WeightedDigraph`; a step's tool offers
+in its `inputSchema` only the kinds its port reads (`import-csv`: a fixture or a CSV; `dijkstra`
+and `astar`: a typed graph), and a test calls each step with every kind it offers.
 An export from the page carries the `_run` request (`request`). With the CSV embedded it runs as
 it stands; without, its input is a `{"kind":"reference","sha256":…}` that names the CSV by digest
 only, and to reproduce the run you replace it with `{"kind":"csv","text":…}` holding the same file.
@@ -402,7 +411,7 @@ registry is a tool in the page with no change here.
 | Part | Where |
 |------|-------|
 | Registration | `src/main.ts`, one line: only when `'modelContext' in document` does it import `src/webmcp/index.ts`; no other visitor loads the module or starts the worker |
-| Tools | `registerTools`: one `document.modelContext.registerTool` per `tools/list` entry with its native `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`, all under one `AbortSignal` (aborting it unregisters them) |
+| Tools | `registerTools`: one `document.modelContext.registerTool` per `tools/list` entry with its native `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`, all under one `AbortSignal` (aborting it unregisters them). WebMCP's `ToolAnnotations` keeps only `readOnlyHint`, `untrustedContentHint`, `consequentialHint` and `debugging`, so `webmcpAnnotations` adds them from MCP's hints (`openWorldHint` → `untrustedContentHint`, a destructive write → `consequentialHint`; `idempotentHint` has no counterpart). Chromium 158 gives an agent `title` on the `Tool`; `outputSchema` from Chrome 159 |
 | A call | `execute(input)` hands the input to the worker unchanged: the browser validates nothing and fills no default, the kernel validates on the path every interface shares; the result is `{ content: [{ type: 'text', text }], structuredContent, isError: false }`, or `{ content, isError: true }` for a refusal, the native `tools/call`'s shape and text |
 | Landing card | `index.html` `data-webmcp-section`: the tools from the build's manifest (`CATALOGUE.capabilities`), each linking to its plate; whether this browser offers WebMCP and how many tools registered (the `webmcp` event `register` dispatches) |
 | Origin trial | `config/webmcp.yaml` `origin_trial_token`, written by `scripts/lib/vite-webmcp.mjs` as `<meta http-equiv="origin-trial">` when set and not at all when empty |
@@ -427,7 +436,9 @@ Proved against the native server, never against the page's own code:
   production job after every deploy). Its reference is the lab module the site serves, asked each
   line in Node as `algoglyph capabilities mcp` would be, and with `--native` the binary itself.
   `page.webmcp.tools()` lists exactly the server's tools; every example of every capability and
-  every fixture, through `page.webmcp.callTool`, gives the server's text byte for byte; the landing
+  every fixture, through `page.webmcp.callTool`, gives the server's text byte for byte;
+  `document.modelContext.getTools()` gives every tool the server's title and its hints in WebMCP
+  terms, and its output schema wherever the browser exposes one; the landing
   card lists the same names; a browser without the feature gets no tools and the card says so.
 
 ### MCP routes

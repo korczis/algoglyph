@@ -218,7 +218,7 @@ describe('colour-matching: planted slips fail every claim between them', () => {
   type Cmf = typeof import('../plate/cmf');
   const failing = async (mock: (m: Cmf) => Partial<Cmf>) => {
     vi.resetModules();
-    vi.doMock('../algorithms/colour-matching/plate/cmf', async (orig) => { const m = await orig<Cmf>(); return { ...m, ...mock(m) }; });
+    vi.doMock('../plate/cmf', async (orig) => { const m = await orig<Cmf>(); return { ...m, ...mock(m) }; });
     const planted = await import('../../../test/support/claims');
     const failed: string[] = [];
     for (const c of claims) {
@@ -226,7 +226,7 @@ describe('colour-matching: planted slips fail every claim between them', () => {
       if (f.length > 0) failed.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/colour-matching/plate/cmf');
+    vi.doUnmock('../plate/cmf');
     vi.resetModules();
     return failed.sort();
   };

@@ -62,7 +62,7 @@ describe('crystal-lattices: planted slips fail every claim between them', () => 
   type Mod = typeof import('../plate/lattice');
   const failing = async (slip: (l: Lattice) => Lattice) => {
     vi.resetModules();
-    vi.doMock('../algorithms/crystal-lattices/plate/lattice', async (orig) => {
+    vi.doMock('../plate/lattice', async (orig) => {
       const m = await orig<Mod>();
       return { ...m, lattice: (id: string): Lattice => slip(m.lattice(id)) };
     });
@@ -73,7 +73,7 @@ describe('crystal-lattices: planted slips fail every claim between them', () => 
       if (f.length > 0) failed.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/crystal-lattices/plate/lattice');
+    vi.doUnmock('../plate/lattice');
     vi.resetModules();
     return failed;
   };

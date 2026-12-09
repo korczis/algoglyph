@@ -90,7 +90,7 @@ describe('superconductivity: a planted slip fails every claim', () => {
   it('London\'s depth 1 % long in the solver moves every claim out of its band', async () => {
     type London = typeof import('../plate/london');
     vi.resetModules();
-    vi.doMock('../algorithms/superconductivity/plate/london', async (orig) => {
+    vi.doMock('../plate/london', async (orig) => {
       const m = await orig<London>();
       return { ...m, solve: (lambda: number, ...rest: Parameters<London['solve']> extends [number, ...infer R] ? R : never) =>
         m.solve(lambda * 1.01, ...rest) };
@@ -102,7 +102,7 @@ describe('superconductivity: a planted slip fails every claim', () => {
       if (f.length === 0) held.push(c.id);
       for (const msg of f) expect(msg, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/superconductivity/plate/london');
+    vi.doUnmock('../plate/london');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
   });

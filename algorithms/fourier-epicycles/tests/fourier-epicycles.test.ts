@@ -88,7 +88,7 @@ describe('fourier-epicycles: the claims are the closed forms', () => {
 describe('fourier-epicycles: a planted slip in the transform fails every claim', () => {
   it('the inner sum stopping one sample short moves every claim\'s reading out of its band', async () => {
     vi.resetModules();
-    vi.doMock('../algorithms/fourier-epicycles/plate/dft', async (orig) => {
+    vi.doMock('../plate/dft', async (orig) => {
       const m = await orig<typeof import('../plate/dft')>();
       return { ...m, dft: (xs: Float64Array, ys: Float64Array) => {
         // the planted slip: the last sample left out of the sum, the 1/N kept
@@ -105,7 +105,7 @@ describe('fourier-epicycles: a planted slip in the transform fails every claim',
       // a reading outside the band, never a run that read nothing
       for (const m of f) expect(m, c.id).toMatch(/" read .* expected /);
     }
-    vi.doUnmock('../algorithms/fourier-epicycles/plate/dft');
+    vi.doUnmock('../plate/dft');
     vi.resetModules();
     expect(held, 'claims the planted slip did not fail').toEqual([]);
   });

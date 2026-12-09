@@ -3,7 +3,7 @@
 // Chrome launch and checks, in light and dark, at phone and desktop widths:
 //   - axe-core finds no WCAG 2.0/2.1/2.2 A or AA violation on the collection, a wing, a planned
 //     entry, a plate and a lab
-//   - no console error or uncaught exception anywhere
+//   - no console error, Flowbite warning or uncaught exception anywhere
 //   - no horizontal overflow
 //   - every facet (catalogue/facets.yaml) is linked from the sidebar and shown on the landing
 //     page, and its page at #/<id> shows exactly its live entries and passes axe
@@ -24,9 +24,12 @@
 //     outcome; axe passes in the guess and the outcome states
 //   - Home and Collection (scripts/lib/audit-home.mjs): Home is the sidebar's first link and current
 //     at #/; Collection opens #/collection, every entry without the hero, and is then current
-//   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the carousel
-//     moves by buttons, dots and arrow keys, pauses, draws its shown plate and stays still under
-//     reduced motion, the demo's answer is the fixture's text, the demo button opens its plate
+//   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the cinerama
+//     (src/ui/cinerama.ts, scripts/lib/audit-cinerama.mjs) shows one live plate per wing as the
+//     catalogue derives it, every screen a link to its plate, the centre canvas animating, moves by
+//     buttons, dots and arrow keys, Enter opens, the full view fills the viewport and Escape leaves
+//     it, pauses, and stays still under reduced motion; the demo's answer is the fixture's text,
+//     the demo button opens its plate; the first wing's header cinerama is judged the same way
 //   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
 //     intents planned, run and exported, every shown node, binding and value equal to the export
 //     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
@@ -76,6 +79,7 @@ import { auditHome } from './lib/audit-home.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
+import { auditCinerama } from './lib/audit-cinerama.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 
@@ -183,6 +187,10 @@ async function page(context, label) {
   p.setDefaultTimeout(90000);
   p.on('console', (m) => {
     if (m.type() === 'error') fail(label, `console error: ${m.text()}`);
+    // a Flowbite warning is a component asked for before or without its instance (#61)
+    else if (m.type() === 'warning' && m.text().startsWith('Flowbite')) {
+      fail(label, `console warning: ${m.text()}`);
+    }
   });
   p.on('pageerror', (e) => fail(label, `uncaught: ${e.message}`));
   return p;
@@ -449,6 +457,18 @@ try {
         await p.waitForSelector('#browse-title');
         await overflow(p, where);
         if (i === 0) await axe(p, where);
+        // the first wing's header: its live plates as a cinerama, derived, live, linked and keyed
+        // (src/ui/cinerama.ts, scripts/lib/audit-cinerama.mjs), in every theme and width
+        if (i === 0) {
+          try {
+            const n = await auditCinerama({ p, kind: 'node', nodeKey: wing, model, where: `${where} cinerama`, fail, walk: false, width: w });
+            log(`${where}: the cinerama's ${n} live plates checked`);
+          } catch (e) {
+            fail(where, `cinerama stopped: ${e.message.split('\n')[0]}`);
+          }
+          await p.goto(`${base}#/c/${wing}`, { waitUntil: 'load' });
+          await p.waitForSelector('#browse-title');
+        }
         if (!proveThumbs) continue;
         const ids = live.filter((e) => e.path[0] === wing).map((e) => e.id);
         // thumbnails render one after another in a queue, so a card waits for every card ahead
@@ -1442,7 +1462,7 @@ try {
         await auditInstall({ context, base, label, page, fail, axe, overflow, log, dist: DIST });
       }
       if (section('landing') && first) {
-        await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+        await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
       }
       if (section('ide') && first) {
         await auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, sample: IDE_SAMPLE, rev: REV });

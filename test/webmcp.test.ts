@@ -7,7 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
-import { modelContext, register, registerTools, toolResult, workerHost, type ModelContext, type ToolHost } from '../src/webmcp';
+import {
+  modelContext, register, registerTools, toolResult, webmcpAnnotations, workerHost, type ModelContext, type ToolHost,
+} from '../src/webmcp';
 import { loadWebmcp, originTrialTags, TRIAL_PLACEHOLDER, trialText, webmcp } from '../scripts/lib/vite-webmcp.mjs';
 
 const manifest = JSON.parse(readFileSync('public/capabilities.json', 'utf8')) as {
@@ -52,7 +54,10 @@ describe('the tools the page registers', () => {
       expect(t.description).toBe(`${c.summary} Capability ${c.id} v${c.contract_version}.`);
       expect(t.inputSchema).toEqual(c.input_schema);
       expect(t.outputSchema).toEqual(c.output_schema);
-      expect(t.annotations).toEqual({ readOnlyHint: true, idempotentHint: true, openWorldHint: false });
+      // MCP's hints as the server lists them, and WebMCP's derived from them (#62)
+      expect(t.annotations).toEqual({
+        readOnlyHint: true, idempotentHint: true, openWorldHint: false, untrustedContentHint: false, consequentialHint: false,
+      });
     }
     expect(new Set(signals).size).toBe(1);
     expect(signals[0]).toBeInstanceOf(AbortSignal);
@@ -89,6 +94,17 @@ describe('the tools the page registers', () => {
     const empty = await tools.get('algoglyph_pathfinding_compare')!.execute(undefined);
     expect(empty.isError).toBe(true);
     expect(empty.content[0].text).toBe(lab.call('algoglyph_pathfinding_compare', {}).text);
+  });
+
+  it('carry MCP annotations in WebMCP terms, with MCP defaults for an absent hint', () => {
+    // MCP: openWorldHint and destructiveHint default to true, readOnlyHint to false
+    expect(webmcpAnnotations()).toEqual({ readOnlyHint: false, untrustedContentHint: true, consequentialHint: true });
+    expect(webmcpAnnotations({ readOnlyHint: true })).toEqual({ readOnlyHint: true, untrustedContentHint: true, consequentialHint: false });
+    expect(webmcpAnnotations({ destructiveHint: false, openWorldHint: false })).toEqual({
+      destructiveHint: false, openWorldHint: false, readOnlyHint: false, untrustedContentHint: false, consequentialHint: false,
+    });
+    // a read-only tool is never consequential, whatever destructiveHint says (MCP ignores it then)
+    expect(webmcpAnnotations({ readOnlyHint: true, destructiveHint: true }).consequentialHint).toBe(false);
   });
 
   it('turn a host result into the native result shape', () => {

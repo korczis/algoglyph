@@ -6,49 +6,47 @@ title: "Sorting and selection: Rhai and Lean, batch 3"
 slug: sorting-and-selection-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: american-flag-sort, binary-quicksort, burstsort, counting-sort, kirkpatrick-reisch-sort, lsd-radix-sort, msd-radix-sort, postman-sort, skasort, spreadsort, three-way-radix-quicksort, address-calculation-sort, bucket-sort, flashsort, interpolation-sort, learnedsort, pigeonhole-sort, proxmap-sort, blitsort, crumsort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: k-way-merge-sort, mergesort-bottom-up, mergesort-natural, mergesort-top-down, peeksort, powersort, quadsort, shiverssort, strand-sort, symmerge-based-sort, timsort, wikisort, bottom-up-heapsort, d-ary-heapsort, heapsort, poplar-sort, smoothsort, tournament-sort, weak-heapsort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/american-flag-sort
-  - catalogue/entries/american-flag-sort.md
-  - algorithms/binary-quicksort
-  - catalogue/entries/binary-quicksort.md
-  - algorithms/burstsort
-  - catalogue/entries/burstsort.md
-  - algorithms/counting-sort
-  - algorithms/counting-sort/README.md
-  - algorithms/kirkpatrick-reisch-sort
-  - catalogue/entries/kirkpatrick-reisch-sort.md
-  - algorithms/lsd-radix-sort
-  - catalogue/entries/lsd-radix-sort.md
-  - algorithms/msd-radix-sort
-  - catalogue/entries/msd-radix-sort.md
-  - algorithms/postman-sort
-  - catalogue/entries/postman-sort.md
-  - algorithms/skasort
-  - catalogue/entries/skasort.md
-  - algorithms/spreadsort
-  - catalogue/entries/spreadsort.md
-  - algorithms/three-way-radix-quicksort
-  - catalogue/entries/three-way-radix-quicksort.md
-  - algorithms/address-calculation-sort
-  - catalogue/entries/address-calculation-sort.md
-  - algorithms/bucket-sort
-  - catalogue/entries/bucket-sort.md
-  - algorithms/flashsort
-  - catalogue/entries/flashsort.md
-  - algorithms/interpolation-sort
-  - catalogue/entries/interpolation-sort.md
-  - algorithms/learnedsort
-  - catalogue/entries/learnedsort.md
-  - algorithms/pigeonhole-sort
-  - catalogue/entries/pigeonhole-sort.md
-  - algorithms/proxmap-sort
-  - catalogue/entries/proxmap-sort.md
-  - algorithms/blitsort
-  - catalogue/entries/blitsort.md
-  - algorithms/crumsort
-  - catalogue/entries/crumsort.md
+  - algorithms/k-way-merge-sort
+  - catalogue/entries/k-way-merge-sort.md
+  - algorithms/mergesort-bottom-up
+  - catalogue/entries/mergesort-bottom-up.md
+  - algorithms/mergesort-natural
+  - catalogue/entries/mergesort-natural.md
+  - algorithms/mergesort-top-down
+  - catalogue/entries/mergesort-top-down.md
+  - algorithms/peeksort
+  - catalogue/entries/peeksort.md
+  - algorithms/powersort
+  - catalogue/entries/powersort.md
+  - algorithms/quadsort
+  - catalogue/entries/quadsort.md
+  - algorithms/shiverssort
+  - catalogue/entries/shiverssort.md
+  - algorithms/strand-sort
+  - catalogue/entries/strand-sort.md
+  - algorithms/symmerge-based-sort
+  - catalogue/entries/symmerge-based-sort.md
+  - algorithms/timsort
+  - catalogue/entries/timsort.md
+  - algorithms/wikisort
+  - catalogue/entries/wikisort.md
+  - algorithms/bottom-up-heapsort
+  - catalogue/entries/bottom-up-heapsort.md
+  - algorithms/d-ary-heapsort
+  - catalogue/entries/d-ary-heapsort.md
+  - algorithms/heapsort
+  - algorithms/heapsort/README.md
+  - algorithms/poplar-sort
+  - catalogue/entries/poplar-sort.md
+  - algorithms/smoothsort
+  - catalogue/entries/smoothsort.md
+  - algorithms/tournament-sort
+  - catalogue/entries/tournament-sort.md
+  - algorithms/weak-heapsort
+  - catalogue/entries/weak-heapsort.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

@@ -22,6 +22,25 @@ import { check, loadSchema } from './schema.mjs';
 import { folderEntries, folderPlates, withoutRegion } from './folders.mjs';
 import { loadShape, wingSizeErrors } from './shape.mjs';
 
+/** Lean 4 source without its comments (line `--`, nested block `/- -/`, doc comments included). */
+export function leanCode(text) {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text.startsWith('/-', i)) { depth++; i++; continue; }
+    if (depth && text.startsWith('-/', i)) { depth--; i++; continue; }
+    if (depth) continue;
+    if (text.startsWith('--', i)) { while (i < text.length && text[i] !== '\n') i++; out += '\n'; continue; }
+    out += text[i];
+  }
+  return out;
+}
+
+/** True when a Lean 4 file proves what it states: no `sorry` (or `admit`) outside comments. */
+export function leanProved(text) {
+  return !/\b(sorry|admit)\b/.test(leanCode(text));
+}
+
 export const STATUSES = ['live', 'planned'];
 /** A lab compares at least this many entries; the site and the gate read the same constant. */
 export const LAB_MIN = 2;
@@ -762,9 +781,13 @@ export function loadCatalogue(root, { code = true } = {}) {
       labMin: LAB_MIN,
       shape: shapeRead.shape,
       // the entries a Lean 4 file backs: algorithms/<id>/algorithm.lean (ADR 0020), the path the
-      // IDE's Lean 4 tab finds by the entry's id (src/ide/sources.ts)
+      // IDE's Lean 4 tab finds by the entry's id (src/ide/sources.ts); a file that still holds a
+      // `sorry` is an open goal, not a backing, so its entry stays in its IR issue until proved
       lean: existsSync(join(root, 'algorithms'))
-        ? readdirSync(join(root, 'algorithms')).filter((d) => existsSync(join(root, 'algorithms', d, 'algorithm.lean')))
+        ? readdirSync(join(root, 'algorithms')).filter((d) => {
+          const file = join(root, 'algorithms', d, 'algorithm.lean');
+          return existsSync(file) && leanProved(readFileSync(file, 'utf8'));
+        })
         : [],
       // the entries in their own folder, algorithms/<id>/README.md (ADR 0021); the rest are
       // catalogue/entries/<id>.md (the model carries no file paths, the plan derives them)

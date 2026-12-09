@@ -294,62 +294,12 @@
                 </ul>
               </div>
 
-              <!-- Carousel: adapted from the Pro carousel (indicators, controls), driven by Alpine
-                   (src/landing/carousel.ts): one live plate per wing, each drawn by its own code -->
-              <div class="min-w-0 lg:col-span-6 lg:self-center" x-show="slides.length"
-                role="region" aria-roledescription="carousel" :aria-label="slideLive ? 'Plates, the shown one running live' : 'Plates, as still frames'" data-carousel-landing
-                x-init="$nextTick(() => slideTo(slide))"
-                @keydown.left.stop.prevent="slideStep(-1)" @keydown.right.stop.prevent="slideStep(1)"
-                @mouseenter="holdSlides(true)" @mouseleave="holdSlides(false)" @focusin="holdSlides(true)" @focusout="holdSlides(false)">
-                <div class="relative overflow-hidden rounded-lg ring-1 ring-gray-200 dark:ring-gray-700" :aria-live="slidesPlaying ? 'off' : 'polite'">
-                  <template x-for="(s, i) in slides" :key="'slide-' + s.id">
-                    <div x-show="slide === i" role="group" aria-roledescription="slide" :aria-label="slideLabel(i) + ': ' + s.title" :data-slide="s.id" class="bg-white dark:bg-gray-800">
-                      <div class="relative">
-                        <a :href="'#/p/' + s.id" class="relative block overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-primary-300 dark:focus:ring-primary-800" :data-thumb="s.id" :aria-label="'Open ' + s.title">
-                          <img x-show="thumbs[s.id]" :src="thumbs[s.id]" alt="" width="800" height="500" class="object-cover w-full h-full">
-                          <!-- the shown slide's plate runs here (src/core/wall.ts); the still frame above is its poster -->
-                          <div class="absolute inset-0 pointer-events-none" :data-live="s.id" data-carousel-live></div>
-                        </a>
-                        <!-- its first readout, beside the link so the link's name stays "Open <title>" -->
-                        <span x-show="slideStat.id === s.id && slideStat.text" class="absolute bottom-2 inset-x-2 px-2 py-0.5 font-mono text-xs truncate rounded-md pointer-events-none bg-gray-900/75 text-white backdrop-blur" :data-carousel-stat="s.id" x-text="slideStat.text"></span>
-                      </div>
-                      <div class="p-4 border-t border-gray-200 dark:border-gray-700">
-                        <div class="flex flex-wrap items-center gap-2 mb-2">
-                          <span class="bg-primary-100 text-primary-800 text-xs font-medium px-2.5 py-0.5 rounded-md dark:bg-primary-900 dark:text-primary-300" x-text="s.wing"></span>
-                          <span x-show="s.capability" class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-md dark:bg-green-900 dark:text-green-300">Also a Claude Code tool</span>
-                        </div>
-                        <h2 class="mb-1 text-lg font-bold text-gray-900 truncate dark:text-white" x-text="s.title"></h2>
-                        <p class="text-sm text-gray-600 line-clamp-2 dark:text-gray-300" x-text="s.summary"></p>
-                      </div>
-                    </div>
-                  </template>
-                  <button type="button" @click="slideStep(-1)" aria-label="Previous plate" data-carousel-step="-1" class="absolute z-10 flex items-center justify-center w-10 h-10 rounded-full start-2 top-[calc(31.25%)] -translate-y-1/2 bg-white/80 text-gray-900 hover:bg-white focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-800/80 dark:text-white dark:hover:bg-gray-800 dark:focus:ring-primary-800">
-                    <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
-                  </button>
-                  <button type="button" @click="slideStep(1)" aria-label="Next plate" data-carousel-step="1" class="absolute z-10 flex items-center justify-center w-10 h-10 rounded-full end-2 top-[calc(31.25%)] -translate-y-1/2 bg-white/80 text-gray-900 hover:bg-white focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-800/80 dark:text-white dark:hover:bg-gray-800 dark:focus:ring-primary-800">
-                    <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-                  </button>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
-                  <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Choose a plate">
-                    <template x-for="(s, i) in slides" :key="'dot-' + s.id">
-                      <button type="button" @click="slideTo(i)" :aria-label="'Show plate ' + slideLabel(i) + ': ' + s.title" :aria-current="slide === i ? 'true' : null" data-carousel-dot class="flex items-center justify-center w-6 h-6 rounded-full focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800">
-                        <span class="block w-2.5 h-2.5 rounded-full" :class="slide === i ? 'bg-primary-700 dark:bg-primary-400' : 'bg-gray-300 dark:bg-gray-600'"></span>
-                      </button>
-                    </template>
-                  </div>
-                  <button type="button" @click="toggleSlideLive()" data-carousel-run :aria-pressed="slideLive ? 'true' : 'false'" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shrink-0 hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-                    <svg class="w-4 h-4 mr-1.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                    <span x-text="slideLive ? 'Still frames' : 'Run live'"></span>
-                  </button>
-                  <button type="button" @click="toggleSlides()" data-carousel-play :aria-label="slidesPlaying ? 'Pause the carousel' : 'Play the carousel'" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shrink-0 hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-                    <svg x-show="slidesPlaying" class="w-4 h-4 mr-1.5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4h3v12H6zM11 4h3v12h-3z"></path></svg>
-                    <svg x-show="!slidesPlaying" class="w-4 h-4 mr-1.5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"></path></svg>
-                    <span x-text="slidesPlaying ? 'Pause' : 'Play'"></span>
-                  </button>
-                </div>
-                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400" data-carousel-caption x-text="(slideLive ? 'The plate shown runs live in your browser, from its own code and one fixed seed; the others wait as still frames drawn the same way.' : 'Still frames, each drawn in your browser by the plate\'s own code from one fixed seed; Run live starts the plate shown.') + ' Arrow keys move the carousel.'"></p>
-              </div>
+              <!-- The cinerama (src/ui/cinerama.ts, ADR 0023): adapted from the Pro carousel
+                   (controls, indicators) and Pro cards; one live plate per wing, derived from the
+                   catalogue (src/landing/carousel.ts), the centre screen running its own code -->
+              <div class="min-w-0 lg:col-span-12" x-show="slides.length" data-cinerama="landing"
+                data-cinerama-label="Live plates, one per wing" data-cinerama-autoplay="true"
+                x-data="cinerama" x-effect="sync({ items: slides, thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id, true), active: home })"></div>
             </section>
 
             <!-- Get started in three steps: adapted from the Pro feature section (icons list); step 1
@@ -681,6 +631,17 @@
               <h1 id="browse-title" class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : collection && !query.trim() ? 'Collection' : 'Search'"></h1>
               <p class="max-w-3xl mt-2 text-base text-gray-500 dark:text-gray-400" x-text="node ? node.summary : facet ? facet.summary : collection && !query.trim() ? 'Every catalogued algorithm, wing by wing; a live one opens its plate.' : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
             </div>
+
+            <!-- The node's live plates as a cinerama (src/ui/cinerama.ts, ADR 0023): the same
+                 component as the home page, its screens derived from the catalogue -->
+            <template x-if="node && stripFor(nodeKey).length">
+              <!-- the margin is the wrapper's: the strip's full view is fixed to the viewport's edges -->
+              <div class="mb-6">
+                <div class="min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" data-cinerama="node"
+                  x-data="cinerama" x-effect="sync({ items: stripFor(nodeKey), thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id, true),
+                    active: view === 'browse', label: 'Live plates of ' + node.title })"></div>
+              </div>
+            </template>
 
             <!-- Shelves below this node: chips that scroll sideways on a phone -->
             <div x-show="shelves().length" class="flex gap-2 pb-2 mb-4 -mx-4 overflow-x-auto px-4 snap-x" role="list" aria-label="Shelves">
