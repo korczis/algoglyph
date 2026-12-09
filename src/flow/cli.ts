@@ -387,12 +387,18 @@ export async function runnable() {
   return out;
 }
 
-/** A custom plate's headless data form, next to its plate: src/plates/<id>/data.ts. */
-const PLATE_DATA = import.meta.glob('../plates/*/data.ts') as Record<string, () => Promise<{ data?: DataForm }>>;
+/** A custom plate's headless data form, next to its plate: algorithms/<id>/plate/data.ts (or src/plates/<id>/data.ts). */
+const PLATE_DATA = {
+  ...import.meta.glob('../plates/*/data.ts'),
+  ...import.meta.glob('../../algorithms/*/plate/data.ts'),
+} as Record<string, () => Promise<{ data?: DataForm }>>;
 
 /** An entry's kernel module (a custom plate's data.ts), or null for an entry with neither. */
 async function loadOrNull(e: Entry): Promise<unknown> {
-  if (e.engine === 'custom') { const load = PLATE_DATA[`../plates/${e.id}/data.ts`]; return load ? load() : null; }
+  if (e.engine === 'custom') {
+    const load = PLATE_DATA[`../../algorithms/${e.id}/plate/data.ts`] ?? PLATE_DATA[`../plates/${e.id}/data.ts`];
+    return load ? load() : null;
+  }
   try { return await kernelLoader(e)(); } catch { return null; }
 }
 

@@ -1,0 +1,86 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "heapsort"
+title = "Heapsort"
+status = "live"
+engine = "array"
+taxonomy = "sorting/priority-queues"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["build_comparisons", "build_exchanges", "comparisons", "exchanges", "n", "writes"]
+
+[[flow.outputs]]
+id = "heap"
+label = "Heap"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.heapsort"
+tool = "algoglyph_heapsort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/heapsort/algorithm.rhai"
+digest = "sha256:178ad1e1354f39c50de7fc0c97a54edb6ad652132247742c25191e3c8a88d6a1"
+contract_digest = "sha256:d8a070ac01e21e729580832e157bb2f7c92b2e5e7b4af5419768cb234703bb08"
+check = true
+
+[[capability.params]]
+default = [19, 7, 42, 3, 25, 11, 36, 8, 30, 14, 2, 27]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 512
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["build_comparisons", "build_exchanges", "comparisons", "exchanges", "n", "writes"]
+kind = "readouts"
+
+[[capability.views]]
+key = "heap"
+kind = "chart"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "exchanges", "heap_size", "removed"]
+key = "steps"
+kind = "table"

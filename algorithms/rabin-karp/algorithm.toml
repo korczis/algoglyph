@@ -1,0 +1,81 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "rabin-karp"
+title = "Rabin–Karp"
+status = "live"
+engine = "string"
+taxonomy = "strings/search"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field pattern (string) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.rabin-karp"
+tool = "algoglyph_rabin-karp"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/rabin-karp/algorithm.rhai"
+digest = "sha256:d0855e441e1230eba0b395f25d41e006b03273a24cfe360cbd7c28dc753df897"
+contract_digest = "sha256:e16a926da1a4c8b653582dbec21061eab90275f61a1e89ae38f82d4d0e964848"
+check = true
+
+[[capability.params]]
+default = 13
+help = "a prime spreads the hashes best"
+label = "Modulus q"
+max = 1000003
+min = 2
+path = "modulus"
+type = "integer"
+
+[[capability.params]]
+default = "been"
+help = "the pattern, 1 to 64 characters"
+label = "Pattern"
+path = "pattern"
+type = "string"
+
+[[capability.params]]
+default = 256
+label = "Radix R"
+max = 1024
+min = 2
+path = "radix"
+type = "integer"
+
+[[capability.params]]
+default = "it has not been easy, but it has been worth it: we have been here before"
+help = "the text to search, at most 2048 characters"
+label = "Text"
+path = "text"
+type = "string"
+
+[[capability.views]]
+keys = ["comparisons", "count", "hash_hits", "hash_updates", "m", "n", "pattern_hash", "spurious"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["at", "comparisons", "hash", "matched"]
+key = "hits"
+kind = "table"
+
+[[capability.views]]
+key = "matches"
+kind = "chart"
+
+[[capability.views]]
+key = "window_hashes"
+kind = "chart"

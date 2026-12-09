@@ -1,0 +1,91 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "n-queens"
+title = "Eight queens by backtracking"
+status = "live"
+engine = "grid"
+taxonomy = "foundations/exhaustive"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["backtracks", "n", "placements", "solutions", "tries"]
+
+[[flow.outputs]]
+id = "first"
+label = "First"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "placedbyrow"
+from = "placed_by_row"
+label = "Placed by row"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "n"
+label = "Board size n"
+kind = "range"
+min = 1
+max = 9
+step = 1
+value = 8
+
+[capability]
+id = "algoglyph.n-queens"
+tool = "algoglyph_n-queens"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/n-queens/algorithm.rhai"
+digest = "sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a"
+contract_digest = "sha256:c7fde207de044ad142b8936d7e623259d7e143c7a90ff916e2adb85080527723"
+check = true
+
+[[capability.params]]
+default = 8
+label = "Board size n"
+max = 9
+min = 1
+path = "n"
+type = "integer"
+
+[[capability.views]]
+keys = ["backtracks", "n", "placements", "solutions", "tries"]
+kind = "readouts"
+
+[[capability.views]]
+key = "board"
+kind = "grid"
+
+[[capability.views]]
+key = "first"
+kind = "chart"
+
+[[capability.views]]
+key = "placed_by_row"
+kind = "chart"
+
+[[capability.views]]
+key = "placed_on"
+kind = "grid"

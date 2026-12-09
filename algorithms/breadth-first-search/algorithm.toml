@@ -1,0 +1,82 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "breadth-first-search"
+title = "Breadth-first search"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/search"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field grid (object) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.breadth-first-search"
+tool = "algoglyph_breadth-first-search"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/breadth-first-search/algorithm.rhai"
+digest = "sha256:7a9e6501423868fe8944229497932658dfb7745acc195cb512bf2debbf0759f7"
+contract_digest = "sha256:bc867fce1febe1345ab428afc50da291d32af5d2d01f1627a8e049a5f0b31742"
+check = true
+
+[[capability.params]]
+default = [18, 6]
+label = "Goal"
+max_items = 65536
+path = "goal"
+type = "point"
+
+[[capability.params]]
+default = 13
+label = "Height"
+max = 64
+min = 1
+path = "grid.height"
+type = "integer"
+
+[[capability.params]]
+default = [[10, 0], [10, 1], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8], [10, 9], [10, 10], [10, 11], [10, 12]]
+label = "Walls"
+max_items = 4096
+path = "grid.walls"
+type = "json"
+
+[[capability.params]]
+default = 21
+label = "Width"
+max = 64
+min = 1
+path = "grid.width"
+type = "integer"
+
+[[capability.params]]
+default = [2, 6]
+label = "Start"
+max_items = 65536
+path = "start"
+type = "point"
+
+[[capability.views]]
+keys = ["cost", "processed", "status"]
+kind = "readouts"
+
+[[capability.views]]
+key = "distances"
+kind = "grid"
+
+[[capability.views]]
+key = "path"
+kind = "points"

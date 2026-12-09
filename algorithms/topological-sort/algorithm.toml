@@ -1,0 +1,67 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "topological-sort"
+title = "Topological sort"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/digraphs"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.topological-sort"
+tool = "algoglyph_topological-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/topological-sort/algorithm.rhai"
+digest = "sha256:3587a1d2f2887288366fb3ed91fb6780c0e52527a1731763f5c99d94767277ab"
+contract_digest = "sha256:3c79f3e9aac92f85eef7a665907daa2a3cc1b89047ab591b5cfa5f0f580ab103"
+check = true
+
+[[capability.params]]
+default = [[2, 3], [0, 6], [0, 1], [2, 0], [11, 12], [9, 12], [9, 10], [9, 11], [3, 5], [8, 7], [5, 4], [0, 5], [6, 4], [6, 9], [7, 6]]
+help = "directed edges [from, to]"
+label = "Edges"
+max_items = 3000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 13
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 300
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["acyclic", "backward", "edges", "edges_examined", "searches", "vertices"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["depth", "event", "place", "vertex"]
+key = "events"
+kind = "table"
+
+[[capability.views]]
+key = "order"
+kind = "chart"
+
+[[capability.views]]
+key = "place"
+kind = "chart"

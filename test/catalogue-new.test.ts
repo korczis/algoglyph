@@ -16,7 +16,7 @@ type Entry = { taxonomy: string; status: string; tags: string[] };
 
 const root = process.cwd();
 // what loadCatalogue and the plan read; the copy is written to, the repository never is
-const TREE = ['catalogue', 'scripts', 'src', 'test', 'public', 'crates', 'config', '.ai/repo/project'];
+const TREE = ['catalogue', 'algorithms', 'scripts', 'src', 'test', 'public', 'crates', 'config', '.ai/repo/project'];
 let copy = '';
 
 const catalogue = (...args: string[]) =>
