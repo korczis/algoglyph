@@ -470,6 +470,21 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   await p.fill('#flow-p-fit-degree', degreeWas);
   await p.locator('#flow-p-fit-degree').blur();
   await settled(p);
+  // a refused import and a refused link, then a link that restores: the bar says the restore
+  if (restored.ok) {
+    await p.setInputFiles('#flow-import', { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{"version": 99}') });
+    if (!(await says(p, /^Refused: /))) fail(where, `a third broken import said: ${await statusText()}`);
+    if (!desktop) await closeAll();
+    await p.click('[data-flow-share]');
+    await p.fill('#flow-restore-url', bad);
+    await p.click('[data-flow-restore-load]');
+    await p.fill('#flow-restore-url', url);
+    await p.click('[data-flow-restore-load]');
+    await p.click('[data-flow-restore-open]');
+    await settled(p);
+    const said = await statusText();
+    if (said.includes('Refused') || !said.startsWith('Restored a link')) fail(where, `after a refusal and a restored link, the status bar says: ${said}`);
+  }
   if (!desktop) await closeAll();
   if (desktop) {
     await p.click('[data-flow-theme]');

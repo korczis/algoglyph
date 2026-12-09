@@ -82,8 +82,8 @@ collection, and Back returns to the studio. The graph stays in the address bar a
 The gate checks all of it at 390 and 1440 px in both themes, against the command line's own
 registry and runtime (`scripts/flow.mjs nodes`, `run -`): the library equals the registry, each
 node's fields equal its schema, and a parameter edited on the page computes the R² the runtime
-computes for the page's own link; after a refused import, a run and then an edit each leave no
-refusal in the status bar. `scripts/lib/audit-flow-files.mjs` attaches a CSV file and
+computes for the page's own link; after a refused import, a run, an edit and a restored link
+(after a refused one) each leave no refusal in the status bar. `scripts/lib/audit-flow-files.mjs` attaches a CSV file and
 checks that the export saves what `flow run --side` computes for the page's link and the same
 file, that a file over either limit is refused unread, that Full screen enters the Fullscreen
 API and, with the API taken away, maximises with a focused exit, and that a drag on a canvas
