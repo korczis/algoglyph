@@ -5,11 +5,15 @@ name: Pages (fast, emergency)
 # It builds the site and deploys it without CI's tests and browser gate, so production can move
 # while the single runner's queue is hours long. pages.yml still runs on every push to main and
 # remains the deploy of record: it validates, deploys and verifies the same commit afterwards.
-# Dispatch by hand only: gh workflow run pages-fast.yml --ref main
+# It also runs on every push to main, so production follows main within minutes while the
+# self-hosted runner is down (the owner wants the site updated continuously); by hand:
+# gh workflow run pages-fast.yml --ref main
 # It runs on GitHub-hosted runners (free for this public repository), an exception to ADR 0003
 # by the same order: on 2026-12-09 lundra-algoglyph reported busy with no job and imac-4 was
 # offline, so no self-hosted runner could take a deploy for over 15 minutes.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
