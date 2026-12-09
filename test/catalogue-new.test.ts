@@ -82,6 +82,9 @@ describe('catalogue new', () => {
       tags: [shelf!.title] });
     expect(existsSync(join(copy, 'src/kernels/numeric/scaffold-live.ts'))).toBe(true);
 
+    // a live entry no Rhai package backs joins the derived backfill (ADR 0020): regenerated, the
+    // copy passes the full check
+    expect(catalogue('plan', '--write').status).toBe(0);
     const check = catalogue('--check');
     expect(check.status, check.stderr).toBe(0);
   });

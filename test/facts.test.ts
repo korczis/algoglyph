@@ -30,8 +30,8 @@ describe('landing-page facts', () => {
     const lab = CATALOGUE.labs[0]?.id ?? '';
     const cards = factCards(f, lab);
     for (const c of cards) expect(c.href, c.key).toMatch(/^#\//);
-    expect(cards.find((c) => c.key === 'live')?.href).toBe('#/?status=live');
-    expect(cards.find((c) => c.key === 'planned')?.href).toBe('#/?status=planned');
+    expect(cards.find((c) => c.key === 'live')?.href).toBe('#/collection?status=live');
+    expect(cards.find((c) => c.key === 'planned')?.href).toBe('#/collection?status=planned');
     if (lab) expect(cards.find((c) => c.key === 'labs')?.href).toBe(`#/lab/${lab}`);
   });
 
