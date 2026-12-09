@@ -1,12 +1,12 @@
 // ADR 0020: every wing between the bounds of config/catalogue.yaml, and the derived plan cut into
 // batches a mesh worker takes alone. The shape checks, the batch cutter and the plan of this
 // repository's own catalogue.
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
+import { leanCode, leanProved, loadCatalogue } from '../scripts/lib/catalogue.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { derivePlan, fullyBacked, rhaiBacked, wingBatches } from '../scripts/lib/plan.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
@@ -248,3 +248,22 @@ describe('the derived plan is stable (an issue id names the same entries until t
     expect(after.get(`IR-${wing}-${n}`)).toEqual(expect.arrayContaining([...ids]));
   });
 });
+
+describe('a Lean file backs its entry only when it is proved', () => {
+  it('counts a sorry in code as an open goal and ignores one in a comment', () => {
+    expect(leanProved('theorem t : True := trivial')).toBe(true);
+    expect(leanProved('theorem t : 1 = 1 := by\n  sorry')).toBe(false);
+    expect(leanProved('theorem t : 1 = 1 := by admit')).toBe(false);
+    expect(leanProved('-- sorry, not yet\ntheorem t : True := trivial')).toBe(true);
+    expect(leanProved('/- an open goal: sorry /- nested sorry -/ -/\ntheorem t : True := trivial')).toBe(true);
+    expect(leanProved('/-- doc: no sorry here -/\ntheorem t : True := trivial')).toBe(true);
+    expect(leanProved('def sorryCount := 0')).toBe(true);
+    expect(leanCode('a -- b\nc /- d -/ e')).toBe('a \nc  e');
+  });
+
+  it('leaves the repository\'s files with an open goal out of model.lean', () => {
+    const { model } = loadCatalogue('.');
+    for (const id of model.lean) expect(leanProved(readFileSync(`algorithms/${id}/algorithm.lean`, 'utf8'))).toBe(true);
+  });
+});
+
