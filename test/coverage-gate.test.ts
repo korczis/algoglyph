@@ -191,23 +191,26 @@ describe('coverage gate: what feeds it', () => {
     vi.unstubAllEnvs();
   });
 
-  it('writes each chunk\'s map outside the site, its sources relative to the repository, and drops any .map from the bundle', () => {
+  it('moves each written map out of the site, its sources relative to the repository', () => {
     expect(repoSources(['../../src/a.ts', '../../node_modules/x/y.js'], '/repo/dist/assets', '/repo')).toEqual(['src/a.ts', 'node_modules/x/y.js']);
     const root = mkdtempSync(join(tmpdir(), 'sourcemaps-'));
     vi.stubEnv('ALGOGLYPH_SOURCEMAPS', 'maps');
-    const plugin = sourceMaps({ root }) as unknown as { buildStart(): void; generateBundle(o: { dir?: string }, b: Record<string, unknown>): void };
+    const plugin = sourceMaps({ root }) as unknown as { buildStart(): void; writeBundle(o: { dir?: string }): void };
+    mkdirSync(join(root, 'maps/stale'), { recursive: true });
     plugin.buildStart();
-    const bundle: Record<string, unknown> = {
-      'assets/app.js': { type: 'chunk', map: { version: 3, sources: ['../../src/app.ts'], sourcesContent: ['code'], mappings: 'AAAA' } },
-      'assets/app.js.map': { type: 'asset' },
-      'assets/plain.js': { type: 'chunk', map: null },
-      'index.html': { type: 'asset' },
-    };
-    plugin.generateBundle({ dir: join(root, 'dist') }, bundle);
-    expect(Object.keys(bundle)).toEqual(['assets/app.js', 'assets/plain.js', 'index.html']);
+    expect(readdirSync(root)).toEqual([]);
+    mkdirSync(join(root, 'dist/assets'), { recursive: true });
+    writeFileSync(join(root, 'dist/assets/app.js'), 'a();');
+    writeFileSync(join(root, 'dist/assets/app.js.map'), JSON.stringify({ version: 3, sources: ['../../src/app.ts'], sourcesContent: ['code'], mappings: 'AAAA' }));
+    writeFileSync(join(root, 'dist/sw.js.map'), JSON.stringify({ version: 3, mappings: '' }));
+    plugin.writeBundle({ dir: join(root, 'dist') });
+    expect(readdirSync(join(root, 'dist'), { recursive: true }).map(String).sort()).toEqual(['assets', 'assets/app.js']);
     expect(JSON.parse(readFileSync(join(root, 'maps/assets/app.js.map'), 'utf8'))).toEqual({ version: 3, sources: ['src/app.ts'], mappings: 'AAAA' });
-    plugin.generateBundle({}, { 'x.js': { type: 'chunk', map: { version: 3, sources: ['../src/x.ts'], mappings: '' } } });
-    expect(JSON.parse(readFileSync(join(root, 'maps/x.js.map'), 'utf8')).sources).toEqual(['src/x.ts']);
+    expect(JSON.parse(readFileSync(join(root, 'maps/sw.js.map'), 'utf8')).sources).toEqual([]);
+    // without a folder named, the build's dist under the root is the one written
+    writeFileSync(join(root, 'dist/late.js.map'), JSON.stringify({ version: 3, sources: [], mappings: '' }));
+    plugin.writeBundle({});
+    expect(readdirSync(join(root, 'maps')).sort()).toEqual(['assets', 'late.js.map', 'sw.js.map']);
     vi.unstubAllEnvs();
   });
 });
