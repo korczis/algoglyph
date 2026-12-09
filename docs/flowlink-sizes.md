@@ -11,12 +11,12 @@ editor's examples (`src/flow/presets.ts`) and three seeded graphs the examples d
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | fit | 4 | 4 | 807 | 1121 | 784 | 1138 | 480 | ddd | 43 % | 395 | 395 |
 | sorting | 4 | 4 | 635 | 892 | 641 | 946 | 402 | ddd | 45 % | 320 | 260 |
-| table | 8 | 7 | 1115 | 1532 | 1017 | 1448 | 554 | ddd | 36 % | 405 | 355 |
+| table | 8 | 7 | 1115 | 1532 | 1017 | 1448 | 550 | ddd | 36 % | 405 | 355 |
 | spectrum | 4 | 3 | 609 | 857 | 670 | 985 | 436 | ddd | 51 % | 352 | 247 |
-| kernels | 11 | 6 | 1392 | 1901 | 1360 | 1905 | 648 | ddd | 34 % | 484 | 339 |
-| synthetic: parameters | 24 | 12 | 3387 | 4561 | 3562 | 4841 | 976 | ddd | 21 % | 735 | 632 |
-| synthetic: state | 12 | 0 | 12371 | 16540 | 12552 | 16827 | 5847 | ddd | 35 % | 5711 | 5736 |
-| synthetic: node limit | 48 | 32 | 6137 | 8228 | 5751 | 7760 | 1302 | ddd | 16 % | 870 | 770 |
+| kernels | 11 | 6 | 1389 | 1897 | 1357 | 1901 | 638 | ddd | 34 % | 484 | 339 |
+| synthetic: parameters | 24 | 12 | 3384 | 4557 | 3559 | 4837 | 961 | ddd | 21 % | 735 | 632 |
+| synthetic: state | 12 | 0 | 12371 | 16540 | 12552 | 16827 | 5840 | ddd | 35 % | 5711 | 5736 |
+| synthetic: node limit | 48 | 32 | 6133 | 8223 | 5747 | 7755 | 1264 | ddd | 15 % | 870 | 770 |
 
 Reading it: codec `j` alone (JSON as base64url) is about the size of version 1, because the
 parts repeat their schema ids and write every parameter. Codec `d` (raw DEFLATE primed with the

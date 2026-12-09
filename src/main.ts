@@ -66,7 +66,7 @@ let studio: Studio | null = null;
 let studioQuery = '';
 let studioToken = 0;
 
-async function openStudio(query: string): Promise<void> {
+async function openStudio(query: string, toggleTheme: () => void): Promise<void> {
   const token = ++studioToken;
   const { mountStudio } = await import('./flow/studio');
   const host = document.getElementById('flow-host');
@@ -80,6 +80,7 @@ async function openStudio(query: string): Promise<void> {
       studioQuery = q;
       history.replaceState(null, '', `#/flow?${q}`);
     },
+    toggleTheme,
   });
 }
 
@@ -527,6 +528,8 @@ Alpine.data('app', () => ({
     this.wallOn = !!r.running;
     if (!r.running) closeWall();
     if (r.view !== 'flow') closeStudio();
+    // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)
+    document.body.classList.toggle('studio-open', r.view === 'flow');
     if (r.view !== 'book') closeBook();
     if (r.view === 'book') {
       stage?.unmount();
@@ -605,7 +608,7 @@ Alpine.data('app', () => ({
       // a link the editor wrote itself is its own state; any other one is opened afresh
       if (!studio || r.query !== studioQuery) {
         window.scrollTo({ top: 0 });
-        void openStudio(r.query);
+        void openStudio(r.query, () => this.toggleTheme());
       }
       return;
     }

@@ -9,14 +9,18 @@ const GAP_Y = 32;
 /** Header and port-row heights of a node card (src/flow/studio.ts draws to these). */
 export const HEAD_H = 44;
 export const PORT_H = 28;
-/** Room each view's preview takes below the ports, so cards in one column never overlap. */
-const PREVIEW_H: Record<string, number> = { chart: 220, scatter: 250, readout: 230, export: 60 };
+/** Room under the port rows for the line that says why a node waits or failed. */
+export const NOTE_H = 28;
 
-/** The height a node's card is laid out with: its header, its port rows and its preview. */
+/**
+ * The height a node's card is laid out with: its header, its port rows and its note. A view's
+ * output is drawn in the studio's results dock, not on the card (docs/design/flow/README.md), so a
+ * column of cards stays compact.
+ */
 export function cardHeight(reg: Registry, type: string): number {
   const d = reg.get(type);
   if (!d) return 120;
-  return HEAD_H + Math.max(d.inputs.length, d.outputs.length) * PORT_H + 8 + 36 + (d.view ? PREVIEW_H[d.view] : 0);
+  return HEAD_H + Math.max(d.inputs.length, d.outputs.length) * PORT_H + 8 + NOTE_H;
 }
 
 /**

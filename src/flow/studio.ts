@@ -1,11 +1,15 @@
-// The flow editor (RFC §8, §9): a projection of the store, never its owner. It draws nodes as
-// Flowbite cards over one SVG cable layer, and every gesture becomes an intent the store
-// validates — a connection, a slider, a dragged point. Ports are buttons, so a connection can
-// be made with the keyboard (focus an output, Enter, focus an input, Enter) or from the
-// inspector's per-input menus, which list only what canConnect accepts. Text a reader supplies
-// is only ever set as textContent or a value, never parsed as markup.
+// The flow studio (RFC §8, §9; docs/design/flow/README.md): a full-viewport projection of the
+// store, never its owner. A top bar (workflow, undo, share, run), a block library derived from
+// the node registry, a canvas of typed cards over one SVG cable layer with a minimap, an inspector
+// whose fields are the selected node's parameter schema, and a dock with the run's results and
+// the runtime's log. Every gesture becomes an intent the store validates — a connection, a field,
+// a dragged point. Ports are buttons, so a connection can be made with the keyboard (focus an
+// output, Enter, focus an input, Enter) or from the inspector's per-input menus, which list only
+// what canConnect accepts. Text a reader supplies is only ever set as textContent or a value,
+// never parsed as markup. Below 1024 px the library and the inspector are drawers.
+import { Dropdown, Tabs } from 'flowbite';
 import { entry } from '../core/catalogue';
-import type { Chart, ParamDef, Theme } from '../core/plate';
+import type { Chart, Theme } from '../core/plate';
 import { GROUNDS, palette, ramp } from '../core/palette';
 import { sha256Hex, utf8Length } from '../core/data';
 import {
@@ -21,7 +25,12 @@ import { ADAPTERS, DECLARED, inferSchema, POINT_BOX, REGISTRY, seriesCsv, type P
 import { cardHeight, HEAD_H, layout, NODE_W, PORT_H, PRESETS, instance } from './presets';
 import { Runtime, type Execution, type NodeTrace } from './runtime';
 import { FlowStore, type Commit, type Intent, type Origin } from './store';
+import {
+  entryOf, fields, glyphOf, library, minimapBox, ports, runLines, subtitle,
+  type Field, type Glyph, type LibraryItem, type LogLine,
+} from './studio-model';
 import { show, type PointsValue, type PortType, type RecordValue, type SeriesValue, type Value } from './types';
+import { BTN, BTN_PRIMARY, fmt, h, LABEL, rgb, s } from '../core/dom';
 
 const reg = REGISTRY;
 const HEAD = HEAD_H;
@@ -29,9 +38,22 @@ const ROW = PORT_H;
 /** The smallest zoom Fit chooses: port rows stay 24 px apart (WCAG 2.5.8 target size). */
 const MIN_FIT = 24 / PORT_H + 0.01;
 const chartModule = () => import('../core/charts');
+const titleOf = (id: string) => entry(id)?.title;
 
-import { BTN, BTN_PRIMARY, CARD, fmt, h, INPUT, LABEL, rgb, s } from '../core/dom';
-
+// ---- the studio's look: Flowbite Pro class lists on the theme's studio tokens (src/styles/app.css)
+const PANEL = 'bg-white border-gray-200 dark:bg-studio-panel dark:border-studio-line';
+const IBTN = 'inline-flex items-center justify-center shrink-0 w-9 h-9 text-gray-600 rounded-lg hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:opacity-40 disabled:pointer-events-none dark:text-gray-300 dark:hover:text-white dark:hover:bg-studio-raised';
+const SBTN = 'inline-flex items-center justify-center shrink-0 w-8 h-8 text-gray-600 rounded-md hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:text-gray-300 dark:hover:text-white dark:hover:bg-studio-raised';
+const RUN = 'inline-flex items-center justify-center gap-1.5 shrink-0 h-9 px-3 text-sm font-semibold rounded-lg text-white bg-cyan-700 hover:bg-cyan-800 focus:outline-none focus:ring-4 focus:ring-cyan-300 dark:text-studio-ground dark:bg-cyan-400 dark:hover:bg-cyan-300 dark:focus:ring-cyan-800';
+const GHOST = 'inline-flex items-center justify-center gap-1.5 shrink-0 h-9 px-3 text-sm font-medium rounded-lg border border-gray-300 text-gray-900 bg-white hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 disabled:opacity-40 dark:bg-transparent dark:text-gray-100 dark:border-studio-line dark:hover:bg-studio-raised dark:focus:ring-studio-line';
+const SINPUT = 'block w-full p-2 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500 dark:bg-studio-ground dark:border-studio-line dark:text-white dark:placeholder-gray-400 dark:focus:ring-violet-500 dark:focus:border-violet-500';
+const MUTED = 'text-gray-600 dark:text-gray-400';
+const H2 = 'text-sm font-semibold text-gray-900 dark:text-white';
+const TAB_ON = 'text-violet-700 border-violet-600 dark:text-violet-300 dark:border-violet-400';
+const TAB_OFF = 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-studio-line';
+const TAB = 'inline-block px-3 py-2 text-sm font-medium border-b-2 rounded-t-lg focus:outline-none focus:ring-2 focus:ring-violet-500';
+const SELECTED = 'border-violet-500 ring-2 ring-violet-500/60';
+const UNSELECTED = 'border-gray-300 dark:border-studio-line';
 
 const BADGE: Record<NodeTrace['status'] | 'idle', string> = {
   done: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
@@ -54,6 +76,84 @@ const LEVEL_TEXT: Record<Level, string> = {
 };
 /** Cable dash by kind of value, so a cable's type does not rest on colour alone. */
 const DASH: Record<PortType['kind'], string> = { series: '', points: '6 4', table: '2 4', record: '10 3 2 3' };
+/** Cable and port colour by kind of value; the dash and the port's shape say the same. */
+const STROKE: Record<PortType['kind'], string> = {
+  series: 'stroke-cyan-600 dark:stroke-cyan-400', points: 'stroke-violet-600 dark:stroke-violet-400',
+  table: 'stroke-amber-600 dark:stroke-amber-400', record: 'stroke-emerald-600 dark:stroke-emerald-400',
+};
+const DOT: Record<PortType['kind'], string> = {
+  series: 'rounded-full border-cyan-600 dark:border-cyan-400', points: 'rotate-45 border-violet-600 dark:border-violet-400',
+  table: 'border-amber-600 dark:border-amber-400', record: 'rounded-sm border-emerald-600 dark:border-emerald-400',
+};
+const LOG_DOT: Record<LogLine['level'], string> = {
+  ok: 'bg-green-500', reused: 'bg-cyan-500', wait: 'bg-yellow-400', error: 'bg-red-500', info: 'bg-violet-400',
+};
+const LOG_WORD: Record<LogLine['level'], string> = { ok: 'ok', reused: 'reused', wait: 'waits', error: 'error', info: 'info' };
+
+// ---- icons: outline glyphs on a 24 grid, drawn as paths (aria-hidden; every control is labelled)
+const PATHS = {
+  home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
+  flow: 'M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h2.5a1.5 1.5 0 0 1 1.5 1.5v6.5',
+  workflow: 'M4 7h9M4 12h13M4 17h7M16 4l4 3-4 3',
+  mcp: 'M9 3v5m6-5v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5',
+  library: 'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z',
+  inspector: 'M4 7h10m4 0h2M4 17h4m4 0h8M14 5v4M8 15v4',
+  undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+  play: 'M7 4.5v15l12-7.5z',
+  stop: 'M6.5 6.5h11v11h-11z',
+  share: 'M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6',
+  close: 'M6 6l12 12M18 6 6 18',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 2-4-4',
+  fit: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  layout: 'M4 5h6v14H4zm10 0h6v5h-6zm0 9h6v5h-6z',
+  chevron: 'm9 6 6 6-6 6',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  download: 'M12 4v11m0 0-4-4m4 4 4-4M5 19h14',
+  upload: 'M12 16V5m0 0-4 4m4-4 4 4M5 19h14',
+  dock: 'M4 5h16v14H4zm0 9h16',
+  trash: 'M5 7h14m-9 0V5h4v2M7 7l1 12h8l1-12',
+  theme: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+  series: 'M3 14c2-6 4-6 6 0s4 6 6 0 4-6 6 0',
+  points: 'M6 17h.01M9.5 10h.01M14 14h.01M18 7h.01',
+  table: 'M4 5h16v14H4zm0 5h16M4 15h16M10 5v14',
+  record: 'M5 7h.01M9 7h10M5 12h.01M9 12h10M5 17h.01M9 17h10',
+  chart: 'M4 4v16h16M7 15l4-4 3 3 5-6',
+  scatter: 'M4 4v16h16M8 15h.01M11 9h.01M15 12h.01M18 7h.01',
+  readout: 'M5 4h14v16H5zm3 4h8m-8 4h8m-8 4h5',
+  export: 'M12 4v11m0 0-4-4m4 4 4-4M5 19h14',
+  node: 'M5 5h14v14H5z',
+} as const;
+type IconName = keyof typeof PATHS;
+const FILLED = new Set<IconName>(['play', 'stop']);
+const DOTTED = new Set<IconName>(['points', 'scatter']);
+
+function icon(name: IconName, cls = 'w-4 h-4'): Node {
+  const svg = s('svg', {
+    viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': DOTTED.has(name) ? 2.6 : 1.8,
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false', class: cls,
+  });
+  svg.append(s('path', { d: PATHS[name], ...(FILLED.has(name) ? { fill: 'currentColor' } : {}) }));
+  return svg as unknown as Node;
+}
+/** Every glyph a tile can carry has its icon: the record is exhaustive over the derived glyphs. */
+const GLYPH: Record<Glyph, IconName> = {
+  series: 'series', points: 'points', table: 'table', record: 'record',
+  chart: 'chart', scatter: 'scatter', readout: 'readout', export: 'export', node: 'node',
+};
+const tile = (g: Glyph, size = 'w-8 h-8') => h('span', {
+  class: `${size} inline-flex items-center justify-center shrink-0 rounded-md border border-gray-200 bg-gray-50 text-cyan-700 dark:border-studio-line dark:bg-studio-ground dark:text-cyan-300`,
+}, icon(GLYPH[g]));
+
+/** The studio's neighbouring screens, linked from the rail; each is a route of the site. */
+const SCREENS: { href: string; label: string; icon: IconName; current?: boolean }[] = [
+  { href: '#/', label: 'Collection', icon: 'home' },
+  { href: '#/flow', label: 'Flow Manager', icon: 'flow', current: true },
+  { href: '#/workflow', label: 'From intent to result', icon: 'workflow' },
+  { href: '#/mcp', label: 'MCP routes', icon: 'mcp' },
+];
 
 export interface StudioOptions {
   /** The route's query (a link of either version, src/flow/link.ts, or `preset=<id>`), read once at mount. */
@@ -61,11 +161,15 @@ export interface StudioOptions {
   theme(): Theme;
   /** Writes the canonical link of the current graph (the address bar), without navigating. */
   writeLink(query: string): void;
+  /** Switches the site's theme (the site's own toggle is out of sight while the studio is open). */
+  toggleTheme?(): void;
 }
 
 export interface Studio { unmount(): void }
 
 interface Side { text: string; digest: string; name: string }
+type PaneName = 'library' | 'inspector';
+interface TabsLike { getActiveTab(): { id: string; triggerEl: HTMLElement }; show(id: string): void }
 
 export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const q = new URLSearchParams(opt.query);
@@ -75,11 +179,13 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   let refusal = '';
   /** What the opened link claims about a recorded run, judged once this tab has run the graph. */
   let claim: Extract<LinkResult, { ok: true }> | null = null;
+  let docName = '';
   if (q.has('g')) {
     // either link version (src/flow/link.ts); a refused link is said, never opened as something else
     const r = decodeLink(opt.query, reg);
     if (r.ok) {
       initial = r.doc;
+      docName = 'Linked graph';
       if (r.reference) claim = r;
       const said: string[] = [];
       if (r.defaulted.length) said.push(`The link does not name ${r.defaulted.join(', ')}: this build's defaults apply there.`);
@@ -105,84 +211,270 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   let zoom = 1;
   let disposed = false;
   let proposal: Record<string, Schema> = {};
+  let inspectorTab = 'params';
+  const collapsed = new Set<Category>();
+  const wide = window.matchMedia('(min-width: 1024px)');
 
-  // ---- layout of the page ----------------------------------------------------------------------
-  const status = h('p', { role: 'status', 'aria-live': 'polite', class: 'text-sm text-gray-700 dark:text-gray-300 min-h-5', 'data-flow-status': true });
-  const runInfo = h('span', { class: 'text-sm text-gray-600 dark:text-gray-400', 'data-flow-run': true });
-  const undoBtn = h('button', { type: 'button', class: BTN, onclick: () => announce(store.undo()) }, 'Undo');
-  const redoBtn = h('button', { type: 'button', class: BTN, onclick: () => announce(store.redo()) }, 'Redo');
-  const presetSel = h('select', { id: 'flow-preset', class: `${INPUT} w-auto`, onchange: () => loadPreset(presetSel.value) },
+  // ---- top bar ---------------------------------------------------------------------------------
+  const status = h('p', { role: 'status', 'aria-live': 'polite', class: `flex-1 min-w-48 break-words ${MUTED}`, 'data-flow-status': true });
+  const runInfo = h('span', { class: `ms-auto shrink-0 font-mono ${MUTED}`, 'data-flow-run': true });
+  const undoBtn = h('button', { type: 'button', class: IBTN, 'aria-label': 'Undo', title: 'Undo (⌘Z)', 'data-flow-undo': true, onclick: () => announce(store.undo()) }, icon('undo'));
+  const redoBtn = h('button', { type: 'button', class: IBTN, 'aria-label': 'Redo', title: 'Redo (⇧⌘Z)', 'data-flow-redo': true, onclick: () => announce(store.redo()) }, icon('redo'));
+  const presetSel = h('select', { id: 'flow-preset', class: `${SINPUT} flex-1 min-w-0 w-auto lg:flex-none lg:max-w-[16rem] py-1.5`, onchange: () => loadPreset(presetSel.value) },
     ...PRESETS.map((p) => h('option', { value: p.id }, p.title)));
-  const importInput = h('input', { type: 'file', accept: '.json,application/json', class: 'sr-only', id: 'flow-import', onchange: () => void importFile() });
-  const toolbar = h('div', { class: `${CARD} p-3 mb-4 flex flex-wrap items-center gap-2` },
-    h('label', { for: 'flow-preset', class: 'text-sm font-medium text-gray-900 dark:text-white' }, 'Example'), presetSel,
+  const importInput = h('input', { type: 'file', accept: '.json,application/json', class: 'sr-only', id: 'flow-import', tabindex: -1, 'aria-label': 'Import a graph as JSON', onchange: () => void importFile() });
+  const runBtn = h('button', { type: 'button', class: RUN, 'data-flow-run-all': true, title: 'Run every node again', onclick: () => runAll() },
+    icon('play', 'w-3.5 h-3.5'), h('span', {}, 'Run'));
+  const stopBtn = h('button', { type: 'button', class: `${GHOST} px-2.5`, 'aria-label': 'Stop the run', title: 'Stop the run in flight', 'data-flow-stop': true, disabled: true, onclick: () => stopRun() },
+    icon('stop', 'w-3.5 h-3.5'));
+  const paneToggle = (name: PaneName, label: string, ic: IconName) => h('button', {
+    type: 'button', class: IBTN, 'aria-label': label, title: label, 'aria-controls': `flow-${name}`,
+    'data-flow-pane-toggle': name, onclick: () => togglePane(name),
+  }, icon(ic));
+  const libToggle = paneToggle('library', 'Block library', 'library');
+  const inspToggle = paneToggle('inspector', 'Inspector', 'inspector');
+
+  // the Share menu (a Flowbite dropdown): the link, copied whole or refused; the document as JSON
+  const shareUrl = h('input', { id: 'flow-share-url', type: 'text', readonly: true, class: `${SINPUT} font-mono text-xs`, 'aria-label': 'The link of this graph' });
+  const shareMenu = h('div', {
+    id: 'flow-share-menu', class: `hidden z-50 w-80 max-w-[calc(100vw-1rem)] p-3 space-y-3 rounded-lg border shadow-lg ${PANEL}`, 'data-flow-share-menu': true,
+  },
+  h('p', { class: H2 }, 'Share workflow'),
+  h('div', { class: 'flex gap-2' }, shareUrl,
+    h('button', { type: 'button', class: RUN, 'data-flow-copy-link': true, onclick: () => void copyLink() }, icon('link'), h('span', { class: 'whitespace-nowrap' }, 'Copy link'))),
+  h('p', { class: `text-xs ${MUTED}` }, 'The link carries the graph, its parameters and its seed; a table you attached stays in this tab.'),
+  h('div', { class: 'flex flex-wrap gap-2' },
+    h('button', { type: 'button', class: GHOST, 'data-flow-export': true, onclick: () => exportJson() }, icon('download'), h('span', {}, 'Export JSON')),
+    h('label', { for: 'flow-import', class: `${GHOST} cursor-pointer`, 'data-flow-import': true }, icon('upload'), h('span', {}, 'Import JSON'))));
+  const shareBtn = h('button', { type: 'button', class: GHOST, 'aria-label': 'Share', 'aria-haspopup': 'true', 'data-flow-share': true },
+    icon('share'), h('span', { class: 'hidden md:inline' }, 'Share'));
+
+  // narrow: the brand, the title and Run on the first row, the workflow and its tools on the second
+  const tools = h('div', { class: 'flex items-center order-last w-full gap-2 lg:order-none lg:w-auto lg:flex-1' },
+    h('span', { class: 'hidden h-6 border-l lg:block border-gray-200 dark:border-studio-line', 'aria-hidden': 'true' }),
+    h('label', { for: 'flow-preset', class: 'sr-only' }, 'Workflow'), presetSel,
     undoBtn, redoBtn,
-    h('button', { type: 'button', class: BTN, onclick: () => dispatch({ type: 'graph.load', doc: layout(store.graph, reg) }, 'editor') }, 'Auto layout'),
-    h('button', { type: 'button', class: BTN, onclick: () => setZoom(zoom / 1.25), 'aria-label': 'Zoom out' }, '−'),
-    h('button', { type: 'button', class: BTN, onclick: () => setZoom(zoom * 1.25), 'aria-label': 'Zoom in' }, '+'),
-    h('button', { type: 'button', class: BTN, onclick: () => fit() }, 'Fit'),
-    h('button', { type: 'button', class: BTN, onclick: () => void copyLink() }, 'Copy link'),
-    h('button', { type: 'button', class: BTN, onclick: () => exportJson() }, 'Export JSON'),
-    h('label', { for: 'flow-import', class: `${BTN} cursor-pointer` }, 'Import JSON'), importInput,
-    runInfo);
+    h('span', { class: 'flex-1 hidden lg:block' }),
+    libToggle, inspToggle,
+    h('button', { type: 'button', class: IBTN, 'aria-label': 'Switch the theme', title: 'Light or dark (T)', 'data-flow-theme': true, onclick: () => opt.toggleTheme?.() }, icon('theme')),
+    shareBtn);
+  const topbar = h('header', { class: `relative flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2 py-1.5 border-b ${PANEL}`, 'data-flow-topbar': true },
+    h('a', { href: '#/', class: `${IBTN} text-primary-600 dark:text-primary-400`, 'aria-label': 'algoglyph collection', title: 'The collection' }, logo()),
+    h('nav', { 'aria-label': 'Breadcrumb', class: 'flex-1 min-w-0 lg:flex-none' },
+      h('ol', { class: 'flex items-center gap-1.5 text-sm whitespace-nowrap' },
+        h('li', { class: 'hidden md:block' }, h('a', { href: '#/', class: `${MUTED} hover:text-gray-900 dark:hover:text-white` }, 'algoglyph')),
+        h('li', { class: `hidden md:block ${MUTED}`, 'aria-hidden': 'true' }, '/'),
+        h('li', { class: 'hidden md:block' }, h('span', { class: MUTED }, 'Flow')),
+        h('li', { class: `hidden md:block ${MUTED}`, 'aria-hidden': 'true' }, '/'),
+        h('li', { class: 'min-w-0' }, h('h1', { id: 'flow-title', class: 'text-sm font-semibold truncate text-gray-900 dark:text-white' }, 'Flow Manager')))),
+    tools, shareMenu, importInput,
+    runBtn, stopBtn,
+    h('button', { type: 'button', class: IBTN, 'aria-label': 'Leave the studio', title: 'Leave the studio (Esc)', 'data-flow-leave': true, onclick: () => leave() }, icon('close')));
 
-  const search = h('input', { type: 'search', id: 'flow-search', class: INPUT, placeholder: 'Search nodes', oninput: () => renderPalette() });
-  const paletteList = h('div', { class: 'mt-3 space-y-4 max-h-72 2xl:max-h-[34rem] overflow-y-auto', tabindex: 0, role: 'region', 'aria-label': 'Node list' });
-  const paletteCard = h('section', { class: `${CARD} p-4`, 'aria-labelledby': 'flow-palette-title' },
-    h('h2', { id: 'flow-palette-title', class: 'mb-3 text-base font-semibold text-gray-900 dark:text-white' }, 'Nodes'),
-    h('label', { for: 'flow-search', class: 'sr-only' }, 'Search nodes'), search, paletteList);
+  // ---- the block library ---------------------------------------------------------------------------
+  const search = h('input', {
+    type: 'search', id: 'flow-search', class: `${SINPUT} ps-9 pe-12`, placeholder: 'Search blocks', autocomplete: 'off',
+    oninput: () => renderPalette(),
+  });
+  const paletteList = h('div', { class: 'space-y-3', 'data-flow-library': true });
+  const libCount = h('span', { class: `text-xs ${MUTED}`, 'data-flow-library-count': true });
+  const coverageCard = coveragePanel();
+  const libraryPane = h('aside', { id: 'flow-library', 'aria-labelledby': 'flow-library-title', 'data-flow-pane': 'library', class: paneClass('left') },
+    h('div', { class: 'flex items-center gap-2 px-3 pt-3' },
+      icon('library', 'w-4 h-4 text-cyan-700 dark:text-cyan-300'),
+      h('h2', { id: 'flow-library-title', class: `${H2} flex-1` }, 'Block Library'), libCount,
+      h('button', { type: 'button', class: `${SBTN} lg:hidden`, 'aria-label': 'Close the library', onclick: () => closeDrawers() }, icon('close'))),
+    h('div', { class: 'relative px-3 py-2' },
+      h('label', { for: 'flow-search', class: 'sr-only' }, 'Search blocks'),
+      h('span', { class: 'absolute inset-y-0 flex items-center pointer-events-none start-5 text-gray-500 dark:text-gray-400' }, icon('search')),
+      search,
+      h('kbd', { class: 'absolute hidden px-1.5 text-[11px] font-mono -translate-y-1/2 border rounded sm:block end-5 top-1/2 text-gray-600 border-gray-300 dark:text-gray-400 dark:border-studio-line' }, '⌘K')),
+    h('div', { class: 'flex-1 min-h-0 px-2 pb-3 overflow-y-auto', tabindex: 0, role: 'region', 'aria-label': 'Blocks' }, paletteList, coverageCard));
 
+  // ---- canvas ------------------------------------------------------------------------------------
   const edgesSvg = s('svg', { class: 'absolute inset-0 pointer-events-none', 'aria-hidden': 'true' });
   const nodeLayer = h('div', { class: 'absolute inset-0' });
   const inner = h('div', { class: 'relative origin-top-left' }, edgesSvg as unknown as Node, nodeLayer);
   const canvas = h('div', {
-    class: 'order-first 2xl:order-none md:col-span-2 2xl:col-span-1 relative overflow-auto h-[30rem] lg:h-[40rem] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 touch-pan-x touch-pan-y',
+    class: 'flow-canvas absolute inset-0 overflow-auto touch-pan-x touch-pan-y',
     role: 'region', 'aria-label': 'Graph canvas', tabindex: 0, 'data-flow-canvas': true,
   }, inner);
-  const inspector = h('section', { class: `${CARD} p-4`, 'aria-labelledby': 'flow-inspector-title', 'data-flow-inspector': true });
+  const zoomOut = h('output', { class: `w-12 text-center text-xs font-mono tabular-nums ${MUTED}`, 'data-flow-zoom': true, 'aria-label': 'Zoom' }, '100%');
+  const stats = h('span', { class: `hidden sm:inline text-xs ${MUTED}`, 'data-flow-stats': true });
+  const docTab = h('span', { class: 'inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-md truncate max-w-[14rem] bg-gray-100 text-gray-900 dark:bg-studio-raised dark:text-white', 'data-flow-doc': true });
+  const canvasHead = h('div', { class: `flex flex-wrap items-center gap-2 px-2 py-1 border-b ${PANEL}` },
+    docTab, h('span', { class: `hidden sm:inline text-xs ${MUTED}` }, 'Typed DAG'), stats,
+    h('span', { class: 'flex-1' }),
+    h('button', { type: 'button', class: SBTN, 'aria-label': 'Auto layout', title: 'Auto layout', 'data-flow-layout': true, onclick: () => dispatch({ type: 'graph.load', doc: layout(store.graph, reg) }, 'editor') }, icon('layout')),
+    h('button', { type: 'button', class: SBTN, 'aria-label': 'Zoom out', title: 'Zoom out', 'data-flow-zoom-out': true, onclick: () => setZoom(zoom / 1.25) }, icon('minus')),
+    zoomOut,
+    h('button', { type: 'button', class: SBTN, 'aria-label': 'Zoom in', title: 'Zoom in', 'data-flow-zoom-in': true, onclick: () => setZoom(zoom * 1.25) }, icon('plus')),
+    h('button', { type: 'button', class: SBTN, 'aria-label': 'Fit', title: 'Fit the graph', 'data-flow-fit': true, onclick: () => fit() }, icon('fit')));
+  const mini = s('svg', { class: 'w-full h-full', role: 'img', 'aria-label': 'Minimap' });
+  const minimap = h('div', {
+    class: `absolute hidden md:block bottom-3 end-3 w-44 h-28 rounded-md border shadow-sm overflow-hidden cursor-pointer ${PANEL}`,
+    'data-flow-minimap': true, title: 'Minimap: click to move the view there',
+  }, mini as unknown as Node);
+  const canvasWrap = h('div', { class: 'relative h-[60vh] min-h-80 shrink-0 lg:h-auto lg:min-h-0 lg:flex-1 lg:shrink' }, canvas, minimap);
 
-  const coverageCard = coveragePanel();
+  // ---- dock: results and log -----------------------------------------------------------------------
+  const resultsRow = h('div', { class: 'flex gap-3 p-3 overflow-x-auto', 'data-flow-results': true });
+  const logList = h('ol', { class: 'p-2 space-y-0.5 font-mono text-xs', 'data-flow-log-events': true });
+  const resultsTab = h('button', { type: 'button', role: 'tab', id: 'flow-dock-results-tab', 'aria-controls': 'flow-dock-results', class: TAB, 'data-flow-tab': 'results' }, 'Results');
+  const logTab = h('button', { type: 'button', role: 'tab', id: 'flow-dock-log-tab', 'aria-controls': 'flow-dock-log', class: TAB, 'data-flow-tab': 'log' }, 'Log');
+  const resultsPanel = h('div', { id: 'flow-dock-results', role: 'tabpanel', 'aria-labelledby': 'flow-dock-results-tab', class: 'h-full overflow-y-auto' }, resultsRow);
+  const logPanel = h('div', { id: 'flow-dock-log', role: 'tabpanel', 'aria-labelledby': 'flow-dock-log-tab', class: 'hidden h-full max-h-72 lg:max-h-none overflow-y-auto', tabindex: 0 }, logList);
+  const dockBody = h('div', { id: 'flow-dock-body', class: 'lg:flex-1 lg:min-h-0' }, resultsPanel, logPanel);
+  const dockToggle = h('button', { type: 'button', class: SBTN, 'aria-label': 'Hide the results dock', 'aria-expanded': 'true', 'aria-controls': 'flow-dock-body', 'data-flow-dock-toggle': true, onclick: () => toggleDock() }, icon('dock'));
+  const dockTablist = h('div', { role: 'tablist', 'aria-label': 'Dock', class: 'flex flex-1 gap-1', 'data-flow-dock-tabs': true }, resultsTab, logTab);
+  const dock = h('section', { class: `flex flex-col border-t ${PANEL} lg:h-72 shrink-0`, 'aria-label': 'Results and log', 'data-flow-dock': true },
+    h('div', { class: 'flex items-center gap-1 px-2 border-b border-gray-200 dark:border-studio-line' }, dockTablist, dockToggle),
+    dockBody);
+
+  // ---- inspector -----------------------------------------------------------------------------------
+  const inspector = h('div', { class: 'flex-1 min-h-0 p-3 overflow-y-auto', 'data-flow-inspector': true });
+  const inspectorPane = h('aside', { id: 'flow-inspector', 'aria-label': 'Inspector', 'data-flow-pane': 'inspector', class: paneClass('right') }, inspector);
+
+  // ---- rail, body, status bar ----------------------------------------------------------------------
+  const rail = h('nav', { 'aria-label': 'Studio screens', class: `hidden sm:flex flex-col items-center gap-1 w-12 py-2 border-r shrink-0 ${PANEL}` },
+    ...SCREENS.map((sc) => h('a', {
+      href: sc.href, title: sc.label, 'aria-label': sc.label, ...(sc.current ? { 'aria-current': 'page' } : {}),
+      class: `${IBTN} ${sc.current ? 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' : ''}`,
+    }, icon(sc.icon, 'w-5 h-5'))));
+  const backdrop = h('div', { class: 'absolute inset-0 z-20 hidden bg-gray-900/50 lg:hidden', 'aria-hidden': 'true', 'data-flow-backdrop': true, onclick: () => closeDrawers() });
+  const center = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0 overflow-y-auto lg:overflow-hidden', 'data-flow-center': true }, canvasHead, canvasWrap, dock);
+  const body = h('div', { class: 'relative flex flex-1 min-h-0 overflow-hidden' }, rail, libraryPane, center, inspectorPane, backdrop);
+  const statusBar = h('footer', { class: `flex flex-wrap items-center gap-x-3 px-3 py-1 min-h-7 text-xs border-t ${PANEL}` }, status, runInfo);
 
   // A refused link is an alert that stays until the reader dismisses it. Nothing runs and the
   // address bar keeps the link until they act: it is theirs to read, correct or send back.
   const refusedBox: HTMLElement | null = refusal ? h('div', {
     role: 'alert', 'data-flow-refused': true, 'data-refused': 'true',
-    class: 'flex flex-wrap items-center gap-3 p-4 mb-4 text-sm text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800',
+    class: 'flex flex-wrap items-center gap-3 px-4 py-3 text-sm text-red-800 border-b border-red-300 bg-red-50 dark:bg-studio-panel dark:text-red-300 dark:border-red-800',
   },
   h('p', { class: 'flex-1 min-w-48 break-words' },
     `This link was refused: ${refusal}. Nothing from it was opened or run, and the address bar still holds it. The first example is on the canvas and has not run.`),
   h('button', { type: 'button', class: BTN, 'data-flow-refused-run': true, onclick: () => void execute() }, 'Run the first example'),
   h('button', { type: 'button', class: BTN, 'data-flow-refused-dismiss': true, onclick: () => refusedBox?.remove() }, 'Dismiss')) : null;
 
-  const root = h('div', { class: 'flow-studio', 'data-flow': true },
-    ...(refusedBox ? [refusedBox] : []), toolbar, status,
-    h('div', { class: 'grid gap-4 md:grid-cols-2 2xl:grid-cols-[15rem_minmax(0,1fr)_19rem] items-start' }, paletteCard, canvas, inspector),
-    coverageCard);
+  const root = h('div', { class: 'flow-studio flex flex-col h-full min-h-0 text-gray-900 bg-gray-50 dark:text-gray-100 dark:bg-studio-ground', 'data-flow': true },
+    topbar, ...(refusedBox ? [refusedBox] : []), body, statusBar);
   host.replaceChildren(root);
+
+  const share = new Dropdown(shareMenu, shareBtn, {
+    placement: 'bottom-end', onShow: () => { shareUrl.value = linkUrl(); },
+  }, { id: 'flow-share-menu', override: true });
+  const dockTabs = new Tabs(dockTablist, [
+    { id: 'results', triggerEl: resultsTab, targetEl: resultsPanel },
+    { id: 'log', triggerEl: logTab, targetEl: logPanel },
+  ], { defaultTabId: 'results', activeClasses: TAB_ON, inactiveClasses: TAB_OFF, onShow: (t) => roving(t as unknown as TabsLike) }, { id: 'flow-dock-tabs', override: true });
+  arrowKeys(dockTablist, dockTabs as unknown as TabsLike);
+
+  function logo(): Node {
+    const svg = s('svg', { viewBox: '0 0 32 32', class: 'w-6 h-6', 'aria-hidden': 'true' });
+    for (const [x, y, w, hh] of [[6, 18, 3, 8], [11, 12, 3, 14], [16, 15, 3, 11], [21, 7, 3, 19]]) {
+      svg.append(s('rect', { x, y, width: w, height: hh, rx: 1, fill: 'currentColor' }));
+    }
+    return svg as unknown as Node;
+  }
+
+  function paneClass(side: 'left' | 'right'): string {
+    const edge = side === 'left' ? 'left-0 border-r w-72 -translate-x-full' : 'right-0 border-l w-80 translate-x-full';
+    return `absolute inset-y-0 z-30 flex flex-col min-h-0 max-w-[85vw] shadow-xl transition-transform invisible ${edge} ${PANEL} lg:static lg:z-auto lg:translate-x-0 lg:visible lg:shadow-none`;
+  }
+
+  // ---- panes: columns from 1024 px, drawers below ------------------------------------------------
+  const panes: Record<PaneName, { el: HTMLElement; toggle: HTMLElement; wideOpen: boolean; narrowOpen: boolean }> = {
+    library: { el: libraryPane, toggle: libToggle, wideOpen: true, narrowOpen: false },
+    inspector: { el: inspectorPane, toggle: inspToggle, wideOpen: true, narrowOpen: false },
+  };
+  function applyPanes() {
+    for (const [name, p] of Object.entries(panes) as [PaneName, typeof panes.library][]) {
+      p.el.classList.toggle('lg:hidden', !p.wideOpen);
+      p.el.classList.toggle(name === 'library' ? '-translate-x-full' : 'translate-x-full', !p.narrowOpen);
+      p.el.classList.toggle('invisible', !p.narrowOpen);
+      const open = wide.matches ? p.wideOpen : p.narrowOpen;
+      p.toggle.setAttribute('aria-expanded', String(open));
+      p.el.dataset.open = String(open);
+    }
+    backdrop.classList.toggle('hidden', !(panes.library.narrowOpen || panes.inspector.narrowOpen));
+  }
+  function togglePane(name: PaneName, force?: boolean, focus = true) {
+    const p = panes[name];
+    if (wide.matches) p.wideOpen = force ?? !p.wideOpen;
+    else {
+      const open = force ?? !p.narrowOpen;
+      for (const o of Object.values(panes)) o.narrowOpen = false;
+      p.narrowOpen = open;
+    }
+    applyPanes();
+    if (focus && p.el.dataset.open === 'true' && name === 'library') requestAnimationFrame(() => search.focus());
+    requestAnimationFrame(() => renderMinimap());
+  }
+  function closeDrawers(): boolean {
+    const was = panes.library.narrowOpen || panes.inspector.narrowOpen;
+    panes.library.narrowOpen = false;
+    panes.inspector.narrowOpen = false;
+    applyPanes();
+    return was;
+  }
+  const onWide = () => { applyPanes(); renderMinimap(); };
+  wide.addEventListener('change', onWide);
+
+  let dockOpen = true;
+  function toggleDock() {
+    dockOpen = !dockOpen;
+    dockBody.classList.toggle('hidden', !dockOpen);
+    dock.classList.toggle('lg:h-72', dockOpen);
+    dockToggle.setAttribute('aria-expanded', String(dockOpen));
+    dockToggle.setAttribute('aria-label', dockOpen ? 'Hide the results dock' : 'Show the results dock');
+    requestAnimationFrame(() => renderMinimap());
+  }
+
+  /** Roving focus over a Flowbite tablist: only the selected tab is in the tab order. */
+  function roving(t: TabsLike) {
+    const active = t.getActiveTab();
+    for (const b of (active.triggerEl.parentElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')) {
+      b.tabIndex = b === active.triggerEl ? 0 : -1;
+    }
+  }
+  function arrowKeys(list: HTMLElement, t: TabsLike) {
+    list.addEventListener('keydown', (e) => {
+      const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
+      const i = tabs.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return;
+      const next = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
+        : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+      if (next < 0) return;
+      e.preventDefault();
+      t.show(tabs[next].dataset.flowTab as string);
+      tabs[next].focus();
+    });
+  }
 
   // ---- catalogue coverage (derived on each open, never stored) ---------------------------------
   function coveragePanel(): HTMLElement {
     const rows = coverage(DECLARED, ADAPTERS);
     const t = tally(rows);
     const list = h('ul', { class: 'space-y-1 text-sm', 'data-flow-coverage-list': true });
-    const scroller = h('div', { class: 'mt-3 max-h-96 overflow-y-auto', tabindex: 0, role: 'region', 'aria-label': 'Entries by level' }, list);
-    const filter = h('select', { id: 'flow-coverage-level', class: `${INPUT} w-auto`, onchange: () => fill() },
+    const scroller = h('div', { class: 'mt-3 max-h-80 overflow-y-auto', tabindex: 0, role: 'region', 'aria-label': 'Entries by level' }, list);
+    const filter = h('select', { id: 'flow-coverage-level', class: `${SINPUT} w-auto`, onchange: () => fill() },
       ...(['inferred', 'derived', 'declared'] as Level[]).map((l) => h('option', { value: l }, `${l[0].toUpperCase()}${l.slice(1)} (${t[l]})`)));
     function fill() {
       const level = filter.value as Level;
-      list.replaceChildren(...rows.filter((r) => r.level === level).map((r) => h('li', { class: 'py-1 border-b border-gray-100 dark:border-gray-700', 'data-flow-coverage': r.level },
-        h('a', { href: `#/p/${r.id}`, class: 'font-medium text-primary-700 hover:underline dark:text-primary-500' }, r.title),
-        h('span', { class: 'ms-2 text-xs text-gray-600 dark:text-gray-400' }, `${r.engine} engine`),
+      list.replaceChildren(...rows.filter((r) => r.level === level).map((r) => h('li', { class: 'py-1 border-b border-gray-100 dark:border-studio-line', 'data-flow-coverage': r.level },
+        h('a', { href: `#/p/${r.id}`, class: 'font-medium text-violet-700 hover:underline dark:text-violet-300' }, r.title),
+        h('span', { class: `ms-2 text-xs ${MUTED}` }, `${r.engine} engine`),
         h('span', { class: 'block text-xs text-gray-700 dark:text-gray-300' }, r.node ? `${r.reason} (node ${r.node})` : r.reason),
-        r.proposal ? h('span', { class: 'block text-xs text-gray-600 dark:text-gray-400' }, `Proposed: ${r.proposal}`) : '')));
+        r.proposal ? h('span', { class: `block text-xs ${MUTED}` }, `Proposed: ${r.proposal}`) : '')));
     }
-    const details = h('details', { class: `${CARD} p-4 mt-4`, 'data-flow-coverage-panel': true, ontoggle: () => { if (details.open && !list.childElementCount) fill(); } },
-      h('summary', { class: 'cursor-pointer text-base font-semibold text-gray-900 dark:text-white' }, 'Catalogue coverage'),
-      h('p', { class: 'mt-2 text-sm text-gray-700 dark:text-gray-300' },
+    const details = h('details', { class: 'p-3 mt-4 border rounded-lg border-gray-200 dark:border-studio-line', 'data-flow-coverage-panel': true, ontoggle: () => { if (details.open && !list.childElementCount) fill(); } },
+      h('summary', { class: `cursor-pointer ${H2}` }, 'Catalogue coverage'),
+      h('p', { class: 'mt-2 text-xs text-gray-700 dark:text-gray-300' },
         'Every live entry of the catalogue, at the level the flow can run it. Nodes are derived from the catalogue by one adapter per engine; an entry no adapter runs is inferred, with the reason.'),
-      h('ul', { class: 'mt-2 flex flex-wrap gap-2' }, ...(['declared', 'derived', 'inferred'] as Level[]).map((l) =>
+      h('ul', { class: 'flex flex-wrap gap-2 mt-2' }, ...(['declared', 'derived', 'inferred'] as Level[]).map((l) =>
         h('li', { class: `text-xs font-medium px-2 py-0.5 rounded-sm ${LEVEL[l]}`, title: LEVEL_TEXT[l], 'data-flow-tally': l }, `${l}: ${t[l]}`))),
-      h('div', { class: 'mt-3 flex items-center gap-2' }, h('label', { for: 'flow-coverage-level', class: 'text-sm font-medium text-gray-900 dark:text-white' }, 'Level'), filter),
+      h('div', { class: 'flex items-center gap-2 mt-3' }, h('label', { for: 'flow-coverage-level', class: 'text-sm font-medium text-gray-900 dark:text-white' }, 'Level'), filter),
       scroller);
     return details;
   }
@@ -205,9 +497,12 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     redoBtn.disabled = !store.canRedo;
     const structural = !(c.intent.startsWith('node.intent') || c.intent === 'param.set');
     if (structural) renderGraph();
-    else renderEdges();
+    else { renderEdges(); renderSubtitles(); }
+    if (c.intent !== 'node.move') pushLog([{ level: 'info', text: `Change #${c.revision}: ${c.intent} from the ${c.origin}` }]);
     if (store.computeRevision === c.revision) void execute();
-    renderInspector();
+    // a field the reader is editing is synced in place, never rebuilt under them
+    if (c.intent === 'param.set') syncInspector();
+    else renderInspector();
     window.clearTimeout(linkTimer);
     linkTimer = window.setTimeout(() => opt.writeLink(encodeLink(store.graph, reg).query), 300);
   });
@@ -219,18 +514,38 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     if (inFlight) { pending = true; runtime.cancel(); }
     const t0 = performance.now();
     const doc = store.graph;
+    const rev = store.revision;
+    stopBtn.disabled = false;
     const job = (async () => {
       const x = await runtime.run(doc);
       if (!x || disposed || doc !== store.graph) return;
       exec = x;
       runMs = performance.now() - t0;
+      pushLog(runLines(x, rev, runMs));
       renderResults();
       judgeClaim(doc, x);
     })();
     inFlight = job;
     await job;
-    if (inFlight === job) inFlight = null;
+    if (inFlight === job) { inFlight = null; stopBtn.disabled = true; }
     if (pending && !inFlight) { pending = false; void execute(); }
+  }
+
+  /** Run: every node executes again, nothing reused (the runtime forgets its cache first). */
+  function runAll() {
+    runtime.clear();
+    pushLog([{ level: 'info', text: `Run requested: every node of revision ${store.revision} runs again` }]);
+    void execute();
+  }
+
+  function stopRun() {
+    if (!inFlight) return;
+    pending = false;
+    runtime.cancel();
+    inFlight = null;
+    stopBtn.disabled = true;
+    pushLog([{ level: 'wait', text: 'Stopped: the run in flight was cancelled and its results dropped' }]);
+    status.textContent = 'Stopped.';
   }
 
   /**
@@ -250,41 +565,92 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     if (a.level === 'verified' || first.ok === false && !/not attached/.test(first.text)) claim = null;
   }
 
-  // ---- palette ---------------------------------------------------------------------------------
-  function renderPalette() {
-    const term = search.value.trim().toLowerCase();
-    const groups: Category[] = ['provider', 'processor', 'sink'];
-    paletteList.replaceChildren(...groups.map((g) => {
-      const defs = [...reg.values()].filter((d) => d.category === g && `${d.title} ${d.summary}`.toLowerCase().includes(term));
-      if (!defs.length) return '';
-      return h('div', {},
-        h('h3', { class: 'mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400' }, CAT[g]),
-        h('ul', { class: 'space-y-2' }, ...defs.map((d) => h('li', {},
-          h('button', {
-            type: 'button', class: 'w-full p-2 text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700',
-            onclick: () => addNode(d), 'data-flow-add': d.type,
-          },
-          h('span', { class: 'block text-sm font-medium text-gray-900 dark:text-white' }, h('span', { class: 'sr-only' }, 'Add '), d.title),
-          h('span', { class: 'block text-xs text-gray-600 dark:text-gray-400' }, d.summary),
-          d.origin ? h('span', { class: `mt-1 inline-block text-xs font-medium px-2 py-0.5 rounded-sm ${LEVEL.derived}`, 'data-flow-derived': d.origin.entries.length },
-            `Derived from the catalogue: ${d.origin.entries.length} kernels`) : '')))));
-    }));
+  // ---- the log: the runtime's own events -----------------------------------------------------------
+  const LOG_CAP = 300;
+  function pushLog(lines: LogLine[]) {
+    const at = new Date().toLocaleTimeString('en-GB');
+    for (const l of lines) {
+      logList.append(h('li', { class: 'flex items-start gap-2 px-1 py-0.5 rounded hover:bg-gray-100 dark:hover:bg-studio-raised', 'data-level': l.level, ...(l.node ? { 'data-node-ref': l.node } : {}) },
+        h('span', { class: `mt-1 w-2 h-2 shrink-0 rounded-full ${LOG_DOT[l.level]}`, 'aria-hidden': 'true' }),
+        h('span', { class: 'sr-only' }, `${LOG_WORD[l.level]}: `),
+        h('span', { class: 'flex-1 min-w-0 text-gray-800 break-words dark:text-gray-200' }, l.text),
+        h('time', { class: `shrink-0 ${MUTED}` }, at)));
+    }
+    while (logList.childElementCount > LOG_CAP) logList.firstElementChild?.remove();
+    logPanel.scrollTop = logPanel.scrollHeight;
   }
 
-  function addNode(d: AnyNodeDef) {
+  // ---- library -------------------------------------------------------------------------------------
+  function renderPalette() {
+    const term = search.value.trim();
+    const lib = library(reg, term, [], titleOf);
+    libCount.textContent = term ? `${lib.shown} of ${lib.total}` : `${lib.total} blocks`;
+    paletteList.replaceChildren(...lib.groups.map((g) => {
+      if (!g.items.length) return '';
+      const open = !collapsed.has(g.category) || Boolean(term);
+      const listId = `flow-group-${g.category}`;
+      return h('section', { 'data-flow-group': g.category },
+        h('h3', {}, h('button', {
+          type: 'button', class: 'flex items-center w-full gap-1.5 px-1 py-1 text-xs font-semibold tracking-wide text-gray-700 uppercase rounded hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-violet-500',
+          'aria-expanded': String(open), 'aria-controls': listId,
+          onclick: () => { if (collapsed.has(g.category)) collapsed.delete(g.category); else collapsed.add(g.category); renderPalette(); },
+        }, icon('chevron', `w-3 h-3 transition-transform ${open ? 'rotate-90' : ''}`), `${g.title} (${g.items.length})`)),
+        h('ul', { id: listId, class: `mt-1 space-y-1 ${open ? '' : 'hidden'}` }, ...g.items.map((it) => h('li', {}, libraryButton(it)))));
+    }), lib.shown ? '' : h('p', { class: `px-1 text-sm ${MUTED}` }, `No block matches “${term}”.`));
+  }
+
+  function libraryButton(it: LibraryItem): HTMLElement {
+    const d = reg.get(it.type) as AnyNodeDef;
+    return h('button', {
+      type: 'button', draggable: 'true', 'data-flow-add': it.type,
+      class: 'flex items-start w-full gap-2.5 p-2 text-left border border-transparent rounded-lg hover:bg-gray-100 hover:border-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:hover:bg-studio-raised dark:hover:border-studio-line',
+      onclick: () => addNode(d),
+      ondragstart: (e: Event) => {
+        const dt = (e as DragEvent).dataTransfer;
+        if (!dt) return;
+        dt.setData('application/x-algoglyph-node', it.type);
+        dt.setData('text/plain', it.title);
+        dt.effectAllowed = 'copy';
+      },
+    },
+    tile(it.glyph),
+    h('span', { class: 'min-w-0' },
+      h('span', { class: 'block text-sm font-medium text-gray-900 dark:text-white' }, h('span', { class: 'sr-only' }, 'Add '), it.title),
+      h('span', { class: `block text-xs line-clamp-2 ${MUTED}` }, it.summary),
+      it.kernels ? h('span', { class: `mt-1 inline-block text-xs font-medium px-2 py-0.5 rounded-sm ${LEVEL.derived}`, 'data-flow-derived': it.kernels },
+        `Derived from the catalogue: ${it.kernels} kernels`) : '',
+      it.match ? h('span', { class: 'block mt-1 text-xs text-violet-700 dark:text-violet-300', 'data-flow-match': true }, `Runs ${it.match}`) : ''));
+  }
+
+  function addNode(d: AnyNodeDef, at?: [number, number]) {
     let k = 1;
     while (store.graph.nodes.some((n) => n.id === `${d.type}${k === 1 ? '' : `-${k}`}`)) k++;
     const id = `${d.type}${k === 1 ? '' : `-${k}`}`;
     const right = Math.max(24, ...store.graph.nodes.map((n) => n.at[0] + NODE_W + 72));
     const top = Math.min(...store.graph.nodes.map((n) => n.at[1]), 24);
-    const n = { ...instance(reg, id, d.type), at: [right, top] as [number, number] };
+    const pos: [number, number] = at ?? [right, top];
+    const n = { ...instance(reg, id, d.type), at: pos };
     if (dispatch({ type: 'node.add', node: n }, 'editor', undefined, `${d.title} added as ${id}.`).ok) {
-      selected = id;
-      renderGraph();
-      renderInspector();
-      canvas.scrollTo({ left: right * zoom - 40, top: 0 });
+      if (!wide.matches) closeDrawers();
+      select(id);
+      if (!at) canvas.scrollTo({ left: pos[0] * zoom - 40, top: 0 });
     }
   }
+
+  // drop a block from the library onto the canvas, where it was dropped
+  canvas.addEventListener('dragover', (e) => {
+    if (e.dataTransfer?.types.includes('application/x-algoglyph-node')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }
+  });
+  canvas.addEventListener('drop', (e) => {
+    const type = e.dataTransfer?.getData('application/x-algoglyph-node');
+    const d = type ? reg.get(type) : undefined;
+    if (!d) return;
+    e.preventDefault();
+    const r = inner.getBoundingClientRect();
+    const x = Math.max(0, Math.round((e.clientX - r.left) / zoom - NODE_W / 2));
+    const y = Math.max(0, Math.round((e.clientY - r.top) / zoom - HEAD / 2));
+    addNode(d, [x, y]);
+  });
 
   // ---- graph -----------------------------------------------------------------------------------
   const portY = (n: NodeInstance, i: number) => n.at[1] + HEAD + i * ROW + ROW / 2;
@@ -293,10 +659,11 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const previews = new Map<string, HTMLElement>();
   const badges = new Map<string, HTMLElement>();
   const reasons = new Map<string, HTMLElement>();
+  const subtitles = new Map<string, HTMLElement>();
 
   function bounds(): [number, number] {
     const w = Math.max(800, ...store.graph.nodes.map((n) => n.at[0] + NODE_W + 48));
-    const hgt = Math.max(560, ...store.graph.nodes.map((n) => n.at[1] + cardHeight(reg, n.type) + 48));
+    const hgt = Math.max(480, ...store.graph.nodes.map((n) => n.at[1] + cardHeight(reg, n.type) + 48));
     return [w, hgt];
   }
 
@@ -309,6 +676,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     // the scroll area follows the scaled size
     inner.style.marginRight = `${w * (zoom - 1)}px`;
     inner.style.marginBottom = `${hgt * (zoom - 1)}px`;
+    zoomOut.textContent = `${Math.round(zoom * 100)}%`;
+    renderMinimap();
   }
 
   function fit() {
@@ -335,16 +704,16 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     const label = `${dir === 'in' ? 'Input' : 'Output'} ${p.label} of ${d.title} (${n.id}), ${show(t)}${why ? `: ${why}` : ''}`;
     const ring = compat === 'ok' ? 'ring-2 ring-green-500' : compat === 'no' ? 'opacity-40' : '';
     const dot = h('span', {
-      class: `inline-block w-3 h-3 border-2 border-gray-500 dark:border-gray-300 ${p.type.kind === 'points' ? 'rotate-45' : 'rounded-full'} ${isArmed ? 'bg-primary-600' : 'bg-white dark:bg-gray-800'}`,
+      class: `inline-block w-3 h-3 border-2 ${DOT[t.kind]} ${isArmed ? 'bg-violet-500' : 'bg-white dark:bg-studio-ground'}`,
       'aria-hidden': 'true',
     });
     return h('button', {
       type: 'button',
-      class: `absolute flex items-center gap-1 h-7 text-xs text-gray-700 dark:text-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500 ${ring} ${dir === 'in' ? 'left-0 -translate-x-1.5 pr-2' : 'right-0 translate-x-1.5 pl-2 flex-row-reverse'}`,
+      class: `absolute flex items-center gap-1 h-7 text-[11px] text-gray-700 dark:text-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-violet-500 ${ring} ${dir === 'in' ? 'left-0 -translate-x-1.5 pr-2' : 'right-0 translate-x-1.5 pl-2 flex-row-reverse'}`,
       style: `top:${i * ROW}px`,
-      'aria-label': label, title: `${show(t)}${why ? ` — ${why}` : ''}`,
+      'aria-label': label, title: `${dir}:${p.id} ${show(t)}${why ? ` — ${why}` : ''}`,
       'aria-pressed': dir === 'out' ? String(Boolean(isArmed)) : undefined,
-      'data-port': `${n.id}.${p.id}`, 'data-dir': dir, 'data-compat': compat || undefined,
+      'data-port': `${n.id}.${p.id}`, 'data-dir': dir, 'data-compat': compat || undefined, 'data-kind': t.kind,
       onclick: (e: Event) => { e.stopPropagation(); onPort(n.id, p.id, dir); },
     }, dot, h('span', {}, p.label));
   }
@@ -360,8 +729,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     if (!armed) {
       const e = store.graph.edges.find((x) => x.to.node === node && x.to.port === port);
       status.textContent = e ? `${node}.${port} is fed by ${e.from.node}.${e.from.port}; remove it in the inspector.` : 'Choose an output first.';
-      selected = node;
-      renderInspector();
+      select(node);
       return;
     }
     const edge: Edge = { from: armed, to: { node, port } };
@@ -375,50 +743,73 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     nodeLayer.querySelector<HTMLElement>(`[data-port="${CSS.escape(key)}"][data-dir="${dir}"]`)?.focus();
   }
 
+  /** Select a node (null: the graph). Below 1024 px its inspector opens as a drawer. */
+  function select(id: string | null) {
+    selected = id;
+    if (id && (wide.matches ? !panes.inspector.wideOpen : !panes.inspector.narrowOpen)) togglePane('inspector', true, false);
+    renderInspector();
+    highlightSelected();
+  }
+
   function renderGraph() {
     if (disposed) return;
     const g = store.graph;
-    previews.clear(); badges.clear(); reasons.clear();
+    badges.clear(); reasons.clear(); subtitles.clear();
+    stats.textContent = `Nodes: ${g.nodes.length} · Edges: ${g.edges.length}`;
     nodeLayer.replaceChildren(...g.nodes.map((n) => {
       const d = reg.get(n.type) as AnyNodeDef;
       const rows = Math.max(d.inputs.length, d.outputs.length);
-      const badge = h('span', { class: `shrink-0 whitespace-nowrap text-xs font-medium px-2 py-0.5 rounded ${BADGE.idle}`, 'data-flow-badge': true }, 'not run');
-      const reason = h('p', { class: 'px-3 pb-2 text-xs text-gray-700 dark:text-gray-300 break-words' });
-      const preview = h('div', { class: 'px-3 pb-3' });
-      badges.set(n.id, badge); reasons.set(n.id, reason); previews.set(n.id, preview);
+      const badge = h('span', { class: `shrink-0 whitespace-nowrap text-[10px] font-medium px-1.5 py-0.5 rounded ${BADGE.idle}`, 'data-flow-badge': true }, 'not run');
+      const reason = h('p', { class: 'px-2.5 pb-2 text-[11px] leading-snug text-gray-700 dark:text-gray-300 break-words' });
+      const sub = h('span', { class: `block text-[11px] font-mono truncate ${MUTED}` }, subtitle(d, n.params, titleOf));
+      badges.set(n.id, badge); reasons.set(n.id, reason); subtitles.set(n.id, sub);
       const head = h('div', {
-        class: 'flex items-center justify-between gap-2 px-3 h-11 border-b border-gray-200 dark:border-gray-700 cursor-grab select-none',
+        class: 'flex items-center gap-2 px-2.5 h-11 border-b border-gray-200 dark:border-studio-line cursor-grab select-none',
         onpointerdown: (e: Event) => startDrag(e as PointerEvent, n.id),
       },
-      h('h3', { class: 'text-sm font-semibold text-gray-900 dark:text-white truncate' },
-        h('span', { class: 'sr-only' }, `${CAT[d.category]}: `), d.title),
+      tile(glyphOf(d), 'w-7 h-7'),
+      h('div', { class: 'flex-1 min-w-0' },
+        h('h3', { class: 'text-sm font-semibold leading-tight text-gray-900 truncate dark:text-white' },
+          h('span', { class: 'sr-only' }, `${CAT[d.category]}: `), d.title),
+        sub),
       badge);
       const card = h('section', {
-        class: `absolute ${CARD} ${selected === n.id ? 'ring-2 ring-primary-500' : ''}`,
+        class: `absolute rounded-lg border shadow-sm bg-white dark:bg-studio-raised ${selected === n.id ? SELECTED : UNSELECTED}`,
         style: `left:${n.at[0]}px;top:${n.at[1]}px;width:${NODE_W}px`,
-        'aria-label': `${d.title} (${n.id})`, 'data-node': n.id,
-        onclick: () => { selected = n.id; renderInspector(); highlightSelected(); },
+        'aria-label': `${d.title} (${n.id})`, 'data-node': n.id, ...(selected === n.id ? { 'data-selected': 'true' } : {}),
+        onclick: () => select(n.id),
       },
       head,
       h('div', { class: 'relative', style: `height:${rows * ROW + 8}px` },
         ...d.inputs.map((p, i) => portButton(n, d, p, 'in', i)),
         ...d.outputs.map((p, i) => portButton(n, d, p, 'out', i))),
-      reason, preview,
+      reason,
       h('button', {
         type: 'button', class: 'sr-only focus:not-sr-only focus:m-2 text-xs underline',
-        onclick: (e: Event) => { e.stopPropagation(); selected = n.id; renderInspector(); inspector.querySelector<HTMLElement>('h2')?.focus(); },
+        onclick: (e: Event) => { e.stopPropagation(); select(n.id); inspector.querySelector<HTMLElement>('h2')?.focus(); },
       }, `Inspect ${n.id}`));
       return card;
     }));
     setZoom(zoom);
     renderEdges();
+    renderDock();
     renderResults();
   }
 
   function highlightSelected() {
     for (const c of nodeLayer.querySelectorAll<HTMLElement>('[data-node]')) {
-      c.classList.toggle('ring-2', c.dataset.node === selected);
-      c.classList.toggle('ring-primary-500', c.dataset.node === selected);
+      const on = c.dataset.node === selected;
+      for (const k of SELECTED.split(' ')) c.classList.toggle(k, on);
+      for (const k of UNSELECTED.split(' ')) c.classList.toggle(k, !on);
+      if (on) c.dataset.selected = 'true'; else delete c.dataset.selected;
+    }
+    renderMinimap();
+  }
+
+  function renderSubtitles() {
+    for (const n of store.graph.nodes) {
+      const el = subtitles.get(n.id);
+      if (el) el.textContent = subtitle(reg.get(n.type) as AnyNodeDef, n.params, titleOf);
     }
   }
 
@@ -439,15 +830,45 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const dx = Math.max(40, Math.abs(x2 - x1) / 2);
       const up = exec?.nodes.get(e.from.node)?.status;
       const kind = types.get(e.from.node)?.[e.from.port]?.kind ?? 'series';
-      const path = s('path', {
+      return s('path', {
         d: `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`,
         fill: 'none', 'stroke-width': 2, 'stroke-dasharray': DASH[kind],
-        class: up === 'error' || up === 'blocked' ? 'stroke-red-500' : 'stroke-gray-500 dark:stroke-gray-400',
+        class: up === 'error' || up === 'blocked' ? 'stroke-red-500' : STROKE[kind],
         'data-edge': edgeKey(e),
       });
-      return path;
     }));
   }
+
+  // the minimap: every card as a rectangle and the visible part of the canvas, in graph units
+  function renderMinimap() {
+    if (disposed || !minimap.isConnected) return;
+    const nodes = store.graph.nodes.map((n) => ({ id: n.id, at: n.at, w: NODE_W, h: cardHeight(reg, n.type) }));
+    const view = { x: canvas.scrollLeft / zoom, y: canvas.scrollTop / zoom, w: canvas.clientWidth / zoom, h: canvas.clientHeight / zoom };
+    const box = minimapBox(nodes, view);
+    const pad = 24;
+    mini.setAttribute('viewBox', `${box.x - pad} ${box.y - pad} ${box.w + 2 * pad} ${box.h + 2 * pad}`);
+    mini.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    mini.replaceChildren(
+      ...nodes.map((n) => s('rect', {
+        x: n.at[0], y: n.at[1], width: n.w, height: n.h, rx: 12,
+        class: n.id === selected ? 'fill-violet-500' : 'fill-gray-300 dark:fill-slate-600', 'data-mini-node': n.id,
+      })),
+      s('rect', {
+        x: view.x, y: view.y, width: view.w, height: view.h, fill: 'none', 'stroke-width': 8, rx: 8,
+        class: 'stroke-cyan-600 dark:stroke-cyan-400', 'data-mini-view': 'true',
+      }));
+    mini.setAttribute('aria-label', `Minimap of ${nodes.length} node(s); the outlined frame is the part of the canvas in view`);
+  }
+  minimap.addEventListener('click', (e) => {
+    const m = mini.getScreenCTM();
+    if (!m) return;
+    const g = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    canvas.scrollTo({ left: g.x * zoom - canvas.clientWidth / 2, top: g.y * zoom - canvas.clientHeight / 2 });
+  });
+  let miniRaf = 0;
+  canvas.addEventListener('scroll', () => {
+    if (!miniRaf) miniRaf = requestAnimationFrame(() => { miniRaf = 0; renderMinimap(); });
+  });
 
   let drag: { id: string; dx: number; dy: number; el: HTMLElement } | null = null;
   function startDrag(e: PointerEvent, id: string) {
@@ -477,10 +898,29 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     window.addEventListener('pointerup', up);
   }
 
-  // ---- results: badges, reasons and the renderer adapters ------------------------------------
+  // ---- results: badges, reasons and the renderer adapters in the dock -----------------------------
   function inputValue(node: string, port: string): Value | undefined {
     const e = store.graph.edges.find((x) => x.to.node === node && x.to.port === port);
     return e ? exec?.nodes.get(e.from.node)?.outputs[e.from.port] : undefined;
+  }
+
+  /** One card per view in the graph, in the order the graph lists them. */
+  function renderDock() {
+    previews.clear();
+    const views = store.graph.nodes.filter((n) => reg.get(n.type)?.view);
+    resultsRow.replaceChildren(...views.map((n) => {
+      const d = reg.get(n.type) as AnyNodeDef;
+      const pv = h('div', { class: 'mt-2' });
+      previews.set(n.id, pv);
+      return h('article', {
+        class: `shrink-0 ${d.view === 'chart' ? 'w-80' : 'w-64'} p-3 rounded-lg border ${PANEL} dark:bg-studio-raised`,
+        'aria-label': `${d.title} (${n.id})`, 'data-flow-preview': n.id,
+      },
+      h('header', { class: 'flex items-center gap-2' }, tile(glyphOf(d), 'w-6 h-6'),
+        h('h3', { class: `${H2} flex-1 truncate` }, d.title),
+        h('button', { type: 'button', class: `text-xs font-mono ${MUTED} hover:underline`, 'aria-label': `Select ${n.id} on the canvas`, onclick: () => select(n.id) }, n.id)),
+      pv);
+    }), views.length ? '' : h('p', { class: `p-2 text-sm ${MUTED}` }, 'This graph has no view yet: add one from Views in the library to see its result here.'));
   }
 
   function renderResults() {
@@ -494,7 +934,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const reason = reasons.get(n.id);
       if (badge) {
         const st = t?.status ?? 'idle';
-        badge.className = `shrink-0 whitespace-nowrap text-xs font-medium px-2 py-0.5 rounded ${BADGE[st]}`;
+        badge.className = `shrink-0 whitespace-nowrap text-[10px] font-medium px-1.5 py-0.5 rounded ${BADGE[st]}`;
         badge.textContent = !t ? 'not run' : t.status === 'done' ? (t.cached ? 'reused' : `ran ${t.ms.toFixed(1)} ms`) : t.status;
         badge.dataset.status = st;
       }
@@ -502,7 +942,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const d = reg.get(n.type) as AnyNodeDef;
       const pv = previews.get(n.id);
       if (!pv || !d.view) continue;
-      if (t?.status !== 'done') { pv.replaceChildren(); continue; }
+      if (t?.status !== 'done') { pv.replaceChildren(h('p', { class: `text-xs ${MUTED}`, 'data-flow-pending': true }, t ? `${t.status}: ${t.reason}` : 'Not run yet.')); continue; }
+      pv.querySelector('[data-flow-pending]')?.remove();
       if (d.view === 'chart') void drawChart(n, pv);
       else if (d.view === 'scatter') drawScatter(n, pv);
       else if (d.view === 'readout') drawReadout(n, pv);
@@ -524,7 +965,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   function expandButton(target: HTMLElement, label: string) {
     return h('button', {
-      type: 'button', class: 'mt-2 text-xs font-medium text-primary-700 hover:underline dark:text-primary-500',
+      type: 'button', class: 'mt-2 text-xs font-medium text-violet-700 hover:underline dark:text-violet-300',
       onclick: (e: Event) => { e.stopPropagation(); void target.requestFullscreen?.(); }, 'aria-label': `Full screen: ${label}`,
     }, 'Full screen');
   }
@@ -542,7 +983,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     };
     let el = pv.querySelector<HTMLElement>('[data-flow-chart]');
     if (!el) {
-      el = h('div', { class: 'w-full h-40 bg-white dark:bg-gray-800', 'data-flow-chart': true, role: 'img', 'aria-label': `Chart of ${a.label}` });
+      el = h('div', { class: 'w-full rounded h-44 bg-white dark:bg-studio-ground', 'data-flow-chart': true, role: 'img', 'aria-label': `Chart of ${a.label}` });
       pv.replaceChildren(el, expandButton(el, `chart ${n.id}`));
     }
     el.setAttribute('aria-label', `Chart of ${c.series.map((x) => x.name).join(' and ')}, ${a.values.length} values in ${a.unit} along ${a.index.unit}`);
@@ -553,11 +994,11 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   function drawReadout(n: NodeInstance, pv: HTMLElement) {
     const r = inputValue(n.id, 'in') as RecordValue | undefined;
     if (!r) return;
-    pv.replaceChildren(h('div', { class: 'max-h-52 overflow-y-auto', tabindex: 0, role: 'region', 'aria-label': `Readouts of ${n.id}` }, h('table', { class: 'w-full text-xs text-left text-gray-700 dark:text-gray-300', 'data-flow-readout': n.id },
-      h('tbody', {}, ...r.rows.map((x) => h('tr', { class: 'border-b border-gray-100 dark:border-gray-700' },
+    pv.replaceChildren(h('div', { class: 'overflow-y-auto max-h-48', tabindex: 0, role: 'region', 'aria-label': `Readouts of ${n.id}` }, h('table', { class: 'w-full text-xs text-left text-gray-700 dark:text-gray-300', 'data-flow-readout': n.id },
+      h('tbody', {}, ...r.rows.map((x) => h('tr', { class: 'border-b border-gray-100 dark:border-studio-line' },
         h('th', { scope: 'row', class: 'py-1 pr-2 font-medium text-gray-900 dark:text-white' }, x.label),
-        h('td', { class: 'py-1 text-right tabular-nums', 'data-value': String(x.value) }, fmt(x.value)),
-        h('td', { class: 'py-1 pl-1 text-gray-600 dark:text-gray-400' }, x.unit === '1' ? '' : x.unit)))))));
+        h('td', { class: 'py-1 font-mono text-right tabular-nums', 'data-value': String(x.value) }, fmt(x.value)),
+        h('td', { class: `py-1 pl-1 ${MUTED}` }, x.unit === '1' ? '' : x.unit)))))));
   }
 
   function drawExport(n: NodeInstance, pv: HTMLElement) {
@@ -594,7 +1035,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     let svg = pv.querySelector<SVGSVGElement>('svg[data-flow-scatter]');
     if (!svg) {
       svg = s('svg', { viewBox: `0 0 ${SC.w} ${SC.h}`, class: 'w-full rounded touch-none', 'data-flow-scatter': n.id, role: 'group' });
-      const hint = h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, p.owner ? 'Drag a point, or focus it and use the arrow keys.' : 'These points are a result; only a source\'s points can be moved.');
+      const hint = h('p', { class: `mt-1 text-xs ${MUTED}` }, p.owner ? 'Drag a point, or focus it and use the arrow keys.' : 'These points are a result; only a source\'s points can be moved.');
       pv.replaceChildren(svg as unknown as Node, hint, expandButton(pv, `scatter ${n.id}`));
       attachScatter(svg, n.id, ix, iy);
     }
@@ -682,29 +1123,68 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     });
   }
 
-  // ---- inspector ---------------------------------------------------------------------------------
-  function control(n: NodeInstance, p: ParamDef): HTMLElement {
-    const id = `flow-p-${n.id}-${p.key}`;
-    const set = (value: string | number | boolean) => dispatch({ type: 'param.set', node: n.id, key: p.key, value }, 'control', `p:${n.id}:${p.key}`);
-    if (p.kind === 'range') {
-      const out = h('output', { for: id, class: 'text-sm tabular-nums text-gray-700 dark:text-gray-300' }, `${n.params[p.key]}${p.hint && /^[A-Za-z]+$/.test(p.hint) ? ` ${p.hint}` : ''}`);
-      return h('div', {},
-        h('div', { class: 'flex justify-between' }, h('label', { for: id, class: LABEL }, p.label), out),
-        h('input', {
-          id, type: 'range', min: p.min, max: p.max, step: p.step, value: Number(n.params[p.key]),
-          class: 'w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700',
-          oninput: (e: Event) => { const v = Number((e.target as HTMLInputElement).value); out.textContent = String(v); set(v); },
-        }),
-        p.hint && !/^[A-Za-z]+$/.test(p.hint) ? h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, p.hint) : '');
+  // ---- inspector: Parameters (the node's schema), I/O (its ports), Info (its catalogue entry) -------
+  function fieldControl(n: NodeInstance, f: Field): HTMLElement {
+    const id = `flow-p-${n.id}-${f.key}`;
+    const set = (value: string | number | boolean) => dispatch({ type: 'param.set', node: n.id, key: f.key, value }, 'control', `p:${n.id}:${f.key}`);
+    const wrap = (...kids: (Node | string)[]) => h('div', {
+      'data-flow-param': f.key, 'data-kind': f.kind, class: f.shown ? '' : 'hidden',
+      ...(f.min !== undefined ? { 'data-min': f.min, 'data-max': f.max, 'data-step': f.step } : {}),
+    }, ...kids);
+    const hint = f.hint ? h('p', { class: `mt-1 text-xs ${MUTED}` }, f.hint) : '';
+    if (f.kind === 'number') {
+      const num = h('input', {
+        id, type: 'number', min: f.min, max: f.max, step: f.step, value: Number(f.value), inputmode: 'decimal',
+        class: `${SINPUT} font-mono tabular-nums ${f.unit ? 'pe-12' : ''}`,
+        onchange: () => {
+          const v = Number(num.value);
+          const r = set(num.value !== '' && Number.isFinite(v) ? v : NaN);
+          if (!r.ok) num.value = String(store.graph.nodes.find((x) => x.id === n.id)?.params[f.key] ?? f.value);
+          else range.value = num.value;
+        },
+      });
+      const range = h('input', {
+        id: `${id}-range`, type: 'range', min: f.min, max: f.max, step: f.step, value: Number(f.value), 'aria-label': `${f.label} slider`, tabindex: -1,
+        class: 'w-full h-1.5 mt-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-violet-600 dark:bg-studio-line',
+        oninput: () => { num.value = range.value; set(Number(range.value)); },
+      });
+      return wrap(
+        h('label', { for: id, class: LABEL }, f.label),
+        h('div', { class: 'relative' }, num, f.unit ? h('span', { class: `absolute inset-y-0 flex items-center text-xs pointer-events-none end-8 ${MUTED}` }, f.unit) : ''),
+        range,
+        h('p', { class: `mt-0.5 flex justify-between text-[11px] font-mono ${MUTED}` }, h('span', {}, `${f.min}`), h('span', {}, `step ${f.step}`), h('span', {}, `${f.max}`)),
+        hint);
     }
-    if (p.kind === 'select') {
-      const sel = h('select', { id, class: INPUT, onchange: (e: Event) => set((e.target as HTMLSelectElement).value) },
-        ...p.options.map((o) => h('option', { value: o.value, selected: o.value === n.params[p.key] }, o.label)));
-      return h('div', {}, h('label', { for: id, class: LABEL }, p.label), sel);
+    if (f.kind === 'select') {
+      const sel = h('select', { id, class: SINPUT, onchange: (e: Event) => set((e.target as HTMLSelectElement).value) },
+        ...(f.options ?? []).map((o) => h('option', { value: o.value, selected: o.value === f.value }, o.label)));
+      return wrap(h('label', { for: id, class: LABEL }, f.label), sel, hint);
     }
-    return h('div', { class: 'flex items-center' },
-      h('input', { id, type: 'checkbox', checked: n.params[p.key] === true, class: 'w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600', onchange: (e: Event) => set((e.target as HTMLInputElement).checked) }),
-      h('label', { for: id, class: 'ml-2 text-sm font-medium text-gray-900 dark:text-gray-300' }, p.label));
+    const box = h('input', { id, type: 'checkbox', checked: f.value === true, class: 'sr-only peer', onchange: (e: Event) => set((e.target as HTMLInputElement).checked) });
+    return wrap(h('label', { for: id, class: 'inline-flex items-center gap-3 cursor-pointer' }, box,
+      h('span', { class: "relative w-9 h-5 shrink-0 bg-gray-200 rounded-full peer-focus:ring-4 peer-focus:ring-violet-300 dark:peer-focus:ring-violet-800 dark:bg-studio-line peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-violet-600", 'aria-hidden': 'true' }),
+      h('span', { class: 'text-sm font-medium text-gray-900 dark:text-white' }, f.label)), hint);
+  }
+
+  /** Bring the open node's fields to the document without rebuilding them (a value, a mode's fields). */
+  function syncInspector() {
+    const n = store.graph.nodes.find((x) => x.id === selected);
+    if (!n) return;
+    const d = reg.get(n.type) as AnyNodeDef;
+    // a derived node's kernel decides the entry it links: the header and Info follow it
+    const linked = entryOf(d, n.params);
+    const a = inspector.querySelector<HTMLAnchorElement>('[data-flow-entry-link]');
+    if (linked && a?.getAttribute('href') !== `#/p/${linked}`) { renderInspector(); return; }
+    for (const f of fields(d, n.params)) {
+      const wrapEl = inspector.querySelector<HTMLElement>(`[data-flow-param="${CSS.escape(f.key)}"]`);
+      if (!wrapEl) continue;
+      wrapEl.classList.toggle('hidden', !f.shown);
+      for (const input of wrapEl.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')) {
+        if (input === document.activeElement) continue;
+        if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = f.value === true;
+        else input.value = String(f.value);
+      }
+    }
   }
 
   /** Every output in the graph that canConnect accepts into this input. */
@@ -726,12 +1206,14 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   function connections(n: NodeInstance, d: AnyNodeDef): HTMLElement {
     const g = store.graph;
-    const rows = d.inputs.map((p) => {
+    const rows = ports(g, d, n.id, check(g, reg).types.get(n.id) ?? {});
+    const inputs = d.inputs.map((p) => {
       const id = `flow-in-${n.id}-${p.id}`;
       const current = g.edges.find((e) => e.to.node === n.id && e.to.port === p.id);
       const opts = sourcesFor(n.id, p.id);
+      const row = rows.find((r) => r.dir === 'in' && r.id === p.id);
       const sel = h('select', {
-        id, class: INPUT, 'data-flow-input': `${n.id}.${p.id}`,
+        id, class: SINPUT, 'data-flow-input': `${n.id}.${p.id}`,
         onchange: (e: Event) => {
           const v = (e.target as HTMLSelectElement).value;
           const g2 = store.graph;
@@ -747,24 +1229,28 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
         value: `${o.edge.from.node}.${o.edge.from.port}`, disabled: !o.ok,
         selected: Boolean(current && current.from.node === o.edge.from.node && current.from.port === o.edge.from.port),
       }, `${o.edge.from.node}.${o.edge.from.port}${o.ok ? '' : ` — ${o.reason}`}`)));
-      return h('div', {}, h('label', { for: id, class: LABEL }, `${p.label}: ${show(p.type)}${p.required ? '' : ' (optional)'}`), sel);
+      return h('li', { class: 'space-y-1', 'data-flow-io': `in:${p.id}` },
+        h('label', { for: id, class: 'flex flex-wrap items-center gap-x-2 text-sm font-medium text-gray-900 dark:text-white' },
+          h('span', { class: `inline-block w-2.5 h-2.5 border-2 ${DOT[p.type.kind]}`, 'aria-hidden': 'true' }),
+          h('span', { class: 'font-mono text-xs' }, `in:${p.id}`), h('span', { class: 'flex-1' }, p.label),
+          h('span', { class: `text-xs font-mono ${MUTED}` }, `${row?.type ?? show(p.type)}${p.required ? '' : ' · optional'}`)),
+        sel);
     });
-    const outs = d.outputs.map((p) => {
-      const t = typeOfOut(n.id, p.id) ?? p.type;
-      const to = g.edges.filter((e) => e.from.node === n.id && e.from.port === p.id);
-      return h('li', { class: 'text-sm text-gray-700 dark:text-gray-300' },
-        h('span', { class: 'font-medium text-gray-900 dark:text-white' }, p.label), ` ${show(t)} → `,
-        to.length ? to.map((e) => `${e.to.node}.${e.to.port}`).join(', ') : 'nothing');
-    });
-    return h('div', { class: 'space-y-3' },
-      h('h3', { class: 'text-sm font-semibold text-gray-900 dark:text-white' }, 'Connections'), ...rows,
-      outs.length ? h('ul', { class: 'space-y-1' }, ...outs) : '');
+    const outs = rows.filter((r) => r.dir === 'out').map((r) => h('li', { class: 'text-sm', 'data-flow-io': `out:${r.id}` },
+      h('span', { class: 'flex flex-wrap items-center gap-x-2 font-medium text-gray-900 dark:text-white' },
+        h('span', { class: `inline-block w-2.5 h-2.5 border-2 ${DOT[r.kind]}`, 'aria-hidden': 'true' }),
+        h('span', { class: 'font-mono text-xs' }, `out:${r.id}`), h('span', { class: 'flex-1' }, r.label),
+        h('span', { class: `text-xs font-mono ${MUTED}` }, r.type)),
+      h('span', { class: `block ms-4 text-xs ${MUTED}` }, r.peers.length ? `→ ${r.peers.join(', ')}` : '→ nothing yet')));
+    return h('div', { class: 'space-y-4' },
+      inputs.length ? h('div', {}, h('h3', { class: `mb-2 ${H2}` }, 'Inputs'), h('ul', { class: 'space-y-3' }, ...inputs)) : '',
+      outs.length ? h('div', {}, h('h3', { class: `mb-2 ${H2}` }, 'Outputs'), h('ul', { class: 'space-y-2' }, ...outs)) : '');
   }
 
   function csvPanel(n: NodeInstance): HTMLElement {
     const side = sides.get(n.id);
-    const ta = h('textarea', { id: `flow-csv-${n.id}`, rows: 4, class: INPUT, placeholder: 'time,value\n0,1.5\n1,2.25' });
-    const file = h('input', { type: 'file', id: `flow-csv-file-${n.id}`, accept: '.csv,text/csv', class: 'block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-200 dark:bg-gray-700 dark:border-gray-600' });
+    const ta = h('textarea', { id: `flow-csv-${n.id}`, rows: 4, class: SINPUT, placeholder: 'time,value\n0,1.5\n1,2.25' });
+    const file = h('input', { type: 'file', id: `flow-csv-file-${n.id}`, accept: '.csv,text/csv', class: 'block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-200 dark:bg-studio-ground dark:border-studio-line' });
     const attach = async (text: string, name: string) => {
       if (utf8Length(text) > 256 * 1024) { status.textContent = 'Refused: the table is over 256 KB.'; return; }
       sides.set(n.id, { text, digest: sha256Hex(text), name });
@@ -784,11 +1270,11 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     const unitInputs = (schema?.columns ?? []).map((c, i) => {
       const id = `flow-unit-${n.id}-${i}`;
       return h('div', { class: 'flex items-center gap-2' },
-        h('label', { for: id, class: 'w-24 text-sm text-gray-900 dark:text-white truncate' }, c.key),
-        h('input', { id, class: INPUT, value: c.unit, 'data-key': c.key, 'aria-label': `Unit of ${c.key}` }));
+        h('label', { for: id, class: 'w-24 text-sm text-gray-900 truncate dark:text-white' }, c.key),
+        h('input', { id, class: SINPUT, value: c.unit, 'data-key': c.key, 'aria-label': `Unit of ${c.key}` }));
     });
     const approve = h('button', {
-      type: 'button', class: BTN_PRIMARY,
+      type: 'button', class: RUN,
       onclick: () => {
         const columns = [...inspector.querySelectorAll<HTMLInputElement>(`input[id^="flow-unit-${CSS.escape(n.id)}-"]`)].map((x) => ({ key: x.dataset.key as string, unit: x.value.trim() }));
         const r = dispatch({ type: 'node.intent', node: n.id, name: 'schema', payload: { columns } }, 'control', undefined, 'Schema approved.');
@@ -796,11 +1282,11 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       },
     }, 'Approve schema');
     return h('div', { class: 'space-y-3' },
-      h('h3', { class: 'text-sm font-semibold text-gray-900 dark:text-white' }, 'Your table'),
-      h('p', { class: 'text-xs text-gray-600 dark:text-gray-400', 'data-flow-privacy': true }, 'Read in this tab only, never sent or stored. A copied link carries the graph and the approved schema, not your data.'),
+      h('h3', { class: H2 }, 'Your table'),
+      h('p', { class: `text-xs ${MUTED}`, 'data-flow-privacy': true }, 'Read in this tab only, never sent or stored. A copied link carries the graph and the approved schema, not your data.'),
       h('label', { for: `flow-csv-file-${n.id}`, class: LABEL }, 'CSV file'), file,
       h('label', { for: `flow-csv-${n.id}`, class: LABEL }, 'Or paste CSV'), ta,
-      h('button', { type: 'button', class: BTN, onclick: () => void attach(ta.value, 'pasted text') }, 'Attach pasted text'),
+      h('button', { type: 'button', class: GHOST, onclick: () => void attach(ta.value, 'pasted text') }, 'Attach pasted text'),
       side ? h('p', { class: 'text-xs text-gray-700 dark:text-gray-300' }, `Attached: ${side.name}, digest ${side.digest.slice(0, 12)}`) : '',
       schema ? h('div', { class: 'space-y-2' },
         h('p', { class: 'text-sm text-gray-900 dark:text-white' }, proposal[n.id] ? 'Proposed from the header (inferred; units are yours to declare):' : 'Approved schema:'),
@@ -810,47 +1296,85 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   function pointsPanel(n: NodeInstance): HTMLElement {
     const st = n.state as PointSet;
     return h('div', { class: 'flex flex-wrap gap-2' },
-      h('button', { type: 'button', class: BTN, onclick: () => dispatch({ type: 'node.intent', node: n.id, name: 'add', payload: { x: 0, y: 0 } }, 'control', undefined, 'Point added at the origin.') }, 'Add a point'),
-      h('button', { type: 'button', class: BTN, onclick: () => dispatch({ type: 'node.intent', node: n.id, name: 'remove', payload: { i: st.pts.length - 1 } }, 'control', undefined, 'Last point removed.') }, 'Remove the last point'));
+      h('button', { type: 'button', class: GHOST, onclick: () => dispatch({ type: 'node.intent', node: n.id, name: 'add', payload: { x: 0, y: 0 } }, 'control', undefined, 'Point added at the origin.') }, 'Add a point'),
+      h('button', { type: 'button', class: GHOST, onclick: () => dispatch({ type: 'node.intent', node: n.id, name: 'remove', payload: { i: st.pts.length - 1 } }, 'control', undefined, 'Last point removed.') }, 'Remove the last point'));
+  }
+
+  function infoPanel(n: NodeInstance, d: AnyNodeDef): HTMLElement {
+    const linked = entryOf(d, n.params);
+    const e = linked ? entry(linked) : undefined;
+    const t = exec?.nodes.get(n.id);
+    const dl = (k: string, ...v: (Node | string)[]) => h('div', { class: 'py-2 border-b border-gray-100 dark:border-studio-line' },
+      h('dt', { class: `text-xs font-medium uppercase tracking-wide ${MUTED}` }, k), h('dd', { class: 'mt-0.5 text-sm text-gray-900 dark:text-white' }, ...v));
+    return h('div', { 'data-flow-info': true },
+      h('dl', {},
+        dl('Block', `${d.title} · ${CAT[d.category]}`),
+        dl('Node type', h('code', { class: 'font-mono text-xs' }, d.type)),
+        dl('Level', d.origin
+          ? h('span', {}, h('span', { class: `text-xs font-medium px-2 py-0.5 rounded-sm ${LEVEL.derived}` }, 'derived'), ` by the ${d.origin.adapter} adapter from ${d.origin.entries.length} catalogue kernels`)
+          : h('span', {}, h('span', { class: `text-xs font-medium px-2 py-0.5 rounded-sm ${LEVEL.declared}` }, 'declared'), d.entry ? ' in nodes.ts, running its entry\'s code' : ' in nodes.ts')),
+        e ? dl('Catalogue entry', h('a', { href: `#/p/${e.id}`, class: 'font-medium text-violet-700 hover:underline dark:text-violet-300' }, e.title),
+          h('span', { class: `block mt-1 text-xs ${MUTED}` }, e.summary)) : ''),
+      h('div', { class: 'py-2 text-xs text-gray-700 dark:text-gray-300', 'data-flow-trace': true },
+        h('h3', { class: `mb-1 ${H2}` }, 'Last run'),
+        h('p', { 'data-flow-trace-text': true }, traceText(n.id, t))));
   }
 
   function renderInspector() {
     if (disposed) return;
+    const focusId = inspector.contains(document.activeElement) ? (document.activeElement as HTMLElement).id : '';
     const n = store.graph.nodes.find((x) => x.id === selected);
     if (!n) {
       const log = store.log.slice(-8).reverse();
       inspector.replaceChildren(
-        h('h2', { id: 'flow-inspector-title', class: 'mb-3 text-base font-semibold text-gray-900 dark:text-white', tabindex: -1 }, 'Graph'),
-        h('p', { class: 'text-sm text-gray-700 dark:text-gray-300' }, 'Select a node to set its parameters and connections. Choose an output port, then an input port, to connect them; incompatible inputs dim and say why.'),
-        h('h3', { class: 'mt-4 mb-2 text-sm font-semibold text-gray-900 dark:text-white' }, 'Order of execution'),
-        h('ol', { class: 'text-sm list-decimal list-inside text-gray-700 dark:text-gray-300' }, ...(exec?.order ?? []).map((id) => h('li', {}, id))),
-        h('h3', { class: 'mt-4 mb-2 text-sm font-semibold text-gray-900 dark:text-white' }, 'Recent changes'),
-        log.length ? h('ul', { class: 'text-xs text-gray-700 dark:text-gray-300 space-y-1', 'data-flow-log': true },
-          ...log.map((c) => h('li', {}, `#${c.revision} ${c.intent} (${c.origin})`))) : h('p', { class: 'text-xs text-gray-600 dark:text-gray-400' }, 'None yet.'));
+        h('div', { class: 'flex items-center justify-between gap-2 mb-2' },
+          h('h2', { id: 'flow-inspector-title', class: H2, tabindex: -1 }, 'Graph'),
+          h('button', { type: 'button', class: `${SBTN} lg:hidden`, 'aria-label': 'Close the inspector', onclick: () => closeDrawers() }, icon('close'))),
+        h('p', { class: 'text-sm text-gray-700 dark:text-gray-300' }, 'Compose the collection\'s kernels into a typed graph. Every connection is checked, units included: seconds never meet hertz without a conversion. Select a node to set its parameters; choose an output port, then an input port, to connect them; incompatible inputs dim and say why.'),
+        h('h3', { class: `mt-4 mb-2 ${H2}` }, 'Order of execution'),
+        h('ol', { class: 'text-sm text-gray-700 list-decimal list-inside dark:text-gray-300' }, ...(exec?.order ?? []).map((id) => h('li', {}, id))),
+        h('h3', { class: `mt-4 mb-2 ${H2}` }, 'Recent changes'),
+        log.length ? h('ul', { class: 'space-y-1 text-xs text-gray-700 dark:text-gray-300', 'data-flow-log': true },
+          ...log.map((c) => h('li', {}, `#${c.revision} ${c.intent} (${c.origin})`))) : h('p', { class: `text-xs ${MUTED}` }, 'None yet.'));
       return;
     }
     const d = reg.get(n.type) as AnyNodeDef;
-    const t = exec?.nodes.get(n.id);
-    const linked = d.entry ?? (d.origin ? String(n.params[d.origin.param]) : undefined);
+    const linked = entryOf(d, n.params);
     const e = linked ? entry(linked) : undefined;
+    const fs = fields(d, n.params);
+    const ids = ['params', 'io', 'info'];
+    const tabs = [['params', 'Parameters'], ['io', 'I/O'], ['info', 'Info']].map(([id, label]) =>
+      h('button', { type: 'button', role: 'tab', id: `flow-insp-${id}-tab`, 'aria-controls': `flow-insp-${id}`, class: TAB, 'data-flow-tab': id }, label));
+    const panel = (id: string, ...kids: (Node | string)[]) => h('div', { id: `flow-insp-${id}`, role: 'tabpanel', 'aria-labelledby': `flow-insp-${id}-tab`, class: 'hidden pt-3', 'data-flow-panel': id }, ...kids);
+    const params = panel('params', h('div', { class: 'space-y-4', 'data-flow-fields': n.id },
+      ...fs.map((f) => fieldControl(n, f)),
+      fs.length ? '' : h('p', { class: `text-sm ${MUTED}` }, 'No parameters: what feeds this node decides what it computes.'),
+      n.type === 'csv' ? csvPanel(n) : '',
+      n.type === 'points' ? pointsPanel(n) : ''));
+    const io = panel('io', connections(n, d));
+    const info = panel('info', infoPanel(n, d));
+    const tablist = h('div', { role: 'tablist', 'aria-label': 'Inspector', class: 'flex gap-1 border-b border-gray-200 dark:border-studio-line' }, ...tabs);
     inspector.replaceChildren(
-      h('div', { class: 'flex items-start justify-between gap-2 mb-2' },
-        h('h2', { id: 'flow-inspector-title', class: 'text-base font-semibold text-gray-900 dark:text-white', tabindex: -1 }, `${d.title} (${n.id})`),
-        h('button', { type: 'button', class: BTN, onclick: () => { selected = null; renderInspector(); highlightSelected(); } }, 'Close')),
+      h('div', { class: 'flex items-start gap-2 mb-2' },
+        tile(glyphOf(d), 'w-8 h-8'),
+        h('div', { class: 'flex-1 min-w-0' },
+          h('h2', { id: 'flow-inspector-title', class: `${H2} text-base`, tabindex: -1 }, d.title),
+          h('p', { class: `font-mono text-xs ${MUTED}` }, n.id)),
+        h('button', { type: 'button', class: SBTN, 'aria-label': 'Close the inspector', title: 'Deselect', onclick: () => { select(null); closeDrawers(); } }, icon('close'))),
       h('p', { class: 'mb-2 text-sm text-gray-700 dark:text-gray-300' }, d.summary),
-      e ? h('p', { class: 'mb-3 text-sm' }, 'Runs the code of ', h('a', { href: `#/p/${e.id}`, class: 'font-medium text-primary-700 hover:underline dark:text-primary-500' }, e.title), '.') : '',
-      h('div', { class: 'space-y-4' },
-        ...d.params.map((p) => control(n, p)),
-        n.type === 'csv' ? csvPanel(n) : '',
-        n.type === 'points' ? pointsPanel(n) : '',
-        connections(n, d),
-        h('div', { class: 'text-xs text-gray-700 dark:text-gray-300', 'data-flow-trace': true },
-          h('h3', { class: 'mb-1 text-sm font-semibold text-gray-900 dark:text-white' }, 'Last run'),
-          h('p', { 'data-flow-trace-text': true }, traceText(n.id, t))),
+      e ? h('p', { class: 'mb-3 text-sm' }, 'Runs the code of ', h('a', { href: `#/p/${e.id}`, class: 'font-medium text-violet-700 hover:underline dark:text-violet-300', 'data-flow-entry-link': true }, e.title), '.') : '',
+      tablist, params, io, info,
+      h('div', { class: 'pt-4 mt-4 border-t border-gray-200 dark:border-studio-line' },
         h('button', {
-          type: 'button', class: `${BTN} text-red-700 dark:text-red-400`,
-          onclick: () => { if (dispatch({ type: 'node.remove', id: n.id }, 'editor', undefined, `${n.id} removed.`).ok) { selected = null; renderInspector(); } },
-        }, 'Remove node')));
+          type: 'button', class: `${GHOST} text-red-700 dark:text-red-400`, 'data-flow-remove': true,
+          onclick: () => { if (dispatch({ type: 'node.remove', id: n.id }, 'editor', undefined, `${n.id} removed.`).ok) select(null); },
+        }, icon('trash'), h('span', {}, 'Remove node'))));
+    const t = new Tabs(tablist, ids.map((id, i) => ({ id, triggerEl: tabs[i], targetEl: [params, io, info][i] })), {
+      defaultTabId: inspectorTab, activeClasses: TAB_ON, inactiveClasses: TAB_OFF,
+      onShow: (x) => { const tl = x as unknown as TabsLike; inspectorTab = tl.getActiveTab().id; roving(tl); },
+    }, { id: 'flow-inspector-tabs', override: true });
+    arrowKeys(tablist, t as unknown as TabsLike);
+    if (focusId) document.getElementById(focusId)?.focus();
   }
 
   // ---- whole-graph actions -----------------------------------------------------------------------
@@ -858,12 +1382,17 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     const p = PRESETS.find((x) => x.id === id);
     if (!p) return;
     selected = null; armed = null;
+    docName = p.title;
+    docTab.textContent = docName;
     dispatch({ type: 'graph.load', doc: p.build(reg) }, 'editor', undefined, `${p.title}: ${p.summary}`);
     fit();
   }
 
+  const linkUrl = () => `${location.origin}${location.pathname}#/flow?${encodeLink(store.graph, reg).query}`;
+
   async function copyLink() {
-    const url = `${location.origin}${location.pathname}#/flow?${encodeLink(store.graph, reg).query}`;
+    const url = linkUrl();
+    shareUrl.value = url;
     if (url.length > URL_BUDGET) {
       status.textContent = `Not copied: this graph's link is ${url.length} characters, over the ${URL_BUDGET} this site shares as a link, and a cut link is refused. Export JSON carries it whole.`;
       return;
@@ -891,26 +1420,51 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     const r = parseGraph(await f.text(), reg);
     if (!r.ok) { status.textContent = `Refused: ${r.errors.slice(0, 3).join('; ')}`; return; }
     selected = null; armed = null;
+    docName = f.name;
+    docTab.textContent = docName;
+    share.hide();
     dispatch({ type: 'graph.load', doc: r.doc }, 'import', undefined, `Imported ${f.name}.`);
     fit();
   }
 
+  function leave() {
+    location.hash = '#/';
+  }
+
+  // keys: ⌘K or / finds a block, ⌘Z and ⇧⌘Z undo and redo, Delete removes the selected node, and Escape
+  // steps back one level at a time: the share menu, a connection, a drawer, the selection, the studio
   const onKey = (e: KeyboardEvent) => {
+    if (!root.isConnected || !host.offsetParent) return;
     const target = e.target as HTMLElement;
-    const typing = target.closest('input, select, textarea');
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) {
+    const typing = Boolean(target.closest?.('input, select, textarea, [contenteditable]'));
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      togglePane('library', true, false);
+      search.focus();
+      search.select();
+    } else if (mod && e.key.toLowerCase() === 'z' && !typing) {
       e.preventDefault();
       announce(e.shiftKey ? store.redo() : store.undo());
-    } else if (e.key === 'Escape' && armed) {
-      armed = null;
-      status.textContent = 'Connection cancelled.';
-      renderGraph();
-    } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !typing && target.closest('[data-node]')) {
+    } else if (e.key === 'Escape') {
+      if (share.isVisible()) { share.hide(); shareBtn.focus(); return; }
+      if (armed) { armed = null; status.textContent = 'Connection cancelled.'; renderGraph(); return; }
+      if (closeDrawers()) return;
+      if (typing) { target.blur(); return; }
+      if (selected) { select(null); return; }
+      leave();
+    } else if (e.key === '/' && !typing && !mod) {
+      // the site's own '/' finds a plate; here it finds a block
       e.preventDefault();
-      if (dispatch({ type: 'node.remove', id: selected }, 'editor', undefined, `${selected} removed.`).ok) { selected = null; renderInspector(); }
+      e.stopPropagation();
+      togglePane('library', true, false);
+      search.focus();
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !typing && (target === document.body || target.closest?.('[data-flow-canvas]'))) {
+      e.preventDefault();
+      if (dispatch({ type: 'node.remove', id: selected }, 'editor', undefined, `${selected} removed.`).ok) select(null);
     }
   };
-  root.addEventListener('keydown', onKey);
+  document.addEventListener('keydown', onKey);
   const onTheme = () => renderGraph();
   document.addEventListener('dark-mode', onTheme);
 
@@ -928,6 +1482,9 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   undoBtn.disabled = true;
   redoBtn.disabled = true;
   presetSel.value = PRESETS.find((p) => serialiseGraph(p.build(reg)) === serialiseGraph(initial))?.id ?? presetSel.value;
+  docName = docName || (PRESETS.find((p) => p.id === presetSel.value)?.title ?? 'Graph');
+  docTab.textContent = docName;
+  applyPanes();
   renderPalette();
   renderGraph();
   renderInspector();
@@ -940,7 +1497,11 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       runtime.cancel();
       unsubscribe();
       window.clearTimeout(linkTimer);
+      document.removeEventListener('keydown', onKey);
       document.removeEventListener('dark-mode', onTheme);
+      wide.removeEventListener('change', onWide);
+      share.destroyAndRemoveInstance();
+      shareMenu.remove();
       sides.clear();
       host.replaceChildren();
     },

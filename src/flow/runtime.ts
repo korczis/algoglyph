@@ -56,6 +56,11 @@ export class Runtime {
 
   constructor(private reg: Registry, private side: SideData = () => undefined) {}
 
+  /** Forget every reused result, so the next run executes every node again (the studio's Run). */
+  clear(): void {
+    this.cache.clear();
+  }
+
   /** Stop the run in flight, if any; its result will be dropped. */
   cancel(): void {
     this.gen++;
