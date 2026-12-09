@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
 import { modelContext, register, registerTools, toolResult, workerHost, type ModelContext, type ToolHost } from '../src/webmcp';
-import { loadWebmcp, originTrialTags, webmcp } from '../scripts/lib/vite-webmcp.mjs';
+import { loadWebmcp, originTrialTags, TRIAL_PLACEHOLDER, trialText, webmcp } from '../scripts/lib/vite-webmcp.mjs';
 
 const manifest = JSON.parse(readFileSync('public/capabilities.json', 'utf8')) as {
   capabilities: { id: string; title: string; summary: string; contract_version: number; input_schema: unknown; output_schema: unknown }[];
@@ -175,13 +175,29 @@ describe('the worker and its client', () => {
   });
 });
 
+type Plugin = { configResolved: (c: { root: string }) => void; transformIndexHtml: (html: string) => { html: string; tags: unknown[] } };
+
 describe('the origin-trial token (config/webmcp.yaml)', () => {
   it('is empty in the repository, and an empty token writes no tag', () => {
     expect(loadWebmcp('.')).toMatchObject({ errors: [], token: '' });
     expect(originTrialTags('')).toEqual([]);
-    const plugin = webmcp() as unknown as { configResolved: (c: { root: string }) => void; transformIndexHtml: () => unknown };
+    const plugin = webmcp() as unknown as Plugin;
     plugin.configResolved({ root: process.cwd() });
-    expect(plugin.transformIndexHtml()).toEqual([]);
+    expect(plugin.transformIndexHtml('').tags).toEqual([]);
+  });
+
+  it('names the trial browsers once, and the page says them from there', () => {
+    const { trial } = loadWebmcp('.');
+    const text = trialText(trial);
+    expect(text).toBe(trial.map((t: { browser: string; from: number }) => `${t.browser} ${t.from} and later`).join(' and '));
+    const page = readFileSync('index.html', 'utf8');
+    expect(page).toContain(TRIAL_PLACEHOLDER);
+    expect(page).not.toContain(text);
+    const plugin = webmcp() as unknown as Plugin;
+    plugin.configResolved({ root: process.cwd() });
+    const out = plugin.transformIndexHtml(page).html;
+    expect(out).toContain(`origin trial in ${text};`);
+    expect(out).not.toContain(TRIAL_PLACEHOLDER);
   });
 
   it('writes one meta tag for a configured token and refuses a malformed file', () => {
@@ -193,18 +209,24 @@ describe('the origin-trial token (config/webmcp.yaml)', () => {
         writeFileSync(join(dir, 'config', 'webmcp.yaml'), text);
         return loadWebmcp(root);
       };
-      expect(at("version: 1\norigin_trial_token: 'QWJj+/0='\n")).toMatchObject({ errors: [], token: 'QWJj+/0=' });
+      const trial = 'trial:\n  - browser: Chrome\n    from: 1\n';
+      expect(at(`version: 1\norigin_trial_token: 'QWJj+/0='\n${trial}`)).toMatchObject({ errors: [], token: 'QWJj+/0=' });
       expect(originTrialTags('QWJj+/0=')).toEqual([
         { tag: 'meta', attrs: { 'http-equiv': 'origin-trial', content: 'QWJj+/0=' }, injectTo: 'head-prepend' },
       ]);
-      const plugin = webmcp() as unknown as { configResolved: (c: { root: string }) => void; transformIndexHtml: () => unknown };
+      const plugin = webmcp() as unknown as Plugin;
       plugin.configResolved({ root });
-      expect(plugin.transformIndexHtml()).toHaveLength(1);
+      expect(plugin.transformIndexHtml('in @WEBMCP_TRIAL@.')).toMatchObject({ html: 'in Chrome 1 and later.', tags: [{ tag: 'meta' }] });
       expect(at('version: 2\norigin_trial_token: 3\n').errors).toEqual([
         'config/webmcp.yaml: version must be 1', 'config/webmcp.yaml: origin_trial_token must be a string',
+        'config/webmcp.yaml: trial must list at least one browser',
       ]);
-      expect(at("version: 1\norigin_trial_token: '<script>'\n").errors).toEqual(['config/webmcp.yaml: origin_trial_token is not a base64 token']);
-      expect(() => plugin.transformIndexHtml()).toThrow(/webmcp: config\/webmcp.yaml: origin_trial_token is not a base64 token/);
+      expect(at("version: 1\ntrial:\n  - browser: ''\n    from: 1.5\n").errors).toEqual([
+        'config/webmcp.yaml: trial[0].browser must be a name', 'config/webmcp.yaml: trial[0].from must be a major version',
+      ]);
+      expect(at(`version: 1\norigin_trial_token: '<script>'\n${trial}`).errors).toEqual(['config/webmcp.yaml: origin_trial_token is not a base64 token']);
+      expect(() => plugin.transformIndexHtml('')).toThrow(/webmcp: config\/webmcp.yaml: origin_trial_token is not a base64 token/);
+      expect(at('version: [\n')).toMatchObject({ trial: [] });
       expect(at('version: [\n').errors[0]).toMatch(/^config\/webmcp.yaml: /);
       expect(loadWebmcp(join(dir, 'nowhere')).errors[0]).toMatch(/^config\/webmcp.yaml: ENOENT/);
     } finally {

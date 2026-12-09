@@ -260,7 +260,7 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
 - **The host.** `src/mcp/host.ts` (entry `src/mcp/cli.ts`) reads standard input line by line and
   writes the lab's replies; `--self-test [manifest]` starts the file as a separate process, as a
   client would, and compares each reply's SHA-256 with the manifest's; `--version` names the build.
-  It needs Node 18 or newer and nothing else.
+  It needs Node.js `NODE_MAJOR` (src/mcp/manifest.ts) or newer and nothing else.
 - **Derived at build** (`scripts/lib/vite-install.mjs`, a plugin of the site's build, so the
   tested build is the deployed one): `mcp/algoglyph-mcp.mjs` (the host bundled into one file),
   `mcp/manifest.json` (`algoglyph.install/v1`: the revision, each file's URL, SHA-256 and size,
@@ -407,7 +407,7 @@ registry is a tool in the page with no change here.
 | Landing card | `index.html` `data-webmcp-section`: the tools from the build's manifest (`CATALOGUE.capabilities`), each linking to its plate; whether this browser offers WebMCP and how many tools registered (the `webmcp` event `register` dispatches) |
 | Origin trial | `config/webmcp.yaml` `origin_trial_token`, written by `scripts/lib/vite-webmcp.mjs` as `<meta http-equiv="origin-trial">` when set and not at all when empty |
 
-Where it runs: Chrome 149 and later and Edge 150 and later as an origin trial, and any Chromium
+Where it runs: the browsers `config/webmcp.yaml` lists under `trial`, as an origin trial, and any Chromium
 started with `--enable-features=WebMCP` (chrome://flags/#enable-webmcp-testing); Firefox and Safari
 have none. A visitor's Chrome offers the API to this origin only when the page carries a valid trial
 token, which is the owner's to register: at https://developer.chrome.com/origintrials/ open the
