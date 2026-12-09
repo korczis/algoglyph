@@ -63,7 +63,7 @@ fn check(input, output) {
 | `fn example()` | yes | the reference request: schema, parameters, defaults; and the reference result the views are inferred from |
 | `fn run(input)` | yes | the computation: one map in, one map out |
 | `fn check(input, output)` | where an invariant exists | a check computed apart from `run`, run on every call and shown with every result; a package whose example fails it does not load |
-| `fn meta()` | no | `entry` (its catalogue entry), `version`, per-parameter `min`, `max`, `step`, `unit`, `label`, `options`, `max_items`, `type`, `help`; `examples`; `views` |
+| `fn meta()` | no | `entry` (its catalogue entry), `version`, per-parameter `min`, `max`, `step`, `unit`, `label`, `options`, `max_items`, `type`, `help`; `examples` (at most 8: each runs and is checked at every load); `views` |
 
 A package reads only its request: no clock, no randomness, no modules, no I/O, and a bound on
 operations. The real package is [`euclid-gcd/algorithm.rhai`](euclid-gcd/algorithm.rhai); its

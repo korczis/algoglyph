@@ -17,6 +17,12 @@ fn meta() {
             a: #{ min: 1, max: 1_000_000_000_000 },
             b: #{ min: 1, max: 1_000_000_000_000 },
         },
+        examples: #{
+            // consecutive Fibonacci numbers, F59 and F58: the slowest pair below the bound (Lamé)
+            fibonacci: #{ a: 956_722_026_041, b: 591_286_729_879 },
+            // two primes: the cofactors are as large as the numbers
+            primes: #{ a: 100_000_007, b: 100_000_037 },
+        },
     }
 }
 
@@ -34,7 +40,10 @@ fn run(input) {
     #{ gcd: a, divisions: steps.len(), steps: steps }
 }
 
-// Independent of `run`: the answer divides both numbers, and no larger number does.
+// Independent of `run`: the answer divides both numbers, and a Bézout certificate shows that no
+// larger number does. With x = a/g and y = b/g, an s with s·x ≡ 1 (mod y) means every common
+// divisor of x and y divides 1. Finding s takes O(log y) steps and checking it O(log y) more, so
+// the check stays within the operation limit at the declared maximum.
 fn check(input, output) {
     let g = output.gcd;
     if g <= 0 || input.a % g != 0 || input.b % g != 0 {
@@ -42,12 +51,41 @@ fn check(input, output) {
     }
     let x = input.a / g;
     let y = input.b / g;
-    let d = 2;
-    while d <= x && d <= y {
-        if x % d == 0 && y % d == 0 {
-            return false;
-        }
-        d += 1;
+    if y == 1 {
+        return true;
     }
-    true
+    mul_mod(inverse_candidate(x % y, y), x % y, y) == 1
+}
+
+// The s in [0, m) with s·x ≡ gcd(x, m) (mod m), by the extended remainder sequence. Its claim to
+// be an inverse is not trusted: `check` multiplies it out.
+fn inverse_candidate(x, m) {
+    let r0 = m;
+    let r1 = x;
+    let s0 = 0;
+    let s1 = 1;
+    while r1 != 0 {
+        let q = r0 / r1;
+        let r2 = r0 - q * r1;
+        r0 = r1;
+        r1 = r2;
+        let s2 = s0 - q * s1;
+        s0 = s1;
+        s1 = s2;
+    }
+    ((s0 % m) + m) % m
+}
+
+// (u·v) mod m by doubling: every intermediate stays below 2·m, so nothing overflows 64 bits.
+fn mul_mod(u, v, m) {
+    let r = 0;
+    let u = u % m;
+    while v > 0 {
+        if v % 2 == 1 {
+            r = (r + u) % m;
+        }
+        u = (u * 2) % m;
+        v /= 2;
+    }
+    r
 }

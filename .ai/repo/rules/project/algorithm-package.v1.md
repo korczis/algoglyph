@@ -28,8 +28,8 @@ result shown as current after its input changed, is evidence that is not.
   `fn example()` returns the reference request, `fn run(input)` the result; `fn check(input,
   output)` states an invariant computed apart from `run` where one exists (the load refuses a
   package whose example fails it). `fn meta()` holds only `entry`, `version`, parameter hints
-  (`min`, `max`, `step`, `unit`, `label`, `options`, `max_items`, `type`, `help`), `examples` and
-  `views`; any other key is refused.
+  (`min`, `max`, `step`, `unit`, `label`, `options`, `max_items`, `type`, `help`), `examples` (at most `MAX_EXAMPLES`, 8:
+  each runs and is checked at every load) and `views`; any other key is refused.
 - Found, never listed: the runtime's build script finds the packages by path; no registry,
   page or test names a package to make it exist.
 - Derived, never written: `algorithms/<name>/README.md` comes from `just algorithms readme` and

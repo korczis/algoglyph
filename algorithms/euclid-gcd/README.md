@@ -1,9 +1,9 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:5470c4b55eb36e6dd52df4ec5a1ff91e7fa918995c0ae79ff958e4000de87e1c
+contract_digest: sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263
 contract_version: 1
-digest: sha256:c858c070dca1990dd5e662a063e70540d79ba1371255e1e70fe93c735b480629
+digest: sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1
 entry: euclid-gcd
 id: algoglyph.euclid-gcd
 params:

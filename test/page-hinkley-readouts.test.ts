@@ -4,10 +4,13 @@
 // computed, recomputed here. The entry's claims rest on Ville's inequality over start times (a
 // false alarm with probability at most n·e^(−2δλ), or n·e^(−2(δ−s)λ) for a shift s below δ) and
 // on the drift after a shift; both are checked here against counted runs on a named seed set
-// disjoint from the claims' seed.
+// disjoint from the claims' seed. A counted run is the kernel's `simulate`, the seeded run without
+// its 160 frames, which `run` itself calls; that it gives the traced run's result is checked first.
 import { describe, expect, it } from 'vitest';
-import { trace, type StochasticKernel } from '../src/engines/stochastic/trace';
-import { kernel, type PageHinkleyResult } from '../src/kernels/stochastic/page-hinkley';
+import { mulberry32 } from '../src/core/random';
+import { Sampler } from '../src/engines/stochastic/sample';
+import { config, trace, type StochasticKernel } from '../src/engines/stochastic/trace';
+import { kernel, simulate, type PageHinkleyResult } from '../src/kernels/stochastic/page-hinkley';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
 
@@ -19,6 +22,9 @@ const CLAIM_SEEDS = [4242];
 /** The seeds of the counted runs, disjoint from CLAIM_SEEDS. */
 const RUN_SEEDS = Array.from({ length: 500 }, (_, i) => i + 1);
 const k = kernel as StochasticKernel<PageHinkleyResult>;
+/** One counted run: what `trace(k, params, seed).result` holds, from the same draws, with no frames. */
+const outcome = (params: Record<string, number>, seed: number) =>
+  simulate(new Sampler(mulberry32(seed)), config(k as StochasticKernel, params));
 const probe = (readout: string, params: Record<string, number>, seed: number): Claim =>
   ({ id: 'probe', statement: 'a readout test reading', readout, expect: { above: -1 }, setup: { params, seed } });
 
@@ -40,9 +46,18 @@ describe('page-hinkley: the claims\' bounds against counted runs', () => {
     for (const s of CLAIM_SEEDS) expect(RUN_SEEDS).not.toContain(s);
   });
 
+  it('a counted run is the traced run, draw for draw', () => {
+    for (const params of [{ shift: 2 }, { shift: 0 }, { shift: 0.1 }] as Record<string, number>[]) {
+      for (const seed of [RUN_SEEDS[0], RUN_SEEDS[RUN_SEEDS.length - 1]]) {
+        const { stream, change, alarm, statistic } = trace(k, params, seed).result!;
+        expect(outcome(params, seed), `${JSON.stringify(params)} seed ${seed}`).toEqual({ stream, change, alarm, statistic });
+      }
+    }
+  });
+
   it('at shift 2 every run alarms after the change, within 30 samples', () => {
     for (const seed of RUN_SEEDS) {
-      const r = trace(k, { shift: 2 }, seed).result!;
+      const r = outcome({ shift: 2 }, seed);
       expect(r.change, `seed ${seed}`).toBeGreaterThanOrEqual(210);
       expect(r.change, `seed ${seed}`).toBeLessThanOrEqual(389);
       expect(r.alarm - r.change, `seed ${seed}`).toBeGreaterThanOrEqual(0);
@@ -56,9 +71,9 @@ describe('page-hinkley: the claims\' bounds against counted runs', () => {
     expect(601 * Math.exp(-2 * 0.4 * 15)).toBeLessThan(0.004);
     let small = 0;
     for (const seed of RUN_SEEDS) {
-      const quiet = trace(k, { shift: 0 }, seed).result!;
+      const quiet = outcome({ shift: 0 }, seed);
       expect(Math.max(...quiet.statistic), `seed ${seed}`).toBeLessThan(15);
-      if (Math.max(...trace(k, { shift: 0.1 }, seed).result!.statistic) >= 15) small++;
+      if (Math.max(...outcome({ shift: 0.1 }, seed).statistic) >= 15) small++;
     }
     expect(small).toBeLessThanOrEqual(2);
   });

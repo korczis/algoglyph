@@ -1,7 +1,7 @@
 import { num, type Params } from '../../core/plate';
 import { column, readerInput, readerTable } from '../../engines/stochastic/reader';
 import { fmt, Sampler } from '../../engines/stochastic/sample';
-import { stream } from '../../engines/stochastic/scenarios';
+import { stream as streamOf } from '../../engines/stochastic/scenarios';
 import type { StochasticKernel, StochasticOps } from '../../engines/stochastic/trace';
 
 export interface PageHinkleyResult {
@@ -33,6 +33,20 @@ export function pageHinkley(xs: ArrayLike<number>, delta: number, lambda: number
   return { alarm, statistic };
 }
 
+/**
+ * The seeded run without its pictures: the stream drawn, its change point and the test on it, from
+ * the same draws in the same order as the kernel's `run`, which calls it. A claim that counts many
+ * runs reads this, so its cost is the test's O(n) and not the frames' O(n · FRAMES).
+ */
+export function simulate(s: Sampler, cfg: Params): Omit<PageHinkleyResult, 'lambda' | 'delta'> {
+  const n = num(cfg, 'n');
+  const shift = num(cfg, 'shift');
+  // the change point lies somewhere in the middle half of the stream
+  const change = shift > 0 ? Math.floor(n * (0.35 + 0.3 * s.uniform())) : n;
+  const stream = streamOf(s, n, change, shift);
+  return { stream, change, ...pageHinkley(stream, num(cfg, 'delta'), num(cfg, 'lambda')) };
+}
+
 const FRAMES = 160;
 
 export const kernel: StochasticKernel<PageHinkleyResult> = {
@@ -51,15 +65,11 @@ export const kernel: StochasticKernel<PageHinkleyResult> = {
     // a reader's stream (ADR 0010): tested as it is, with no known change point to time an alarm by
     const mine = readerTable(cfg, 'stream', reader);
     if (mine) return yield* onStream(ops, column(mine), cfg);
-    const s = new Sampler(() => ops.rnd());
     const n = num(cfg, 'n');
     const shift = num(cfg, 'shift');
     const delta = num(cfg, 'delta');
     const lambda = num(cfg, 'lambda');
-    // the change point lies somewhere in the middle half of the stream
-    const at = shift > 0 ? Math.floor(n * (0.35 + 0.3 * s.uniform())) : n;
-    const xs = stream(s, n, at, shift);
-    const { alarm, statistic } = pageHinkley(xs, delta, lambda);
+    const { stream: xs, change: at, alarm, statistic } = simulate(new Sampler(() => ops.rnd()), cfg);
     ops.count(n);
     const lo = Math.min(-3.5, ...xs);
     const hi = Math.max(3.5 + shift, ...xs);
