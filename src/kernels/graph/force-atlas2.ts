@@ -41,6 +41,8 @@ export const kernel: GraphKernel<LayoutResult> = {
     },
   ],
   view: { truth: true },
+  // a reader's edge list (ADR 0010), each row an undirected spring
+  reads: { directed: false },
   names: { value: 'Swing', total: 'Total swing' },
   readouts: ['rounds', 'places', 'total'],
   chart: { title: 'Total swing per iteration', x: 'rounds', y: 'swing', series: ['total'], log: true },

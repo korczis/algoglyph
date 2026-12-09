@@ -71,3 +71,5 @@ The longest chain through a task graph, and the slack every other task has.
 Each vertex is a task with a duration from 1 to the longest task duration, 9 by default. The forward pass rings each task as its earliest start is fixed and colours it by that start; the backward pass fills each task and recolours it by its slack.
 
 Tasks with no slack are marked in the foreground colour, with the tight dependencies between them: delaying one of them delays the whole project by as much, while every other task can slip by its slack.
+
+**Data.** The plate measures tasks whose durations sit on the vertices, joined by dependencies on the edges; an edge list carries one number per edge and none per vertex, so every task would last the same and the critical path would only count tasks. Its passes also need dependencies without a cycle, which an edge list need not keep.

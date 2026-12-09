@@ -11,6 +11,9 @@ export interface EulerResult { tour: number[]; edges: number[] }
 export const kernel: GraphKernel<EulerResult> = {
   goal: 'euler',
   inputs: ['eulerian'],
+  // a reader's edge list (ADR 0010), each row an edge between `from` and `to`, either way; odd
+  // degrees are reported
+  reads: { directed: false },
   n: { min: 6, max: 200, value: 50 },
   pick: 's',
   endpoints: 's',
@@ -54,6 +57,19 @@ export const kernel: GraphKernel<EulerResult> = {
     return { tour, edges };
   },
   report(r, g) {
-    return [{ label: 'Tour', value: `${r.edges.length} of ${g.m} edges, ${r.tour[0] === r.tour[r.tour.length - 1] ? 'closed' : 'open'}` }];
+    const rows = [{ label: 'Tour', value: `${r.edges.length} of ${g.m} edges, ${r.tour[0] === r.tour[r.tour.length - 1] ? 'closed' : 'open'}` }];
+    // a reader's graph may have odd degrees, where no closed tour exists: the walk is then an
+    // Euler path only from one of exactly two odd vertices, and checked edge by edge here
+    const deg = new Array<number>(g.n).fill(0);
+    for (let e = 0; e < g.m; e++) { deg[g.eu[e]]++; deg[g.ev[e]]++; }
+    const odd = deg.filter((d) => d % 2).length;
+    if (odd) {
+      const trail = r.edges.every((e, i) => (g.eu[e] === r.tour[i] && g.ev[e] === r.tour[i + 1])
+        || (g.ev[e] === r.tour[i] && g.eu[e] === r.tour[i + 1]));
+      rows.push({ label: 'Odd degrees', value: `${odd} vertices, so no closed tour of every edge; ${trail
+        ? 'the walk is one trail, an Euler path through every edge it reached'
+        : 'the walk is not one trail: no Euler path starts at the source'}` });
+    }
+    return rows;
   },
 };

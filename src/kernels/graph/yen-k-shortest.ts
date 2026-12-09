@@ -12,6 +12,9 @@ export interface KspResult { paths: KspPath[] }
 export const kernel: GraphKernel<KspResult> = {
   goal: 'ksp',
   inputs: ['geometric', 'grid', 'digraph'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`, as Dijkstra's plate
+  // reads it: an edge list names a direction, and an edge listed both ways is two-way
+  reads: { directed: true },
   n: { min: 4, max: 150, value: 16 },
   params: [{ kind: 'range', key: 'k', label: 'Paths k', min: 1, max: 8, step: 1, value: 3, rebuild: true }],
   pick: 's',

@@ -11,6 +11,8 @@ export const kernel: GraphKernel<CyclesResult> = {
   inputs: ['ownership', 'digraph', 'dag'],
   n: { min: 6, max: 240, value: 60 },
   params: [CROSS_HOLDINGS_ON_OWNERSHIP],
+  // a reader's edge list (ADR 0010), each row a holding of `from` in `to`
+  reads: { directed: true },
   names: { frontier: 'Grey (on the stack)', done: 'Black (finished)', marked: 'On a cycle found', tree: 'DFS tree edges' },
   readouts: ['scans', 'frontier', 'done', 'marked'],
   chart: { title: 'Grey and black vertices', y: 'vertices', series: ['frontier', 'done'] },

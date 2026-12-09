@@ -30,6 +30,8 @@ export const kernel: GraphKernel<SphereResult> = {
   pick: 's',
   endpoints: 's',
   view: { sphere: true },
+  // a reader's edge list (ADR 0010), each row an undirected edge the breadth-first order follows either way
+  reads: { directed: false },
   names: { frontier: 'In the queue', done: 'Placed' },
   readouts: ['places', 'done', 'scans'],
   chart: { title: 'Vertices placed', y: 'vertices', series: ['done'] },

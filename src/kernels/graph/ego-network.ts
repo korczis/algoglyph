@@ -13,6 +13,8 @@ export const kernel: GraphKernel<EgoResult> = {
   pick: 's',
   endpoints: 's',
   view: { colour: 'group' },
+  // a reader's edge list (ADR 0010), each row an undirected edge: a hop either way is a hop
+  reads: { directed: false },
   names: { frontier: 'Newest ring', done: 'Expanded', groups: 'Rings', tree: 'Discovery edges' },
   readouts: ['scans', 'done', 'frontier', 'rounds'],
   chart: { title: 'Vertices revealed, ring by ring', x: 'rounds', y: 'vertices', series: ['done', 'frontier'] },

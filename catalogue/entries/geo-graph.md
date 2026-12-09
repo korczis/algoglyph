@@ -107,3 +107,5 @@ The small squares are the vertices’ places on the map, and a faint line ties e
 Set the pull to 0 and only the graph’s own forces act; at 1 the vertices settle near their places and the edges that join distant places stay long.
 
 The map is flat: the places are points of the plane, and every distance is a straight line, with no latitude or longitude. After each iteration the longest step a vertex may take is multiplied by the cooling; at 0 the vertices take one step and freeze, at 1 they never slow down. The readouts also give the force balance of the last positions, the work of the edges and the map springs over the work of repulsion, which is 1 at a fixed point; the run ends after its iterations, short of a fixed point.
+
+**Data.** The layout pulls each vertex towards its place on a map, the coordinates its input gives it; an edge list carries no places, and the force layout a reader's graph is drawn with is no map to pull towards.

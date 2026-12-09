@@ -14,6 +14,8 @@ export const kernel: GraphKernel<BetweennessResult> = {
   n: { min: 4, max: 160, value: 50 },
   view: { colour: 'value', size: true },
   // the sum of every vertex's betweenness: each joined pair adds its interior hops, d(s, t) - 1
+  // a reader's edge list (ADR 0010), each row an undirected edge: the halving over sources is for undirected paths
+  reads: { directed: false },
   names: { frontier: 'In the search', done: 'Searched', value: 'Betweenness', total: 'Sum of betweenness' },
   readouts: ['rounds', 'scans', 'values', 'total'],
   chart: { title: 'Change in betweenness from each source', x: 'rounds', y: 'total change', series: ['change'] },

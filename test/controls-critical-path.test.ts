@@ -186,8 +186,14 @@ describe('the graph engine at the defaults is what it was before the control', (
       || (id === 'geo-graph' && (d.key === 'iterations' || d.key === 'cooling'))
       || (id === 'force-atlas2' && d.key === 'scaling')
       || (id === 'hamilton-path' && d.key === 'prune');
+    // the single-input kernels that read a reader's edge list (U-graph) gained
+    // the Input select, its one shape and the data option; before it they had no select, so it is
+    // left out here (test/u-graph/<id>.test.ts and test/data-adopters.test.ts prove it)
+    const readsOneShape = new Set(['edmonds-karp', 'ford-fulkerson', 'preflow-push', 'min-cost-flow',
+      'effective-ownership', 'transitive-support', 'credible-path', 'euler-tour']);
+    const gained = (id: string, d: ParamDef) => readsOneShape.has(id) && d.key === 'shape';
     const defs = live.map((e) => [e.id, plateOf(e.id).params
-      .filter((d) => !(INPUT_KEYS as readonly string[]).includes(d.key) && !added(e.id, d))
+      .filter((d) => !(INPUT_KEYS as readonly string[]).includes(d.key) && !added(e.id, d) && !gained(e.id, d))
       .map((d) => option(e.id, d))]);
     expect(hash(defs)).toBe(CONTROLS);
   });

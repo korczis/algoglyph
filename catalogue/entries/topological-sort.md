@@ -27,6 +27,21 @@ bounds:
   model: "edges examined: each vertex's out-edges scanned once by the searches"
   best: "m on every input"
   worst: "m on every input"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 3000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex, which must come after it. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 300 of them; edges to ids past the first 300 are left out and the Input readout says how many. The weight column is read but not used: this algorithm looks only at which vertices are joined. The Order readout lists vertex numbers. A table with a directed cycle has no topological order: the search still finishes, and Edges pointing backward counts the edges the order cannot put forward (none on a DAG; a self-loop is not counted, though no order puts it forward either). Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: no-edge-points-backward
     statement: >-

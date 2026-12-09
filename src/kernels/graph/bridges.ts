@@ -15,6 +15,9 @@ export interface BridgesResult {
 export const kernel: GraphKernel<BridgesResult> = {
   goal: 'bridges',
   inputs: ['geometric', 'small-world', 'random', 'islands'],
+  // a reader's edge list (ADR 0010), each row an edge between `from` and `to`, either way: bridges
+  // are of an undirected graph
+  reads: { directed: false },
   n: { min: 6, max: 300, value: 70 },
   params: [EDGES_PER_VERTEX_PARAM],
   pick: 's',

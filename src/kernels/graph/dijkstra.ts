@@ -10,6 +10,8 @@ export const kernel: GraphKernel<Sssp> = {
   n: { min: 4, max: 400, value: 140 },
   params: [MAX_WEIGHT_PARAM],
   pick: 's',
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`
+  reads: { directed: true },
   endpoints: 's',
   view: { colour: 'value' },
   names: { frontier: 'In the queue', done: 'Settled', tree: 'Shortest-path tree', value: 'Distance' },

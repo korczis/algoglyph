@@ -26,6 +26,8 @@ export const kernel: GraphKernel<SupportResult> = {
   ],
   pick: 't',
   endpoints: 't',
+  // a reader's edge list (ADR 0010), each row `from` supporting `to`
+  reads: { directed: true },
   names: { frontier: 'Found under the conclusion', done: 'Searched', tree: 'Edges drawn thick', marked: 'Evidence on a line' },
   readouts: ['scans', 'done', 'tree', 'rounds'],
   chart: { title: 'Search, then lines of support', x: 'rounds', y: 'count', series: ['done', 'tree'] },

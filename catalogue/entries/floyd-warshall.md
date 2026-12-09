@@ -28,6 +28,21 @@ pedagogy:
     - Recognise a negative cycle by a negative entry on the diagonal at the end.
   misconceptions:
     - Negative weights do not break Floyd–Warshall; only a negative cycle does, and it shows as a negative entry on the diagonal.
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 2000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex, of length weight, which may be negative; list an edge both ways to make it two-way, and of parallel edges the shortest counts. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 60 of them; edges to ids past the first 60 are left out and the Input readout says how many. Every ordered pair is computed, so there is no source to pick. A cycle of negative total length makes the Negative cycle readout say yes, and the distances through it are then not shortest paths (there are none) but what the rounds reached. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: rounds-are-n-plus-one
     statement: >-

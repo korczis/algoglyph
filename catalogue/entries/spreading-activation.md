@@ -34,6 +34,21 @@ bounds:
   model: edge scans and rounds
   worst: "each firing vertex scans its edge list once a round, 2E per round at threshold 0"
   space: "O(V)"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: 0, max: 1.0e12 }
+    rows: { min: 1, max: 800 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge between its from and to vertices, either way round; a row listed twice is two parallel edges. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 300 of them; edges to ids past the first 300 are left out and the Input readout says how many. The weight is the strength of the association: a vertex that fires passes d times its pulse along its edges in proportion to their weights. No weight may be negative, which the column refuses, and a vertex whose edges all weigh 0 passes nothing on. The seed is your smallest id; tap a vertex to fire it instead. Readouts name a vertex by its number. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: total-is-the-geometric-series
     statement: >-

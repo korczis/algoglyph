@@ -30,6 +30,21 @@ bounds:
   model: "edges examined: one DFS scans each vertex's out-edges once"
   best: "m on every input"
   worst: "m on every input"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 3000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n, reciprocity]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex; list an edge both ways to make it two-way. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 300 of them; edges to ids past the first 300 are left out and the Input readout says how many. The weight column is read but not used: this algorithm looks only at which vertices are joined. Every vertex lands in exactly one strong component, alone when no cycle passes through it. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
 claims:
   - id: components-are-mutual-reachability
     statement: >-

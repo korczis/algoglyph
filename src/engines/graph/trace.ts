@@ -4,6 +4,7 @@
 import type { ParamDef, ParamValue } from '../../core/plate';
 import { mulberry32 } from '../../core/random';
 import type { Graph, Shape } from './graph';
+import type { Reads } from './reader';
 
 export const OP = {
   discover: 0, settle: 1, scan: 2, relax: 3, parent: 4, edge: 5, vertex: 6, group: 7,
@@ -134,6 +135,11 @@ export interface GraphKernel<R = unknown> {
   cap?: number;
   /** Readouts of the finished run, computed from its result. */
   report?(r: R, g: Graph, opts: Options): { label: string; value: string }[];
+  /**
+   * The kernel runs on a reader's edge list (ADR 0010; reader.ts): the plate offers its Input
+   * select even with one shape, and the catalogue entry's data declaration replaces `shape`.
+   */
+  reads?: Reads;
 }
 
 export interface Trace<R = unknown> {

@@ -48,6 +48,8 @@ export const kernel: GraphKernel<LayeredResult> = {
     CROSS_HOLDINGS_ON_OWNERSHIP,
   ],
   view: { colour: 'group' },
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`, laid out pointing to a later layer
+  reads: { directed: true },
   names: { groups: 'Layers', done: 'Layered' },
   readouts: ['rounds', 'places', 'groups', 'scans'],
   *steps(ops, { p }) {

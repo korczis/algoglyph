@@ -10,6 +10,9 @@ export interface BellmanResult { dist: number[]; parentEdge: number[]; cycle: nu
 export const kernel: GraphKernel<BellmanResult> = {
   goal: 'sssp',
   inputs: ['signed', 'negative-cycle', 'signed-dag', 'geometric', 'dag', 'digraph'],
+  // a reader's edge list (ADR 0010), each row an edge from `from` to `to`, its weight a length that
+  // may be negative
+  reads: { directed: true },
   n: { min: 4, max: 200, value: 60 },
   // the engine sets the planted three-cycle's edges to cycleWeight (graph.ts GraphInput). From −90,
   // the span of the potentials (0..90) that shift every other edge, so the planted edges reach as
