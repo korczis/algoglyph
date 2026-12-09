@@ -1,4 +1,4 @@
-// The delivery chain (ADR 0021, rule project.delivery-chain): Rust → WebAssembly → derived Pages
+// The delivery chain (ADR 0025, rule project.delivery-chain): Rust → WebAssembly → derived Pages
 // (MCP) → GitHub Pages. The facts are read from the repository (scripts/lib/chain-facts.mjs), the
 // stages and the check are pure (src/landing/chain.ts), and every public explanation (the README's
 // derived region, docs/ARCHITECTURE.md, the home page) shows all four stages in order and links

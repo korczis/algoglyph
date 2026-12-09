@@ -1,6 +1,6 @@
 ---
 schema: adr/v1
-id: adr-0021
+id: adr-0025
 kind: adr
 title: "The delivery chain: Rust → WebAssembly → derived Pages (MCP) → GitHub Pages, shown and derived everywhere"
 status: accepted

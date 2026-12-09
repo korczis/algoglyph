@@ -13,7 +13,7 @@ tags: [runtime, capabilities, mcp, webmcp, wasm, pages, derived, documentation]
 
 # Rationale
 
-ADR 0021. The owner asked on 2026-12-09 that the chain from Rust to an MCP server on GitHub Pages
+ADR 0025. The owner asked on 2026-12-09 that the chain from Rust to an MCP server on GitHub Pages
 be explained "pochopitelneji vzdy" (more clearly, always) and that the explanation be enforced.
 The chain itself is held by other rules: one contract and one validation path
 (`project.capability-contract`), the install channel (`project.install-channel`). This rule holds
@@ -24,7 +24,7 @@ next capability.
 # Required behaviour
 
 - Four stages, one order, one set of names: `Rust`, `WebAssembly`, `Derived Pages (MCP)`,
-  `GitHub Pages`, from `STAGE_TITLES` (`src/landing/chain.ts`). Renaming one is a change of ADR 0021.
+  `GitHub Pages`, from `STAGE_TITLES` (`src/landing/chain.ts`). Renaming one is a change of ADR 0025.
 - On every public surface that explains the project: `README.md` (the derived `chain` region,
   written by `scripts/build-readme.mjs`), `docs/ARCHITECTURE.md` (section "Delivery chain") and the
   home page (`index.html` `data-landing-chain`, rendered from `chainStages`). A new surface that

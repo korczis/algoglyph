@@ -9,7 +9,7 @@ rules that hold it in place are `project.catalogue-integrity`, `project.viz-comp
 ## Delivery chain
 
 Every capability reaches its callers by one path, and every explanation of the project shows it
-in this order (ADR 0021, rule `project.delivery-chain`):
+in this order (ADR 0025, rule `project.delivery-chain`):
 
 ```text
 Rust                      crates/: the kernels (algoglyph-kernels), the registry and the MCP server

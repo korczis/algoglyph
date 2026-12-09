@@ -23,7 +23,7 @@ provenance:
 
 Chrome's documentation (https://developer.chrome.com/docs/ai/webmcp, updated 2026-10-07; its
 pages `imperative-api`, updated 2026-11-26, and `declarative-api`, updated 2026-09-25) is the
-reference every surface of the delivery chain links (ADR 0021). What it says that this repository
+reference every surface of the delivery chain links (ADR 0025). What it says that this repository
 depends on:
 
 - **Status.** A *proposed* web standard, "under active discussion and subject to change". Origin

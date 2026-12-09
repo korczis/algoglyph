@@ -66,7 +66,7 @@ export default defineConfig({
   define: {
     __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()),
     __ALGOGLYPH_TEST_FILES__: JSON.stringify(testFiles()),
-    // the delivery chain's facts for the home page (src/landing/chain.ts, ADR 0021)
+    // the delivery chain's facts for the home page (src/landing/chain.ts, ADR 0025)
     __ALGOGLYPH_CHAIN__: JSON.stringify(chainFacts(process.cwd())),
   },
   build: {

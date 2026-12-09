@@ -321,7 +321,7 @@ Alpine.data('app', () => ({
   demo: demo(),
   proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
     ...built(), toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
-  // the delivery chain (src/landing/chain.ts, ADR 0021): Rust → WebAssembly → derived Pages (MCP)
+  // the delivery chain (src/landing/chain.ts, ADR 0025): Rust → WebAssembly → derived Pages (MCP)
   // → GitHub Pages, with the facts the build read; empty outside a build
   chain: ((f) => (f ? chainStages(f, { manifest: 'capabilities.json', card: CARD_FILE, tools: TOOLS_FILE,
     toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, import.meta.env.BASE_URL, REPO) : []))(builtChain()),

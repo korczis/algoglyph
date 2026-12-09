@@ -170,7 +170,7 @@ function installRegion() {
   ].join('\n');
 }
 
-// The delivery chain (ADR 0021, rule project.delivery-chain): Rust → WebAssembly → derived Pages
+// The delivery chain (ADR 0025, rule project.delivery-chain): Rust → WebAssembly → derived Pages
 // that follow the MCP convention → GitHub Pages, each stage's facts read from the repository.
 function chainRegion() {
   const stages = chainStages(chainFacts(ROOT), { manifest: 'capabilities.json', card: CARD_FILE,

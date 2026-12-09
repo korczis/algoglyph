@@ -1,4 +1,4 @@
-// The delivery chain's facts, read from the repository (ADR 0021, rule project.delivery-chain):
+// The delivery chain's facts, read from the repository (ADR 0025, rule project.delivery-chain):
 // the Rust crates, the capabilities by kernel kind, the WebAssembly modules scripts/wasm.sh builds
 // and the workflows that deploy to GitHub Pages. Nothing here is typed by hand; src/landing/chain.ts
 // turns these facts into the four stages the README and the home page show.

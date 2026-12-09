@@ -1,4 +1,4 @@
-// The delivery chain (ADR 0021, rule project.delivery-chain): Rust → WebAssembly → derived Pages
+// The delivery chain (ADR 0025, rule project.delivery-chain): Rust → WebAssembly → derived Pages
 // that follow the MCP convention → GitHub Pages. Every public explanation shows these four stages
 // in this order, and every fact on a stage is derived from the repository
 // (scripts/lib/chain-facts.mjs), never typed. Pure and import-free, so that Node runs it as it is:
