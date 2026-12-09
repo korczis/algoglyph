@@ -7,6 +7,7 @@
 // printed as the MCP server prints it. axe and overflow on the home page.
 import { readFileSync } from 'node:fs';
 import { installLine } from '../../src/mcp/manifest.ts';
+import { CERTIFIED } from './mcp-certificates.mjs';
 
 /** A value printed as serde_json prints a `Value`: compact, every object's keys in byte order. */
 function serde(v) {
@@ -92,6 +93,15 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
 
     await axe(p, where);
     await overflow(p, where);
+    // the proof shows the certified MCP tools as scripts/lib/mcp-certificates.mjs counts them (ADR 0026)
+    const cert = p.locator('[data-proof="certified"]');
+    if (!(await cert.count())) fail(where, 'the proof has no certified-tools card');
+    else {
+      const text = await cert.innerText();
+      if (!text.includes(String(Object.keys(CERTIFIED).length))) fail(where, `the certified card says "${text.replace(/\s+/g, ' ')}", not ${Object.keys(CERTIFIED).length}`);
+      const href = await cert.locator('a').first().getAttribute('href').catch(() => null);
+      if (!href?.endsWith('mcp-answers-certified.v1.md')) fail(where, `the certified card leads to ${href}, not the rule`);
+    }
     if (shots) await p.locator('[data-landing-hero]').screenshot({ path: `${shots}/landing-${theme}-${width}.png` });
 
     // the secondary call to action opens the live demo plate

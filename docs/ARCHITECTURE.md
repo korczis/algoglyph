@@ -504,7 +504,9 @@ strategy, and every mutant (a corrupted answer) must be rejected by its checker.
 Fisher–Yates (knowledge `random-comparator-shuffle-is-not-portable`), so a browser rebuilds the
 same input as Node. Every other served tool is classified in `UNCERTIFIED`, either as a candidate
 named with its certificate or as uncertifiable with the reason. The test refuses a served tool
-that has no decision.
+that has no decision. The home page's proof shows the count as the "Certified MCP tools" card
+(`__ALGOGLYPH_CERTIFIED__`, `src/landing/proof.ts`), and the browser gate's landing section checks
+it.
 ### Charts
 
 A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named series of

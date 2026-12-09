@@ -430,7 +430,7 @@
                 <h2 id="how-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Every claim is checked before it ships</h2>
                 <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">Each plate is art and also a claim about what an algorithm or an integrator does. The numbers below are computed by the build, not written by hand.</p>
               </div>
-              <dl class="grid grid-cols-2 gap-4 mb-8 sm:grid-cols-3 xl:grid-cols-5">
+              <dl class="grid grid-cols-2 gap-4 mb-8 sm:grid-cols-3 xl:grid-cols-6">
                 <template x-for="c in proof" :key="'proof-' + c.key">
                   <div class="relative flex flex-col min-w-0 p-4 border border-gray-200 rounded-lg hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:border-gray-700 dark:focus-within:ring-primary-800" :data-proof="c.key">
                     <dt class="order-2 mt-1 text-base font-medium text-gray-900 dark:text-white"><a :href="c.href" class="after:absolute after:inset-0 focus:outline-none" x-text="c.label"></a></dt>

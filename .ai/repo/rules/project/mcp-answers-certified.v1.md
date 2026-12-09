@@ -30,6 +30,9 @@ show the checker itself works. The owner asked that it be enforced in the reposi
   short checker can verify and names it; it joins `CERTIFIED` in the change that next touches its
   kernel, or sooner. A tool marked `none` says why its answers cannot be certified. A new tool is
   classified in the change that serves it.
+- Visible: the home page's proof shows a "Certified MCP tools" card. Its count and its candidates
+  come from `CERTIFIED` and `UNCERTIFIED` through the build (`__ALGOGLYPH_CERTIFIED__`,
+  `src/landing/proof.ts`), and it links this rule.
 - Seeded generators are portable: `shuffle` (Fisher–Yates) is used, and no file in `src`,
   `scripts`, `test` or `examples` sorts with `sort(() => …)`.
 
@@ -44,6 +47,10 @@ show the checker itself works. The owner asked that it be enforced in the reposi
 - a mutant passes its checker;
 - the pinned Fisher–Yates permutation changes;
 - any source orders with a comparator that ignores its arguments.
+
+`test/landing.test.ts` fails when the card's counts differ from the library. The browser gate's
+landing section (`scripts/audit-ui.mjs --only landing`) fails when the rendered card is missing,
+shows another count, or does not link the rule.
 
 The test proves the classification and the pattern with negative controls.
 

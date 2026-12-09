@@ -11,6 +11,7 @@ import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
+import { CERTIFIED, UNCERTIFIED } from './scripts/lib/mcp-certificates.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
 function gitRevision(): string {
@@ -65,6 +66,9 @@ export default defineConfig({
   define: {
     __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()),
     __ALGOGLYPH_TEST_FILES__: JSON.stringify(testFiles()),
+    // the certified MCP tools and the named candidates (ADR 0026), for the home page's proof
+    __ALGOGLYPH_CERTIFIED__: JSON.stringify({ certified: Object.keys(CERTIFIED).length,
+      candidates: Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length }),
   },
   build: {
     target: 'es2022',
