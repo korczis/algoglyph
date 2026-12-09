@@ -1,0 +1,674 @@
+// The IDE of a plate (#/ide/<plate>, ADR 0019): the plate's real sources, as the build found them
+// (sources/plates/<id>.json, src/ide/sources.ts), in a full-viewport editor. Left, the file tree
+// with each file's provenance; centre, tabs over a CodeMirror editor with every language
+// highlighted (src/ide/languages.ts) and each Markdown file rendered (src/ide/markdown.ts);
+// right, the outline and the inspector (why the file belongs to the plate, what wrote it, whether
+// its bytes match the build's record); bottom, the run panel, where the plate's Rhai package is
+// edited and run in the lab module (the Rust runtime compiled to wasm, src/livebook/worker.ts)
+// with the real output and the real errors, beside the command that runs it natively. Dark by
+// default; the file, the theme, the view and the maximised editor live in the URL; Escape steps
+// back. Flowbite Pro classes throughout. Text from a file or a reply is set as text, never markup;
+// the rendered documents are the renderer's own escaped output.
+import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, type CompletionContext } from '@codemirror/autocomplete';
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { json } from '@codemirror/lang-json';
+import { bracketMatching, foldGutter, foldKeymap, indentOnInput, syntaxHighlighting } from '@codemirror/language';
+import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
+import { EditorState, type Extension } from '@codemirror/state';
+import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
+import { classHighlighter } from '@lezer/highlight';
+import codeDocs from 'virtual:code-docs';
+import { CATALOGUE, entry } from '../core/catalogue';
+import { RHAI_KEYWORDS } from '../livebook/editor';
+import { workerClient, type LabClient } from '../livebook/client';
+import { siteBase } from '../mcp/card';
+import { highlightToHtml, languageOf } from './languages';
+import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
+import { renderMarkdown } from './markdown';
+import { ideQueryString, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
+import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
+
+type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
+
+function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...kids: (Node | string | null | undefined | false)[]): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === false) continue;
+    if (typeof v === 'function') el.addEventListener(k.replace(/^on/, ''), v as EventListener);
+    else if (k === 'class') el.className = String(v);
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of kids) if (c !== null && c !== undefined && c !== false) el.append(c);
+  return el;
+}
+
+const BTN = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
+const BTN_PRIMARY = 'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
+const BADGE = 'inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-md whitespace-nowrap';
+const MUTED = 'text-xs text-gray-600 dark:text-gray-400';
+const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
+const PANEL_H = 'px-3 py-2 text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400';
+
+/** Each provenance's badge: its label and its colours, light and dark. */
+export const PROVENANCE: Record<Provenance, { label: string; cls: string }> = {
+  'hand-written': { label: 'hand-written', cls: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200' },
+  derived: { label: 'derived', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' },
+  dynamic: { label: 'dynamic', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' },
+  generic: { label: 'generic', cls: 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200' },
+  wasm: { label: 'WASM', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200' },
+  lean4: { label: 'Lean 4', cls: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' },
+};
+const NO_PROOF = { label: 'no proof yet', cls: 'bg-white text-gray-700 border border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600' };
+
+const badge = (p: Provenance, extra: Attrs = {}) => h('span', { class: `${BADGE} ${PROVENANCE[p].cls}`, 'data-provenance': p, ...extra }, PROVENANCE[p].label);
+
+export interface IdeOptions {
+  id: string;
+  query: string;
+  writeLink(query: string): void;
+  /** Leave the IDE (Escape, the back link): the plate's own page. */
+  leave(): void;
+}
+
+export interface IdePage {
+  /** The route changed inside the IDE (a document's heading link, a file link). */
+  update(query: string): void;
+  unmount(): void;
+}
+
+interface Tab { path: string; state: EditorState | null; text: string; original: string; record: SourceFile | null }
+
+/** The virtual file of the plate as it runs: computed in the browser when its tab opens. */
+const runtimePath = (id: string) => `runtime/${id}.plate.json`;
+
+export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
+  const base = siteBase();
+  const e = entry(opts.id);
+  let st = parseIdeQuery(opts.query);
+  let data: PlateSources | null = null;
+  let names: Name[] = [];
+  const tabs: Tab[] = [];
+  let active: Tab | null = null;
+  let lab: LabClient | null = null;
+  const alive = new AbortController();
+  const wasDark = document.documentElement.classList.contains('dark');
+  const wasOverflow = document.documentElement.style.overflow;
+  document.documentElement.style.overflow = 'hidden';
+
+  const write = () => opts.writeLink(ideQueryString(st));
+  const applyTheme = () => {
+    document.documentElement.classList.toggle('dark', st.theme === 'dark');
+    root.dataset.ideTheme = st.theme;
+    themeBtn.setAttribute('aria-label', st.theme === 'dark' ? 'Switch the IDE to light' : 'Switch the IDE to dark');
+    themeBtn.textContent = st.theme === 'dark' ? 'Light' : 'Dark';
+  };
+
+  // the shell: toolbar, three columns, the run panel and a status bar
+  const title = h('span', { class: 'font-semibold text-gray-900 truncate dark:text-white', 'data-ide-title': '' }, e ? `PL. ${e.no} ${e.title}` : opts.id);
+  const back = h('a', { href: `#/p/${encodeURIComponent(opts.id)}`, class: BTN, 'data-ide-back': '', title: 'Back to the plate (Escape)' }, '← Plate');
+  const treeBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'tree', 'aria-expanded': 'false', 'aria-controls': 'ide-tree', onclick: () => toggleSide('tree') }, 'Files');
+  const inspBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'inspector', 'aria-expanded': 'false', 'aria-controls': 'ide-inspector', onclick: () => toggleSide('inspector') }, 'Inspect');
+  const maxBtn = h('button', { type: 'button', class: BTN, 'data-ide-max': '', 'aria-pressed': 'false', onclick: () => { st.max = !st.max; applyMax(); write(); } }, 'Maximise');
+  const themeBtn = h('button', { type: 'button', class: BTN, 'data-ide-theme-toggle': '', onclick: () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; applyTheme(); write(); } });
+  const fullBtn = h('button', { type: 'button', class: BTN.replace('inline-flex', 'hidden sm:inline-flex'), 'data-ide-fullscreen': '', onclick: () => void fullscreen() }, 'Full screen');
+  // one row from sm up; on a phone the title keeps the first row and the actions wrap below it
+  const toolbar = h('header', { class: 'flex flex-wrap items-center gap-2 px-3 py-2 bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700' },
+    back, h('div', { class: 'flex flex-col min-w-0 flex-1' }, title,
+      h('span', { class: `${MUTED} truncate`, 'data-ide-subtitle': '' }, 'Code and docs · loading the sources…')),
+    h('div', { class: 'flex flex-wrap items-center w-full gap-2 sm:w-auto', 'data-ide-actions': '' }, treeBtn, inspBtn, maxBtn, themeBtn, fullBtn));
+
+  const tree = h('nav', { id: 'ide-tree', class: 'ag-ide-side ag-ide-left flex-col w-64 shrink-0 overflow-y-auto bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Files of the plate', 'data-ide-tree': '' });
+  const tablist = h('div', { role: 'group', 'aria-label': 'Open files', class: 'flex overflow-x-auto bg-gray-100 border-b border-gray-200 dark:bg-gray-900 dark:border-gray-700', 'data-ide-tabs': '' });
+  const pathBar = h('div', { class: 'flex flex-wrap items-center gap-2 px-3 py-1.5 text-xs bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'data-ide-pathbar': '' });
+  const editorHost = h('div', { class: 'ag-editor ag-ide-editor flex-1 min-h-0 overflow-hidden', 'data-ide-editor': '' });
+  const preview = h('article', { class: 'ag-markdown flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-8 bg-white dark:bg-gray-900 hidden', 'data-ide-preview': '', tabindex: 0, 'aria-label': 'Rendered document' });
+  const notice = h('div', { class: 'hidden p-3 m-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-ide-error-notice': '' });
+  const runPanel = h('section', { class: 'ag-ide-run flex flex-col h-48 lg:h-60 shrink-0 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Run', 'data-ide-run': '' });
+  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, tablist, pathBar, notice, editorHost, preview, runPanel);
+  const outlineList = h('ul', { class: 'px-2 pb-2 space-y-0.5 text-xs', 'data-ide-outline': '' });
+  const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-gray-700 dark:text-gray-300', 'data-ide-inspector-body': '' });
+  const aside = h('aside', { id: 'ide-inspector', class: 'ag-ide-side ag-ide-right flex-col w-72 shrink-0 overflow-y-auto bg-white border-l border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Outline and inspector', 'data-ide-inspector': '' },
+    h('h2', { class: PANEL_H }, 'Inspector'), inspector, h('h2', { class: PANEL_H }, 'Outline'), outlineList);
+  const status = h('footer', { class: 'flex items-center gap-3 px-3 py-1 font-mono text-xs text-gray-600 bg-gray-100 border-t border-gray-200 dark:bg-gray-900 dark:text-gray-400 dark:border-gray-700', 'data-ide-status': '', 'aria-live': 'polite' });
+  const body = h('div', { class: 'relative flex flex-1 min-h-0' }, tree, centre, aside);
+  const root = h('div', { class: 'ag-ide fixed inset-0 z-[60] flex flex-col bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100', 'data-ide': '', 'data-ide-plate': opts.id, role: 'application', 'aria-label': `Code and docs of ${e?.title ?? opts.id}` }, toolbar, body, status);
+  host.replaceChildren(root);
+  applyTheme();
+
+  const view = new EditorView({ parent: editorHost });
+  // the editor scrolls inside its pane: its scroller takes the focus too, so keys can scroll it
+  view.scrollDOM.tabIndex = 0;
+
+  function toggleSide(which: 'tree' | 'inspector') {
+    const el = which === 'tree' ? tree : aside;
+    const btn = which === 'tree' ? treeBtn : inspBtn;
+    const open = !el.hasAttribute('data-open');
+    for (const [x, b] of [[tree, treeBtn], [aside, inspBtn]] as const) { x.removeAttribute('data-open'); b.setAttribute('aria-expanded', 'false'); }
+    if (open) { el.setAttribute('data-open', ''); btn.setAttribute('aria-expanded', 'true'); }
+  }
+  const closeSides = () => { for (const [x, b] of [[tree, treeBtn], [aside, inspBtn]] as const) { x.removeAttribute('data-open'); b.setAttribute('aria-expanded', 'false'); } };
+  const applyMax = () => {
+    root.toggleAttribute('data-max', st.max);
+    maxBtn.setAttribute('aria-pressed', String(st.max));
+    maxBtn.textContent = st.max ? 'Restore' : 'Maximise';
+  };
+  applyMax();
+  async function fullscreen() {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+    else await root.requestFullscreen?.().catch(() => undefined);
+  }
+
+  const onKey = (ev: KeyboardEvent) => {
+    if (ev.key !== 'Escape' || ev.defaultPrevented) return;
+    if (document.fullscreenElement) return;
+    if (tree.hasAttribute('data-open') || aside.hasAttribute('data-open')) { closeSides(); ev.preventDefault(); return; }
+    if (st.max) { st.max = false; applyMax(); write(); ev.preventDefault(); return; }
+    ev.preventDefault();
+    opts.leave();
+  };
+  window.addEventListener('keydown', onKey);
+
+  const fail = (text: string) => { notice.textContent = text; notice.classList.remove('hidden'); };
+
+  // ---------- the editor ----------
+  const cursor = h('span', { 'data-ide-cursor': '' }, 'Ln 1, Col 1');
+  const statusLang = h('span', { 'data-ide-lang': '' });
+  const statusRev = h('span', { class: 'ml-auto truncate', 'data-ide-revision': '' });
+  status.append(cursor, statusLang, statusRev);
+
+  const completeRhai = (ctx: CompletionContext) => {
+    const word = ctx.matchBefore(/\w*/);
+    if (!word || (word.from === word.to && !ctx.explicit)) return null;
+    const fns = [...ctx.state.doc.toString().matchAll(/\bfn\s+(\w+)/g)].map((m) => m[1]);
+    return { from: word.from, options: [...new Set(fns)].map((f) => ({ label: f, type: 'function', boost: 2 })).concat(RHAI_KEYWORDS.map((k) => ({ label: k, type: 'keyword', boost: 0 }))) };
+  };
+  function extensions(t: Tab): Extension[] {
+    const editable = t.path === data?.plate.rhai;
+    const lang = languageOf(t.record?.lang ?? 'json');
+    const exts: Extension[] = [
+      lineNumbers(), foldGutter(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(),
+      highlightActiveLine(), highlightSelectionMatches(), syntaxHighlighting(classHighlighter),
+      keymap.of([
+        { key: 'Mod-Enter', run: () => { void run(); return true; } },
+        ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, indentWithTab,
+      ]),
+      EditorView.contentAttributes.of({ 'aria-label': `${t.path}${editable ? '' : ' (read only)'}` }),
+      EditorView.updateListener.of((u) => {
+        if (u.selectionSet || u.docChanged) {
+          const pos = u.state.selection.main.head;
+          const line = u.state.doc.lineAt(pos);
+          cursor.textContent = `Ln ${line.number}, Col ${pos - line.from + 1}`;
+        }
+        if (u.docChanged && active === t) { t.text = u.state.doc.toString(); markTab(t); renderOutline(); }
+      }),
+    ];
+    if (lang) exts.push(lang);
+    if (editable) exts.push(closeBrackets(), autocompletion({ override: [completeRhai] }));
+    else exts.push(EditorState.readOnly.of(true));
+    return exts;
+  }
+
+  // ---------- the tree ----------
+  function renderTree() {
+    if (!data) return;
+    const groups = new Map<string, SourceFile[]>();
+    for (const path of data.plate.files) {
+      const f = data.files[path];
+      const dir = path.split('/').slice(0, -1).join('/');
+      groups.set(dir, [...(groups.get(dir) ?? []), f]);
+    }
+    const dirs = [...groups.keys()].sort();
+    const list = h('ul', { class: 'pb-3 text-sm' });
+    for (const dir of dirs) {
+      const files = groups.get(dir)!;
+      const items = h('ul', { class: 'mb-1' });
+      for (const f of files) items.append(treeItem(f));
+      list.append(h('li', {}, h('details', { open: true, class: 'group' },
+        h('summary', { class: 'px-3 py-1 font-mono text-xs text-gray-600 truncate cursor-pointer select-none hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700', title: dir }, `${dir}/`),
+        items)));
+    }
+    // the plate as it runs, computed when its tab opens
+    const rt = runtimePath(opts.id);
+    list.append(h('li', {}, h('details', { open: true },
+      h('summary', { class: 'px-3 py-1 font-mono text-xs text-gray-600 cursor-pointer select-none hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700' }, 'runtime/'),
+      h('ul', {}, treeItem({ path: rt, url: '', lang: 'json', provenance: 'dynamic', role: 'plate', why: 'computed in this tab: the plate module loaded, its parameters and declarations as the page runs them', plates: 1 })))));
+    // a proof, or the honest absence of one
+    const proof = data.plate.lean4;
+    list.append(h('li', { class: 'px-3 pt-2' }, proof
+      ? h('span', { class: MUTED }, 'Lean 4 proof listed above')
+      : h('div', { class: 'flex items-center justify-between gap-2', 'data-ide-lean4': 'none' },
+        h('span', { class: 'font-mono text-xs text-gray-600 dark:text-gray-400' }, 'proofs/ (Lean 4)'),
+        h('span', { class: `${BADGE} ${NO_PROOF.cls}`, 'data-provenance': 'lean4' }, NO_PROOF.label))));
+    tree.replaceChildren(h('h2', { class: PANEL_H }, 'Files'), list, legend());
+  }
+  function treeItem(f: SourceFile) {
+    const name = f.path.split('/').at(-1)!;
+    return h('li', {}, h('button', {
+      type: 'button', class: 'flex items-center w-full gap-2 py-1 pl-5 pr-2 text-left hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:hover:bg-gray-700 aria-[current=true]:bg-primary-50 dark:aria-[current=true]:bg-gray-700',
+      'data-ide-file': f.path, 'data-provenance': f.provenance, title: `${f.path}: ${f.why}`,
+      onclick: () => { void open(f.path); closeSides(); },
+    }, h('span', { class: 'flex-1 min-w-0 font-mono text-xs truncate text-gray-900 dark:text-gray-100' }, name), badge(f.provenance)));
+  }
+  function legend() {
+    const used = new Set(Object.values(data?.files ?? {}).map((f) => f.provenance));
+    used.add('dynamic');
+    return h('div', { class: 'px-3 py-3 mt-auto border-t border-gray-200 dark:border-gray-700', 'data-ide-legend': '' },
+      h('p', { class: `${MUTED} mb-2` }, 'Provenance, derived from each file:'),
+      h('ul', { class: 'space-y-1' }, ...(Object.keys(PROVENANCE) as Provenance[]).filter((p) => used.has(p))
+        .map((p) => h('li', { class: 'flex items-start gap-2' }, badge(p), h('span', { class: MUTED }, provenanceNote(p))))));
+  }
+  const markTree = () => {
+    for (const b of tree.querySelectorAll<HTMLElement>('[data-ide-file]')) b.setAttribute('aria-current', String(b.dataset.ideFile === active?.path));
+  };
+
+  // ---------- tabs ----------
+  function renderTabs() {
+    tablist.replaceChildren(...tabs.map((t) => {
+      const name = t.path.split('/').at(-1)!;
+      const sel = t === active;
+      // a tab is two buttons side by side, never one inside the other (WCAG 4.1.2): open, close
+      const close = h('button', { type: 'button', class: 'inline-flex items-center justify-center w-6 h-6 rounded hover:bg-gray-200 dark:hover:bg-gray-600', 'aria-label': `Close ${name}`, 'data-ide-tab-close': t.path, onclick: () => closeTab(t) }, '×');
+      const openBtn = h('button', {
+        type: 'button', 'aria-current': sel ? 'true' : 'false', title: t.path, class: 'inline-flex items-center gap-1 py-1.5 pl-3 font-mono text-xs',
+        onclick: () => void open(t.path),
+      }, h('span', { 'data-ide-tab-name': '' }, name), h('span', { class: 'text-primary-600', 'data-ide-modified': t.text !== t.original ? 'true' : 'false' }, t.text !== t.original ? '●' : ''));
+      return h('div', {
+        'data-ide-tab': t.path,
+        class: `flex items-center shrink-0 gap-1 pr-1.5 border-r border-gray-200 dark:border-gray-700 ${sel ? 'bg-white text-gray-900 dark:bg-gray-800 dark:text-white' : 'text-gray-600 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-800'}`,
+      }, openBtn, close);
+    }));
+  }
+  const markTab = (t: Tab) => {
+    const dot = tablist.querySelector<HTMLElement>(`[data-ide-tab="${CSS.escape(t.path)}"] [data-ide-modified]`);
+    if (dot) { const m = t.text !== t.original; dot.dataset.ideModified = String(m); dot.textContent = m ? '●' : ''; }
+  };
+  function closeTab(t: Tab) {
+    const i = tabs.indexOf(t);
+    tabs.splice(i, 1);
+    if (active === t) {
+      active = null;
+      const next = tabs[Math.max(0, i - 1)];
+      if (next) void open(next.path); else { st.file = ''; write(); renderTabs(); }
+    } else renderTabs();
+  }
+
+  // ---------- opening a file ----------
+  async function fetchText(f: SourceFile): Promise<string> {
+    const r = await fetch(new URL(f.url, base).href, { signal: alive.signal });
+    if (!r.ok) throw new Error(`${f.url}: HTTP ${r.status}`);
+    return r.text();
+  }
+  async function runtimeText(): Promise<string> {
+    const { loadPlate } = await import('../registry');
+    const p = await loadPlate(opts.id);
+    if (!p) return JSON.stringify({ id: opts.id, note: 'not a live plate: nothing runs' }, null, 2);
+    return `${JSON.stringify(p, (_k, v) => (typeof v === 'function' ? undefined : v), 2)}\n`;
+  }
+  async function open(path: string) {
+    if (!data) return;
+    if (active) active.state = view.state;
+    let t = tabs.find((x) => x.path === path);
+    const isRuntime = path === runtimePath(opts.id);
+    const record = isRuntime ? null : data.files[path] ?? null;
+    if (!record && !isRuntime) { fail(`${path} is not one of this plate's sources`); return; }
+    if (!t) {
+      t = { path, state: null, text: '', original: '', record };
+      tabs.push(t);
+    }
+    active = t;
+    st.file = path;
+    if (!st.h) write();
+    renderTabs();
+    markTree();
+    if (!t.state) {
+      try {
+        const text = isRuntime ? await runtimeText() : await fetchText(record!);
+        t.text = text;
+        t.original = text;
+        t.record ??= { path, url: '', lang: 'json', provenance: 'dynamic', role: 'plate', why: 'computed in this tab from the plate module the page loads', plates: 1 };
+        t.state = EditorState.create({ doc: text, extensions: extensions(t) });
+        if (record?.sha256) void verify(t, text);
+      } catch (err) {
+        if (alive.signal.aborted) return;
+        fail(`Could not read ${path}: ${err instanceof Error ? err.message : String(err)}`);
+        return;
+      }
+    }
+    if (active !== t) return;
+    view.setState(t.state!);
+    renderPathBar(t);
+    renderInspector(t);
+    renderOutline();
+    renderRun();
+    const md = t.record?.lang === 'markdown' && st.view === 'preview';
+    editorHost.classList.toggle('hidden', md);
+    preview.classList.toggle('hidden', !md);
+    if (md) renderPreview(t);
+    statusLang.textContent = t.record?.lang ?? '';
+    root.dataset.ideLoaded = t.path;
+  }
+
+  const integrity = new Map<string, 'match' | 'mismatch'>();
+  async function verify(t: Tab, text: string) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    integrity.set(t.path, hex === t.record?.sha256 ? 'match' : 'mismatch');
+    if (active === t) renderInspector(t);
+  }
+
+  function renderPathBar(t: Tab) {
+    const f = t.record!;
+    const copy = h('button', { type: 'button', class: BTN, 'data-ide-copy-file': '', onclick: () => void copyText(t.text, copy, 'Copy') }, 'Copy');
+    const raw = f.url ? h('a', { href: new URL(f.url, base).href, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-raw': '' }, 'Raw') : null;
+    const gh = f.url.startsWith('sources/files/') ? h('a', { href: `${REPO}${f.path}`, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-github': '' }, 'GitHub') : null;
+    const toggle = f.lang === 'markdown' ? h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Show the document as' },
+      ...(['preview', 'source'] as const).map((v, i) => h('button', {
+        type: 'button', 'data-ide-view': v, 'aria-pressed': String(st.view === v),
+        class: `px-2.5 py-1 text-xs font-medium border border-gray-200 dark:border-gray-600 ${i ? 'rounded-e-lg border-l-0' : 'rounded-s-lg'} ${st.view === v ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300'}`,
+        onclick: () => { st.view = v; void open(t.path); write(); },
+      }, v === 'preview' ? 'Rendered' : 'Source'))) : null;
+    pathBar.replaceChildren(...[
+      h('span', { class: 'font-mono text-gray-900 break-all dark:text-gray-100', 'data-ide-path': '' }, f.path),
+      badge(f.provenance, { 'data-ide-badge': '' }),
+      f.generator ? h('span', { class: MUTED, 'data-ide-generator': '' }, `by ${f.generator}`) : null,
+      h('span', { class: 'flex-1' }), toggle, copy, raw, gh].filter((x): x is HTMLElement => x !== null));
+  }
+
+  function renderInspector(t: Tab) {
+    const f = t.record!;
+    const rows: [string, Node | string][] = [
+      ['Provenance', h('span', { class: 'flex flex-wrap items-center gap-1' }, badge(f.provenance), provenanceNote(f.provenance))],
+      ['Why it is here', f.why],
+    ];
+    if (f.generator) rows.push(['Written by', f.generator]);
+    if (f.bytes !== undefined) rows.push(['Size', `${f.bytes.toLocaleString('en')} bytes`]);
+    if (f.sha256) {
+      const v = integrity.get(t.path);
+      rows.push(['SHA-256', h('span', { class: 'font-mono break-all', 'data-ide-integrity': v ?? 'pending' },
+        v === 'match' ? `${f.sha256.slice(0, 16)}… matches the build's record` : v === 'mismatch' ? 'differs from the build\'s record' : 'checking…')]);
+    }
+    if (f.plates > 1) rows.push(['Shared', `by ${f.plates.toLocaleString('en')} plates`]);
+    if (f.role === 'mcp-tool') {
+      const name = f.path.split('/').at(-1)!.replace(/\.json$/, '');
+      rows.push(['Call it', h('a', { href: toolHref(name), class: LINK, 'data-ide-tool-link': name }, `#/mcp?tool=${name}`)]);
+    }
+    if (t.text !== t.original) rows.push(['Edited', 'in this tab only; the repository is unchanged']);
+    inspector.replaceChildren(h('dl', { class: 'space-y-2' }, ...rows.map(([k, v]) => h('div', {},
+      h('dt', { class: 'font-medium text-gray-900 dark:text-white' }, k), h('dd', { class: 'break-words' }, v)))));
+  }
+
+  function renderOutline() {
+    if (!active?.record) return;
+    const md = active.record.lang === 'markdown' && st.view === 'preview';
+    const syms: Symbol[] = outline(active.text, active.record.lang);
+    outlineList.replaceChildren(...(syms.length ? syms.map((s) => h('li', {},
+      h('button', {
+        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 text-left font-mono truncate rounded hover:bg-gray-100 dark:hover:bg-gray-700',
+        style: `padding-left:${0.5 + s.depth * 0.75}rem`, title: `${s.kind} ${s.name}, line ${s.line}`,
+        onclick: () => (md && s.kind === 'heading' ? scrollHeading(s.name) : goLine(s.line)),
+      }, h('span', { class: 'text-gray-500 dark:text-gray-400' }, `${s.kind} `), s.name))) : [h('li', { class: `${MUTED} px-2` }, 'No symbols in this file')]));
+  }
+  function goLine(n: number) {
+    if (!view.state.doc.lines) return;
+    const line = view.state.doc.line(Math.min(Math.max(1, n), view.state.doc.lines));
+    view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: 'center' }) });
+    view.focus();
+  }
+  function scrollHeading(text: string) {
+    const el = [...preview.querySelectorAll<HTMLElement>('[data-heading]')].find((x) => x.textContent?.replace(/\s*#$/, '') === text);
+    el?.scrollIntoView({ block: 'start' });
+  }
+
+  // ---------- rendered Markdown ----------
+  function renderPreview(t: Tab) {
+    const self = `#/p/${opts.id}`;
+    const link = linker(names, { self, ids: CATALOGUE.entries.map((x) => x.id) });
+    const r = renderMarkdown(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` });
+    preview.innerHTML = r.html;
+    if (r.front !== null) {
+      const pre = h('pre', { class: 'ag-editor ag-code', tabindex: 0, 'data-code-lang': 'yaml' });
+      pre.innerHTML = `<code>${highlightToHtml(r.front, 'yaml')}</code>`;
+      preview.prepend(h('details', { class: 'mb-4', 'data-ide-front': '' }, h('summary', { class: `${MUTED} cursor-pointer` }, 'Front matter (YAML)'), pre));
+    }
+    if (t.path === data?.plate.docs) preview.append(citedSection());
+    preview.querySelectorAll<HTMLAnchorElement>('[data-heading-link]').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      st.h = a.dataset.headingLink ?? '';
+      write();
+      document.getElementById(st.h)?.scrollIntoView({ block: 'start' });
+    }));
+    if (st.h) requestAnimationFrame(() => document.getElementById(st.h)?.scrollIntoView({ block: 'start' }));
+  }
+  /** The entry's cited sources and its related plates, derived from the catalogue. */
+  function citedSection(): HTMLElement {
+    const out = h('section', { 'data-ide-cited': '', class: 'pt-4 mt-6 border-t border-gray-200 dark:border-gray-700' },
+      h('h2', {}, 'Cited sources and related plates'),
+      h('p', { class: MUTED }, 'Derived from the plate\'s catalogue entry (catalogue/entries, catalogue/sources.yaml).'));
+    if (!e) return out;
+    const srcs = (CATALOGUE as unknown as { sources: { id: string; title: string; author?: string; year?: number; url?: string }[] }).sources;
+    const cited = e.sources.map((c) => ({ c, s: srcs.find((x) => x.id === c.id) })).filter((x) => x.s);
+    if (cited.length) {
+      out.append(h('ul', {}, ...cited.map(({ c, s }) => {
+        const label = `${s!.author ? `${s!.author}, ` : ''}${s!.title}${s!.year ? ` (${s!.year})` : ''}${c.ref ? `, ${c.ref}` : ''}`;
+        return h('li', { 'data-ide-source': c.id }, s!.url ? h('a', { href: s!.url, target: '_blank', rel: 'noopener' }, label) : label);
+      })));
+    }
+    const rel = e.links.filter((l) => entry(l.to));
+    if (rel.length) {
+      const ul = h('ul', {});
+      for (const l of rel) {
+        const li = h('li', {});
+        li.innerHTML = `${anchor({ href: `#/p/${l.to}`, title: l.reason || l.title, kind: 'plate' }, entry(l.to)!.title.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`))} <span class="${MUTED}">${l.title.toLowerCase()}</span>`;
+        ul.append(li);
+      }
+      out.append(h('h3', {}, 'Related plates'), ul);
+    }
+    return out;
+  }
+
+  // ---------- the run panel ----------
+  const examples: { name: string; input: unknown }[] = [];
+  let input = '';
+  let inputView: EditorView | null = null;
+  const runState = h('span', { class: `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`, 'data-ide-run-status': 'idle' }, 'idle');
+  const output = h('pre', { class: 'ag-editor ag-code max-h-64 overflow-auto', tabindex: 0, role: 'region', 'aria-label': 'Output', 'data-ide-output': '' });
+  const errorBox = h('div', { class: 'hidden p-2 text-xs text-red-800 rounded-lg bg-red-50 font-mono whitespace-pre-wrap dark:bg-gray-900 dark:text-red-400', role: 'alert', 'data-ide-error': '' });
+
+  function renderRun() {
+    const rhaiPath = data?.plate.rhai;
+    if (!active || !data) return;
+    if (!rhaiPath || active.path !== rhaiPath) {
+      runPanel.replaceChildren(h('h2', { class: PANEL_H }, 'Run'), h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-gray-700 dark:text-gray-300', 'data-ide-run-help': '' }, ...runHelp()));
+      return;
+    }
+    const cmds = runCommands(opts.id, rhaiPath, input || '{}');
+    const runBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-ide-run-button': '', onclick: () => void run(), title: 'Run (Ctrl/Cmd-Enter)' }, '▶ Run in the browser');
+    const resetBtn = h('button', { type: 'button', class: BTN, 'data-ide-reset': '', onclick: () => resetRhai() }, 'Reset to the repository');
+    const exBtns = examples.map((x, i) => h('button', { type: 'button', class: BTN, 'data-ide-example': x.name, onclick: () => setInput(JSON.stringify(x.input), i) }, x.name));
+    const inputHost = h('div', { class: 'ag-editor rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden', 'data-ide-input': '' });
+    inputView?.destroy();
+    inputView = new EditorView({
+      parent: inputHost,
+      state: EditorState.create({ doc: input, extensions: [json(), syntaxHighlighting(classHighlighter), EditorView.lineWrapping,
+        keymap.of([{ key: 'Mod-Enter', run: () => { void run(); return true; } }, ...defaultKeymap, ...historyKeymap]), history(),
+        EditorView.contentAttributes.of({ 'aria-label': 'Input (JSON)' }),
+        EditorView.updateListener.of((u) => { if (u.docChanged) { input = u.state.doc.toString(); cliLine.textContent = runCommands(opts.id, rhaiPath, input).native; } })] }),
+    });
+    inputView.scrollDOM.tabIndex = 0;
+    const cliLine = h('code', { class: 'block p-2 font-mono text-xs break-all bg-gray-100 rounded-lg dark:bg-gray-900', 'data-ide-cli': '' }, cmds.native);
+    const copyCli = h('button', { type: 'button', class: BTN, 'data-ide-copy-cli': '', onclick: () => void copyText(runCommands(opts.id, rhaiPath, input).native, copyCli, 'Copy command') }, 'Copy command');
+    const copyScript = h('button', { type: 'button', class: BTN, 'data-ide-copy-script': '', onclick: () => void copyText(`${active!.text}\n${rhaiDriver(hasCheck)}`, copyScript, 'Copy script') }, 'Copy script');
+    runPanel.replaceChildren(
+      h('div', { class: 'flex flex-wrap items-center gap-2 px-3 pt-2' }, h('h2', { class: 'text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400' }, 'Run'), runBtn, resetBtn, runState),
+      h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' },
+        h('div', { class: 'min-w-0 space-y-2' },
+          h('div', { class: 'flex flex-wrap items-center gap-1.5' }, h('span', { class: MUTED }, 'Input'), ...exBtns), inputHost,
+          h('p', { class: MUTED }, 'Runs here: the edited script in the lab module (the Rust runtime compiled to wasm), op eval with input bound, as the native command below does.'),
+          cliLine, h('div', { class: 'flex flex-wrap gap-2' }, copyCli, copyScript),
+          h('p', { class: MUTED }, 'Save the copied script as ', h('code', {}, cmds.file), ' first. The registered package, unedited: '),
+          h('code', { class: 'block p-2 font-mono text-xs break-all bg-gray-100 rounded-lg dark:bg-gray-900', 'data-ide-cli-invoke': '' }, cmds.invoke)),
+        h('div', { class: 'min-w-0 space-y-2' }, h('span', { class: MUTED }, 'Output'), errorBox, output)));
+  }
+  function runHelp(): (Node | string)[] {
+    const f = active!.record!;
+    const out: (Node | string)[] = [];
+    const say = (...kids: (Node | string)[]) => out.push(h('p', {}, ...kids));
+    if (f.role === 'mcp-tool') {
+      const name = f.path.split('/').at(-1)!.replace(/\.json$/, '');
+      say('This file is the tool as the MCP routes serve it. Call it live: ', h('a', { href: toolHref(name), class: LINK, 'data-ide-run-link': 'mcp' }, `#/mcp?tool=${name}`));
+    } else if (f.lang === 'rust' || f.lang === 'wat') {
+      say('Compiled to WebAssembly and run by the plate in this browser: ', h('a', { href: `#/p/${opts.id}`, class: LINK, 'data-ide-run-link': 'plate' }, 'open the plate'), '.');
+    } else {
+      say('This code runs in the page: ', h('a', { href: `#/p/${opts.id}`, class: LINK, 'data-ide-run-link': 'plate' }, 'open the plate'), '.');
+    }
+    if (data?.plate.rhai) say('The plate\'s Rhai package runs here, editable: ', h('button', { type: 'button', class: LINK, 'data-ide-open-rhai': '', onclick: () => void open(data!.plate.rhai!) }, data.plate.rhai), '.');
+    for (const t of data?.plate.tools ?? []) say('MCP: ', h('a', { href: toolHref(t.name), class: LINK }, t.name), ` (${t.why}).`);
+    if (!data?.plate.tools.length) out.push(h('p', { 'data-ide-no-tool': '' }, h('span', { class: `${BADGE} ${NO_PROOF.cls}` }, NO_TOOL), ' no MCP tool computes this plate yet: it is seen and run here, not called.'));
+    return out;
+  }
+  let hasCheck = true;
+  function setInput(text: string, at = -1) {
+    input = text;
+    if (inputView) inputView.dispatch({ changes: { from: 0, to: inputView.state.doc.length, insert: text } });
+    for (const b of runPanel.querySelectorAll<HTMLElement>('[data-ide-example]')) b.setAttribute('aria-pressed', String(examples[at]?.name === b.dataset.ideExample));
+  }
+  function resetRhai() {
+    const t = tabs.find((x) => x.path === data?.plate.rhai);
+    if (!t || !t.state) return;
+    t.text = t.original;
+    if (active === t) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: t.original } });
+    markTab(t);
+  }
+  const setRun = (s: 'idle' | 'running' | 'ok' | 'error', text: string) => {
+    runState.dataset.ideRunStatus = s;
+    runState.textContent = text;
+    const cls = s === 'ok' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' : s === 'error' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300' : s === 'running' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+    runState.className = `${BADGE} ${cls}`;
+  };
+  async function describe(source: string) {
+    lab ??= workerClient();
+    return lab.ask({ op: 'describe', name: opts.id, source });
+  }
+  async function loadExamples() {
+    const t = tabs.find((x) => x.path === data?.plate.rhai);
+    if (!t) return;
+    const env = await describe(t.original);
+    if (!env.ok) return;
+    const d = (env.result as { descriptor: { examples?: { name: string; input: unknown }[]; check?: boolean } }).descriptor;
+    examples.splice(0, examples.length, ...(d.examples ?? []));
+    hasCheck = d.check !== false;
+    if (!input && examples[0]) input = JSON.stringify(examples[0].input);
+    if (active === t) renderRun();
+  }
+  async function run() {
+    const rhaiPath = data?.plate.rhai;
+    const t = tabs.find((x) => x.path === rhaiPath);
+    if (!t || active !== t) return;
+    let parsed: unknown;
+    try { parsed = JSON.parse(input || 'null'); } catch (err) {
+      setRun('error', 'input is not JSON');
+      errorBox.textContent = `The input is not JSON: ${err instanceof Error ? err.message : String(err)}`;
+      errorBox.classList.remove('hidden');
+      return;
+    }
+    setRun('running', 'running…');
+    errorBox.classList.add('hidden');
+    const started = performance.now();
+    // the package read as the runtime reads one (its contract, its examples, its own check), then
+    // the script with `input` bound, as `algoglyph capabilities rhai` runs it natively
+    const d = await describe(t.text);
+    if (!d.ok) return showError(d.error, started);
+    const check = (d.result as { descriptor: { check?: boolean } }).descriptor.check !== false;
+    const env = await lab!.ask({ op: 'eval', script: `${t.text}\n${rhaiDriver(check)}`, scope: { input: parsed } });
+    if (!env.ok) return showError(env.error, started);
+    const r = env.result as { value: { output: unknown; check: unknown }; prints: string[] };
+    const ms = performance.now() - started;
+    output.dataset.json = JSON.stringify(r.value.output);
+    output.dataset.check = JSON.stringify(r.value.check);
+    output.innerHTML = highlightToHtml(`${JSON.stringify(r.value.output, null, 2)}\n`, 'json');
+    if (r.prints.length) output.prepend(document.createTextNode(`${r.prints.join('\n')}\n`));
+    setRun('ok', `ok · check ${r.value.check === true ? 'passed' : r.value.check === false ? 'FAILED' : 'none'} · ${ms.toFixed(0)} ms`);
+  }
+  function showError(err: { code: string; reason: string; message: string }, started: number) {
+    setRun('error', `${err.reason} · ${(performance.now() - started).toFixed(0)} ms`);
+    errorBox.textContent = `${err.code} / ${err.reason}: ${err.message}`;
+    errorBox.dataset.reason = err.reason;
+    errorBox.classList.remove('hidden');
+    output.textContent = '';
+    delete output.dataset.json;
+    const m = /line (\d+)/.exec(err.message);
+    if (m) {
+      errorBox.append(' ', h('button', { type: 'button', class: LINK, 'data-ide-error-line': m[1], onclick: () => goLine(Number(m[1])) }, `Go to line ${m[1]}`));
+    }
+  }
+
+  async function copyText(text: string, btn: HTMLElement, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied';
+    } catch {
+      btn.textContent = 'Copy refused';
+    }
+    setTimeout(() => { btn.textContent = label; }, 1500);
+  }
+
+  // ---------- load ----------
+  async function load() {
+    try {
+      const r = await fetch(new URL(plateFile(opts.id), base).href, { signal: alive.signal });
+      if (!r.ok) throw new Error(`${plateFile(opts.id)}: HTTP ${r.status}`);
+      data = await r.json() as PlateSources;
+    } catch (err) {
+      if (alive.signal.aborted) return;
+      fail(`No sources for ${opts.id}: ${err instanceof Error ? err.message : String(err)}`);
+      return;
+    }
+    const n = await fetch(new URL(NAMES_FILE_PATH, base).href, { signal: alive.signal }).then((x) => x.json()).catch(() => ({ adrs: [], rules: [] }));
+    const tools = [...new Set(Object.values(codeDocs.tools).flat())];
+    names = nameIndex({ entries: CATALOGUE.entries, tools, adrs: n.adrs ?? [], rules: n.rules ?? [] });
+    root.dataset.ideReady = 'true';
+    const subtitle = root.querySelector('[data-ide-subtitle]')!;
+    subtitle.textContent = `Code and docs · ${data.plate.files.length} files · ${data.plate.engine === 'custom' ? 'bespoke plate' : `${data.plate.engine} engine`}`;
+    statusRev.textContent = `built from ${data.revision.slice(0, 12)}`;
+    renderTree();
+    if (data.plate.rhai) {
+      tabs.push({ path: data.plate.rhai, state: null, text: '', original: '', record: data.files[data.plate.rhai] });
+    }
+    const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file : docsFile(opts.id, codeDocs);
+    if (first !== data.plate.rhai && data.plate.rhai) {
+      // the Rhai tab is open beside the first file, ready to run
+      const rt = tabs[0];
+      rt.text = await fetchText(rt.record!).catch(() => '');
+      rt.original = rt.text;
+      rt.state = EditorState.create({ doc: rt.text, extensions: extensions(rt) });
+      if (rt.record?.sha256) void verify(rt, rt.text);
+    }
+    await open(first);
+    if (data.plate.rhai) void loadExamples();
+  }
+  void load();
+
+  return {
+    update(query: string) {
+      const next = parseIdeQuery(query);
+      const fileChanged = next.file && next.file !== st.file;
+      const viewChanged = next.view !== st.view;
+      st = next;
+      applyTheme();
+      applyMax();
+      if (fileChanged || viewChanged) void open(st.file);
+      else if (st.h) document.getElementById(st.h)?.scrollIntoView({ block: 'start' });
+    },
+    unmount() {
+      alive.abort();
+      window.removeEventListener('keydown', onKey);
+      lab?.close();
+      inputView?.destroy();
+      view.destroy();
+      host.replaceChildren();
+      document.documentElement.classList.toggle('dark', wasDark);
+      document.documentElement.style.overflow = wasOverflow;
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    },
+  };
+}

@@ -37,6 +37,10 @@
 //     raced, and full screen giving the canvas more room
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
+//   - every plate's code and docs (scripts/lib/audit-ide.mjs, ADR 0019): every Rhai package's plate
+//     and one plate per wing, their code-and-docs bar against the build's record (an MCP link per
+//     tool, or "Not callable via MCP yet"), the docs rendered, the IDE's files highlighted with the
+//     derived provenance and the repository's bytes, a Rhai package run equal to its tool's fixture
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
@@ -44,7 +48,12 @@
 // built from, never from a list kept here.
 //
 //   node scripts/audit-ui.mjs [--dist dist] [--screenshots <dir>] [--previews <dir>] [--only data,plates,...]
-//                             [--shard k/n]
+//                             [--shard k/n] [--base <url> --only ide] [--ide-sample id,id]
+//
+// --base judges a served site instead of dist/ (production: https://korczis.github.io/algoglyph/),
+// for the sections that read only what the site serves; the repository's bytes are read at the
+// commit its revision.txt names. --ide-sample narrows the ide section's derived sample to the
+// plates named (a negative control on a planted defect), refusing one that is not in it.
 //
 // --previews also writes the published preview images in the same browser launch: every
 // plate's canvas at desktop width as <id>.jpg (dark) and <id>-light.jpg, the landing page as
@@ -59,6 +68,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
+import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
@@ -72,15 +82,22 @@ const opt = (name, fallback) => {
 const DIST = resolve(opt('--dist', 'dist'));
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
 }
 const section = (s) => ONLY.length === 0 || ONLY.includes(s);
+// a served site is judged only by the sections that read nothing but what it serves
+const BASE = opt('--base', '');
+const SERVED = ['ide'];
+if (BASE && (!ONLY.length || ONLY.some((s) => !SERVED.includes(s)))) {
+  console.error(`audit-ui: --base judges a served site with --only ${SERVED.join(',')} alone`);
+  process.exit(2);
+}
 // --shard k/n: the k-th of n parts, so CI can run the gate as n jobs side by side. Plates, wings,
 // data pages and labs are dealt round-robin (each part gets every n-th), the wing pages by their
 // cards (the thumbnails each proves), heaviest first to the lightest part; the collection, the planned page and the figure pages run in part 1 alone. The n parts
@@ -117,7 +134,7 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.txt': 'text/plain', '.png': 'image/png', '.webp': 'image/webp',
 };
 
-if (!existsSync(join(DIST, 'index.html'))) {
+if (!BASE && !existsSync(join(DIST, 'index.html'))) {
   console.error(`audit-ui: ${DIST}/index.html missing; run npm run build first`);
   process.exit(2);
 }
@@ -137,7 +154,11 @@ async function listen() {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   return { srv, url: `http://127.0.0.1:${srv.address().port}/` };
 }
-const { srv: server, url: base } = await listen();
+const { srv: server, url: base } = BASE
+  ? { srv: { close: () => undefined }, url: BASE.endsWith('/') ? BASE : `${BASE}/` }
+  : await listen();
+// the commit the served site was built from: its bytes are the repository's at that commit
+const REV = BASE ? (await (await fetch(`${base}revision.txt`)).text()).trim() : '';
 
 const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
@@ -190,6 +211,13 @@ if (errors.length) {
   process.exit(2);
 }
 const live = model.entries.filter((e) => e.status === 'live');
+// the ide section's plates: every Rhai package's plate and one per wing (scripts/lib/audit-ide.mjs)
+const IDE_DERIVED = ideSample(live, JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities);
+const IDE_ONLY = opt('--ide-sample', '').split(',').filter(Boolean);
+for (const id of IDE_ONLY) {
+  if (!IDE_DERIVED.includes(id)) { console.error(`audit-ui: --ide-sample ${id}: not in the derived sample ${IDE_DERIVED.join(',')}`); process.exit(2); }
+}
+const IDE_SAMPLE = IDE_ONLY.length ? IDE_ONLY : IDE_DERIVED;
 // the experiments: live plates that ask for a guess first, which their entry tags `experiment`;
 // a capability alone does not make one (one-euro-filter computes with one and asks nothing)
 const experiments = live.filter((e) => e.tags.includes('experiment'));
@@ -1406,6 +1434,9 @@ try {
       }
       if (section('landing') && first) {
         await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+      }
+      if (section('ide') && first) {
+        await auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, sample: IDE_SAMPLE, rev: REV });
       }
       await context.close();
     }

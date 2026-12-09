@@ -9,6 +9,7 @@ import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
+import { sources } from './scripts/lib/vite-sources.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
@@ -51,11 +52,13 @@ export default defineConfig({
   // origin-trial token from config/webmcp.yaml (ADR 0016); the install channel (install.sh, the
   // MCP host and its manifest) from the same build (ADR 0017); the MCP routes (the server card,
   // tools.json, one file per tool, mcp/index.html) from the same lab module (ADR 0018), emitted
-  // before the worker's precache list is derived, so the worker answers them offline as well
+  // before the worker's precache list is derived, so the worker answers them offline as well;
+  // the sources of every plate (the manifest, the files, the wasm listings) after the MCP routes,
+  // whose tool files a plate's sources name (ADR 0019)
   plugins: [
     tailwindcss(), catalogue(), pacing(), webmcp(), revision(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
-    offline({ revision: gitRevision }),
+    sources({ revision: gitRevision }), offline({ revision: gitRevision }),
   ],
   // the same commit inside the bundle: a workflow link's reference names the build that made it
   // (src/flow/build.ts); the number of test files for the home page's proof (src/landing/proof.ts)

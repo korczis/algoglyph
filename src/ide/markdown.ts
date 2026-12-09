@@ -1,0 +1,102 @@
+// Markdown, rendered (ADR 0019; korczis/algoglyph#55): one renderer (marked) for every document the site
+// shows a reader — a plate's docs in the IDE — with code blocks highlighted by the IDE's own
+// grammars (src/ide/languages.ts), headings with anchors, front matter shown as YAML, links into
+// the site followed inside the page, relative links opened on GitHub, raw HTML shown as text, and
+// every name that has a page linked (src/ide/links.ts). Pure: test/ide-markdown.test.ts.
+import { Marked, type Tokens } from 'marked';
+import { escapeHtml, fenceLang, highlightToHtml } from './languages';
+import { anchor, resolveDocLink, type Linker } from './links';
+
+export interface Heading { depth: number; text: string; id: string }
+
+export interface Rendered {
+  html: string;
+  headings: Heading[];
+  /** The YAML front matter, when the document opens with one. */
+  front: string | null;
+}
+
+export interface RenderOptions {
+  /** The document's repository path: relative links resolve against it. */
+  path: string;
+  linker?: Linker;
+  /** Where a heading's anchor leads (the IDE's route with the heading), by the heading's id. */
+  anchorHref?: (id: string) => string;
+}
+
+/** A heading's id: lower case, words joined by dashes, unique within the document. */
+export function slugger(): (text: string) => string {
+  const seen = new Map<string, number>();
+  return (text) => {
+    const base = text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-') || 'section';
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return n ? `${base}-${n}` : base;
+  };
+}
+
+/** The front matter and the body of a document. */
+export function splitFront(md: string): { front: string | null; body: string } {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(md);
+  return m ? { front: m[1], body: md.slice(m[0].length) } : { front: null, body: md };
+}
+
+const plain = (tokens: readonly Tokens.Generic[] | undefined): string => (tokens ?? [])
+  .map((t) => ('tokens' in t && t.tokens ? plain(t.tokens as Tokens.Generic[]) : (t as { text?: string }).text ?? '')).join('');
+
+/** A Markdown document as HTML, its headings and its front matter. */
+export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
+  const { front, body } = splitFront(md);
+  const headings: Heading[] = [];
+  const slug = slugger();
+  const marked = new Marked({ gfm: true, async: false });
+  marked.use({
+    renderer: {
+      heading(this: { parser: { parseInline(t: unknown[]): string } }, { tokens, depth }: Tokens.Heading) {
+        const text = plain(tokens as Tokens.Generic[]);
+        const id = slug(text);
+        headings.push({ depth, text, id });
+        const link = opts.anchorHref
+          ? ` <a class="ag-anchor" href="${escapeHtml(opts.anchorHref(id))}" data-heading-link="${id}" aria-label="Link to ${escapeHtml(text)}">#</a>` : '';
+        return `<h${depth} id="${id}" data-heading="${id}">${this.parser.parseInline(tokens)}${link}</h${depth}>\n`;
+      },
+      code({ text, lang }: Tokens.Code) {
+        const l = fenceLang(lang ?? '');
+        return `<pre class="ag-editor ag-code" data-code-lang="${l}" tabindex="0"><code>${highlightToHtml(text, l)}</code></pre>\n`;
+      },
+      codespan({ text }: Tokens.Codespan) {
+        // marked hands the span over with its entities escaped; the name is the raw text
+        const raw = text.replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]!);
+        const n = opts.linker?.code(raw);
+        const code = `<code>${escapeHtml(raw)}</code>`;
+        return n ? anchor(n, code) : code;
+      },
+      link(this: { parser: { parseInline(t: unknown[]): string } }, { href, title, tokens }: Tokens.Link) {
+        const to = resolveDocLink(href, opts.path);
+        const t = title ? ` title="${escapeHtml(title)}"` : '';
+        const ext = to.external ? ' target="_blank" rel="noopener"' : '';
+        return `<a href="${escapeHtml(to.href)}"${t}${ext} data-doc-link>${this.parser.parseInline(tokens)}</a>`;
+      },
+      text(this: { parser: { parseInline(t: unknown[]): string } }, token: Tokens.Text | Tokens.Escape) {
+        if ('tokens' in token && token.tokens) return this.parser.parseInline(token.tokens);
+        if (token.type === 'escape' || ('escaped' in token && token.escaped)) return escapeHtml(token.text);
+        return opts.linker ? opts.linker.text(token.text) : escapeHtml(token.text);
+      },
+      html({ text }: Tokens.HTML | Tokens.Tag) {
+        return escapeHtml(text);
+      },
+      table(this: { parser: { parseInline(t: unknown[]): string } }, token: Tokens.Table) {
+        const cell = (c: Tokens.TableCell, tag: 'th' | 'td') => {
+          const align = c.align ? ` style="text-align:${c.align}"` : '';
+          return `<${tag}${align}>${this.parser.parseInline(c.tokens)}</${tag}>`;
+        };
+        const head = `<tr>${token.header.map((c) => cell(c, 'th')).join('')}</tr>`;
+        const rows = token.rows.map((r) => `<tr>${r.map((c) => cell(c, 'td')).join('')}</tr>`).join('');
+        return `<div class="ag-table" tabindex="0"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>\n`;
+      },
+    },
+  });
+  const html = marked.parse(body) as string;
+  return { html, headings, front };
+}

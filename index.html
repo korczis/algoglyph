@@ -787,6 +787,12 @@
         <div id="mcp-host" data-mcp-host></div>
       </section>
 
+      <!-- A plate's code and docs (src/ide, ADR 0019): a full-viewport IDE over the plate's real sources -->
+      <section x-show="view === 'ide'" x-cloak aria-labelledby="ide-heading" data-ide-page>
+        <h1 id="ide-heading" class="sr-only" x-text="'Code and docs: ' + (view === 'ide' && currentId ? currentId : '')"></h1>
+        <div id="ide-host" data-ide-host></div>
+      </section>
+
       <!-- A plate, a planned entry or a lab -->
       <!-- A figure collection (ADR 0009): its chapters and their routed figure pages, derived from catalogue/figures -->
       <section x-show="view === 'figures'" x-cloak aria-labelledby="figures-title">
@@ -895,6 +901,23 @@
               </div>
             </div>
           </div>
+          <!-- A live plate's code and docs (src/ide, ADR 0019): its MCP tool, its rendered docs and its IDE, derived per plate -->
+          <nav x-show="codeBar.length" x-cloak class="flex flex-wrap items-center gap-2 mt-3" aria-label="Code and docs" data-code-docs>
+            <template x-for="l in codeBar.filter((x) => x.kind === 'mcp-none')" :key="'none'">
+              <span :title="l.title" data-code-docs-link="mcp-none" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 border border-dashed border-gray-300 rounded-lg dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600">
+                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path><path stroke-linecap="round" d="M4 4l16 16"></path></svg>
+                <span x-text="l.label"></span>
+              </span>
+            </template>
+            <template x-for="l in codeBar.filter((x) => x.kind !== 'mcp-none')" :key="l.kind + l.href">
+              <a :href="l.href" :title="l.title" :data-code-docs-link="l.kind" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                <svg x-show="l.kind === 'mcp'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                <svg x-show="l.kind === 'docs'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.25v13M12 6.25C10.8 5.45 9.2 5 7.5 5S4.2 5.45 3 6.25v13C4.2 18.45 5.8 18 7.5 18s3.3.45 4.5 1.25m0-13C13.2 5.45 14.8 5 16.5 5s3.3.45 4.5 1.25v13C19.8 18.45 18.2 18 16.5 18s-3.3.45-4.5 1.25"></path></svg>
+                <svg x-show="l.kind === 'ide'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                <span x-text="l.label"></span>
+              </a>
+            </template>
+          </nav>
         </div>
 
         <!-- A planned entry: what it will be, where it is filed, what it cites -->

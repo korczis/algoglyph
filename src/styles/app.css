@@ -204,3 +204,63 @@
 .dark .ag-editor .tok-variableName.tok-function, .dark .ag-editor .tok-function { color: var(--color-primary-300); }
 .dark .ag-editor .tok-operator, .dark .ag-editor .tok-punctuation { color: var(--color-gray-300); }
 .dark .ag-editor .cm-tooltip { background: var(--color-gray-800); color: var(--color-gray-100); border-color: var(--color-gray-600); }
+
+/* the IDE's and the rendered documents' extra tokens (src/ide/languages.ts): types, macros,
+   lifetimes, attributes, headings, links, emphasis and code in Markdown */
+.ag-editor .tok-typeName, .ag-editor .tok-className, .ag-editor .tok-namespace { color: var(--color-teal-800); }
+.ag-editor .tok-macroName, .ag-editor .tok-meta { color: var(--color-pink-800); }
+.ag-editor .tok-labelName { color: var(--color-amber-800); font-style: italic; }
+.ag-editor .tok-heading { color: var(--color-primary-800); font-weight: 700; }
+.ag-editor .tok-link, .ag-editor .tok-url { color: var(--color-blue-800); text-decoration: underline; }
+.ag-editor .tok-strong { font-weight: 700; }
+.ag-editor .tok-emphasis { font-style: italic; }
+.ag-editor .tok-literal { color: var(--color-green-800); }
+.dark .ag-editor .tok-typeName, .dark .ag-editor .tok-className, .dark .ag-editor .tok-namespace { color: var(--color-teal-300); }
+.dark .ag-editor .tok-macroName, .dark .ag-editor .tok-meta { color: var(--color-pink-300); }
+.dark .ag-editor .tok-labelName { color: var(--color-amber-300); }
+.dark .ag-editor .tok-heading { color: var(--color-primary-300); }
+.dark .ag-editor .tok-link, .dark .ag-editor .tok-url { color: var(--color-blue-300); }
+.dark .ag-editor .tok-literal { color: var(--color-green-300); }
+
+/* the IDE (src/ide/page.ts, ADR 0019): the editor fills its pane and scrolls inside it; the side
+   panels are columns from lg up and drawers below it; a maximised editor hides every panel */
+.ag-ide .ag-ide-editor .cm-editor { height: 100%; }
+.ag-ide .ag-ide-editor .cm-scroller { overflow: auto; }
+.ag-ide-side { display: none; }
+@media (min-width: 1024px) { .ag-ide-side { display: flex; } }
+@media (max-width: 1023.98px) {
+  .ag-ide-side[data-open] { display: flex; position: absolute; top: 0; bottom: 0; z-index: 20; width: min(20rem, 88vw); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.25); }
+  .ag-ide-left[data-open] { left: 0; }
+  .ag-ide-right[data-open] { right: 0; }
+}
+.ag-ide[data-max] .ag-ide-side, .ag-ide[data-max] .ag-ide-run { display: none !important; }
+
+/* a rendered document (src/ide/markdown.ts): Flowbite Pro's type scale on the page's own tokens */
+.ag-markdown { font-size: 0.9375rem; line-height: 1.7; color: var(--color-gray-800); }
+.dark .ag-markdown { color: var(--color-gray-200); }
+.ag-markdown > * { max-width: 72rem; }
+.ag-markdown h1, .ag-markdown h2, .ag-markdown h3, .ag-markdown h4 { color: var(--color-gray-900); font-weight: 700; line-height: 1.3; margin: 1.4em 0 0.5em; scroll-margin-top: 1rem; }
+.dark .ag-markdown h1, .dark .ag-markdown h2, .dark .ag-markdown h3, .dark .ag-markdown h4 { color: var(--color-white); }
+.ag-markdown h1 { font-size: 1.6rem; margin-top: 0.2em; }
+.ag-markdown h2 { font-size: 1.3rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--color-gray-200); }
+.dark .ag-markdown h2 { border-bottom-color: var(--color-gray-700); }
+.ag-markdown h3 { font-size: 1.1rem; }
+.ag-markdown p, .ag-markdown ul, .ag-markdown ol, .ag-markdown pre, .ag-markdown .ag-table, .ag-markdown details { margin: 0.75em 0; }
+.ag-markdown ul { list-style: disc; padding-left: 1.5em; }
+.ag-markdown ol { list-style: decimal; padding-left: 1.5em; }
+.ag-markdown a { color: var(--color-primary-700); font-weight: 500; text-decoration: underline; }
+.dark .ag-markdown a { color: var(--color-primary-400); }
+.ag-markdown a:hover { text-decoration: none; }
+.ag-markdown a.ag-anchor { margin-left: 0.4em; color: var(--color-gray-500); text-decoration: none; opacity: 0.7; }
+.ag-markdown :not(pre) > code, .ag-markdown a > code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.375rem; background: var(--color-gray-100); color: var(--color-gray-900); }
+.dark .ag-markdown :not(pre) > code, .dark .ag-markdown a > code { background: var(--color-gray-800); color: var(--color-gray-100); }
+.ag-markdown blockquote { border-left: 4px solid var(--color-gray-300); padding-left: 1em; color: var(--color-gray-600); }
+.dark .ag-markdown blockquote { border-left-color: var(--color-gray-600); color: var(--color-gray-400); }
+.ag-markdown .ag-table { overflow-x: auto; }
+.ag-markdown table { border-collapse: collapse; font-size: 0.875rem; }
+.ag-markdown th, .ag-markdown td { border: 1px solid var(--color-gray-200); padding: 0.35em 0.75em; text-align: left; vertical-align: top; }
+.dark .ag-markdown th, .dark .ag-markdown td { border-color: var(--color-gray-700); }
+.ag-markdown th { background: var(--color-gray-50); font-weight: 600; }
+.dark .ag-markdown th { background: var(--color-gray-800); }
+.ag-code { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; padding: 0.75rem 1rem; border-radius: 0.5rem; overflow-x: auto; white-space: pre; background: var(--color-gray-50); color: var(--color-gray-900); border: 1px solid var(--color-gray-200); }
+.dark .ag-code { background: var(--color-gray-950); color: var(--color-gray-100); border-color: var(--color-gray-700); }

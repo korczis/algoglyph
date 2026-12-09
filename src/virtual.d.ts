@@ -7,3 +7,8 @@ declare module 'virtual:pacing' {
   const model: unknown;
   export default model;
 }
+
+declare module 'virtual:code-docs' {
+  const facts: import('./ide/links').CodeDocsFacts;
+  export default facts;
+}
