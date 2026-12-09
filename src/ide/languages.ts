@@ -1,6 +1,6 @@
-// The languages the IDE highlights (ADR 0019): Rhai (the cell editor's grammar,
-// src/livebook/editor.ts), JSON (Lezer's), and TypeScript, Rust, the wasm text format, YAML and
-// Markdown as small line tokenizers. The C-family ones come from one tokenizer made per language
+// The languages the IDE and the terminal shell (src/ui/shell.ts) highlight (ADR 0019, ADR 0024):
+// Rhai (the cell editor's grammar, src/livebook/editor.ts), JSON (Lezer's), and TypeScript, Rust,
+// the wasm text format, YAML, Markdown, Lean 4 and the POSIX shell as small line tokenizers. The C-family ones come from one tokenizer made per language
 // by its words, so a fix to strings or comments fixes them all. The same parsers highlight the
 // code blocks of a rendered document (highlightToHtml), so a block and a tab look alike. Tokens
 // carry the `tok-*` classes app.css styles for light and dark.
@@ -138,6 +138,68 @@ const watToken = (() => {
 
 export interface LineState { fence: boolean; front: boolean; line: number }
 
+export interface LeanState { comment: number; str: boolean }
+
+/**
+ * Lean 4's command and term keywords; `sorry` and `admit` are marked invalid: the gate refuses
+ * them outside the open goals config/lean-open-goals.yaml lists.
+ */
+export const LEAN_KEYWORDS: readonly string[] = ['abbrev', 'at', 'axiom', 'by', 'calc', 'class',
+  'decreasing_by', 'def', 'deriving', 'do', 'else', 'end', 'example', 'for', 'from', 'fun', 'have',
+  'if', 'import', 'in', 'induction', 'inductive', 'instance', 'lemma', 'let', 'match', 'mutual',
+  'namespace', 'noncomputable', 'open', 'partial', 'private', 'protected', 'return', 'section',
+  'set_option', 'show', 'structure', 'suffices', 'termination_by', 'then', 'theorem', 'universe',
+  'variable', 'where', 'with'];
+/** Tactics a proof reads by. */
+export const LEAN_TACTICS: readonly string[] = ['aesop', 'apply', 'assumption', 'cases',
+  'constructor', 'contradiction', 'decide', 'exact', 'exact_mod_cast', 'exfalso', 'exists', 'ext',
+  'funext', 'generalizing', 'grind', 'intro', 'intros', 'linarith', 'next', 'norm_num', 'obtain',
+  'omega', 'push_cast', 'rcases', 'refine', 'rename_i', 'rfl', 'rintro', 'rw', 'simp', 'simp_all',
+  'simp_arith', 'simpa', 'specialize', 'split', 'subst', 'trivial', 'unfold', 'use', 'using'];
+
+/** Lean 4: nested `/- -/` comments, `--` lines, strings, `@[attributes]`, «names», `quoted names, unicode operators. */
+export function leanToken(stream: StringStream, st: LeanState): string | null {
+  if (st.comment > 0) {
+    while (!stream.eol()) {
+      if (stream.match('/-')) st.comment++;
+      else if (stream.match('-/')) { st.comment--; if (st.comment === 0) break; } else stream.next();
+    }
+    return 'comment';
+  }
+  if (st.str) {
+    let esc = false;
+    let ch: string | void;
+    while ((ch = stream.next()) !== undefined) {
+      if (ch === '"' && !esc) { st.str = false; break; }
+      esc = !esc && ch === '\\';
+    }
+    return 'string';
+  }
+  if (stream.eatSpace()) return null;
+  if (stream.match('--')) { stream.skipToEnd(); return 'comment'; }
+  if (stream.match('/-')) { st.comment = 1; return leanToken(stream, st); }
+  if (stream.match(/^@\[[^\]]*\]?/)) return 'meta';
+  if (stream.match(/^«[^»]*»?/)) return 'variableName';
+  if (stream.peek() === '"') { stream.next(); st.str = true; return leanToken(stream, st); }
+  if (stream.match(/^'(\\.|[^'\\])'/)) return 'string';
+  if (stream.match(/^`+[\p{L}_][\p{L}\p{N}_'.]*/u)) return 'atom';
+  if (stream.match(/^0x[0-9a-fA-F]+|^\d+(\.\d+)?/)) return 'number';
+  if (stream.match(/^[λ∀∃¬∧∨→←↔≤≥≠∣·⟨⟩∘×∈∉⊆∪∩]|^(:=|=>|->|<-|<->|\|>|<\||[-+*/%<>=!&|^~?:])/)) {
+    return /^[⟨⟩]$/.test(stream.current()) ? 'bracket' : 'operator';
+  }
+  if (stream.match(/^[\p{L}_][\p{L}\p{N}_'!?]*(\.[\p{L}_][\p{L}\p{N}_'!?]*)*/u)) {
+    const w = stream.current();
+    if (w === 'sorry' || w === 'admit') return 'invalid';
+    if (LEAN_KEYWORDS.includes(w)) return 'keyword';
+    if (LEAN_TACTICS.includes(w)) return 'macroName';
+    if (['True', 'False', 'true', 'false'].includes(w)) return 'atom';
+    const last = w.split('.').at(-1)!;
+    return /^[A-Z]/.test(last) ? 'typeName' : 'variableName';
+  }
+  const ch = stream.next()!;
+  return /[{}()[\]]/.test(ch) ? 'bracket' : 'punctuation';
+}
+
 /** YAML: comments, keys, strings, numbers, atoms. */
 export function yamlToken(stream: StringStream): string | null {
   if (stream.sol() && stream.match(/^---\s*$/)) return 'meta';
@@ -182,6 +244,48 @@ export function markdownToken(stream: StringStream, st: LineState): string | nul
   return null;
 }
 
+export interface ShellState { str: string | null; command: boolean }
+
+const SHELL_KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac',
+  'in', 'function', 'select', 'time', 'export', 'local', 'readonly', 'return', 'exit']);
+
+/** The POSIX shell: a `$ ` prompt, comments, quotes, `$VAR` and `${…}`, flags, operators, and each command's name. */
+export function shellToken(stream: StringStream, st: ShellState): string | null {
+  if (stream.sol()) {
+    st.command = true;
+    if (!st.str && stream.match(/^[$%#>] (?=\S)/)) return 'meta';
+  }
+  if (st.str) {
+    let esc = false;
+    let ch: string | void;
+    while ((ch = stream.next()) !== undefined) {
+      if (ch === st.str && !esc) { st.str = null; break; }
+      esc = st.str === '"' && !esc && ch === '\\';
+    }
+    return 'string';
+  }
+  if (stream.eatSpace()) return null;
+  if (stream.match(/^#.*/)) return 'comment';
+  const ch = stream.peek()!;
+  if (ch === '"' || ch === "'") { stream.next(); st.str = ch; st.command = false; return shellToken(stream, st); }
+  if (stream.match(/^\$(\{[^}]*\}?|\(\(?|[A-Za-z_]\w*|[0-9@#?$!*-])/)) return 'variableName.special';
+  if (stream.match(/^(\|\||&&|;;|[|;&]|>>|[<>]&?\d?)/)) { st.command = /[|;&]/.test(stream.current()); return 'operator'; }
+  if (stream.match(/^--?[A-Za-z0-9][\w-]*(=)?/)) return 'propertyName';
+  if (stream.match(/^\d+(?=\s|$|[;|&)])/)) return 'number';
+  if (stream.match(/^[^\s"'|;&<>$()]+/)) {
+    const w = stream.current();
+    if (SHELL_KEYWORDS.has(w)) { st.command = !['in'].includes(w); return 'keyword'; }
+    if (st.command) {
+      st.command = false;
+      if (/^[A-Za-z_]\w*=/.test(w)) { st.command = true; return 'propertyName'; }
+      return 'variableName.function';
+    }
+    return null;
+  }
+  stream.next();
+  return /[()]/.test(ch) ? 'bracket' : 'punctuation';
+}
+
 export const typescript = clikeLanguage(TYPESCRIPT);
 export const rust = clikeLanguage(RUST);
 export const wat = StreamLanguage.define<CLikeState>({
@@ -189,6 +293,14 @@ export const wat = StreamLanguage.define<CLikeState>({
   languageData: { commentTokens: { line: ';;' } },
 });
 export const yaml = StreamLanguage.define<Record<string, never>>({ name: 'yaml', startState: () => ({}), token: (s) => yamlToken(s) });
+export const lean4 = StreamLanguage.define<LeanState>({
+  name: 'lean4', startState: () => ({ comment: 0, str: false }), token: leanToken,
+  languageData: { commentTokens: { line: '--', block: { open: '/-', close: '-/' } } },
+});
+export const shell = StreamLanguage.define<ShellState>({
+  name: 'shell', startState: () => ({ str: null, command: true }), token: shellToken,
+  languageData: { commentTokens: { line: '#' } },
+});
 export const markdown = StreamLanguage.define<LineState>({
   name: 'markdown', startState: () => ({ fence: false, front: false, line: 0 }), token: markdownToken,
 });
@@ -202,6 +314,8 @@ export function languageOf(lang: Lang): StreamLanguage<unknown> | typeof jsonLan
     case 'wat': return wat as StreamLanguage<unknown>;
     case 'yaml': return yaml as StreamLanguage<unknown>;
     case 'markdown': return markdown as StreamLanguage<unknown>;
+    case 'lean4': return lean4 as StreamLanguage<unknown>;
+    case 'shell': return shell as StreamLanguage<unknown>;
     case 'json': return jsonLanguage;
     default: return null;
   }
@@ -217,6 +331,8 @@ export function fenceLang(info: string): Lang {
   if (['yaml', 'yml'].includes(w)) return 'yaml';
   if (['md', 'markdown'].includes(w)) return 'markdown';
   if (['wat', 'wasm'].includes(w)) return 'wat';
+  if (['lean', 'lean4'].includes(w)) return 'lean4';
+  if (['sh', 'bash', 'shell', 'zsh', 'console', 'shell-session'].includes(w)) return 'shell';
   return 'text';
 }
 

@@ -6,9 +6,42 @@ title: "Distributed systems: batch 4, the systems plates"
 slug: distributed-systems-batch-4-systems-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: lifeguard, plumtree, swim-membership, unreliable-failure-detectors, virtual-synchrony, calvin-deterministic, chandy-misra-haas-deadlock, mvcc, optimistic-concurrency-control, percolator, saga, serializable-snapshot-isolation, snapshot-isolation, three-phase-commit, timestamp-ordering, two-phase-commit, two-phase-locking, wait-die-wound-wait, aries-recovery, group-commit."
+objective: "Make live, each with its Rhai package: lirs-cache, lru-k, mesi-coherence, s3-fifo, two-queue-cache, chord-dht, join-idle-queue, join-shortest-queue, kademlia, pastry-dht, hyparview, lifeguard, plumtree, swim-membership, unreliable-failure-detectors, virtual-synchrony, calvin-deterministic."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/systems/lirs-cache.ts
+  - algorithms/lirs-cache
+  - catalogue/entries/lirs-cache.md
+  - src/kernels/systems/lru-k.ts
+  - algorithms/lru-k
+  - catalogue/entries/lru-k.md
+  - src/kernels/systems/mesi-coherence.ts
+  - algorithms/mesi-coherence
+  - catalogue/entries/mesi-coherence.md
+  - src/kernels/systems/s3-fifo.ts
+  - algorithms/s3-fifo
+  - catalogue/entries/s3-fifo.md
+  - src/kernels/systems/two-queue-cache.ts
+  - algorithms/two-queue-cache
+  - catalogue/entries/two-queue-cache.md
+  - src/kernels/systems/chord-dht.ts
+  - algorithms/chord-dht
+  - catalogue/entries/chord-dht.md
+  - src/kernels/systems/join-idle-queue.ts
+  - algorithms/join-idle-queue
+  - catalogue/entries/join-idle-queue.md
+  - src/kernels/systems/join-shortest-queue.ts
+  - algorithms/join-shortest-queue
+  - catalogue/entries/join-shortest-queue.md
+  - src/kernels/systems/kademlia.ts
+  - algorithms/kademlia
+  - catalogue/entries/kademlia.md
+  - src/kernels/systems/pastry-dht.ts
+  - algorithms/pastry-dht
+  - catalogue/entries/pastry-dht.md
+  - src/kernels/systems/hyparview.ts
+  - algorithms/hyparview
+  - catalogue/entries/hyparview.md
   - src/kernels/systems/lifeguard.ts
   - algorithms/lifeguard
   - catalogue/entries/lifeguard.md
@@ -27,53 +60,11 @@ scope:
   - src/kernels/systems/calvin-deterministic.ts
   - algorithms/calvin-deterministic
   - catalogue/entries/calvin-deterministic.md
-  - src/kernels/systems/chandy-misra-haas-deadlock.ts
-  - algorithms/chandy-misra-haas-deadlock
-  - catalogue/entries/chandy-misra-haas-deadlock.md
-  - src/kernels/systems/mvcc.ts
-  - algorithms/mvcc
-  - catalogue/entries/mvcc.md
-  - src/kernels/systems/optimistic-concurrency-control.ts
-  - algorithms/optimistic-concurrency-control
-  - catalogue/entries/optimistic-concurrency-control.md
-  - src/kernels/systems/percolator.ts
-  - algorithms/percolator
-  - catalogue/entries/percolator.md
-  - src/kernels/systems/saga.ts
-  - algorithms/saga
-  - catalogue/entries/saga.md
-  - src/kernels/systems/serializable-snapshot-isolation.ts
-  - algorithms/serializable-snapshot-isolation
-  - catalogue/entries/serializable-snapshot-isolation.md
-  - src/kernels/systems/snapshot-isolation.ts
-  - algorithms/snapshot-isolation
-  - catalogue/entries/snapshot-isolation.md
-  - src/kernels/systems/three-phase-commit.ts
-  - algorithms/three-phase-commit
-  - catalogue/entries/three-phase-commit.md
-  - src/kernels/systems/timestamp-ordering.ts
-  - algorithms/timestamp-ordering
-  - catalogue/entries/timestamp-ordering.md
-  - src/kernels/systems/two-phase-commit.ts
-  - algorithms/two-phase-commit
-  - catalogue/entries/two-phase-commit.md
-  - src/kernels/systems/two-phase-locking.ts
-  - algorithms/two-phase-locking
-  - catalogue/entries/two-phase-locking.md
-  - src/kernels/systems/wait-die-wound-wait.ts
-  - algorithms/wait-die-wound-wait
-  - catalogue/entries/wait-die-wound-wait.md
-  - src/kernels/systems/aries-recovery.ts
-  - algorithms/aries-recovery
-  - catalogue/entries/aries-recovery.md
-  - src/kernels/systems/group-commit.ts
-  - algorithms/group-commit
-  - catalogue/entries/group-commit.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

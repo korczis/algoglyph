@@ -11,7 +11,7 @@ the full standard, and lands it with no person in the loop: the gates are the re
 | 3. each entry | read `catalogue/entries/<id>.md` (title, shelf, engine, summary, the reference in its body) |
 | 4. its code | a kernel `src/kernels/<engine>/<id>.ts` through the engine's instrumented operations, or a bespoke `src/plates/<id>/plate.ts` when no engine expresses it honestly (ADR 0004) |
 | 5. its package | `just algorithms new <id> --entry <id> --title "<title>"`, then `fn example`, `fn run` and an independent `fn check` (rule `project.algorithm-package`); `just algorithms readme`; `just capabilities` |
-| 5b. its Lean file | `algorithms/<id>/algorithm.lean`: the Lean 4 statement of what `fn check` asserts, proved, or with an explicit `sorry` named in the evidence; `lean algorithms/<id>/algorithm.lean` exits 0; it opens in the IDE's Lean 4 tab (`#/ide/<id>`) |
+| 5b. its Lean file | `algorithms/<id>/algorithm.lean`: the Lean 4 statement of what `fn check` asserts, proved, with a header listing what is and is not proved (rule `project.lean-proofs`); `just lean` passes (no `sorry`, `admit` or axiom: a statement not yet proved is left out and named in the evidence); it opens in the IDE's Lean 4 tab (`#/ide/<id>`) |
 | 6. its article | typed v2 front matter: real `sources` (added to `catalogue/sources.yaml`), `pedagogy`, `algorithm`, `bounds`, `experiments`, `claims` checked against readouts; reach the `documented` profile (ADR 0006 §4) |
 | 7. its tests | the engine harness against an independent reference; the entry's controls and readouts tests; every new line run (owner order, rule `project.new-code-tested` where adopted) |
 | 8. the status | `status: live` in each entry; `npm run catalogue -- plan --write` (the batch leaves the plan) |

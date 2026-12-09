@@ -8,7 +8,9 @@
 // with the real output and the real errors, beside the command that runs it natively. Dark by
 // default; the file, the theme, the view and the maximised editor live in the URL; Escape steps
 // back. Flowbite Pro classes throughout. Text from a file or a reply is set as text, never markup;
-// the rendered documents are the renderer's own escaped output.
+// the rendered documents are the renderer's own escaped output. The run's output, the rendered
+// documents' code blocks and their front matter are the terminal shell's (src/ui/shell.ts, ADR
+// 0024): the run panel's terminal is a shell whose prompt runs the edited package too.
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, type CompletionContext } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { json } from '@codemirror/lang-json';
@@ -22,11 +24,12 @@ import { CATALOGUE, entry } from '../core/catalogue';
 import { RHAI_KEYWORDS } from '../livebook/editor';
 import { workerClient, type LabClient } from '../livebook/client';
 import { siteBase } from '../mcp/card';
-import { highlightToHtml, languageOf } from './languages';
+import { languageOf } from './languages';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
-import { renderMarkdown } from './markdown';
 import { ideQueryString, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
+import { enhanceBlocks, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
+import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
 
 type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
 
@@ -44,20 +47,10 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...
 
 const BTN = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
 const BTN_PRIMARY = 'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
-const BADGE = 'inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-md whitespace-nowrap';
 const MUTED = 'text-xs text-gray-600 dark:text-gray-400';
 const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
 const PANEL_H = 'px-3 py-2 text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400';
 
-/** Each provenance's badge: its label and its colours, light and dark. */
-export const PROVENANCE: Record<Provenance, { label: string; cls: string }> = {
-  'hand-written': { label: 'hand-written', cls: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200' },
-  derived: { label: 'derived', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' },
-  dynamic: { label: 'dynamic', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' },
-  generic: { label: 'generic', cls: 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200' },
-  wasm: { label: 'WASM', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200' },
-  lean4: { label: 'Lean 4', cls: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' },
-};
 const NO_PROOF = { label: 'no proof yet', cls: 'bg-white text-gray-700 border border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600' };
 
 const badge = (p: Provenance, extra: Attrs = {}) => h('span', { class: `${BADGE} ${PROVENANCE[p].cls}`, 'data-provenance': p, ...extra }, PROVENANCE[p].label);
@@ -423,13 +416,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function renderPreview(t: Tab) {
     const self = `#/p/${opts.id}`;
     const link = linker(names, { self, ids: CATALOGUE.entries.map((x) => x.id) });
-    const r = renderMarkdown(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` });
-    preview.innerHTML = r.html;
-    if (r.front !== null) {
-      const pre = h('pre', { class: 'ag-editor ag-code', tabindex: 0, 'data-code-lang': 'yaml' });
-      pre.innerHTML = `<code>${highlightToHtml(r.front, 'yaml')}</code>`;
-      preview.prepend(h('details', { class: 'mb-4', 'data-ide-front': '' }, h('summary', { class: `${MUTED} cursor-pointer` }, 'Front matter (YAML)'), pre));
-    }
+    preview.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
+    enhanceBlocks(preview);
     if (t.path === data?.plate.docs) preview.append(citedSection());
     preview.querySelectorAll<HTMLAnchorElement>('[data-heading-link]').forEach((a) => a.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -471,7 +459,20 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   let input = '';
   let inputView: EditorView | null = null;
   const runState = h('span', { class: `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`, 'data-ide-run-status': 'idle' }, 'idle');
-  const output = h('pre', { class: 'ag-editor ag-code max-h-64 overflow-auto', tabindex: 0, role: 'region', 'aria-label': 'Output', 'data-ide-output': '' });
+  // the terminal: a shell whose prompt runs the package as edited, beside the Run button
+  const termHost = h('div', { class: 'min-w-0', 'data-ide-output': '' });
+  let term: Shell | null = null;
+  const editedRhai = () => tabs.find((x) => x.path === data?.plate.rhai)?.text ?? '';
+  function terminal(): Shell {
+    const pkg = data!.plate.rhai!.split('/').at(-2) ?? opts.id;
+    term ??= mountShell(termHost, {
+      id: 'ide', title: `algoglyph.${pkg} · the edited package`, files: [], height: 'h-64',
+      runner: rhaiRunner(opts.id, `algoglyph.${pkg}`, editedRhai, () => (lab ??= workerClient())),
+      state: st.shell, onState: (v) => { st.shell = v; write(); },
+      greeting: ['Runs the package as edited, in the lab module. Type JSON, example or help.'],
+    });
+    return term;
+  }
   const errorBox = h('div', { class: 'hidden p-2 text-xs text-red-800 rounded-lg bg-red-50 font-mono whitespace-pre-wrap dark:bg-gray-900 dark:text-red-400', role: 'alert', 'data-ide-error': '' });
 
   function renderRun() {
@@ -507,7 +508,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
           cliLine, h('div', { class: 'flex flex-wrap gap-2' }, copyCli, copyScript),
           h('p', { class: MUTED }, 'Save the copied script as ', h('code', {}, cmds.file), ' first. The registered package, unedited: '),
           h('code', { class: 'block p-2 font-mono text-xs break-all bg-gray-100 rounded-lg dark:bg-gray-900', 'data-ide-cli-invoke': '' }, cmds.invoke)),
-        h('div', { class: 'min-w-0 space-y-2' }, h('span', { class: MUTED }, 'Output'), errorBox, output)));
+        h('div', { class: 'min-w-0 space-y-2' }, h('span', { class: MUTED }, 'Output'), errorBox, termHost)));
+    terminal();
   }
   function runHelp(): (Node | string)[] {
     const f = active!.record!;
@@ -573,30 +575,20 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     }
     setRun('running', 'running…');
     errorBox.classList.add('hidden');
-    const started = performance.now();
-    // the package read as the runtime reads one (its contract, its examples, its own check), then
-    // the script with `input` bound, as `algoglyph capabilities rhai` runs it natively
-    const d = await describe(t.text);
-    if (!d.ok) return showError(d.error, started);
-    const check = (d.result as { descriptor: { check?: boolean } }).descriptor.check !== false;
-    const env = await lab!.ask({ op: 'eval', script: `${t.text}\n${rhaiDriver(check)}`, scope: { input: parsed } });
-    if (!env.ok) return showError(env.error, started);
-    const r = env.result as { value: { output: unknown; check: unknown }; prints: string[] };
-    const ms = performance.now() - started;
-    output.dataset.json = JSON.stringify(r.value.output);
-    output.dataset.check = JSON.stringify(r.value.check);
-    output.innerHTML = highlightToHtml(`${JSON.stringify(r.value.output, null, 2)}\n`, 'json');
-    if (r.prints.length) output.prepend(document.createTextNode(`${r.prints.join('\n')}\n`));
-    setRun('ok', `ok · check ${r.value.check === true ? 'passed' : r.value.check === false ? 'FAILED' : 'none'} · ${ms.toFixed(0)} ms`);
+    // the run, in the terminal: the package read as the runtime reads one (its contract, its
+    // examples, its own check), then the script with `input` bound, as `capabilities rhai` runs it
+    const o = await terminal().exec(`run ${JSON.stringify(parsed)}`);
+    if (!o) return;
+    if (!o.ok) return showError(o);
+    setRun('ok', `ok · check ${o.check === true ? 'passed' : o.check === false ? 'FAILED' : 'none'} · ${o.ms.toFixed(0)} ms`);
   }
-  function showError(err: { code: string; reason: string; message: string }, started: number) {
-    setRun('error', `${err.reason} · ${(performance.now() - started).toFixed(0)} ms`);
-    errorBox.textContent = `${err.code} / ${err.reason}: ${err.message}`;
-    errorBox.dataset.reason = err.reason;
+  function showError(o: RunOutcome) {
+    const reason = o.error?.reason ?? 'failed';
+    setRun('error', `${reason} · ${o.ms.toFixed(0)} ms`);
+    errorBox.textContent = o.error?.message ?? reason;
+    errorBox.dataset.reason = reason;
     errorBox.classList.remove('hidden');
-    output.textContent = '';
-    delete output.dataset.json;
-    const m = /line (\d+)/.exec(err.message);
+    const m = /line (\d+)/.exec(o.error?.message ?? '');
     if (m) {
       errorBox.append(' ', h('button', { type: 'button', class: LINK, 'data-ide-error-line': m[1], onclick: () => goLine(Number(m[1])) }, `Go to line ${m[1]}`));
     }
@@ -656,12 +648,14 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       st = next;
       applyTheme();
       applyMax();
+      term?.setState(st.shell);
       if (fileChanged || viewChanged) void open(st.file);
       else if (st.h) document.getElementById(st.h)?.scrollIntoView({ block: 'start' });
     },
     unmount() {
       alive.abort();
       window.removeEventListener('keydown', onKey);
+      term?.destroy();
       lab?.close();
       inputView?.destroy();
       view.destroy();

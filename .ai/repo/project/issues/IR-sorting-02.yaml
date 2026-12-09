@@ -6,52 +6,52 @@ title: "Sorting and selection: Rhai and Lean, batch 2"
 slug: sorting-and-selection-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: patience-sorting, splaysort, tree-sort, blockquicksort, dual-pivot-quicksort, ipnsort, multi-pivot-quicksort, pdqsort, proportion-extend-sort, quicksort, quicksort-median-of-three, quicksort-three-way, randomized-quicksort, adaptiveshiverssort, block-merge-sort, driftsort, glidesort, grailsort, in-place-merge-sort, k-way-merge-sort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: mergesort-bottom-up, mergesort-natural, mergesort-top-down, peeksort, powersort, quadsort, shiverssort, strand-sort, symmerge-based-sort, timsort, wikisort, binary-heap, binomial-queue, bottom-up-heapsort, d-ary-heapsort, heapsort, poplar-sort, smoothsort, tournament-sort, weak-heapsort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/patience-sorting
-  - catalogue/entries/patience-sorting.md
-  - algorithms/splaysort
-  - catalogue/entries/splaysort.md
-  - algorithms/tree-sort
-  - catalogue/entries/tree-sort.md
-  - algorithms/blockquicksort
-  - catalogue/entries/blockquicksort.md
-  - algorithms/dual-pivot-quicksort
-  - catalogue/entries/dual-pivot-quicksort.md
-  - algorithms/ipnsort
-  - catalogue/entries/ipnsort.md
-  - algorithms/multi-pivot-quicksort
-  - catalogue/entries/multi-pivot-quicksort.md
-  - algorithms/pdqsort
-  - catalogue/entries/pdqsort.md
-  - algorithms/proportion-extend-sort
-  - catalogue/entries/proportion-extend-sort.md
-  - algorithms/quicksort
-  - algorithms/quicksort/README.md
-  - algorithms/quicksort-median-of-three
-  - catalogue/entries/quicksort-median-of-three.md
-  - algorithms/quicksort-three-way
-  - catalogue/entries/quicksort-three-way.md
-  - algorithms/randomized-quicksort
-  - catalogue/entries/randomized-quicksort.md
-  - algorithms/adaptiveshiverssort
-  - catalogue/entries/adaptiveshiverssort.md
-  - algorithms/block-merge-sort
-  - catalogue/entries/block-merge-sort.md
-  - algorithms/driftsort
-  - catalogue/entries/driftsort.md
-  - algorithms/glidesort
-  - catalogue/entries/glidesort.md
-  - algorithms/grailsort
-  - catalogue/entries/grailsort.md
-  - algorithms/in-place-merge-sort
-  - catalogue/entries/in-place-merge-sort.md
-  - algorithms/k-way-merge-sort
-  - catalogue/entries/k-way-merge-sort.md
+  - algorithms/mergesort-bottom-up
+  - catalogue/entries/mergesort-bottom-up.md
+  - algorithms/mergesort-natural
+  - catalogue/entries/mergesort-natural.md
+  - algorithms/mergesort-top-down
+  - catalogue/entries/mergesort-top-down.md
+  - algorithms/peeksort
+  - catalogue/entries/peeksort.md
+  - algorithms/powersort
+  - catalogue/entries/powersort.md
+  - algorithms/quadsort
+  - catalogue/entries/quadsort.md
+  - algorithms/shiverssort
+  - catalogue/entries/shiverssort.md
+  - algorithms/strand-sort
+  - catalogue/entries/strand-sort.md
+  - algorithms/symmerge-based-sort
+  - catalogue/entries/symmerge-based-sort.md
+  - algorithms/timsort
+  - catalogue/entries/timsort.md
+  - algorithms/wikisort
+  - catalogue/entries/wikisort.md
+  - algorithms/binary-heap
+  - catalogue/entries/binary-heap.md
+  - algorithms/binomial-queue
+  - catalogue/entries/binomial-queue.md
+  - algorithms/bottom-up-heapsort
+  - catalogue/entries/bottom-up-heapsort.md
+  - algorithms/d-ary-heapsort
+  - catalogue/entries/d-ary-heapsort.md
+  - algorithms/heapsort
+  - algorithms/heapsort/README.md
+  - algorithms/poplar-sort
+  - catalogue/entries/poplar-sort.md
+  - algorithms/smoothsort
+  - catalogue/entries/smoothsort.md
+  - algorithms/tournament-sort
+  - catalogue/entries/tournament-sort.md
+  - algorithms/weak-heapsort
+  - catalogue/entries/weak-heapsort.md
 depends_on: []
 acceptance_criteria:
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

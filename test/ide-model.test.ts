@@ -27,6 +27,13 @@ describe('the outline of a file', () => {
   it('lists Rhai functions, wasm functions and top-level YAML keys', () => {
     expect(outline('fn run(input) {}\nprivate fn helper() {}', 'rhai').map((s) => s.name)).toEqual(['run', 'helper']);
     expect(outline('(module\n  (func $ag_x_run (export "x"))', 'wat')).toEqual([{ name: 'ag_x_run', kind: 'func', line: 2, depth: 1 }]);
+    expect(outline('namespace A.B\n\n@[simp] theorem t_t (a : Nat) : a = a := rfl\ndef f := 1\nprivate lemma g\' : True := trivial', 'lean4'))
+      .toEqual([
+        { name: 'A.B', kind: 'namespace', line: 1, depth: 0 },
+        { name: 't_t', kind: 'theorem', line: 3, depth: 0 },
+        { name: 'f', kind: 'def', line: 4, depth: 0 },
+        { name: "g'", kind: 'lemma', line: 5, depth: 0 },
+      ]);
     expect(outline('id: 1\nlist:\n  nested: 2\n', 'yaml')).toEqual([{ name: 'id', kind: 'key', line: 1, depth: 0 }, { name: 'list', kind: 'key', line: 2, depth: 0 }]);
   });
 
@@ -69,10 +76,10 @@ describe('what the IDE says and runs', () => {
   });
 
   it('keeps the IDE\'s state in the URL and leaves defaults out', () => {
-    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '' });
-    const q = parseIdeQuery('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it');
-    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it' });
-    expect(ideQueryString(q)).toBe('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it');
+    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '', shell: '' });
+    const q = parseIdeQuery('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
+    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it', shell: 'light.max' });
+    expect(ideQueryString(q)).toBe('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
     expect(ideQueryString(parseIdeQuery('theme=dark&view=preview'))).toBe('');
   });
 });

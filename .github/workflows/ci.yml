@@ -90,6 +90,46 @@ jobs:
           majordomus version
           majordomus doctor
 
+  # Rule project.lean-proofs: every algorithms/<id>/algorithm.lean is proved by the compiler
+  # lean-toolchain pins, with no sorry, admit or axiom, and the negative control shows the gate
+  # refuses a planted sorry. pages.yml's deploy needs this whole workflow, so a broken proof
+  # never deploys. elan is the pinned release, its SHA-256 checked; it reads lean-toolchain and
+  # fetches that compiler, cached with Lake's build output.
+  lean:
+    name: Lean 4 proofs
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    env:
+      ELAN_VERSION: v4.5.0
+      ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install elan (pinned, checksum verified)
+        run: |
+          test "$(uname -sm)" = "Linux x86_64" || { echo "the pinned elan is x86_64 Linux; this runner is $(uname -sm)"; exit 1; }
+          if ! "$HOME/.elan/bin/elan" --version 2>/dev/null | grep -q "elan ${ELAN_VERSION#v} "; then
+            tmp="$(mktemp -d)"
+            curl -fsSL "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz" -o "$tmp/elan.tar.gz"
+            echo "${ELAN_SHA256}  $tmp/elan.tar.gz" | sha256sum -c -
+            tar -xzf "$tmp/elan.tar.gz" -C "$tmp"
+            "$tmp/elan-init" -y --no-modify-path --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.elan/toolchains
+            .lake
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.lean', 'lake-manifest.json', 'algorithms/**/*.lean') }}
+          restore-keys: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
+      - name: The pinned compiler, the scan, the headers, lake build and the axiom audit
+        run: node scripts/lean.mjs
+      - name: Negative control (a planted sorry is refused by the scan, the build and the audit)
+        run: node scripts/lean.mjs --negative-control
+
   validate:
     name: Validate and build
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}

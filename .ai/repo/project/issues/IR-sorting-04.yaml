@@ -6,52 +6,52 @@ title: "Sorting and selection: Rhai and Lean, batch 4"
 slug: sorting-and-selection-rhai-packages-batch-4
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: american-flag-sort, binary-quicksort, burstsort, counting-sort, kirkpatrick-reisch-sort, lsd-radix-sort, msd-radix-sort, postman-sort, skasort, spreadsort, three-way-radix-quicksort, address-calculation-sort, bucket-sort, flashsort, interpolation-sort, learnedsort, pigeonhole-sort, proxmap-sort, blitsort, crumsort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: fluxsort, ford-johnson, introsort, octosort, quickxsort, weavesort, wolfsort, aks-sorting-network, batcher-merge-exchange, bitonic-sort, columnsort, gpu-bitonic-sort, pairwise-sorting-network, perfect-shuffle-merge, shear-sort, simd-sorting-network, zig-zag-sort, enumeration-sort, gpu-merge-sort, gpu-radix-sort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/american-flag-sort
-  - catalogue/entries/american-flag-sort.md
-  - algorithms/binary-quicksort
-  - catalogue/entries/binary-quicksort.md
-  - algorithms/burstsort
-  - catalogue/entries/burstsort.md
-  - algorithms/counting-sort
-  - algorithms/counting-sort/README.md
-  - algorithms/kirkpatrick-reisch-sort
-  - catalogue/entries/kirkpatrick-reisch-sort.md
-  - algorithms/lsd-radix-sort
-  - catalogue/entries/lsd-radix-sort.md
-  - algorithms/msd-radix-sort
-  - catalogue/entries/msd-radix-sort.md
-  - algorithms/postman-sort
-  - catalogue/entries/postman-sort.md
-  - algorithms/skasort
-  - catalogue/entries/skasort.md
-  - algorithms/spreadsort
-  - catalogue/entries/spreadsort.md
-  - algorithms/three-way-radix-quicksort
-  - catalogue/entries/three-way-radix-quicksort.md
-  - algorithms/address-calculation-sort
-  - catalogue/entries/address-calculation-sort.md
-  - algorithms/bucket-sort
-  - catalogue/entries/bucket-sort.md
-  - algorithms/flashsort
-  - catalogue/entries/flashsort.md
-  - algorithms/interpolation-sort
-  - catalogue/entries/interpolation-sort.md
-  - algorithms/learnedsort
-  - catalogue/entries/learnedsort.md
-  - algorithms/pigeonhole-sort
-  - catalogue/entries/pigeonhole-sort.md
-  - algorithms/proxmap-sort
-  - catalogue/entries/proxmap-sort.md
-  - algorithms/blitsort
-  - catalogue/entries/blitsort.md
-  - algorithms/crumsort
-  - catalogue/entries/crumsort.md
+  - algorithms/fluxsort
+  - catalogue/entries/fluxsort.md
+  - algorithms/ford-johnson
+  - catalogue/entries/ford-johnson.md
+  - algorithms/introsort
+  - catalogue/entries/introsort.md
+  - algorithms/octosort
+  - catalogue/entries/octosort.md
+  - algorithms/quickxsort
+  - catalogue/entries/quickxsort.md
+  - algorithms/weavesort
+  - catalogue/entries/weavesort.md
+  - algorithms/wolfsort
+  - catalogue/entries/wolfsort.md
+  - algorithms/aks-sorting-network
+  - catalogue/entries/aks-sorting-network.md
+  - algorithms/batcher-merge-exchange
+  - catalogue/entries/batcher-merge-exchange.md
+  - algorithms/bitonic-sort
+  - catalogue/entries/bitonic-sort.md
+  - algorithms/columnsort
+  - catalogue/entries/columnsort.md
+  - algorithms/gpu-bitonic-sort
+  - catalogue/entries/gpu-bitonic-sort.md
+  - algorithms/pairwise-sorting-network
+  - catalogue/entries/pairwise-sorting-network.md
+  - algorithms/perfect-shuffle-merge
+  - catalogue/entries/perfect-shuffle-merge.md
+  - algorithms/shear-sort
+  - catalogue/entries/shear-sort.md
+  - algorithms/simd-sorting-network
+  - catalogue/entries/simd-sorting-network.md
+  - algorithms/zig-zag-sort
+  - catalogue/entries/zig-zag-sort.md
+  - algorithms/enumeration-sort
+  - catalogue/entries/enumeration-sort.md
+  - algorithms/gpu-merge-sort
+  - catalogue/entries/gpu-merge-sort.md
+  - algorithms/gpu-radix-sort
+  - catalogue/entries/gpu-radix-sort.md
 depends_on: []
 acceptance_criteria:
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

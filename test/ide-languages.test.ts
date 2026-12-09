@@ -3,8 +3,9 @@
 import { StringStream } from '@codemirror/language';
 import { describe, expect, it } from 'vitest';
 import {
-  clikeToken, escapeHtml, fenceLang, highlightToHtml, languageOf, markdownToken, RUST, TYPESCRIPT, wat, yamlToken,
-  type CLikeState, type LineState,
+  clikeToken, escapeHtml, fenceLang, highlightToHtml, languageOf, leanToken, markdownToken, RUST, TYPESCRIPT, wat,
+  yamlToken,
+  type CLikeState, type LeanState, type LineState,
 } from '../src/ide/languages';
 
 /** Every non-blank token of `src` as [text, style], the state carried across lines. */
@@ -21,6 +22,7 @@ function tokens<S>(src: string, token: (s: StringStream, st: S) => string | null
   return out;
 }
 const clike = (): CLikeState => ({ comment: 0, str: null, raw: 0 });
+const leanState = (): LeanState => ({ comment: 0, str: false });
 const styleOf = (list: [string, string | null][], text: string) => list.find(([t]) => t === text)?.[1];
 
 describe('the C-family tokenizer', () => {
@@ -142,14 +144,59 @@ describe('the YAML and Markdown tokenizers', () => {
   });
 });
 
+describe('the Lean 4 tokenizer', () => {
+  it('reads Lean: nested comments, docstrings, keywords, tactics, attributes, names, strings, numbers, operators', () => {
+    const src = [
+      '/-! # Title',
+      '  /- nested -/ still -/',
+      '@[simp] theorem euclid_eq_gcd (a b : Nat) : euclid a b = Nat.gcd a b := by',
+      '  induction a, b using euclid.induct with -- tail',
+      '  | case1 a => simp [euclid]; exact ⟨h, «euclid-gcd»⟩',
+      'def s := "a \\" b" ++ `algorithms 42 ∀ x, x ≤ 1 → True',
+      'theorem bad : 1 = 2 := by sorry',
+    ].join('\n');
+    const t = tokens(src, leanToken, leanState());
+    expect(styleOf(t, '/-! # Title')).toBe('comment');
+    expect(styleOf(t, '  /- nested -/ still -/')).toBe('comment');
+    expect(styleOf(t, '@[simp]')).toBe('meta');
+    expect(styleOf(t, 'theorem')).toBe('keyword');
+    expect(styleOf(t, 'euclid_eq_gcd')).toBe('variableName');
+    expect(styleOf(t, 'Nat')).toBe('typeName');
+    expect(styleOf(t, 'Nat.gcd')).toBe('variableName');
+    expect(styleOf(t, ':=')).toBe('operator');
+    expect(styleOf(t, 'induction')).toBe('keyword');
+    expect(styleOf(t, 'simp')).toBe('macroName');
+    expect(styleOf(t, '-- tail')).toBe('comment');
+    expect(styleOf(t, '⟨')).toBe('bracket');
+    expect(styleOf(t, '«euclid-gcd»')).toBe('variableName');
+    expect(styleOf(t, '"a \\" b"')).toBe('string');
+    expect(styleOf(t, '`algorithms')).toBe('atom');
+    expect(styleOf(t, '42')).toBe('number');
+    expect(styleOf(t, '∀')).toBe('operator');
+    expect(styleOf(t, '≤')).toBe('operator');
+    expect(styleOf(t, 'True')).toBe('atom');
+    expect(styleOf(t, 'sorry')).toBe('invalid');
+    expect(styleOf(t, '[')).toBe('bracket');
+  });
+
+  it('keeps a block comment open across lines and a string open until its quote', () => {
+    const st = leanState();
+    tokens('/- a /- b -/', leanToken, st);
+    expect(st.comment).toBe(1);
+    const s2 = leanState();
+    tokens('"open', leanToken, s2);
+    expect(s2.str).toBe(true);
+  });
+});
+
 describe('the languages a file and a fence name', () => {
   it('maps a fence\'s info string to a grammar', () => {
-    expect(['ts', 'JS tsx', 'rs', 'rhai', 'jsonc', 'yml', 'md', 'wasm', 'sh', ''].map(fenceLang))
-      .toEqual(['typescript', 'typescript', 'rust', 'rhai', 'json', 'yaml', 'markdown', 'wat', 'text', 'text']);
+    expect(['ts', 'JS tsx', 'rs', 'rhai', 'jsonc', 'yml', 'md', 'wasm', 'sh', 'lean', 'cobol', ''].map(fenceLang))
+      .toEqual(['typescript', 'typescript', 'rust', 'rhai', 'json', 'yaml', 'markdown', 'wat', 'shell', 'lean4', 'text', 'text']);
   });
 
   it('gives every language a grammar and plain text none', () => {
-    for (const l of ['typescript', 'rust', 'rhai', 'wat', 'yaml', 'markdown', 'json'] as const) expect(languageOf(l)).not.toBeNull();
+    for (const l of ['typescript', 'rust', 'rhai', 'wat', 'yaml', 'markdown', 'json', 'lean4', 'shell'] as const) expect(languageOf(l)).not.toBeNull();
     expect(languageOf('text')).toBeNull();
   });
 

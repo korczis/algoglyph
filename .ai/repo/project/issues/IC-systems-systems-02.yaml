@@ -6,9 +6,24 @@ title: "Distributed systems: batch 2, the systems plates"
 slug: distributed-systems-batch-2-systems-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: delta-state-crdt, egalitarian-paxos, hotstuff, json-crdt, lww-register, multi-paxos, paxos, pbft, primary-backup, read-repair, rga-sequence-crdt, sloppy-quorum-hinted-handoff, viewstamped-replication, weighted-voting-quorums, zab-atomic-broadcast, aimd, bbr-congestion-control, codel, deficit-round-robin, gcra."
+objective: "Make live, each with its Rhai package: network-time-protocol, reference-broadcast-synchronisation, truetime-commit-wait, byzantine-generals, chain-replication, delta-state-crdt, egalitarian-paxos, hotstuff, json-crdt, lww-register, multi-paxos, paxos, pbft, primary-backup, read-repair, rga-sequence-crdt, sloppy-quorum-hinted-handoff."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/systems/network-time-protocol.ts
+  - algorithms/network-time-protocol
+  - catalogue/entries/network-time-protocol.md
+  - src/kernels/systems/reference-broadcast-synchronisation.ts
+  - algorithms/reference-broadcast-synchronisation
+  - catalogue/entries/reference-broadcast-synchronisation.md
+  - src/kernels/systems/truetime-commit-wait.ts
+  - algorithms/truetime-commit-wait
+  - catalogue/entries/truetime-commit-wait.md
+  - src/kernels/systems/byzantine-generals.ts
+  - algorithms/byzantine-generals
+  - catalogue/entries/byzantine-generals.md
+  - src/kernels/systems/chain-replication.ts
+  - algorithms/chain-replication
+  - catalogue/entries/chain-replication.md
   - src/kernels/systems/delta-state-crdt.ts
   - algorithms/delta-state-crdt
   - catalogue/entries/delta-state-crdt.md
@@ -45,35 +60,11 @@ scope:
   - src/kernels/systems/sloppy-quorum-hinted-handoff.ts
   - algorithms/sloppy-quorum-hinted-handoff
   - catalogue/entries/sloppy-quorum-hinted-handoff.md
-  - src/kernels/systems/viewstamped-replication.ts
-  - algorithms/viewstamped-replication
-  - catalogue/entries/viewstamped-replication.md
-  - src/kernels/systems/weighted-voting-quorums.ts
-  - algorithms/weighted-voting-quorums
-  - catalogue/entries/weighted-voting-quorums.md
-  - src/kernels/systems/zab-atomic-broadcast.ts
-  - algorithms/zab-atomic-broadcast
-  - catalogue/entries/zab-atomic-broadcast.md
-  - src/kernels/systems/aimd.ts
-  - algorithms/aimd
-  - catalogue/entries/aimd.md
-  - src/kernels/systems/bbr-congestion-control.ts
-  - algorithms/bbr-congestion-control
-  - catalogue/entries/bbr-congestion-control.md
-  - src/kernels/systems/codel.ts
-  - algorithms/codel
-  - catalogue/entries/codel.md
-  - src/kernels/systems/deficit-round-robin.ts
-  - algorithms/deficit-round-robin
-  - catalogue/entries/deficit-round-robin.md
-  - src/kernels/systems/gcra.ts
-  - algorithms/gcra
-  - catalogue/entries/gcra.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

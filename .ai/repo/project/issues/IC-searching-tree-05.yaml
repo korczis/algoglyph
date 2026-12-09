@@ -6,15 +6,9 @@ title: "Searching and symbol tables: batch 5, the tree plates"
 slug: searching-and-symbol-tables-batch-5-tree-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: prefix-b-tree, veb-layout, exponential-search-tree, fusion-tree, interpolation-search-tree, van-emde-boas-tree, x-fast-trie, y-fast-trie, z-fast-trie, balanced-parentheses-tree, dfuds, louds, wavelet-tree, lazy-segment-tree, node-copying-persistence, okasaki-red-black-tree."
+objective: "Make live, each with its Rhai package: exponential-search-tree, fusion-tree, interpolation-search-tree, van-emde-boas-tree, x-fast-trie, y-fast-trie, z-fast-trie, balanced-parentheses-tree, dfuds, louds, wavelet-tree, lazy-segment-tree, brodal-okasaki-priority-queue, confluently-persistent-tries, multiversion-b-tree, node-copying-persistence, okasaki-red-black-tree, retroactive-data-structures."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/tree/prefix-b-tree.ts
-  - algorithms/prefix-b-tree
-  - catalogue/entries/prefix-b-tree.md
-  - src/kernels/tree/veb-layout.ts
-  - algorithms/veb-layout
-  - catalogue/entries/veb-layout.md
   - src/kernels/tree/exponential-search-tree.ts
   - algorithms/exponential-search-tree
   - catalogue/entries/exponential-search-tree.md
@@ -51,17 +45,29 @@ scope:
   - src/kernels/tree/lazy-segment-tree.ts
   - algorithms/lazy-segment-tree
   - catalogue/entries/lazy-segment-tree.md
+  - src/kernels/tree/brodal-okasaki-priority-queue.ts
+  - algorithms/brodal-okasaki-priority-queue
+  - catalogue/entries/brodal-okasaki-priority-queue.md
+  - src/kernels/tree/confluently-persistent-tries.ts
+  - algorithms/confluently-persistent-tries
+  - catalogue/entries/confluently-persistent-tries.md
+  - src/kernels/tree/multiversion-b-tree.ts
+  - algorithms/multiversion-b-tree
+  - catalogue/entries/multiversion-b-tree.md
   - src/kernels/tree/node-copying-persistence.ts
   - algorithms/node-copying-persistence
   - catalogue/entries/node-copying-persistence.md
   - src/kernels/tree/okasaki-red-black-tree.ts
   - algorithms/okasaki-red-black-tree
   - catalogue/entries/okasaki-red-black-tree.md
+  - src/kernels/tree/retroactive-data-structures.ts
+  - algorithms/retroactive-data-structures
+  - catalogue/entries/retroactive-data-structures.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

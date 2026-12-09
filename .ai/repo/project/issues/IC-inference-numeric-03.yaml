@@ -6,9 +6,15 @@ title: "Evidence and decisions: batch 3, the numeric plates"
 slug: evidence-and-decisions-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: epsilon-constraint, goal-programming, maut, promethee, vikor, delta-method, jackknife, peaks-over-threshold, polynomial-chaos, wilson-score-interval, bass-diffusion, alpha-beta-filter, baum-welch, expectation-maximisation, extended-kalman-filter, hmm-forward-backward, james-stein-estimator, kalman-filter, kaplan-meier."
+objective: "Make live, each with its Rhai package: ahp, data-envelopment-analysis, epsilon-constraint, goal-programming, maut, promethee, vikor, delta-method, jackknife, peaks-over-threshold, polynomial-chaos, wilson-score-interval, bass-diffusion, alpha-beta-filter, baum-welch, expectation-maximisation, extended-kalman-filter, hmm-forward-backward, james-stein-estimator."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/ahp.ts
+  - algorithms/ahp
+  - catalogue/entries/ahp.md
+  - src/kernels/numeric/data-envelopment-analysis.ts
+  - algorithms/data-envelopment-analysis
+  - catalogue/entries/data-envelopment-analysis.md
   - src/kernels/numeric/epsilon-constraint.ts
   - algorithms/epsilon-constraint
   - catalogue/entries/epsilon-constraint.md
@@ -60,17 +66,11 @@ scope:
   - src/kernels/numeric/james-stein-estimator.ts
   - algorithms/james-stein-estimator
   - catalogue/entries/james-stein-estimator.md
-  - src/kernels/numeric/kalman-filter.ts
-  - algorithms/kalman-filter
-  - catalogue/entries/kalman-filter.md
-  - src/kernels/numeric/kaplan-meier.ts
-  - algorithms/kaplan-meier
-  - catalogue/entries/kaplan-meier.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:
