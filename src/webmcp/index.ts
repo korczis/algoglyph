@@ -5,9 +5,16 @@
 // `--enable-features=WebMCP`). Nothing here describes a tool or answers a call: the lab module
 // (crates/algoglyph-lab) runs the native MCP server's own code in a Web Worker
 // (src/core/capability-host.ts, ./worker.ts), so a tool's name, title, description, schemas and
-// annotations are what `tools/list` gives, and a call's text is the native `tools/call` text byte
-// for byte. The browser neither validates the input nor fills defaults; the kernel does, on the
-// one validation path every interface shares (rule project.capability-contract).
+// annotations are what `tools/list` gives (the annotations also in WebMCP's terms, below), and a
+// call's text is the native `tools/call` text byte for byte. The browser neither validates the
+// input nor fills defaults; the kernel does, on the one validation path every interface shares
+// (rule project.capability-contract).
+//
+// The one translation is the annotations: WebMCP's `ToolAnnotations` is not MCP's. The browser
+// keeps `readOnlyHint`, `untrustedContentHint`, `consequentialHint` and `debugging` and drops every
+// other member, so MCP's `openWorldHint` and `destructiveHint` reach an agent only as their WebMCP
+// counterparts (webmcpAnnotations). `title` reaches it on the `Tool` (getTools()); `outputSchema`
+// is registered as the server lists it and reaches it from Chrome 159.
 import type { McpCallResult, McpTool } from '../core/capability-host';
 
 /** What answers the tools: the native server's list and one call, asynchronously. */
@@ -31,6 +38,32 @@ export interface ModelContext {
   ): Promise<void> | void;
 }
 
+/** WebMCP's tool annotations (Chrome's imperative API); each defaults to false. */
+export interface WebmcpAnnotations {
+  readOnlyHint: boolean;
+  untrustedContentHint: boolean;
+  consequentialHint: boolean;
+}
+
+/**
+ * An MCP tool's annotations as WebMCP's: MCP's members are kept (the browser ignores the ones it
+ * does not know) and the browser's are derived from them with MCP's defaults: a tool that reaches
+ * an open world (`openWorldHint`, default true) returns content its author does not vouch for, and
+ * one that writes (`readOnlyHint` false) with a destructive effect (`destructiveHint`, default
+ * true) is consequential. MCP's `idempotentHint` has no WebMCP member.
+ */
+export function webmcpAnnotations(
+  mcp: Record<string, boolean> = {},
+): Record<string, boolean> & WebmcpAnnotations {
+  const readOnlyHint = mcp.readOnlyHint ?? false;
+  return {
+    ...mcp,
+    readOnlyHint,
+    untrustedContentHint: mcp.openWorldHint ?? true,
+    consequentialHint: !readOnlyHint && (mcp.destructiveHint ?? true),
+  };
+}
+
 /** The page's model context, when the browser offers WebMCP. */
 export function modelContext(doc: Document = document): ModelContext | undefined {
   return 'modelContext' in doc ? (doc as Document & { modelContext: ModelContext }).modelContext : undefined;
@@ -49,7 +82,8 @@ export function toolResult(r: McpCallResult): ToolResult {
 export async function registerTools(context: ModelContext, host: ToolHost, signal: AbortSignal): Promise<string[]> {
   const tools = await host.tools();
   for (const t of tools) {
-    await context.registerTool({ ...t, execute: async (input) => toolResult(await host.call(t.name, input ?? {})) }, { signal });
+    const execute = async (input: unknown) => toolResult(await host.call(t.name, input ?? {}));
+    await context.registerTool({ ...t, annotations: webmcpAnnotations(t.annotations), execute }, { signal });
   }
   return tools.map((t) => t.name);
 }

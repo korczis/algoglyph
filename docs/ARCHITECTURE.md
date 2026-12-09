@@ -402,7 +402,7 @@ registry is a tool in the page with no change here.
 | Part | Where |
 |------|-------|
 | Registration | `src/main.ts`, one line: only when `'modelContext' in document` does it import `src/webmcp/index.ts`; no other visitor loads the module or starts the worker |
-| Tools | `registerTools`: one `document.modelContext.registerTool` per `tools/list` entry with its native `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`, all under one `AbortSignal` (aborting it unregisters them) |
+| Tools | `registerTools`: one `document.modelContext.registerTool` per `tools/list` entry with its native `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`, all under one `AbortSignal` (aborting it unregisters them). WebMCP's `ToolAnnotations` keeps only `readOnlyHint`, `untrustedContentHint`, `consequentialHint` and `debugging`, so `webmcpAnnotations` adds them from MCP's hints (`openWorldHint` → `untrustedContentHint`, a destructive write → `consequentialHint`; `idempotentHint` has no counterpart). Chromium 158 gives an agent `title` on the `Tool`; `outputSchema` from Chrome 159 |
 | A call | `execute(input)` hands the input to the worker unchanged: the browser validates nothing and fills no default, the kernel validates on the path every interface shares; the result is `{ content: [{ type: 'text', text }], structuredContent, isError: false }`, or `{ content, isError: true }` for a refusal, the native `tools/call`'s shape and text |
 | Landing card | `index.html` `data-webmcp-section`: the tools from the build's manifest (`CATALOGUE.capabilities`), each linking to its plate; whether this browser offers WebMCP and how many tools registered (the `webmcp` event `register` dispatches) |
 | Origin trial | `config/webmcp.yaml` `origin_trial_token`, written by `scripts/lib/vite-webmcp.mjs` as `<meta http-equiv="origin-trial">` when set and not at all when empty |
@@ -427,7 +427,9 @@ Proved against the native server, never against the page's own code:
   production job after every deploy). Its reference is the lab module the site serves, asked each
   line in Node as `algoglyph capabilities mcp` would be, and with `--native` the binary itself.
   `page.webmcp.tools()` lists exactly the server's tools; every example of every capability and
-  every fixture, through `page.webmcp.callTool`, gives the server's text byte for byte; the landing
+  every fixture, through `page.webmcp.callTool`, gives the server's text byte for byte;
+  `document.modelContext.getTools()` gives every tool the server's title and its hints in WebMCP
+  terms, and its output schema wherever the browser exposes one; the landing
   card lists the same names; a browser without the feature gets no tools and the card says so.
 
 ### MCP routes
