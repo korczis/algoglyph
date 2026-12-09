@@ -22,6 +22,21 @@ function harness(wanted: (id: string) => boolean = () => true) {
 }
 
 describe('the gallery thumbnail queue', () => {
+  it('puts a card asked for first ahead of the cards waiting, once', async () => {
+    const h = harness();
+    for (const id of ['a', 'b', 'c']) h.q.add(id);
+    await h.settle();
+    expect(h.started).toEqual(['a']);
+    h.q.add('s', true);
+    h.q.add('c', true);
+    h.q.add('b');
+    expect(h.q.pending).toEqual(['c', 's', 'b']);
+    h.finish[0]();
+    await h.settle();
+    await h.settle();
+    expect(h.started).toEqual(['a', 'c']);
+  });
+
   it('starts no render after the collection leaves the screen, and cuts the one in flight', async () => {
     const h = harness();
     for (const id of ['a', 'b', 'c', 'd', 'e']) h.q.add(id);

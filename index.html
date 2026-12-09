@@ -299,7 +299,7 @@
                    catalogue (src/landing/carousel.ts), the centre screen running its own code -->
               <div class="min-w-0 lg:col-span-12" x-show="slides.length" data-cinerama="landing"
                 data-cinerama-label="Live plates, one per wing" data-cinerama-autoplay="true"
-                x-data="cinerama" x-effect="sync({ items: slides, thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id), active: home })"></div>
+                x-data="cinerama" x-effect="sync({ items: slides, thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id, true), active: home })"></div>
             </section>
 
             <!-- Get started in three steps: adapted from the Pro feature section (icons list); step 1
@@ -638,7 +638,7 @@
               <!-- the margin is the wrapper's: the strip's full view is fixed to the viewport's edges -->
               <div class="mb-6">
                 <div class="min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" data-cinerama="node"
-                  x-data="cinerama" x-effect="sync({ items: stripFor(nodeKey), thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id),
+                  x-data="cinerama" x-effect="sync({ items: stripFor(nodeKey), thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id, true),
                     active: view === 'browse', label: 'Live plates of ' + node.title })"></div>
               </div>
             </template>

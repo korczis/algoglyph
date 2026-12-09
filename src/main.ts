@@ -1178,11 +1178,11 @@ Alpine.data('app', () => ({
       ...screens.map((el) => el.dataset.cineramaThumb ?? '')]));
     cards.forEach((el) => thumbObserver?.observe(el));
   },
-  queueThumb(id: string) {
+  queueThumb(id: string, first = false) {
     if (this.thumbs[id]) return;
     const cached = cacheGet(`${THUMB_CACHE}:${this.theme}:${id}`);
     if (cached) { this.thumbs[id] = cached; return; }
-    thumbs?.add(id);
+    thumbs?.add(id, first);
   },
   async renderThumb(id: string, signal: AbortSignal) {
     const p = await loadPlate(id);

@@ -96,7 +96,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     const demo = await p.getAttribute('[data-landing-cta="demo"]', 'href');
     if (!demo?.startsWith('#/p/')) fail(where, `the demo button leads to ${demo}`);
     await p.click('[data-landing-cta="demo"]');
-    await p.waitForFunction((h) => location.hash === h, demo, { timeout: 30000 })
+    await p.waitForFunction((h) => location.hash === h || location.hash.startsWith(`${h}?`), demo, { timeout: 30000 })
       .catch(() => fail(where, 'the demo button did not open the plate'));
     log(`${where}: hero copy, the cinerama's ${n} live slides, controls, keys, demo answer and the demo plate checked`);
   } catch (e) {

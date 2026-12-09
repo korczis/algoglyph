@@ -147,7 +147,7 @@ export async function auditCinerama({ p, kind, nodeKey = '', model, where, fail,
   const open = await centre(p, sel);
   await p.locator(sel).focus();
   await p.keyboard.press('Enter');
-  await p.waitForFunction((h) => location.hash === h, `#/p/${open}`, { timeout: 30000 })
+  await p.waitForFunction((h) => location.hash === h || location.hash.startsWith(`${h}?`), `#/p/${open}`, { timeout: 30000 })
     .catch(() => fail(where, `Enter on the strip did not open #/p/${open}`));
   await p.waitForFunction(() => !document.querySelector('[data-cinerama-live]'), null, { timeout: 30000 })
     .catch(() => fail(where, 'the strip still runs a plate behind the plate\'s page'));
@@ -156,7 +156,7 @@ export async function auditCinerama({ p, kind, nodeKey = '', model, where, fail,
   // a click on the centre screen opens its plate
   const clicked = await centre(p, sel);
   await p.click(`${sel} [data-slide][data-offset="0"] [data-cinerama-open]`);
-  await p.waitForFunction((h) => location.hash === h, `#/p/${clicked}`, { timeout: 30000 })
+  await p.waitForFunction((h) => location.hash === h || location.hash.startsWith(`${h}?`), `#/p/${clicked}`, { timeout: 30000 })
     .catch(() => fail(where, `a click on the centre screen did not open #/p/${clicked}`));
   await p.goBack();
   await p.waitForSelector(`${sel} [data-slide][data-offset="0"]`);
