@@ -393,6 +393,12 @@ sources:
     year: 2010
     kind: book
     url: https://www.feynmanlectures.caltech.edu/
+  - id: barlow-1952
+    title: The Size of Ommatidia in Apposition Eyes (Journal of Experimental Biology 29, 667–674)
+    author: H. B. Barlow
+    year: 1952
+    kind: paper
+    url: https://doi.org/10.1242/jeb.29.4.667
   - id: fornberg-1988
     title: Generation of Finite Difference Formulas on Arbitrarily Spaced Grids (Mathematics of Computation 51, 699–706)
     author: Bengt Fornberg
