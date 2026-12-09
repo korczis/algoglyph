@@ -85,6 +85,17 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh -s -- --uninstall
 ```
 
 The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_counting-sort`, `algoglyph_euclid-gcd`, `algoglyph_floyd-warshall`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_knuth-morris-pratt`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_topological-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`.
+
+### Use it from a browser: the MCP routes
+
+The site publishes the same server as files and answers it at `POST https://korczis.github.io/algoglyph/mcp`
+(ADR 0018, [MCP routes](docs/ARCHITECTURE.md#mcp-routes)): the server card at
+[`.well-known/mcp.json`](https://korczis.github.io/algoglyph/.well-known/mcp.json), the `tools/list` result at [`mcp/tools.json`](https://korczis.github.io/algoglyph/mcp/tools.json)
+and one file per tool under `mcp/tools/`, each with an example call and the server's reply,
+all derived from the registry when the site is built. In a page of the site, the service worker
+answers a JSON-RPC `initialize`, `tools/list` or `tools/call` POSTed there with the lab module, the
+native server compiled to wasm, so nothing leaves the browser. GitHub Pages runs no server: a client
+outside the browser uses the line above. [Call a tool live](https://korczis.github.io/algoglyph/#/mcp).
 <!-- algoglyph:derived:end install -->
 
 ## Plates
@@ -3084,6 +3095,14 @@ and is on in any Chromium started with `--enable-features=WebMCP`; the site's tr
 in `config/webmcp.yaml`. `scripts/webmcp-check.mjs` proves it in Chromium before every deploy and
 on production after it (ADR 0016, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#webmcp)).
 
+**MCP routes on a static site.** Every browser, with no flag: the build publishes the server card
+(`.well-known/mcp.json`), `mcp/tools.json` and one file per tool, derived from the registry, and
+the service worker answers `POST mcp` with the lab module, byte for byte what
+`algoglyph capabilities mcp` answers. The `#/mcp` page calls any tool through it and shows the
+request, the response and its time. `scripts/mcp-routes-check.mjs` proves the files and the route in
+Chromium before every deploy and on production after it (ADR 0018,
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#mcp-routes)).
+
 **Livebooks.** [`#/book`](https://korczis.github.io/algoglyph/#/book) holds live documents:
 Markdown whose cells compute in the page, on the same registry compiled to one WebAssembly lab
 (ADR 0015). Every capability is a Smart Cell whose controls and views are derived from its
@@ -3165,6 +3184,7 @@ the Flowbite Pro verifier when present, the browser gate, `majordomus doctor`.
 | Offline service worker and its cache policy | `src/sw.ts`, `src/core/offline.ts`, `scripts/lib/vite-offline.mjs` |
 | Install channel: the Node MCP host, its manifest and `install.sh`, the end-to-end check | `src/mcp/`, `src/core/capability-host.ts`, `scripts/lib/vite-install.mjs`, `scripts/install-check.mjs` |
 | WebMCP: in-page tools, their worker, the origin-trial token, the browser check | `src/webmcp/`, `config/webmcp.yaml`, `scripts/lib/vite-webmcp.mjs`, `scripts/webmcp-check.mjs` |
+| MCP routes: the derived files, `POST mcp` in the service worker, the `#/mcp` page, the browser check | `src/mcp-routes/`, `src/sw.ts`, `scripts/lib/vite-mcp-routes.mjs`, `scripts/mcp-routes-check.mjs` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate) | `scripts/audit-ui.mjs` |
 | README derived sections | `scripts/build-readme.mjs` |
 | CI, Pages deploy, production verification | `.github/workflows/` |

@@ -13,6 +13,7 @@ import { loadCatalogue } from './lib/catalogue.mjs';
 // plain TypeScript without imports, which Node runs as it is: one source for the site's URL and the line
 import { SITE } from '../src/core/site.ts';
 import { installLine, NODE_MAJOR, SERVER_NAME, uninstallLine } from '../src/mcp/manifest.ts';
+import { CARD_FILE, MCP_ENDPOINT, PAGE_ROUTE, TOOLS_DIR, TOOLS_FILE } from '../src/mcp-routes/routes.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README = resolve(ROOT, 'README.md');
@@ -152,6 +153,17 @@ function installRegion() {
     '```',
     '',
     `The tools: ${tools.join(', ')}.`,
+    '',
+    '### Use it from a browser: the MCP routes',
+    '',
+    `The site publishes the same server as files and answers it at \`POST ${SITE}${MCP_ENDPOINT}\``,
+    '(ADR 0018, [MCP routes](docs/ARCHITECTURE.md#mcp-routes)): the server card at',
+    `[\`${CARD_FILE}\`](${SITE}${CARD_FILE}), the \`tools/list\` result at [\`${TOOLS_FILE}\`](${SITE}${TOOLS_FILE})`,
+    `and one file per tool under \`${TOOLS_DIR}/\`, each with an example call and the server's reply,`,
+    'all derived from the registry when the site is built. In a page of the site, the service worker',
+    'answers a JSON-RPC `initialize`, `tools/list` or `tools/call` POSTed there with the lab module, the',
+    'native server compiled to wasm, so nothing leaves the browser. GitHub Pages runs no server: a client',
+    `outside the browser uses the line above. [Call a tool live](${SITE}${PAGE_ROUTE}).`,
   ].join('\n');
 }
 

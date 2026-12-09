@@ -238,6 +238,7 @@ fixtures (`examples/one-euro/beta-against-lag.rhai`, `#/p/one-euro-filter`;
 | MCP (stdio) | `algoglyph capabilities mcp`; `node examples/pathfinding/mcp-client.mjs` is a client of it |
 | MCP from the site (Node) | `curl -fsSL https://korczis.github.io/algoglyph/install.sh \| sh`, then restart Claude Code (the install channel, below) |
 | WebMCP (in the page) | a browser agent on the site: `document.modelContext` lists every tool of the MCP server and runs it in the page ([WebMCP](#webmcp), ADR 0016) |
+| MCP routes (the site's URL) | `.well-known/mcp.json`, `mcp/tools.json`, `mcp/tools/<name>.json`, and `POST mcp` answered by the service worker; `#/mcp` calls it ([MCP routes](#mcp-routes), ADR 0018) |
 | Majordomus | blocked on Majordomus 1.5.0: a repository cannot register an executable capability, and its recipe is withheld from machine surfaces (ADR 0013) |
 
 ### Install channel
@@ -419,6 +420,59 @@ Proved against the native server, never against the page's own code:
   `page.webmcp.tools()` lists exactly the server's tools; every example of every capability and
   every fixture, through `page.webmcp.callTool`, gives the server's text byte for byte; the landing
   card lists the same names; a browser without the feature gets no tools and the card says so.
+
+### MCP routes
+
+ADR 0018. The static site is an MCP server at a URL, in every browser and with no flag. GitHub
+Pages runs no server, so the routes are two halves, both derived from the registry and answered
+by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`):
+
+| Route | What answers it |
+|-------|-----------------|
+| `<base>/.well-known/mcp.json` (and `mcp/server.json`, the copy the worker precaches) | the server card: name, version, protocol, revision, the transports (`streamable-http` at `mcp`, `stdio` by the install line, WebMCP), the tool count and names, the lab module and the links below; a file the build writes |
+| `<base>/mcp/tools.json` | the `tools/list` result, byte for byte as the server writes it; a file |
+| `<base>/mcp/tools/<name>.json` | the tool's entry and every example of its capability as the request line and the server's reply line, embedded verbatim; a file |
+| `<base>/mcp/` (`mcp/index.html`) | the same for a person: every tool, linked to its file, in the site's stylesheet |
+| `POST <base>/mcp` | the service worker (`src/sw.ts`, `src/mcp-routes/serve.ts`): the body is one JSON-RPC message, given to the lab module as one stdio line (line breaks become spaces, no other byte changes), and the reply line is the response (`application/json`); a notification gets 202 and no body. Every response carries `x-algoglyph-mcp: service-worker; lab=<file>; revision=<sha>` |
+| `GET <base>/mcp` | the worker: the server card. A GET asking for `text/event-stream` and any other method get 405, as Streamable HTTP allows a server that opens no stream; a navigation is left to Pages, which redirects it to `mcp/` |
+
+- **Derived at build time.** `scripts/lib/vite-mcp-routes.mjs` finds the lab module among the
+  bundle's assets (the one the page, the install channel and the worker use), asks it
+  `initialize` and `tools/list`, takes each capability's examples from its own manifest and writes
+  the files through `src/mcp-routes/routes.ts`. It runs before the offline plugin, so every route
+  file is in the precache. A capability added to the registry is a route with no change here.
+- **Answered in the worker.** The worker loads the lab module from this build's cache on the first
+  MCP request and keeps it; a module that cannot load is a 503 JSON-RPC error, one that traps is a
+  500 and is loaded afresh next time. Every other request goes to the offline policy unchanged.
+- **Who can reach it.** Same-origin requests of a page the worker controls: the page itself, an
+  in-page MCP client, devtools. A client outside the browser (Claude Code) cannot reach a service
+  worker; it uses the install line ([Install channel](#install-channel)), which runs the same
+  module in Node and answers the same bytes. Browser agents also get WebMCP (above).
+- **The page.** `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
+  control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
+  tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
+  the request, the response, the time and who answered. `?tool=` names the tool. The landing's
+  WebMCP section and the sidebar link it.
+
+Proved against the native server:
+
+- `test/mcp-routes.test.ts` (vitest, the lab module in Node): the files are the server's answers
+  (tools.json byte for byte, each example's reply verbatim), the card names the server, the build
+  and every tool, the plugin refuses a build with no lab module; the route takes exactly
+  `<scope>mcp`, answers a message with the server's line, a notification with 202, and the 405s,
+  503 and 500; the page's client times a request and reads who answered.
+- `scripts/mcp-routes-check.mjs` (Playwright's Chromium), on the built site (`--dist`, with
+  `--native target/debug/algoglyph`: CI's validate job and `npm run verify`) and on production
+  (`--url`: the Verify production job). Every route file reproduces, byte for byte, from the lab
+  module and revision the site serves; tools.json and every example reply are the reference's
+  bytes; in the browser, once the worker controls the page, `POST mcp` answers `initialize`,
+  `ping`, `tools/list`, every example of every capability, the kernels' fixtures, an invalid
+  request, an unknown tool and a parse error with the reference's line, byte for byte, under the
+  worker's header; `GET mcp` gives the card; the `#/mcp` page lists every tool and calls one, with
+  an example and with edited arguments, by clicks; it fits a 390 px screen. `--shots <dir>` takes
+  the page at 390 and 1440 px in both themes.
+- The server card is a dot directory: `upload-artifact` and `upload-pages-artifact` keep it only
+  with `include-hidden-files: true` (ci.yml, pages.yml, pages-fast.yml).
 
 ### Charts
 
@@ -683,6 +737,9 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   reload of the landing page, a plate (the maze runner once catalogued, else `#/p/pathfinding-compare`) and
   `#/book` renders with readouts, and the Pathfinding Laboratory evaluates, with no console
   error.
+- **The MCP route.** Before the offline policy sees a request, the worker answers `<base>/mcp`
+  with the lab module ([MCP routes](#mcp-routes)); the policy itself is unchanged, and a POST
+  anywhere else still passes through.
 
 ## Tooling
 
