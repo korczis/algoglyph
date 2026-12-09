@@ -24,6 +24,9 @@ import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
 import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
+import { Autoplay, nearby, showcase, slideLabel, wrap } from './landing/carousel';
+import { demo } from './landing/demo';
+import { built, proofCards } from './landing/proof';
 
 import type { View } from './core/route';
 import type { Studio } from './flow/studio';
@@ -35,7 +38,10 @@ const LOG_STEPS = 1000;
 const THUMB_CACHE = 'algoglyph:thumb:v3';
 const FACTS = facts(CATALOGUE);
 const LIVE = ENTRIES.filter((e) => e.status === 'live');
-const MOSAIC_SIZE = 9;
+// the home page's carousel: one live plate per wing (src/landing/carousel.ts)
+const SLIDES = showcase(ENTRIES, roots());
+// its clock is not reactive: Alpine never proxies a timer
+let autoplay: Autoplay | null = null;
 // p5 and the stage load with the first plate or thumbnail, not with the catalogue pages
 const stageModule = () => import('./core/stage');
 // the running wall (#/<facet>?view=running) loads with its first visit, p5 and the stage with it
@@ -227,7 +233,15 @@ Alpine.data('app', () => ({
   labs: CATALOGUE.labs,
   // figure collections with a routed page (ADR 0009); none is shown before its source review
   collections: liveCollections(),
-  mosaic: spread(LIVE, MOSAIC_SIZE),
+  // the landing (src/landing): the carousel's slides and position, the demo's real tool call and
+  // answer, the proof's derived numbers, the live demo the hero opens
+  slides: SLIDES,
+  slide: 0,
+  slidesPlaying: !reducedMotion,
+  demo: demo(),
+  proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
+    ...built(), toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
+  demoPlate: CATALOGUE.capabilities.find((c) => c.id === 'algoglyph.pathfinding.compare')?.catalogue[0] ?? '',
   // the install channel's line (src/mcp/card.ts): Claude Code gets the MCP server from this site
   install: installCard(),
   // sections across the wings (catalogue/facets.yaml), each with its entries in catalogue order
@@ -320,6 +334,11 @@ Alpine.data('app', () => ({
     });
     this.route();
     watchSidebar();
+    // the carousel moves only on the home page and only while the tab is shown
+    autoplay = new Autoplay(() => {
+      if (this.view === 'browse' && !this.nodeKey && !this.facetId && !document.hidden) this.slideStep(1);
+    }, reducedMotion);
+    autoplay.resume();
   },
 
   // ---- catalogue views -------------------------------------------------------------------
@@ -436,12 +455,28 @@ Alpine.data('app', () => ({
   },
 
   go(hash: string) { if (location.hash !== hash) location.hash = hash; },
-  /** Copy the install (or uninstall) line; where the browser refuses, select it for the reader. */
-  async copyInstall(which: 'line' | 'uninstall') {
-    const ok = await copyText(this.install[which]);
+  /** Copy the install (or uninstall) line; where the browser refuses, select it for the reader.
+   * 'hero' is the install line from the hero's call to action. */
+  async copyInstall(which: 'line' | 'uninstall' | 'hero') {
+    const ok = await copyText(this.install[which === 'hero' ? 'line' : which]);
     if (!ok) (document.getElementById(`install-${which}`) as HTMLInputElement | null)?.select();
     this.install.copied = ok ? which : '';
     if (ok) setTimeout(() => { if (this.install.copied === which) this.install.copied = ''; }, COPIED_MS);
+  },
+  // ---- the landing's carousel (src/landing/carousel.ts) -----------------------------------
+  slideLabel(i: number): string { return slideLabel(i, this.slides.length); },
+  slideTo(i: number) {
+    this.slide = wrap(i, 0, this.slides.length);
+    for (const j of nearby(this.slide, this.slides.length)) this.queueThumb(this.slides[j].id);
+  },
+  slideStep(d: number) {
+    this.slideTo(wrap(this.slide, d, this.slides.length));
+    autoplay?.resume();
+  },
+  toggleSlides() { this.slidesPlaying = autoplay?.toggle() ?? false; },
+  holdSlides(on: boolean) { autoplay?.hold(on); },
+  scrollToId(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   },
   openRandom() {
     const p = pick(LIVE.filter((x) => x.id !== this.currentId));

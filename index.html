@@ -225,58 +225,109 @@
         <!-- Home -->
         <template x-if="!nodeKey && !facetId && !query.trim()">
           <div>
-            <!-- Hero: adapted from the Pro marketing hero (illustration + default blocks) -->
-            <div class="grid gap-6 p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 lg:grid-cols-12 lg:gap-8 dark:bg-gray-800">
-              <div class="self-center min-w-0 lg:col-span-7">
-                <p class="inline-flex flex-wrap items-center gap-2 p-1 pr-4 mb-5 text-sm text-gray-700 bg-gray-100 rounded-full dark:bg-gray-700 dark:text-gray-200">
-                  <span class="px-3 py-1 text-xs font-semibold text-white rounded-full bg-primary-700" x-text="facts.live + ' live · ' + facts.planned + ' planned'"></span>
-                  <span class="font-medium">Seeded, measured, open source</span>
+            <!-- Hero: adapted from the Pro marketing hero with a carousel slider (hero-sections) and
+                 the Pro default CTA buttons; the primary call to action copies the install channel's
+                 line (src/mcp/card.ts, derived from the URL this page was served from), the
+                 secondary opens the live demo. Every count is derived (src/core/facts.ts). -->
+            <section class="grid gap-8 p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-10 lg:grid-cols-12 lg:gap-10 dark:bg-gray-800" aria-labelledby="browse-title" data-landing-hero>
+              <div class="self-center min-w-0 lg:col-span-6">
+                <a href="#/workflow" class="inline-flex flex-wrap items-center gap-2 p-1 pr-4 mb-5 text-sm text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                  <span class="px-3 py-1 text-xs font-semibold text-white rounded-full bg-primary-700" x-text="'New · ' + capabilities.length + ' tools for Claude Code'"></span>
+                  <span class="hidden font-medium sm:inline">From intent to result</span>
+                  <svg class="w-4 h-4" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
+                </a>
+                <h1 id="browse-title" class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 sm:text-5xl xl:text-6xl dark:text-white">Algorithms and physics as <span class="text-primary-700 dark:text-primary-400">live, verified glyphs</span></h1>
+                <p class="max-w-2xl mb-6 text-base text-gray-600 sm:text-xl dark:text-gray-300">
+                  Watch <span x-text="facts.live"></span> algorithms run in your browser, race them side by side, and give Claude Code the same tested kernels with one line. Every readout is measured, every result is checked, and a link reproduces the picture.
                 </p>
-                <h1 id="browse-title" class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl xl:text-5xl dark:text-white">Explore algorithms. Build live experiments. Share executable knowledge.</h1>
-                <p class="max-w-2xl mb-3 text-base text-gray-700 md:text-lg dark:text-gray-300">Create interactive livebooks, compose algorithms into typed flows, install algorithm packages into the WebAssembly lab and share reproducible experiments with a GitHub Gist.</p>
-                <p class="max-w-2xl mb-6 text-base text-gray-500 lg:mb-8 dark:text-gray-400">
-                  A catalogue of <span x-text="facts.live + facts.planned"></span> algorithms in <span x-text="facts.wings"></span> wings and <span x-text="facts.shelves"></span> shelves, from sorting and search trees to graphs, signals, chaos and distributed systems. Every knob is exposed, every readout is measured, labs race algorithms side by side, and a link redraws the picture.
-                </p>
-                <div class="flex flex-col gap-3 sm:flex-row">
-                  <button type="button" @click="openRandom()" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
-                    <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"></circle></svg>
-                    Open a random plate
+                <div class="flex flex-col gap-3 mb-5 sm:flex-row">
+                  <button type="button" @click="copyInstall('hero')" data-landing-cta="install" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                    <svg x-show="install.copied !== 'hero'" class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-5-6-5M12 19h8"></path></svg>
+                    <svg x-show="install.copied === 'hero'" x-cloak class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
+                    <span x-text="install.copied === 'hero' ? 'Copied: paste it in a terminal' : 'Copy the install line'"></span>
                   </button>
-                  <a :href="'#/lab/' + (labs[0] ? labs[0].id : '')" x-show="labs.length" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-                    <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
-                    <span x-text="labs[0] ? 'Open the ' + labs[0].title.toLowerCase() : ''"></span>
-                  </a>
-                  <a href="#/workflow" data-landing-workflow class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-                    <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h6M4 12h4M4 18h6M14 6l3 6-3 6M17 12h3"></path></svg>
-                    From intent to result
+                  <a :href="'#/p/' + demoPlate" x-show="demoPlate" data-landing-cta="demo" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                    <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg>
+                    Try the live demo
                   </a>
                 </div>
+                <label for="install-hero" class="sr-only">The install line</label>
+                <div class="relative mb-2">
+                  <span class="absolute inset-y-0 flex items-center font-mono text-sm text-gray-400 pointer-events-none start-3" aria-hidden="true">$</span>
+                  <input id="install-hero" type="text" readonly :value="install.line" data-landing-install class="block w-full p-2.5 font-mono text-sm text-gray-100 bg-gray-900 border border-gray-700 rounded-lg ps-7 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-950">
+                </div>
+                <p class="mb-4 text-sm text-primary-700 min-h-5 dark:text-primary-400" role="status" aria-live="polite" data-landing-status x-text="install.copied === 'hero' ? 'Copied to the clipboard. Paste it into a terminal, then restart Claude Code.' : ''"></p>
+                <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-300" aria-label="What the install line promises">
+                  <template x-for="t in ['SHA-256 verified', 'Runs on your machine', 'Node.js ' + install.node + ' or newer', 'Uninstall in one line']" :key="t">
+                    <li class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg><span x-text="t"></span></li>
+                  </template>
+                </ul>
               </div>
-              <div class="min-w-0 lg:col-span-5 lg:self-center">
-                <div class="grid grid-cols-3 gap-2" aria-hidden="true">
-                  <template x-for="p in mosaic" :key="'mosaic-' + p.id">
-                    <div class="overflow-hidden rounded-lg aspect-[8/5] bg-gray-100 ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-700" :data-thumb="p.id">
-                      <img x-show="thumbs[p.id]" :src="thumbs[p.id]" alt="" width="400" height="250" class="object-cover w-full h-full">
+
+              <!-- Carousel: adapted from the Pro carousel (indicators, controls), driven by Alpine
+                   (src/landing/carousel.ts): one live plate per wing, each drawn by its own code -->
+              <div class="min-w-0 lg:col-span-6 lg:self-center" x-show="slides.length"
+                role="region" aria-roledescription="carousel" aria-label="Live plates" data-carousel-landing
+                x-init="$nextTick(() => slideTo(slide))"
+                @keydown.left.stop.prevent="slideStep(-1)" @keydown.right.stop.prevent="slideStep(1)"
+                @mouseenter="holdSlides(true)" @mouseleave="holdSlides(false)" @focusin="holdSlides(true)" @focusout="holdSlides(false)">
+                <div class="relative overflow-hidden rounded-lg ring-1 ring-gray-200 dark:ring-gray-700" :aria-live="slidesPlaying ? 'off' : 'polite'">
+                  <template x-for="(s, i) in slides" :key="'slide-' + s.id">
+                    <div x-show="slide === i" role="group" aria-roledescription="slide" :aria-label="slideLabel(i) + ': ' + s.title" :data-slide="s.id" class="bg-white dark:bg-gray-800">
+                      <a :href="'#/p/' + s.id" class="block overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-primary-300 dark:focus:ring-primary-800" :data-thumb="s.id" :aria-label="'Open ' + s.title">
+                        <img x-show="thumbs[s.id]" :src="thumbs[s.id]" alt="" width="800" height="500" class="object-cover w-full h-full">
+                      </a>
+                      <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                          <span class="bg-primary-100 text-primary-800 text-xs font-medium px-2.5 py-0.5 rounded-md dark:bg-primary-900 dark:text-primary-300" x-text="s.wing"></span>
+                          <span x-show="s.capability" class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-md dark:bg-green-900 dark:text-green-300">Also a Claude Code tool</span>
+                        </div>
+                        <h2 class="mb-1 text-lg font-bold text-gray-900 truncate dark:text-white" x-text="s.title"></h2>
+                        <p class="text-sm text-gray-600 line-clamp-2 dark:text-gray-300" x-text="s.summary"></p>
+                      </div>
                     </div>
                   </template>
+                  <button type="button" @click="slideStep(-1)" aria-label="Previous plate" data-carousel-step="-1" class="absolute z-10 flex items-center justify-center w-10 h-10 rounded-full start-2 top-[calc(31.25%)] -translate-y-1/2 bg-white/80 text-gray-900 hover:bg-white focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-800/80 dark:text-white dark:hover:bg-gray-800 dark:focus:ring-primary-800">
+                    <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+                  </button>
+                  <button type="button" @click="slideStep(1)" aria-label="Next plate" data-carousel-step="1" class="absolute z-10 flex items-center justify-center w-10 h-10 rounded-full end-2 top-[calc(31.25%)] -translate-y-1/2 bg-white/80 text-gray-900 hover:bg-white focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-800/80 dark:text-white dark:hover:bg-gray-800 dark:focus:ring-primary-800">
+                    <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                  </button>
                 </div>
-                <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Previews render in your browser from each plate's own code, one fixed seed per plate.</p>
+                <div class="flex items-center justify-between gap-3 mt-3">
+                  <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Choose a plate">
+                    <template x-for="(s, i) in slides" :key="'dot-' + s.id">
+                      <button type="button" @click="slideTo(i)" :aria-label="'Show plate ' + slideLabel(i) + ': ' + s.title" :aria-current="slide === i ? 'true' : null" data-carousel-dot class="flex items-center justify-center w-6 h-6 rounded-full focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800">
+                        <span class="block w-2.5 h-2.5 rounded-full" :class="slide === i ? 'bg-primary-700 dark:bg-primary-400' : 'bg-gray-300 dark:bg-gray-600'"></span>
+                      </button>
+                    </template>
+                  </div>
+                  <button type="button" @click="toggleSlides()" data-carousel-play :aria-label="slidesPlaying ? 'Pause the carousel' : 'Play the carousel'" class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shrink-0 hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                    <svg x-show="slidesPlaying" class="w-4 h-4 mr-1.5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4h3v12H6zM11 4h3v12h-3z"></path></svg>
+                    <svg x-show="!slidesPlaying" class="w-4 h-4 mr-1.5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"></path></svg>
+                    <span x-text="slidesPlaying ? 'Pause' : 'Play'"></span>
+                  </button>
+                </div>
+                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Each picture is drawn in your browser by the plate's own code, from one fixed seed. Arrow keys move the carousel.</p>
               </div>
-            </div>
+            </section>
 
-            <!-- algoglyph as an MCP server: in Claude Code through the install channel (ADR 0017,
-                 src/mcp/card.ts; adapted from the Pro copy-to-clipboard input) and in this page through
-                 WebMCP (ADR 0016); adapted from the Pro marketing feature section -->
-            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="mcp-title" data-mcp-section data-webmcp-section @webmcp.window="webmcpTools = $event.detail">
-              <div class="max-w-screen-md mb-6">
-                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">MCP server</p>
-                <h2 id="mcp-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Every capability as an MCP tool, in Claude Code and in this page</h2>
-                <p class="text-base text-gray-500 sm:text-lg dark:text-gray-400">The names, schemas and result text of <code class="font-mono text-sm">algoglyph capabilities mcp</code>, byte for byte, computed by the same Rust code compiled to WebAssembly.</p>
+            <!-- Get started in three steps: adapted from the Pro feature section (icons list); step 1
+                 is the install card (ADR 0017, src/mcp/card.ts, adapted from the Pro copy-to-clipboard
+                 input), step 3 shows a real tool call and its real answer, byte for byte
+                 (src/landing/demo.ts, from the kernel's committed fixture) -->
+            <section id="get-started" class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="mcp-title" data-mcp-section data-landing-steps>
+              <div class="max-w-screen-md mb-6 lg:mb-8">
+                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Claude Code, in three steps</p>
+                <h2 id="mcp-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Give Claude Code <span x-text="capabilities.length"></span> verified algorithm tools</h2>
+                <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">Claude stops guessing and starts measuring: it calls the same Rust kernels this site runs, compiled to WebAssembly, and gets exact, reproducible answers. Nothing is sent anywhere; the tools run on your machine.</p>
               </div>
-              <div class="grid gap-6 mb-6 lg:grid-cols-2">
-                <div class="min-w-0" data-install>
-                  <h3 id="install-title" class="mb-2 text-lg font-bold text-gray-900 dark:text-white">In Claude Code: one line</h3>
-                  <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Paste it into a terminal, then restart Claude Code. The tools run on your machine, from the WebAssembly this site serves.</p>
+              <ol class="grid gap-6 lg:grid-cols-3">
+                <li class="min-w-0" data-install data-step="1">
+                  <div class="flex items-center gap-3 mb-3">
+                    <span class="flex items-center justify-center w-8 h-8 text-sm font-bold text-white rounded-full shrink-0 bg-primary-700" aria-hidden="true">1</span>
+                    <h3 id="install-title" class="text-lg font-bold text-gray-900 dark:text-white">Paste one line into a terminal</h3>
+                  </div>
                   <label for="install-line" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Install or update</label>
                   <div class="relative">
                     <input id="install-line" type="text" readonly :value="install.line" data-install-line class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
@@ -285,36 +336,124 @@
                         <svg x-show="install.copied === 'line'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
                       </button>
                   </div>
-                  <p class="mt-2 text-sm text-primary-700 min-h-5 dark:text-primary-400" role="status" aria-live="polite" x-text="install.copied ? 'Copied to the clipboard' : ''"></p>
-                  <dl class="mt-2 space-y-3 text-sm">
-                    <div>
-                      <dt class="font-semibold text-gray-900 dark:text-white">What it does</dt>
-                      <dd class="text-gray-600 dark:text-gray-400">Needs Node.js <span x-text="install.node"></span> or newer. Downloads the MCP host and the capability runtime, checks each file's SHA-256 against the build's manifest, runs a self-test, then registers <code class="font-mono">algoglyph</code> for your user with <code class="font-mono">claude mcp add -s user</code>. Running it again updates it.</dd>
-                    </div>
-                    <div>
-                      <dt class="font-semibold text-gray-900 dark:text-white">Verify</dt>
-                      <dd class="text-gray-600 dark:text-gray-400"><code class="font-mono">claude mcp get algoglyph</code> says Connected; the line itself refuses to register a server that fails a check.</dd>
-                    </div>
-                    <div>
-                      <dt class="font-semibold text-gray-900 dark:text-white"><label for="install-uninstall">Uninstall</label></dt>
-                      <dd class="relative mt-1">
-                        <input id="install-uninstall" type="text" readonly :value="install.uninstall" data-install-uninstall class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-                        <button type="button" @click="copyInstall('uninstall')" data-install-copy="uninstall" :aria-label="install.copied === 'uninstall' ? 'Copied' : 'Copy the uninstall line'" class="absolute inline-flex items-center justify-center px-2 py-1.5 -translate-y-1/2 rounded-lg end-1.5 top-1/2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-700">
-                          <svg x-show="install.copied !== 'uninstall'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
-                          <svg x-show="install.copied === 'uninstall'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
-                        </button>
-                      </dd>
-                    </div>
-                  </dl>
+                  <p class="mt-2 text-sm text-primary-700 min-h-5 dark:text-primary-400" role="status" aria-live="polite" x-text="install.copied === 'line' || install.copied === 'uninstall' ? 'Copied to the clipboard' : ''"></p>
+                  <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Needs Node.js <span x-text="install.node"></span> or newer. It downloads the MCP host and the capability runtime, checks each file's SHA-256 against the build's manifest, runs a self-test, then registers <code class="font-mono">algoglyph</code> for your user with <code class="font-mono">claude mcp add -s user</code>. Running it again updates it.</p>
+                  <label for="install-uninstall" class="block mt-4 mb-2 text-sm font-medium text-gray-900 dark:text-white">Uninstall</label>
+                  <div class="relative">
+                    <input id="install-uninstall" type="text" readonly :value="install.uninstall" data-install-uninstall class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <button type="button" @click="copyInstall('uninstall')" data-install-copy="uninstall" :aria-label="install.copied === 'uninstall' ? 'Copied' : 'Copy the uninstall line'" class="absolute inline-flex items-center justify-center px-2 py-1.5 -translate-y-1/2 rounded-lg end-1.5 top-1/2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-700">
+                      <svg x-show="install.copied !== 'uninstall'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
+                      <svg x-show="install.copied === 'uninstall'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
+                    </button>
+                  </div>
+                </li>
+                <li class="min-w-0" data-step="2">
+                  <div class="flex items-center gap-3 mb-3">
+                    <span class="flex items-center justify-center w-8 h-8 text-sm font-bold text-white rounded-full shrink-0 bg-primary-700" aria-hidden="true">2</span>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Restart Claude Code</h3>
+                  </div>
+                  <p class="mb-3 text-sm text-gray-600 dark:text-gray-300">Claude Code reads its MCP servers when it starts. Check the server with:</p>
+                  <pre class="p-3 mb-3 overflow-x-auto font-mono text-sm text-gray-100 bg-gray-900 rounded-lg dark:bg-gray-950"><code>claude mcp get algoglyph</code></pre>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">It says <strong class="font-semibold text-gray-900 dark:text-white">Connected</strong>. The line refuses to register a server that fails a check, so a broken download never reaches Claude.</p>
+                </li>
+                <li class="min-w-0" data-step="3" data-landing-demo>
+                  <div class="flex items-center gap-3 mb-3">
+                    <span class="flex items-center justify-center w-8 h-8 text-sm font-bold text-white rounded-full shrink-0 bg-primary-700" aria-hidden="true">3</span>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Ask Claude to measure</h3>
+                  </div>
+                  <figure class="p-3 mb-3 text-sm text-gray-900 rounded-lg bg-gray-50 dark:bg-gray-700 dark:text-white">
+                    <figcaption class="mb-1 text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-300">You</figcaption>
+                    <blockquote x-text="demo.prompt"></blockquote>
+                  </figure>
+                  <svg class="w-full h-auto mb-2 rounded-lg bg-gray-950" :view-box.camel="'0 0 ' + demo.grid.width + ' ' + demo.grid.height" role="img" :aria-label="'The grid of the call: ' + demo.readout" data-landing-demo-grid>
+                    <path :d="demo.routes.walls" fill="#6b7280"></path>
+                    <path :d="demo.routes.dijkstra" fill="none" stroke="#60a5fa" stroke-width="0.28" stroke-linejoin="round" stroke-linecap="round"></path>
+                    <path :d="demo.routes.astar" fill="none" stroke="#fbbf24" stroke-width="0.28" stroke-dasharray="0.5 0.35" stroke-linejoin="round" stroke-linecap="round"></path>
+                  </svg>
+                  <div class="overflow-x-auto">
+                    <table class="w-full mb-3 text-sm text-left text-gray-600 dark:text-gray-300">
+                      <caption class="sr-only">The two searches of the call</caption>
+                      <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300">
+                        <tr><th scope="col" class="px-2 py-1.5">Search</th><th scope="col" class="px-2 py-1.5 text-right">Cost</th><th scope="col" class="px-2 py-1.5 text-right">Cells processed</th></tr>
+                      </thead>
+                      <tbody>
+                        <template x-for="r in demo.rows" :key="r.name">
+                          <tr class="border-b border-gray-200 dark:border-gray-700">
+                            <th scope="row" class="px-2 py-1.5 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                              <svg class="inline-block w-5 h-2 mr-1 align-middle" aria-hidden="true" viewBox="0 0 20 4"><line x1="0" y1="2" x2="20" y2="2" :stroke="r.dash ? '#fbbf24' : '#60a5fa'" stroke-width="3" :stroke-dasharray="r.dash ? '4 3' : null"></line></svg>
+                              <span x-text="r.name + (r.dash ? ' (dashed)' : ' (solid)')"></span>
+                            </th>
+                            <td class="px-2 py-1.5 text-right font-mono" x-text="r.cost"></td>
+                            <td class="px-2 py-1.5 text-right font-mono" x-text="r.processed"></td>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="text-sm font-medium text-gray-900 dark:text-white" x-text="demo.readout"></p>
+                </li>
+              </ol>
+              <div class="grid gap-4 mt-6 lg:grid-cols-2">
+                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-call>
+                  <summary class="text-sm font-semibold text-gray-900 cursor-pointer dark:text-white">The tool call Claude sends: <code class="font-mono" x-text="demo.tool"></code></summary>
+                  <pre tabindex="0" aria-label="The tool call's arguments" class="p-3 mt-2 overflow-x-auto font-mono text-xs text-gray-100 bg-gray-900 rounded-lg max-h-72 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-950 dark:focus:ring-primary-800"><code x-text="demo.args"></code></pre>
+                </details>
+                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-result>
+                  <summary class="text-sm font-semibold text-gray-900 cursor-pointer dark:text-white">The answer, byte for byte as the server prints it</summary>
+                  <pre tabindex="0" aria-label="The tool result's text" class="p-3 mt-2 overflow-auto font-mono text-xs text-gray-100 whitespace-pre-wrap break-all bg-gray-900 rounded-lg max-h-72 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-950 dark:focus:ring-primary-800"><code x-text="demo.text" data-landing-result-text></code></pre>
+                </details>
+              </div>
+              <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the architecture</a></p>
+            </section>
+
+            <!-- Proof: adapted from the Pro social-proof stats section; every number is derived
+                 (src/landing/proof.ts: the catalogue, the build's test count, the build's commit) -->
+            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="how-title" data-landing-proof>
+              <div class="max-w-screen-md mb-6 lg:mb-8">
+                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Proof, not promises</p>
+                <h2 id="how-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Every claim is checked before it ships</h2>
+                <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">Each plate is art and also a claim about what an algorithm or an integrator does. The numbers below are computed by the build, not written by hand.</p>
+              </div>
+              <dl class="grid grid-cols-2 gap-4 mb-8 sm:grid-cols-3 xl:grid-cols-5">
+                <template x-for="c in proof" :key="'proof-' + c.key">
+                  <div class="relative flex flex-col min-w-0 p-4 border border-gray-200 rounded-lg hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:border-gray-700 dark:focus-within:ring-primary-800" :data-proof="c.key">
+                    <dt class="order-2 mt-1 text-base font-medium text-gray-900 dark:text-white"><a :href="c.href" class="after:absolute after:inset-0 focus:outline-none" x-text="c.label"></a></dt>
+                    <dd class="order-1 font-mono text-2xl font-bold leading-none text-primary-700 sm:text-3xl dark:text-primary-400" x-text="c.value"></dd>
+                    <dd class="order-3 mt-1 text-xs text-gray-600 dark:text-gray-300" x-text="c.detail"></dd>
+                  </div>
+                </template>
+              </dl>
+              <div class="grid gap-8 md:grid-cols-2 md:gap-10 xl:grid-cols-4">
+                <div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Catalogued</h3>
+                  <p class="text-gray-600 dark:text-gray-300">One Markdown file per algorithm describes it; the navigation, numbering, counts and this page are derived from those files, and a check refuses a catalogue that disagrees with the code.</p>
                 </div>
-                <div class="min-w-0">
-                  <h3 id="webmcp-title" class="mb-2 text-lg font-bold text-gray-900 dark:text-white">In this page: WebMCP for browser agents</h3>
-                  <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">In a browser with WebMCP, the page registers every runtime capability as a tool an agent can call. Nothing leaves the page.</p>
-                  <p data-webmcp-status class="mb-4 text-sm font-medium" :class="webmcp ? 'text-green-700 dark:text-green-400' : 'text-gray-700 dark:text-gray-300'">
-                    <span x-show="webmcp" x-text="webmcpTools ? 'Your browser offers WebMCP: ' + webmcpTools + ' tools are registered on this page.' : 'Your browser offers WebMCP: the tools are being registered.'"></span>
-                    <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in Chrome 149 and later and Edge 150 and later; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
-                  </p>
+                <div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Measured</h3>
+                  <p class="text-gray-600 dark:text-gray-300">An algorithm runs through instrumented operations; every comparison, write and probe is counted from the run itself, and labs fit each one's growth exponent from measured runs.</p>
                 </div>
+                <div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Tested</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Every kernel is checked by one harness against independent references, on many input shapes and sizes; every tool answers its reference request with the committed fixture, byte for byte. <a href="https://github.com/korczis/algoglyph/tree/main/test" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the tests</a></p>
+                </div>
+                <div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Gated and verified</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Before Pages deploys, a real browser mounts every plate and lab, runs axe-core for WCAG 2.2 AA and allows no console error or overflow, in light and dark, on phone and desktop; after it deploys, production is checked to serve the commit. <a href="https://github.com/korczis/algoglyph/blob/main/scripts/audit-ui.mjs" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the gate</a></p>
+                </div>
+              </div>
+            </section>
+
+            <!-- WebMCP (ADR 0016): this page is an MCP server for browser agents; adapted from the
+                 Pro marketing feature section -->
+            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="webmcp-title" data-webmcp-section @webmcp.window="webmcpTools = $event.detail">
+              <div class="max-w-screen-md mb-6">
+                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">WebMCP</p>
+                <h2 id="webmcp-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">This page is an MCP server for browser agents</h2>
+                <p class="mb-3 text-base text-gray-600 sm:text-lg dark:text-gray-300">In a browser with WebMCP, the page registers every runtime capability as a tool an agent can call: the names, schemas and result text of <code class="font-mono text-sm">algoglyph capabilities mcp</code>, byte for byte. Nothing leaves the page.</p>
+                <p data-webmcp-status class="text-sm font-medium" :class="webmcp ? 'text-green-700 dark:text-green-400' : 'text-gray-700 dark:text-gray-300'">
+                  <span x-show="webmcp" x-text="webmcpTools ? 'Your browser offers WebMCP: ' + webmcpTools + ' tools are registered on this page.' : 'Your browser offers WebMCP: the tools are being registered.'"></span>
+                  <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in Chrome 149 and later and Edge 150 and later; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
+                </p>
               </div>
               <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white"><span x-text="capabilities.length"></span> tools, one per capability of <a :href="capabilitiesUrl" class="font-medium underline normal-case text-primary-700 hover:no-underline dark:text-primary-400">capabilities.json</a></h3>
               <ul class="flex flex-wrap gap-2 mb-4" data-webmcp-tools>
@@ -322,12 +461,12 @@
                   <li><a :href="c.catalogue.length ? '#/p/' + c.catalogue[0] : capabilitiesUrl" :title="c.title + ' (' + c.id + ' v' + c.contract_version + ')'" data-webmcp-tool :data-tool="c.id.replaceAll('.', '_')" class="inline-block bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" x-text="c.id.replaceAll('.', '_')"></a></li>
                 </template>
               </ul>
-              <p class="text-gray-500 dark:text-gray-400">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
+              <p class="text-gray-600 dark:text-gray-300">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
             </section>
 
             <!-- Three journeys: explore the catalogue, experiment in a livebook, extend with a package -->
             <section class="mb-4" aria-labelledby="journeys-title" data-journeys>
-              <h2 id="journeys-title" class="sr-only">Where to start</h2>
+              <h2 id="journeys-title" class="mb-4 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Where to start</h2>
               <div class="grid gap-4 md:grid-cols-3">
                 <a href="#/c" @click.prevent="document.getElementById('facts-title')?.scrollIntoView({ behavior: 'smooth' })" data-journey="explore" class="block p-5 bg-white rounded-lg shadow hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:focus:ring-primary-800">
                   <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Explore</p>
@@ -411,29 +550,80 @@
               </div>
             </section>
 
-            <!-- How it works: adapted from the Pro marketing feature section (default block) -->
-            <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="how-title">
+            <!-- Who it is for: adapted from the Pro feature section (rounded icons) -->
+            <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="audiences-title" data-landing-audiences>
               <div class="max-w-screen-md mb-6 lg:mb-8">
-                <h2 id="how-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">How it works</h2>
-                <p class="text-base text-gray-500 sm:text-lg dark:text-gray-400">Each plate is art and also a claim about what an algorithm or an integrator does. Four habits keep the claim honest.</p>
+                <h2 id="audiences-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Built for people who need to see it, and agents that need to trust it</h2>
+                <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">One catalogue, one set of tested kernels, four ways in.</p>
               </div>
-              <div class="grid gap-8 md:grid-cols-2 md:gap-10 xl:grid-cols-4">
+              <div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
                 <div>
-                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Catalogued</h3>
-                  <p class="text-gray-500 dark:text-gray-400">One Markdown file per algorithm describes it; the navigation, numbering, counts and this page are derived from those files, and a check refuses a catalogue that disagrees with the code.</p>
+                  <div class="flex items-center justify-center w-10 h-10 mb-4 rounded-full bg-primary-100 lg:h-12 lg:w-12 dark:bg-primary-900"><svg class="w-5 h-5 text-primary-700 lg:w-6 lg:h-6 dark:text-primary-300" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0z"></path></svg></div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Learners and teachers</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Guess what an algorithm will do, then watch it. Every knob is exposed and every link reproduces the exact picture for a class.</p>
                 </div>
                 <div>
-                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Measured</h3>
-                  <p class="text-gray-500 dark:text-gray-400">An algorithm runs through instrumented operations; every comparison, write and probe is counted from the run itself, and labs fit each one's growth exponent from measured runs.</p>
+                  <div class="flex items-center justify-center w-10 h-10 mb-4 rounded-full bg-primary-100 lg:h-12 lg:w-12 dark:bg-primary-900"><svg class="w-5 h-5 text-primary-700 lg:w-6 lg:h-6 dark:text-primary-300" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"></path></svg></div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Engineers</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Race algorithms on your own data, read the measured operation counts and growth exponents, and compose them into typed flows.</p>
                 </div>
                 <div>
-                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Tested</h3>
-                  <p class="text-gray-500 dark:text-gray-400">Every kernel is checked by one harness against independent references, on many input shapes and sizes, the moment it is catalogued. <a href="https://github.com/korczis/algoglyph/tree/main/test" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the tests</a></p>
+                  <div class="flex items-center justify-center w-10 h-10 mb-4 rounded-full bg-primary-100 lg:h-12 lg:w-12 dark:bg-primary-900"><svg class="w-5 h-5 text-primary-700 lg:w-6 lg:h-6 dark:text-primary-300" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M13 7H7v6h6V7z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M7 2a1 1 0 012 0v1h2V2a1 1 0 112 0v1h2a2 2 0 012 2v2h1a1 1 0 110 2h-1v2h1a1 1 0 110 2h-1v2a2 2 0 01-2 2h-2v1a1 1 0 11-2 0v-1H9v1a1 1 0 11-2 0v-1H5a2 2 0 01-2-2v-2H2a1 1 0 110-2h1V9H2a1 1 0 010-2h1V5a2 2 0 012-2h2V2zM5 5h10v10H5V5z"></path></svg></div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">AI agents</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Claude Code gets exact answers from tested kernels instead of reasoning them out; browser agents get the same tools from this page through WebMCP.</p>
                 </div>
                 <div>
-                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Gated</h3>
-                  <p class="text-gray-500 dark:text-gray-400">Before Pages deploys, a real browser mounts every plate and lab, runs axe-core for WCAG 2.2 AA and allows no console error or overflow, in light and dark, on phone and desktop. <a href="https://github.com/korczis/algoglyph/blob/main/scripts/audit-ui.mjs" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the gate</a></p>
+                  <div class="flex items-center justify-center w-10 h-10 mb-4 rounded-full bg-primary-100 lg:h-12 lg:w-12 dark:bg-primary-900"><svg class="w-5 h-5 text-primary-700 lg:w-6 lg:h-6 dark:text-primary-300" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 2a1 1 0 00-.707 1.707L7 4.414v3.758a1 1 0 01-.293.707l-4 4C.817 14.769 2.156 18 4.828 18h10.343c2.673 0 4.012-3.231 2.122-5.121l-4-4A1 1 0 0113 8.172V4.414l.707-.707A1 1 0 0013 2H7zm2 6.172V4h2v4.172a3 3 0 00.879 2.12l1.027 1.028a4 4 0 00-2.171.102l-.47.156a4 4 0 01-2.53 0l-.563-.187a1.993 1.993 0 00-.114-.035l1.063-1.063A3 3 0 009 8.172z"></path></svg></div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Researchers</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Livebooks recompute only what a change touches and check every answer against an independent algorithm; a Gist shares the whole experiment.</p>
                 </div>
+              </div>
+            </section>
+
+            <!-- FAQ: adapted from the Pro FAQ section (grid layout) -->
+            <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="faq-title" data-landing-faq>
+              <h2 id="faq-title" class="mb-6 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Frequently asked questions</h2>
+              <div class="grid pt-6 text-left border-t border-gray-200 gap-x-10 gap-y-8 md:grid-cols-2 dark:border-gray-700">
+                <div>
+                  <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">What exactly does the install line do?</h3>
+                  <p class="text-gray-600 dark:text-gray-300">It downloads <code class="font-mono text-sm">install.sh</code> from this site, which fetches the MCP host and the WebAssembly runtime named in the build's manifest, refuses any file whose SHA-256 differs, runs a self-test against a committed reference answer, and only then registers the server with <code class="font-mono text-sm">claude mcp add -s user</code>. <a :href="install.script" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read install.sh</a></p>
+                </div>
+                <div>
+                  <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">Does any of my data leave my machine?</h3>
+                  <p class="text-gray-600 dark:text-gray-300">No. The tools run locally in Node.js from WebAssembly, with no network access of their own. In the browser, plates and your uploaded data stay in the tab; WebMCP tools answer inside the page.</p>
+                </div>
+                <div>
+                  <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">How do I update or remove it?</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Run the same line again to update. The uninstall line in step 1 removes the registration and every file it installed.</p>
+                </div>
+                <div>
+                  <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">How do I know the answers are right?</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Every kernel is tested against independent references, and every tool answers its reference request with the committed fixture, byte for byte, in Rust, in Node and in this page. A plate's claims are checked by every build.</p>
+                </div>
+                <div>
+                  <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">What does it cost?</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Nothing. algoglyph is open source under the MIT licence; the site, the tools and the code are free. <a href="https://github.com/korczis/algoglyph/blob/main/LICENSE" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the licence</a></p>
+                </div>
+                <div>
+                  <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">Does it work offline?</h3>
+                  <p class="text-gray-600 dark:text-gray-300">Yes. After the first visit a service worker keeps the site, the plates and the livebooks; the installed tools never needed the network.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Closing call to action: adapted from the Pro CTA section (default) -->
+            <section class="p-6 mb-6 text-center bg-white rounded-lg shadow sm:p-10 dark:bg-gray-800" aria-labelledby="cta-title" data-landing-cta-footer>
+              <h2 id="cta-title" class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl dark:text-white">Put <span x-text="capabilities.length"></span> verified tools in Claude Code today</h2>
+              <p class="max-w-2xl mx-auto mb-6 text-gray-600 sm:text-lg dark:text-gray-300">One line, one restart. Free, open source, and nothing leaves your machine.</p>
+              <div class="flex flex-col justify-center gap-3 sm:flex-row">
+                <button type="button" @click="copyInstall('hero'); scrollToId('install-hero')" data-landing-cta="install-footer" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                  <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-5-6-5M12 19h8"></path></svg>
+                  Copy the install line
+                </button>
+                <a href="https://github.com/korczis/algoglyph" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                  <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z"></path></svg>
+                  Star it on GitHub
+                </a>
               </div>
             </section>
 

@@ -1,7 +1,7 @@
 // The install channel on the page (the home page's card and the workflow screen): the line to paste
 // and a copy button. The line names the site the page was served from, so a copy of the site
 // installs from itself; on the published site it is the README's line (test/install-card.test.ts).
-import { installLine, NODE_MAJOR, uninstallLine } from './manifest';
+import { INSTALL_SCRIPT, installLine, NODE_MAJOR, uninstallLine } from './manifest';
 
 /** The site's base URL as the page sees it: the directory of index.html, with a slash. */
 export function siteBase(doc: Pick<Document, 'baseURI'> = document): string {
@@ -11,14 +11,18 @@ export function siteBase(doc: Pick<Document, 'baseURI'> = document): string {
 export interface InstallCard {
   line: string;
   uninstall: string;
+  /** The script the line runs, for a reader who reads it first. */
+  script: string;
   /** The oldest Node.js major the host runs on. */
   node: number;
-  /** Which line was copied last ('line' or 'uninstall'), '' when none or after a while. */
-  copied: '' | 'line' | 'uninstall';
+  /** Which line was copied last ('line' or 'uninstall', or 'hero' for the landing's call to
+   * action, which copies the install line), '' when none or after a while. */
+  copied: '' | 'line' | 'uninstall' | 'hero';
 }
 
 export function installCard(base: string = siteBase()): InstallCard {
-  return { line: installLine(base), uninstall: uninstallLine(base), node: NODE_MAJOR, copied: '' };
+  return { line: installLine(base), uninstall: uninstallLine(base), script: `${base}${INSTALL_SCRIPT}`, node: NODE_MAJOR,
+    copied: '' };
 }
 
 /** How long the copy button shows its check mark. */

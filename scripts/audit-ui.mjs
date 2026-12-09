@@ -22,6 +22,9 @@
 //     (the old outcome and guess cleared), runs again without a guess, resets the run, restores
 //     the default scenario, and its shared link, opened again, restores the scenario and the same
 //     outcome; axe passes in the guess and the outcome states
+//   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the carousel
+//     moves by buttons, dots and arrow keys, pauses, draws its shown plate and stays still under
+//     reduced motion, the demo's answer is the fixture's text, the demo button opens its plate
 //   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
 //     intents planned, run and exported, every shown node, binding and value equal to the export
 //     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
@@ -58,6 +61,7 @@ import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
+import { auditLanding } from './lib/audit-landing.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 
 const args = process.argv.slice(2);
@@ -68,10 +72,10 @@ const opt = (name, fallback) => {
 const DIST = resolve(opt('--dist', 'dist'));
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -306,8 +310,10 @@ try {
       await p.goto(base, { waitUntil: 'load' });
       if (section('collection') && first) {
       if (PREVIEWS && desktop) {
-        await p.waitForFunction(() => [...document.querySelectorAll('main [data-thumb] img')]
-          .every((i) => i.getAttribute('src')?.startsWith('data:image')), null, { timeout: 300000, polling: 500 })
+        // the carousel's hidden slides draw when they are shown: only the visible pictures count
+        await p.waitForFunction(() => [...document.querySelectorAll('main [data-thumb]')]
+          .filter((t) => t.checkVisibility()).map((t) => t.querySelector('img'))
+          .every((i) => i?.getAttribute('src')?.startsWith('data:image')), null, { timeout: 300000, polling: 500 })
           .catch(() => log(`${label}: the mosaic did not finish before the preview`));
       }
       await overflow(p, `${label} collection`);
@@ -1397,6 +1403,9 @@ try {
       }
       if (section('install') && first) {
         await auditInstall({ context, base, label, page, fail, axe, overflow, log, dist: DIST });
+      }
+      if (section('landing') && first) {
+        await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
       }
       await context.close();
     }

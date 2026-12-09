@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import { execSync } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -17,6 +17,17 @@ function gitRevision(): string {
     return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   } catch {
     return 'unknown';
+  }
+}
+
+// The test files the suite runs (every *.test.ts under test/), counted by the build for the home
+// page's proof (src/landing/proof.ts), so no count is typed (rule project.derived-facts).
+function testFiles(): number {
+  try {
+    return readdirSync(resolve(process.cwd(), 'test'), { recursive: true })
+      .filter((f) => String(f).endsWith('.test.ts')).length;
+  } catch {
+    return 0;
   }
 }
 
@@ -43,8 +54,11 @@ export default defineConfig({
     installChannel({ revision: gitRevision }), offline({ revision: gitRevision }),
   ],
   // the same commit inside the bundle: a workflow link's reference names the build that made it
-  // (src/flow/build.ts)
-  define: { __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()) },
+  // (src/flow/build.ts); the number of test files for the home page's proof (src/landing/proof.ts)
+  define: {
+    __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()),
+    __ALGOGLYPH_TEST_FILES__: JSON.stringify(testFiles()),
+  },
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1600,

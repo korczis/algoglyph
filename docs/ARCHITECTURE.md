@@ -286,6 +286,36 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
   their manifest), and after every deploy `verify.yml` runs `install-check.mjs` against production
   with the deployed commit.
 
+### Landing
+
+The home page (`index.html`, the browse view with no wing, facet or query) is the product's
+landing, built from Flowbite Pro marketing blocks adapted to the shell, with nothing typed that the
+build can derive (`src/landing/`, rule `project.derived-facts`):
+
+- **Hero.** The value proposition, a primary call to action that copies the install line
+  (`installCard`, `src/mcp/card.ts`: derived from the URL the page was served from) and a
+  secondary one that opens the plate of the capability the install's self-test runs.
+- **Carousel** (`src/landing/carousel.ts`). One live plate per wing, preferring one that computes
+  with a capability, each drawn in the reader's browser by its own code from its poster seed (the
+  gallery's thumbnail queue). Previous/next buttons, a dot per slide, arrow keys, pause and play;
+  it holds while pointed at or focused, and it does not play for a reader who asked for reduced
+  motion until they press play.
+- **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
+  Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
+  is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
+  sentence are read from the same fixture.
+- **Proof** (`src/landing/proof.ts`). The number of tools (the build's capability manifest), live
+  plates and labs (the catalogue), test files (counted by `vite.config.ts` as
+  `__ALGOGLYPH_TEST_FILES__`) and the commit the site was built from (`__ALGOGLYPH_REVISION__`, the
+  same commit `revision.txt` serves and the deploy is verified against).
+- **WebMCP**, the ways in, the collection, who it is for, an FAQ (what `install.sh` does, that no
+  data leaves the machine, updating and removing, cost, offline) and a closing call to action.
+
+`test/landing.test.ts` holds the modules (the demo's text against the WebAssembly runtime); the
+browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
+themes at both widths: the hero's copy, every carousel control and key, reduced motion, the demo's
+answer and the demo plate, with axe and overflow.
+
 ### Workflow: intent → plan → run
 
 `#/workflow` (`src/workflow/`) turns a sentence into a plan of declared steps and runs it, in the

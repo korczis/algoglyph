@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COPIED_MS, copyText, installCard, siteBase } from '../src/mcp/card';
-import { installLine, NODE_MAJOR, uninstallLine } from '../src/mcp/manifest';
+import { INSTALL_SCRIPT, installLine, NODE_MAJOR, uninstallLine } from '../src/mcp/manifest';
 import { SITE } from '../src/core/site';
 import { SITE as FLOW_SITE } from '../src/flow/cli';
 
@@ -17,7 +17,8 @@ describe('install card', () => {
 
   it('gives the published site the README line', () => {
     const card = installCard(SITE);
-    expect(card).toEqual({ line: installLine(SITE), uninstall: uninstallLine(SITE), node: NODE_MAJOR, copied: '' });
+    expect(card).toEqual({ line: installLine(SITE), uninstall: uninstallLine(SITE), script: `${SITE}${INSTALL_SCRIPT}`,
+      node: NODE_MAJOR, copied: '' });
     const readme = readFileSync('README.md', 'utf8');
     expect(readme).toContain(`\`\`\`sh\n${card.line}\n\`\`\``);
     expect(readme).toContain(`\`\`\`sh\n${card.uninstall}\n\`\`\``);
