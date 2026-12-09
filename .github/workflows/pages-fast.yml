@@ -6,6 +6,9 @@ name: Pages (fast, emergency)
 # while the single runner's queue is hours long. pages.yml still runs on every push to main and
 # remains the deploy of record: it validates, deploys and verifies the same commit afterwards.
 # Dispatch by hand only: gh workflow run pages-fast.yml --ref main
+# It runs on GitHub-hosted runners (free for this public repository), an exception to ADR 0003
+# by the same order: on 2026-12-09 lundra-algoglyph reported busy with no job and imac-4 was
+# offline, so no self-hosted runner could take a deploy for over 15 minutes.
 on:
   workflow_dispatch:
 
@@ -19,7 +22,7 @@ concurrency:
 jobs:
   build:
     name: Build (no gates)
-    runs-on: lundra-algoglyph
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -41,7 +44,7 @@ jobs:
   deploy:
     name: Deploy
     needs: build
-    runs-on: lundra-algoglyph
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
