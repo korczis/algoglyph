@@ -6,65 +6,71 @@ title: "Signals and sound: batch 6, the signal plates"
 slug: signals-and-sound-batch-6-signal-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: celp, delta-modulation, linear-predictive-coding, mdct-tdac, mu-law-companding, perceptual-entropy, polyphase-quadrature-filter, qmf-filter-bank, spectral-band-replication, temporal-noise-shaping, adaptive-noise-cancelling, constant-modulus-algorithm, delay-and-sum-beamformer, fast-block-lms, lms-adaptive-filter, nlms-adaptive-filter, wiener-filter."
+objective: "Make live, each with its Rhai package: direct-digital-synthesis, fm-quadrature-demodulation, gardner-timing-recovery, gold-codes, matched-filter, ofdm-modulation, qam-modulation, raised-cosine-pulse-shaping, bandpass-sampling, cic-decimator, delta-sigma-modulation, farrow-interpolator, halfband-decimation, lagrange-fractional-delay, lanczos-resampling, noise-shaping, polyphase-resampler, quantisation-noise, sinc-interpolation."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/signal/celp.ts
-  - algorithms/celp
-  - catalogue/entries/celp.md
-  - src/kernels/signal/delta-modulation.ts
-  - algorithms/delta-modulation
-  - catalogue/entries/delta-modulation.md
-  - src/kernels/signal/linear-predictive-coding.ts
-  - algorithms/linear-predictive-coding
-  - catalogue/entries/linear-predictive-coding.md
-  - src/kernels/signal/mdct-tdac.ts
-  - algorithms/mdct-tdac
-  - catalogue/entries/mdct-tdac.md
-  - src/kernels/signal/mu-law-companding.ts
-  - algorithms/mu-law-companding
-  - catalogue/entries/mu-law-companding.md
-  - src/kernels/signal/perceptual-entropy.ts
-  - algorithms/perceptual-entropy
-  - catalogue/entries/perceptual-entropy.md
-  - src/kernels/signal/polyphase-quadrature-filter.ts
-  - algorithms/polyphase-quadrature-filter
-  - catalogue/entries/polyphase-quadrature-filter.md
-  - src/kernels/signal/qmf-filter-bank.ts
-  - algorithms/qmf-filter-bank
-  - catalogue/entries/qmf-filter-bank.md
-  - src/kernels/signal/spectral-band-replication.ts
-  - algorithms/spectral-band-replication
-  - catalogue/entries/spectral-band-replication.md
-  - src/kernels/signal/temporal-noise-shaping.ts
-  - algorithms/temporal-noise-shaping
-  - catalogue/entries/temporal-noise-shaping.md
-  - src/kernels/signal/adaptive-noise-cancelling.ts
-  - algorithms/adaptive-noise-cancelling
-  - catalogue/entries/adaptive-noise-cancelling.md
-  - src/kernels/signal/constant-modulus-algorithm.ts
-  - algorithms/constant-modulus-algorithm
-  - catalogue/entries/constant-modulus-algorithm.md
-  - src/kernels/signal/delay-and-sum-beamformer.ts
-  - algorithms/delay-and-sum-beamformer
-  - catalogue/entries/delay-and-sum-beamformer.md
-  - src/kernels/signal/fast-block-lms.ts
-  - algorithms/fast-block-lms
-  - catalogue/entries/fast-block-lms.md
-  - src/kernels/signal/lms-adaptive-filter.ts
-  - algorithms/lms-adaptive-filter
-  - catalogue/entries/lms-adaptive-filter.md
-  - src/kernels/signal/nlms-adaptive-filter.ts
-  - algorithms/nlms-adaptive-filter
-  - catalogue/entries/nlms-adaptive-filter.md
-  - src/kernels/signal/wiener-filter.ts
-  - algorithms/wiener-filter
-  - catalogue/entries/wiener-filter.md
+  - src/kernels/signal/direct-digital-synthesis.ts
+  - algorithms/direct-digital-synthesis
+  - catalogue/entries/direct-digital-synthesis.md
+  - src/kernels/signal/fm-quadrature-demodulation.ts
+  - algorithms/fm-quadrature-demodulation
+  - catalogue/entries/fm-quadrature-demodulation.md
+  - src/kernels/signal/gardner-timing-recovery.ts
+  - algorithms/gardner-timing-recovery
+  - catalogue/entries/gardner-timing-recovery.md
+  - src/kernels/signal/gold-codes.ts
+  - algorithms/gold-codes
+  - catalogue/entries/gold-codes.md
+  - src/kernels/signal/matched-filter.ts
+  - algorithms/matched-filter
+  - catalogue/entries/matched-filter.md
+  - src/kernels/signal/ofdm-modulation.ts
+  - algorithms/ofdm-modulation
+  - catalogue/entries/ofdm-modulation.md
+  - src/kernels/signal/qam-modulation.ts
+  - algorithms/qam-modulation
+  - catalogue/entries/qam-modulation.md
+  - src/kernels/signal/raised-cosine-pulse-shaping.ts
+  - algorithms/raised-cosine-pulse-shaping
+  - catalogue/entries/raised-cosine-pulse-shaping.md
+  - src/kernels/signal/bandpass-sampling.ts
+  - algorithms/bandpass-sampling
+  - catalogue/entries/bandpass-sampling.md
+  - src/kernels/signal/cic-decimator.ts
+  - algorithms/cic-decimator
+  - catalogue/entries/cic-decimator.md
+  - src/kernels/signal/delta-sigma-modulation.ts
+  - algorithms/delta-sigma-modulation
+  - catalogue/entries/delta-sigma-modulation.md
+  - src/kernels/signal/farrow-interpolator.ts
+  - algorithms/farrow-interpolator
+  - catalogue/entries/farrow-interpolator.md
+  - src/kernels/signal/halfband-decimation.ts
+  - algorithms/halfband-decimation
+  - catalogue/entries/halfband-decimation.md
+  - src/kernels/signal/lagrange-fractional-delay.ts
+  - algorithms/lagrange-fractional-delay
+  - catalogue/entries/lagrange-fractional-delay.md
+  - src/kernels/signal/lanczos-resampling.ts
+  - algorithms/lanczos-resampling
+  - catalogue/entries/lanczos-resampling.md
+  - src/kernels/signal/noise-shaping.ts
+  - algorithms/noise-shaping
+  - catalogue/entries/noise-shaping.md
+  - src/kernels/signal/polyphase-resampler.ts
+  - algorithms/polyphase-resampler
+  - catalogue/entries/polyphase-resampler.md
+  - src/kernels/signal/quantisation-noise.ts
+  - algorithms/quantisation-noise
+  - catalogue/entries/quantisation-noise.md
+  - src/kernels/signal/sinc-interpolation.ts
+  - algorithms/sinc-interpolation
+  - catalogue/entries/sinc-interpolation.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

@@ -92,13 +92,16 @@ export function sourcesBuild({ root, revision, wasm, tools }) {
 
 /**
  * What the plate page's bar needs before any fetch (src/ide/links.ts CodeDocsFacts): the tools of
- * each plate a tool covers, and the docs file of each plate whose docs are not its entry.
+ * each plate a tool covers, the docs file of each plate whose docs are not its entry, and the Rhai
+ * package of each plate one computes.
  */
 export function codeDocsFacts(manifest) {
   const plates = Object.values(manifest.plates);
   return {
     tools: Object.fromEntries(plates.filter((p) => p.tools.length).map((p) => [p.id, p.tools.map((t) => t.name)])),
     docs: Object.fromEntries(plates.filter((p) => p.docs !== `catalogue/entries/${p.id}.md`).map((p) => [p.id, p.docs])),
+    // the plates a Rhai package computes: the page's "try it" shell (src/ide/try.ts, ADR 0024)
+    rhai: Object.fromEntries(plates.filter((p) => p.rhai).map((p) => [p.id, p.rhai])),
   };
 }
 export const codeDocsModule = (manifest) => `export default ${JSON.stringify(codeDocsFacts(manifest))};`;

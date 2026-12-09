@@ -10,3 +10,5 @@ src/wasm/
 crates/*/target/
 # the Cargo workspace build output (Cargo.toml at the root)
 /target/
+# the Lake build output of the Lean 4 proofs (lakefile.lean at the root)
+/.lake/

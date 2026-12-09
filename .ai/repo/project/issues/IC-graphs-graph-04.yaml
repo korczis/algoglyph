@@ -6,68 +6,47 @@ title: "Graphs and networks: batch 4, the graph plates"
 slug: graphs-and-networks-batch-4-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: misra-gries-edge-colouring, recursive-largest-first, welsh-powell, bron-kerbosch, clique-percolation, greedy-dominating-set, konig-vertex-cover, max-clique-branch-and-bound, vertex-cover-approximation, canonical-labelling-nauty, graph-edit-distance, ullmann-subgraph-isomorphism, vf2, weisfeiler-lehman, havel-hakimi, boyer-myrvold-planarity, left-right-planarity, planar-separator."
+objective: "Make live, each with its Rhai package: edmonds-blossom, gale-shapley, gomory-hu-tree, hopcroft-karp, hungarian-algorithm, stable-roommates, clustering-coefficient, degree-assortativity, girvan-newman, hits-hubs-authorities, infomap."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/graph/misra-gries-edge-colouring.ts
-  - algorithms/misra-gries-edge-colouring
-  - catalogue/entries/misra-gries-edge-colouring.md
-  - src/kernels/graph/recursive-largest-first.ts
-  - algorithms/recursive-largest-first
-  - catalogue/entries/recursive-largest-first.md
-  - src/kernels/graph/welsh-powell.ts
-  - algorithms/welsh-powell
-  - catalogue/entries/welsh-powell.md
-  - src/kernels/graph/bron-kerbosch.ts
-  - algorithms/bron-kerbosch
-  - catalogue/entries/bron-kerbosch.md
-  - src/kernels/graph/clique-percolation.ts
-  - algorithms/clique-percolation
-  - catalogue/entries/clique-percolation.md
-  - src/kernels/graph/greedy-dominating-set.ts
-  - algorithms/greedy-dominating-set
-  - catalogue/entries/greedy-dominating-set.md
-  - src/kernels/graph/konig-vertex-cover.ts
-  - algorithms/konig-vertex-cover
-  - catalogue/entries/konig-vertex-cover.md
-  - src/kernels/graph/max-clique-branch-and-bound.ts
-  - algorithms/max-clique-branch-and-bound
-  - catalogue/entries/max-clique-branch-and-bound.md
-  - src/kernels/graph/vertex-cover-approximation.ts
-  - algorithms/vertex-cover-approximation
-  - catalogue/entries/vertex-cover-approximation.md
-  - src/kernels/graph/canonical-labelling-nauty.ts
-  - algorithms/canonical-labelling-nauty
-  - catalogue/entries/canonical-labelling-nauty.md
-  - src/kernels/graph/graph-edit-distance.ts
-  - algorithms/graph-edit-distance
-  - catalogue/entries/graph-edit-distance.md
-  - src/kernels/graph/ullmann-subgraph-isomorphism.ts
-  - algorithms/ullmann-subgraph-isomorphism
-  - catalogue/entries/ullmann-subgraph-isomorphism.md
-  - src/kernels/graph/vf2.ts
-  - algorithms/vf2
-  - catalogue/entries/vf2.md
-  - src/kernels/graph/weisfeiler-lehman.ts
-  - algorithms/weisfeiler-lehman
-  - catalogue/entries/weisfeiler-lehman.md
-  - src/kernels/graph/havel-hakimi.ts
-  - algorithms/havel-hakimi
-  - catalogue/entries/havel-hakimi.md
-  - src/kernels/graph/boyer-myrvold-planarity.ts
-  - algorithms/boyer-myrvold-planarity
-  - catalogue/entries/boyer-myrvold-planarity.md
-  - src/kernels/graph/left-right-planarity.ts
-  - algorithms/left-right-planarity
-  - catalogue/entries/left-right-planarity.md
-  - src/kernels/graph/planar-separator.ts
-  - algorithms/planar-separator
-  - catalogue/entries/planar-separator.md
+  - src/kernels/graph/edmonds-blossom.ts
+  - algorithms/edmonds-blossom
+  - catalogue/entries/edmonds-blossom.md
+  - src/kernels/graph/gale-shapley.ts
+  - algorithms/gale-shapley
+  - catalogue/entries/gale-shapley.md
+  - src/kernels/graph/gomory-hu-tree.ts
+  - algorithms/gomory-hu-tree
+  - catalogue/entries/gomory-hu-tree.md
+  - src/kernels/graph/hopcroft-karp.ts
+  - algorithms/hopcroft-karp
+  - catalogue/entries/hopcroft-karp.md
+  - src/kernels/graph/hungarian-algorithm.ts
+  - algorithms/hungarian-algorithm
+  - catalogue/entries/hungarian-algorithm.md
+  - src/kernels/graph/stable-roommates.ts
+  - algorithms/stable-roommates
+  - catalogue/entries/stable-roommates.md
+  - src/kernels/graph/clustering-coefficient.ts
+  - algorithms/clustering-coefficient
+  - catalogue/entries/clustering-coefficient.md
+  - src/kernels/graph/degree-assortativity.ts
+  - algorithms/degree-assortativity
+  - catalogue/entries/degree-assortativity.md
+  - src/kernels/graph/girvan-newman.ts
+  - algorithms/girvan-newman
+  - catalogue/entries/girvan-newman.md
+  - src/kernels/graph/hits-hubs-authorities.ts
+  - algorithms/hits-hubs-authorities
+  - catalogue/entries/hits-hubs-authorities.md
+  - src/kernels/graph/infomap.ts
+  - algorithms/infomap
+  - catalogue/entries/infomap.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

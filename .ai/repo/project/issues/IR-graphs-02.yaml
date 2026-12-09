@@ -6,42 +6,28 @@ title: "Graphs and networks: Rhai and Lean, batch 2"
 slug: graphs-and-networks-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: kruskal-mst, prim-mst, bellman-ford, credible-path, dag-shortest-paths, dijkstra, floyd-warshall, pathfinding-compare, pathfinding-terrain, track-planning, yen-k-shortest, bipartite-matching, edmonds-karp, ford-fulkerson, min-cost-flow."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: kosaraju-scc, tarjan-scc, topological-sort, transitive-closure, boruvka-mst, euclidean-mst, kruskal-mst, prim-mst."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/kosaraju-scc
+  - catalogue/entries/kosaraju-scc.md
+  - algorithms/tarjan-scc
+  - catalogue/entries/tarjan-scc.md
+  - algorithms/topological-sort
+  - catalogue/entries/topological-sort.md
+  - algorithms/transitive-closure
+  - catalogue/entries/transitive-closure.md
+  - algorithms/boruvka-mst
+  - catalogue/entries/boruvka-mst.md
+  - algorithms/euclidean-mst
+  - catalogue/entries/euclidean-mst.md
   - algorithms/kruskal-mst
   - catalogue/entries/kruskal-mst.md
   - algorithms/prim-mst
   - catalogue/entries/prim-mst.md
-  - algorithms/bellman-ford
-  - catalogue/entries/bellman-ford.md
-  - algorithms/credible-path
-  - catalogue/entries/credible-path.md
-  - algorithms/dag-shortest-paths
-  - catalogue/entries/dag-shortest-paths.md
-  - algorithms/dijkstra
-  - catalogue/entries/dijkstra.md
-  - algorithms/floyd-warshall
-  - catalogue/entries/floyd-warshall.md
-  - algorithms/pathfinding-compare
-  - catalogue/entries/pathfinding-compare.md
-  - algorithms/pathfinding-terrain
-  - catalogue/entries/pathfinding-terrain.md
-  - algorithms/track-planning
-  - catalogue/entries/track-planning.md
-  - algorithms/yen-k-shortest
-  - catalogue/entries/yen-k-shortest.md
-  - algorithms/bipartite-matching
-  - catalogue/entries/bipartite-matching.md
-  - algorithms/edmonds-karp
-  - catalogue/entries/edmonds-karp.md
-  - algorithms/ford-fulkerson
-  - catalogue/entries/ford-fulkerson.md
-  - algorithms/min-cost-flow
-  - catalogue/entries/min-cost-flow.md
 depends_on: []
 acceptance_criteria:
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

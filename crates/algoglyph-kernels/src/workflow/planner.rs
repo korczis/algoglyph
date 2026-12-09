@@ -29,6 +29,21 @@ pub enum InputSource {
     Graph { graph: TypedGraph },
 }
 
+/// The type of the value each input source provides, by its `kind`: a fixture and a CSV are an
+/// edge table's text, a typed graph is already a graph. `resolve` reads it, and a step's own
+/// capability offers only the kinds whose type its port reads (#60).
+pub const SOURCE_TYPES: [(&str, &str); 3] = [("fixture", "EdgeTable"), ("csv", "EdgeTable"), ("graph", "WeightedDigraph")];
+
+/// The type an input source of this kind provides.
+pub fn source_type(kind: &str) -> &'static str {
+    SOURCE_TYPES.iter().find(|(k, _)| *k == kind).map(|(_, t)| *t).expect("a declared input kind")
+}
+
+/// The input kinds that provide a value of this type.
+pub fn source_kinds(type_id: &str) -> Vec<&'static str> {
+    SOURCE_TYPES.iter().filter(|(_, t)| *t == type_id).map(|(k, _)| *k).collect()
+}
+
 /// What the plan records of its input: enough to check it is the same data, never the data.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -161,7 +176,7 @@ pub fn resolve(cat: &Catalogue, src: &InputSource) -> Result<Resolved, ContractE
         InputSource::Csv { text } => ("csv", None, Some(text.clone()), Digraph::from_csv(text)?),
         InputSource::Graph { graph } => ("graph", None, None, Digraph::from_typed(graph)?),
     };
-    let type_id = if text.is_some() { "EdgeTable" } else { "WeightedDigraph" };
+    let type_id = source_type(kind);
     let summary = InputSummary {
         kind: kind.into(),
         fixture,

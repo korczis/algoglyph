@@ -12,6 +12,9 @@
 // and, with --native, the binary itself. In Chromium started with --enable-features=WebMCP:
 //   - page.webmcp.tools() lists exactly the server's tools, with its descriptions and schemas,
 //     and the landing page's WebMCP card lists the same names and says how many registered;
+//   - document.modelContext.getTools() gives each tool the server's title, its hints in WebMCP
+//     terms (readOnlyHint, untrustedContentHint, consequentialHint), and its output schema where
+//     the browser exposes one (Chrome 159 and later);
 //   - every tool, called with every example of its capability (public/capabilities.json, as the
 //     site serves it), gives the server's text, isError and structured content;
 //   - the reference requests give the kernels' committed fixtures; an invalid request gives the
@@ -25,7 +28,7 @@ import { createServer } from 'node:http';
 import { createInterface } from 'node:readline';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import { loadWebmcp } from './lib/vite-webmcp.mjs';
+import { loadWebmcp, trialText } from './lib/vite-webmcp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -126,7 +129,7 @@ if (NATIVE) {
 const manifest = JSON.parse(await get('capabilities.json'));
 const fixture = (path) => JSON.parse(readFileSync(`crates/algoglyph-kernels/fixtures/${path}`, 'utf8'));
 const html = await get('');
-const { token } = loadWebmcp(process.cwd());
+const { token, trial } = loadWebmcp(process.cwd());
 const tag = /<meta http-equiv="origin-trial" content="([^"]*)"/.exec(html)?.[1] ?? '';
 check(tag === token, `the page's origin-trial tag is '${tag}', config/webmcp.yaml says '${token}'`);
 
@@ -152,7 +155,27 @@ try {
     check(l.description === t.description, `${t.name}: description '${l.description}' is not the server's '${t.description}'`);
     check(same(l.inputSchema, t.inputSchema), `${t.name}: the input schema is not the server's`);
     check(l.annotations?.readOnly === true, `${t.name}: not read-only`);
+    check(l.annotations?.untrustedContent !== true, `${t.name}: marked as returning untrusted content`);
   }
+  // Playwright's projection drops title and outputSchema; an in-page agent reads the Tool objects
+  // of document.modelContext.getTools(), whose fields are prototype getters (#62)
+  const inPage = await page.evaluate(async () => (await document.modelContext.getTools()).map((t) => ({
+    name: t.name, title: t.title, hasOutputSchema: 'outputSchema' in t, outputSchema: t.outputSchema ?? null,
+    annotations: t.annotations ? { ...t.annotations } : null,
+  })));
+  const exposesOutput = inPage.some((t) => t.hasOutputSchema);
+  for (const t of tools) {
+    const p = inPage.find((x) => x.name === t.name);
+    if (!p) { fail(`${t.name}: not in document.modelContext.getTools()`); continue; }
+    check(p.title === t.title, `${t.name}: in-page title '${p.title}' is not the server's '${t.title}'`);
+    // the server's MCP hints in WebMCP terms: read-only, nothing untrusted, nothing consequential
+    check(p.annotations?.readOnlyHint === true && p.annotations?.untrustedContentHint === false
+      && p.annotations?.consequentialHint === false,
+    `${t.name}: in-page annotations ${JSON.stringify(p.annotations)} are not the server's read-only, closed-world hints`);
+    // Chrome exposes outputSchema from 159; where the Tool has it, it is the server's
+    if (exposesOutput) check(same(p.outputSchema, t.outputSchema), `${t.name}: the in-page output schema is not the server's`);
+  }
+  log(`in page: title and annotations on ${inPage.length} tools; outputSchema ${exposesOutput ? 'held to the server\'s' : 'not exposed by this browser (Chrome 159 and later)'}`);
   const card = await page.locator('[data-webmcp-tool]').evaluateAll((as) => as.map((a) => a.dataset.tool));
   check(same(card, tools.map((t) => t.name)), `the landing card lists ${card.join(' ')}`);
 
@@ -206,6 +229,8 @@ try {
   page.on('pageerror', (e) => fail(`page error without WebMCP: ${e.message}`));
   await page.goto(base);
   await page.locator('[data-webmcp-status]').getByText('Your browser does not offer WebMCP').waitFor();
+  // the trial's browsers come from config/webmcp.yaml, never typed into the page
+  await page.locator('[data-webmcp-status]').getByText(`an origin trial in ${trialText(trial)};`).waitFor();
   check(!(await page.evaluate(() => 'modelContext' in document)), 'without the feature, document.modelContext exists');
 } finally {
   await plain.close();

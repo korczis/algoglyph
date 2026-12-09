@@ -6,74 +6,56 @@ title: "Distributed systems: batch 4, the systems plates"
 slug: distributed-systems-batch-4-systems-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: lifeguard, plumtree, swim-membership, unreliable-failure-detectors, virtual-synchrony, calvin-deterministic, chandy-misra-haas-deadlock, mvcc, optimistic-concurrency-control, percolator, saga, serializable-snapshot-isolation, snapshot-isolation, three-phase-commit, timestamp-ordering, two-phase-commit, two-phase-locking, wait-die-wound-wait, aries-recovery, group-commit."
+objective: "Make live, each with its Rhai package: reference-broadcast-synchronisation, truetime-commit-wait, byzantine-generals, chain-replication, delta-state-crdt, egalitarian-paxos, hotstuff, json-crdt, lww-register, multi-paxos, paxos, pbft, primary-backup, read-repair."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/systems/lifeguard.ts
-  - algorithms/lifeguard
-  - catalogue/entries/lifeguard.md
-  - src/kernels/systems/plumtree.ts
-  - algorithms/plumtree
-  - catalogue/entries/plumtree.md
-  - src/kernels/systems/swim-membership.ts
-  - algorithms/swim-membership
-  - catalogue/entries/swim-membership.md
-  - src/kernels/systems/unreliable-failure-detectors.ts
-  - algorithms/unreliable-failure-detectors
-  - catalogue/entries/unreliable-failure-detectors.md
-  - src/kernels/systems/virtual-synchrony.ts
-  - algorithms/virtual-synchrony
-  - catalogue/entries/virtual-synchrony.md
-  - src/kernels/systems/calvin-deterministic.ts
-  - algorithms/calvin-deterministic
-  - catalogue/entries/calvin-deterministic.md
-  - src/kernels/systems/chandy-misra-haas-deadlock.ts
-  - algorithms/chandy-misra-haas-deadlock
-  - catalogue/entries/chandy-misra-haas-deadlock.md
-  - src/kernels/systems/mvcc.ts
-  - algorithms/mvcc
-  - catalogue/entries/mvcc.md
-  - src/kernels/systems/optimistic-concurrency-control.ts
-  - algorithms/optimistic-concurrency-control
-  - catalogue/entries/optimistic-concurrency-control.md
-  - src/kernels/systems/percolator.ts
-  - algorithms/percolator
-  - catalogue/entries/percolator.md
-  - src/kernels/systems/saga.ts
-  - algorithms/saga
-  - catalogue/entries/saga.md
-  - src/kernels/systems/serializable-snapshot-isolation.ts
-  - algorithms/serializable-snapshot-isolation
-  - catalogue/entries/serializable-snapshot-isolation.md
-  - src/kernels/systems/snapshot-isolation.ts
-  - algorithms/snapshot-isolation
-  - catalogue/entries/snapshot-isolation.md
-  - src/kernels/systems/three-phase-commit.ts
-  - algorithms/three-phase-commit
-  - catalogue/entries/three-phase-commit.md
-  - src/kernels/systems/timestamp-ordering.ts
-  - algorithms/timestamp-ordering
-  - catalogue/entries/timestamp-ordering.md
-  - src/kernels/systems/two-phase-commit.ts
-  - algorithms/two-phase-commit
-  - catalogue/entries/two-phase-commit.md
-  - src/kernels/systems/two-phase-locking.ts
-  - algorithms/two-phase-locking
-  - catalogue/entries/two-phase-locking.md
-  - src/kernels/systems/wait-die-wound-wait.ts
-  - algorithms/wait-die-wound-wait
-  - catalogue/entries/wait-die-wound-wait.md
-  - src/kernels/systems/aries-recovery.ts
-  - algorithms/aries-recovery
-  - catalogue/entries/aries-recovery.md
-  - src/kernels/systems/group-commit.ts
-  - algorithms/group-commit
-  - catalogue/entries/group-commit.md
+  - src/kernels/systems/reference-broadcast-synchronisation.ts
+  - algorithms/reference-broadcast-synchronisation
+  - catalogue/entries/reference-broadcast-synchronisation.md
+  - src/kernels/systems/truetime-commit-wait.ts
+  - algorithms/truetime-commit-wait
+  - catalogue/entries/truetime-commit-wait.md
+  - src/kernels/systems/byzantine-generals.ts
+  - algorithms/byzantine-generals
+  - catalogue/entries/byzantine-generals.md
+  - src/kernels/systems/chain-replication.ts
+  - algorithms/chain-replication
+  - catalogue/entries/chain-replication.md
+  - src/kernels/systems/delta-state-crdt.ts
+  - algorithms/delta-state-crdt
+  - catalogue/entries/delta-state-crdt.md
+  - src/kernels/systems/egalitarian-paxos.ts
+  - algorithms/egalitarian-paxos
+  - catalogue/entries/egalitarian-paxos.md
+  - src/kernels/systems/hotstuff.ts
+  - algorithms/hotstuff
+  - catalogue/entries/hotstuff.md
+  - src/kernels/systems/json-crdt.ts
+  - algorithms/json-crdt
+  - catalogue/entries/json-crdt.md
+  - src/kernels/systems/lww-register.ts
+  - algorithms/lww-register
+  - catalogue/entries/lww-register.md
+  - src/kernels/systems/multi-paxos.ts
+  - algorithms/multi-paxos
+  - catalogue/entries/multi-paxos.md
+  - src/kernels/systems/paxos.ts
+  - algorithms/paxos
+  - catalogue/entries/paxos.md
+  - src/kernels/systems/pbft.ts
+  - algorithms/pbft
+  - catalogue/entries/pbft.md
+  - src/kernels/systems/primary-backup.ts
+  - algorithms/primary-backup
+  - catalogue/entries/primary-backup.md
+  - src/kernels/systems/read-repair.ts
+  - algorithms/read-repair
+  - catalogue/entries/read-repair.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

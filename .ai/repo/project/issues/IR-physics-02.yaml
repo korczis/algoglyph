@@ -6,21 +6,17 @@ title: "Physics: Rhai and Lean, batch 2"
 slug: physics-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: kepler-orbits, n-body, dispersive-waves, quantum-tunnelling, ripple-tank, string-and-sound, water-waves-two-slit, bound-electron-medium, colour-matching, compound-eye, crystal-diffraction, far-field-diffraction, maxwell-1d, polarization-bench, rays-and-lenses, spectra."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: kepler-orbits, n-body, quantum-tunnelling, ripple-tank, water-waves-two-slit, bound-electron-medium, colour-matching, compound-eye, crystal-diffraction, far-field-diffraction, maxwell-1d, polarization-bench, rays-and-lenses, spectra, atmospheric-electricity, charged-particles."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/kepler-orbits
   - catalogue/entries/kepler-orbits.md
   - algorithms/n-body
   - catalogue/entries/n-body.md
-  - algorithms/dispersive-waves
-  - catalogue/entries/dispersive-waves.md
   - algorithms/quantum-tunnelling
   - catalogue/entries/quantum-tunnelling.md
   - algorithms/ripple-tank
   - catalogue/entries/ripple-tank.md
-  - algorithms/string-and-sound
-  - catalogue/entries/string-and-sound.md
   - algorithms/water-waves-two-slit
   - catalogue/entries/water-waves-two-slit.md
   - algorithms/bound-electron-medium
@@ -41,9 +37,13 @@ scope:
   - catalogue/entries/rays-and-lenses.md
   - algorithms/spectra
   - catalogue/entries/spectra.md
+  - algorithms/atmospheric-electricity
+  - catalogue/entries/atmospheric-electricity.md
+  - algorithms/charged-particles
+  - catalogue/entries/charged-particles.md
 depends_on: []
 acceptance_criteria:
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

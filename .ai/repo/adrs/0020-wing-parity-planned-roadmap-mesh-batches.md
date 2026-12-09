@@ -59,9 +59,12 @@ entries with Rhai packages.
    of a wing are pooled into a mixed batch. Scopes are disjoint, so batches run in parallel.
 4. **Backed means Rhai and Lean.** A live entry is finished when `algorithms/<id>/algorithm.rhai`
    names it in `meta().entry` (ADR 0015) and `algorithms/<id>/algorithm.lean` states in Lean 4
-   what its `fn check` asserts, with the proof or an explicit `sorry` named in the batch's
-   evidence. The IDE (ADR 0019) finds both by the entry's id, and the package is served on every
-   interface (MCP, WebMCP, HTTP, CLI, WebAssembly). `npm run catalogue -- unbacked` lists the live
+   what its `fn check` asserts, proved: the Lean gate (`just lean`, rule `project.lean-proofs`)
+   refuses `sorry`, `admit` and axioms, so a statement not yet proved is not committed, the
+   batch's evidence names it, and the IDE says "no proof yet" (amended 2026-12-09, when the gate
+   landed; the first wording allowed an explicit `sorry`). The IDE (ADR 0019) finds both by
+   the entry's id, and the package is served on every interface (MCP, WebMCP, HTTP, CLI,
+   WebAssembly). `npm run catalogue -- unbacked` lists the live
    entries missing either, and `stats` counts Rhai and Lean per wing.
 5. **No person in the loop.** A mesh worker takes the next ready issue (`majordomus plan next`),
    follows `.ai/repo/workflows/catalogue-batch.md` and lands it through the integration queue.
@@ -70,6 +73,14 @@ entries with Rhai packages.
 6. **Idempotent.** `npm run catalogue -- plan --write` regenerates the same files from the same
    catalogue and keeps the plan state Majordomus recorded; a batch whose entries all went live
    and backed disappears from the plan on the next regeneration.
+7. **Stable batches** (amended 2026-12-09, after the first mesh batch IR-sorting-01). A wing's
+   batches are cut over its whole entry list, live and planned, in the order engine, shelf, id,
+   never over the entries still open: batch `NN` is one set of entries, `IC-<wing>-<engine>-NN`
+   lists its planned members and `IR-<wing>-NN` its live members not yet backed. An issue names
+   the same entries until they are done, so finishing one batch changes no other issue's id or
+   members; an issue may then hold fewer than `batch.min` entries. Adding, removing, re-engining
+   or re-shelving an entry, or reordering a wing's shelves, may reshape that wing's batches, and
+   only those.
 
 ## Consequences
 

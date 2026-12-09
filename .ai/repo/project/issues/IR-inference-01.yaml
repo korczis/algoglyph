@@ -6,50 +6,16 @@ title: "Evidence and decisions: Rhai and Lean, batch 1"
 slug: evidence-and-decisions-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: ach-matrix, bayes-update, dempster-shafer, noisy-or, transitive-support, isotonic-calibration, shapley-values, sobol-indices, tornado-sensitivity, pareto-front, topsis, base-rate-roc, bootstrap-ci, conformal-intervals, mc-verdict-stability, pert-monte-carlo, var-cvar, hegselmann-krause, sir-cascade."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: transitive-support, sir-cascade."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/ach-matrix
-  - catalogue/entries/ach-matrix.md
-  - algorithms/bayes-update
-  - catalogue/entries/bayes-update.md
-  - algorithms/dempster-shafer
-  - catalogue/entries/dempster-shafer.md
-  - algorithms/noisy-or
-  - catalogue/entries/noisy-or.md
   - algorithms/transitive-support
   - catalogue/entries/transitive-support.md
-  - algorithms/isotonic-calibration
-  - catalogue/entries/isotonic-calibration.md
-  - algorithms/shapley-values
-  - catalogue/entries/shapley-values.md
-  - algorithms/sobol-indices
-  - catalogue/entries/sobol-indices.md
-  - algorithms/tornado-sensitivity
-  - catalogue/entries/tornado-sensitivity.md
-  - algorithms/pareto-front
-  - catalogue/entries/pareto-front.md
-  - algorithms/topsis
-  - catalogue/entries/topsis.md
-  - algorithms/base-rate-roc
-  - catalogue/entries/base-rate-roc.md
-  - algorithms/bootstrap-ci
-  - catalogue/entries/bootstrap-ci.md
-  - algorithms/conformal-intervals
-  - catalogue/entries/conformal-intervals.md
-  - algorithms/mc-verdict-stability
-  - catalogue/entries/mc-verdict-stability.md
-  - algorithms/pert-monte-carlo
-  - catalogue/entries/pert-monte-carlo.md
-  - algorithms/var-cvar
-  - catalogue/entries/var-cvar.md
-  - algorithms/hegselmann-krause
-  - catalogue/entries/hegselmann-krause.md
   - algorithms/sir-cascade
   - catalogue/entries/sir-cascade.md
 depends_on: []
 acceptance_criteria:
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its result agrees with the entry's kernel or plate on the reference request.
   - just algorithms readme --check and the capabilities export --check pass.
 validation:

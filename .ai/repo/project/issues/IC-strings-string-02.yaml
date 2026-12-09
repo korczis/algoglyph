@@ -6,9 +6,15 @@ title: "Strings and text: batch 2, the string plates"
 slug: strings-and-text-batch-2-string-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: lr-parser, packrat-parser, pratt-parser, regex-backtracking, state-elimination, subset-construction, thompson-construction, arithmetic-coding, asymmetric-numeral-systems, burrows-wheeler-transform, canonical-huffman, deflate, elias-gamma, golomb-rice, lz77, lz78, move-to-front-transform, ppm."
+objective: "Make live, each with its Rhai package: hopcroft-minimization, ll1-parser, lr-parser, packrat-parser, pratt-parser, regex-backtracking, state-elimination, subset-construction, thompson-construction, arithmetic-coding, asymmetric-numeral-systems, burrows-wheeler-transform, canonical-huffman, deflate, elias-gamma, golomb-rice."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/string/hopcroft-minimization.ts
+  - algorithms/hopcroft-minimization
+  - catalogue/entries/hopcroft-minimization.md
+  - src/kernels/string/ll1-parser.ts
+  - algorithms/ll1-parser
+  - catalogue/entries/ll1-parser.md
   - src/kernels/string/lr-parser.ts
   - algorithms/lr-parser
   - catalogue/entries/lr-parser.md
@@ -51,23 +57,11 @@ scope:
   - src/kernels/string/golomb-rice.ts
   - algorithms/golomb-rice
   - catalogue/entries/golomb-rice.md
-  - src/kernels/string/lz77.ts
-  - algorithms/lz77
-  - catalogue/entries/lz77.md
-  - src/kernels/string/lz78.ts
-  - algorithms/lz78
-  - catalogue/entries/lz78.md
-  - src/kernels/string/move-to-front-transform.ts
-  - algorithms/move-to-front-transform
-  - catalogue/entries/move-to-front-transform.md
-  - src/kernels/string/ppm.ts
-  - algorithms/ppm
-  - catalogue/entries/ppm.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

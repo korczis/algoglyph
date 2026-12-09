@@ -6,68 +6,59 @@ title: "Geometry and space: batch 4, the geometry plates"
 slug: geometry-and-space-batch-4-geometry-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: guibas-stolfi-delaunay, monotone-triangulation, ruppert-refinement, fisk-art-gallery, hertel-mehlhorn, mean-value-coordinates, minkowski-sum, polygon-kernel, ramer-douglas-peucker, shoelace-formula, straight-skeleton, visibility-polygon, visvalingam-whyatt, ham-sandwich-cut, line-arrangement, slab-decomposition, topological-sweep, trapezoidal-map."
+objective: "Make live, each with its Rhai package: gonzalez-k-center, hdbscan, k-medoids-pam, mean-shift, optics, slink-single-linkage, ward-linkage, geohash, s2-cells, chazelle-triangulation, chew-refinement, constrained-delaunay, ear-clipping, greedy-triangulation, guibas-stolfi-delaunay."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/geometry/gonzalez-k-center.ts
+  - algorithms/gonzalez-k-center
+  - catalogue/entries/gonzalez-k-center.md
+  - src/kernels/geometry/hdbscan.ts
+  - algorithms/hdbscan
+  - catalogue/entries/hdbscan.md
+  - src/kernels/geometry/k-medoids-pam.ts
+  - algorithms/k-medoids-pam
+  - catalogue/entries/k-medoids-pam.md
+  - src/kernels/geometry/mean-shift.ts
+  - algorithms/mean-shift
+  - catalogue/entries/mean-shift.md
+  - src/kernels/geometry/optics.ts
+  - algorithms/optics
+  - catalogue/entries/optics.md
+  - src/kernels/geometry/slink-single-linkage.ts
+  - algorithms/slink-single-linkage
+  - catalogue/entries/slink-single-linkage.md
+  - src/kernels/geometry/ward-linkage.ts
+  - algorithms/ward-linkage
+  - catalogue/entries/ward-linkage.md
+  - src/kernels/geometry/geohash.ts
+  - algorithms/geohash
+  - catalogue/entries/geohash.md
+  - src/kernels/geometry/s2-cells.ts
+  - algorithms/s2-cells
+  - catalogue/entries/s2-cells.md
+  - src/kernels/geometry/chazelle-triangulation.ts
+  - algorithms/chazelle-triangulation
+  - catalogue/entries/chazelle-triangulation.md
+  - src/kernels/geometry/chew-refinement.ts
+  - algorithms/chew-refinement
+  - catalogue/entries/chew-refinement.md
+  - src/kernels/geometry/constrained-delaunay.ts
+  - algorithms/constrained-delaunay
+  - catalogue/entries/constrained-delaunay.md
+  - src/kernels/geometry/ear-clipping.ts
+  - algorithms/ear-clipping
+  - catalogue/entries/ear-clipping.md
+  - src/kernels/geometry/greedy-triangulation.ts
+  - algorithms/greedy-triangulation
+  - catalogue/entries/greedy-triangulation.md
   - src/kernels/geometry/guibas-stolfi-delaunay.ts
   - algorithms/guibas-stolfi-delaunay
   - catalogue/entries/guibas-stolfi-delaunay.md
-  - src/kernels/geometry/monotone-triangulation.ts
-  - algorithms/monotone-triangulation
-  - catalogue/entries/monotone-triangulation.md
-  - src/kernels/geometry/ruppert-refinement.ts
-  - algorithms/ruppert-refinement
-  - catalogue/entries/ruppert-refinement.md
-  - src/kernels/geometry/fisk-art-gallery.ts
-  - algorithms/fisk-art-gallery
-  - catalogue/entries/fisk-art-gallery.md
-  - src/kernels/geometry/hertel-mehlhorn.ts
-  - algorithms/hertel-mehlhorn
-  - catalogue/entries/hertel-mehlhorn.md
-  - src/kernels/geometry/mean-value-coordinates.ts
-  - algorithms/mean-value-coordinates
-  - catalogue/entries/mean-value-coordinates.md
-  - src/kernels/geometry/minkowski-sum.ts
-  - algorithms/minkowski-sum
-  - catalogue/entries/minkowski-sum.md
-  - src/kernels/geometry/polygon-kernel.ts
-  - algorithms/polygon-kernel
-  - catalogue/entries/polygon-kernel.md
-  - src/kernels/geometry/ramer-douglas-peucker.ts
-  - algorithms/ramer-douglas-peucker
-  - catalogue/entries/ramer-douglas-peucker.md
-  - src/kernels/geometry/shoelace-formula.ts
-  - algorithms/shoelace-formula
-  - catalogue/entries/shoelace-formula.md
-  - src/kernels/geometry/straight-skeleton.ts
-  - algorithms/straight-skeleton
-  - catalogue/entries/straight-skeleton.md
-  - src/kernels/geometry/visibility-polygon.ts
-  - algorithms/visibility-polygon
-  - catalogue/entries/visibility-polygon.md
-  - src/kernels/geometry/visvalingam-whyatt.ts
-  - algorithms/visvalingam-whyatt
-  - catalogue/entries/visvalingam-whyatt.md
-  - src/kernels/geometry/ham-sandwich-cut.ts
-  - algorithms/ham-sandwich-cut
-  - catalogue/entries/ham-sandwich-cut.md
-  - src/kernels/geometry/line-arrangement.ts
-  - algorithms/line-arrangement
-  - catalogue/entries/line-arrangement.md
-  - src/kernels/geometry/slab-decomposition.ts
-  - algorithms/slab-decomposition
-  - catalogue/entries/slab-decomposition.md
-  - src/kernels/geometry/topological-sweep.ts
-  - algorithms/topological-sweep
-  - catalogue/entries/topological-sweep.md
-  - src/kernels/geometry/trapezoidal-map.ts
-  - algorithms/trapezoidal-map
-  - catalogue/entries/trapezoidal-map.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

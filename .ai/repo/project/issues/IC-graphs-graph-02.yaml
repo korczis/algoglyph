@@ -6,9 +6,33 @@ title: "Graphs and networks: batch 2, the graph plates"
 slug: graphs-and-networks-batch-2-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: chu-liu-edmonds, reverse-delete-mst, steiner-tree-kmb, a-star-search, alt-landmarks, bidirectional-dijkstra, contraction-hierarchies, delta-stepping, dial-buckets, ida-star, johnson-all-pairs, zero-one-bfs, auction-algorithm, circulation-with-demands, dinic-max-flow, edmonds-blossom, gale-shapley, gomory-hu-tree."
+objective: "Make live, each with its Rhai package: stoer-wagner-min-cut, dominator-tree, eades-feedback-arc-set, gabow-scc, johnson-elementary-cycles, karp-minimum-mean-cycle, transitive-reduction, two-sat, chu-liu-edmonds, reverse-delete-mst, steiner-tree-kmb."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/graph/stoer-wagner-min-cut.ts
+  - algorithms/stoer-wagner-min-cut
+  - catalogue/entries/stoer-wagner-min-cut.md
+  - src/kernels/graph/dominator-tree.ts
+  - algorithms/dominator-tree
+  - catalogue/entries/dominator-tree.md
+  - src/kernels/graph/eades-feedback-arc-set.ts
+  - algorithms/eades-feedback-arc-set
+  - catalogue/entries/eades-feedback-arc-set.md
+  - src/kernels/graph/gabow-scc.ts
+  - algorithms/gabow-scc
+  - catalogue/entries/gabow-scc.md
+  - src/kernels/graph/johnson-elementary-cycles.ts
+  - algorithms/johnson-elementary-cycles
+  - catalogue/entries/johnson-elementary-cycles.md
+  - src/kernels/graph/karp-minimum-mean-cycle.ts
+  - algorithms/karp-minimum-mean-cycle
+  - catalogue/entries/karp-minimum-mean-cycle.md
+  - src/kernels/graph/transitive-reduction.ts
+  - algorithms/transitive-reduction
+  - catalogue/entries/transitive-reduction.md
+  - src/kernels/graph/two-sat.ts
+  - algorithms/two-sat
+  - catalogue/entries/two-sat.md
   - src/kernels/graph/chu-liu-edmonds.ts
   - algorithms/chu-liu-edmonds
   - catalogue/entries/chu-liu-edmonds.md
@@ -18,56 +42,11 @@ scope:
   - src/kernels/graph/steiner-tree-kmb.ts
   - algorithms/steiner-tree-kmb
   - catalogue/entries/steiner-tree-kmb.md
-  - src/kernels/graph/a-star-search.ts
-  - algorithms/a-star-search
-  - catalogue/entries/a-star-search.md
-  - src/kernels/graph/alt-landmarks.ts
-  - algorithms/alt-landmarks
-  - catalogue/entries/alt-landmarks.md
-  - src/kernels/graph/bidirectional-dijkstra.ts
-  - algorithms/bidirectional-dijkstra
-  - catalogue/entries/bidirectional-dijkstra.md
-  - src/kernels/graph/contraction-hierarchies.ts
-  - algorithms/contraction-hierarchies
-  - catalogue/entries/contraction-hierarchies.md
-  - src/kernels/graph/delta-stepping.ts
-  - algorithms/delta-stepping
-  - catalogue/entries/delta-stepping.md
-  - src/kernels/graph/dial-buckets.ts
-  - algorithms/dial-buckets
-  - catalogue/entries/dial-buckets.md
-  - src/kernels/graph/ida-star.ts
-  - algorithms/ida-star
-  - catalogue/entries/ida-star.md
-  - src/kernels/graph/johnson-all-pairs.ts
-  - algorithms/johnson-all-pairs
-  - catalogue/entries/johnson-all-pairs.md
-  - src/kernels/graph/zero-one-bfs.ts
-  - algorithms/zero-one-bfs
-  - catalogue/entries/zero-one-bfs.md
-  - src/kernels/graph/auction-algorithm.ts
-  - algorithms/auction-algorithm
-  - catalogue/entries/auction-algorithm.md
-  - src/kernels/graph/circulation-with-demands.ts
-  - algorithms/circulation-with-demands
-  - catalogue/entries/circulation-with-demands.md
-  - src/kernels/graph/dinic-max-flow.ts
-  - algorithms/dinic-max-flow
-  - catalogue/entries/dinic-max-flow.md
-  - src/kernels/graph/edmonds-blossom.ts
-  - algorithms/edmonds-blossom
-  - catalogue/entries/edmonds-blossom.md
-  - src/kernels/graph/gale-shapley.ts
-  - algorithms/gale-shapley
-  - catalogue/entries/gale-shapley.md
-  - src/kernels/graph/gomory-hu-tree.ts
-  - algorithms/gomory-hu-tree
-  - catalogue/entries/gomory-hu-tree.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

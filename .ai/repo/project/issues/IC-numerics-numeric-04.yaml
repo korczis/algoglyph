@@ -6,27 +6,9 @@ title: "Numbers and computation: batch 4, the numeric plates"
 slug: numbers-and-computation-batch-4-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: romberg-integration, tanh-sinh-quadrature, bfgs, golden-section-search, gradient-descent, karmarkar-interior-point, l-bfgs, nelder-mead, binary-gcd, continued-fractions, fermat-factorisation, lucas-lehmer, tonelli-shanks, bisection-method, brent-method, durand-kerner, halley-method, jenkins-traub."
+objective: "Make live, each with its Rhai package: l-bfgs, nelder-mead, binary-gcd, continued-fractions, fermat-factorisation, lucas-lehmer, tonelli-shanks, bisection-method, brent-method, durand-kerner, halley-method, jenkins-traub, muller-method, newton-raphson, regula-falsi, secant-method."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/numeric/romberg-integration.ts
-  - algorithms/romberg-integration
-  - catalogue/entries/romberg-integration.md
-  - src/kernels/numeric/tanh-sinh-quadrature.ts
-  - algorithms/tanh-sinh-quadrature
-  - catalogue/entries/tanh-sinh-quadrature.md
-  - src/kernels/numeric/bfgs.ts
-  - algorithms/bfgs
-  - catalogue/entries/bfgs.md
-  - src/kernels/numeric/golden-section-search.ts
-  - algorithms/golden-section-search
-  - catalogue/entries/golden-section-search.md
-  - src/kernels/numeric/gradient-descent.ts
-  - algorithms/gradient-descent
-  - catalogue/entries/gradient-descent.md
-  - src/kernels/numeric/karmarkar-interior-point.ts
-  - algorithms/karmarkar-interior-point
-  - catalogue/entries/karmarkar-interior-point.md
   - src/kernels/numeric/l-bfgs.ts
   - algorithms/l-bfgs
   - catalogue/entries/l-bfgs.md
@@ -63,11 +45,23 @@ scope:
   - src/kernels/numeric/jenkins-traub.ts
   - algorithms/jenkins-traub
   - catalogue/entries/jenkins-traub.md
+  - src/kernels/numeric/muller-method.ts
+  - algorithms/muller-method
+  - catalogue/entries/muller-method.md
+  - src/kernels/numeric/newton-raphson.ts
+  - algorithms/newton-raphson
+  - catalogue/entries/newton-raphson.md
+  - src/kernels/numeric/regula-falsi.ts
+  - algorithms/regula-falsi
+  - catalogue/entries/regula-falsi.md
+  - src/kernels/numeric/secant-method.ts
+  - algorithms/secant-method
+  - catalogue/entries/secant-method.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

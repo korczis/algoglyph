@@ -260,7 +260,7 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
 - **The host.** `src/mcp/host.ts` (entry `src/mcp/cli.ts`) reads standard input line by line and
   writes the lab's replies; `--self-test [manifest]` starts the file as a separate process, as a
   client would, and compares each reply's SHA-256 with the manifest's; `--version` names the build.
-  It needs Node 18 or newer and nothing else.
+  It needs Node.js `NODE_MAJOR` (src/mcp/manifest.ts) or newer and nothing else.
 - **Derived at build** (`scripts/lib/vite-install.mjs`, a plugin of the site's build, so the
   tested build is the deployed one): `mcp/algoglyph-mcp.mjs` (the host bundled into one file),
   `mcp/manifest.json` (`algoglyph.install/v1`: the revision, each file's URL, SHA-256 and size,
@@ -296,15 +296,19 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 - **Hero.** The value proposition, a primary call to action that copies the install line
   (`installCard`, `src/mcp/card.ts`: derived from the URL the page was served from) and a
   secondary one that opens the plate of the capability the install's self-test runs.
-- **Carousel** (`src/landing/carousel.ts`). One live plate per wing, preferring one that computes
-  with a capability, each drawn in the reader's browser by its own code from its poster seed (the
-  gallery's thumbnail queue). The slide shown runs its plate live through the wall's running-card
-  mechanism (`src/core/wall.ts`, one card): its still frame is the poster until the first frame,
-  a move to another slide frees the previous stage, leaving the home page frees it too, so at most
-  one plate runs. Previous/next buttons, a dot per slide, arrow keys, pause and play; it holds
-  while pointed at or focused, and for a reader who asked for reduced motion it neither plays nor
-  runs: every slide is a still frame, said to be one, until they press play or Run live. Every
-  slide is a link to its plate.
+- **Cinerama** (`src/ui/cinerama.ts`, ADR 0023; slides derived by `src/landing/carousel.ts`). One
+  live plate per wing, in the wings' order, preferring one that computes with a capability, shown
+  as a wide, gently curved strip: the centre screen runs the plate's own code (one stage, mounted
+  once the strip settles, paused off screen and under reduced motion, destroyed on every move),
+  its neighbours (two a side on a wide strip, one on a phone) are turned on a concave curve and
+  show their thumbnails. Every screen is a link to `#/p/<id>`; the caption badges the wing with its
+  live/total fraction from the catalogue model and links the plate, its code (`#/ide/<id>`) and
+  each MCP tool that covers it (`#/mcp?tool=`), or says plainly that none does. Previous/next
+  buttons, a dot per slide, arrow keys, Enter opens the centre plate, a full view fills the
+  viewport and Escape leaves it, pause and play; it holds while pointed at, focused or full, and
+  it does not play for a reader who asked for reduced motion until they press play. The same
+  component heads every node's page (`#/c/<wing>`, `#/c/<wing>/<shelf>`) with the node's live
+  plates in catalogue order.
 - **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
   Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
   is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
@@ -318,13 +322,15 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 
 `test/landing.test.ts` holds the modules (the demo's text against the WebAssembly runtime); the
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
-themes at both widths: the hero's copy, every carousel control and key, the shown slide's canvas
-changing between two samples a second apart, the next slide's plate replacing it (never two
-running), the slide opening its plate, reduced motion (a still frame until Run live), the demo's
-answer and the demo plate, with axe and overflow. Its `collection` section
-(`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and the current page at `#/`,
-then Collection, which opens `#/collection` with every entry and no hero, then Home again, and
-presses `G`.
+themes at both widths: the hero's copy, the cinerama (`scripts/lib/audit-cinerama.mjs`: slides
+equal to the catalogue's derivation, every screen a link to its plate, the centre canvas's pixels
+changing between frames, every control and key, the full view and Escape, a click opening the
+plate and nothing left running behind it), reduced motion, the demo's answer and the demo plate,
+with axe and overflow. The `wings` section judges the first wing's header cinerama the same way;
+`test/cinerama.test.ts` holds the strip's pure layout (which screens, how wide, the curve).
+Its `collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and
+the current page at `#/`, then Collection, which opens `#/collection` with every entry and no
+hero, then Home again, and presses `G`.
 
 ### Workflow: intent → plan → run
 
@@ -381,6 +387,9 @@ sentence to the normalised intent), `_plan` (intent and input to the validated D
 reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
 (`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
 `{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
+A fixture and a CSV are an `EdgeTable`, a typed graph a `WeightedDigraph`; a step's tool offers
+in its `inputSchema` only the kinds its port reads (`import-csv`: a fixture or a CSV; `dijkstra`
+and `astar`: a typed graph), and a test calls each step with every kind it offers.
 An export from the page carries the `_run` request (`request`). With the CSV embedded it runs as
 it stands; without, its input is a `{"kind":"reference","sha256":…}` that names the CSV by digest
 only, and to reproduce the run you replace it with `{"kind":"csv","text":…}` holding the same file.
@@ -402,12 +411,12 @@ registry is a tool in the page with no change here.
 | Part | Where |
 |------|-------|
 | Registration | `src/main.ts`, one line: only when `'modelContext' in document` does it import `src/webmcp/index.ts`; no other visitor loads the module or starts the worker |
-| Tools | `registerTools`: one `document.modelContext.registerTool` per `tools/list` entry with its native `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`, all under one `AbortSignal` (aborting it unregisters them) |
+| Tools | `registerTools`: one `document.modelContext.registerTool` per `tools/list` entry with its native `name`, `title`, `description`, `inputSchema`, `outputSchema` and `annotations`, all under one `AbortSignal` (aborting it unregisters them). WebMCP's `ToolAnnotations` keeps only `readOnlyHint`, `untrustedContentHint`, `consequentialHint` and `debugging`, so `webmcpAnnotations` adds them from MCP's hints (`openWorldHint` → `untrustedContentHint`, a destructive write → `consequentialHint`; `idempotentHint` has no counterpart). Chromium 158 gives an agent `title` on the `Tool`; `outputSchema` from Chrome 159 |
 | A call | `execute(input)` hands the input to the worker unchanged: the browser validates nothing and fills no default, the kernel validates on the path every interface shares; the result is `{ content: [{ type: 'text', text }], structuredContent, isError: false }`, or `{ content, isError: true }` for a refusal, the native `tools/call`'s shape and text |
 | Landing card | `index.html` `data-webmcp-section`: the tools from the build's manifest (`CATALOGUE.capabilities`), each linking to its plate; whether this browser offers WebMCP and how many tools registered (the `webmcp` event `register` dispatches) |
 | Origin trial | `config/webmcp.yaml` `origin_trial_token`, written by `scripts/lib/vite-webmcp.mjs` as `<meta http-equiv="origin-trial">` when set and not at all when empty |
 
-Where it runs: Chrome 149 and later and Edge 150 and later as an origin trial, and any Chromium
+Where it runs: the browsers `config/webmcp.yaml` lists under `trial`, as an origin trial, and any Chromium
 started with `--enable-features=WebMCP` (chrome://flags/#enable-webmcp-testing); Firefox and Safari
 have none. A visitor's Chrome offers the API to this origin only when the page carries a valid trial
 token, which is the owner's to register: at https://developer.chrome.com/origintrials/ open the
@@ -427,7 +436,9 @@ Proved against the native server, never against the page's own code:
   production job after every deploy). Its reference is the lab module the site serves, asked each
   line in Node as `algoglyph capabilities mcp` would be, and with `--native` the binary itself.
   `page.webmcp.tools()` lists exactly the server's tools; every example of every capability and
-  every fixture, through `page.webmcp.callTool`, gives the server's text byte for byte; the landing
+  every fixture, through `page.webmcp.callTool`, gives the server's text byte for byte;
+  `document.modelContext.getTools()` gives every tool the server's title and its hints in WebMCP
+  terms, and its output schema wherever the browser exposes one; the landing
   card lists the same names; a browser without the feature gets no tools and the card says so.
 
 ### MCP routes
@@ -543,7 +554,9 @@ and its sources, and every link and badge on the way is derived when the site is
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
   file whose header names its generator is derived, a tool file is derived by
   `scripts/lib/vite-mcp-routes.mjs`, a listing is WASM, the plate as the tab runs it is dynamic,
-  and a Lean 4 file is listed when one exists ("no proof yet" otherwise).
+  and a Lean 4 file is listed when one exists ("no proof yet" otherwise): the plate's
+  `algorithms/<id>/algorithm.lean`, highlighted by the Lean grammar and outlined by its theorems
+  (see Proofs below).
 - **The bar.** `virtual:code-docs` hands the page each plate's tools and non-default docs;
   `codeDocsBar` (`src/ide/links.ts`) turns them into the links on the plate page, or "Not
   callable via MCP yet" when no tool computes the plate.
@@ -560,6 +573,65 @@ and its sources, and every link and badge on the way is derived when the site is
 - **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
   and runs against production with `--url`.
+
+### Proofs
+
+Rule `project.lean-proofs`. An algorithm folder may hold `algorithm.lean`: a Lean 4 definition of
+the algorithm and theorems about it, under a header that lists what is proved and what is not.
+
+- **The build.** `lakefile.lean` at the root is a Lake package with one library whose one glob,
+  `Glob.submodules `algorithms`, takes every `.lean` file under `algorithms/` (the module
+  `algorithms.«euclid-gcd».algorithm` is `algorithms/euclid-gcd/algorithm.lean`), with
+  warnings as errors. `lean-toolchain` pins the compiler, which elan fetches; Lake's output is
+  the ignored `.lake/`. No dependency: the proofs use Lean's core library only.
+- **The gate.** `scripts/lean.mjs` refuses a running compiler other than the pin, scans each
+  file (comments and strings blanked by `scripts/lib/lean.mjs`) for `sorry`, `admit`, `axiom`,
+  `native_decide` and options that weaken the build, checks each header (a `# Title`, a
+  "Proved" list whose theorem names the file declares, a "Not proved" list that names
+  `algorithm.rhai`), builds, and runs a generated Lean program that asks `collectAxioms` about
+  every declaration of every proof module, refusing any axiom beyond `propext`,
+  `Classical.choice` and `Quot.sound`. `--check` stops before the build (the pre-commit hook);
+  `--negative-control` plants a `sorry` in a copy and requires each of the scan, the build and
+  the audit to refuse it, then takes an open goal off the list and puts a proved theorem on it,
+  and requires both refused.
+- **Open goals.** `config/lean-open-goals.yaml` lists the theorems stated and checked but not yet
+  proved (an explicit `sorry`), each with its reason; each is marked
+  `set_option warn.sorry false in` in its file and named in its "Not proved" list. The gate prints
+  them on every run, lets `sorryAx` stand behind them alone, and refuses an entry once its theorem
+  is proved, so the list only shrinks.
+- **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
+  equal, and every header says so. The README's list of proofs and their theorems is a derived
+  region from the same reading.
+
+### The terminal shell
+
+ADR 0024, rule `project.code-surfaces-use-the-shell`. Every code or Markdown surface of the page
+is one component, `src/ui/shell.ts` (DOM) over `src/ui/shell-model.ts` (pure):
+
+- **The pane.** A title bar with traffic-light dots, Theme and Maximise; tabs over files; a
+  terminal (`role="log"`) and a prompt. Flowbite Pro buttons, tabs and badges; the palette is CSS
+  variables on `.ag-shell` (`src/styles/app.css`), so a shell set to dark or light is that inside
+  a page of either theme (`auto` follows the page; Tailwind's dark variant yields to a light
+  shell). Maximise fills the viewport and Escape restores it; the tab, the theme and the
+  maximised state are `shell=<tab>.<theme>.max` in the host's route.
+- **Files.** Code highlighted by the IDE's grammars (`src/ide/languages.ts`: Rhai, Lean 4,
+  TypeScript, Rust, JSON, YAML, WAT, Markdown, shell), its lines numbered by CSS so a copy is the
+  source; Markdown rendered by `renderDoc` (the one renderer, its fences the shell's own
+  `codeBlockHtml`). A file's bar shows its derived provenance and `fileLinks`: each MCP tool and
+  its API route file, or "Not callable via MCP yet"; the docs; the IDE; the Smart Cell; GitHub.
+- **The prompt.** JSON (or `example`, `run`, `examples`, `open`, `theme`, `max`, `clear`, `help`)
+  runs on the shell's runner and prints the output highlighted with the run's check; ArrowUp and
+  ArrowDown walk the history. `rhaiRunner` runs a Rhai package in the lab module in a worker;
+  the MCP page's runner calls the chosen tool through `POST /mcp`.
+- **Where it is reused.** The IDE's run panel (its terminal runs the package as edited, Run goes
+  through it); the plate page's "Try it" (`src/ide/try.ts`) on every live plate a Rhai package
+  computes (`virtual:code-docs` `rhai`): the package's source and docs as tabs and a prompt; the
+  MCP page (`src/mcp-routes/page.ts`): request and response as tabs, the prompt calls the tool.
+  The static `codeBlock` frames the livebooks' values, prints and fences and the workflow screen.
+- **Enforced.** `test/ui-shell-boundary.test.ts` refuses a `<pre>`, a highlighter or renderer
+  call, `marked` or another highlighting or Markdown library outside the shell, by file and line,
+  with each exemption printed; the `ide` section of the browser gate drives the shell in all
+  three places at 390 and 1440 px in both themes.
 
 ## Pacing
 
@@ -601,7 +673,8 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |
 | `#/book`, `#/book/<id>`, `#/book/cell/<capability id>`, `#/book/new` | the livebooks: the index, a shipped document (`livebooks/<id>.livemd`), a one-cell livebook on a capability, a blank one (ADR 0015) |
 | `#/book/gist/<id>/<revision>?digest=sha256:<hex>` | one revision of a public gist, refused unless its text has that digest; a preview until trusted |
-| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor and a heading of a rendered document; every part optional |
+| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>&shell=<state>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor, a heading of a rendered document and its terminal's state; every part optional |
+| `…&shell=<tab>.<theme>.max` | the terminal shell's state on any page that hosts one (ADR 0024): `#/p/<id>` (its "Try it"), `#/ide/<id>`, `#/mcp`; each part optional, e.g. `shell=docs.light` |
 | `#/<collection>` and `#/<collection>/<vol>/<ch>` | a figure collection, or one chapter of it (ADR 0009) |
 | `#/<collection>/<vol>/<ch>/<fig>?seed=<n>&<key>=<value>` | a figure page: its plate with the figure's setup |
 
@@ -875,6 +948,8 @@ just readme                        # regenerate the README's derived regions
 just facts                         # no hand-typed counts, plate numbers or dangling links
 just facts-rs                      # the same gate, Rust port with the Rhai checks
 just test-rs                       # every crate's tests, the port's equivalence included
+just lean                          # the Lean 4 proofs: pin, scan, headers, build, axiom audit
+just lean check                    # the same without the build
 just verify                        # everything CI runs, in CI's order
 ```
 
@@ -895,4 +970,5 @@ just verify                        # everything CI runs, in CI's order
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | `project.plate-code-and-docs` | `test/ide-*.test.ts` (the derivation on a fixture tree and the repository, the wasm reader, the grammars, the bar, the linker, the renderer), the build's refusal of a tool it did not emit, the browser gate's `ide` section (every Rhai plate and one per wing: the bar, the docs, the bytes, the run) | verify, CI before every deploy, against production with `--url` |
+| `project.lean-proofs` | `scripts/lean.mjs` (the pin, the scan, the headers, `lake build` with warnings as errors, the `collectAxioms` audit) and its `--negative-control`; `test/lean-gate.test.ts`; the Lean grammar and outline tests; the browser gate's `ide` section opening each proof | pre-commit (`--check`), verify, CI's `Lean 4 proofs` job before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |

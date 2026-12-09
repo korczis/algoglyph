@@ -7,8 +7,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
-import { modelContext, register, registerTools, toolResult, workerHost, type ModelContext, type ToolHost } from '../src/webmcp';
-import { loadWebmcp, originTrialTags, webmcp } from '../scripts/lib/vite-webmcp.mjs';
+import {
+  modelContext, register, registerTools, toolResult, webmcpAnnotations, workerHost, type ModelContext, type ToolHost,
+} from '../src/webmcp';
+import { loadWebmcp, originTrialTags, TRIAL_PLACEHOLDER, trialText, webmcp } from '../scripts/lib/vite-webmcp.mjs';
 
 const manifest = JSON.parse(readFileSync('public/capabilities.json', 'utf8')) as {
   capabilities: { id: string; title: string; summary: string; contract_version: number; input_schema: unknown; output_schema: unknown }[];
@@ -52,7 +54,10 @@ describe('the tools the page registers', () => {
       expect(t.description).toBe(`${c.summary} Capability ${c.id} v${c.contract_version}.`);
       expect(t.inputSchema).toEqual(c.input_schema);
       expect(t.outputSchema).toEqual(c.output_schema);
-      expect(t.annotations).toEqual({ readOnlyHint: true, idempotentHint: true, openWorldHint: false });
+      // MCP's hints as the server lists them, and WebMCP's derived from them (#62)
+      expect(t.annotations).toEqual({
+        readOnlyHint: true, idempotentHint: true, openWorldHint: false, untrustedContentHint: false, consequentialHint: false,
+      });
     }
     expect(new Set(signals).size).toBe(1);
     expect(signals[0]).toBeInstanceOf(AbortSignal);
@@ -89,6 +94,17 @@ describe('the tools the page registers', () => {
     const empty = await tools.get('algoglyph_pathfinding_compare')!.execute(undefined);
     expect(empty.isError).toBe(true);
     expect(empty.content[0].text).toBe(lab.call('algoglyph_pathfinding_compare', {}).text);
+  });
+
+  it('carry MCP annotations in WebMCP terms, with MCP defaults for an absent hint', () => {
+    // MCP: openWorldHint and destructiveHint default to true, readOnlyHint to false
+    expect(webmcpAnnotations()).toEqual({ readOnlyHint: false, untrustedContentHint: true, consequentialHint: true });
+    expect(webmcpAnnotations({ readOnlyHint: true })).toEqual({ readOnlyHint: true, untrustedContentHint: true, consequentialHint: false });
+    expect(webmcpAnnotations({ destructiveHint: false, openWorldHint: false })).toEqual({
+      destructiveHint: false, openWorldHint: false, readOnlyHint: false, untrustedContentHint: false, consequentialHint: false,
+    });
+    // a read-only tool is never consequential, whatever destructiveHint says (MCP ignores it then)
+    expect(webmcpAnnotations({ readOnlyHint: true, destructiveHint: true }).consequentialHint).toBe(false);
   });
 
   it('turn a host result into the native result shape', () => {
@@ -175,13 +191,29 @@ describe('the worker and its client', () => {
   });
 });
 
+type Plugin = { configResolved: (c: { root: string }) => void; transformIndexHtml: (html: string) => { html: string; tags: unknown[] } };
+
 describe('the origin-trial token (config/webmcp.yaml)', () => {
   it('is empty in the repository, and an empty token writes no tag', () => {
     expect(loadWebmcp('.')).toMatchObject({ errors: [], token: '' });
     expect(originTrialTags('')).toEqual([]);
-    const plugin = webmcp() as unknown as { configResolved: (c: { root: string }) => void; transformIndexHtml: () => unknown };
+    const plugin = webmcp() as unknown as Plugin;
     plugin.configResolved({ root: process.cwd() });
-    expect(plugin.transformIndexHtml()).toEqual([]);
+    expect(plugin.transformIndexHtml('').tags).toEqual([]);
+  });
+
+  it('names the trial browsers once, and the page says them from there', () => {
+    const { trial } = loadWebmcp('.');
+    const text = trialText(trial);
+    expect(text).toBe(trial.map((t: { browser: string; from: number }) => `${t.browser} ${t.from} and later`).join(' and '));
+    const page = readFileSync('index.html', 'utf8');
+    expect(page).toContain(TRIAL_PLACEHOLDER);
+    expect(page).not.toContain(text);
+    const plugin = webmcp() as unknown as Plugin;
+    plugin.configResolved({ root: process.cwd() });
+    const out = plugin.transformIndexHtml(page).html;
+    expect(out).toContain(`origin trial in ${text};`);
+    expect(out).not.toContain(TRIAL_PLACEHOLDER);
   });
 
   it('writes one meta tag for a configured token and refuses a malformed file', () => {
@@ -193,18 +225,24 @@ describe('the origin-trial token (config/webmcp.yaml)', () => {
         writeFileSync(join(dir, 'config', 'webmcp.yaml'), text);
         return loadWebmcp(root);
       };
-      expect(at("version: 1\norigin_trial_token: 'QWJj+/0='\n")).toMatchObject({ errors: [], token: 'QWJj+/0=' });
+      const trial = 'trial:\n  - browser: Chrome\n    from: 1\n';
+      expect(at(`version: 1\norigin_trial_token: 'QWJj+/0='\n${trial}`)).toMatchObject({ errors: [], token: 'QWJj+/0=' });
       expect(originTrialTags('QWJj+/0=')).toEqual([
         { tag: 'meta', attrs: { 'http-equiv': 'origin-trial', content: 'QWJj+/0=' }, injectTo: 'head-prepend' },
       ]);
-      const plugin = webmcp() as unknown as { configResolved: (c: { root: string }) => void; transformIndexHtml: () => unknown };
+      const plugin = webmcp() as unknown as Plugin;
       plugin.configResolved({ root });
-      expect(plugin.transformIndexHtml()).toHaveLength(1);
+      expect(plugin.transformIndexHtml('in @WEBMCP_TRIAL@.')).toMatchObject({ html: 'in Chrome 1 and later.', tags: [{ tag: 'meta' }] });
       expect(at('version: 2\norigin_trial_token: 3\n').errors).toEqual([
         'config/webmcp.yaml: version must be 1', 'config/webmcp.yaml: origin_trial_token must be a string',
+        'config/webmcp.yaml: trial must list at least one browser',
       ]);
-      expect(at("version: 1\norigin_trial_token: '<script>'\n").errors).toEqual(['config/webmcp.yaml: origin_trial_token is not a base64 token']);
-      expect(() => plugin.transformIndexHtml()).toThrow(/webmcp: config\/webmcp.yaml: origin_trial_token is not a base64 token/);
+      expect(at("version: 1\ntrial:\n  - browser: ''\n    from: 1.5\n").errors).toEqual([
+        'config/webmcp.yaml: trial[0].browser must be a name', 'config/webmcp.yaml: trial[0].from must be a major version',
+      ]);
+      expect(at(`version: 1\norigin_trial_token: '<script>'\n${trial}`).errors).toEqual(['config/webmcp.yaml: origin_trial_token is not a base64 token']);
+      expect(() => plugin.transformIndexHtml('')).toThrow(/webmcp: config\/webmcp.yaml: origin_trial_token is not a base64 token/);
+      expect(at('version: [\n')).toMatchObject({ trial: [] });
       expect(at('version: [\n').errors[0]).toMatch(/^config\/webmcp.yaml: /);
       expect(loadWebmcp(join(dir, 'nowhere')).errors[0]).toMatch(/^config\/webmcp.yaml: ENOENT/);
     } finally {

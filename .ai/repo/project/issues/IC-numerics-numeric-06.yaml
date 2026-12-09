@@ -6,33 +6,33 @@ title: "Numbers and computation: batch 6, the numeric plates"
 slug: numbers-and-computation-batch-6-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: gauss-seidel, gmres, jacobi-iterative-method, successive-over-relaxation, elliptic-curve-double-and-add, montgomery-multiplication, quadratic-sieve, shamir-secret-sharing, gospers-hack, aaa-rational-approximation, aitken-delta-squared, bernstein-approximation, chebyshev-approximation, clenshaw-recurrence, lentz-continued-fractions, pade-approximant, remez-exchange, wynn-epsilon."
+objective: "Make live, each with its Rhai package: elliptic-curve-double-and-add, lenstra-ecm, montgomery-multiplication, pohlig-hellman, pollard-p-minus-1, quadratic-sieve, shamir-secret-sharing, combinatorial-number-system, gospers-hack, aaa-rational-approximation, aitken-delta-squared, bernstein-approximation, chebyshev-approximation, clenshaw-recurrence, lentz-continued-fractions, pade-approximant, remez-exchange, wynn-epsilon."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/numeric/gauss-seidel.ts
-  - algorithms/gauss-seidel
-  - catalogue/entries/gauss-seidel.md
-  - src/kernels/numeric/gmres.ts
-  - algorithms/gmres
-  - catalogue/entries/gmres.md
-  - src/kernels/numeric/jacobi-iterative-method.ts
-  - algorithms/jacobi-iterative-method
-  - catalogue/entries/jacobi-iterative-method.md
-  - src/kernels/numeric/successive-over-relaxation.ts
-  - algorithms/successive-over-relaxation
-  - catalogue/entries/successive-over-relaxation.md
   - src/kernels/numeric/elliptic-curve-double-and-add.ts
   - algorithms/elliptic-curve-double-and-add
   - catalogue/entries/elliptic-curve-double-and-add.md
+  - src/kernels/numeric/lenstra-ecm.ts
+  - algorithms/lenstra-ecm
+  - catalogue/entries/lenstra-ecm.md
   - src/kernels/numeric/montgomery-multiplication.ts
   - algorithms/montgomery-multiplication
   - catalogue/entries/montgomery-multiplication.md
+  - src/kernels/numeric/pohlig-hellman.ts
+  - algorithms/pohlig-hellman
+  - catalogue/entries/pohlig-hellman.md
+  - src/kernels/numeric/pollard-p-minus-1.ts
+  - algorithms/pollard-p-minus-1
+  - catalogue/entries/pollard-p-minus-1.md
   - src/kernels/numeric/quadratic-sieve.ts
   - algorithms/quadratic-sieve
   - catalogue/entries/quadratic-sieve.md
   - src/kernels/numeric/shamir-secret-sharing.ts
   - algorithms/shamir-secret-sharing
   - catalogue/entries/shamir-secret-sharing.md
+  - src/kernels/numeric/combinatorial-number-system.ts
+  - algorithms/combinatorial-number-system
+  - catalogue/entries/combinatorial-number-system.md
   - src/kernels/numeric/gospers-hack.ts
   - algorithms/gospers-hack
   - catalogue/entries/gospers-hack.md
@@ -67,7 +67,7 @@ depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

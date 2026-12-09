@@ -6,65 +6,71 @@ title: "Strings and text: batch 6, the string plates"
 slug: strings-and-text-batch-6-string-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: partition-filter, sellers-algorithm, ukkonen-cutoff, booth-least-rotation, crochemore-repetitions, duval-lyndon, fkm-de-bruijn, greedy-superstring, kolpakov-kucherov-runs, main-lorentz, manacher, liang-hyphenation, porter-stemmer, unicode-collation, unicode-normalisation, unigram-tokenisation, wordpiece."
+objective: "Make live, each with its Rhai package: dc3-skew, factor-oracle, fm-index, kasai-lcp, sa-is, suffix-array, suffix-automaton, banded-alignment, blast, center-star-alignment, fasta-search, four-russians-edit-distance, gotoh-affine-gap, needleman-wunsch, progressive-alignment, smith-waterman, agrep, chang-lawler-matching, landau-vishkin."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/string/partition-filter.ts
-  - algorithms/partition-filter
-  - catalogue/entries/partition-filter.md
-  - src/kernels/string/sellers-algorithm.ts
-  - algorithms/sellers-algorithm
-  - catalogue/entries/sellers-algorithm.md
-  - src/kernels/string/ukkonen-cutoff.ts
-  - algorithms/ukkonen-cutoff
-  - catalogue/entries/ukkonen-cutoff.md
-  - src/kernels/string/booth-least-rotation.ts
-  - algorithms/booth-least-rotation
-  - catalogue/entries/booth-least-rotation.md
-  - src/kernels/string/crochemore-repetitions.ts
-  - algorithms/crochemore-repetitions
-  - catalogue/entries/crochemore-repetitions.md
-  - src/kernels/string/duval-lyndon.ts
-  - algorithms/duval-lyndon
-  - catalogue/entries/duval-lyndon.md
-  - src/kernels/string/fkm-de-bruijn.ts
-  - algorithms/fkm-de-bruijn
-  - catalogue/entries/fkm-de-bruijn.md
-  - src/kernels/string/greedy-superstring.ts
-  - algorithms/greedy-superstring
-  - catalogue/entries/greedy-superstring.md
-  - src/kernels/string/kolpakov-kucherov-runs.ts
-  - algorithms/kolpakov-kucherov-runs
-  - catalogue/entries/kolpakov-kucherov-runs.md
-  - src/kernels/string/main-lorentz.ts
-  - algorithms/main-lorentz
-  - catalogue/entries/main-lorentz.md
-  - src/kernels/string/manacher.ts
-  - algorithms/manacher
-  - catalogue/entries/manacher.md
-  - src/kernels/string/liang-hyphenation.ts
-  - algorithms/liang-hyphenation
-  - catalogue/entries/liang-hyphenation.md
-  - src/kernels/string/porter-stemmer.ts
-  - algorithms/porter-stemmer
-  - catalogue/entries/porter-stemmer.md
-  - src/kernels/string/unicode-collation.ts
-  - algorithms/unicode-collation
-  - catalogue/entries/unicode-collation.md
-  - src/kernels/string/unicode-normalisation.ts
-  - algorithms/unicode-normalisation
-  - catalogue/entries/unicode-normalisation.md
-  - src/kernels/string/unigram-tokenisation.ts
-  - algorithms/unigram-tokenisation
-  - catalogue/entries/unigram-tokenisation.md
-  - src/kernels/string/wordpiece.ts
-  - algorithms/wordpiece
-  - catalogue/entries/wordpiece.md
+  - src/kernels/string/dc3-skew.ts
+  - algorithms/dc3-skew
+  - catalogue/entries/dc3-skew.md
+  - src/kernels/string/factor-oracle.ts
+  - algorithms/factor-oracle
+  - catalogue/entries/factor-oracle.md
+  - src/kernels/string/fm-index.ts
+  - algorithms/fm-index
+  - catalogue/entries/fm-index.md
+  - src/kernels/string/kasai-lcp.ts
+  - algorithms/kasai-lcp
+  - catalogue/entries/kasai-lcp.md
+  - src/kernels/string/sa-is.ts
+  - algorithms/sa-is
+  - catalogue/entries/sa-is.md
+  - src/kernels/string/suffix-array.ts
+  - algorithms/suffix-array
+  - catalogue/entries/suffix-array.md
+  - src/kernels/string/suffix-automaton.ts
+  - algorithms/suffix-automaton
+  - catalogue/entries/suffix-automaton.md
+  - src/kernels/string/banded-alignment.ts
+  - algorithms/banded-alignment
+  - catalogue/entries/banded-alignment.md
+  - src/kernels/string/blast.ts
+  - algorithms/blast
+  - catalogue/entries/blast.md
+  - src/kernels/string/center-star-alignment.ts
+  - algorithms/center-star-alignment
+  - catalogue/entries/center-star-alignment.md
+  - src/kernels/string/fasta-search.ts
+  - algorithms/fasta-search
+  - catalogue/entries/fasta-search.md
+  - src/kernels/string/four-russians-edit-distance.ts
+  - algorithms/four-russians-edit-distance
+  - catalogue/entries/four-russians-edit-distance.md
+  - src/kernels/string/gotoh-affine-gap.ts
+  - algorithms/gotoh-affine-gap
+  - catalogue/entries/gotoh-affine-gap.md
+  - src/kernels/string/needleman-wunsch.ts
+  - algorithms/needleman-wunsch
+  - catalogue/entries/needleman-wunsch.md
+  - src/kernels/string/progressive-alignment.ts
+  - algorithms/progressive-alignment
+  - catalogue/entries/progressive-alignment.md
+  - src/kernels/string/smith-waterman.ts
+  - algorithms/smith-waterman
+  - catalogue/entries/smith-waterman.md
+  - src/kernels/string/agrep.ts
+  - algorithms/agrep
+  - catalogue/entries/agrep.md
+  - src/kernels/string/chang-lawler-matching.ts
+  - algorithms/chang-lawler-matching
+  - catalogue/entries/chang-lawler-matching.md
+  - src/kernels/string/landau-vishkin.ts
+  - algorithms/landau-vishkin
+  - catalogue/entries/landau-vishkin.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
   - Its readouts are counted from its own run and its harness tests compare with an independent reference.
-  - Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, with its proof or an explicit sorry named in the evidence; both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly).
+  - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
   - Its front matter cites real sources and reaches the documented maturity profile (ADR 0006 §4).
   - npm run verify passes.
 validation:

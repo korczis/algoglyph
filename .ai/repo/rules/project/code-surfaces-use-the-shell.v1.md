@@ -1,0 +1,59 @@
+---
+id: project.code-surfaces-use-the-shell
+version: 1
+kind: rule
+title: Every code or Markdown surface is the terminal shell
+description: Code and Markdown are shown only through src/ui/shell.ts (the interactive shell) or its static block, highlighted by the IDE's grammars and rendered by the one Markdown renderer; a second implementation is refused by file and line, and the shell is proven live in the browser wherever it is reused.
+statement: Show code or Markdown only through src/ui/shell.ts (mountShell, codeBlock, renderDoc) and src/ui/shell-model.ts (codeBlockHtml); never make a <pre>, call highlightToHtml or renderMarkdown, or import marked or another highlighting or Markdown library outside them; keep test/ui-shell-boundary.test.ts and the browser gate's ide section (the shell on the plate page, in the IDE and on the MCP page) green in verify and in CI before every deploy.
+status: active
+class: blocking
+depends_on: [project.plate-code-and-docs@1, project.ui-quality-gate@1, project.derived-facts@1]
+tags: [ui, ide, docs, mcp, provenance]
+---
+
+# Rationale
+
+The owner asked, on 2026-12-09, for one sleek terminal-shell component, functional and reused,
+through which derived, dynamic and generic code connects to the IDE, the API and MCP, with
+Markdown and highlighting of top quality, and for it to be enforced (ADR 0024). A second code
+surface fails quietly: unhighlighted, unlinked, without the provenance badge, in the page's
+theme only, and nothing runs in it.
+
+# Required behaviour
+
+- **One component.** `src/ui/shell.ts` and `src/ui/shell-model.ts` are the only code that makes a
+  `<pre>`, calls `highlightToHtml`, or renders Markdown for a reader (`renderDoc`); the grammars
+  stay in `src/ide/languages.ts` and the renderer in `src/ide/markdown.ts`, whose fences are the
+  shell's `codeBlockHtml`.
+- **No second library.** No highlighting or Markdown library beside `marked` and the CodeMirror
+  grammars, in `package.json` or imported in `src/`.
+- **Reused.** The IDE (`src/ide/page.ts`), the plate page (`src/ide/try.ts`) and the MCP page
+  (`src/mcp-routes/page.ts`) mount the shell; the livebooks and the workflow screen use its block.
+- **Interactive and derived.** A shell with a runner runs what is typed at its prompt, shows the
+  output highlighted with the check, and keeps a history; a file tab shows the provenance and the
+  links (`fileLinks`) the build derived, never typed per plate.
+- **Its state in the link.** Tab, theme and maximised state are `shell=<tab>.<theme>.max` in the
+  host's route; Escape restores a maximised shell without leaving the page.
+- **Exemptions** are `{path, what, count, because}` in `test/ui-shell-boundary.test.ts`, printed
+  on every run; a finding beyond an exemption's count is refused.
+
+# Failure behaviour
+
+A `<pre>`, a highlighter or Markdown call or a library outside the shell fails the unit suite. A
+shell that does not mount, a prompt that does not run or whose output differs from the tool's
+reference, a check not passed, a history that does not recall, a tab not highlighted or not
+rendered, a provenance or link that differs from the record, a theme toggle that changes no colour
+or is not in the link, a maximised shell that does not fill the viewport or that Escape does not
+restore, an axe violation or an overflow fails the browser gate, and the deploy waits for it.
+
+# Verification
+
+- `test/ui-shell-boundary.test.ts`: the scan of `src/` and `index.html`, the dependencies, the
+  three mounts and the block's users, and the negative controls (a planted `<pre>`, highlighter,
+  renderer call, `marked` import, library import and an exemption exceeded are each refused).
+- `test/ui-shell-model.test.ts`: the state in the link, the block, the links, the prompt's grammar
+  and history, the status line, and the Lean 4 and shell grammars.
+- `node scripts/audit-ui.mjs --only ide` (in `scripts/verify-all.sh` and CI's browser gate,
+  `--url https://korczis.github.io/algoglyph/` after a deploy): the shell on every sampled Rhai
+  plate's page, in the IDE and on the MCP page, at 390 and 1440 px in both themes, as
+  `scripts/lib/audit-ide.mjs` describes.
