@@ -196,10 +196,10 @@
       }
     },
     "legacy-planned": {
-      "total": 1653,
+      "total": 1773,
       "dimensions": {
         "catalogue": {
-          "real": 1653,
+          "real": 1773,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -208,79 +208,79 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "tests": {
           "real": 1,
           "partial": 0,
           "missing": 0,
-          "n/a": 1652
+          "n/a": 1772
         },
         "pedagogy": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "doc-en": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 1653,
+          "missing": 1773,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "visualization": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "smart-cell": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1653
+          "n/a": 1773
         }
       }
     }

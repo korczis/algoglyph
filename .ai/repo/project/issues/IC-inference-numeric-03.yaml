@@ -6,9 +6,21 @@ title: "Evidence and decisions: batch 3, the numeric plates"
 slug: evidence-and-decisions-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: ahp, data-envelopment-analysis, epsilon-constraint, goal-programming, maut, promethee, vikor, delta-method, jackknife, peaks-over-threshold, polynomial-chaos, wilson-score-interval, bass-diffusion, alpha-beta-filter, baum-welch, expectation-maximisation, extended-kalman-filter, hmm-forward-backward."
+objective: "Make live, each with its Rhai package: inverse-probability-weighting, partial-dependence, propensity-score-matching, synthetic-control, ahp, data-envelopment-analysis, epsilon-constraint, goal-programming, maut, promethee, vikor, delta-method, hpd-interval, jackknife, peaks-over-threshold, polynomial-chaos, wilson-score-interval, bass-diffusion."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/inverse-probability-weighting.ts
+  - algorithms/inverse-probability-weighting
+  - catalogue/entries/inverse-probability-weighting.md
+  - src/kernels/numeric/partial-dependence.ts
+  - algorithms/partial-dependence
+  - catalogue/entries/partial-dependence.md
+  - src/kernels/numeric/propensity-score-matching.ts
+  - algorithms/propensity-score-matching
+  - catalogue/entries/propensity-score-matching.md
+  - src/kernels/numeric/synthetic-control.ts
+  - algorithms/synthetic-control
+  - catalogue/entries/synthetic-control.md
   - src/kernels/numeric/ahp.ts
   - algorithms/ahp
   - catalogue/entries/ahp.md
@@ -33,6 +45,9 @@ scope:
   - src/kernels/numeric/delta-method.ts
   - algorithms/delta-method
   - catalogue/entries/delta-method.md
+  - src/kernels/numeric/hpd-interval.ts
+  - algorithms/hpd-interval
+  - catalogue/entries/hpd-interval.md
   - src/kernels/numeric/jackknife.ts
   - algorithms/jackknife
   - catalogue/entries/jackknife.md
@@ -48,21 +63,6 @@ scope:
   - src/kernels/numeric/bass-diffusion.ts
   - algorithms/bass-diffusion
   - catalogue/entries/bass-diffusion.md
-  - src/kernels/numeric/alpha-beta-filter.ts
-  - algorithms/alpha-beta-filter
-  - catalogue/entries/alpha-beta-filter.md
-  - src/kernels/numeric/baum-welch.ts
-  - algorithms/baum-welch
-  - catalogue/entries/baum-welch.md
-  - src/kernels/numeric/expectation-maximisation.ts
-  - algorithms/expectation-maximisation
-  - catalogue/entries/expectation-maximisation.md
-  - src/kernels/numeric/extended-kalman-filter.ts
-  - algorithms/extended-kalman-filter
-  - catalogue/entries/extended-kalman-filter.md
-  - src/kernels/numeric/hmm-forward-backward.ts
-  - algorithms/hmm-forward-backward
-  - catalogue/entries/hmm-forward-backward.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

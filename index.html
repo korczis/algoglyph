@@ -133,6 +133,13 @@
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="capabilities.length"></span>
             </a>
           </li>
+          <li>
+            <a href="#/sources" data-nav-sources class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'sources' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'sources' ? 'page' : null">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Sources</span>
+              <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="sourcesCount"></span>
+            </a>
+          </li>
           <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
           <template x-for="f in facets" :key="'facet-' + f.id">
             <li>
@@ -568,6 +575,34 @@
               </dl>
             </section>
 
+            <!-- Sources (ADR 0028): the cited works and, for an inventoried one, how much of each chapter is live; derived from the inventories -->
+            <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="sources-home-title" data-sources-home>
+              <div class="items-end justify-between gap-4 mb-4 sm:flex">
+                <div class="max-w-3xl">
+                  <h2 id="sources-home-title" class="mb-1 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Works behind the plates</h2>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">An inventory lists a work's algorithms by chapter and section, each one a catalogue entry; its citations, counts and this page are derived from it.</p>
+                </div>
+                <a href="#/sources" class="inline-flex items-center justify-center px-4 py-2 mt-3 text-sm font-medium text-center text-white rounded-lg shrink-0 sm:mt-0 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800" x-text="'All ' + sourcesCount + ' sources'"></a>
+              </div>
+              <div class="grid gap-4 lg:grid-cols-2">
+                <template x-for="w in sourcesHome" :key="'home-source-' + w.id">
+                  <div class="min-w-0 p-4 border border-gray-200 rounded-lg dark:border-gray-700" :data-source-home="w.id">
+                    <h3 class="text-base font-semibold text-gray-900 dark:text-white"><a :href="w.href" class="hover:underline" x-text="w.title"></a></h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-300" x-text="[w.author, w.year].filter(Boolean).join(' · ')"></p>
+                    <p class="mt-1 text-sm text-gray-900 dark:text-white" x-text="w.live + ' of ' + w.cited + ' entries live, ' + w.planned + ' planned'"></p>
+                    <div class="grid grid-cols-7 gap-1 mt-3 sm:grid-cols-14" x-show="w.chapters.length">
+                      <template x-for="c in w.chapters" :key="'home-ch-' + w.id + c.n">
+                        <a :href="c.href" :data-source-home-chapter="c.n" :title="c.title + ': ' + c.live + ' of ' + c.total + ' live'" :aria-label="'Chapter ' + c.n + ', ' + c.title + ': ' + c.live + ' of ' + c.total + ' live'" class="block p-1 text-center rounded-sm ring-1 ring-gray-200 hover:ring-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:ring-gray-700">
+                          <span class="block text-xs font-medium text-gray-900 dark:text-white" x-text="c.n"></span>
+                          <span class="block h-1.5 mt-0.5 bg-gray-200 rounded-full dark:bg-gray-700"><span class="block h-1.5 rounded-full bg-primary-700 dark:bg-primary-500" :style="'width:' + c.pct + '%'"></span></span>
+                        </a>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </section>
+
             <!-- Facets: each a section across the wings with a preview of every plate in it -->
             <template x-for="f in facets" :key="'home-facet-' + f.id">
               <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" :aria-labelledby="'facet-title-' + f.id" :data-facet-home="f.id">
@@ -804,6 +839,11 @@
         <div id="mcp-host" data-mcp-host></div>
       </section>
 
+      <!-- The Sources page (src/sources, ADR 0028): the cited works and, per work, its chapters and algorithms -->
+      <section x-show="view === 'sources'" x-cloak aria-label="Sources" data-sources-page>
+        <div id="sources-host" data-sources-host></div>
+      </section>
+
       <!-- The algorithm graph (src/contract/graph-page.ts, ADR 0032): a graph code, checked and run in the lab module -->
       <section x-show="view === 'graph'" x-cloak aria-labelledby="graph-title" data-graph-page>
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
@@ -975,8 +1015,8 @@
                 </div>
                 <div x-show="current.sources.length">
                   <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
-                  <template x-for="s in current.sources" :key="'ps' + s.id">
-                    <dd class="text-gray-900 dark:text-white"><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><cite x-text="sourceTitle(s.id)"></cite><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                  <template x-for="s in current.sources" :key="'ps' + s.id + (s.ref || '')">
+                    <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                   </template>
                 </div>
                 <div>
@@ -1445,8 +1485,8 @@
                   </div>
                   <div x-show="current.sources.length">
                     <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
-                    <template x-for="s in current.sources" :key="'s' + s.id">
-                      <dd class="text-gray-900 dark:text-white"><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><cite x-text="sourceTitle(s.id)"></cite><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                    <template x-for="s in current.sources" :key="'s' + s.id + (s.ref || '')">
+                      <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                     </template>
                   </div>
                   <div>
