@@ -157,7 +157,61 @@ export function manifestErrors(ctx, m) {
 
 // ---- conformance --------------------------------------------------------------------------
 
-/** Where a part of `id` lived before its folder, expanded; a template may end in -*.test.ts. */
+/** Whether `path` is what template `t` names for id `x` (`*` one or more characters). */
+function namesFor(t, x, path) {
+  const [head, tail = null] = t.replaceAll('{id}', x).split('*');
+  return tail === null ? path === head : path.startsWith(head) && path.endsWith(tail) && path.length > head.length + tail.length;
+}
+
+/**
+ * The files a part owns by what they import (`owned_by_imports` in the schema), by owner id: a
+ * file under `under` (not under `except`) whose relative imports name the code of exactly one
+ * algorithm (a legacy path of an implementation part, or its folder), at least once its legacy
+ * directory, which migrate moves, and which quotes no other catalogue id as a string. A file a
+ * legacy template already names for some id is that id's, never inferred. Read once per context
+ * and part.
+ */
+function ownedByImports(ctx, part, spec) {
+  ctx.owned ??= {};
+  if (ctx.owned[part]) return ctx.owned[part];
+  const { under, except = [] } = spec.owned_by_imports;
+  const code = Object.values(ctx.schema.parts).filter((s) => s.implementation).flatMap((s) => s.legacy ?? [])
+    .filter((t) => t.includes('{id}') && !t.includes('{kernel}'))
+    .map((t) => ({ dir: t.endsWith('/'), re: new RegExp(`^${escape(t.replace(/\.ts$/, '')).replace('\\{id\\}', '([^/]+?)').replaceAll('\\{engine\\}', '[^/]+')}${t.endsWith('/') ? '' : '(?:\\.ts)?$'}`) }));
+  code.push({ dir: false, re: new RegExp(`^${escape(ALGORITHMS)}/([^/]+)/`) });
+  const owned = new Map();
+  for (const rel of filesUnder(join(ctx.root, under))) {
+    const file = posix.join(under, rel);
+    if (!file.endsWith(spec.suffix ?? '') || except.some((e) => file.startsWith(e))) continue;
+    if ((spec.legacy ?? []).some((t) => [...ctx.ids].some((x) => namesFor(t, x, file)))) continue;
+    const owners = new Set();
+    const fromDir = new Set();
+    const text = readFileSync(join(ctx.root, file), 'utf8');
+    for (const re of SPECIFIERS) {
+      for (const [, , s] of text.matchAll(re)) {
+        if (s.includes('*')) continue;
+        const target = posix.normalize(posix.join(posix.dirname(file), s.replace(/\?.*$/, '')));
+        for (const c of code) {
+          const x = target.match(c.re)?.[1];
+          if (!x || !ctx.ids.has(x)) continue;
+          owners.add(x);
+          if (c.dir) fromDir.add(x);
+        }
+      }
+    }
+    // a shelf's test lists its algorithms by id (const IDS = ['a', 'b']): each named one is an owner
+    for (const [, , lit] of text.matchAll(/(['"`])([a-z0-9][a-z0-9-]*)\1/g)) if (ctx.ids.has(lit)) owners.add(lit);
+    const [x] = owners;
+    if (owners.size === 1 && fromDir.has(x)) owned.set(x, [...(owned.get(x) ?? []), file]);
+  }
+  ctx.owned[part] = owned;
+  return owned;
+}
+
+/**
+ * Where a part of `id` lived before its folder, expanded (a template may end in -*.test.ts),
+ * then the files the part owns by their imports, shallow ones first.
+ */
 function legacyFiles(ctx, id, engine) {
   const out = [];
   const kernel = ctx.model.sidecar?.[id]?.kernel;
@@ -178,6 +232,11 @@ function legacyFiles(ctx, id, engine) {
         if (longer.some((x) => f === `${x}${tail}` || f.startsWith(`${x}-`))) continue;
         out.push({ part, path: `${dir}/${f}` });
       }
+    }
+    if (spec.owned_by_imports) {
+      const depth = (p) => p.split('/').length;
+      const found = [...(ownedByImports(ctx, part, spec).get(id) ?? [])].sort((a, b) => depth(a) - depth(b) || (a < b ? -1 : a > b ? 1 : 0));
+      for (const path of found) out.push({ part, path });
     }
   }
   return out;
@@ -320,8 +379,15 @@ export function scaffold(root, id, { title, taxonomy, engine }) {
 
 const CODE = /\.(ts|mts|mjs|js)$/;
 const TEXT = /\.(ts|mts|mjs|js|md|yaml|yml|json|rs|sh|toml|txt)$|^justfile$/;
-// a relative module specifier in an import, a dynamic import, vi.mock or import.meta.glob
-const SPECIFIER = /((?:from|import)\s*\(?\s*|vi\.mock\(\s*|import\.meta\.glob(?:<[^>]*>)?\(\s*)(['"])(\.{1,2}\/[^'"]*)\2/g;
+// A relative path a file resolves against its own place: a module specifier (an import, a
+// re-export, a dynamic import, vitest's module mocks and imports, require, import.meta.glob) or a
+// URL built on import.meta.url. Each is rebased the same way when its file moves. The lead is a
+// lookbehind, so a specifier inside another's type argument (vi.importActual<typeof
+// import('./a')>('./a')) is found as well.
+const SPECIFIERS = [
+  /(?<=(?:\bfrom|\bimport)\s*\(?\s*|\bvi\.(?:mock|doMock|unmock|doUnmock|importActual|importMock)(?:<[^>]*>)?\(\s*|\brequire(?:\.resolve)?\(\s*|import\.meta\.glob(?:<[^>]*>)?\(\s*)(['"])(\.{1,2}\/[^'"]*)\1/g,
+  /(?<=\bnew\s+URL\(\s*)(['"])(\.{1,2}\/[^'"]*)\1(?=\s*,\s*import\.meta\.url\b)/g,
+];
 
 /** The moves of one id: [{ from, to }] (files), and the directory prefixes they move. */
 export function migrationPlan(ctx, id) {
@@ -331,7 +397,13 @@ export function migrationPlan(ctx, id) {
   const prefixes = [];
   for (const { part, path } of legacyFiles(ctx, id, entry.engine)) {
     if (part === 'readme') moves.push({ from: path, to: `${ALGORITHMS}/${id}/README.md` });
-    else if (part === 'tests') moves.push({ from: path, to: `${ALGORITHMS}/${id}/tests/${posix.basename(path)}` });
+    else if (part === 'tests') {
+      // test/hot-loops/<id>.test.ts beside test/<id>.test.ts keeps its directory in its name
+      const base = posix.basename(path);
+      const taken = (n) => moves.some((m) => m.to === `${ALGORITHMS}/${id}/tests/${n}`) || existsSync(join(ctx.root, ALGORITHMS, id, 'tests', n));
+      const name = taken(base) ? `${posix.dirname(path).replace(/^test\//, '').replaceAll('/', '-')}-${base}` : base;
+      moves.push({ from: path, to: `${ALGORITHMS}/${id}/tests/${name}` });
+    }
     else if (part === 'plate' && path.endsWith('/')) {
       prefixes.push({ from: path, to: `${ALGORITHMS}/${id}/plate/` });
       for (const f of filesUnder(join(ctx.root, path))) moves.push({ from: `${path}${f}`, to: `${ALGORITHMS}/${id}/plate/${f}` });
@@ -365,13 +437,14 @@ const relSpec = (fromFile, target) => {
 
 /** A file's text with its relative specifiers rewritten for its new place and the moved files. */
 export function rewriteSpecifiers(plan, oldFile, newFile, text) {
-  return text.replace(SPECIFIER, (all, lead, q, raw) => {
+  const rebase = (all, q, raw) => {
     const [spec, query] = [raw.replace(/\?.*$/, ''), raw.includes('?') ? raw.slice(raw.indexOf('?')) : ''];
     const target = posix.normalize(posix.join(posix.dirname(oldFile), spec));
     const moved = mapTarget(plan, target) ?? target;
     if (oldFile === newFile && moved === target) return all;
-    return `${lead}${q}${relSpec(newFile, moved)}${spec.endsWith('/') ? '/' : ''}${query}${q}`;
-  });
+    return `${q}${relSpec(newFile, moved)}${spec.endsWith('/') ? '/' : ''}${query}${q}`;
+  };
+  return SPECIFIERS.reduce((out, re) => out.replace(re, rebase), text);
 }
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -524,7 +597,7 @@ export function schemaDoc(root) {
     '',
     '| Part | Path | Required for | Before the folder | What it is |',
     '|---|---|---|---|---|',
-    ...Object.entries(schema.parts).map(([p, s]) => `| ${p} | \`${s.path}${s.kind === 'dir' ? '/' : ''}\` | ${(s.required ?? []).join(', ') || 'optional'}${s.implementation ? ' (one implementation part for live)' : ''} | ${(s.legacy ?? []).map((l) => `\`${l}\``).join(', ')} | ${cell(s.doc)} |`),
+    ...Object.entries(schema.parts).map(([p, s]) => `| ${p} | \`${s.path}${s.kind === 'dir' ? '/' : ''}\` | ${(s.required ?? []).join(', ') || 'optional'}${s.implementation ? ' (one implementation part for live)' : ''} | ${[...(s.legacy ?? []).map((l) => `\`${l}\``), ...(s.owned_by_imports ? [`a file under \`${s.owned_by_imports.under}\` owned by its imports`] : [])].join(', ')} | ${cell(s.doc)} |`),
     '',
     '## `algorithm.toml`',
     '',

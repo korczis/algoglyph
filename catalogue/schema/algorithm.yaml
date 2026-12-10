@@ -65,8 +65,9 @@ parts:
     kind: dir
     suffix: .test.ts
     required: [live]
-    legacy: ['test/{id}.test.ts', 'test/{id}-*.test.ts']
-    doc: Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science).
+    legacy: ['test/{id}.test.ts', 'test/{id}-*.test.ts', 'test/plate-{id}.test.ts']
+    owned_by_imports: { under: test/, except: [test/fixtures/, test/support/, test/setup/] }
+    doc: Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). A test elsewhere under test/ whose relative imports name the code of this algorithm alone, its old plate directory among them, and which quotes no other catalogue id, is its test too (`owned_by_imports`), and migrate moves it here.
   benches:
     path: benches
     kind: dir

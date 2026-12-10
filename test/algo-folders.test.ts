@@ -312,7 +312,8 @@ describe('migrate', () => {
     'src/plates/m/s.glsl': 'void main() {}\n',
     'test/support/oracle.ts': 'export const oracle = 3;\n',
     'test/m.test.ts': "import plate from '../src/plates/m/plate';\nimport { oracle } from './support/oracle';\nimport { it } from 'vitest';\nit('m', () => { void plate; void oracle; void readFile('src/plates/m/local.ts'); });\nconst readFile = (p: string) => p;\n",
-    'test/other.test.ts': "import { local } from '../src/plates/m/local.ts';\nexport const lazy = () => import('../src/plates/m/plate');\nvoid local;\n",
+    // a module that stays and imports the moved files (a test importing them alone would move)
+    'src/other.ts': "import { local } from './plates/m/local.ts';\nexport const lazy = () => import('./plates/m/plate');\nvoid local;\n",
     'docs/notes.md': 'See `src/plates/m/plate.ts`, `catalogue/entries/m.md` and src/plates/m, not src/plates/m-two.\n',
     'public/capabilities.json': '{"capabilities":[],"note":"src/plates/m/"}\n',
   };
@@ -336,8 +337,8 @@ describe('migrate', () => {
     expect(read('algorithms/m/tests/m.test.ts')).toContain("import plate from '../plate/plate'");
     expect(read('algorithms/m/tests/m.test.ts')).toContain("from '../../../test/support/oracle'");
     expect(read('algorithms/m/tests/m.test.ts')).toContain("readFile('algorithms/m/plate/local.ts')");
-    expect(read('test/other.test.ts')).toContain("from '../algorithms/m/plate/local.ts'");
-    expect(read('test/other.test.ts')).toContain("import('../algorithms/m/plate/plate')");
+    expect(read('src/other.ts')).toContain("from '../algorithms/m/plate/local.ts'");
+    expect(read('src/other.ts')).toContain("import('../algorithms/m/plate/plate')");
     expect(read('docs/notes.md')).toBe('See `algorithms/m/plate/plate.ts`, `algorithms/m/README.md` and algorithms/m/plate, not src/plates/m-two.\n');
     expect(read('public/capabilities.json')).toContain('src/plates/m/');
     expect(git(root, 'status', '--short')).toMatch(/R {2}src\/plates\/m\/plate\.ts -> algorithms\/m\/plate\/plate\.ts/);
@@ -349,13 +350,13 @@ describe('migrate', () => {
   it('plans without moving on a dry run, and refuses what an open branch changes', () => {
     const root = repo(files);
     const dry = algo.migrate(root, 'm', { dryRun: true });
-    expect(dry.edits).toEqual(['docs/notes.md', 'algorithms/m/plate/plate.ts', 'algorithms/m/tests/m.test.ts', 'test/other.test.ts']);
+    expect(dry.edits).toEqual(['docs/notes.md', 'src/other.ts', 'algorithms/m/plate/plate.ts', 'algorithms/m/tests/m.test.ts']);
     expect(existsSync(join(root, 'src/plates/m/plate.ts'))).toBe(true);
     git(root, 'checkout', '-qb', 'train');
-    writeFileSync(join(root, 'test/other.test.ts'), '// changed on the train\n');
+    writeFileSync(join(root, 'src/other.ts'), '// changed on the train\n');
     git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'train');
     git(root, 'checkout', '-q', 'main');
-    expect(() => algo.migrate(root, 'm', { guard: ['train'] })).toThrow(/an open branch changes 1 file\(s\) it would move or conflicts with its edits:\n {2}test\/other\.test\.ts \(conflicts with train\)/);
+    expect(() => algo.migrate(root, 'm', { guard: ['train'] })).toThrow(/an open branch changes 1 file\(s\) it would move or conflicts with its edits:\n {2}src\/other\.ts \(conflicts with train\)/);
     expect(existsSync(join(root, 'src/plates/m/plate.ts'))).toBe(true);
     expect(() => algo.migrate(root, 'nope')).toThrow(/nope is not a catalogue entry/);
   });
@@ -395,6 +396,118 @@ describe('migrate', () => {
     const text = readFileSync(join(root, 'algorithms/k/README.md'), 'utf8');
     expect(text).toBe(`${ENTRY('k', 'live', 'graph').trimEnd()}\n\n${REGION_BEGIN}\n\n## Parameters\n\n| a | b |\n\n${REGION_END}\n`);
     expect(algo.loadContext(root).model.entries.find((e: { id: string }) => e.id === 'k').notes).toEqual(['Reading notes, so a live entry has them.']);
+  });
+
+  it('moves a test named test/plate-<id>.test.ts into tests/, and names it scattered until then', () => {
+    const root = repo({
+      'catalogue/entries/p.md': ENTRY('p'),
+      'src/plates/p/plate.ts': "export default { id: 'p', mode: '2d' };\n",
+      'test/plate-p.test.ts': "import plate from '../src/plates/p/plate';\nimport { it } from 'vitest';\nit('p', () => { void plate; });\n",
+      'test/plate-p-two.test.ts': "import { it } from 'vitest';\nit('not p', () => {});\n",
+    });
+    expect(algo.checkOne(algo.loadContext(root), 'p').scattered).toContainEqual({ part: 'tests', path: 'test/plate-p.test.ts' });
+    const r = algo.migrate(root, 'p');
+    expect(r.moves).toContainEqual({ from: 'test/plate-p.test.ts', to: 'algorithms/p/tests/plate-p.test.ts' });
+    expect(r.moves.map((m: { from: string }) => m.from)).not.toContain('test/plate-p-two.test.ts');
+    expect(readFileSync(join(root, 'algorithms/p/tests/plate-p.test.ts'), 'utf8')).toContain("import plate from '../plate/plate'");
+    expect(algo.checkOne(algo.loadContext(root), 'p')).toMatchObject({ conform: true, scattered: [] });
+  });
+
+  it('moves a test owned by its imports, never a shared one, and keeps a deeper one\'s directory in its name', () => {
+    const plate = "export default { id: 'o', mode: '2d' };\n";
+    const root = repo({
+      'catalogue/entries/o.md': ENTRY('o'),
+      'catalogue/entries/q.md': ENTRY('q'),
+      'catalogue/entries/k.md': ENTRY('k', 'live', 'array'),
+      'src/plates/o/plate.ts': plate,
+      'src/plates/o/sim.ts': 'export const sim = 1;\n',
+      'src/plates/q/plate.ts': plate.replace("'o'", "'q'"),
+      'src/kernels/array/k.ts': 'export const kernel = 1;\n',
+      'src/core/pace.ts': 'export const pace = 1;\n',
+      // owned: imports o's plate directory and nothing of another algorithm
+      'test/sim.test.ts': "import { sim } from '../src/plates/o/sim';\nimport { pace } from '../src/core/pace';\nimport { it } from 'vitest';\nit('o', () => { void sim; void pace; void 'o'; });\n",
+      'test/hot-loops/o.test.ts': "import { sim } from '../../src/plates/o/sim';\nimport { it } from 'vitest';\nit('o', () => { void sim; });\n",
+      'test/o.test.ts': "import { it } from 'vitest';\nit('o', () => {});\n",
+      'test/hot-loops/o-deep.test.ts': "import { sim } from '../../src/plates/o/sim';\nimport { it } from 'vitest';\nit('o', () => { void sim; });\n",
+      // shared: o's plate beside q's plate, beside another's kernel or beside another's id; a fixture
+      'test/both.test.ts': "import o from '../src/plates/o/plate';\nimport q from '../src/plates/q/plate';\nvoid o; void q;\n",
+      'test/kern.test.ts': "import o from '../src/plates/o/plate';\nimport { kernel } from '../src/kernels/array/k';\nvoid o; void kernel;\n",
+      'test/shelf.test.ts': "import o from '../src/plates/o/plate';\nconst IDS = ['o', 'q'];\nvoid o; void IDS;\n",
+      'test/fixtures/o/x.test.ts': "import o from '../../../src/plates/o/plate';\nvoid o;\n",
+      // a test of shared code alone belongs to no algorithm
+      'test/pace.test.ts': "import { pace } from '../src/core/pace';\nvoid pace;\n",
+    });
+    const r = algo.migrate(root, 'o');
+    const tests = r.moves.filter((m: { to: string }) => m.to.includes('/tests/'));
+    expect(tests).toEqual([
+      { from: 'test/o.test.ts', to: 'algorithms/o/tests/o.test.ts' },
+      { from: 'test/sim.test.ts', to: 'algorithms/o/tests/sim.test.ts' },
+      { from: 'test/hot-loops/o-deep.test.ts', to: 'algorithms/o/tests/o-deep.test.ts' },
+      { from: 'test/hot-loops/o.test.ts', to: 'algorithms/o/tests/hot-loops-o.test.ts' },
+    ]);
+    const read = (f: string) => readFileSync(join(root, f), 'utf8');
+    expect(read('algorithms/o/tests/hot-loops-o.test.ts')).toContain("from '../plate/sim'");
+    expect(read('algorithms/o/tests/sim.test.ts')).toContain("from '../../../src/core/pace'");
+    for (const f of ['test/both.test.ts', 'test/kern.test.ts', 'test/shelf.test.ts', 'test/fixtures/o/x.test.ts', 'test/pace.test.ts']) expect(existsSync(join(root, f)), f).toBe(true);
+    expect(read('test/kern.test.ts')).toContain("from '../algorithms/o/plate/plate'");
+    expect(algo.checkOne(algo.loadContext(root), 'o')).toMatchObject({ conform: true, scattered: [] });
+    // q's plate is still where it was: its only test is the shared one, so it has none to move
+    expect(algo.checkOne(algo.loadContext(root), 'q').scattered).toEqual([
+      { part: 'readme', path: 'catalogue/entries/q.md' }, { part: 'plate', path: 'src/plates/q/' }]);
+  });
+
+  it('rebases every path a moved test resolves against its place, as it rebases imports', () => {
+    const plan = { moves: [{ from: 'test/a.test.ts', to: 'algorithms/a/tests/a.test.ts' }], prefixes: [{ from: 'src/plates/a/', to: 'algorithms/a/plate/' }] };
+    const before = [
+      "vi.mock('../src/core/pace');",
+      "vi.doMock('../src/plates/a/search', () => ({}));",
+      "vi.doUnmock('../src/core/pace'); vi.unmock(\"../src/core/pace\");",
+      "const real = await vi.importActual<typeof import('../src/plates/a/search')>('../src/plates/a/search');",
+      "const fake = await vi.importMock('./support/oracle');",
+      "const url = new URL('../src/plates/a/data.json', import.meta.url);",
+      "const shot = new URL( './fixtures/a.png' , import.meta.url );",
+      "const base = new URL('./x', 'https://example.org/');",
+      "const cjs = require('../scripts/lib/x.cjs'); require.resolve('./support/oracle');",
+      "const glob = import.meta.glob('../src/plates/a/*.ts');",
+      "vi.mock('vitest'); const text = 'see ../src/core/pace';",
+    ].join('\n');
+    expect(algo.rewriteSpecifiers(plan, 'test/a.test.ts', 'algorithms/a/tests/a.test.ts', before)).toBe([
+      "vi.mock('../../../src/core/pace');",
+      "vi.doMock('../plate/search', () => ({}));",
+      "vi.doUnmock('../../../src/core/pace'); vi.unmock(\"../../../src/core/pace\");",
+      "const real = await vi.importActual<typeof import('../plate/search')>('../plate/search');",
+      "const fake = await vi.importMock('../../../test/support/oracle');",
+      "const url = new URL('../plate/data.json', import.meta.url);",
+      "const shot = new URL( '../../../test/fixtures/a.png' , import.meta.url );",
+      "const base = new URL('./x', 'https://example.org/');",
+      "const cjs = require('../../../scripts/lib/x.cjs'); require.resolve('../../../test/support/oracle');",
+      "const glob = import.meta.glob('../plate/*.ts');",
+      "vi.mock('vitest'); const text = 'see ../src/core/pace';",
+    ].join('\n'));
+    // a file that stays keeps a path to a file that stays, and follows one that moves
+    expect(algo.rewriteSpecifiers(plan, 'test/b.test.ts', 'test/b.test.ts', "vi.doMock('../src/core/pace');\nvi.doMock('../src/plates/a/search');\n"))
+      .toBe("vi.doMock('../src/core/pace');\nvi.doMock('../algorithms/a/plate/search');\n");
+  });
+
+  it('migrates a test whose vi.doMock and new URL paths name its old place, and they still resolve', () => {
+    const root = repo({
+      'catalogue/entries/d.md': ENTRY('d'),
+      'src/plates/d/plate.ts': "export default { id: 'd', mode: '2d' };\n",
+      'src/plates/d/search.ts': 'export const search = 1;\n',
+      'src/core/pace.ts': 'export const pace = 1;\n',
+      'test/d.test.ts': "import { it, vi } from 'vitest';\nvi.doMock('../src/plates/d/search', () => ({ search: 2 }));\nvi.doMock('../src/core/pace');\nconst at = new URL('../src/core/pace.ts', import.meta.url);\nit('d', () => { void at; });\n",
+    });
+    algo.migrate(root, 'd');
+    const to = 'algorithms/d/tests/d.test.ts';
+    const text = readFileSync(join(root, to), 'utf8');
+    expect(text).toContain("vi.doMock('../plate/search', () => ({ search: 2 }));");
+    expect(text).toContain("vi.doMock('../../../src/core/pace');");
+    expect(text).toContain("new URL('../../../src/core/pace.ts', import.meta.url)");
+    // every rebased path names a file that exists, seen from the test's new place
+    for (const [, spec] of text.matchAll(/(?:doMock\(|URL\()'([^']+)'/g)) {
+      const target = join(root, dirname(to), spec);
+      expect(existsSync(target) || existsSync(`${target}.ts`), spec).toBe(true);
+    }
   });
 
   it('rewrites only relative specifiers and repository paths, through the plan', () => {
