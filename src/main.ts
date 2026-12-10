@@ -14,6 +14,7 @@ import {
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { parseRoute } from './core/route';
+import { citationHref, sourcesHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
@@ -164,6 +165,16 @@ async function openMcp(query: string): Promise<void> {
       history.replaceState(null, '', `#/mcp?${q}`);
     },
   });
+}
+
+// the Sources page (src/sources, ADR 0028): rendered afresh for each route, its state the URL
+let sourcesPage: { unmount(): void } | null = null;
+async function openSources(id: string, query: string): Promise<void> {
+  const { mountSources } = await import('./sources/page');
+  const host = document.getElementById('sources-host');
+  if (!host) return;
+  sourcesPage?.unmount();
+  sourcesPage = mountSources(host, id, query);
 }
 
 // the algorithm graph page (src/contract/graph-page.ts, ADR 0032): opens the code of a graph of typed algorithm nodes
@@ -607,6 +618,17 @@ Alpine.data('app', () => ({
   labsHere(): Lab[] { return this.facetId ? [] : labsUnder(this.nodeKey); },
   runnable(id: string): boolean { return labRunnable(id); },
   labEntries(l: Lab): Entry[] { return l.entries.map((id) => entry(id)).filter(Boolean) as Entry[]; },
+  sourceHref(id: string, ref?: string): string { return citationHref(id, ref); },
+  sourcesCount: sourceViews().length,
+  /** The landing's Sources section: the most cited works, an inventoried one with its chapters' coverage. */
+  sourcesHome: sourceViews().slice(0, 4).map((v) => ({
+    id: v.source.id, title: v.source.title, author: v.source.author ?? '', year: v.source.year ?? '', href: v.href,
+    cited: v.cited, live: v.live, planned: v.planned,
+    chapters: v.inventoried ? v.chapters.map((c) => ({
+      n: c.n, title: c.title, live: c.live, total: c.total, pct: c.total ? Math.round((100 * c.live) / c.total) : 0,
+      href: sourcesHref(v.source.id, `chapter=${c.n}`),
+    })) : [],
+  })),
   sourceTitle(id: string): string { return source(id)?.title ?? id; },
   sourceAuthor(id: string): string { return source(id)?.author ?? ''; },
   wingOf(e: Entry): TaxNode | undefined { return node(e.path[0]); },
@@ -776,6 +798,24 @@ Alpine.data('app', () => ({
       } else {
         void openIde(r.id, r.query);
       }
+      return;
+    }
+    if (r.view !== 'sources') { sourcesPage?.unmount(); sourcesPage = null; }
+    if (r.view === 'sources') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'sources';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = `${r.key ? source(r.key)?.title ?? 'Sources' : 'Sources'} · algoglyph`;
+      window.scrollTo({ top: 0 });
+      void openSources(r.key, r.query);
       return;
     }
     if (r.view !== 'graph') closeGraph();

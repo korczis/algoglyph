@@ -6,9 +6,18 @@ title: "Dynamics and complexity: batch 5, the numeric plates"
 slug: dynamics-and-complexity-batch-5-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: barkley-model, brusselator, cahn-hilliard, complex-ginzburg-landau, fisher-kpp, fitzhugh-nagumo, gierer-meinhardt, kuramoto-sivashinsky, oregonator, swift-hohenberg, bifurcation-normal-forms, feigenbaum-constants, fixed-point-classification, floquet-multipliers, hodgkin-huxley, hopf-normal-form, izhikevich-neuron, lyapunov-direct-method."
+objective: "Make live, each with its Rhai package: cucker-smale, intelligent-driver-model, social-force, barkley-model, brusselator, cahn-hilliard, complex-ginzburg-landau, fisher-kpp, fitzhugh-nagumo, gierer-meinhardt, kuramoto-sivashinsky, oregonator, swift-hohenberg, bifurcation-normal-forms, feigenbaum-constants, fixed-point-classification, floquet-multipliers, hodgkin-huxley, hopf-normal-form, izhikevich-neuron."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/cucker-smale.ts
+  - algorithms/cucker-smale
+  - catalogue/entries/cucker-smale.md
+  - src/kernels/numeric/intelligent-driver-model.ts
+  - algorithms/intelligent-driver-model
+  - catalogue/entries/intelligent-driver-model.md
+  - src/kernels/numeric/social-force.ts
+  - algorithms/social-force
+  - catalogue/entries/social-force.md
   - src/kernels/numeric/barkley-model.ts
   - algorithms/barkley-model
   - catalogue/entries/barkley-model.md
@@ -60,9 +69,6 @@ scope:
   - src/kernels/numeric/izhikevich-neuron.ts
   - algorithms/izhikevich-neuron
   - catalogue/entries/izhikevich-neuron.md
-  - src/kernels/numeric/lyapunov-direct-method.ts
-  - algorithms/lyapunov-direct-method
-  - catalogue/entries/lyapunov-direct-method.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

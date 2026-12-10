@@ -203,6 +203,10 @@ nodes:
       - { id: sampling, title: "Sampling and MCMC", summary: "Drawing from distributions known only up to a constant, by rejection, weighting or Markov chains." }
       - { id: games, title: "Games and voting", summary: "Strategic choice among interacting agents and the aggregation of individual preferences into one outcome." }
       - { id: learning, title: "Bandits and reinforcement learning", summary: "Learning which actions pay off by trying them, balancing exploration against exploitation." }
+      - { id: kernels, title: "Kernel methods", summary: "Models that touch the data only through a similarity function, from kernel ridge regression to Gaussian-process classification." }
+      - { id: latent, title: "Latent-variable models", summary: "Mixtures, factors, topics and other hidden causes of what is observed, fitted by EM, variational Bayes or sampling." }
+      - { id: graphical, title: "Graphical models", summary: "Joint distributions drawn as graphs, and the message passing, variational and structure-learning methods that work on them." }
+      - { id: neural, title: "Neural networks and deep learning", summary: "Layered models trained by backpropagation, and the stacked energy-based models that preceded them." }
 
   - id: systems
     title: Distributed systems
