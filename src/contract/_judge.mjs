@@ -26,7 +26,7 @@ export function eventError(events, kind, ev, at) {
   if (!spec) return `${at}: unknown event kind ${JSON.stringify(kind)}`;
   for (const [f, t] of Object.entries(spec)) {
     const v = ev?.[f];
-    if (t === 'integer' ? !Number.isInteger(v) : t === 'string' ? typeof v !== 'string' : !t.includes(v)) return `${at}: ${f} is ${JSON.stringify(v)}, not ${Array.isArray(t) ? t.join('|') : t}`;
+    if (t === 'integer' ? !Number.isInteger(v) : t === 'number' ? typeof v !== 'number' || !Number.isFinite(v) : t === 'string' ? typeof v !== 'string' : !t.includes(v)) return `${at}: ${f} is ${JSON.stringify(v)}, not ${Array.isArray(t) ? t.join('|') : t}`;
   }
   return null;
 }
