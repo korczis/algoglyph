@@ -29,7 +29,11 @@ const unb64url = (code) => {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 };
 
-const portType = (p) => (Array.isArray(p?.type) ? p.type.join('|') : p?.type ?? 'any');
+/**
+ * A port's type. A result's scalar leaf is described as its type or null (one sample cannot prove a
+ * field is never absent), so a nullable leaf types as its non-null type and fits that input.
+ */
+const portType = (p) => (Array.isArray(p?.type) ? p.type.filter((t) => t !== 'null').join('|') || 'null' : p?.type ?? 'any');
 
 /** The descriptor of one algorithm's node, from its capability entry and compiled contract. */
 export async function nodeDescriptor(cap, contract) {

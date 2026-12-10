@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6
+contract_digest: sha256:3061bd183542a63534aa7007eb1f6327c92ca1785f25979bd7b09ba0c06c114f
 contract_version: 1
 digest: sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098
 entry: sort-tapestry

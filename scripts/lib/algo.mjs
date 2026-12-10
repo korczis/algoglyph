@@ -45,7 +45,9 @@ export function capabilityOf(id, capabilities) {
 // ---- the flow block, inferred from the contract ---------------------------------------------
 
 const words = (k) => k.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
-const numeric = (s) => s?.type === 'integer' || s?.type === 'number';
+/** A schema's type; a nullable result leaf ({"type": ["integer", "null"]}) reads as its non-null type. */
+const typeOf = (s) => (Array.isArray(s?.type) ? s.type.find((t) => t !== 'null') : s?.type);
+const numeric = (s) => typeOf(s) === 'integer' || typeOf(s) === 'number';
 /** A port id the flow accepts (src/flow/graph.ts: a letter, then letters and digits, at most 16). */
 const portId = (k) => k.replace(/[^a-z0-9]/g, '').slice(0, 16);
 const port = (k, rest) => ({ id: portId(k), ...(portId(k) !== k ? { from: k } : {}), ...rest });

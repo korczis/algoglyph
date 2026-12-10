@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:4e3f66fbed08c87d08467b7f4d84b77e909abf1fe7529bbf3433e4b9b905ba41
+contract_digest: sha256:1fbd424eb884963f48a2aed55d12836d0ac74bc8dcc729417f7905829d6d9d63
 contract_version: 1
 digest: sha256:7962471a1dbdf4374d4fe14aa00c8cdec81b2f6efc78cfac956861479c342908
 entry: gnome-sort
