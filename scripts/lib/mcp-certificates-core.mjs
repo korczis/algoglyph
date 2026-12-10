@@ -218,6 +218,9 @@ export function randomPair(seed) {
 
 // ---------------------------------------------------------------- the certified tools ---------
 
+/** algoglyph_dijkstra's flat request ({ edges, start, target }) in algoglyph_graph_dijkstra's shape. */
+const flatToGraph = (q) => ({ input: { kind: 'graph', graph: { edges: q.edges } }, params: { start: q.start, target: q.target } });
+
 /**
  * Every tool whose answers are certified: its name, a seeded generator, the certificate, the
  * exact prediction of its documented strategy, and the lies each checker must reject.
@@ -231,6 +234,12 @@ export const CERTIFIED = {
       ? { 'fake path': { ...a, status: 'found', cost: 0, path: [req.params.start, req.params.target] } }
       : { 'cost + 1/4': { ...a, cost: a.cost + 0.25 }, 'cost − 1/4': { ...a, cost: a.cost - 0.25 }, 'fake no_path': { ...a, status: 'no_path', cost: null, path: [] },
         ...(a.path.length > 2 ? { 'drop a vertex': { ...a, path: [a.path[0], ...a.path.slice(2)] } } : {}) }),
+  },
+  algoglyph_dijkstra: {
+    gen: (seed) => { const r = randomShortestPath(seed); return { edges: r.input.graph.edges, start: r.params.start, target: r.params.target }; },
+    certify: (req, a) => certifyShortestPath(flatToGraph(req), a),
+    predict: (req, a) => { const p = predictDijkstra(flatToGraph(req)); return p.expansions === a.expansions && p.pushed === a.pushed && p.stale_skipped === a.stale_skipped; },
+    mutants: (a, req) => CERTIFIED.algoglyph_graph_dijkstra.mutants(a, flatToGraph(req)),
   },
   'algoglyph_topological-sort': {
     gen: randomDigraph,
