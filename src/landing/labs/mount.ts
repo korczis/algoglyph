@@ -110,7 +110,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     onchange: () => set({ seed: Math.max(1, Math.floor(Number(seedIn.value) || 1)), step: -1 }) });
   const nextSeed = h('button', { type: 'button', class: BTN, 'data-lab-next-seed': '', onclick: () => set({ seed: (Number(seedIn.value) || 1) + 1, step: -1 }) }, 'Next seed');
   const lie = h('input', { id: 'lab-lie', type: 'checkbox', class: 'sr-only peer', 'data-lab-lie': '', onchange: () => set({ lie: lie.checked }) });
-  const lieLabel = h('label', { for: 'lab-lie', class: 'inline-flex items-center cursor-pointer', 'data-lab-lie-label': '' }, lie,
+  const lieLabel = h('label', { for: 'lab-lie', class: 'relative inline-flex items-center cursor-pointer', 'data-lab-lie-label': '' }, lie,
     h('div', { class: "relative w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-red-600" }),
     h('span', { class: 'text-sm font-medium text-gray-900 ms-3 dark:text-gray-300' }, 'Lie'));
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-lab-max': '', 'aria-pressed': 'false', onclick: () => set({ max: !state.max }) }, 'Maximize');

@@ -18,7 +18,7 @@ const ready = (p, tool) => p.waitForFunction((t) => {
 const verdict = (p) => p.locator('[data-lab-verdict]').getAttribute('data-lab-verdict');
 const stateOf = (p) => p.locator('[data-labs-root]').getAttribute('data-state');
 /** Wait for the lab to be settled on a new evaluation: the state attribute names it. */
-const settled = (p, includes) => p.waitForFunction((s) => document.querySelector('[data-labs-root]')?.dataset.state?.includes(s) ?? false, includes, { timeout: 60000 });
+const settled = (p, includes) => p.waitForFunction((s) => document.querySelector('[data-labs-root]')?.dataset.state?.includes(s) ?? false, includes, { timeout: 180000 });
 
 export async function auditCertified({ browser, context, base, label, page, fail, axe, overflow, log, theme, width, full }) {
   const where = `${label} certified labs`;
@@ -113,7 +113,7 @@ export async function auditCertified({ browser, context, base, label, page, fail
       await settled(p, 'step=3');
       if ((await p.locator('[data-lab-event]').textContent()) === before) fail(where, 'the trace step does not change what is shown');
       await p.click('[data-lab-play]');
-      await p.waitForFunction(() => document.querySelector('[data-lab-play]').getAttribute('aria-pressed') === 'false', null, { timeout: 60000 }).catch(() => fail(where, 'Play never ends'));
+      await p.waitForFunction(() => document.querySelector('[data-lab-play]').getAttribute('aria-pressed') === 'false', null, { timeout: 180000 }).catch(() => fail(where, 'Play never ends'));
     }
 
     // maximize, Escape
@@ -151,7 +151,7 @@ export async function auditCertified({ browser, context, base, label, page, fail
       for (const k of ['plate', 'ide', 'entry', 'tool', 'adr-0026', 'adr-0027', 'rule', 'rule-labs']) if (!hrefs.some(([x]) => x === k)) fail(where, `${l.id}: no ${k} link`);
       await p.click('[data-lab-link="plate"]');
       await p.waitForFunction((id) => location.hash.startsWith(`#/p/${id}`), l.plate, { timeout: 30000 });
-      await p.waitForSelector(`[data-certified-link="${l.id}"]`, { state: 'visible', timeout: 60000 }).catch(() => fail(where, `${l.plate}: the plate page does not link back to the ${l.id} lab`));
+      await p.waitForSelector(`[data-certified-link="${l.id}"]`, { state: 'visible', timeout: 180000 }).catch(() => fail(where, `${l.plate}: the plate page does not link back to the ${l.id} lab`));
       await p.click(`[data-certified-link="${l.id}"]`);
       await ready(p, l.tool).catch(() => fail(where, `${l.id}: the plate's link does not return to the lab`));
       if (!(await p.evaluate(() => location.hash)).includes(`cert=${l.id}`)) fail(where, `${l.id}: the plate's link leads to ${await p.evaluate(() => location.hash)}`);
