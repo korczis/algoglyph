@@ -36,6 +36,7 @@ pub mod one_euro;
 pub mod pathfinding;
 pub mod rhai_host;
 pub mod script;
+pub mod sources;
 pub mod workflow;
 
 use std::sync::Arc;
@@ -180,6 +181,7 @@ impl Registry {
         }
         workflow::register(&mut r);
         r.register(Box::new(maze::Generate));
+        sources::register(&mut r);
         r
     }
 

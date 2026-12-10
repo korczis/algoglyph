@@ -2006,3 +2006,9 @@ sources:
     year: 1998
     kind: paper
     url: https://doi.org/10.1063/1.869675
+  - id: murphy-mlapp
+    title: 'Machine Learning: A Probabilistic Perspective'
+    author: Kevin P. Murphy
+    publisher: MIT Press
+    year: 2012
+    kind: book

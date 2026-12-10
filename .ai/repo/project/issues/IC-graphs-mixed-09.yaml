@@ -6,7 +6,7 @@ title: "Graphs and networks: batch 9, the mixed plates"
 slug: graphs-and-networks-batch-9-mixed-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: random-geometric-graph, fpp-grid-drawing, d-star-lite, jump-point-search, matrix-tree-theorem, spectral-clustering, spectral-layout, stress-majorization, tutte-embedding."
+objective: "Make live, each with its Rhai package: random-geometric-graph, fpp-grid-drawing, d-star-lite, jump-point-search, matrix-tree-theorem, relevance-networks, spectral-clustering, spectral-layout, stress-majorization, tutte-embedding."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/geometry/random-geometric-graph.ts
@@ -24,6 +24,9 @@ scope:
   - src/kernels/numeric/matrix-tree-theorem.ts
   - algorithms/matrix-tree-theorem
   - catalogue/entries/matrix-tree-theorem.md
+  - src/kernels/numeric/relevance-networks.ts
+  - algorithms/relevance-networks
+  - catalogue/entries/relevance-networks.md
   - src/kernels/numeric/spectral-clustering.ts
   - algorithms/spectral-clustering
   - catalogue/entries/spectral-clustering.md

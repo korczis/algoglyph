@@ -6,7 +6,7 @@ title: "Numbers and computation: batch 1, the numeric plates"
 slug: numbers-and-computation-batch-1-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: halton-sequence, mersenne-twister, pcg-random, xorshift, binary-exponentiation, booth-multiplication, cordic, estrin-scheme, kahan-summation, schonhage-strassen, toom-cook, cholesky-decomposition, francis-qr-algorithm."
+objective: "Make live, each with its Rhai package: halton-sequence, mersenne-twister, pcg-random, xorshift, binary-exponentiation, booth-multiplication, cordic, estrin-scheme, kahan-summation, schonhage-strassen, toom-cook, canonical-correlation-analysis, cholesky-decomposition, francis-qr-algorithm."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/numeric/halton-sequence.ts
@@ -42,6 +42,9 @@ scope:
   - src/kernels/numeric/toom-cook.ts
   - algorithms/toom-cook
   - catalogue/entries/toom-cook.md
+  - src/kernels/numeric/canonical-correlation-analysis.ts
+  - algorithms/canonical-correlation-analysis
+  - catalogue/entries/canonical-correlation-analysis.md
   - src/kernels/numeric/cholesky-decomposition.ts
   - algorithms/cholesky-decomposition
   - catalogue/entries/cholesky-decomposition.md

@@ -136,6 +136,21 @@ mod tests {
     }
 
     #[test]
+    fn the_sources_tools_answer_a_tools_call_over_mcp() {
+        let out = session(&[
+            json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"algoglyph_sources_list","arguments":{}}}),
+            json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"algoglyph_sources_get","arguments":{"source":"murphy-mlapp","chapter":11}}}),
+            json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"algoglyph_sources_get","arguments":{"source":"nope"}}}),
+        ]);
+        let listed = out[0]["result"]["structuredContent"]["sources"].as_array().unwrap();
+        assert!(listed.iter().any(|s| s["id"] == "murphy-mlapp" && s["chapters"].as_array().unwrap().len() == 28));
+        let chapter = &out[1]["result"]["structuredContent"]["chapters"][0];
+        assert_eq!(chapter["n"], 11);
+        assert!(chapter["algorithms"].as_array().unwrap().iter().any(|a| a["entry"] == "gaussian-mixture-em"));
+        assert_eq!(out[2]["result"]["isError"], true);
+    }
+
+    #[test]
     fn a_line_gets_the_reply_serve_writes() {
         let reg = Registry::builtin();
         assert_eq!(reply(&reg, "  "), None, "a blank line is skipped");
