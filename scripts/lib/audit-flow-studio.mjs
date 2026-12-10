@@ -387,15 +387,20 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   if (!desktop) await closeAll();
   await select('points');
   const pts = async () => (await pageDoc(p))?.nodes.find((n) => n.id === 'points')?.state?.pts?.length ?? -1;
+  // the link is written 300 ms after each change, later on a loaded machine: wait for the count
+  const ptsBecome = async (want) => {
+    let v = await pts();
+    for (let i = 0; i < 40 && v !== want; i++) { await p.waitForTimeout(150); v = await pts(); }
+    return v;
+  };
   const n0 = await pts();
   await p.click('text=Add a point');
   await says(p, /^Point added at the origin\.$/);
-  await p.waitForTimeout(400);
-  const n1 = await pts();
+  const n1 = await ptsBecome(n0 + 1);
   await p.click('text=Remove the last point');
   await says(p, /^Last point removed\.$/);
-  await p.waitForTimeout(400);
-  if (n1 !== n0 + 1 || (await pts()) !== n0) fail(where, `adding and removing a point went ${n0} → ${n1} → ${await pts()}`);
+  const n2 = await ptsBecome(n0);
+  if (n1 !== n0 + 1 || n2 !== n0) fail(where, `adding and removing a point went ${n0} → ${n1} → ${n2}`);
 
   // ---- the share menu, the keys --------------------------------------------------------------
   if (!desktop) await closeAll();
