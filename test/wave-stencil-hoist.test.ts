@@ -7,7 +7,7 @@
 // must fail the same comparison, so it can see a change in the stencil.
 import { describe, expect, it } from 'vitest';
 import { flush } from '../src/core/budget';
-import { advance, drop, omega, planeDriven, tank, type Experiment, type Tank } from '../src/plates/ripple-tank/wave';
+import { advance, drop, omega, planeDriven, tank, type Experiment, type Tank } from '../algorithms/ripple-tank/plate/wave';
 import { leapfrog1d, leapfrogGroupVelocity, leapfrogOmega, leapfrogPhaseVelocity } from '../src/plates/_shared/wave2d/leapfrog';
 
 /** ripple-tank's advance before the hoist. */

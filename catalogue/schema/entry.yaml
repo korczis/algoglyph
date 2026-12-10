@@ -48,6 +48,26 @@ fields:
       misconceptions: { type: list, of: { type: string, min_length: 8 } }
       questions: { type: list, of: { type: string, min_length: 8 } }
       difficulty: { type: enum, values: [introductory, intermediate, advanced] }
+      exercises:
+        type: list
+        doc: >-
+          Tasks the IDE offers (ADR 0031). A task with `mutations` is a broken variant: each
+          `find` must occur exactly once in algorithm.rhai, the variant is run on `input`, and the
+          independent oracle must name every property in `violates`; the contract gate runs it.
+        of:
+          type: map
+          fields:
+            id: { type: id, required: true }
+            prompt: { type: string, required: true, min_length: 12 }
+            input: { type: any, doc: The request the task runs on. }
+            mutations:
+              type: list
+              of:
+                type: map
+                fields:
+                  find: { type: string, required: true, min_length: 1 }
+                  replace: { type: string, required: true }
+            violates: { type: list, unique: true, of: { type: registry, registry: property }, doc: Properties the oracle must report violated by the broken variant. }
   algorithm:
     type: map
     doc: Declared properties; the engine harness tests what it can (stability, comparisons).
@@ -169,3 +189,51 @@ fields:
           doc: Keys of the plate's controls that do nothing on a reader's data (they shape the seeded input); the page disables them and says why while the data is picked.
         url_bytes: { type: integer, required: true, doc: The longest encoded table a link carries; a larger one leaves its digest. }
         note: { type: string, min_length: 8, doc: What the plate does with the data, shown beside the input. }
+  contract:
+    type: map
+    doc: >-
+      The Algorithm Contract (ADR 0031, rule project.algorithm-contract): what the algorithm
+      promises, authored once here. Every id resolves in src/contract/registry.mjs or the entry is
+      refused. The README is derived, never authored; contract.json is compiled from this block
+      and the package's files (npm run contract), and a change to the block without a new
+      `version` is refused.
+    fields:
+      version: { type: integer, required: true, doc: Bumped by every change to the declarations; the compiled contract.json records each version's digest. }
+      runtime:
+        type: map
+        required: true
+        fields:
+          mode: { type: enum, required: true, values: [live, run-only], doc: "live: the IDE recomputes on edit (debounced); run-only: only when asked. Both re-execute the AST, there is no JIT." }
+      preconditions:
+        type: list
+        required: true
+        min_items: 1
+        doc: What a request must satisfy; each id is a validator.
+        of:
+          type: map
+          fields:
+            id: { type: registry, registry: validator, required: true }
+            statement: { type: string, required: true, min_length: 8 }
+      oracle: { type: registry, registry: oracle, required: true, doc: The independent judge, outside every editable Rhai. }
+      properties:
+        type: list
+        required: true
+        min_items: 1
+        unique: true
+        of: { type: registry, registry: property }
+        doc: The invariants the oracle judges on every run.
+      trace:
+        type: map
+        required: true
+        doc: The structured trace the algorithm itself emits; the adapter turns it into frames, never inventing a step.
+        fields:
+          path: { type: string, required: true, min_length: 1, doc: The key of the run result that holds the trace. }
+          adapter: { type: registry, registry: adapter, required: true }
+      formal:
+        type: map
+        required: true
+        fields:
+          lean: { type: string, doc: The Lean 4 file of the package, when there is one. }
+          relation_to_rhai: { type: enum, required: true, values: [none, model-only, bridged], doc: "model-only: Lean proves a model, not the Rhai; bridged needs a separate proof of the bridge." }
+          scope: { type: string, doc: What the proof covers and does not. }
+      cases: { type: string, required: true, doc: "The independent reference cases, relative to the package folder (cases.json)." }

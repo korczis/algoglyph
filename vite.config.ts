@@ -4,7 +4,9 @@ import { readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
+import { chainFacts } from './scripts/lib/chain-facts.mjs';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
+import { contracts } from './scripts/lib/vite-contracts.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
@@ -12,6 +14,7 @@ import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
 import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
+import { CERTIFIED, UNCERTIFIED } from './scripts/lib/mcp-certificates.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
 function gitRevision(): string {
@@ -23,15 +26,19 @@ function gitRevision(): string {
   }
 }
 
-// The test files the suite runs (every *.test.ts under test/), counted by the build for the home
-// page's proof (src/landing/proof.ts), so no count is typed (rule project.derived-facts).
+// The test files the suite runs (every *.test.ts under test/ and under algorithms/*/tests/, ADR
+// 0021), counted by the build for the home page's proof (src/landing/proof.ts), so no count is
+// typed (rule project.derived-facts).
 function testFiles(): number {
-  try {
-    return readdirSync(resolve(process.cwd(), 'test'), { recursive: true })
-      .filter((f) => String(f).endsWith('.test.ts')).length;
-  } catch {
-    return 0;
-  }
+  const count = (dir: string, keep: (f: string) => boolean) => {
+    try {
+      return readdirSync(resolve(process.cwd(), dir), { recursive: true }).map(String)
+        .filter((f) => f.endsWith('.test.ts') && keep(f.split('\\').join('/'))).length;
+    } catch {
+      return 0;
+    }
+  };
+  return count('test', () => true) + count('algorithms', (f) => /^[^/]+\/tests\//.test(f));
 }
 
 // The deployed site proves which commit it was built from: pages.yml polls revision.txt.
@@ -57,7 +64,7 @@ export default defineConfig({
   // the sources of every plate (the manifest, the files, the wasm listings) after the MCP routes,
   // whose tool files a plate's sources name (ADR 0019)
   plugins: [
-    tailwindcss(), catalogue(), pacing(), webmcp(), revision(),
+    tailwindcss(), catalogue(), contracts(), pacing(), webmcp(), revision(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
     sources({ revision: gitRevision }), offline({ revision: gitRevision }), sourceMaps(),
   ],
@@ -66,6 +73,11 @@ export default defineConfig({
   define: {
     __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()),
     __ALGOGLYPH_TEST_FILES__: JSON.stringify(testFiles()),
+    // the delivery chain's facts for the home page (src/landing/chain.ts, ADR 0025)
+    __ALGOGLYPH_CHAIN__: JSON.stringify(chainFacts(process.cwd())),
+    // the certified MCP tools and the named candidates (ADR 0026), for the home page's proof
+    __ALGOGLYPH_CERTIFIED__: JSON.stringify({ certified: Object.keys(CERTIFIED).length,
+      candidates: Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length }),
   },
   build: {
     target: 'es2022',
@@ -76,7 +88,8 @@ export default defineConfig({
   // the workflow's Web Worker (src/workflow/worker.ts) loads the wasm with a top-level await
   worker: { format: 'es' },
   test: {
-    include: ['test/**/*.test.ts'],
+    // the folders' benchmarks run only when asked (`just algo bench <id>` sets ALGO_BENCH)
+    include: process.env.ALGO_BENCH ? ['algorithms/*/benches/**/*.bench.ts'] : ['test/**/*.test.ts', 'algorithms/*/tests/**/*.test.ts'],
     globalSetup: ['test/setup/wasm.ts'],
     environment: 'node',
     // Correctness tests are judged on their result, not on wall-clock time: speed is the budget

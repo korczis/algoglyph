@@ -98,6 +98,10 @@ export interface IdeQuery {
   file: string; theme: 'dark' | 'light'; view: 'preview' | 'source'; max: boolean; h: string;
   /** The run panel's terminal shell (src/ui/shell.ts): its tab, theme and maximised state. */
   shell: string;
+  /** The contract panel (ADR 0031): run, live or step; the probe shown; maximised. */
+  mode: 'run' | 'live' | 'step'; step: number; cmax: boolean;
+  /** The language of the package's documents (rule project.bilingual-algorithm-docs); '' is none chosen. */
+  lang: string;
 }
 
 export function parseIdeQuery(query: string): IdeQuery {
@@ -109,6 +113,10 @@ export function parseIdeQuery(query: string): IdeQuery {
     max: q.get('max') === '1',
     h: q.get('h') ?? '',
     shell: q.get('shell') ?? '',
+    mode: q.get('mode') === 'live' ? 'live' : q.get('mode') === 'step' ? 'step' : 'run',
+    step: Math.max(0, Number.parseInt(q.get('step') ?? '0', 10) || 0),
+    cmax: q.get('cmax') === '1',
+    lang: /^[a-z]{2}$/.test(q.get('lang') ?? '') ? q.get('lang')! : '',
   };
 }
 
@@ -120,5 +128,20 @@ export function ideQueryString(s: IdeQuery): string {
   if (s.max) q.set('max', '1');
   if (s.h) q.set('h', s.h);
   if (s.shell) q.set('shell', s.shell);
+  if (s.mode !== 'run') q.set('mode', s.mode);
+  if (s.mode === 'step' && s.step) q.set('step', String(s.step));
+  if (s.cmax) q.set('cmax', '1');
+  if (s.lang) q.set('lang', s.lang);
   return q.toString();
+}
+
+/** The language of a package's derived document (algorithms/<id>/i18n/README.<lang>.md), else null. */
+export const docLang = (path: string): string | null => /\/i18n\/README\.([a-z]{2})\.md$/.exec(path)?.[1] ?? null;
+
+/** The derived documents of a plate's files, by language, in the order the files list them. */
+export function localeDocs(files: readonly string[]): { lang: string; path: string }[] {
+  return files.flatMap((path) => {
+    const lang = docLang(path);
+    return lang ? [{ lang, path }] : [];
+  });
 }

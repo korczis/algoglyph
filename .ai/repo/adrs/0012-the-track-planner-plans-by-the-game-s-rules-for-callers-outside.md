@@ -33,7 +33,7 @@ the fork exports the map as layers (`openttd://map` heights, types and owners,
 ## Decision
 
 1. **One planner, one identity.** The planner is the collection's entry `track-planning`: its
-   search in `src/plates/track-planning/plan.ts`, its plate beside it, and its data form
+   search in `algorithms/track-planning/plate/plan.ts`, its plate beside it, and its data form
    (`data.ts`, `src/core/solve.ts`) the command line serves. A caller outside the collection runs
    that code; nobody keeps a second copy of it. The Cartographer stays what it is: the lesson on
    Dijkstra, A* and greedy search; the planner adapts its heap, not its search.
@@ -54,7 +54,7 @@ the fork exports the map as layers (`openttd://map` heights, types and owners,
    are derived from the heights, never asked for twice.
 4. **The planner never changes the game.** It returns a plan; the caller builds it through its own
    commands (the fork's rule `project.game-state-mutates-only-through-commands`).
-5. **Every plan is re-walked.** `test/track-planning.test.ts` holds a validator written from the
+5. **Every plan is re-walked.** `algorithms/track-planning/tests/track-planning.test.ts` holds a validator written from the
    game's rules, separately from the search, that re-walks each plan tile by tile and re-adds its
    cost; A* is held to Dijkstra on generated maps; the plate's claims read plans the validator
    accepts. Rule `project.planner-plays-by-the-rules` makes this blocking.

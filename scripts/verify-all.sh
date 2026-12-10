@@ -11,6 +11,17 @@ step() { printf '\n== %s\n' "$*"; }
 step "catalogue (schema, references, live and code agree, derived plan current)"
 node scripts/catalogue.mjs --check
 
+step "algorithm folders (ADR 0021: layout, derived manifests, the ratchet of those not yet moved)"
+node scripts/algo.mjs check
+
+step "algorithm contracts (registry ids, derived README, cases, Lean, contract.json; planted defects refused)"
+node scripts/contract.mjs
+node scripts/contract.mjs --negative-control
+
+step "bilingual docs (CS/EN complete, fingerprints fresh, links and examples real, derived pages current; planted defects refused)"
+node scripts/i18n.mjs
+node scripts/i18n.mjs --self-test
+
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 

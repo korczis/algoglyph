@@ -1,0 +1,61 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "binary-search"
+title = "Binary search"
+status = "live"
+engine = "custom"
+taxonomy = "searching/elementary"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = false
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field key (integer) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.binary-search"
+tool = "algoglyph_binary-search"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/binary-search/algorithm.rhai"
+digest = "sha256:caaa4bf8ad669edf224f7448862b7215d39691ec666f6e4bc2cfce5c44b326f5"
+contract_digest = "sha256:f6d2b05af35eed7f5976d6a5345dfd9d75771a9bd5f7fd1bfde3c0208b9eac74"
+check = true
+
+[[capability.params]]
+default = 31
+help = "the key to look for"
+label = "Key"
+path = "key"
+type = "integer"
+
+[[capability.params]]
+default = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+help = "the keys, in ascending order"
+label = "Keys"
+max_items = 4096
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["bound", "found", "index", "n", "probes"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["hi", "lo", "mid", "probe", "value", "went"]
+key = "steps"
+kind = "table"

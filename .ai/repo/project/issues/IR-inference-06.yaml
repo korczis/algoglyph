@@ -10,7 +10,7 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: baye
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/bayes-update
-  - catalogue/entries/bayes-update.md
+  - algorithms/bayes-update/README.md
   - algorithms/dempster-shafer
   - catalogue/entries/dempster-shafer.md
   - algorithms/noisy-or

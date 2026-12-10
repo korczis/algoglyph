@@ -14,6 +14,7 @@ import { kernelLoader } from '../registry';
 import { deriveNodes, type Adapter, type KernelLoad } from './derive';
 import { geometryAdapter, gridAdapter, graphAdapter, hashAdapter, numericAdapter, signalAdapter, stochasticAdapter, stringAdapter, systemsAdapter, treeAdapter } from './adapters';
 import { registry, Wait, type AnyNodeDef, type NodeDef, type Registry } from './node';
+import { packageNodes } from './packages';
 import type { PointsValue, PortType, RecordValue, SeriesValue, TableValue, Unit } from './types';
 
 const n = (p: Params, k: string) => Number(p[k]);
@@ -495,15 +496,29 @@ export function seriesCsv(s: SeriesValue): string {
 }
 
 /** Nodes written here; each that runs a catalogue entry names it (`entry`). */
-export const DECLARED: AnyNodeDef[] = [keys, signal, csv, points, column, normalize, spectrum, stats, fit, chart, scatter, readout, exporter];
+/** The nodes written in this file, in palette order. */
+const HAND: AnyNodeDef[] = [keys, signal, csv, points, column, normalize, spectrum, stats, fit, chart, scatter, readout, exporter];
+
+/** The blocks the algorithm folders' manifests declare (src/flow/packages.ts, ADR 0021). */
+export const PACKAGES: AnyNodeDef[] = packageNodes();
+
+/**
+ * Every declared node: those written here and those a folder's manifest declares. A package's
+ * block names its entry, so coverage() counts that entry as declared, not inferred.
+ */
+export const DECLARED: AnyNodeDef[] = [...HAND, ...PACKAGES];
 
 /** One adapter per engine whose kernels the flow can run; every other engine's entries are inferred. */
 export const ADAPTERS: Adapter[] = [arrayAdapter, selectAdapter, gridAdapter, graphAdapter, treeAdapter, stringAdapter, hashAdapter, signalAdapter, stochasticAdapter, numericAdapter, systemsAdapter, geometryAdapter];
 
-/** Declared nodes and the family nodes derived from the catalogue, in palette order. */
-export function library(adapters: readonly Adapter[] = ADAPTERS, entries: readonly Entry[] = ENTRIES, load: KernelLoad = loadKernel): AnyNodeDef[] {
+/**
+ * Declared nodes, the family nodes derived from the catalogue and the blocks the algorithm
+ * folders' manifests declare (src/flow/packages.ts, ADR 0021), in palette order.
+ */
+export function library(adapters: readonly Adapter[] = ADAPTERS, entries: readonly Entry[] = ENTRIES, load: KernelLoad = loadKernel,
+  packages: readonly AnyNodeDef[] = PACKAGES): AnyNodeDef[] {
   const derived = deriveNodes(adapters, load, entries);
-  return [...DECLARED.slice(0, 6), ...derived, ...DECLARED.slice(6)];
+  return [...HAND.slice(0, 6), ...derived, ...packages, ...HAND.slice(6)];
 }
 
 export const REGISTRY: Registry = registry(library());

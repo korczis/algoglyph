@@ -1,0 +1,91 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "sieve-of-eratosthenes"
+title = "Sieve of Eratosthenes"
+status = "live"
+engine = "grid"
+taxonomy = "numerics/number-theory"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["count", "crossings"]
+
+[[flow.outputs]]
+id = "pi"
+label = "Pi"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "primes"
+label = "Primes"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "n"
+label = "N"
+kind = "range"
+min = 2
+max = 200000
+step = 1
+value = 100
+
+[capability]
+id = "algoglyph.sieve-of-eratosthenes"
+tool = "algoglyph_sieve-of-eratosthenes"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/sieve-of-eratosthenes/algorithm.rhai"
+digest = "sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931"
+contract_digest = "sha256:690acb345a5cf3f2c879fbaed47203ef976740c511f1fc962fba555a5e0373db"
+check = true
+
+[[capability.params]]
+default = 100
+label = "N"
+max = 200000
+min = 2
+path = "n"
+type = "integer"
+
+[[capability.views]]
+keys = ["count", "crossings"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["crossed", "prime"]
+key = "by_prime"
+kind = "table"
+
+[[capability.views]]
+key = "pi"
+kind = "chart"
+
+[[capability.views]]
+key = "primes"
+kind = "chart"
