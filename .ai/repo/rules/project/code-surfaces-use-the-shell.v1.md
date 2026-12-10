@@ -27,9 +27,10 @@ theme only, and nothing runs in it.
   shell's `codeBlockHtml`.
 - **No second library.** No highlighting or Markdown library beside `marked` and the CodeMirror
   grammars, in `package.json` or imported in `src/`.
-- **Reused.** The IDE (`src/ide/page.ts`), the plate page (`src/ide/try.ts`) and the MCP page
-  (`src/mcp-routes/page.ts`) mount the shell; the livebooks, the workflow screen and the flow
-  studio's type schema use its block.
+- **Reused.** The IDE (`src/ide/page.ts`), the plate page (`src/ide/try.ts`), the MCP page
+  (`src/mcp-routes/page.ts`) and the landing's certified labs (`src/landing/labs/mount.ts`, ADR
+  0027) mount the shell; the livebooks, the workflow screen and the flow studio's type schema use
+  its block.
 - **Interactive and derived.** A shell with a runner runs what is typed at its prompt, shows the
   output highlighted with the check, and keeps a history; a file tab shows the provenance and the
   links (`fileLinks`) the build derived, never typed per plate.
@@ -56,7 +57,7 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
 # Verification
 
 - `test/ui-shell-boundary.test.ts`: the scan of `src/` and `index.html`, the dependencies, the
-  three mounts and the block's users, and the negative controls (a planted `<pre>`, highlighter,
+  four mounts and the block's users, and the negative controls (a planted `<pre>`, highlighter,
   renderer call, `marked` import, library import and an exemption exceeded are each refused).
 - `test/ui-shell-model.test.ts`: the state in the link, the block, the links, the prompt's grammar
   and history, the status line, and the Lean 4 and shell grammars.

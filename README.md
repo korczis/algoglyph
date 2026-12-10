@@ -5107,7 +5107,7 @@ npm run readme    # regenerate the derived sections of this README
 ```
 
 `npm run verify` (`scripts/verify-all.sh`) runs the same steps as CI in the same order and
-stops at the first failure: the catalogue, the derived facts, the Lean 4 proofs, the Rust
+stops at the first failure: the catalogue, the derived facts, the UI doctrine, the capability coverage matrix, the Lean 4 proofs, the Rust
 runtime, typecheck, unit tests, README derived sections current, build, the Flowbite Pro
 verifier when present, the browser gate with its line coverage of the change, `majordomus doctor`.
 
@@ -5141,6 +5141,8 @@ and refuses `completed` until it exits 0.
 | Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan, types), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `scripts/lib/audit-flow-types.mjs`, `docs/design/flow/` |
 | JSON views: Compact, Pretty and Tree on every JSON surface, the navbar's switch, the browser check | `src/ui/json-view.ts`, `src/ui/json-model.ts`, `src/ui/json-paths.ts`, `scripts/lib/audit-json.mjs` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
+| UI doctrine: no autoplay, no CSS 3D, 24 px targets, named controls, no dead link, one UI kit, component-variant ratchets; the browser half walks every route the site links | `scripts/check-doctrine.mjs`, `scripts/lib/audit-doctrine.mjs`, `config/doctrine.yaml` |
+| Capability coverage matrix (tests, docs, route, UI, MCP, API, landing and performance per capability and lab, each an epistemic state with numerator, denominator and evidence) | `scripts/capability-matrix.mjs`, `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md`, `public/capability-coverage.json` |
 | Line coverage of changed code: V8 coverage of the browser gate, the build's source maps, the exemptions | `scripts/coverage.mjs`, `scripts/lib/v8-coverage.mjs`, `scripts/lib/coverage-core.mjs`, `scripts/lib/vite-sourcemaps.mjs`, `config/coverage.yaml` |
 | Lean 4 proofs: the pinned toolchain, the Lake project, one proof per algorithm folder, the gate | `lean-toolchain`, `lakefile.lean`, `algorithms/<name>/algorithm.lean`, `scripts/lean.mjs`, `scripts/lib/lean.mjs` |
 | README derived sections | `scripts/build-readme.mjs` |
