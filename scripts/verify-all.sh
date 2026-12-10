@@ -72,6 +72,8 @@ else
   [ -n "${AUDIT_CHANNEL:-}" ] || npx playwright-core install chromium
   rm -rf coverage/v8
   AUDIT_COVERAGE=coverage/v8 node scripts/audit-ui.mjs
+  step "reference cases of every contracted package, certified in the browser (scripts/contract-cases-check.mjs)"
+  AUDIT_COVERAGE=coverage/v8 node scripts/contract-cases-check.mjs --dist dist
   step "every changed line of src/ ran in the browser gate (scripts/coverage.mjs)"
   node scripts/coverage.mjs --base "$(git merge-base origin/main HEAD)"
   step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"
