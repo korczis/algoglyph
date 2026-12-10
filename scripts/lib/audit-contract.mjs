@@ -19,6 +19,7 @@
 // `judge` is pure: test/contract-audit.test.ts proves it refuses doctored observations (a stale
 // result shown as new, an edit that does not move the picture, an oracle that names nothing, a Lean
 // label that overclaims).
+import { readFileSync } from 'node:fs';
 import { applyMutations, contractedIds, walkPlan } from './contract.mjs';
 
 const enc = encodeURIComponent;
@@ -37,14 +38,16 @@ export function judge(obs, want) {
   const need = (ok, msg) => { if (!ok) out.push(msg); };
   need(obs.panel, 'the IDE shows no contract panel');
   need(obs.modes?.join() === 'run,live,step', `the modes are ${obs.modes?.join()}, not run,live,step`);
-  need(/model proof/i.test(obs.leanText ?? '') && /not this Rhai/i.test(obs.leanText ?? ''), 'Lean is not labelled as a model proof that does not cover this Rhai');
+  if (want.lean) need(/model proof/i.test(obs.leanText ?? '') && /not this Rhai/i.test(obs.leanText ?? ''), 'Lean is not labelled as a model proof that does not cover this Rhai');
+  else need(/^No Lean file/.test(obs.leanText ?? '') && !/proved by lean|lean proves this/i.test(obs.leanText ?? ''), `a package without Lean must say so and claim no proof (${obs.leanText})`);
   need(/AST/.test(obs.runtimeNote ?? '') && /not a JIT/i.test(obs.runtimeNote ?? ''), 'the runtime note does not say AST re-execution, not a JIT');
   need(obs.beforeRun?.fresh === 'none' || obs.beforeRun?.fresh === 'false', 'a result is shown before anything ran');
   const base = obs.run;
   need(base?.fresh === 'true' && base?.verdict === 'ok', `the unedited run is not fresh and clean (${base?.fresh}, ${base?.verdict})`);
   need(base?.frames === want.probes && want.probes > 0, `the unedited picture has ${base?.frames} steps, the reference run has ${want.probes}`);
   need(base?.epistemic === 'conformance-tested', `the status after a clean run is ${base?.epistemic}, not conformance-tested`);
-  need(/not this Rhai/i.test(obs.epistemicText ?? ''), `the status says "${obs.epistemicText}", not that Lean proves the model and not this Rhai`);
+  if (want.lean) need(/not this Rhai/i.test(obs.epistemicText ?? ''), `the status says "${obs.epistemicText}", not that Lean proves the model and not this Rhai`);
+  else need(/conformance-tested/i.test(obs.epistemicText ?? '') && !/proved|lean proves/i.test(obs.epistemicText ?? ''), `the status says "${obs.epistemicText}": without Lean it may claim conformance testing only`);
   const edited = obs.edit;
   need(edited?.staleBeforeRun === true, 'after an edit the old result is not marked stale: a stale result is shown as new');
   need(edited?.previewFreshBeforeRun === 'false', 'after an edit the preview still claims to be fresh');
@@ -55,6 +58,7 @@ export function judge(obs, want) {
   need(after?.epistemic === 'not-verified', `a run that violates the contract is labelled ${after?.epistemic}`);
   need(obs.draft?.saved === true, 'the edited draft was not saved in localStorage');
   need(obs.draft?.restored === 'restored' && obs.draft?.sourceEdited === true, 'the draft was not restored after a reload');
+  need(obs.draft?.restoredRun === 'violated', `the restored draft, run, gave ${obs.draft?.restoredRun}: it is not the edited script`);
   need(obs.live?.fresh === 'true' && obs.live?.verdict === 'ok' && obs.live?.frames === want.probes, 'Live did not recompute the restored script by itself');
   const lie = obs.lie;
   need(lie?.own === 'passed', `the rewritten check() did not pass itself (${lie?.own})`);
@@ -149,7 +153,11 @@ async function walk(p, ctx, id) {
   await p.reload({ waitUntil: 'load' });
   await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
   obs.draft.restored = await p.locator('[data-contract-draft]').getAttribute('data-contract-draft');
-  obs.draft.sourceEdited = (await p.locator('[data-ide-editor] .cm-content').textContent()).includes(marker.split('\n')[0].trim());
+  // the editor shows only the lines in view, so the edit is proved by the stored draft and by running the restored script
+  obs.draft.sourceEdited = await p.evaluate((m) => Object.entries(localStorage).some(([k, v]) => k.startsWith('algoglyph:draft:') && v.includes(m)), marker.split('\n')[0].trim());
+  await p.click('[data-contract-run]');
+  await waitFresh(p);
+  obs.draft.restoredRun = (await snap(p)).verdict;
 
   // Live: back to the repository's script; Run is never pressed
   await p.click('[data-contract-mode-button="live"]');
@@ -196,7 +204,7 @@ async function walk(p, ctx, id) {
   obs.max = { filled, stillInIde: restored && (await p.locator('[data-ide]').count()) === 1 };
   p.off('request', onRequest);
 
-  const want = { probes, plantViolates: [plan.walk.editViolates], editLabel: plan.walk.editLabel, stepWord: plan.walk.stepWord, lieViolates: plan.walk.lieViolates };
+  const want = { probes, lean: Boolean(JSON.parse(readFileSync(`algorithms/${id}/contract.json`, 'utf8')).declarations.contract.formal.lean), plantViolates: [plan.walk.editViolates], editLabel: plan.walk.editLabel, stepWord: plan.walk.stepWord, lieViolates: plan.walk.lieViolates };
   for (const m of judge(obs, want)) fail(where, m);
 }
 

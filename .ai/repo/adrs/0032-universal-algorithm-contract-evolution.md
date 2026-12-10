@@ -108,3 +108,14 @@ graph code that restores topology and parameters; execution runs on the lab runt
 this change: CS/EN content (the i18n slice), a route that opens the graph code in the flow editor,
 and the published outputSchema derived from declared trace event types (events are declared and
 enforced by the adapter and the oracle; the runtime's schema inference is another change).
+
+## Four contracted packages (measured on this branch)
+
+binary-search, euclid-gcd, quicksort and bayes-update carry a contract, an independent oracle, cases,
+a walk and a view keyed by their trace adapter. Lean maturity: binary-search 3 (model-only),
+euclid-gcd 4 (output correspondence on its 8 cases, model-only), quicksort and bayes-update 1 (no
+Lean file; the gap is explicit). `node scripts/audit-ui.mjs --only contract` walked all four whole in
+a real browser (edit the Rhai in the editor, run the changed code, oracle names the broken
+property, draft restored and re-run, lying check() refused, Step, Maximise): exit 0.
+`scripts/mcp-contract.mjs` drove all four through a real MCP SDK client over stdio (oracle verdict,
+CLI parity, refusal of an out-of-contract request).

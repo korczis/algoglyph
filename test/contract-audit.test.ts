@@ -15,17 +15,25 @@ const good = () => ({
   run: snap(),
   edit: { staleBeforeRun: true, previewFreshBeforeRun: 'false' },
   editRun: snap({ stamp: 's1', verdict: 'violated', violations: ['probes-within-bound', 'trace-replays'], frames: 11, epistemic: 'not-verified' }),
-  draft: { saved: true, restored: 'restored', sourceEdited: true, discarded: true, leftTheBrowser: false },
+  draft: { saved: true, restored: 'restored', sourceEdited: true, restoredRun: 'violated', discarded: true, leftTheBrowser: false },
   live: snap(),
   lie: snap({ own: 'passed', verdict: 'violated', violations: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'], epistemic: 'not-verified' }),
   step: { shown: 2, caption: 'Probe 2 of 4: the interval 8..14', hash: '#/ide/binary-search?mode=step&step=2' },
   max: { filled: true, stillInIde: true },
 });
-const want = { probes: 4, plantViolates: ['probes-within-bound'], editLabel: 'the probe bound', stepWord: 'Probe', lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
+const want = { probes: 4, lean: true, plantViolates: ['probes-within-bound'], editLabel: 'the probe bound', stepWord: 'Probe', lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
 type Obs = ReturnType<typeof good>;
 
 describe('the browser gate judge', () => {
   it('passes what a correct IDE shows', () => expect(judge(good(), want)).toEqual([]));
+  it('passes a package without Lean that says so, and refuses one that claims a proof', () => {
+    const o = good();
+    o.leanText = 'No Lean file. Lean proves a model, not this Rhai; the Rhai is conformance-tested.';
+    o.epistemicText = 'Implementation conformance-tested (oracle and properties)';
+    expect(judge(o, { ...want, lean: false })).toEqual([]);
+    o.epistemicText = 'Proved (Lean)';
+    expect(judge(o, { ...want, lean: false }).join()).toMatch(/conformance testing only/);
+  });
   const cases: [string, (o: Obs) => void, RegExp][] = [
     ['a stale result shown as new', (o) => { o.edit = { staleBeforeRun: false, previewFreshBeforeRun: 'true' }; }, /stale result is shown as new/],
     ['a preview that stays fresh after an edit', (o) => { o.edit.previewFreshBeforeRun = 'true'; }, /preview still claims/],
@@ -39,6 +47,8 @@ describe('the browser gate judge', () => {
     ['a JIT claim', (o) => { o.runtimeNote = 'Compiled to native code by a JIT.'; }, /AST re-execution/],
     ['a draft that is not saved', (o) => { o.draft.saved = false; }, /not saved/],
     ['a draft that is not restored', (o) => { o.draft.restored = 'none'; }, /not restored/],
+    ['a restored draft that is not the edited script', (o) => { o.draft.restoredRun = 'ok'; }, /not the edited script/],
+    ['a package without Lean that claims a model proof', (o) => { o.leanText = 'Lean proves this algorithm.'; }, /not labelled|must say so/],
     ['a draft that is not discarded', (o) => { o.draft.discarded = false; }, /did not clear/],
     ['a draft that left the machine', (o) => { o.draft.leftTheBrowser = true; }, /left the browser/],
     ['Live that needs Run', (o) => { o.live.fresh = 'false'; }, /Live did not recompute/],
