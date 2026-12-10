@@ -8,10 +8,11 @@ import { check, type GraphDoc } from '../src/flow/graph';
 import { registry, type AnyNodeDef } from '../src/flow/node';
 import { REGISTRY } from '../src/flow/nodes';
 import { PRESETS } from '../src/flow/presets';
-import { show } from '../src/flow/types';
+import { KINDS, show, type PortType } from '../src/flow/types';
 import { Runtime, type Execution, type NodeTrace } from '../src/flow/runtime';
 import {
-  counts, docSummary, entryOf, field, fields, glyphOf, GROUPS, isUnit, library, linkQuery, minimapBox, ports, runLines, subtitle, timeline,
+  counts, docSummary, entryOf, field, fields, glyphOf, GROUPS, isUnit, library, linkQuery, minimapBox, ports, runLines, signature, subtitle, timeline,
+  typeSystem,
 } from '../src/flow/studio-model';
 
 const titleOf = (id: string) => entry(id)?.title;
@@ -259,5 +260,45 @@ describe('the run timeline', () => {
     const tl = timeline(x);
     expect(tl.rows.map((r) => r.id)).toEqual(x.order);
     expect(tl.total).toBeCloseTo([...x.nodes.values()].reduce((a, n) => a + n.ms, 0), 9);
+  });
+});
+
+describe('flow studio model: types and components (ref-06)', () => {
+  it('lists every kind a port carries, with the blocks that make it and take it', () => {
+    const rows = typeSystem(REGISTRY);
+    expect(rows.map((r) => r.kind)).toEqual(Object.keys(KINDS));
+    const defs = [...REGISTRY.values()];
+    for (const r of rows) {
+      expect(r.title).toBe(KINDS[r.kind].title);
+      expect(r.makes).toEqual(defs.filter((d) => d.outputs.some((p) => p.type.kind === r.kind)).map((d) => d.type));
+      expect(r.takes).toEqual(defs.filter((d) => d.inputs.some((p) => p.type.kind === r.kind)).map((d) => d.type));
+    }
+    // every port of every block is listed under its kind
+    const listed = rows.reduce((a, r) => a + r.makes.length + r.takes.length, 0);
+    expect(listed).toBeGreaterThan(0);
+    // a search narrows the blocks, not the kinds
+    const fit = typeSystem(REGISTRY, 'fit');
+    expect(fit.map((r) => r.kind)).toEqual(Object.keys(KINDS));
+    expect(fit.flatMap((r) => [...r.makes, ...r.takes]).every((t) => t.includes('fit') || REGISTRY.get(t)!.title.toLowerCase().includes('fit'))).toBe(true);
+  });
+
+  it('names each kind by the title show() writes for its ports', () => {
+    const sample: Record<PortType['kind'], PortType> = {
+      series: { kind: 'series', unit: 'm', index: 's' }, points: { kind: 'points', x: 'm', y: 'm' }, table: { kind: 'table' }, record: { kind: 'record' },
+    };
+    for (const [kind, t] of Object.entries(sample)) expect(show(t).startsWith(KINDS[kind as PortType['kind']].title)).toBe(true);
+  });
+
+  it('prints a block\'s type schema, with the types the graph resolved', () => {
+    const fit = REGISTRY.get('fit')!;
+    const lines = signature(fit);
+    expect(lines[0]).toBe('fit');
+    expect(lines[1]).toBe(`  inputs : (${fit.inputs.map((p) => `${p.id}: ${show(p.type)}`).join(', ')})`);
+    expect(lines[2]).toBe(`  outputs: (${fit.outputs.map((p) => `${p.id}: ${show(p.type)}`).join(', ')})`);
+    expect(lines[3]).toBe(`  params : ${fit.params.map((p) => p.key).join(', ')}`);
+    const doc = preset('fit');
+    const types = check(doc, REGISTRY).types.get('fit')!;
+    expect(signature(fit, types)[2]).toBe(`  outputs: (${fit.outputs.map((p) => `${p.id}: ${show(types[p.id] ?? p.type)}`).join(', ')})`);
+    expect(signature(def({ type: 'bare' }))).toEqual(['bare', '  inputs : ()', '  outputs: ()']);
   });
 });

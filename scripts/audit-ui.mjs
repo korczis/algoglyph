@@ -89,6 +89,7 @@ import { auditInstall } from './lib/audit-install.mjs';
 import { auditCinerama } from './lib/audit-cinerama.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
+import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -191,6 +192,8 @@ const log = (msg) => console.log(`audit-ui: ${msg}`);
 
 async function page(context, label) {
   const p = await context.newPage();
+  // AUDIT_COVERAGE=<dir>: the bytes of the site's scripts this page runs, for scripts/coverage.mjs
+  await cover(p);
   p.setDefaultTimeout(90000);
   p.on('console', (m) => {
     if (m.type() === 'error') fail(label, `console error: ${m.text()}`);

@@ -2,9 +2,12 @@
 // validator and runtime as the editor, so a graph an agent proposes is accepted or refused for
 // the same reason it would be in the page, and the process exits non-zero when it is refused.
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ENTRIES } from '../src/core/catalogue';
-import { entries, nodes, preset, run, runKernel, runnable, validate } from '../src/flow/cli';
+import { entries, nodes, preset, run, runKernel, runnable, sideTables, validate } from '../src/flow/cli';
 import { REGISTRY } from '../src/flow/nodes';
 import { PRESETS } from '../src/flow/presets';
 
@@ -13,7 +16,7 @@ describe('flow cli', () => {
     const list = nodes();
     expect(list.map((n) => n.type)).toEqual([...REGISTRY.keys()]);
     const fft = list.find((n) => n.type === 'fft')!;
-    expect(fft.outputs).toEqual([{ id: 'out', type: 'Series<$U, axis Hz>' }]);
+    expect(fft.outputs).toEqual([{ id: 'out', type: 'Series<$U, axis Hz>', kind: 'series' }]);
     expect(list.find((n) => n.type === 'grid')).toMatchObject({ level: 'derived' });
   });
 
@@ -42,6 +45,41 @@ describe('flow cli', () => {
     expect(fit.status).toBe('done');
     expect(fit.outputs.fit).toMatchObject({ kind: 'record' });
     expect(fit.outputs.curve).toMatchObject({ kind: 'points', n: expect.any(Number) });
+  });
+
+  // the table example with its schema approved: the table itself is side data no link carries
+  const TABLE = 'load,time\n3.5,0\n1.25,1\n7,2\n2,3\n';
+  const tableDoc = () => {
+    const d = JSON.parse(preset('table') as string);
+    d.nodes.find((n: { id: string }) => n.id === 'csv').state = { columns: [{ key: 'load', unit: 'kN' }, { key: 'time', unit: 's' }] };
+    return JSON.stringify(d);
+  };
+
+  it('runs a table example on the side data it is given, with each series\' axis written out', async () => {
+    const r = await run(tableDoc(), sideTables({ csv: TABLE }));
+    if (!('nodes' in r)) throw new Error('no nodes');
+    expect(r.ok).toBe(true);
+    const column = r.nodes.find((n) => n.id === 'column')!.outputs.series;
+    expect(column).toMatchObject({ kind: 'series', unit: 'kN', axis: '1', start: expect.any(Number), step: expect.any(Number), n: 4, head: [3.5, 1.25, 7, 2] });
+    const sorted = r.nodes.find((n) => n.id === 'sort')!.outputs.sorted as { head: number[] };
+    expect(sorted.head).toEqual([...sorted.head].sort((a, b) => a - b));
+    // without the table the reader waits; a node with no side data gets none
+    const bare = await run(tableDoc());
+    if (!('nodes' in bare)) throw new Error('no nodes');
+    expect(bare.nodes.find((n) => n.id === 'csv')!.status).toBe('waiting');
+    expect(sideTables({ csv: TABLE })('column')).toBeUndefined();
+  });
+
+  it('attaches a table from a file with --side, and refuses a --side that names no node', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'flow-side-'));
+    writeFileSync(join(dir, 'doc.json'), tableDoc());
+    writeFileSync(join(dir, 'table.csv'), TABLE);
+    const ok = spawnSync('node', ['scripts/flow.mjs', 'run', join(dir, 'doc.json'), '--side', `csv=${join(dir, 'table.csv')}`], { encoding: 'utf8' });
+    expect(ok.status, ok.stderr).toBe(0);
+    expect(JSON.parse(ok.stdout).nodes.find((n: { id: string }) => n.id === 'column').outputs.series.n).toBe(4);
+    const bad = spawnSync('node', ['scripts/flow.mjs', 'run', join(dir, 'doc.json'), '--side', 'table.csv'], { encoding: 'utf8' });
+    expect(bad.status).toBe(2);
+    expect(bad.stderr).toContain('--side takes <node>=<csv file>, not table.csv');
   });
 
   it('writes an answer larger than a pipe\'s buffer whole when its standard output is a pipe', () => {
