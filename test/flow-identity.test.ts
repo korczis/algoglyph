@@ -471,7 +471,10 @@ describe('the command line: the page\'s codec and validator, headless', () => {
   });
 });
 
-describe('scripts/flow.mjs: link, sizes and serve', () => {
+// Each test here starts scripts/flow.mjs as a process, up to four times; on a starved hosted runner
+// one such test took 134 s against the global 120 s (Pages run 48588780403) though every
+// assertion held. A longer limit is allowed by test/suite-contract.test.ts: time is not judged here.
+describe('scripts/flow.mjs: link, sizes and serve', { timeout: 600_000 }, () => {
   const flow = (args: string[], input?: string) => spawnSync('node', ['scripts/flow.mjs', ...args], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
   const doc = serialiseGraph(preset('sorting'));
 
