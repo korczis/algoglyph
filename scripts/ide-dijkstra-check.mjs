@@ -16,11 +16,13 @@
 //   - Maximise fills the viewport, Escape restores it in the IDE; no request leaves the site.
 //
 //   node scripts/ide-dijkstra-check.mjs [--dist dist] [--shots dir]   exit 0 ok, 1 a failure, 2 no build
+// AUDIT_COVERAGE=<dir> records the V8 coverage of its pages for scripts/coverage.mjs, as the gate does.
 // Superseded by the browser gate's generic contract walk once it reads walk data from the contract.
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback; };
@@ -89,6 +91,7 @@ const browser = await chromium.launch({ headless: true, args: ['--use-angle=swif
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
   const p = await context.newPage();
+  await cover(p);
   p.setDefaultTimeout(90_000);
   const outside = [];
   p.on('request', (r) => { const u = r.url(); if (!u.startsWith(base) && !/^(blob|data):/.test(u)) outside.push(u); });
@@ -127,6 +130,27 @@ try {
   check(/operations in the trace the script emitted/.test(run.caption), `caption: ${run.caption}`);
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/ide-dijkstra-run.png` });
 
+  // the reference cases, run in the page on the edited-source runtime and matched by the oracle
+  await p.click('[data-contract-cases]');
+  await p.waitForSelector('[data-contract-cases-summary]');
+  const casesOk = await p.getAttribute('[data-contract-cases-summary]', 'data-contract-cases-summary');
+  const caseRows = await p.locator('[data-contract-case]').count();
+  log(`reference cases: ${caseRows} run, ${casesOk}`);
+  check(casesOk === 'ok' && caseRows === JSON.parse(readFileSync(`algorithms/${ID}/cases.json`, 'utf8')).cases.length, `the reference cases in the page: ${caseRows} rows, ${casesOk}`);
+
+  // a request of the reader's own: a self-loop, a zero cost and parallel edges, typed as JSON
+  const own = { edges: [{ from: 'S', to: 'S', cost: 0 }, { from: 'S', to: 'A', cost: 0 }, { from: 'A', to: 'B', cost: 0.25 }, { from: 'S', to: 'B', cost: 0.5 }, { from: 'S', to: 'B', cost: 0.25 }], start: 'S', target: 'B' };
+  await p.fill('[data-contract-input="edges"]', JSON.stringify(own.edges));
+  await p.fill('[data-contract-input="start"]', own.start);
+  await p.fill('[data-contract-input="target"]', own.target);
+  await p.click('[data-contract-run]');
+  await waitFresh(p);
+  const mine = await snap(p);
+  check(mine.verdict === 'ok' && mine.vertices === 3, `the reader's own graph: ${mine.verdict}, ${mine.vertices} vertices`);
+  check(await p.locator('circle[data-edge="0"]').count() === 1, 'the self-loop is not drawn as a loop');
+  await p.click('[data-contract-discard]');
+  await open(p);
+
   // edit the real Rhai: no stop at the target
   const edited = original.replace(EDIT.find, EDIT.replace);
   check(edited !== original, 'the editor text does not hold the stop at the target');
@@ -157,6 +181,17 @@ try {
   await p.click('[data-contract-mode-button="step"]');
   await p.click('[data-contract-run]');
   await waitFresh(p);
+  await p.locator('[data-contract-step]').fill('1');
+  await p.waitForFunction(() => document.querySelector('[data-contract-svg]')?.dataset.contractShown === '1');
+  check((await snap(p)).caption.includes('push A at 0 onto the frontier (') && (await snap(p)).caption.endsWith('entry).'), 'the first operation is not captioned as a push');
+  // the stale drop of the reference run, found by stepping the trace, not by a typed index
+  let staleAt = 0;
+  for (let n = 2; n <= run.frames && !staleAt; n++) {
+    await p.locator('[data-contract-step]').fill(String(n));
+    await p.waitForFunction((k) => document.querySelector('[data-contract-svg]')?.dataset.contractShown === String(k), n);
+    if ((await snap(p)).caption.includes('drop a stale entry of D')) staleAt = n;
+  }
+  check(staleAt > 0, 'no operation of the reference run is captioned as the stale drop of D');
   await p.locator('[data-contract-step]').fill('2');
   await p.waitForFunction(() => document.querySelector('[data-contract-svg]')?.dataset.contractShown === '2');
   const st = await snap(p);
@@ -185,6 +220,7 @@ try {
   // light theme on a phone: the panel runs, passes axe and does not overflow
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
   const q = await phone.newPage();
+  await cover(q);
   q.setDefaultTimeout(90_000);
   await open(q, 'light');
   await q.click('[data-contract-run]');

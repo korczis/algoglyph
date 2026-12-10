@@ -32,12 +32,5 @@ export const VIEWS: Record<string, RunView> = {
   },
 };
 
-/** Drawn when no view is registered for an adapter: says so, and invents nothing. */
-export const noView = (adapter: string): RunView => ({
-  unit: ['step', 'steps'],
-  svg: () => `<p class="text-xs text-gray-600 dark:text-gray-400" data-contract-no-view="">No view is registered for the trace adapter ${adapter.replace(/[^\w.-]/g, '')}.</p>`,
-  caption: () => '',
-});
-
-/** The view of an adapter; a registry adapter without one gets noView (a test refuses that). */
-export const viewFor = (adapter: string): RunView => (Object.hasOwn(VIEWS, adapter) ? VIEWS[adapter] : noView(adapter));
+/** The view of an adapter. Every registry adapter has one: test/contract-dijkstra.test.ts refuses one without. */
+export const viewFor = (adapter: string): RunView => VIEWS[adapter];

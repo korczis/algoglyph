@@ -11,7 +11,7 @@ import { ADAPTERS as GRAPH_ADAPTERS, certificateRequest, ORACLES as GRAPH_ORACLE
 import { graphCaption, graphSvg, stateAt } from '../src/contract/graph-view';
 import { ADAPTERS, epistemicStatus, idsOf, mergeRegistry, ORACLES, preconditionFailures, PROPERTIES, VALIDATORS } from '../src/contract/registry.mjs';
 import { evaluate, mutate, type Contract } from '../src/contract/run';
-import { noView, VIEWS, viewFor } from '../src/contract/views';
+import { VIEWS, viewFor } from '../src/contract/views';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { canonical, copyOf, sha, verify } from '../scripts/lib/contract.mjs';
 import { testClient } from './support/lab';
@@ -361,12 +361,6 @@ describe('the views by adapter, and the registry they come from', () => {
   it('every adapter in the registry has a view', () => {
     for (const id of idsOf('adapter')) expect(Object.hasOwn(VIEWS, id), id).toBe(true);
     expect(viewFor('graph-events')).toBe(VIEWS['graph-events']);
-  });
-  it('an adapter with no view says so and invents nothing', () => {
-    const v = viewFor('nope<x>');
-    expect(v.svg({}, [], 0)).toContain('No view is registered for the trace adapter nopex.');
-    expect(v.caption([], 1)).toBe('');
-    expect(noView('a').unit).toEqual(['step', 'steps']);
   });
   it('the probe view draws through the same interface', () => {
     const v = viewFor('probe-interval');
