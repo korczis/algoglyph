@@ -4852,6 +4852,14 @@ WCAG 2.2 A/AA violation, console error, horizontal overflow, missing thumbnail, 
 does not mount a canvas and publish a readout, and it reloads the site with the network off
 (rule `project.ui-quality-gate`).
 
+**Every changed line ran.** The browser gate records, page by page, which bytes of the site's
+scripts ran (V8 block coverage, `AUDIT_COVERAGE=<dir>`), and `scripts/coverage.mjs` maps them back
+to `src/` through the build's source maps (written to `coverage/maps/`, never deployed): any line
+of code a change adds or modifies since its base that no page ran is refused by file and line,
+and so is a changed file no built chunk holds unless `config/coverage.yaml` exempts it with a
+written reason. Every run prints the exemptions; CI runs it after the browser gate, in front of
+every deploy.
+
 **A runtime, not only a page.** The Dijkstra-or-A* experiment (`#/p/pathfinding-compare`)
 computes with `algoglyph.pathfinding.compare`, a capability with one typed, versioned contract
 in Rust (`crates/algoglyph-kernels/src/pathfinding`). The page runs it as WebAssembly and replays
@@ -4943,7 +4951,7 @@ npm run readme    # regenerate the derived sections of this README
 `npm run verify` (`scripts/verify-all.sh`) runs the same steps as CI in the same order and
 stops at the first failure: the catalogue, the derived facts, the Lean 4 proofs, the Rust
 runtime, typecheck, unit tests, README derived sections current, build, the Flowbite Pro
-verifier when present, the browser gate, `majordomus doctor`.
+verifier when present, the browser gate with its line coverage of the change, `majordomus doctor`.
 
 | Layer        | Where |
 |--------------|-------|
@@ -4964,8 +4972,9 @@ verifier when present, the browser gate, `majordomus doctor`.
 | Install channel: the Node MCP host, its manifest and `install.sh`, the end-to-end check | `src/mcp/`, `src/core/capability-host.ts`, `scripts/lib/vite-install.mjs`, `scripts/install-check.mjs` |
 | WebMCP: in-page tools, their worker, the origin-trial token, the browser check | `src/webmcp/`, `config/webmcp.yaml`, `scripts/lib/vite-webmcp.mjs`, `scripts/webmcp-check.mjs` |
 | MCP routes: the derived files, `POST mcp` in the service worker, the `#/mcp` page, the browser check | `src/mcp-routes/`, `src/sw.ts`, `scripts/lib/vite-mcp-routes.mjs`, `scripts/mcp-routes-check.mjs` |
-| Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks, the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `docs/design/flow/` |
+| Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan, types), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `scripts/lib/audit-flow-types.mjs`, `docs/design/flow/` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
+| Line coverage of changed code: V8 coverage of the browser gate, the build's source maps, the exemptions | `scripts/coverage.mjs`, `scripts/lib/v8-coverage.mjs`, `scripts/lib/coverage-core.mjs`, `scripts/lib/vite-sourcemaps.mjs`, `config/coverage.yaml` |
 | Lean 4 proofs: the pinned toolchain, the Lake project, one proof per algorithm folder, the gate | `lean-toolchain`, `lakefile.lean`, `algorithms/<name>/algorithm.lean`, `scripts/lean.mjs`, `scripts/lib/lean.mjs` |
 | README derived sections | `scripts/build-readme.mjs` |
 | CI, Pages deploy, production verification | `.github/workflows/` |

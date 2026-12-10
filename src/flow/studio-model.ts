@@ -7,7 +7,7 @@ import type { ParamDef, Params, ParamValue } from '../core/plate';
 import type { Edge, GraphDoc } from './graph';
 import type { AnyNodeDef, Category, Registry, View } from './node';
 import type { Execution, NodeTrace } from './runtime';
-import { show, type PortType } from './types';
+import { KINDS, show, type PortType } from './types';
 
 /** A group of the library, in the order a graph reads: what makes values, what changes them, what shows them. */
 export const GROUPS: readonly { category: Category; title: string }[] = [
@@ -261,4 +261,35 @@ export function timeline(x: Execution): { rows: TimelineRow[]; total: number } {
     at += ms;
   }
   return { rows, total: at };
+}
+
+/**
+ * The type system as the Types pane lists it (ref-06): each kind a port carries, what it holds,
+ * the blocks whose outputs make it and the blocks whose inputs take it, in registry order.
+ */
+export interface KindRow { kind: PortType['kind']; title: string; holds: string; makes: string[]; takes: string[] }
+
+export function typeSystem(reg: Registry, term = ''): KindRow[] {
+  const q = term.trim().toLowerCase();
+  const defs = [...reg.values()].filter((d) => !q || d.title.toLowerCase().includes(q) || d.type.includes(q));
+  return (Object.keys(KINDS) as PortType['kind'][]).map((kind) => ({
+    kind, ...KINDS[kind],
+    makes: defs.filter((d) => d.outputs.some((p) => p.type.kind === kind)).map((d) => d.type),
+    takes: defs.filter((d) => d.inputs.some((p) => p.type.kind === kind)).map((d) => d.type),
+  }));
+}
+
+/**
+ * A block's type schema, one line each as the inspector prints it: its inputs and outputs with
+ * their types, the resolved ones where the graph bound a variable, and its parameters.
+ */
+export function signature(d: AnyNodeDef, resolved: Record<string, PortType> = {}): string[] {
+  const list = (ps: readonly { id: string; type: PortType }[], typed: (id: string, t: PortType) => PortType) =>
+    `(${ps.map((p) => `${p.id}: ${show(typed(p.id, p.type))}`).join(', ')})`;
+  return [
+    d.type,
+    `  inputs : ${list(d.inputs, (_, t) => t)}`,
+    `  outputs: ${list(d.outputs, (id, t) => resolved[id] ?? t)}`,
+    ...(d.params.length ? [`  params : ${d.params.map((p) => p.key).join(', ')}`] : []),
+  ];
 }
