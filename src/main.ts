@@ -177,6 +177,34 @@ async function openSources(id: string, query: string): Promise<void> {
   sourcesPage = mountSources(host, id, query);
 }
 
+// the algorithm graph page (src/contract/graph-page.ts, ADR 0032): opens the code of a graph of typed algorithm nodes
+let graphPage: { unmount(): void } | null = null;
+let graphQuery = '';
+let graphToken = 0;
+
+async function openGraph(query: string): Promise<void> {
+  const token = ++graphToken;
+  const { mountGraphPage } = await import('./contract/graph-page');
+  const host = document.getElementById('graph-host');
+  if (token !== graphToken || !host) return;
+  graphPage?.unmount();
+  graphQuery = query;
+  graphPage = mountGraphPage(host, {
+    query,
+    writeLink: (q) => {
+      graphQuery = q;
+      history.replaceState(null, '', `#/graph?${q}`);
+    },
+  });
+}
+
+function closeGraph(): void {
+  graphToken++;
+  graphPage?.unmount();
+  graphPage = null;
+  graphQuery = '';
+}
+
 // a plate's code and docs (src/ide, ADR 0019): loaded with the first visit, like the MCP page; a
 // route inside the same plate's IDE (a heading, another file) is handed to it, not remounted
 let idePage: IdePage | null = null;
@@ -788,6 +816,26 @@ Alpine.data('app', () => ({
       document.title = `${r.key ? source(r.key)?.title ?? 'Sources' : 'Sources'} · algoglyph`;
       window.scrollTo({ top: 0 });
       void openSources(r.key, r.query);
+      return;
+    }
+    if (r.view !== 'graph') closeGraph();
+    if (r.view === 'graph') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      this.view = 'graph';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = 'Algorithm graph · algoglyph';
+      if (!graphPage || r.query !== graphQuery) {
+        window.scrollTo({ top: 0 });
+        void openGraph(r.query);
+      }
       return;
     }
     if (r.view !== 'mcp') closeMcp();

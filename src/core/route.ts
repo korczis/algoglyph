@@ -27,7 +27,7 @@ import {
 } from './catalogue';
 import { parseSeed } from './share';
 
-export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'book' | 'workflow' | 'mcp' | 'ide' | 'sources';
+export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'book' | 'workflow' | 'mcp' | 'ide' | 'graph' | 'sources';
 
 export interface Route {
   view: View;
@@ -76,6 +76,7 @@ export function parseRoute(hash: string,
   if (parts[0] === 'workflow' && parts.length === 1) return { view: 'workflow', key: '', id: '', query };
   if (parts[0] === 'mcp' && parts.length === 1) return { view: 'mcp', key: '', id: '', query };
   if (parts[0] === 'sources' && parts.length <= 2 && (parts.length === 1 || source(parts[1]))) return { view: 'sources', key: parts[1] ?? '', id: '', query };
+  if (parts[0] === 'graph' && parts.length === 1) return { view: 'graph', key: '', id: '', query };
   if (parts[0] === 'collection' && parts.length === 1) return { view: 'browse', key: '', id: '', query: '', status, collection: true };
   if (parts[0] === 'ide' && parts.length === 2 && entry(parts[1])?.status === 'live') return { view: 'ide', key: '', id: parts[1], query };
   if (parts[0] === 'lab' && parts[1] && findLab(parts[1])) {
@@ -85,7 +86,7 @@ export function parseRoute(hash: string,
     const running = new URLSearchParams(query).get('view') === 'running';
     return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0], ...(running ? { running } : {}) };
   }
-  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'collection', 'sources'].includes(parts[0])
+  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'graph', 'sources', 'collection'].includes(parts[0])
     ? figures.collections.find((c) => c.id === parts[0]) : undefined;
   if (coll && parts.length === 4) {
     const key = parts.join('/');

@@ -25,7 +25,7 @@ describe('the i18n walk', () => {
   it('reads what each locale must show from the model', () => {
     expect(want.cs.title).toBe('Binární vyhledávání');
     expect(want.en.title).toBe('Binary search');
-    expect(expected(ROOT, 'quicksort')).toBeNull();
+    expect(expected(ROOT, 'heapsort')).toBeNull();
   });
   it('passes a switch that kept everything', () => expect(judge(good(), want)).toEqual([]));
   const doctored: [string, (o: ReturnType<typeof good>) => void, RegExp][] = [

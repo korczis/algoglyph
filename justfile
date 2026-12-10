@@ -90,6 +90,21 @@ contract *args:
     npm run contract -- "$@"
 
 [group('catalogue')]
+[doc('Drive every contracted algorithm through a real MCP client (needs the built algoglyph binary)')]
+mcp-contract bin='target/debug/algoglyph':
+    npm run mcp:contract -- {{bin}}
+
+[group('catalogue')]
+[doc('Open an algorithm graph code in a real browser and run it (needs a build in dist/)')]
+graph-check:
+    npm run graph:check
+
+[group('catalogue')]
+[doc('Rewrite the derived algorithm inventory and migration ledger (ADR 0032)')]
+inventory:
+    npm run inventory
+
+[group('catalogue')]
 [doc('Render the CS/EN pages of every opted-in algorithm, algorithms/<id>/i18n/README.<locale>.md (rule project.bilingual-algorithm-docs)')]
 i18n *args:
     npm run i18n -- "$@"

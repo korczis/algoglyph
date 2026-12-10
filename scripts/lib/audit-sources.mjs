@@ -10,7 +10,7 @@
 //     each to its chapter on the work's page; the page explains what an inventory is;
 //   - the build serves api/sources.json, byte for byte what the catalogue derives;
 //   - axe and overflow pass on the list and on the work's page.
-import { citationRef } from './inventory.mjs';
+import { citationRef } from './source-inventory.mjs';
 import { sourcesJson } from './sources-api.mjs';
 
 const enc = encodeURIComponent;

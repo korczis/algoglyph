@@ -10,13 +10,15 @@
 // beside it, labelled untrusted. A result computed from other text than the editor holds now is
 // marked stale. The draft (source and input) is kept in this browser's localStorage only
 // (rule project.user-data-stays-local); nothing is sent anywhere. Flowbite Pro classes throughout.
+import { caseLine, judgeCases, summarise, summaryLine } from '../contract/cases-view';
 import { loadCases, type CasesFile } from '../contract/load';
-import { caption, probeSvg } from '../contract/probe-view';
-import { epistemicStatus, ORACLES } from '../contract/registry.mjs';
+import { viewFor } from '../contract/views';
+import { epistemicStatus } from '../contract/registry.mjs';
 import { evaluate, mutate, stamp, type Contract, type Evaluation } from '../contract/run';
 import type { LabClient } from '../livebook/client';
 import { BADGE } from '../ui/shell-model';
 import { BTN, BTN_PRIMARY, h, MUTED, PANEL_H } from './ui';
+import { fieldText, fieldValue, typedAsNumbers } from './input-field';
 
 export type Mode = 'run' | 'live' | 'step';
 
@@ -97,7 +99,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   const own = h('p', { class: MUTED, 'data-contract-own-check': 'none' });
   const exercises = h('div', { class: 'flex flex-wrap gap-1.5', 'data-contract-exercises': '' });
   const cases$ = h('div', { class: 'space-y-0.5 text-xs', 'data-contract-cases-result': '' });
-  const svgHost = h('div', { class: 'p-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700', 'data-contract-preview': '', 'data-fresh': 'false' });
+  const svgHost = h('div', { class: 'p-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
   const slider = h('input', { type: 'range', min: '0', max: '0', value: '0', class: 'w-full', 'data-contract-step': '', 'aria-label': 'Probe to show' }) as HTMLInputElement;
   slider.addEventListener('input', () => { setStep(Number(slider.value)); });
   const stepBack = h('button', { type: 'button', class: BTN, 'data-contract-step-back': '', onclick: () => setStep(state.step - 1) }, '◀ Back');
@@ -152,22 +154,18 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     controls.replaceChildren();
     fields.length = 0;
     for (const [name, v] of Object.entries(example)) {
-      const isList = Array.isArray(v);
+      const isList = typedAsNumbers(v);
       const id = `contract-in-${name}`;
       const field = h('input', {
         id, class: INPUT, 'data-contract-input': name, type: typeof v === 'number' ? 'number' : 'text',
         'aria-label': `${name}${isList ? ' (comma separated)' : ''}`,
       }) as HTMLInputElement;
-      const read = (): unknown => {
-        if (typeof v === 'number') return field.value === '' ? Number.NaN : Number(field.value);
-        if (isList) return field.value.trim() === '' ? [] : field.value.split(',').map((s) => (s.trim() === '' ? Number.NaN : Number(s)));
-        try { return JSON.parse(field.value); } catch { return field.value; }
-      };
-      const set = (x: unknown) => { field.value = Array.isArray(x) ? x.join(', ') : typeof x === 'object' ? JSON.stringify(x) : String(x); };
+      const read = (): unknown => fieldValue(v, field.value);
+      const set = (x: unknown) => { field.value = fieldText(v, x); };
       set(v);
       field.addEventListener('input', () => { input = readInput(); onInputChanged(); });
       fields.push({ name, read, set });
-      controls.append(h('label', { class: `${isList ? 'col-span-2' : ''} text-xs text-gray-600 dark:text-gray-400`, for: id }, name, field));
+      controls.append(h('label', { class: `${Array.isArray(v) ? 'col-span-2' : ''} text-xs text-gray-600 dark:text-gray-400`, for: id }, name, field));
     }
     input = readInput();
     inputText = JSON.stringify(input);
@@ -212,16 +210,14 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     cases ??= await loadCases(contract.id);
     cases$.replaceChildren();
     if (!cases) { cases$.textContent = 'no reference cases'; return; }
-    const oracle = ORACLES[c.oracle];
-    let bad = 0;
-    for (const k of cases.cases) {
-      const e = await evaluate(host.lab(), contract, host.source(), k.input);
-      const why = e.status !== 'ok' ? e.message : oracle.matchesCase(k, e.output) ?? (e.verdict!.ok ? null : e.verdict!.violations.map((v) => v.property).join(', '));
-      if (why) bad++;
-      cases$.append(h('div', { 'data-contract-case': k.id, 'data-state': why ? 'fail' : 'ok', class: why ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400' }, `${why ? 'FAIL' : 'ok'} ${k.id}${why ? `: ${why}` : ''}`));
+    const verdicts = await judgeCases(contract, cases, (input) => evaluate(host.lab(), contract, host.source(), input));
+    for (const v of verdicts) {
+      const line = caseLine(v);
+      cases$.append(h('div', { 'data-contract-case': v.id, 'data-state': line.state, 'data-case-certified': line.certified, title: v.why, class: line.state === 'fail' ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400' }, line.text));
     }
-    cases$.dataset.summary = bad ? 'fail' : 'ok';
-    cases$.prepend(h('div', { class: 'font-medium', 'data-contract-cases-summary': bad ? 'fail' : 'ok' }, `${cases.cases.length - bad} of ${cases.cases.length} reference cases hold`));
+    const sum = summarise(verdicts);
+    cases$.dataset.summary = sum.ok ? 'ok' : 'fail';
+    cases$.prepend(h('div', { class: 'font-medium', 'data-contract-cases-summary': sum.ok ? 'ok' : 'fail' }, summaryLine(sum)));
   }
 
   // ---------- state ----------
@@ -345,16 +341,17 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     stepNext.disabled = state.step >= frames.length;
     svgHost.dataset.fresh = String(isFresh && current?.status === 'ok');
     svgHost.dataset.stamp = current?.stamp ?? '';
+    svgHost.dataset.contractFrames = String(frames.length);
+    svgHost.dataset.contractShown = String(Math.min(upto, frames.length));
     if (current?.status === 'ok' && current.frameError) {
       svgHost.innerHTML = '';
       svgHost.append(h('p', { class: 'text-xs text-red-700 dark:text-red-400', role: 'alert', 'data-contract-trace-error': '' }, `The trace cannot be drawn: ${current.frameError}`));
     } else if (current?.status === 'ok') {
-      const keys = Array.isArray((input as { keys?: unknown }).keys) ? (input as { keys: number[] }).keys : [];
-      svgHost.innerHTML = probeSvg({ keys, key: Number((input as { key?: unknown }).key), frames, upto });
+      svgHost.innerHTML = viewFor(contract.registry.adapter).svg(input, frames, upto);
     } else {
       svgHost.replaceChildren(h('p', { class: MUTED, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
     }
-    cap.textContent = current?.status === 'ok' && !current.frameError ? (state.mode === 'step' ? caption(frames, state.step) : `${frames.length} probe${frames.length === 1 ? '' : 's'} in the trace the script emitted.`) : '';
+    cap.textContent = current?.status === 'ok' && !current.frameError ? viewFor(contract.registry.adapter).caption(frames, state.step, state.mode) : '';
   }
 
   // exercises are derived from the contract's pedagogy

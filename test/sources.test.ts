@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { citationRef, loadInventories } from '../scripts/lib/inventory.mjs';
+import { citationRef, loadInventories } from '../scripts/lib/source-inventory.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { API_FILE, RUNTIME_FILE, SOURCES_SCHEMA, sourcesApi, sourcesJson } from '../scripts/lib/sources-api.mjs';
 import { CATALOGUE, entry, lab } from '../src/core/catalogue';

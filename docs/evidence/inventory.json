@@ -1,0 +1,2891 @@
+{
+  "schema": "algoglyph.inventory/v1",
+  "dimensions": [
+    "catalogue",
+    "rhai",
+    "runtime-checker",
+    "contract",
+    "lean",
+    "tests",
+    "pedagogy",
+    "doc-en",
+    "doc-cs",
+    "trace",
+    "visualization",
+    "smart-cell",
+    "wasm",
+    "mcp"
+  ],
+  "summary": {
+    "package": {
+      "total": 35,
+      "dimensions": {
+        "catalogue": {
+          "real": 35,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 0
+        },
+        "rhai": {
+          "real": 35,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 0
+        },
+        "runtime-checker": {
+          "real": 4,
+          "partial": 31,
+          "missing": 0,
+          "n/a": 0
+        },
+        "contract": {
+          "real": 4,
+          "partial": 0,
+          "missing": 31,
+          "n/a": 0
+        },
+        "lean": {
+          "real": 20,
+          "partial": 2,
+          "missing": 13,
+          "n/a": 0
+        },
+        "tests": {
+          "real": 4,
+          "partial": 31,
+          "missing": 0,
+          "n/a": 0
+        },
+        "pedagogy": {
+          "real": 4,
+          "partial": 30,
+          "missing": 1,
+          "n/a": 0
+        },
+        "doc-en": {
+          "real": 35,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 0
+        },
+        "doc-cs": {
+          "real": 4,
+          "partial": 0,
+          "missing": 31,
+          "n/a": 0
+        },
+        "trace": {
+          "real": 4,
+          "partial": 0,
+          "missing": 31,
+          "n/a": 0
+        },
+        "visualization": {
+          "real": 1,
+          "partial": 34,
+          "missing": 0,
+          "n/a": 0
+        },
+        "smart-cell": {
+          "real": 35,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 0
+        },
+        "wasm": {
+          "real": 35,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 0
+        },
+        "mcp": {
+          "real": 35,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 0
+        }
+      }
+    },
+    "legacy-live": {
+      "total": 412,
+      "dimensions": {
+        "catalogue": {
+          "real": 412,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 0
+        },
+        "rhai": {
+          "real": 0,
+          "partial": 0,
+          "missing": 412,
+          "n/a": 0
+        },
+        "runtime-checker": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 412
+        },
+        "contract": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 412
+        },
+        "lean": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 412
+        },
+        "tests": {
+          "real": 59,
+          "partial": 0,
+          "missing": 353,
+          "n/a": 0
+        },
+        "pedagogy": {
+          "real": 0,
+          "partial": 387,
+          "missing": 25,
+          "n/a": 0
+        },
+        "doc-en": {
+          "real": 0,
+          "partial": 412,
+          "missing": 0,
+          "n/a": 0
+        },
+        "doc-cs": {
+          "real": 0,
+          "partial": 0,
+          "missing": 412,
+          "n/a": 0
+        },
+        "trace": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 412
+        },
+        "visualization": {
+          "real": 53,
+          "partial": 359,
+          "missing": 0,
+          "n/a": 0
+        },
+        "smart-cell": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 412
+        },
+        "wasm": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 412
+        },
+        "mcp": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 412
+        }
+      }
+    },
+    "legacy-planned": {
+      "total": 1773,
+      "dimensions": {
+        "catalogue": {
+          "real": 1773,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 0
+        },
+        "rhai": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "runtime-checker": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "contract": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "lean": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "tests": {
+          "real": 1,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1772
+        },
+        "pedagogy": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "doc-en": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "doc-cs": {
+          "real": 0,
+          "partial": 0,
+          "missing": 1773,
+          "n/a": 0
+        },
+        "trace": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "visualization": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "smart-cell": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "wasm": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        },
+        "mcp": {
+          "real": 0,
+          "partial": 0,
+          "missing": 0,
+          "n/a": 1773
+        }
+      }
+    }
+  },
+  "legacyLive": [
+    "ach-matrix",
+    "action-plan",
+    "adaptive-quadrature",
+    "adaptiveshiverssort",
+    "additive-congruential",
+    "additive-gibbs",
+    "address-calculation-sort",
+    "adsb-cpr",
+    "aks-sorting-network",
+    "american-flag-sort",
+    "amplitude-arrows",
+    "angular-momentum-coupling",
+    "anti-entropy",
+    "articulation-points",
+    "atmospheric-electricity",
+    "avl-tree",
+    "b-tree",
+    "backoff-jitter",
+    "balanced-multiway-merge",
+    "barnes-hut",
+    "base-rate-roc",
+    "batcher-merge-exchange",
+    "bead-sort",
+    "beam",
+    "bin-packing",
+    "binary-heap",
+    "binary-quicksort",
+    "binary-trie",
+    "binomial-queue",
+    "bipartite-matching",
+    "biquad-filters",
+    "bitonic-sort",
+    "blitsort",
+    "block-merge-sort",
+    "blocking-sorted-neighbourhood",
+    "blockquicksort",
+    "bogobogosort",
+    "bogosort",
+    "boids-3d",
+    "bootstrap-ci",
+    "boruvka-mst",
+    "bottom-up-heapsort",
+    "bound-electron-medium",
+    "bound-states",
+    "bowyer-watson-delaunay",
+    "box-muller",
+    "boyer-moore",
+    "bozosort",
+    "bpe-tokenisation",
+    "brandes-betweenness",
+    "bridges",
+    "brownian-walkers",
+    "brute-force-search",
+    "bst-delete-join",
+    "bst-root-insertion",
+    "bst-rotations",
+    "bst-search-insert",
+    "bucket-sort",
+    "buffer-tree-sort",
+    "burnt-pancake-sort",
+    "burstsort",
+    "cascade-merge-sort",
+    "ccw-intersection",
+    "centrality-comparison",
+    "charged-particles",
+    "charges-and-field-lines",
+    "circuit-breaker",
+    "circular-queue",
+    "closest-pair",
+    "collatz-coral",
+    "collisions",
+    "colour-matching",
+    "columnsort",
+    "complex-limits",
+    "compound-eye",
+    "conformal-intervals",
+    "connected-components",
+    "constrained-motion",
+    "crawl-frontier",
+    "crc-division",
+    "crdt-convergence",
+    "credible-path",
+    "critical-path",
+    "crumsort",
+    "crystal-diffraction",
+    "crystal-lattices",
+    "cubic-splines",
+    "currents-and-magnetic-fields",
+    "curved-spacetime",
+    "d-ary-heapsort",
+    "dag-shortest-paths",
+    "daubechies-dwt",
+    "dbscan",
+    "dempster-shafer",
+    "depth-first-search",
+    "diff3-merge",
+    "digital-search-tree",
+    "dijkstra",
+    "dispersive-waves",
+    "double-hashing",
+    "double-metaphone",
+    "double-pendulum",
+    "drift-divergence",
+    "driftsort",
+    "driven-oscillator",
+    "dual-pivot-quicksort",
+    "dynamic-hash-table",
+    "dynamic-time-warping",
+    "edmonds-karp",
+    "effective-ownership",
+    "ego-network",
+    "elastic-lattice",
+    "entropy-map",
+    "enumeration-sort",
+    "euclidean-mst",
+    "euler-tour",
+    "extendible-hashing",
+    "external-bucket-sort",
+    "external-merge-sort",
+    "external-quicksort",
+    "external-radix-sort",
+    "external-samplesort",
+    "far-field-diffraction",
+    "fellegi-sunter",
+    "fft-butterfly",
+    "fibonacci-memo",
+    "fibonacci-sphere",
+    "finite-differences",
+    "flashsort",
+    "fluxsort",
+    "fm-synthesis",
+    "force-atlas2",
+    "ford-fulkerson",
+    "ford-johnson",
+    "forward-kinematics-of-a-limb",
+    "foucault-pendulum",
+    "four-vectors",
+    "fourier-epicycles",
+    "funnel-sort",
+    "gaussian-elimination",
+    "general-sweep",
+    "geo-graph",
+    "gift-wrapping",
+    "glidesort",
+    "gpu-bitonic-sort",
+    "gpu-merge-sort",
+    "gpu-radix-sort",
+    "graham-scan",
+    "grailsort",
+    "gray-scott",
+    "grid-method",
+    "h3-hex-binning",
+    "hamilton-path",
+    "hard-disk-gas",
+    "hash-avalanche",
+    "haversine-hhi",
+    "hegselmann-krause",
+    "hilbert-analytic",
+    "horner-evaluation",
+    "huffman-coding",
+    "human-pointing",
+    "hurst-dfa",
+    "ico-check-digit",
+    "in-place-merge-sort",
+    "indexed-sequential-access",
+    "infix-to-postfix",
+    "interior-elimination",
+    "interpolation-search",
+    "interpolation-sort",
+    "introsort",
+    "ipnsort",
+    "ips4o",
+    "ising-model",
+    "isotonic-calibration",
+    "jaro-winkler",
+    "joint-angle",
+    "josephus-circle",
+    "k-means-plus-plus",
+    "k-way-merge-sort",
+    "kahn-waves",
+    "karatsuba",
+    "kd-tree",
+    "kepler-orbits",
+    "kinematics-graphs",
+    "kinetic-chain",
+    "kirkpatrick-reisch-sort",
+    "knapsack-dp",
+    "kosaraju-scc",
+    "kruskal-mst",
+    "kuramoto",
+    "label-propagation",
+    "lamport-clocks",
+    "landmark-filters",
+    "langton-turmites",
+    "lattice-boltzmann",
+    "lcr-network",
+    "learnedsort",
+    "lease-fencing",
+    "least-action",
+    "least-squares",
+    "levenshtein-matrix",
+    "lfsr-keystream",
+    "life-like-automata",
+    "linear-congruential",
+    "linear-probing",
+    "lissajous",
+    "lorenz-attractor",
+    "louvain-leiden",
+    "lsd-radix-sort",
+    "lyapunov-exponent",
+    "lzw-compression",
+    "magnetism-of-matter",
+    "mandelbrot-julia",
+    "map-projections",
+    "mapreduce-sort",
+    "matrix-chain",
+    "maxwell-1d",
+    "maze-flood",
+    "maze-runner",
+    "mc-verdict-stability",
+    "mergesort-bottom-up",
+    "mergesort-natural",
+    "mergesort-top-down",
+    "merkle-tree",
+    "min-cost-flow",
+    "minhash-lsh",
+    "minkowski-diagram",
+    "miracle-sort",
+    "msd-radix-sort",
+    "multi-pivot-quicksort",
+    "multiway-trie",
+    "myers-diff",
+    "n-body",
+    "name-normalisation",
+    "noise-colours",
+    "noisy-or",
+    "octosort",
+    "one-euro-filter",
+    "optimal-bst",
+    "orthogonal-sweep",
+    "oscillating-merge-sort",
+    "ownership-cycles",
+    "page-hinkley",
+    "pagerank",
+    "pairwise-sorting-network",
+    "pancake-sort",
+    "parallel-counting-sort",
+    "parallel-merge-sort",
+    "parallel-quicksort",
+    "parallel-radix-sort",
+    "parallel-samplesort",
+    "pareto-front",
+    "particle-swarm",
+    "path-compression",
+    "path-tracing",
+    "pathfinding-compare",
+    "pathfinding-terrain",
+    "patience-sorting",
+    "patricia-trie",
+    "pca-svd",
+    "pdqsort",
+    "peeksort",
+    "perfect-shuffle-merge",
+    "permutation-generation",
+    "personalised-pagerank",
+    "pert-monte-carlo",
+    "pick-path-routing",
+    "pigeonhole-sort",
+    "poincare-section",
+    "point-in-polygon",
+    "poisson-grid",
+    "polarization-bench",
+    "polynomial-interpolation",
+    "polyphase-merge-sort",
+    "poplar-sort",
+    "postfix-evaluation",
+    "postman-sort",
+    "powersort",
+    "preflow-push",
+    "prim-mst",
+    "proportion-extend-sort",
+    "proxmap-sort",
+    "ps4o",
+    "psrs",
+    "punch-impulse",
+    "quadsort",
+    "quantum-tunnelling",
+    "quick-find",
+    "quick-union",
+    "quickhull",
+    "quickselect",
+    "quicksort-median-of-three",
+    "quicksort-three-way",
+    "quickxsort",
+    "r-tree",
+    "raft-election",
+    "randomized-bst",
+    "randomized-quicksort",
+    "rate-processes",
+    "ray-casting-bvh",
+    "rays-and-lenses",
+    "reaction-time",
+    "recurrence-plot",
+    "recursive-descent-parser",
+    "red-black-tree",
+    "regex-nfa",
+    "rep-counting",
+    "replacement-selection",
+    "resource-scheduling",
+    "retarded-fields",
+    "ripple-tank",
+    "roots-and-logarithms",
+    "rule-weaver",
+    "ruler-drawing",
+    "run-length-encoding",
+    "samplesort",
+    "scales-atlas",
+    "self-energy",
+    "semiconductors",
+    "separate-chaining",
+    "sequential-search",
+    "shape-moments",
+    "shapley-values",
+    "shear-sort",
+    "shiverssort",
+    "simd-sorting-network",
+    "simhash",
+    "simple-closed-path",
+    "simplex-method",
+    "simpson-quadrature",
+    "simulated-annealing",
+    "sine-sweep-ir",
+    "sir-cascade",
+    "skasort",
+    "skip-list",
+    "sleep-sort",
+    "slowsort",
+    "smoothsort",
+    "sobol-indices",
+    "soft-body-3d",
+    "source-family",
+    "spaghetti-sort",
+    "spectra",
+    "sphere-tracing",
+    "spin-precession",
+    "spinning-bodies",
+    "splay-tree",
+    "splaysort",
+    "spreading-activation",
+    "spreadsort",
+    "stable-fluids",
+    "stalin-sort",
+    "stern-gerlach-analyzers",
+    "stft-spectrogram",
+    "stooge-sort",
+    "strand-sort",
+    "strassen",
+    "string-and-sound",
+    "sugiyama-layout",
+    "superconductivity",
+    "symmerge-based-sort",
+    "symmetry-mirror",
+    "tag-sort",
+    "takens-embedding",
+    "tape-merge-sort",
+    "tarjan-scc",
+    "terasort",
+    "ternary-search-trie",
+    "thermo-diagrams",
+    "three-way-radix-quicksort",
+    "ticket-lock-semaphore",
+    "tight-binding-chain",
+    "timsort",
+    "token-bucket",
+    "topsis",
+    "tornado-sensitivity",
+    "tournament-sort",
+    "towers-of-hanoi",
+    "track-planning",
+    "transitive-closure",
+    "transitive-support",
+    "transport-investment",
+    "tree-sort",
+    "tree-traversal",
+    "trigram-similarity",
+    "two-phase-multiway-merge-sort",
+    "two-slit-amplitudes",
+    "two-slit-classical",
+    "two-three-four-tree",
+    "union-by-rank",
+    "union-find-entity-merge",
+    "var-cvar",
+    "vector-algebra",
+    "vector-calculus",
+    "vector-clocks",
+    "verlet-cloth",
+    "vigenere-cipher",
+    "voronoi-diagram",
+    "voronoi-relax",
+    "water-waves-two-slit",
+    "weak-heapsort",
+    "weavesort",
+    "weighted-quick-union",
+    "whitted-ray-tracing",
+    "wikisort",
+    "window-leakage",
+    "wolfsort",
+    "worstsort",
+    "xcorr-alignment",
+    "yen-k-shortest",
+    "yin-pitch",
+    "zig-zag-sort"
+  ],
+  "items": [
+    {
+      "id": "avl-tree-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/trees",
+      "path": "algorithms/avl-tree-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 15 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.avl-tree-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "bayes-update",
+      "class": "package",
+      "engine": "stochastic",
+      "entryStatus": "live",
+      "taxonomy": "inference/belief",
+      "path": "algorithms/bayes-update",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/bayes-update/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.bayes-update (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "bellman-ford",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/shortest-paths",
+      "path": "algorithms/bellman-ford",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.bellman-ford (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "binary-insertion-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/binary-insertion-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.binary-insertion-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "binary-search",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "searching/elementary",
+      "path": "algorithms/binary-search",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/binary-search/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.binary-search (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "breadth-first-search",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/search",
+      "path": "algorithms/breadth-first-search",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.breadth-first-search (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "bubble-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/bubble-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.bubble-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "cartesian-tree-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/trees",
+      "path": "algorithms/cartesian-tree-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.cartesian-tree-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "circle-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/circle-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "partial",
+          "why": "contains sorry/admit/axiom: the Lean gate refuses it"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.circle-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "comb-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/comb-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 12 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.comb-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "counting-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/radix",
+      "path": "algorithms/counting-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.counting-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "cycle-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/cycle-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.cycle-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "double-selection-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/double-selection-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.double-selection-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "euclid-gcd",
+      "class": "package",
+      "engine": "numeric",
+      "entryStatus": "live",
+      "taxonomy": "numerics/number-theory",
+      "path": "algorithms/euclid-gcd",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/euclid-gcd/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.euclid-gcd (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "exchange-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/exchange-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.exchange-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "floyd-warshall",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/shortest-paths",
+      "path": "algorithms/floyd-warshall",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.floyd-warshall (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "gnome-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/gnome-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.gnome-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "heapsort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/priority-queues",
+      "path": "algorithms/heapsort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.heapsort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "insertion-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/insertion-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.insertion-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "knuth-morris-pratt",
+      "class": "package",
+      "engine": "string",
+      "entryStatus": "live",
+      "taxonomy": "strings/search",
+      "path": "algorithms/knuth-morris-pratt",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.knuth-morris-pratt (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "library-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/library-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.library-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "longest-common-subsequence",
+      "class": "package",
+      "engine": "grid",
+      "entryStatus": "live",
+      "taxonomy": "foundations/dynamic-programming",
+      "path": "algorithms/longest-common-subsequence",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.longest-common-subsequence (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "n-queens",
+      "class": "package",
+      "engine": "grid",
+      "entryStatus": "live",
+      "taxonomy": "foundations/exhaustive",
+      "path": "algorithms/n-queens",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.n-queens (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "odd-even-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/odd-even-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "partial",
+          "why": "contains sorry/admit/axiom: the Lean gate refuses it"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.odd-even-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "pair-insertion-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/pair-insertion-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.pair-insertion-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "quicksort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/quicksort",
+      "path": "algorithms/quicksort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/quicksort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.quicksort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "rabin-karp",
+      "class": "package",
+      "engine": "string",
+      "entryStatus": "live",
+      "taxonomy": "strings/search",
+      "path": "algorithms/rabin-karp",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.rabin-karp (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "selection-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/selection-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 5 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.selection-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "shaker-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/shaker-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 11 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.shaker-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "shellsort-knuth",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/shellsort-knuth",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 13 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.shellsort-knuth (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "shellsort-sedgewick",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/shellsort-sedgewick",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 13 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.shellsort-sedgewick (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "sieve-of-eratosthenes",
+      "class": "package",
+      "engine": "grid",
+      "entryStatus": "live",
+      "taxonomy": "numerics/number-theory",
+      "path": "algorithms/sieve-of-eratosthenes",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "missing"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.sieve-of-eratosthenes (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "sort-tapestry",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "sorting/overview",
+      "path": "algorithms/sort-tapestry",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 3 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "src/plates/sort-tapestry"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.sort-tapestry (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "topological-sort",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/digraphs",
+      "path": "algorithms/topological-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.topological-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "two-way-insertion-sort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/elementary",
+      "path": "algorithms/two-way-insertion-sort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.two-way-insertion-sort (ADR 0015)"
+        }
+      }
+    }
+  ]
+}

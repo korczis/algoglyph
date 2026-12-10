@@ -29,7 +29,7 @@ or a second, parallel catalogue.
    title) and, per chapter, rows of section number, the name the work gives it, and the id of
    the one catalogue entry that holds the algorithm. Chapter and section numbers and names
    only (ADR 0004 section 8).
-2. **Citations are derived.** `scripts/lib/inventory.mjs` reads the inventories during
+2. **Citations are derived.** `scripts/lib/source-inventory.mjs` reads the inventories during
    `loadCatalogue`, refuses a row whose entry does not exist (and the other malformations),
    and appends `{id, ref: "Ch. N, §S name", purpose: algorithm-reference}` to each mapped
    entry. No existing entry is edited to cite a work; one algorithm is one entry with many

@@ -5,7 +5,7 @@
 //   catalogue/taxonomy.yaml        the classification tree, any depth, in display order
 //   catalogue/labs.yaml            comparison labs: id, title, summary, engine, metrics
 //   catalogue/sources.yaml         cited works and practice areas
-//   catalogue/sources/<id>.yaml    optional: a cited work's algorithms by chapter and section (inventory.mjs)
+//   catalogue/sources/<id>.yaml    optional: a cited work's algorithms by chapter and section (source-inventory.mjs)
 //   catalogue/entries/<id>.md      one algorithm: YAML front matter + body (summary, notes)
 //   algorithms/<id>/README.md      the same, inside the algorithm's own folder (ADR 0021); an
 //                                  id lives in one of the two places, never both
@@ -19,7 +19,7 @@ import { parse as parseYaml } from 'yaml';
 import { claimErrors } from './claims.mjs';
 import { dataErrors } from './data.mjs';
 import { loadFigures } from './figures.mjs';
-import { INVENTORY_DIR, loadInventories } from './inventory.mjs';
+import { INVENTORY_DIR, loadInventories } from './source-inventory.mjs';
 import { check, loadSchema } from './schema.mjs';
 import { folderEntries, folderPlates, withoutRegion } from './folders.mjs';
 import { loadShape, wingSizeErrors } from './shape.mjs';
@@ -307,7 +307,7 @@ export function plateMode(e, source, errors) {
 }
 
 /** First segments of the site's routes (src/core/route.ts): no facet may take one. */
-export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'collection', 'sources'];
+export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'graph', 'sources', 'collection'];
 
 /**
  * Facets (catalogue/facets.yaml): sections of the collection across its wings, each the entries

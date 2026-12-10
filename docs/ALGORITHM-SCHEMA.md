@@ -224,4 +224,18 @@ and `just algo sync` writes the derived manifest.
 | `contract.formal.lean` | string |  | The Lean 4 file of the package |
 | `contract.formal.relation_to_rhai` | enum | yes | model-only: Lean proves a model, not the Rhai; bridged needs a separate proof of the bridge. |
 | `contract.formal.scope` | string |  | What the proof covers and does not. |
+| `contract.formal.case_theorems` | map |  | Output correspondence on a stated domain (Lean maturity level 4, ADR 0032): the reference cases, stated to Lean as one theorem each in a derived file the Lean gate builds. `{name}` substitutes `input.<name>` and `expect.<name>`. |
+| `contract.formal.case_theorems.file` | string | yes | The derived Lean file in the package folder (cases.lean). |
+| `contract.formal.case_theorems.statement` | string | yes | The theorem body, e.g. `euclid {a} {b} = {gcd}`. |
+| `contract.formal.case_theorems.proof` | string | yes | The tactic block, e.g. `by rw [euclid_eq_gcd]; decide`. |
+| `contract.formal.case_theorems.namespace` | string | yes | The Lean namespace of the model. |
+| `contract.formal.case_theorems.title` | string | yes |  |
 | `contract.cases` | string | yes | The independent reference cases, relative to the package folder (cases.json). |
+| `contract.walk` | map |  | What the browser gate plants and expects (ADR 0032): a broken variant edited into the real Rhai, the property the independent oracle must name for it, and the properties the check()-rewritten variant must trip. A contract without it is refused. |
+| `contract.walk.edit` | map | yes |  |
+| `contract.walk.edit.find` | string | yes | Text that occurs exactly once in algorithm.rhai. |
+| `contract.walk.edit.replace` | string | yes |  |
+| `contract.walk.editViolates` | registry | yes | The property the oracle must name for the edit. |
+| `contract.walk.editLabel` | string | yes | The human words for the message when the oracle does not name it. |
+| `contract.walk.stepWord` | string | yes | The trace adapter's step noun in the Step caption. |
+| `contract.walk.lieViolates` | list | yes | Properties the variant with check() rewritten to return true must still trip. |
