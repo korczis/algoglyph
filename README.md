@@ -77,7 +77,7 @@ README is written:
 flowchart LR
   rust["1. Rust<br/>4 crates"]
   wasm["2. WebAssembly<br/>2 modules"]
-  pages["3. Derived Pages (MCP)<br/>46 tools"]
+  pages["3. Derived Pages (MCP)<br/>48 tools"]
   github["4. GitHub Pages<br/>2 workflows"]
   rust --> wasm
   wasm --> pages
@@ -86,9 +86,9 @@ flowchart LR
   pages -.-> webmcp
 ```
 
-1. **[Rust](https://github.com/korczis/algoglyph/tree/main/crates)**: 4 crates. 11 kernels in Rust and 35 Rhai packages its runtime runs, each one typed contract validated in one place (algoglyph-cli, algoglyph-kernels, algoglyph-lab and algoglyph-runtime).
+1. **[Rust](https://github.com/korczis/algoglyph/tree/main/crates)**: 4 crates. 13 kernels in Rust and 35 Rhai packages its runtime runs, each one typed contract validated in one place (algoglyph-cli, algoglyph-kernels, algoglyph-lab and algoglyph-runtime).
 2. **[WebAssembly](https://github.com/korczis/algoglyph/blob/main/scripts/wasm.sh)**: 2 modules. algoglyph_kernels.wasm and algoglyph_lab.wasm, compiled for wasm32-unknown-unknown; the lab module is the native MCP server, answering in the browser byte for byte.
-3. **[Derived Pages (MCP)](https://korczis.github.io/algoglyph/.well-known/mcp.json)**: 46 tools. capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/, WebMCP tools on document.modelContext and POST mcp from the service worker, all written by the build from the registry.
+3. **[Derived Pages (MCP)](https://korczis.github.io/algoglyph/.well-known/mcp.json)**: 48 tools. capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/, WebMCP tools on document.modelContext and POST mcp from the service worker, all written by the build from the registry.
 4. **[GitHub Pages](https://github.com/korczis/algoglyph/deployments/github-pages)**: 2 workflows. pages-fast.yml and pages.yml deploy to GitHub Pages, gated by only a commit newer than production deploys (.github/actions/deploys-forward); production serves revision.txt and is verified in a real browser after every deploy.
 
 A browser agent finds the tools through [WebMCP](https://developer.chrome.com/docs/ai/webmcp), Chrome's proposed web standard
