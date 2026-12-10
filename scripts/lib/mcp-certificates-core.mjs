@@ -234,6 +234,11 @@ export function asGraphRequest(req) {
   throw new Error('not a shortest-path request: neither { input: { graph }, params } nor { edges, start, target }');
 }
 
+/** asGraphRequest without the throw: the graph request, or the reason it is not one. */
+const graphOrReason = (req) => {
+  try { return { req: asGraphRequest(req) }; } catch (e) { return { reason: e instanceof Error ? e.message : String(e) }; }
+};
+
 /**
  * Every tool whose answers are certified: its name, a seeded generator, the certificate, the
  * exact prediction of its documented strategy, and the lies each checker must reject.
@@ -250,9 +255,11 @@ export const CERTIFIED = {
   },
   algoglyph_dijkstra: {
     gen: (seed) => { const r = randomShortestPath(seed); return { edges: r.input.graph.edges, start: r.params.start, target: r.params.target }; },
-    certify: (req, a) => certifyShortestPath(asGraphRequest(req), a),
-    predict: (req, a) => { const p = predictDijkstra(asGraphRequest(req)); return p.expansions === a.expansions && p.pushed === a.pushed && p.stale_skipped === a.stale_skipped; },
-    mutants: (a, req) => CERTIFIED.algoglyph_graph_dijkstra.mutants(a, asGraphRequest(req)),
+    // a malformed request is a failed verdict with the normaliser's reason, never a throw: every
+    // caller (the evidence loop, the labs, mcp-proof) reads { ok, reasons } and does not catch
+    certify: (req, a) => { const g = graphOrReason(req); return g.reason ? { ok: false, reasons: [g.reason] } : certifyShortestPath(g.req, a); },
+    predict: (req, a) => { const g = graphOrReason(req); if (g.reason) return false; const p = predictDijkstra(g.req); return p.expansions === a.expansions && p.pushed === a.pushed && p.stale_skipped === a.stale_skipped; },
+    mutants: (a, req) => { const g = graphOrReason(req); return g.reason ? {} : CERTIFIED.algoglyph_graph_dijkstra.mutants(a, g.req); },
   },
   'algoglyph_topological-sort': {
     gen: randomDigraph,
