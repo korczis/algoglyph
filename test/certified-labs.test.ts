@@ -10,7 +10,7 @@ import { proofCards } from '../src/landing/proof';
 import { labHref, labsOfComparison, labsOfPlate, PARAMS } from '../src/landing/labs/links';
 import { certView, evaluate, evidenceChart, parseState, stateQuery, type Call } from '../src/landing/labs/model';
 import { boundPoints, buildEvidence, checkEvidence, checkSpec, forge, presetRequest, reasonOf, resolveLabs, RESTS_ON, SEEDS, traceDijkstra, traceState } from '../scripts/lib/certified-labs.mjs';
-import { loadLabs, sha256 } from '../scripts/lib/certified-labs-data.mjs';
+import { loadLabs, published, sha256 } from '../scripts/lib/certified-labs-data.mjs';
 import { CERTIFIED } from '../scripts/lib/mcp-certificates.mjs';
 
 const host = new CapabilityHost((await WebAssembly.instantiate(readFileSync('src/wasm/algoglyph_lab.wasm'), {})).instance.exports);
@@ -201,6 +201,17 @@ describe('a lab evaluates', () => {
     const pts = boundPoints('lame', 1, 1e12, true, 8);
     expect(pts.length).toBe(8);
     expect(pts[0][0]).toBe(1);
+  });
+});
+
+describe('the published data', () => {
+  it('holds the evidence and a decision for every served tool', () => {
+    const pub = published(process.cwd(), 'abc');
+    expect(pub.schema).toBe('algoglyph.certified/v1');
+    expect(pub.evidence).toEqual(evidence);
+    expect(pub.tools.length).toBe(capabilities.length);
+    expect(pub.tools.filter((t: { status: string }) => t.status === 'certified').map((t: { lab: string }) => t.lab).sort()).toEqual(labs.map((l) => l.id).sort());
+    expect(pub.tools.every((t: { status: string }) => ['certified', 'candidate', 'none'].includes(t.status))).toBe(true);
   });
 });
 

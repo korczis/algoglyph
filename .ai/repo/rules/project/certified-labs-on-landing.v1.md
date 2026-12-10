@@ -30,6 +30,7 @@ better, generic, deep-linkable, tested, derived and refreshed on every commit.
 - `docs/evidence/certified-labs.json` is written by `node scripts/lab-evidence.mjs` and holds only
   load-independent facts: counts, bytes, one SHA-256 per tool, the chart's points. `--check` runs in
   CI's validate job (with `--native` where the binary is built) and in `scripts/verify-all.sh`.
+- The build publishes `certified.json` at the site's root (`published()` in scripts/lib/certified-labs-data.mjs): the evidence, the labs and the decision (certified, candidate, none) for every served tool. The section explains in one line what certified means and links it.
 - The property test in the page uses the same function as the evidence run and compares its SHA-256
   with the committed one.
 - Each lab links its plate, code and docs, comparison labs, catalogue entry, tool file, ADR 0026,

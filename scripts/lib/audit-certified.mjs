@@ -38,7 +38,12 @@ export async function auditCertified({ browser, context, base, label, page, fail
       if (shown !== want) fail(where, `${l.id}: the card says "${shown}", the evidence "${want}"`);
     }
     if (!(await p.locator('[data-proof="cert-labs"] a').getAttribute('href'))?.includes('cert=')) fail(where, 'the proof card does not link a lab');
-    await p.screenshot({ path: undefined }).catch(() => {});
+    if (!(await p.locator('[data-labs-explain]').textContent()).includes('Certified means')) fail(where, 'the section does not say what certified means');
+    // the published data: the same evidence, and a decision for every served tool
+    const pub = await p.evaluate(async (u) => (await fetch(u)).json(), `${base}certified.json`);
+    if (pub.schema !== 'algoglyph.certified/v1' || JSON.stringify(pub.evidence) !== JSON.stringify(evidence)) fail(where, 'certified.json is not the committed evidence');
+    if (pub.tools.some((t) => !['certified', 'candidate', 'none'].includes(t.status))) fail(where, 'certified.json leaves a tool undecided');
+    if (pub.tools.filter((t) => t.status === 'certified').length !== labs.length) fail(where, 'certified.json and the spec disagree on the certified tools');
 
     for (const l of labs) {
       // 1. the call certifies, and the wire shows the call

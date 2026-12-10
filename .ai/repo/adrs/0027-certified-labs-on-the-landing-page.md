@@ -56,7 +56,8 @@ page saw none of it, and the paper's markup would have been copied once per tool
    certified lab links back to the plate, its code and docs, the comparison labs that hold it, its
    catalogue entry, its tool, ADR 0026, this ADR and the rules. The link is derived from the same
    data (`src/landing/labs/links.ts`). The proof section's "Certified labs" card links the first lab.
-6. **State is the link.** `#/?cert=<lab>&preset=<id>&seed=<n>&lie=1&step=<k>&max=1`; a lab maximizes
+6. **Published data.** The build writes `certified.json` (schema `algoglyph.certified/v1`): the evidence, the labs and, for every served tool, certified, candidate (with its named certificate) or why none exists. The certificate is not inside the kernel's answer: the native text must stay byte-equal on every transport (ADR 0026), so the checker judges it from outside and the registry's classification is published beside it.
+7. **State is the link.** `#/?cert=<lab>&preset=<id>&seed=<n>&lie=1&step=<k>&max=1`; a lab maximizes
    and Escape closes it.
 
 ## Consequences

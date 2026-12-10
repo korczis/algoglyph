@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { resolveLabs } from './certified-labs.mjs';
+import { resolveLabs, toolOf } from './certified-labs.mjs';
+import { CERTIFIED, UNCERTIFIED } from './mcp-certificates.mjs';
 
 export const SPEC = 'config/certified-labs.yaml';
 export const EVIDENCE = 'docs/evidence/certified-labs.json';
@@ -31,3 +32,23 @@ export function loadLabs(root = process.cwd()) {
 }
 
 export const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+
+/** The path the build publishes the labs' data at, under the site's base (a stable, public API). */
+export const PUBLISHED = 'certified.json';
+
+/**
+ * What the build publishes (dist/certified.json): the committed evidence, the labs, and the decision
+ * for every served tool (certified with its lab, a candidate with its named certificate, or why
+ * none exists), derived from the same data the page and the gate read.
+ */
+export function published(root = process.cwd(), revision = null) {
+  const { labs, evidence, capabilities } = loadLabs(root);
+  const tools = capabilities.map((c) => {
+    const tool = toolOf(c.id), lab = labs.find((l) => l.tool === tool);
+    if (CERTIFIED[tool]) return { tool, status: 'certified', lab: lab?.id ?? null, plate: lab?.plate ?? null };
+    return { tool, ...UNCERTIFIED[tool] };
+  });
+  return { schema: 'algoglyph.certified/v1', revision, rule: 'project.mcp-answers-certified', adr: ['adr-0026', 'adr-0027'],
+    labs: labs.map((l) => ({ id: l.id, tool: l.tool, kind: l.kind, title: l.title, claim: l.claim, plate: l.plate, capability: l.capability })),
+    tools, evidence };
+}

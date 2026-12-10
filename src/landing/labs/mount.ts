@@ -185,7 +185,12 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   const head = h('div', { class: 'max-w-screen-md mb-6' },
     h('p', { class: 'mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400' }, 'Certified answers'),
     h('h2', { id: 'labs-title', class: 'mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white' }, 'Do not trust the answer, check it'),
-    summary);
+    h('p', { class: 'mb-2 text-base font-medium text-gray-900 dark:text-white', 'data-labs-explain': '' },
+      'Certified means a short checker, sound by a theorem, verifies the answer without trusting the kernel, the transport or this page; a forged answer is refused.'),
+    summary,
+    h('p', { class: 'mt-2 text-sm text-gray-600 dark:text-gray-300' }, 'Every figure is published as ',
+      h('a', { href: `${base}certified.json`, class: LINK, 'data-labs-data': '' }, 'certified.json'),
+      ', with the decision for every served tool.'));
   root.append(head, tabs, panel);
 
   // ---- state ----

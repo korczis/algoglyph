@@ -13,7 +13,7 @@ import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
 import { CERTIFIED, UNCERTIFIED } from './scripts/lib/mcp-certificates.mjs';
-import { loadLabs } from './scripts/lib/certified-labs-data.mjs';
+import { loadLabs, published, PUBLISHED } from './scripts/lib/certified-labs-data.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
 function gitRevision(): string {
@@ -49,6 +49,19 @@ function revision(): Plugin {
   };
 }
 
+// the certified labs' data at a stable public path (docs/ARCHITECTURE.md "Certified labs", ADR 0027)
+function certifiedFile(): Plugin {
+  return {
+    name: 'algoglyph-certified',
+    apply: 'build',
+    closeBundle() {
+      const out = resolve(process.cwd(), 'dist');
+      mkdirSync(out, { recursive: true });
+      writeFileSync(resolve(out, PUBLISHED), `${JSON.stringify(published(process.cwd(), gitRevision()))}\n`);
+    },
+  };
+}
+
 export default defineConfig({
   base: process.env.ALGOGLYPH_BASE ?? './',
   // the offline service worker (src/sw.ts), cache named by the same revision; WebMCP's
@@ -59,7 +72,7 @@ export default defineConfig({
   // the sources of every plate (the manifest, the files, the wasm listings) after the MCP routes,
   // whose tool files a plate's sources name (ADR 0019)
   plugins: [
-    tailwindcss(), catalogue(), pacing(), webmcp(), revision(),
+    tailwindcss(), catalogue(), pacing(), webmcp(), revision(), certifiedFile(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
     sources({ revision: gitRevision }), offline({ revision: gitRevision }),
   ],
