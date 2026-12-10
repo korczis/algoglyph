@@ -6,7 +6,7 @@
 // the inversions and the keys with a larger key before them. Each insertion row is replayed
 // against the input. Discovered by src/contract/modules.generated.mjs.
 import { eventError, judgeWith } from './_judge.mjs';
-import { PROPERTIES as SORTING } from './quicksort.mjs';
+import { ORACLES as QUICKSORT, PROPERTIES as SORTING } from './quicksort.mjs';
 
 export const MAX_KEYS = 256;
 const isInt = (v) => typeof v === 'number' && Number.isInteger(v);
@@ -155,7 +155,8 @@ export const ORACLES = {
       for (const k of COUNTS) if (c.expect[k] !== undefined && out[k] !== c.expect[k]) return `${out[k]} ${k}, expected ${c.expect[k]}`;
       return null;
     },
-    contradict(c) { return { ...c, expect: { ...c.expect, sorted: [...c.expect.sorted, 0] } }; },
+    // the same planted contradiction as quicksort's: a key appended to the expected sorted list
+    contradict: QUICKSORT['quicksort-reference'].contradict,
   },
 };
 
