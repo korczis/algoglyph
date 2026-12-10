@@ -27,7 +27,7 @@ import { COPIED_MS, copyText, installCard } from './mcp/card';
 import { nodeStrip, showcase, type Slide } from './landing/carousel';
 import { Cinerama, type CineramaState } from './ui/cinerama';
 import { demo } from './landing/demo';
-import { built, proofCards } from './landing/proof';
+import { built, proofCards, REPO } from './landing/proof';
 
 import type { View } from './core/route';
 import type { Studio } from './flow/studio';
@@ -38,7 +38,8 @@ import type { IdePage } from './ide/page';
 import type { Shell } from './ui/shell';
 import codeDocs from 'virtual:code-docs';
 import { codeDocsBar, type BarLink } from './ide/links';
-import { CARD_FILE, TOOLS_FILE } from './mcp-routes/routes';
+import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from './mcp-routes/routes';
+import { builtChain, chainStages, WEBMCP_DOCS } from './landing/chain';
 
 const LOG_STEPS = 1000;
 
@@ -365,6 +366,11 @@ Alpine.data('app', () => ({
   demo: demo(),
   proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
     ...built(), toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
+  // the delivery chain (src/landing/chain.ts, ADR 0025): Rust → WebAssembly → derived Pages (MCP)
+  // → GitHub Pages, with the facts the build read; empty outside a build
+  chain: ((f) => (f ? chainStages(f, { manifest: 'capabilities.json', card: CARD_FILE, tools: TOOLS_FILE,
+    toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, import.meta.env.BASE_URL, REPO) : []))(builtChain()),
+  webmcpDocs: WEBMCP_DOCS,
   demoPlate: CATALOGUE.capabilities.find((c) => c.id === 'algoglyph.pathfinding.compare')?.catalogue[0] ?? '',
   // the install channel's line (src/mcp/card.ts): Claude Code gets the MCP server from this site
   install: installCard(),

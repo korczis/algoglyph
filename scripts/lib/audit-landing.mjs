@@ -6,9 +6,17 @@
 // moves by its buttons, its dots and the arrow keys (scripts/lib/audit-cinerama.mjs), pauses and
 // plays, and neither plays nor runs its centre for a reader who asked for reduced motion; the
 // demo's answer is the text the kernel's committed fixture gives, printed as the MCP server
-// prints it. axe and overflow on the home page.
+// prints it; the delivery chain (src/landing/chain.ts) shows its four stages in order with the
+// values this repository gives and links Chrome's WebMCP documentation. axe and overflow on the
+// home page.
 import { readFileSync } from 'node:fs';
 import { installLine } from '../../src/mcp/manifest.ts';
+import { CERTIFIED } from './mcp-certificates.mjs';
+import { chainStages, checkChain, STAGE_TITLES } from '../../src/landing/chain.ts';
+import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from '../../src/mcp-routes/routes.ts';
+import { REPO } from '../../src/landing/proof.ts';
+import { chainFacts } from './chain-facts.mjs';
+
 import { auditCinerama } from './audit-cinerama.mjs';
 
 /** A value printed as serde_json prints a `Value`: compact, every object's keys in byte order. */
@@ -95,8 +103,31 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     await p.click('[data-landing-result] summary');
     if ((await p.textContent('[data-landing-result-text]')) !== serde(envelope.result)) fail(where, 'the demo\'s answer is not the fixture\'s text');
 
+    // the delivery chain: Rust → WebAssembly → derived Pages (MCP) → GitHub Pages, as the repository says
+    await p.locator('[data-landing-chain]').scrollIntoViewIfNeeded();
+    const stages = chainStages(chainFacts(process.cwd()), { manifest: 'capabilities.json', card: CARD_FILE,
+      tools: TOOLS_FILE, toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, '', REPO);
+    const got = await p.locator('[data-landing-chain]').evaluate((el) => ({
+      visible: el.checkVisibility(),
+      stages: [...el.querySelectorAll('[data-chain-stage]')].map((li) => ({ key: li.dataset.chainStage,
+        title: li.querySelector('[data-chain-title]')?.textContent, value: li.querySelector('[data-chain-value]')?.textContent })),
+      text: `${el.innerText} ${el.querySelector('[data-chain-webmcp]')?.href ?? ''}` }));
+    if (!got.visible) fail(where, 'the delivery chain is not shown');
+    const show = (xs) => JSON.stringify(xs.map((x) => [x.key, x.title, x.value]));
+    if (show(got.stages) !== show(stages)) fail(where, `the chain shows ${show(got.stages)}, not ${show(stages)}`);
+    for (const f of checkChain(got.text, STAGE_TITLES)) fail(where, `the chain section: ${f}`);
+
     await axe(p, where);
     await overflow(p, where);
+    // the proof shows the certified MCP tools as scripts/lib/mcp-certificates.mjs counts them (ADR 0026)
+    const cert = p.locator('[data-proof="certified"]');
+    if (!(await cert.count())) fail(where, 'the proof has no certified-tools card');
+    else {
+      const text = await cert.innerText();
+      if (!text.includes(String(Object.keys(CERTIFIED).length))) fail(where, `the certified card says "${text.replace(/\s+/g, ' ')}", not ${Object.keys(CERTIFIED).length}`);
+      const href = await cert.locator('a').first().getAttribute('href').catch(() => null);
+      if (!href?.endsWith('mcp-answers-certified.v1.md')) fail(where, `the certified card leads to ${href}, not the rule`);
+    }
     if (shots) await p.locator('[data-landing-hero]').screenshot({ path: `${shots}/landing-${theme}-${width}.png` });
 
     // the secondary call to action opens the live demo plate
@@ -105,7 +136,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     await p.click('[data-landing-cta="demo"]');
     await p.waitForFunction((h) => location.hash === h || location.hash.startsWith(`${h}?`), demo, { timeout: 30000 })
       .catch(() => fail(where, 'the demo button did not open the plate'));
-    log(`${where}: hero copy, the cinerama's ${n} live slides, controls, keys, demo answer and the demo plate checked`);
+    log(`${where}: hero copy, the cinerama's ${n} live slides, controls, keys, demo answer, the delivery chain and the demo plate checked`);
   } catch (e) {
     fail(where, `stopped: ${e.message.split('\n')[0]}`);
   }

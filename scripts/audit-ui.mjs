@@ -604,7 +604,7 @@ try {
         // one Step moves the run and leaves it paused (that it moves each search by exactly one
         // cell is test/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
         const unstepped = await readouts();
-        await p.click('[data-step]');
+        await p.click('button[data-step]');
         await p.waitForFunction((b) => [...document.querySelectorAll('#main dl [data-readout]')]
           .map((d) => `${d.dataset.readout}=${d.querySelector('dd')?.textContent}`).join('|') !== b, unstepped, { timeout: READOUT_MS })
           .catch(() => fail(where, 'Step once did not move the run'));
@@ -684,7 +684,7 @@ try {
         await p.route(stageFile, async (r) => { caught++; await held; await r.continue(); });
         await p.reload({ waitUntil: 'commit' });
         await p.locator('[data-predict] input[type=radio]').first().check({ timeout: READOUT_MS });
-        if (await p.locator('[data-step]').isEnabled()) fail(where, 'Step once is offered before there is a run to step');
+        if (await p.locator('button[data-step]').isEnabled()) fail(where, 'Step once is offered before there is a run to step');
         await p.click('[data-run-both]');
         if (!caught) fail(where, 'the stage module was not held back, so an early Run both went untested');
         release();
