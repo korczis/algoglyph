@@ -6,9 +6,21 @@ title: "Evidence and decisions: batch 2, the numeric plates"
 slug: evidence-and-decisions-batch-2-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: jeffrey-conditioning, pignistic-transform, subjective-logic, beta-calibration, brier-murphy-decomposition, dirichlet-calibration, expected-calibration-error, histogram-binning, maximum-mean-calibration-error, platt-scaling, spline-calibration, temperature-scaling, venn-abers, difference-in-differences, instrumental-variables, integrated-gradients, inverse-probability-weighting, partial-dependence, propensity-score-matching, synthetic-control."
+objective: "Make live, each with its Rhai package: beta-binomial-update, dgm-parameter-learning, dirichlet-multinomial-update, gaussian-conjugate-update, jeffrey-conditioning, pignistic-transform, subjective-logic, beta-calibration, brier-murphy-decomposition, dirichlet-calibration, expected-calibration-error, histogram-binning, maximum-mean-calibration-error, platt-scaling, spline-calibration, temperature-scaling, venn-abers, difference-in-differences, instrumental-variables, integrated-gradients."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/beta-binomial-update.ts
+  - algorithms/beta-binomial-update
+  - catalogue/entries/beta-binomial-update.md
+  - src/kernels/numeric/dgm-parameter-learning.ts
+  - algorithms/dgm-parameter-learning
+  - catalogue/entries/dgm-parameter-learning.md
+  - src/kernels/numeric/dirichlet-multinomial-update.ts
+  - algorithms/dirichlet-multinomial-update
+  - catalogue/entries/dirichlet-multinomial-update.md
+  - src/kernels/numeric/gaussian-conjugate-update.ts
+  - algorithms/gaussian-conjugate-update
+  - catalogue/entries/gaussian-conjugate-update.md
   - src/kernels/numeric/jeffrey-conditioning.ts
   - algorithms/jeffrey-conditioning
   - catalogue/entries/jeffrey-conditioning.md
@@ -57,18 +69,6 @@ scope:
   - src/kernels/numeric/integrated-gradients.ts
   - algorithms/integrated-gradients
   - catalogue/entries/integrated-gradients.md
-  - src/kernels/numeric/inverse-probability-weighting.ts
-  - algorithms/inverse-probability-weighting
-  - catalogue/entries/inverse-probability-weighting.md
-  - src/kernels/numeric/partial-dependence.ts
-  - algorithms/partial-dependence
-  - catalogue/entries/partial-dependence.md
-  - src/kernels/numeric/propensity-score-matching.ts
-  - algorithms/propensity-score-matching
-  - catalogue/entries/propensity-score-matching.md
-  - src/kernels/numeric/synthetic-control.ts
-  - algorithms/synthetic-control
-  - catalogue/entries/synthetic-control.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

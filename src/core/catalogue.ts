@@ -126,6 +126,10 @@ export interface Lab {
   entries: string[];
 }
 
+export interface InventoryRow { section: string; name: string; entry: string }
+export interface InventoryChapter { n: number; title: string; algorithms: InventoryRow[] }
+export interface Inventory { source: string; chapters: InventoryChapter[] }
+
 export interface Source {
   id: string;
   title: string;
@@ -158,6 +162,8 @@ export interface Catalogue {
   entries: Entry[];
   labs: Lab[];
   sources: Source[];
+  /** A cited work's algorithms by chapter and section (catalogue/sources/<id>.yaml, ADR 0028). */
+  inventories?: Inventory[];
   /**
    * Entries with no kernel file that a catalogue/<family>-sidecar.yaml maps to a compiled
    * kernel: the sidecar, the adapter directory src/kernels/<adapter>/ that plays it, and the

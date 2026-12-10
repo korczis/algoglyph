@@ -6,15 +6,24 @@ title: "Geometry and space: batch 4, the geometry plates"
 slug: geometry-and-space-batch-4-geometry-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: gonzalez-k-center, hdbscan, k-medoids-pam, mean-shift, optics, slink-single-linkage, ward-linkage, geohash, s2-cells, chazelle-triangulation, chew-refinement, constrained-delaunay, ear-clipping, greedy-triangulation, guibas-stolfi-delaunay."
+objective: "Make live, each with its Rhai package: divisive-clustering, elkan-k-means, gonzalez-k-center, hdbscan, k-means-lloyd, k-medoids-pam, mean-shift, optics, slink-single-linkage, ward-linkage, geohash, s2-cells, chazelle-triangulation, chew-refinement, constrained-delaunay, ear-clipping."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/geometry/divisive-clustering.ts
+  - algorithms/divisive-clustering
+  - catalogue/entries/divisive-clustering.md
+  - src/kernels/geometry/elkan-k-means.ts
+  - algorithms/elkan-k-means
+  - catalogue/entries/elkan-k-means.md
   - src/kernels/geometry/gonzalez-k-center.ts
   - algorithms/gonzalez-k-center
   - catalogue/entries/gonzalez-k-center.md
   - src/kernels/geometry/hdbscan.ts
   - algorithms/hdbscan
   - catalogue/entries/hdbscan.md
+  - src/kernels/geometry/k-means-lloyd.ts
+  - algorithms/k-means-lloyd
+  - catalogue/entries/k-means-lloyd.md
   - src/kernels/geometry/k-medoids-pam.ts
   - algorithms/k-medoids-pam
   - catalogue/entries/k-medoids-pam.md
@@ -48,12 +57,6 @@ scope:
   - src/kernels/geometry/ear-clipping.ts
   - algorithms/ear-clipping
   - catalogue/entries/ear-clipping.md
-  - src/kernels/geometry/greedy-triangulation.ts
-  - algorithms/greedy-triangulation
-  - catalogue/entries/greedy-triangulation.md
-  - src/kernels/geometry/guibas-stolfi-delaunay.ts
-  - algorithms/guibas-stolfi-delaunay
-  - catalogue/entries/guibas-stolfi-delaunay.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

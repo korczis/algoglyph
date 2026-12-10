@@ -6,7 +6,7 @@ title: "Graphs and networks: batch 1, the graph plates"
 slug: graphs-and-networks-batch-1-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: beam-search, bidirectional-search, direction-optimizing-bfs, greedy-best-first-search, iterative-deepening-dfs, lexicographic-bfs, block-cut-tree, chain-decomposition, chinese-postman, christofides-tsp, dynamic-connectivity."
+objective: "Make live, each with its Rhai package: beam-search, bidirectional-search, direction-optimizing-bfs, greedy-best-first-search, iterative-deepening-dfs, lexicographic-bfs, block-cut-tree, chain-decomposition, chinese-postman, christofides-tsp, dynamic-connectivity, stoer-wagner-min-cut."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/graph/beam-search.ts
@@ -42,6 +42,9 @@ scope:
   - src/kernels/graph/dynamic-connectivity.ts
   - algorithms/dynamic-connectivity
   - catalogue/entries/dynamic-connectivity.md
+  - src/kernels/graph/stoer-wagner-min-cut.ts
+  - algorithms/stoer-wagner-min-cut
+  - catalogue/entries/stoer-wagner-min-cut.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

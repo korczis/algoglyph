@@ -6,9 +6,12 @@ title: "Geometry and space: batch 6, the geometry plates"
 slug: geometry-and-space-batch-6-geometry-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: bug2, cell-decomposition, configuration-space, dubins-path, reeds-shepp, retraction-roadmap, discrete-morse-theory, medial-axis, morse-smale-complex, vietoris-rips-complex, witness-complex, frechet-distance, hausdorff-distance, iterative-closest-point, minimum-area-rectangle, shape-context, turning-function, welzl-minidisk."
+objective: "Make live, each with its Rhai package: trapezoidal-map, bug2, cell-decomposition, configuration-space, dubins-path, reeds-shepp, retraction-roadmap, discrete-morse-theory, medial-axis, morse-smale-complex, vietoris-rips-complex, witness-complex, frechet-distance, hausdorff-distance, iterative-closest-point, minimum-area-rectangle, shape-context, turning-function, welzl-minidisk."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/geometry/trapezoidal-map.ts
+  - algorithms/trapezoidal-map
+  - catalogue/entries/trapezoidal-map.md
   - src/kernels/geometry/bug2.ts
   - algorithms/bug2
   - catalogue/entries/bug2.md

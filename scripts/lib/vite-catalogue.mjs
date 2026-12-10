@@ -3,6 +3,7 @@
 import { join } from 'node:path';
 import { loadCatalogue } from './catalogue.mjs';
 import { graph } from './graph.mjs';
+import { API_FILE, sourcesJson } from './sources-api.mjs';
 
 const ID = 'virtual:catalogue';
 const RESOLVED = `\0${ID}`;
@@ -31,6 +32,7 @@ export function catalogue() {
       const { errors, model } = loadCatalogue(root);
       if (errors.length) this.error(`catalogue: ${errors.length} error(s)`);
       this.emitFile({ type: 'asset', fileName: 'catalogue.json', source: `${JSON.stringify(model)}\n` });
+      this.emitFile({ type: 'asset', fileName: API_FILE, source: sourcesJson(model) });
       this.emitFile({ type: 'asset', fileName: 'graph.json', source: `${JSON.stringify(graph(model))}\n` });
     },
     configureServer(server) {

@@ -237,7 +237,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 63,
+     "n": 64,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3128,7 +3128,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 134,
+     "n": 136,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3201,7 +3201,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 588,
+     "n": 590,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3562,6 +3562,152 @@
      "evidence": [
       "test/budget/graphs.test.ts"
      ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.sources.list",
+   "kind": "capability",
+   "title": "The works the catalogue cites",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 177,
+     "d": 1,
+     "evidence": [
+      "test/algo-folders.test.ts",
+      "test/articulation-points-readouts.test.ts",
+      "test/brandes-betweenness-claims.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 50,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ALGORITHM-SCHEMA.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.sources.get",
+   "kind": "capability",
+   "title": "One cited work, chapter by chapter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 309,
+     "d": 1,
+     "evidence": [
+      "test/articulation-points-claims.test.ts",
+      "test/barneshut.test.ts",
+      "test/brandes-betweenness-claims.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 73,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ALGORITHM-SCHEMA.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
     },
     "mcp-tool": {
      "ok": null,
@@ -9734,23 +9880,23 @@
  "gaps": {
   "tests": 20,
   "docs": 21,
-  "route": 7,
-  "ui": 41,
+  "route": 9,
+  "ui": 43,
   "mcp": 21,
   "api": 21,
-  "landing": 45,
-  "perf": 7,
+  "landing": 47,
+  "perf": 9,
   "mcp-tool": 63
  },
  "applicable": {
-  "tests": 67,
-  "docs": 67,
-  "route": 67,
-  "ui": 67,
-  "mcp": 67,
-  "api": 67,
-  "landing": 67,
-  "perf": 67,
+  "tests": 69,
+  "docs": 69,
+  "route": 69,
+  "ui": 69,
+  "mcp": 69,
+  "api": 69,
+  "landing": 69,
+  "perf": 69,
   "mcp-tool": 99
  }
 }

@@ -6,12 +6,9 @@ title: "Graphs and networks: batch 3, the graph plates"
 slug: graphs-and-networks-batch-3-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: a-star-search, alt-landmarks, bidirectional-dijkstra, contraction-hierarchies, delta-stepping, dial-buckets, ida-star, johnson-all-pairs, zero-one-bfs, auction-algorithm, circulation-with-demands, dinic-max-flow."
+objective: "Make live, each with its Rhai package: alt-landmarks, bidirectional-dijkstra, contraction-hierarchies, delta-stepping, dial-buckets, ida-star, johnson-all-pairs, zero-one-bfs, alpha-expansion-graph-cuts, auction-algorithm, circulation-with-demands, dinic-max-flow."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/graph/a-star-search.ts
-  - algorithms/a-star-search
-  - catalogue/entries/a-star-search.md
   - src/kernels/graph/alt-landmarks.ts
   - algorithms/alt-landmarks
   - catalogue/entries/alt-landmarks.md
@@ -36,6 +33,9 @@ scope:
   - src/kernels/graph/zero-one-bfs.ts
   - algorithms/zero-one-bfs
   - catalogue/entries/zero-one-bfs.md
+  - src/kernels/graph/alpha-expansion-graph-cuts.ts
+  - algorithms/alpha-expansion-graph-cuts
+  - catalogue/entries/alpha-expansion-graph-cuts.md
   - src/kernels/graph/auction-algorithm.ts
   - algorithms/auction-algorithm
   - catalogue/entries/auction-algorithm.md

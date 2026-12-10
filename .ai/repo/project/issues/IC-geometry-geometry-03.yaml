@@ -6,15 +6,9 @@ title: "Geometry and space: batch 3, the geometry plates"
 slug: geometry-and-space-batch-3-geometry-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: separating-axis-theorem, sweep-and-prune, triangle-triangle-test, vatti-clipping, weiler-atherton-clipping, all-nearest-neighbours, beta-skeleton, farthest-point-voronoi, fortune-voronoi, gabriel-graph, largest-empty-circle, natural-neighbour-interpolation, power-diagram, relative-neighbourhood-graph, well-separated-pair-decomposition, elkan-k-means."
+objective: "Make live, each with its Rhai package: triangle-triangle-test, vatti-clipping, weiler-atherton-clipping, all-nearest-neighbours, beta-skeleton, farthest-point-voronoi, fortune-voronoi, gabriel-graph, largest-empty-circle, natural-neighbour-interpolation, power-diagram, relative-neighbourhood-graph, well-separated-pair-decomposition, average-linkage, bayesian-hierarchical-clustering, complete-linkage."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/geometry/separating-axis-theorem.ts
-  - algorithms/separating-axis-theorem
-  - catalogue/entries/separating-axis-theorem.md
-  - src/kernels/geometry/sweep-and-prune.ts
-  - algorithms/sweep-and-prune
-  - catalogue/entries/sweep-and-prune.md
   - src/kernels/geometry/triangle-triangle-test.ts
   - algorithms/triangle-triangle-test
   - catalogue/entries/triangle-triangle-test.md
@@ -54,9 +48,15 @@ scope:
   - src/kernels/geometry/well-separated-pair-decomposition.ts
   - algorithms/well-separated-pair-decomposition
   - catalogue/entries/well-separated-pair-decomposition.md
-  - src/kernels/geometry/elkan-k-means.ts
-  - algorithms/elkan-k-means
-  - catalogue/entries/elkan-k-means.md
+  - src/kernels/geometry/average-linkage.ts
+  - algorithms/average-linkage
+  - catalogue/entries/average-linkage.md
+  - src/kernels/geometry/bayesian-hierarchical-clustering.ts
+  - algorithms/bayesian-hierarchical-clustering
+  - catalogue/entries/bayesian-hierarchical-clustering.md
+  - src/kernels/geometry/complete-linkage.ts
+  - algorithms/complete-linkage
+  - catalogue/entries/complete-linkage.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

@@ -10,6 +10,7 @@
 //   #/book[/<path>][?…]     the livebooks (ADR 0015); the path names a document (src/livebook/view.ts)
 //   #/workflow?text=…&mode=…&start=…&target=…&input=…   intent → plan → run (src/workflow)
 //   #/mcp?tool=…            the MCP routes, called live through the service worker (src/mcp-routes)
+//   #/sources[/<id>][?chapter=<n>&status=live|planned]   the cited works, and one work's chapters (ADR 0028)
 //   #/ide/<id>?file=…&theme=…&view=…&max=…&h=…   a plate's code and docs (src/ide, ADR 0019)
 //   #/collection?status=…   the whole collection's gallery, filtered by lifecycle (the KPI cards
 //                          link here), without the home page around it
@@ -21,12 +22,12 @@
 // Anything that does not resolve (an unknown id, a malformed percent-encoding, a figure whose
 // page is not routed) is the collection.
 import {
-  CATALOGUE, entry, facet as findFacet, figureAt, lab as findLab, node, routedChapters, type Chapter,
+  CATALOGUE, entry, facet as findFacet, figureAt, lab as findLab, node, routedChapters, source, type Chapter,
   type Collection, type Status,
 } from './catalogue';
 import { parseSeed } from './share';
 
-export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'book' | 'workflow' | 'mcp' | 'ide' | 'graph';
+export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'book' | 'workflow' | 'mcp' | 'ide' | 'graph' | 'sources';
 
 export interface Route {
   view: View;
@@ -74,6 +75,7 @@ export function parseRoute(hash: string,
   if (parts[0] === 'book') return { view: 'book', key: parts.slice(1).join('/'), id: '', query };
   if (parts[0] === 'workflow' && parts.length === 1) return { view: 'workflow', key: '', id: '', query };
   if (parts[0] === 'mcp' && parts.length === 1) return { view: 'mcp', key: '', id: '', query };
+  if (parts[0] === 'sources' && parts.length <= 2 && (parts.length === 1 || source(parts[1]))) return { view: 'sources', key: parts[1] ?? '', id: '', query };
   if (parts[0] === 'graph' && parts.length === 1) return { view: 'graph', key: '', id: '', query };
   if (parts[0] === 'collection' && parts.length === 1) return { view: 'browse', key: '', id: '', query: '', status, collection: true };
   if (parts[0] === 'ide' && parts.length === 2 && entry(parts[1])?.status === 'live') return { view: 'ide', key: '', id: parts[1], query };
@@ -84,7 +86,7 @@ export function parseRoute(hash: string,
     const running = new URLSearchParams(query).get('view') === 'running';
     return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0], ...(running ? { running } : {}) };
   }
-  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'graph', 'collection'].includes(parts[0])
+  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'graph', 'sources', 'collection'].includes(parts[0])
     ? figures.collections.find((c) => c.id === parts[0]) : undefined;
   if (coll && parts.length === 4) {
     const key = parts.join('/');
