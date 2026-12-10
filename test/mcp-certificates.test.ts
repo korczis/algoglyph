@@ -91,6 +91,16 @@ describe('the checkers on the capabilities’ own examples', () => {
   });
 });
 
+describe('the README', () => {
+  it('names the certified tools and the candidates as the library counts them', () => {
+    const readme = readFileSync('README.md', 'utf8');
+    for (const t of Object.keys(CERTIFIED)) expect(readme).toContain(`\`${t}\``);
+    const candidates = Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length;
+    expect(readme).toContain(`on every commit; ${candidates} more tools have a certificate named`);
+    expect(readme).toContain('(.ai/repo/rules/project/mcp-answers-certified.v1.md)');
+  });
+});
+
 describe('portable seeded generators', () => {
   // `xs.sort(() => r() - 0.5)` orders differently in Node's V8 and Chromium's (132 of 500 graphs,
   // 2026-12-09): a seeded input must not depend on the engine that rebuilds it.

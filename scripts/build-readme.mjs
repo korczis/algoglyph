@@ -17,6 +17,7 @@ import { installLine, NODE_MAJOR, SERVER_NAME, uninstallLine } from '../src/mcp/
 import { CARD_FILE, MCP_ENDPOINT, PAGE_ROUTE, TOOLS_DIR, TOOLS_FILE } from '../src/mcp-routes/routes.ts';
 import { CHAIN_DOC, chainMermaid, chainStages, checkChain, MCP_SPEC, WEBMCP_DOCS } from '../src/landing/chain.ts';
 import { REPO } from '../src/landing/proof.ts';
+import { CERTIFIED, UNCERTIFIED } from './lib/mcp-certificates.mjs';
 import { chainFacts } from './lib/chain-facts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -171,6 +172,17 @@ function installRegion() {
   ].join('\n');
 }
 
+/** The certified MCP tools (ADR 0026), counted from scripts/lib/mcp-certificates.mjs. */
+const RULE_CERTIFIED = '.ai/repo/rules/project/mcp-answers-certified.v1.md';
+function certifiedLine() {
+  const certified = Object.keys(CERTIFIED).map((t) => `\`${t}\``);
+  const candidates = Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length;
+  return `**Answers that carry their proof.** Every answer of ${certified.join(', ')} is checked by a `
+    + 'certificate a short checker verifies, predicted exactly from the documented strategy, and its '
+    + `forged answers are refused, on every commit; ${candidates} more tools have a certificate named `
+    + `and every other tool says why it has none ([rule](${RULE_CERTIFIED})).`;
+}
+
 // The delivery chain (ADR 0025, rule project.delivery-chain): Rust → WebAssembly → derived Pages
 // that follow the MCP convention → GitHub Pages, each stage's facts read from the repository.
 function chainRegion() {
@@ -190,6 +202,8 @@ function chainRegion() {
     `A browser agent finds the tools through [WebMCP](${WEBMCP_DOCS}), Chrome's proposed web standard`,
     'for pages that offer tools to agents; every other client speaks the',
     `[Model Context Protocol](${MCP_SPEC}) to the same server. [How the chain works](${CHAIN_DOC}).`,
+    '',
+    certifiedLine(),
   ].join('\n');
   const missing = checkChain(body);
   if (missing.length) fail(`the chain region is incomplete: ${missing.join('; ')}`);

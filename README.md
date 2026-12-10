@@ -93,6 +93,8 @@ flowchart LR
 A browser agent finds the tools through [WebMCP](https://developer.chrome.com/docs/ai/webmcp), Chrome's proposed web standard
 for pages that offer tools to agents; every other client speaks the
 [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-06-18) to the same server. [How the chain works](https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain).
+
+**Answers that carry their proof.** Every answer of `algoglyph_graph_dijkstra`, `algoglyph_topological-sort`, `algoglyph_euclid-gcd` is checked by a certificate a short checker verifies, predicted exactly from the documented strategy, and its forged answers are refused, on every commit; 34 more tools have a certificate named and every other tool says why it has none ([rule](.ai/repo/rules/project/mcp-answers-certified.v1.md)).
 <!-- algoglyph:derived:end chain -->
 
 <!-- algoglyph:derived:begin install -->
