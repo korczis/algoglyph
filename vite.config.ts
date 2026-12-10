@@ -4,6 +4,7 @@ import { readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
+import { chainFacts } from './scripts/lib/chain-facts.mjs';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
 import { contracts } from './scripts/lib/vite-contracts.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
@@ -13,6 +14,7 @@ import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
 import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
+import { CERTIFIED, UNCERTIFIED } from './scripts/lib/mcp-certificates.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
 function gitRevision(): string {
@@ -71,6 +73,11 @@ export default defineConfig({
   define: {
     __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()),
     __ALGOGLYPH_TEST_FILES__: JSON.stringify(testFiles()),
+    // the delivery chain's facts for the home page (src/landing/chain.ts, ADR 0025)
+    __ALGOGLYPH_CHAIN__: JSON.stringify(chainFacts(process.cwd())),
+    // the certified MCP tools and the named candidates (ADR 0026), for the home page's proof
+    __ALGOGLYPH_CERTIFIED__: JSON.stringify({ certified: Object.keys(CERTIFIED).length,
+      candidates: Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length }),
   },
   build: {
     target: 'es2022',

@@ -28,7 +28,8 @@ theme only, and nothing runs in it.
 - **No second library.** No highlighting or Markdown library beside `marked` and the CodeMirror
   grammars, in `package.json` or imported in `src/`.
 - **Reused.** The IDE (`src/ide/page.ts`), the plate page (`src/ide/try.ts`) and the MCP page
-  (`src/mcp-routes/page.ts`) mount the shell; the livebooks and the workflow screen use its block.
+  (`src/mcp-routes/page.ts`) mount the shell; the livebooks, the workflow screen and the flow
+  studio's type schema use its block.
 - **Interactive and derived.** A shell with a runner runs what is typed at its prompt, shows the
   output highlighted with the check, and keeps a history; a file tab shows the provenance and the
   links (`fileLinks`) the build derived, never typed per plate.
