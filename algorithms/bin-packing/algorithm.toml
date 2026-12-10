@@ -11,17 +11,97 @@ taxonomy = "systems/scheduling"
 [parts]
 readme = true
 manifest = true
-rhai = false
+rhai = true
 lean = false
-cases = false
-contract = false
+cases = true
+contract = true
 case_theorems = false
-i18n = false
+i18n = true
 plate = true
 rust = false
 tests = true
 benches = false
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+
+[[flow.inputs]]
+id = "sizes"
+label = "Sizes"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["bins", "compares", "lower_bound", "tests"]
+
+[[flow.outputs]]
+id = "assignment"
+label = "Assignment"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "loads"
+label = "Loads"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "capacity"
+label = "Capacity"
+kind = "range"
+min = 1
+max = 1000000
+step = 1
+value = 10
+
+[capability]
+id = "algoglyph.bin-packing"
+tool = "algoglyph_bin-packing"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/bin-packing/algorithm.rhai"
+digest = "sha256:78979d7533e5c47c26a59c14f67252f9146627bc343c10ea713b51eb7504519e"
+contract_digest = "sha256:db6b863809f006b22b0d8f98b984d0210aafca155104a0398ef0b1adfb2f601d"
+check = true
+
+[[capability.params]]
+default = 10
+help = "the capacity of every bin"
+label = "Capacity"
+max = 1000000
+min = 1
+path = "capacity"
+type = "integer"
+
+[[capability.params]]
+default = [6, 5, 5, 4, 3, 7, 2, 2, 5, 1]
+help = "the item sizes in arrival order, integers from 1 to the capacity"
+label = "Sizes"
+max_items = 512
+path = "sizes"
+type = "json"
+
+[[capability.views]]
+keys = ["bins", "compares", "lower_bound", "tests"]
+kind = "readouts"
+
+[[capability.views]]
+key = "assignment"
+kind = "chart"
+
+[[capability.views]]
+key = "loads"
+kind = "chart"
+
+[[capability.views]]
+columns = ["bin", "item", "opened", "size", "tests"]
+key = "placements"
+kind = "table"

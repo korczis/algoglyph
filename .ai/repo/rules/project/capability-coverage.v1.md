@@ -2,9 +2,9 @@
 id: project.capability-coverage
 version: 1
 kind: rule
-title: Every capability is tested, documented, routed, explained, an MCP tool, a JSON API, on the landing and budgeted
-description: A derived matrix has one row per capability and lab and eight columns; a column never gets more gaps than its ceiling.
-statement: Keep `node scripts/capability-matrix.mjs --check` green: every capability of public/capabilities.json and every lab of catalogue/labs.yaml has a cell for tests, docs, route, ui, mcp, api, landing and perf, each proving one epistemic state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED) as a numerator and denominator linked to its evidence, never a percentage; a new gap past a column's ceiling in config/capability-coverage.yaml fails, a ceiling is lowered in the change that closes a gap, and docs/CAPABILITY-COVERAGE.md and public/capability-coverage.json are regenerated, never edited.
+title: Every capability is tested, documented, routed, explained, an MCP tool, a JSON API, on the landing and budgeted, and every algorithm folder can be tried over MCP
+description: A derived matrix has one row per capability, lab and algorithm folder and a column per item of the done list; a column never gets more gaps than its ceiling, and a column that does not apply to a row kind says why.
+statement: Keep `node scripts/capability-matrix.mjs --check` green: every capability of public/capabilities.json and every lab of catalogue/labs.yaml has a cell for tests, docs, route, ui, mcp, api, landing and perf, every folder under algorithms/ has an mcp-tool cell that holds when a served capability names it (a Rhai cell.origin.path, a Rust catalogue; never a similar name) or carries its one-line reason in config/algorithm-mcp-reasons.txt (a missing or stale reason fails), a column that does not apply to a row kind is a not-applicable cell whose reason the config holds, each proving one epistemic state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED) as a numerator and denominator linked to its evidence, never a percentage; a new gap past a column's ceiling in config/capability-coverage.yaml fails, a ceiling is lowered in the change that closes a gap, and docs/CAPABILITY-COVERAGE.md and public/capability-coverage.json are regenerated, never edited.
 status: active
 class: blocking
 depends_on: [project.derived-facts@1]
@@ -24,8 +24,21 @@ cell missing and nobody could say how many (review 2026-12-10).
 - A ceiling only falls. A new capability or lab arrives with every cell, or the ceiling is raised
   in a change that says why (an issue, not silence).
 - Rows and columns are data (`rows` and `columns` of the config, each column a `state` and a `source` kind); a new source kind (the contract and proof maturity of the universal algorithm contract) is a kind in the script and a line in the config, not a second matrix.
-- Latency is never stored (it depends on load); the performance column holds load-independent measures: the main-thread budget suite covering the row and its source bytes.
-- `--negative-control` proves a new gap in each column is refused.
+- Latency is never stored (it depends on load); the performance column holds load-independent measures: the main-thread budget suite covering the row and the bytes its folder ships to the main thread: the plate module and every module it imports from the folder, eager files and the `.rhai`, derived from the site's `import.meta.glob` patterns (`scripts/lib/shipped-bytes.mjs`, `test/shipped-bytes.test.ts`, and a planted oversized plate module in `--negative-control`); README, i18n, tests and lazy JSON data never count.
+- **Every algorithm folder can be tried over MCP, or says why not.** The `algorithms` row source
+  has one row per folder (ADR 0021). Its `mcp-tool` cell holds when a served capability belongs to
+  the folder, read from data the registry owns: a Rhai package's `cell.origin.path`
+  (`algorithms/<folder>/algorithm.rhai`), a Rust kernel's `catalogue` (its origin names only the
+  crate). When a folder's README names its capability in front matter, the registry must agree.
+  A folder without a tool has one line in `config/algorithm-mcp-reasons.txt` (`<folder>: <reason>`),
+  printed on every run; a folder with neither, and a reason for a folder that has a tool or no
+  longer exists, fail. The ceiling is the count of those lines and only falls (issue #92).
+- **Not applicable is a reason.** `not_applicable` in the config pairs row kinds with the columns
+  that do not judge them and says why; such a cell is neither a hold nor a gap, and every run
+  prints the reasons.
+- `--negative-control` proves a new gap in each column is refused, and that a folder with no tool
+  and no reason, a stale reason (a folder with a tool, a folder gone) and a README naming a
+  capability that does not name its folder are refused.
 
 # Failure behaviour
 
@@ -33,4 +46,6 @@ The gate exits non-zero; the failing columns and rows are printed. It is fixed b
 
 # Verification
 
-`node scripts/capability-matrix.mjs --check` and `node scripts/capability-matrix.mjs --negative-control`.
+`node scripts/capability-matrix.mjs --check` and `node scripts/capability-matrix.mjs --negative-control`;
+`test/capability-matrix-algorithms.test.ts` proves the folder links and each refusal on fixtures, and
+runs both on the repository.

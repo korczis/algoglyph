@@ -77,7 +77,7 @@ README is written:
 flowchart LR
   rust["1. Rust<br/>4 crates"]
   wasm["2. WebAssembly<br/>2 modules"]
-  pages["3. Derived Pages (MCP)<br/>48 tools"]
+  pages["3. Derived Pages (MCP)<br/>52 tools"]
   github["4. GitHub Pages<br/>2 workflows"]
   rust --> wasm
   wasm --> pages
@@ -86,16 +86,16 @@ flowchart LR
   pages -.-> webmcp
 ```
 
-1. **[Rust](https://github.com/korczis/algoglyph/tree/main/crates)**: 4 crates. 13 kernels in Rust and 35 Rhai packages its runtime runs, each one typed contract validated in one place (algoglyph-cli, algoglyph-kernels, algoglyph-lab and algoglyph-runtime).
+1. **[Rust](https://github.com/korczis/algoglyph/tree/main/crates)**: 4 crates. 13 kernels in Rust and 39 Rhai packages its runtime runs, each one typed contract validated in one place (algoglyph-cli, algoglyph-kernels, algoglyph-lab and algoglyph-runtime).
 2. **[WebAssembly](https://github.com/korczis/algoglyph/blob/main/scripts/wasm.sh)**: 2 modules. algoglyph_kernels.wasm and algoglyph_lab.wasm, compiled for wasm32-unknown-unknown; the lab module is the native MCP server, answering in the browser byte for byte.
-3. **[Derived Pages (MCP)](https://korczis.github.io/algoglyph/.well-known/mcp.json)**: 48 tools. capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/, WebMCP tools on document.modelContext and POST mcp from the service worker, all written by the build from the registry.
+3. **[Derived Pages (MCP)](https://korczis.github.io/algoglyph/.well-known/mcp.json)**: 52 tools. capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/, WebMCP tools on document.modelContext and POST mcp from the service worker, all written by the build from the registry.
 4. **[GitHub Pages](https://github.com/korczis/algoglyph/deployments/github-pages)**: 2 workflows. pages-fast.yml and pages.yml deploy to GitHub Pages, gated by only a commit newer than production deploys (.github/actions/deploys-forward); production serves revision.txt and is verified in a real browser after every deploy.
 
 A browser agent finds the tools through [WebMCP](https://developer.chrome.com/docs/ai/webmcp), Chrome's proposed web standard
 for pages that offer tools to agents; every other client speaks the
 [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-06-18) to the same server. [How the chain works](https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain).
 
-**Answers that carry their proof.** Every answer of `algoglyph_graph_dijkstra`, `algoglyph_topological-sort`, `algoglyph_euclid-gcd` is checked by a certificate a short checker verifies, predicted exactly from the documented strategy, and its forged answers are refused, on every commit; 34 more tools have a certificate named and every other tool says why it has none ([rule](.ai/repo/rules/project/mcp-answers-certified.v1.md)).
+**Answers that carry their proof.** Every answer of `algoglyph_graph_dijkstra`, `algoglyph_topological-sort`, `algoglyph_euclid-gcd`, `algoglyph_dynamic-time-warping`, `algoglyph_bin-packing`, `algoglyph_poisson-grid`, `algoglyph_kepler-orbits` is checked by a certificate a short checker verifies, predicted exactly from the documented strategy, and its forged answers are refused, on every commit; 34 more tools have a certificate named and every other tool says why it has none ([rule](.ai/repo/rules/project/mcp-answers-certified.v1.md)).
 <!-- algoglyph:derived:end chain -->
 
 <!-- algoglyph:derived:begin certified-labs -->
@@ -138,7 +138,7 @@ configuration to add by hand. To remove it:
 curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh -s -- --uninstall
 ```
 
-The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_contract`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`, `algoglyph_sources_list`, `algoglyph_sources_get`.
+The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_contract`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_bin-packing`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_dynamic-time-warping`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_kepler-orbits`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_poisson-grid`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`, `algoglyph_sources_list`, `algoglyph_sources_get`.
 
 ### Use it from a browser: the MCP routes
 
@@ -4295,6 +4295,7 @@ Agents average only with those close enough to them; consensus or camps dependin
 <b><a href="https://korczis.github.io/algoglyph/#/p/bin-packing">1771 · Bin packing</a></b><br>
 Next fit, first fit and first fit decreasing filling the same bins, and how many each needs.<br>
 <sub>Scheduling · next fit O(n); first fit O(n · bins) as scanned here, O(n log n) with a tournament tree; first fit decreasing adds an O(n log n) sort · bin packing, next fit, first fit decreasing</sub>
+<br><sub>Pointer: Choose the mix of items and how many to pack (and, for halves and crumbs, the largest crumb); watch next fit, first fit and first fit decreasing fill their bins side by side against the lower bound ⌈Σ size / capacity⌉.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/critical-path">1772 · Critical path</a></b><br>
@@ -5132,7 +5133,7 @@ and refuses `completed` until it exits 0.
 | Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan, types), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `scripts/lib/audit-flow-types.mjs`, `docs/design/flow/` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
 | UI doctrine: no autoplay, no CSS 3D, 24 px targets, named controls, no dead link, one UI kit, component-variant ratchets; the browser half walks every route the site links | `scripts/check-doctrine.mjs`, `scripts/lib/audit-doctrine.mjs`, `config/doctrine.yaml` |
-| Capability coverage matrix (tests, docs, route, UI, MCP, API, landing and performance per capability and lab, each an epistemic state with numerator, denominator and evidence) | `scripts/capability-matrix.mjs`, `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md`, `public/capability-coverage.json` |
+| Capability coverage matrix (tests, docs, route, UI, MCP, API, landing and performance per capability and lab, an MCP tool per algorithm folder or its written reason, each an epistemic state with numerator, denominator and evidence) | `scripts/capability-matrix.mjs`, `scripts/lib/algorithm-tools.mjs`, `config/capability-coverage.yaml`, `config/algorithm-mcp-reasons.txt`, `docs/CAPABILITY-COVERAGE.md`, `public/capability-coverage.json` |
 | Line coverage of changed code: V8 coverage of the browser gate, the build's source maps, the exemptions | `scripts/coverage.mjs`, `scripts/lib/v8-coverage.mjs`, `scripts/lib/coverage-core.mjs`, `scripts/lib/vite-sourcemaps.mjs`, `config/coverage.yaml` |
 | Lean 4 proofs: the pinned toolchain, the Lake project, one proof per algorithm folder, the gate | `lean-toolchain`, `lakefile.lean`, `algorithms/<name>/algorithm.lean`, `scripts/lean.mjs`, `scripts/lib/lean.mjs` |
 | README derived sections | `scripts/build-readme.mjs` |
