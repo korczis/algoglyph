@@ -25,18 +25,10 @@ export class ThumbQueue {
   /** The ids waiting, in render order. */
   get pending(): readonly string[] { return this.ids; }
 
-  /**
-   * Queue a card; `first` puts it ahead of the cards waiting (a cinerama's side screens, which
-   * stand at the top of the page, before the gallery cards below them).
-   */
-  add(id: string, first = false): void {
-    if (!this.open) return;
-    if (this.ids.includes(id)) {
-      if (!first) return;
-      this.ids = this.ids.filter((x) => x !== id);
-    }
-    if (first) this.ids.unshift(id);
-    else this.ids.push(id);
+  /** Queue a card; one already waiting keeps its place. */
+  add(id: string): void {
+    if (!this.open || this.ids.includes(id)) return;
+    this.ids.push(id);
     void this.drain();
   }
 
