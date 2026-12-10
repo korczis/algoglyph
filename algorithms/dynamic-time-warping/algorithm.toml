@@ -11,17 +11,91 @@ taxonomy = "motion/grading"
 [parts]
 readme = true
 manifest = true
-rhai = false
+rhai = true
 lean = false
-cases = false
-contract = false
+cases = true
+contract = true
 case_theorems = false
-i18n = false
+i18n = true
 plate = true
 rust = false
 tests = true
 benches = false
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+
+[[flow.inputs]]
+id = "a"
+label = "A"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "b"
+label = "B"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["cells", "distance", "per_step", "steps"]
+
+[[flow.params]]
+key = "band"
+label = "Band"
+kind = "range"
+min = 0
+max = 256
+step = 1
+value = 3
+
+[capability]
+id = "algoglyph.dynamic-time-warping"
+tool = "algoglyph_dynamic-time-warping"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/dynamic-time-warping/algorithm.rhai"
+digest = "sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab"
+contract_digest = "sha256:00cb0515331fc078fd9310573377dc40b69b11c1f42f8247c3a17f11732120c0"
+check = true
+
+[[capability.params]]
+default = [0, 1.5, 3.25, 4, 3.5, 1.25, 0]
+help = "the first series (the template), 2 to 128 values within ±1e6"
+label = "A"
+max_items = 128
+path = "a"
+type = "json"
+
+[[capability.params]]
+default = [0, 0.25, 1.5, 3, 4, 4.25, 3.5, 1, 0.5]
+help = "the second series (the attempt), 2 to 128 values within ±1e6"
+label = "B"
+max_items = 128
+path = "b"
+type = "json"
+
+[[capability.params]]
+default = 3
+help = "the Sakoe–Chiba radius: how far, in frames of a, the path may stray from the diagonal"
+label = "Band"
+max = 256
+min = 0
+path = "band"
+type = "integer"
+
+[[capability.views]]
+keys = ["cells", "distance", "per_step", "steps"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["cost", "i", "j", "total"]
+key = "path"
+kind = "table"

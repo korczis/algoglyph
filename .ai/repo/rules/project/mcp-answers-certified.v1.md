@@ -20,9 +20,14 @@ show the checker itself works. The owner asked that it be enforced in the reposi
 # Required behaviour
 
 - `CERTIFIED` holds `algoglyph_graph_dijkstra` (LP-dual potentials), `algoglyph_topological-sort`
-  (forward order, or a cycle of real edges) and `algoglyph_euclid-gcd` (division trace and
-  Bézout). It holds them by the served tool name, and each must be a capability of
-  `public/capabilities.json`.
+  (forward order, or a cycle of real edges), `algoglyph_euclid-gcd` (division trace and
+  Bézout), `algoglyph_dynamic-time-warping` (LP-dual potentials on the band's grid and the path
+  replayed), `algoglyph_bin-packing` (loads re-added, the first-fit replay and any two bins
+  overflowing), `algoglyph_poisson-grid` (the residual recomputed from the potential) and
+  `algoglyph_kepler-orbits` (Kepler's residual, the radius, the half-angle identity and every
+  Newton step replayed). It holds them by the served tool name, and each must be a capability of
+  `public/capabilities.json`. A certified tool needs no lab: `config/certified-labs.yaml` holds
+  the ones the home page shows, and `certified.json` publishes the others with `lab: null`.
 - Each entry has `gen(seed)`, `certify(req, answer)`, `predict(req, answer)` and
   `mutants(answer, req)`. The checker cites its theorem in a comment and imports nothing from
   algoglyph.

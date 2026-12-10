@@ -1,0 +1,182 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "bin-packing",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "capacity-in-range",
+          "statement": "capacity is an integer from 1 to 1,000,000, the package's declared bound."
+        },
+        {
+          "id": "sizes-fit-a-bin",
+          "statement": "sizes is a list of at most 512 integers, each from 1 to the capacity."
+        }
+      ],
+      "oracle": "ffd-reference",
+      "properties": [
+        "every-item-once",
+        "no-bin-over-capacity",
+        "bins-at-least-volume-bound",
+        "matches-first-fit-decreasing",
+        "fit-tests-follow",
+        "any-two-bins-overflow"
+      ],
+      "trace": {
+        "path": "placements",
+        "adapter": "placements"
+      },
+      "formal": {
+        "relation_to_rhai": "none",
+        "scope": "There is no Lean file for bin-packing (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against first fit decreasing re-run with the host's stable sort, and every MCP answer is certified by its re-added loads, the any-fit property and the volume bound."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if loads[b] + s <= cap {",
+          "replace": "if loads[b] + s <= cap + 1 {"
+        },
+        "editViolates": "no-bin-over-capacity",
+        "editLabel": "the capacity of every bin",
+        "stepWord": "Placement",
+        "lieViolates": [
+          "no-bin-over-capacity"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Pack the same items by next fit, which keeps only its newest bin open, first fit, which uses the earliest bin the item fits, and first fit decreasing, which sorts the items largest first and then runs first fit.",
+        "Explain why halves and crumbs cost next fit nearly twice the bins of first fit decreasing, since every half-full bin takes one crumb and then refuses the next half.",
+        "Judge a packing against the lower bound ⌈Σ size / capacity⌉ and against the proven bounds of first fit and first fit decreasing."
+      ],
+      "misconceptions": [],
+      "exercises": [
+        {
+          "id": "overfull-bin",
+          "prompt": "Let the fit test accept one unit over the capacity, then run it and read which property the independent oracle names. Every item still has exactly one bin.",
+          "input": {
+            "capacity": 10,
+            "sizes": [
+              6,
+              5,
+              5,
+              4,
+              3,
+              7,
+              2,
+              2,
+              5,
+              1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if loads[b] + s <= cap {",
+              "replace": "if loads[b] + s <= cap + 1 {"
+            }
+          ],
+          "violates": [
+            "no-bin-over-capacity"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same loose fit test with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "capacity": 10,
+            "sizes": [
+              6,
+              5,
+              5,
+              4,
+              3,
+              7,
+              2,
+              2,
+              5,
+              1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if loads[b] + s <= cap {",
+              "replace": "if loads[b] + s <= cap + 1 {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "no-bin-over-capacity"
+          ]
+        }
+      ]
+    },
+    "complexity": "next fit O(n); first fit O(n · bins) as scanned here, O(n log n) with a tournament tree; first fit decreasing adds an O(n log n) sort"
+  },
+  "declarations_digest": "sha256:44edaa17502ac605ce619198a4c6956954c5a06f280e6be9e831bcb8fe4a0cf1",
+  "sources": {
+    "entry": "sha256:cb246b1a32a1b8f1dbe0310cb1ad6ccf4ca6527ae431ea83c9919873df1edb4e",
+    "rhai": "sha256:78979d7533e5c47c26a59c14f67252f9146627bc343c10ea713b51eb7504519e",
+    "cases": "sha256:2075ff2f927c329276c47195cea091f09908575bbe7dfcc43aa56987957f41f4",
+    "readme": "sha256:cb246b1a32a1b8f1dbe0310cb1ad6ccf4ca6527ae431ea83c9919873df1edb4e",
+    "lean": null
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:90888f53e3e439abc6e8d8fc12a177be740e8433d057876b82cbf055675d92cf"
+    }
+  },
+  "registry": {
+    "validators": [
+      "capacity-in-range",
+      "sizes-fit-a-bin"
+    ],
+    "oracle": "ffd-reference",
+    "properties": [
+      "every-item-once",
+      "no-bin-over-capacity",
+      "bins-at-least-volume-bound",
+      "matches-first-fit-decreasing",
+      "fit-tests-follow",
+      "any-two-bins-overflow"
+    ],
+    "adapter": "placements"
+  },
+  "evidence": {
+    "lean": null,
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 1,
+      "name": "none",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "none",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:44edaa17502ac605ce619198a4c6956954c5a06f280e6be9e831bcb8fe4a0cf1"
+    }
+  ],
+  "digest": "sha256:3d6c3238cbe01460712c0eb9d564a17d322046f03301c0833b90f5c2cd8b006e"
+}

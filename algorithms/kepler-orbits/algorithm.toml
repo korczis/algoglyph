@@ -11,17 +11,95 @@ taxonomy = "physics/gravitation"
 [parts]
 readme = true
 manifest = true
-rhai = false
+rhai = true
 lean = false
-cases = false
-contract = false
+cases = true
+contract = true
 case_theorems = false
-i18n = false
+i18n = true
 plate = true
 rust = false
 tests = true
 benches = false
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["eccentric_anomaly", "iterations", "radius", "residual", "true_anomaly"]
+
+[[flow.params]]
+key = "eccentricity"
+label = "Eccentricity"
+kind = "range"
+min = 0
+max = 0.99
+step = 0.00099
+value = 0.5
+
+[[flow.params]]
+key = "mean_anomaly"
+label = "Mean anomaly"
+kind = "range"
+min = 0
+max = 6.283185307179586
+step = 0.006283185307179587
+value = 1.25
+
+[[flow.params]]
+key = "tol"
+label = "Tol"
+kind = "range"
+min = 1e-12
+max = 0.001
+step = 9.99999999e-7
+value = 1e-12
+
+[capability]
+id = "algoglyph.kepler-orbits"
+tool = "algoglyph_kepler-orbits"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/kepler-orbits/algorithm.rhai"
+digest = "sha256:2547e4c32305c4b774960fd9f5f9efd667617fee1f5c79c8908ef9310c20408d"
+contract_digest = "sha256:c793d834443e86ea656ca3e492b14f68b433561020d7a559e5b9b7bb9b0fa713"
+check = true
+
+[[capability.params]]
+default = 0.5
+help = "the orbit's eccentricity e, from 0 (a circle) to 0.99"
+label = "Eccentricity"
+max = 0.99
+min = 0
+path = "eccentricity"
+type = "number"
+
+[[capability.params]]
+default = 1.25
+label = "Mean anomaly"
+max = 6.283185307179586
+min = 0
+path = "mean_anomaly"
+type = "number"
+
+[[capability.params]]
+default = 1e-12
+help = "the largest |E − e·sin E − M| accepted"
+label = "Tol"
+max = 0.001
+min = 1e-12
+path = "tol"
+type = "number"
+
+[[capability.views]]
+keys = ["eccentric_anomaly", "iterations", "radius", "residual", "true_anomaly"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["e_anomaly", "f", "k"]
+key = "steps"
+kind = "table"

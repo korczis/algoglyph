@@ -509,13 +509,15 @@ const setProv = (text, lines) => text.replace(/^provenance:\n(?: {2}.*\n)+/m, `p
 export function selfTest(root, id) {
   const cs = `algorithms/${id}/i18n/cs.md`;
   const en = `algorithms/${id}/i18n/en.md`;
+  // the package's own first exercise, never a literal id: any opted-in package can be the one planted in
+  const exercise = [...sources(root, id, []).units.keys()].find((k) => k.startsWith('exercise.')) ?? 'exercise.none';
   const plants = [
     ['clean copy', null, () => undefined],
     ['bad-frontmatter', 'bad-frontmatter', (r) => edit(r, cs, (t) => t.replace(/^locale: cs$/m, 'locale: de'))],
     ['malformed-body', 'malformed-body', (r) => edit(r, cs, (t) => t.replace(/^---\n\n/m, '---\n\nStray text that belongs to no unit.\n\n'))],
     ['missing-section', 'missing-section', (r) => edit(r, cs, (t) => cutUnit(t, 'motivation'))],
     ['missing-section (pivot prose)', 'missing-section', (r) => edit(r, en, (t) => cutUnit(t, 'accessibility'))],
-    ['missing-key', 'missing-key', (r) => edit(r, cs, (t) => cutUnit(t, 'exercise.skip-a-key'))],
+    ['missing-key', 'missing-key', (r) => edit(r, cs, (t) => cutUnit(t, exercise))],
     ['orphan-key', 'orphan-key', (r) => edit(r, cs, (t) => `${t.trimEnd()}\n\n## exercise.no-such-exercise\n\nCvičení, které neexistuje.\n`)],
     ['duplicate-key', 'duplicate-key', (r) => edit(r, cs, (t) => `${t.trimEnd()}\n\n## motivation\n\nPodruhé.\n`)],
     ['untranslated', 'untranslated', (r) => {

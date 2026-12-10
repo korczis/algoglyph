@@ -2926,6 +2926,327 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:90888f53e3e439abc6e8d8fc12a177be740e8433d057876b82cbf055675d92cf",
+        "origin": {
+          "check": true,
+          "digest": "sha256:78979d7533e5c47c26a59c14f67252f9146627bc343c10ea713b51eb7504519e",
+          "entry": "bin-packing",
+          "kind": "rhai",
+          "package": "bin-packing",
+          "path": "algorithms/bin-packing/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 10,
+            "help": "the capacity of every bin",
+            "label": "Capacity",
+            "max": 1000000,
+            "min": 1,
+            "path": "capacity",
+            "type": "integer"
+          },
+          {
+            "default": [
+              6,
+              5,
+              5,
+              4,
+              3,
+              7,
+              2,
+              2,
+              5,
+              1
+            ],
+            "help": "the item sizes in arrival order, integers from 1 to the capacity",
+            "label": "Sizes",
+            "max_items": 512,
+            "path": "sizes",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "bins",
+              "compares",
+              "lower_bound",
+              "tests"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "assignment",
+            "kind": "chart"
+          },
+          {
+            "key": "loads",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "bin",
+              "item",
+              "opened",
+              "size",
+              "tests"
+            ],
+            "key": "placements",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "capacity": 10,
+            "sizes": [
+              6,
+              5,
+              5,
+              4,
+              3,
+              7,
+              2,
+              2,
+              5,
+              1
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "capacity": 100,
+            "sizes": [
+              50,
+              3,
+              50,
+              2,
+              50,
+              1,
+              50,
+              3,
+              50,
+              2,
+              50,
+              1
+            ]
+          },
+          "name": "halves"
+        },
+        {
+          "input": {
+            "capacity": 100,
+            "sizes": [
+              34,
+              26,
+              40,
+              30,
+              33,
+              27,
+              38,
+              29,
+              35
+            ]
+          },
+          "name": "thirds"
+        }
+      ],
+      "id": "algoglyph.bin-packing",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "capacity": {
+            "description": "the capacity of every bin",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sizes": {
+            "description": "the item sizes in arrival order, integers from 1 to the capacity",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "capacity",
+          "sizes"
+        ],
+        "title": "First fit decreasing request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "assignment": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "bins": {
+            "type": "integer"
+          },
+          "compares": {
+            "type": "integer"
+          },
+          "loads": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "lower_bound": {
+            "type": "integer"
+          },
+          "placements": {
+            "items": {
+              "properties": {
+                "bin": {
+                  "type": "integer"
+                },
+                "item": {
+                  "type": "integer"
+                },
+                "opened": {
+                  "type": "boolean"
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "tests": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "bin",
+                "item",
+                "opened",
+                "size",
+                "tests"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "tests": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assignment",
+          "bins",
+          "compares",
+          "loads",
+          "lower_bound",
+          "placements",
+          "tests"
+        ],
+        "title": "First fit decreasing result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Integer item sizes packed into bins of one capacity by first fit decreasing, as on the plate: sort the items largest first (a stable merge sort, ties in arrival order), then put each into the earliest open bin it fits, opening a new bin when none has room.",
+      "title": "First fit decreasing"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:708223d5e5ee8cec7792bbceece8df4db79b36b22290adb9de5bc9cabc995d1f",
         "origin": {
           "check": true,
@@ -5448,6 +5769,337 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:00cb0515331fc078fd9310573377dc40b69b11c1f42f8247c3a17f11732120c0",
+        "origin": {
+          "check": true,
+          "digest": "sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab",
+          "entry": "dynamic-time-warping",
+          "kind": "rhai",
+          "package": "dynamic-time-warping",
+          "path": "algorithms/dynamic-time-warping/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              0.0,
+              1.5,
+              3.25,
+              4.0,
+              3.5,
+              1.25,
+              0.0
+            ],
+            "help": "the first series (the template), 2 to 128 values within ±1e6",
+            "label": "A",
+            "max_items": 128,
+            "path": "a",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.0,
+              0.25,
+              1.5,
+              3.0,
+              4.0,
+              4.25,
+              3.5,
+              1.0,
+              0.5
+            ],
+            "help": "the second series (the attempt), 2 to 128 values within ±1e6",
+            "label": "B",
+            "max_items": 128,
+            "path": "b",
+            "type": "json"
+          },
+          {
+            "default": 3,
+            "help": "the Sakoe–Chiba radius: how far, in frames of a, the path may stray from the diagonal",
+            "label": "Band",
+            "max": 256,
+            "min": 0,
+            "path": "band",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "cells",
+              "distance",
+              "per_step",
+              "steps"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "cost",
+              "i",
+              "j",
+              "total"
+            ],
+            "key": "path",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": [
+              0.0,
+              1.5,
+              3.25,
+              4.0,
+              3.5,
+              1.25,
+              0.0
+            ],
+            "b": [
+              0.0,
+              0.25,
+              1.5,
+              3.0,
+              4.0,
+              4.25,
+              3.5,
+              1.0,
+              0.5
+            ],
+            "band": 3
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "a": [
+              1.0,
+              3.0,
+              2.0,
+              5.0
+            ],
+            "b": [
+              2.0,
+              3.5,
+              1.0,
+              4.5
+            ],
+            "band": 0
+          },
+          "name": "lockstep"
+        },
+        {
+          "input": {
+            "a": [
+              0.0,
+              2.0,
+              4.0,
+              2.0,
+              0.0
+            ],
+            "b": [
+              0.0,
+              1.0,
+              2.0,
+              3.0,
+              4.0,
+              3.0,
+              2.0,
+              1.0,
+              0.0
+            ],
+            "band": 8
+          },
+          "name": "slower"
+        }
+      ],
+      "id": "algoglyph.dynamic-time-warping",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "the first series (the template), 2 to 128 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 128,
+            "type": "array"
+          },
+          "b": {
+            "description": "the second series (the attempt), 2 to 128 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 128,
+            "type": "array"
+          },
+          "band": {
+            "description": "the Sakoe–Chiba radius: how far, in frames of a, the path may stray from the diagonal",
+            "maximum": 256,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "band"
+        ],
+        "title": "Dynamic time warping request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cells": {
+            "type": "integer"
+          },
+          "distance": {
+            "type": "number"
+          },
+          "path": {
+            "items": {
+              "properties": {
+                "cost": {
+                  "type": "number"
+                },
+                "i": {
+                  "type": "integer"
+                },
+                "j": {
+                  "type": "integer"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cost",
+                "i",
+                "j",
+                "total"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "per_step": {
+            "type": "number"
+          },
+          "steps": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cells",
+          "distance",
+          "path",
+          "per_step",
+          "steps"
+        ],
+        "title": "Dynamic time warping result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The warping distance between two series and the path that attains it: fill the accumulated cost matrix column by column inside a Sakoe–Chiba band (each cell its own |a[i] − b[j]| plus the least of its three predecessors), then trace the optimal path back from the last pair.",
+      "title": "Dynamic time warping"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263",
         "origin": {
           "check": true,
@@ -7001,6 +7653,271 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:c793d834443e86ea656ca3e492b14f68b433561020d7a559e5b9b7bb9b0fa713",
+        "origin": {
+          "check": true,
+          "digest": "sha256:2547e4c32305c4b774960fd9f5f9efd667617fee1f5c79c8908ef9310c20408d",
+          "entry": "kepler-orbits",
+          "kind": "rhai",
+          "package": "kepler-orbits",
+          "path": "algorithms/kepler-orbits/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.5,
+            "help": "the orbit's eccentricity e, from 0 (a circle) to 0.99",
+            "label": "Eccentricity",
+            "max": 0.99,
+            "min": 0,
+            "path": "eccentricity",
+            "type": "number"
+          },
+          {
+            "default": 1.25,
+            "label": "Mean anomaly",
+            "max": 6.283185307179586,
+            "min": 0,
+            "path": "mean_anomaly",
+            "type": "number"
+          },
+          {
+            "default": 1e-12,
+            "help": "the largest |E − e·sin E − M| accepted",
+            "label": "Tol",
+            "max": 0.001,
+            "min": 1e-12,
+            "path": "tol",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "eccentric_anomaly",
+              "iterations",
+              "radius",
+              "residual",
+              "true_anomaly"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "e_anomaly",
+              "f",
+              "k"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "eccentricity": 0.5,
+            "mean_anomaly": 1.25,
+            "tol": 1e-12
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "eccentricity": 0.0167,
+            "mean_anomaly": 1.5707963267948966,
+            "tol": 1e-12
+          },
+          "name": "earth"
+        },
+        {
+          "input": {
+            "eccentricity": 0.967,
+            "mean_anomaly": 0.1,
+            "tol": 1e-12
+          },
+          "name": "halley"
+        }
+      ],
+      "id": "algoglyph.kepler-orbits",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "eccentricity": {
+            "description": "the orbit's eccentricity e, from 0 (a circle) to 0.99",
+            "maximum": 0.99,
+            "minimum": 0,
+            "type": "number"
+          },
+          "mean_anomaly": {
+            "maximum": 6.283185307179586,
+            "minimum": 0,
+            "type": "number"
+          },
+          "tol": {
+            "description": "the largest |E − e·sin E − M| accepted",
+            "maximum": 0.001,
+            "minimum": 1e-12,
+            "type": "number"
+          }
+        },
+        "required": [
+          "eccentricity",
+          "mean_anomaly",
+          "tol"
+        ],
+        "title": "Kepler's equation by Newton's method request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "eccentric_anomaly": {
+            "type": "number"
+          },
+          "iterations": {
+            "type": "integer"
+          },
+          "radius": {
+            "type": "number"
+          },
+          "residual": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "e_anomaly": {
+                  "type": "number"
+                },
+                "f": {
+                  "type": "number"
+                },
+                "k": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "e_anomaly",
+                "f",
+                "k"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "true_anomaly": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "eccentric_anomaly",
+          "iterations",
+          "radius",
+          "residual",
+          "steps",
+          "true_anomaly"
+        ],
+        "title": "Kepler's equation by Newton's method result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Where a body on an ellipse is at a given time: solve Kepler's equation M = E − e·sin E for the eccentric anomaly E by Newton's method, then read the true anomaly ν (the angle from perihelion seen from the focus) and the distance r = 1 − e·cos E in units of the semimajor axis.",
+      "title": "Kepler's equation by Newton's method"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:5def94d132b43300139a7e1fb2a8b2ed1a4d90e4b7e911075495eef1b25ca1a8",
         "origin": {
           "check": true,
@@ -8369,6 +9286,394 @@
       },
       "summary": "Sort a list of integer keys by inserting them two at a time, as Java's dual-pivot quicksort does on small ranges: order the pair, move the larger key into place shifting the sorted keys two positions right, then continue from there with the smaller key shifting by one, so the keys both pass move once. An odd last key is inserted alone.",
       "title": "Pair insertion sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:6a8ace8d7e37f0931bc713f7dc76e24cbe9ca1e5c3c8e8bfe9330cc144c3c4e5",
+        "origin": {
+          "check": true,
+          "digest": "sha256:3b434f627ede8dfbb5e95ff97656203c0cced282742e73dea1a240200b63b90b",
+          "entry": "poisson-grid",
+          "kind": "rhai",
+          "package": "poisson-grid",
+          "path": "algorithms/poisson-grid/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 8,
+            "help": "grid cells across the box; the grid has cells + 1 nodes a side",
+            "label": "Cells",
+            "max": 32,
+            "min": 2,
+            "path": "cells",
+            "type": "integer"
+          },
+          {
+            "default": [
+              {
+                "i": 3,
+                "j": 4,
+                "q": 1.5
+              }
+            ],
+            "help": "line charges at interior nodes: i and j from 1 to cells − 1, q within ±1e6",
+            "label": "Charges",
+            "max_items": 16,
+            "path": "charges",
+            "type": "json"
+          },
+          {
+            "default": [
+              {
+                "i0": 6,
+                "i1": 6,
+                "j0": 2,
+                "j1": 6,
+                "v": 0.25
+              }
+            ],
+            "help": "rectangles of interior nodes, i0..i1 by j0..j1, held at potential v within ±1e6",
+            "label": "Electrodes",
+            "max_items": 8,
+            "path": "electrodes",
+            "type": "json"
+          },
+          {
+            "default": 500,
+            "label": "Max iterations",
+            "max": 5000,
+            "min": 1,
+            "path": "max_iterations",
+            "type": "integer"
+          },
+          {
+            "default": 1e-10,
+            "help": "the relative residual the solve stops at",
+            "label": "Tol",
+            "max": 0.01,
+            "min": 1e-10,
+            "path": "tol",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "converged",
+              "free",
+              "iterations",
+              "nodes",
+              "residual"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "phi",
+            "kind": "grid"
+          },
+          {
+            "key": "residuals",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "cells": 8,
+            "charges": [
+              {
+                "i": 3,
+                "j": 4,
+                "q": 1.5
+              }
+            ],
+            "electrodes": [
+              {
+                "i0": 6,
+                "i1": 6,
+                "j0": 2,
+                "j1": 6,
+                "v": 0.25
+              }
+            ],
+            "max_iterations": 500,
+            "tol": 1e-10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "cells": 16,
+            "charges": [
+              {
+                "i": 8,
+                "j": 8,
+                "q": 0.5
+              }
+            ],
+            "electrodes": [
+              {
+                "i0": 3,
+                "i1": 5,
+                "j0": 3,
+                "j1": 13,
+                "v": 1.5
+              }
+            ],
+            "max_iterations": 1000,
+            "tol": 1e-8
+          },
+          "name": "capacitor"
+        },
+        {
+          "input": {
+            "cells": 2,
+            "charges": [
+              {
+                "i": 1,
+                "j": 1,
+                "q": 1.5
+              }
+            ],
+            "electrodes": [],
+            "max_iterations": 10,
+            "tol": 1e-10
+          },
+          "name": "single"
+        }
+      ],
+      "id": "algoglyph.poisson-grid",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "description": "grid cells across the box; the grid has cells + 1 nodes a side",
+            "maximum": 32,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "charges": {
+            "description": "line charges at interior nodes: i and j from 1 to cells − 1, q within ±1e6",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "i": {
+                  "type": "integer"
+                },
+                "j": {
+                  "type": "integer"
+                },
+                "q": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "i",
+                "j",
+                "q"
+              ],
+              "type": "object"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "electrodes": {
+            "description": "rectangles of interior nodes, i0..i1 by j0..j1, held at potential v within ±1e6",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "i0": {
+                  "type": "integer"
+                },
+                "i1": {
+                  "type": "integer"
+                },
+                "j0": {
+                  "type": "integer"
+                },
+                "j1": {
+                  "type": "integer"
+                },
+                "v": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "i0",
+                "i1",
+                "j0",
+                "j1",
+                "v"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "max_iterations": {
+            "maximum": 5000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tol": {
+            "description": "the relative residual the solve stops at",
+            "maximum": 0.01,
+            "minimum": 1e-10,
+            "type": "number"
+          }
+        },
+        "required": [
+          "cells",
+          "charges",
+          "electrodes",
+          "max_iterations",
+          "tol"
+        ],
+        "title": "Poisson's equation on a grid by conjugate gradients request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "converged": {
+            "type": "boolean"
+          },
+          "free": {
+            "type": "integer"
+          },
+          "iterations": {
+            "type": "integer"
+          },
+          "nodes": {
+            "type": "integer"
+          },
+          "phi": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "residual": {
+            "type": "number"
+          },
+          "residuals": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "converged",
+          "free",
+          "iterations",
+          "nodes",
+          "phi",
+          "residual",
+          "residuals"
+        ],
+        "title": "Poisson's equation on a grid by conjugate gradients result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The potential in a grounded square box with line charges and electrodes, as on the plate: −∇²φ = ρ sampled at (cells + 1)² nodes with spacing h = 1/cells, the box's edge held at 0, each electrode a rectangle of interior nodes held at its potential (a later electrode wins where two overlap), and the free nodes solved by conjugate gradients with a Jacobi preconditioner until the relative residual ‖ρ − Aφ‖ / ‖b‖ is at most `tol`.",
+      "title": "Poisson's equation on a grid by conjugate gradients"
     },
     {
       "catalogue": [],

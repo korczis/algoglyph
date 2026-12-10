@@ -1,0 +1,199 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "dynamic-time-warping",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "two-bounded-series",
+          "statement": "a and b are lists of 2 to 128 numbers within ±1e6, the package's declared bounds."
+        },
+        {
+          "id": "band-admits-a-path",
+          "statement": "band is an integer from 0 to 256 whose Sakoe–Chiba band holds a warping path from the first pair to the last."
+        }
+      ],
+      "oracle": "dtw-reference",
+      "properties": [
+        "warping-path-is-valid",
+        "path-costs-re-add",
+        "distance-is-the-least-warping-cost",
+        "path-counts-follow"
+      ],
+      "trace": {
+        "path": "path",
+        "adapter": "warping-path"
+      },
+      "formal": {
+        "relation_to_rhai": "none",
+        "scope": "There is no Lean file for dynamic-time-warping (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a row-major dynamic programme written apart from it, and every MCP answer is certified by a lower bound from LP duality on the band's grid."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let c = (a[i] - b[j]).abs();",
+          "replace": "let c = a[i] - b[j];"
+        },
+        "editViolates": "distance-is-the-least-warping-cost",
+        "editLabel": "the least warping cost",
+        "stepWord": "Pair",
+        "lieViolates": [
+          "distance-is-the-least-warping-cost"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Fill a time-warping matrix by its recurrence and trace the optimal path back from the far corner.",
+        "Explain why a frame-for-frame comparison punishes tempo and time warping does not, and read both off the same pair.",
+        "Use a Sakoe–Chiba band to save work, and recognise the cost it adds when the true warp leaves it.",
+        "Tell an error of form (a short extension) from an error of timing by which distance it raises."
+      ],
+      "misconceptions": [
+        "A small warping distance does not mean the attempt had the same rhythm; time warping removes the rhythm before it measures.",
+        "The path is not unique where two curves are flat; along a held guard every pairing costs the same and the path is free to wander.",
+        "A band is not only a speed-up; it is an assumption about how far the tempo may drift, and a wrong assumption grades a good movement badly."
+      ],
+      "exercises": [
+        {
+          "id": "signed-cost",
+          "prompt": "Drop the absolute value from the cost the matrix is filled with, then run it and read which property the independent oracle names. The path is still a warping path and its costs still re-add.",
+          "input": {
+            "a": [
+              0,
+              1.5,
+              3.25,
+              4,
+              3.5,
+              1.25,
+              0
+            ],
+            "b": [
+              0,
+              0.25,
+              1.5,
+              3,
+              4,
+              4.25,
+              3.5,
+              1,
+              0.5
+            ],
+            "band": 3
+          },
+          "mutations": [
+            {
+              "find": "let c = (a[i] - b[j]).abs();",
+              "replace": "let c = a[i] - b[j];"
+            }
+          ],
+          "violates": [
+            "distance-is-the-least-warping-cost"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same signed cost with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "a": [
+              0,
+              1.5,
+              3.25,
+              4,
+              3.5,
+              1.25,
+              0
+            ],
+            "b": [
+              0,
+              0.25,
+              1.5,
+              3,
+              4,
+              4.25,
+              3.5,
+              1,
+              0.5
+            ],
+            "band": 3
+          },
+          "mutations": [
+            {
+              "find": "let c = (a[i] - b[j]).abs();",
+              "replace": "let c = a[i] - b[j];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "distance-is-the-least-warping-cost"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(M · N) cells without a band, O((M + N) · r) inside a band of radius r"
+  },
+  "declarations_digest": "sha256:a6638a31a47546d32185502e0af047e626c550bcf9fe74a3eb801e294eb8fd77",
+  "sources": {
+    "entry": "sha256:e017cef1559539b03d85b9861d32715d5ab79ed72793daf41f31c881075ff8ef",
+    "rhai": "sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab",
+    "cases": "sha256:98df2d5a31caf08d0b2657663a294991f2fabcc5c8d8f2b5db64bc1499161fe9",
+    "readme": "sha256:e017cef1559539b03d85b9861d32715d5ab79ed72793daf41f31c881075ff8ef",
+    "lean": null
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:00cb0515331fc078fd9310573377dc40b69b11c1f42f8247c3a17f11732120c0"
+    }
+  },
+  "registry": {
+    "validators": [
+      "two-bounded-series",
+      "band-admits-a-path"
+    ],
+    "oracle": "dtw-reference",
+    "properties": [
+      "warping-path-is-valid",
+      "path-costs-re-add",
+      "distance-is-the-least-warping-cost",
+      "path-counts-follow"
+    ],
+    "adapter": "warping-path"
+  },
+  "evidence": {
+    "lean": null,
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 1,
+      "name": "none",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "none",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:a6638a31a47546d32185502e0af047e626c550bcf9fe74a3eb801e294eb8fd77"
+    }
+  ],
+  "digest": "sha256:c0a8649a5bae53903464021ccae44475db8bfe154eb642829a5ac4675f42f989"
+}
