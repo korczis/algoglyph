@@ -32,6 +32,8 @@ export interface ProofInput {
   toolsHref: string;
   /** Tools whose every answer a certificate checks, and the candidates; null when the build did not count them. */
   certified?: { certified: number; candidates: number } | null;
+  /** The live certified labs on this page (ADR 0027) and the link to the first; absent when there are none. */
+  certLabs?: { count: number; href: string } | null;
 }
 
 /** The build's own facts, as the bundle carries them. */
@@ -48,8 +50,8 @@ export function proofCards(p: ProofInput): ProofCard[] {
     { key: 'tools', value: String(p.capabilities), label: 'MCP tools',
       detail: 'one per capability, the same in Claude Code, the browser and Rust', href: p.toolsHref },
     ...(p.certified ? [{ key: 'certified', value: String(p.certified.certified), label: 'Certified MCP tools',
-      detail: `every answer checked by a proof certificate on every commit; ${p.certified.candidates} more tools have one named`,
-      href: CERTIFIED_RULE }] : []),
+      detail: `every answer checked by a proof certificate on every commit${p.certLabs?.count ? `; call ${p.certLabs.count} of them live here, forge an answer and see it refused` : ''}; ${p.certified.candidates} more tools have one named`,
+      href: p.certLabs?.count ? p.certLabs.href : CERTIFIED_RULE }] : []),
     { key: 'live', value: String(p.live), label: 'Live plates',
       detail: 'each runs its own code in your browser', href: '#/collection?status=live' },
     { key: 'labs', value: String(p.labs), label: 'Labs', detail: 'algorithms raced side by side', href: '#/collection?status=all' },
