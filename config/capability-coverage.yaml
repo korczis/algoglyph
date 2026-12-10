@@ -15,16 +15,20 @@ version: 1
 states: [DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED]
 
 # Rows come from these sources; a new source is a kind in scripts/capability-matrix.mjs and a line here.
+# `algorithms` is one row per folder under algorithms/ (ADR 0021), judged by the `mcp-tool` column.
 rows:
   - kind: capabilities
     from: public/capabilities.json
   - kind: labs
     from: catalogue/labs.yaml
+  - kind: algorithms
+    from: algorithms
 
 # Columns: `state` is the rung the cell proves, `source` how it is derived. Kinds: mentions (files of
 # a corpus naming the row), entries (a field of the row's live catalogue entries), registry (a field
 # of the capability), facet (the row's entries in a facet shown on the landing), budget (the
-# main-thread budget suite and the row's source bytes against `bytes_max`). Latency is never stored
+# main-thread budget suite and the row's source bytes against `bytes_max`), folder-tool (a served
+# capability names the algorithm folder, or the folder has a written reason in `reasons`). Latency is never stored
 # here: it is measured live by the browser gate and shown in the app, because it depends on load.
 columns:
   tests:
@@ -59,6 +63,21 @@ columns:
     state: ENFORCED
     source: { kind: budget, bytes_max: 65536 }
     holds: "the main-thread budget suite covers the row's wing (or the labs) and what its folder ships to the main thread is within bytes_max: the plate module and every module it imports from the folder, eager files and the .rhai, derived from the site's import.meta.glob patterns (scripts/lib/shipped-bytes.mjs); README, i18n, tests and lazy JSON data never count"
+  mcp-tool:
+    state: IMPLEMENTED
+    source: { kind: folder-tool, reasons: config/algorithm-mcp-reasons.txt }
+    holds: "a served capability names the folder: a Rhai package by its cell.origin.path, a Rust kernel by its catalogue; a folder without one has its reason in config/algorithm-mcp-reasons.txt"
+
+# Not applicable is a reason, not a blank (fleet.capability-exists-on-every-surface): a row kind
+# that a column does not judge gets a cell that is neither a hold nor a gap, and every run prints
+# the reason.
+not_applicable:
+  - rows: [algorithm]
+    columns: [tests, docs, route, ui, mcp, api, landing, perf]
+    reason: "an algorithm folder is judged here only by whether it can be tried over MCP; its tests, README and parts are judged by just algo check (rule project.algorithm-folder), and its tool's surfaces on that tool's capability row"
+  - rows: [capability, lab]
+    columns: [mcp-tool]
+    reason: "the column asks of each algorithm folder whether a served tool belongs to it; a capability is that tool, and a lab is a page, not a folder"
 
 # A gap is a cell false. The matrix may only improve: `max` is the number of gaps allowed in a
 # column, the reason says why the rest are open, and the same list is printed on every run. Lower a
@@ -72,3 +91,4 @@ ceilings:
   api: { max: 21, reason: "labs have no JSON API: same cause as mcp" }
   perf: { max: 9, reason: "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite" }
   landing: { max: 51, reason: "the facets shown on the landing hold few capabilities: one facet (3D) exists, so a new capability adds a gap its change cannot close (47 to 51 for the four package tools of #96); a derived Try-it-over-MCP facet, members computed from the served tools, brings it down (issue #98)" }
+  mcp-tool: { max: 59, reason: "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)" }

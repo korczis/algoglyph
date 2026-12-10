@@ -114,8 +114,9 @@ Two project rules are measured rather than read, so a defect they name cannot re
 `project.doctrine-gate` (the UI doctrine: nothing moves by itself, nothing is distorted, every
 target at least 24 px, every control named, no dead link, one UI kit; `config/doctrine.yaml`,
 `scripts/check-doctrine.mjs`, the browser gate's `doctrine` section) and
-`project.capability-coverage` (a derived matrix of the owner's done list per capability and lab;
-`config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md`). The review that produced them, with the reason each
+`project.capability-coverage` (a derived matrix of the owner's done list per capability and lab,
+and an MCP tool per algorithm folder or its written reason; `config/capability-coverage.yaml`,
+`config/algorithm-mcp-reasons.txt`, `docs/CAPABILITY-COVERAGE.md`). The review that produced them, with the reason each
 earlier rule failed to catch its defect, is `repo/knowledge/curated/review-2026-12-10.md`.
 
 Rule identity is the `id` and `version` in the front matter, never the file name. A rule
