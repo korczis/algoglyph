@@ -6,11 +6,13 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { chainFacts } from './scripts/lib/chain-facts.mjs';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
+import { contracts } from './scripts/lib/vite-contracts.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
+import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
 import { CERTIFIED, UNCERTIFIED } from './scripts/lib/mcp-certificates.mjs';
 import { loadLabs, published, PUBLISHED } from './scripts/lib/certified-labs-data.mjs';
@@ -25,15 +27,19 @@ function gitRevision(): string {
   }
 }
 
-// The test files the suite runs (every *.test.ts under test/), counted by the build for the home
-// page's proof (src/landing/proof.ts), so no count is typed (rule project.derived-facts).
+// The test files the suite runs (every *.test.ts under test/ and under algorithms/*/tests/, ADR
+// 0021), counted by the build for the home page's proof (src/landing/proof.ts), so no count is
+// typed (rule project.derived-facts).
 function testFiles(): number {
-  try {
-    return readdirSync(resolve(process.cwd(), 'test'), { recursive: true })
-      .filter((f) => String(f).endsWith('.test.ts')).length;
-  } catch {
-    return 0;
-  }
+  const count = (dir: string, keep: (f: string) => boolean) => {
+    try {
+      return readdirSync(resolve(process.cwd(), dir), { recursive: true }).map(String)
+        .filter((f) => f.endsWith('.test.ts') && keep(f.split('\\').join('/'))).length;
+    } catch {
+      return 0;
+    }
+  };
+  return count('test', () => true) + count('algorithms', (f) => /^[^/]+\/tests\//.test(f));
 }
 
 // The deployed site proves which commit it was built from: pages.yml polls revision.txt.
@@ -72,9 +78,9 @@ export default defineConfig({
   // the sources of every plate (the manifest, the files, the wasm listings) after the MCP routes,
   // whose tool files a plate's sources name (ADR 0019)
   plugins: [
-    tailwindcss(), catalogue(), pacing(), webmcp(), revision(), certifiedFile(),
+    tailwindcss(), catalogue(), contracts(), pacing(), webmcp(), revision(), certifiedFile(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
-    sources({ revision: gitRevision }), offline({ revision: gitRevision }),
+    sources({ revision: gitRevision }), offline({ revision: gitRevision }), sourceMaps(),
   ],
   // the same commit inside the bundle: a workflow link's reference names the build that made it
   // (src/flow/build.ts); the number of test files for the home page's proof (src/landing/proof.ts)
@@ -92,12 +98,15 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // maps for the line-coverage gate, written outside dist by sourceMaps() (scripts/coverage.mjs)
+    sourcemap: 'hidden',
     chunkSizeWarningLimit: 1600,
   },
   // the workflow's Web Worker (src/workflow/worker.ts) loads the wasm with a top-level await
   worker: { format: 'es' },
   test: {
-    include: ['test/**/*.test.ts'],
+    // the folders' benchmarks run only when asked (`just algo bench <id>` sets ALGO_BENCH)
+    include: process.env.ALGO_BENCH ? ['algorithms/*/benches/**/*.bench.ts'] : ['test/**/*.test.ts', 'algorithms/*/tests/**/*.test.ts'],
     globalSetup: ['test/setup/wasm.ts'],
     environment: 'node',
     // Correctness tests are judged on their result, not on wall-clock time: speed is the budget

@@ -129,14 +129,19 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   const eventText = h('p', { class: 'font-mono text-xs text-gray-600 dark:text-gray-300', 'data-lab-event': '', 'aria-live': 'polite' });
   const stepper = h('div', { class: 'flex flex-wrap items-center gap-2 mb-3', 'data-lab-stepper': '' }, stepBack, playBtn, stepFwd, h('div', { class: 'flex-1 min-w-32' }, stepRange), eventText);
   const stepNow = () => (state.step >= 0 ? state.step : Number(stepRange.max));
+  // Play starts only on a click and each frame is scheduled by the previous one (no repeating timer,
+  // project.nothing-moves-unprompted); with reduced motion it shows the whole trace at once.
   const togglePlay = () => {
-    if (play !== null) { clearInterval(play); play = null; paint(); return; }
+    if (play !== null) { clearTimeout(play); play = null; paint(); return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { set({ step: -1 }); return; }
     let k = 0; set({ step: 0 });
-    play = window.setInterval(() => {
+    const tick = () => {
       k++;
-      if (k > Number(stepRange.max)) { clearInterval(play!); play = null; set({ step: -1 }); return; }
+      if (k > Number(stepRange.max)) { play = null; set({ step: -1 }); return; }
       set({ step: k });
-    }, PLAY_MS);
+      play = window.setTimeout(tick, PLAY_MS);
+    };
+    play = window.setTimeout(tick, PLAY_MS);
   };
 
   // ---- the answer ----
@@ -199,7 +204,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     const was = state;
     state = { ...state, ...patch };
     if (patch.lab && patch.lab !== was.lab) { state.max = was.max; }
-    if (patch.max === undefined && play !== null && patch.step === undefined) { clearInterval(play); play = null; }
+    if (patch.max === undefined && play !== null && patch.step === undefined) { clearTimeout(play); play = null; }
     opts.writeLink(stateQuery(state, labs));
     void run();
   }
@@ -363,6 +368,6 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   void run();
   return {
     apply,
-    unmount() { alive.abort(); onTheme.disconnect(); disposeChart(graphEl); disposeChart(chartEl); if (play !== null) clearInterval(play); shell?.destroy(); document.body.classList.remove('overflow-hidden'); root.replaceChildren(); },
+    unmount() { alive.abort(); onTheme.disconnect(); disposeChart(graphEl); disposeChart(chartEl); if (play !== null) clearTimeout(play); shell?.destroy(); document.body.classList.remove('overflow-hidden'); root.replaceChildren(); },
   };
 }

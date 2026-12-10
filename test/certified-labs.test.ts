@@ -219,7 +219,7 @@ describe('every link resolves, in both directions', () => {
   it('a lab names a live plate, its code and docs, its entry, its tool, its ADRs and rules', () => {
     for (const l of labs) {
       expect(entry(l.plate)?.status, l.id).toBe('live');
-      expect(existsSync(`catalogue/entries/${l.plate}.md`)).toBe(true);
+      expect(existsSync(`algorithms/${l.plate}/README.md`) || existsSync(`catalogue/entries/${l.plate}.md`)).toBe(true);
       expect(capabilities.some((c) => c.id.replaceAll('.', '_') === l.tool)).toBe(true);
       if (l.algorithm) expect(existsSync(`algorithms/${l.algorithm}`)).toBe(true);
     }

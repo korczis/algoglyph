@@ -26,11 +26,12 @@ import { cardHeight, HEAD_H, layout, NODE_W, PORT_H, PRESETS, instance } from '.
 import { Runtime, type Execution, type NodeTrace } from './runtime';
 import { FlowStore, type Commit, type Intent, type Origin } from './store';
 import {
-  docSummary, entryOf, fields, glyphOf, library, linkQuery, minimapBox, ports, runLines, subtitle, timeline,
-  type Field, type Glyph, type LibraryItem, type LogLine,
+  docSummary, entryOf, fields, glyphOf, library, linkQuery, minimapBox, ports, runLines, signature, subtitle, timeline,
+  typeSystem, type Field, type Glyph, type LibraryItem, type LogLine,
 } from './studio-model';
 import { show, type PointsValue, type PortType, type RecordValue, type SeriesValue, type Value } from './types';
 import { BTN, BTN_PRIMARY, fmt, h, LABEL, rgb, s } from '../core/dom';
+import { codeBlock } from '../ui/shell';
 
 const reg = REGISTRY;
 const HEAD = HEAD_H;
@@ -288,9 +289,14 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   // ---- the block library ---------------------------------------------------------------------------
   const search = h('input', {
     type: 'search', id: 'flow-search', class: `${SINPUT} ps-9 pe-12`, placeholder: 'Search blocks', autocomplete: 'off',
-    oninput: () => renderPalette(),
+    oninput: () => { renderPalette(); renderTypes(); },
   });
   const paletteList = h('div', { class: 'space-y-3', 'data-flow-library': true });
+  // the Types tab (ref-06): the kinds a port carries, and the blocks that make and take each
+  const typesList = h('div', { class: 'space-y-2', 'data-flow-types': true });
+  const blocksTab = h('button', { type: 'button', role: 'tab', id: 'flow-lib-blocks-tab', 'aria-controls': 'flow-lib-blocks', class: TAB, 'data-flow-tab': 'blocks' }, 'Blocks');
+  const typesTab = h('button', { type: 'button', role: 'tab', id: 'flow-lib-types-tab', 'aria-controls': 'flow-lib-types', class: TAB, 'data-flow-tab': 'types' }, 'Types');
+  const libTablist = h('div', { role: 'tablist', 'aria-label': 'Library', class: 'flex gap-1 px-3 border-b border-gray-200 dark:border-studio-line', 'data-flow-library-tabs': true }, blocksTab, typesTab);
   const libCount = h('span', { class: `text-xs ${MUTED}`, 'data-flow-library-count': true });
   const coverageCard = coveragePanel();
   const libraryPane = h('aside', { id: 'flow-library', 'aria-labelledby': 'flow-library-title', 'data-flow-pane': 'library', class: paneClass('left') },
@@ -303,7 +309,9 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       h('span', { class: 'absolute inset-y-0 flex items-center pointer-events-none start-5 text-gray-500 dark:text-gray-400' }, icon('search')),
       search,
       h('kbd', { class: 'absolute hidden px-1.5 text-[11px] font-mono -translate-y-1/2 border rounded sm:block end-5 top-1/2 text-gray-600 border-gray-300 dark:text-gray-400 dark:border-studio-line' }, '⌘K')),
-    h('div', { class: 'flex-1 min-h-0 px-2 pb-3 overflow-y-auto', tabindex: 0, role: 'region', 'aria-label': 'Blocks' }, paletteList, coverageCard));
+    libTablist,
+    h('div', { id: 'flow-lib-blocks', role: 'tabpanel', 'aria-labelledby': 'flow-lib-blocks-tab', class: 'flex-1 min-h-0 px-2 py-3 overflow-y-auto', tabindex: 0 }, paletteList, coverageCard),
+    h('div', { id: 'flow-lib-types', role: 'tabpanel', 'aria-labelledby': 'flow-lib-types-tab', class: 'hidden flex-1 min-h-0 px-2 py-3 overflow-y-auto', tabindex: 0 }, typesList));
 
   // ---- canvas ------------------------------------------------------------------------------------
   const edgesSvg = s('svg', { class: 'absolute inset-0 pointer-events-none', 'aria-hidden': 'true' });
@@ -329,7 +337,9 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     class: `absolute hidden md:block bottom-3 end-3 w-44 h-28 rounded-md border shadow-sm overflow-hidden cursor-pointer ${PANEL}`,
     'data-flow-minimap': true, title: 'Minimap: click to move the view there',
   }, mini as unknown as Node);
-  const canvasWrap = h('div', { class: 'relative h-[60vh] min-h-80 shrink-0 lg:h-auto lg:min-h-0 lg:flex-1 lg:shrink' }, canvas, minimap);
+  // a connection the type system refuses (ref-06): what was asked, what the input expects, and why
+  const refusalBox = h('div', { class: 'absolute z-20 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 left-1/2 bottom-4', 'data-flow-connect-box': true });
+  const canvasWrap = h('div', { class: 'relative h-[60vh] min-h-80 shrink-0 lg:h-auto lg:min-h-0 lg:flex-1 lg:shrink' }, canvas, minimap, refusalBox);
 
   // ---- dock: results and log -----------------------------------------------------------------------
   const resultsRow = h('div', { class: 'flex gap-3 p-3 overflow-x-auto', 'data-flow-results': true });
@@ -387,6 +397,11 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     { id: 'log', triggerEl: logTab, targetEl: logPanel },
   ], { defaultTabId: 'results', activeClasses: TAB_ON, inactiveClasses: TAB_OFF, onShow: (t) => roving(t as unknown as TabsLike) }, { id: 'flow-dock-tabs', override: true });
   arrowKeys(dockTablist, dockTabs as unknown as TabsLike);
+  const libTabs = new Tabs(libTablist, [
+    { id: 'blocks', triggerEl: blocksTab, targetEl: libraryPane.querySelector<HTMLElement>('#flow-lib-blocks') as HTMLElement },
+    { id: 'types', triggerEl: typesTab, targetEl: libraryPane.querySelector<HTMLElement>('#flow-lib-types') as HTMLElement },
+  ], { defaultTabId: 'blocks', activeClasses: TAB_ON, inactiveClasses: TAB_OFF, onShow: (t) => roving(t as unknown as TabsLike) }, { id: 'flow-library-tabs', override: true });
+  arrowKeys(libTablist, libTabs as unknown as TabsLike);
 
   function logo(): Node {
     const svg = s('svg', { viewBox: '0 0 32 32', class: 'w-6 h-6', 'aria-hidden': 'true' });
@@ -550,9 +565,14 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     if (pending && !inFlight) { pending = false; void execute(); }
   }
 
-  /** Run: every node executes again, nothing reused (the runtime forgets its cache first). */
+  /**
+   * Run: every node executes again, nothing reused (the runtime forgets its cache first). A refusal
+   * still in the status bar (every one is spelled "Refused: ") was about an earlier act; the run is
+   * about the graph as it is now, so the status bar lets the refusal go, as an edit does.
+   */
   function runAll() {
     runtime.clear();
+    if (status.textContent?.startsWith('Refused: ')) announce({ ok: true });
     pushLog([{ level: 'info', text: `Run requested: every node of revision ${store.revision} runs again` }]);
     void execute();
   }
@@ -646,6 +666,46 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
         }, icon('chevron', `w-3 h-3 transition-transform ${open ? 'rotate-90' : ''}`), `${g.title} (${g.items.length})`)),
         h('ul', { id: listId, class: `mt-1 space-y-1 ${open ? '' : 'hidden'}` }, ...g.items.map((it) => h('li', {}, libraryButton(it, 'group')))));
     }), lib.shown ? '' : h('p', { class: `px-1 text-sm ${MUTED}` }, `No block matches “${term}”.`));
+  }
+
+  // The kind chosen in the Types tab: its ports are marked on the canvas until it is cleared.
+  let kindSel: PortType['kind'] | null = null;
+  function renderTypes() {
+    const rows = typeSystem(reg, search.value);
+    typesList.replaceChildren(
+      h('p', { class: `px-1 text-xs ${MUTED}` }, 'Every port carries one of these kinds, and every quantity in it its unit; units are compared exactly and never converted. Choose a kind to mark its ports on the canvas.'),
+      ...rows.map((r) => {
+        const on = kindSel === r.kind;
+        const listId = `flow-kind-${r.kind}`;
+        const blocks = (title: string, types: string[], key: string) => h('div', { 'data-flow-kind-blocks': key },
+          h('h4', { class: `px-1 text-xs font-semibold tracking-wide uppercase ${MUTED}` }, `${title} (${types.length})`),
+          types.length ? h('ul', { class: 'mt-1 space-y-0.5' }, ...types.map((t) => {
+            const d = reg.get(t) as AnyNodeDef;
+            return h('li', {}, h('button', {
+              type: 'button', 'data-flow-kind-add': t, onclick: () => addNode(d),
+              class: 'flex items-center w-full gap-2 px-1.5 py-1 text-sm text-left rounded hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:hover:bg-studio-raised',
+            }, tile(glyphOf(d), 'w-6 h-6'), h('span', { class: 'truncate' }, h('span', { class: 'sr-only' }, 'Add '), d.title)));
+          })) : h('p', { class: `px-1 text-xs ${MUTED}` }, 'None.'));
+        return h('section', { class: `rounded-lg border ${on ? SELECTED : UNSELECTED}`, 'data-flow-kind-row': r.kind },
+          h('button', {
+            type: 'button', 'data-flow-kind': r.kind, 'aria-pressed': String(on), 'aria-controls': listId,
+            class: 'flex items-start w-full gap-2.5 p-2 text-left rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500',
+            onclick: () => chooseKind(on ? null : r.kind),
+          }, tile(r.kind), h('span', { class: 'min-w-0' },
+            h('span', { class: 'block text-sm font-medium text-gray-900 dark:text-white' }, r.title),
+            h('span', { class: `block text-xs ${MUTED}` }, r.holds),
+            h('span', { class: 'block mt-1 text-xs text-gray-700 dark:text-gray-300', 'data-flow-kind-count': r.kind }, `${r.makes.length} make it · ${r.takes.length} take it`))),
+          h('div', { id: listId, class: `px-2 pb-2 space-y-2 ${on ? '' : 'hidden'}` }, blocks('Made by', r.makes, 'makes'), blocks('Taken by', r.takes, 'takes')));
+      }));
+  }
+
+  /** Mark the ports of one kind on the canvas (null clears the marks). */
+  function chooseKind(k: PortType['kind'] | null) {
+    kindSel = k;
+    renderTypes();
+    renderGraph();
+    const n = nodeLayer.querySelectorAll('[data-port][data-marked]').length;
+    status.textContent = k ? `${n} ${typeSystem(reg).find((r) => r.kind === k)?.title} port(s) marked on the canvas.` : 'Port marks cleared.';
   }
 
   /** Star or unstar a block: the list is the reader's, written through the page, never in a link. */
@@ -765,7 +825,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       why = r.ok ? 'compatible' : r.reason;
     }
     const label = `${dir === 'in' ? 'Input' : 'Output'} ${p.label} of ${d.title} (${n.id}), ${show(t)}${why ? `: ${why}` : ''}`;
-    const ring = compat === 'ok' ? 'ring-2 ring-green-500' : compat === 'no' ? 'opacity-40' : '';
+    const marked = kindSel !== null && t.kind === kindSel;
+    const ring = compat === 'ok' ? 'ring-2 ring-green-500' : compat === 'no' ? 'opacity-40' : marked ? 'ring-2 ring-cyan-400' : '';
     const dot = h('span', {
       class: `inline-block w-3 h-3 border-2 ${DOT[t.kind]} ${isArmed ? 'bg-violet-500' : 'bg-white dark:bg-studio-ground'}`,
       'aria-hidden': 'true',
@@ -776,7 +837,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       style: `top:${i * ROW}px`,
       'aria-label': label, title: `${dir}:${p.id} ${show(t)}${why ? ` — ${why}` : ''}`,
       'aria-pressed': dir === 'out' ? String(Boolean(isArmed)) : undefined,
-      'data-port': `${n.id}.${p.id}`, 'data-dir': dir, 'data-compat': compat || undefined, 'data-kind': t.kind,
+      'data-port': `${n.id}.${p.id}`, 'data-dir': dir, 'data-compat': compat || undefined, 'data-kind': t.kind, 'data-marked': marked ? 'true' : undefined,
       onclick: (e: Event) => { e.stopPropagation(); onPort(n.id, p.id, dir); },
     }, dot, h('span', {}, p.label));
   }
@@ -796,10 +857,28 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       return;
     }
     const edge: Edge = { from: armed, to: { node, port } };
+    const can = canConnect(store.graph, edge, reg);
     const r = dispatch({ type: 'edge.add', edge }, 'editor', undefined, `Connected ${edgeKey(edge)}.`);
-    if (r.ok) armed = null;
+    if (r.ok) { armed = null; refusalBox.replaceChildren(); } else showRefusal(edge, can.ok ? r.reason : can.reason);
     renderGraph();
     focusPort(`${node}.${port}`, 'in');
+  }
+
+  function showRefusal(edge: Edge, reason: string) {
+    const to = store.graph.nodes.find((n) => n.id === edge.to.node);
+    const want = to ? reg.get(to.type)?.inputs.find((p) => p.id === edge.to.port)?.type : undefined;
+    const got = typeOfOut(edge.from.node, edge.from.port);
+    refusalBox.replaceChildren(h('div', {
+      role: 'alert', 'data-flow-connect-refused': edgeKey(edge),
+      class: 'flex items-start gap-3 p-4 text-sm text-red-800 border border-red-300 rounded-lg shadow-lg bg-red-50 dark:bg-studio-panel dark:text-red-300 dark:border-red-800',
+    },
+    icon('close', 'w-5 h-5 p-0.5 text-white bg-red-600 rounded-full shrink-0'),
+    h('div', { class: 'flex-1 min-w-0 break-words' },
+      h('p', { class: 'font-semibold' }, 'Incompatible connection'),
+      h('p', {}, `Cannot connect ${edge.from.node}.${edge.from.port} to ${edge.to.node}.${edge.to.port}.`),
+      want && got ? h('p', { 'data-flow-connect-types': true }, `Expected: ${show(want)}. Got: ${show(got)}.`) : '',
+      h('p', { class: 'mt-1 text-xs', 'data-flow-connect-reason': true }, reason)),
+    h('button', { type: 'button', class: SBTN, 'aria-label': 'Dismiss the refused connection', onclick: () => refusalBox.replaceChildren() }, icon('close'))));
   }
 
   function focusPort(key: string, dir: string) {
@@ -969,6 +1048,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   /** One card per view in the graph, in the order the graph lists them. */
   function renderDock() {
+    unmaximise();
     previews.clear();
     const views = store.graph.nodes.filter((n) => reg.get(n.type)?.view);
     resultsRow.replaceChildren(...views.map((n) => {
@@ -1026,11 +1106,54 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     return t ? `${t.status}${t.cached ? ', reused' : t.status === 'done' ? `, ${t.ms.toFixed(2)} ms` : ''}, ran ${runtime.runs.get(id) ?? 0} time(s) so far${t.reason ? `. ${t.reason}` : ''}` : 'not run';
   }
 
+  // Full screen through the Fullscreen API. Where a browser has none for an element (Safari on an
+  // iPhone) or refuses the request, the element is maximised over the studio instead, with its
+  // own exit button; Escape leaves either.
+  // While a result is maximised, everything else in the studio is inert: covered, so neither
+  // focusable nor a target, as under a modal dialog. The result itself takes the focus order, so
+  // a scrolling pane that holds it still holds something to reach by keyboard.
+  let maximised: { target: HTMLElement; exit: HTMLElement; button: HTMLElement; inert: HTMLElement[]; tabbed: boolean } | null = null;
+  function unmaximise(): boolean {
+    if (!maximised) return false;
+    const { target, exit, button, inert, tabbed } = maximised;
+    maximised = null;
+    for (const e of inert) e.inert = false;
+    if (tabbed) target.removeAttribute('tabindex');
+    delete target.dataset.flowMaximized;
+    exit.remove();
+    if (button.isConnected) button.focus();
+    return true;
+  }
+  function maximise(target: HTMLElement, button: HTMLElement, label: string) {
+    unmaximise();
+    target.dataset.flowMaximized = 'true';
+    const inert: HTMLElement[] = [];
+    for (let el: HTMLElement | null = target; el && el !== root; el = el.parentElement) {
+      for (const sib of el.parentElement?.children ?? []) {
+        if (sib !== el && sib instanceof HTMLElement && !sib.inert) { sib.inert = true; inert.push(sib); }
+      }
+    }
+    const exit = h('button', {
+      type: 'button', class: `${GHOST} fixed top-3 right-3 z-[61] shadow-lg`, 'data-flow-unmaximize': true,
+      'aria-label': `Exit full screen: ${label}`, onclick: () => unmaximise(),
+    }, icon('close'), h('span', {}, 'Exit full screen'));
+    root.append(exit);
+    const tabbed = !target.hasAttribute('tabindex');
+    if (tabbed) target.tabIndex = 0;
+    maximised = { target, exit, button, inert, tabbed };
+    exit.focus();
+  }
   function expandButton(target: HTMLElement, label: string) {
-    return h('button', {
+    const button = h('button', {
       type: 'button', class: 'mt-2 text-xs font-medium text-violet-700 hover:underline dark:text-violet-300',
-      onclick: (e: Event) => { e.stopPropagation(); void target.requestFullscreen?.(); }, 'aria-label': `Full screen: ${label}`,
+      'data-flow-fullscreen': label, 'aria-label': `Full screen: ${label}`,
+      onclick: (e: Event) => {
+        e.stopPropagation();
+        if (typeof target.requestFullscreen === 'function') target.requestFullscreen().catch(() => maximise(target, button, label));
+        else maximise(target, button, label);
+      },
     }, 'Full screen');
+    return button;
   }
 
   async function drawChart(n: NodeInstance, pv: HTMLElement) {
@@ -1378,6 +1501,10 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
           : h('span', {}, h('span', { class: `text-xs font-medium px-2 py-0.5 rounded-sm ${LEVEL.declared}` }, 'declared'), d.entry ? ' in nodes.ts, running its entry\'s code' : ' in nodes.ts')),
         e ? dl('Catalogue entry', h('a', { href: `#/p/${e.id}`, class: 'font-medium text-violet-700 hover:underline dark:text-violet-300' }, e.title),
           h('span', { class: `block mt-1 text-xs ${MUTED}` }, e.summary)) : ''),
+      h('div', { class: 'py-2 border-b border-gray-100 dark:border-studio-line' },
+        h('h3', { class: `mb-1 ${H2}` }, 'Type schema'),
+        codeBlock(signature(d, check(store.graph, reg).types.get(n.id) ?? {}).join('\n'), 'text',
+          { label: 'type schema', numbers: false, attrs: { 'data-flow-signature': n.id } })),
       h('div', { class: 'py-2 text-xs text-gray-700 dark:text-gray-300', 'data-flow-trace': true },
         h('h3', { class: `mb-1 ${H2}` }, 'Last run'),
         h('p', { 'data-flow-trace-text': true }, traceText(n.id, t))));
@@ -1537,10 +1664,13 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       e.preventDefault();
       announce(e.shiftKey ? store.redo() : store.undo());
     } else if (e.key === 'Escape') {
+      if (document.fullscreenElement && root.contains(document.fullscreenElement)) { void document.exitFullscreen(); return; }
+      if (unmaximise()) return;
       if (share.isVisible()) { share.hide(); shareBtn.focus(); return; }
-      if (armed) { armed = null; status.textContent = 'Connection cancelled.'; renderGraph(); return; }
+      if (armed) { armed = null; refusalBox.replaceChildren(); status.textContent = 'Connection cancelled.'; renderGraph(); return; }
       if (closeDrawers()) return;
       if (typing) { target.blur(); return; }
+      if (kindSel) { chooseKind(null); return; }
       if (selected) { select(null); return; }
       leave();
     } else if (e.key === '/' && !typing && !mod) {
@@ -1576,6 +1706,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   docTab.textContent = docName;
   applyPanes();
   renderPalette();
+  renderTypes();
   renderGraph();
   renderInspector();
   requestAnimationFrame(() => fit());

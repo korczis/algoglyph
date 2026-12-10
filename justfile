@@ -65,6 +65,11 @@ catalogue *args:
     npm run catalogue -- "$@"
 
 [group('catalogue')]
+[doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], baseline, bench <id>, schema-doc')]
+algo *args:
+    npm run algo -- "$@"
+
+[group('catalogue')]
 [doc('The MC-*/IC-* plan derived from the planned entries; a dry run without --write')]
 plan *args:
     npm run catalogue -- plan "$@"
@@ -78,6 +83,11 @@ readme *args:
 [doc('The typed flow headless: nodes, coverage, check, run, kernel <id> on your data, serve (see scripts/flow.mjs)')]
 flow *args:
     npm run flow -- "$@"
+
+[group('catalogue')]
+[doc('Compile every algorithm contract into algorithms/<id>/contract.json (ADR 0031)')]
+contract *args:
+    npm run contract -- "$@"
 
 # ---- site ---------------------------------------------------------------------------------
 

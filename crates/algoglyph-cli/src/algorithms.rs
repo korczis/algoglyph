@@ -1,10 +1,12 @@
 //! Algorithm packages on the command line (`algoglyph algorithms`): list them, write each one's
 //! README from its script (`--check` refuses a stale one), or scaffold a new package.
 //!
-//! A package is `algorithms/<name>/algorithm.rhai` and nothing else that is authored; its README
-//! is derived: the front matter from the capability's descriptor and Smart Cell card (id, version,
-//! digests, parameters, views, entry), the prose from the script's `//!` block, the result from
-//! running the reference request. Editing the README by hand is refused by `readme --check`.
+//! A package is `algorithms/<name>/algorithm.rhai`. In an algorithm's own folder (ADR 0021) the
+//! README is the catalogue entry, written by a person, and this command derives only its package
+//! region (parameters, the reference result, the views, how to run it) between two markers. A
+//! package whose README is not an entry yet gets the whole README derived, as before: the front
+//! matter from the capability's descriptor and Smart Cell card, the prose from the script's `//!`
+//! block. Either way `readme --check` refuses a stale one.
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -84,8 +86,58 @@ fn view_words(v: &Value) -> String {
     }
 }
 
+/// The first line of the region's marker pair; scripts/lib/folders.mjs writes the same text.
+pub const REGION_BEGIN: &str = "<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->";
+/// The last line of the region.
+pub const REGION_END: &str = "<!-- algorithms readme: end -->";
+
+/// True when a README is a catalogue entry (front matter not written by this command).
+pub fn is_entry(text: &str) -> bool {
+    let rest = text.strip_prefix("---\n").or_else(|| text.strip_prefix("---\r\n"));
+    matches!(rest, Some(r) if !r.starts_with("# Derived by `just algorithms readme`"))
+}
+
+/// An entry README with the package region in place, appended when it has none (the same
+/// function as withRegion in scripts/lib/algo.mjs).
+pub fn with_region(text: &str, region: &str) -> String {
+    let block = format!("{REGION_BEGIN}\n\n{}\n\n{REGION_END}\n", region.trim_end());
+    if let Some(a) = text.find(REGION_BEGIN) {
+        let rest = match text[a..].find(REGION_END) {
+            Some(b) => {
+                let after = &text[a + b + REGION_END.len()..];
+                after.strip_prefix('\n').unwrap_or(after)
+            }
+            None => "",
+        };
+        return format!("{}{block}{rest}", &text[..a]);
+    }
+    format!("{}\n\n{block}", text.trim_end())
+}
+
+/// What `readme` writes at a package's README: its region inside an entry, else the whole file.
+pub fn derived_readme(c: &ScriptCapability, existing: &str) -> String {
+    if is_entry(existing) {
+        with_region(existing, &region(c))
+    } else {
+        readme(c)
+    }
+}
+
 /// The README of one package, derived whole.
 pub fn readme(c: &ScriptCapability) -> String {
+    let d = c.descriptor();
+    let mut s = head(c);
+    let _ = writeln!(s, "# {}\n", d.title);
+    let _ = writeln!(s, "{}\n", d.summary);
+    for n in &c.docs().notes {
+        let _ = writeln!(s, "{n}\n");
+    }
+    s.push_str(&region(c));
+    s
+}
+
+/// The front matter of a README derived whole.
+fn head(c: &ScriptCapability) -> String {
     let d = c.descriptor();
     let card = cell::card(c);
     let origin = c.origin();
@@ -110,11 +162,16 @@ pub fn readme(c: &ScriptCapability) -> String {
     s.push_str("# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.\n");
     s.push_str(&yaml);
     s.push_str("---\n\n");
-    let _ = writeln!(s, "# {}\n", d.title);
-    let _ = writeln!(s, "{}\n", d.summary);
-    for n in &c.docs().notes {
-        let _ = writeln!(s, "{n}\n");
-    }
+    s
+}
+
+/// The package's derived documentation: parameters, the reference result, views, interfaces.
+pub fn region(c: &ScriptCapability) -> String {
+    let d = c.descriptor();
+    let card = cell::card(c);
+    let origin = c.origin();
+    let entry = origin["entry"].as_str().unwrap_or("");
+    let mut s = String::new();
     s.push_str("## Parameters\n\nInferred from the reference request (`fn example()`), bounded by `fn meta()`.\n\n");
     s.push_str("| Parameter | Type | Default | Range |\n|---|---|---|---|\n");
     for p in card["params"].as_array().into_iter().flatten() {
@@ -216,7 +273,9 @@ pub fn run(action: &Action) -> Result<ExitCode, String> {
             let mut stale = Vec::new();
             let packages = load()?;
             for c in &packages {
-                write_or_check(&root.join(c.name()).join("README.md"), &readme(c), *check, &mut stale)?;
+                let path = root.join(c.name()).join("README.md");
+                let existing = std::fs::read_to_string(&path).unwrap_or_default();
+                write_or_check(&path, &derived_readme(c, &existing), *check, &mut stale)?;
             }
             if !stale.is_empty() {
                 for s in &stale {
@@ -256,6 +315,28 @@ mod tests {
         let c = ScriptCapability::new(script::BUILTIN_PREFIX, "sum-to-n", &scaffold("e", "Sum to n")).unwrap();
         assert_eq!(c.descriptor().title, "Sum to n");
         assert_eq!(c.reference_output()["total"], 55);
+    }
+
+    #[test]
+    fn an_entry_readme_keeps_its_text_and_gets_the_package_region() {
+        let (name, source) = script::packages().iter().find(|(n, _)| *n == "euclid-gcd").expect("euclid-gcd ships");
+        let c = ScriptCapability::new(script::BUILTIN_PREFIX, name, source).unwrap();
+        let entry = "---\nid: euclid-gcd\n---\n\nThe summary.\n\nReading notes.\n";
+        assert!(is_entry(entry));
+        assert!(!is_entry(&readme(&c)));
+        assert!(!is_entry("no front matter"));
+        let once = derived_readme(&c, entry);
+        assert!(once.starts_with("---\nid: euclid-gcd\n---\n\nThe summary.\n\nReading notes.\n\n<!-- algorithms readme: begin"));
+        assert!(once.contains("| `gcd` | 21 |"));
+        assert!(once.ends_with(&format!("{REGION_END}\n")));
+        // idempotent, and text after the region survives a rewrite
+        assert_eq!(derived_readme(&c, &once), once);
+        let tail = format!("{once}\nA note after.\n");
+        let again = with_region(&tail, "## Parameters\n\nchanged\n");
+        assert!(again.contains("changed") && again.ends_with("\nA note after.\n") && !again.contains("| `gcd` | 21 |"));
+        // a region whose end marker was lost is closed again
+        let open = format!("{}{REGION_BEGIN}\nleft over", entry);
+        assert!(with_region(&open, "x").ends_with(&format!("x\n\n{REGION_END}\n")));
     }
 
     #[test]

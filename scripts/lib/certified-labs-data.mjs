@@ -11,12 +11,14 @@ import { CERTIFIED, UNCERTIFIED } from './mcp-certificates.mjs';
 export const SPEC = 'config/certified-labs.yaml';
 export const EVIDENCE = 'docs/evidence/certified-labs.json';
 
-/** Ids of the live catalogue entries (front matter `status: live`). */
+/** Ids of the live catalogue entries (front matter `status: live`): catalogue/entries/<id>.md and algorithms/<id>/README.md (ADR 0021). */
 export function liveIds(root) {
-  const dir = join(root, 'catalogue/entries');
-  return new Set(readdirSync(dir).filter((f) => f.endsWith('.md'))
-    .filter((f) => /^status:\s*live\s*$/m.test(readFileSync(join(dir, f), 'utf8').split(/^---\s*$/m)[1] ?? ''))
-    .map((f) => f.slice(0, -3)));
+  const live = (file) => existsSync(file) && /^status:\s*live\s*$/m.test(readFileSync(file, 'utf8').split(/^---\s*$/m)[1] ?? '');
+  const flat = join(root, 'catalogue/entries'), dirs = join(root, 'algorithms');
+  return new Set([
+    ...(existsSync(flat) ? readdirSync(flat).filter((f) => f.endsWith('.md') && live(join(flat, f))).map((f) => f.slice(0, -3)) : []),
+    ...(existsSync(dirs) ? readdirSync(dirs).filter((d) => live(join(dirs, d, 'README.md'))) : []),
+  ]);
 }
 
 /** The labs resolved against this checkout, and the evidence committed beside them (null if none). */

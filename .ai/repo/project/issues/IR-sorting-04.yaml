@@ -16,7 +16,7 @@ scope:
   - algorithms/burstsort
   - catalogue/entries/burstsort.md
   - algorithms/counting-sort
-  - catalogue/entries/counting-sort.md
+  - algorithms/counting-sort/README.md
   - algorithms/kirkpatrick-reisch-sort
   - catalogue/entries/kirkpatrick-reisch-sort.md
   - algorithms/lsd-radix-sort

@@ -7,7 +7,7 @@
 //   npm run flow -- coverage [--level L]   every live catalogue entry at its level (declared|derived|inferred)
 //   npm run flow -- preset [id]            the example ids, or one example as a graph document
 //   npm run flow -- check <file|->         parse and check a graph document (exit 1 when refused)
-//   npm run flow -- run <file|->           run it; each node's status and summarised outputs (exit 1 on a failed node)
+//   npm run flow -- run <file|-> [--side <node>=<csv file>]...   run it; each node's status and summarised outputs (exit 1 on a failed node); --side attaches a csv node's table
 //   npm run flow -- kernel <id> <file|-> [--trace]   one catalogue kernel on your data (graph: {n, edges, s, t, side?, params?}; any other: its data form, e.g. knapsack {weights, values, capacity}, simplex {A, b, c})
 //   npm run flow -- kernels                the kernels `kernel` reads caller data for, with the shape each reads
 //   npm run flow -- link <encode|decode|inspect|hash|verify> <file|-|url> [--no-ui] [--pinned] [--codec j|d] [--run] [--base <url>]   a workflow link (docs/rfc/0002-flowlink-v2.md): encode a document, decode a link, inspect or hash either, verify a link by running it (exit 1 when refused or not reproduced)
@@ -38,7 +38,7 @@ async function input(arg) {
 /**
  * One process for many requests (a planner that replans): each stdin line is a JSON request
  * {id?, cmd, ...}, answered by one stdout line {id, ...answer}. cmd is one of: kernel (kernel,
- * input, trace?), kernels, check (graph), run (graph), nodes, coverage (level?), preset (preset?),
+ * input, trace?), kernels, check (graph), run (graph, side? {node: csv text}), nodes, coverage (level?), preset (preset?),
  * link (sub, input, options?), sizes (base?).
  * A request that fails is answered {id, ok: false, errors}; the process keeps serving until stdin closes.
  */
@@ -49,7 +49,7 @@ async function serve(cli) {
       case 'kernel': return cli.runKernel(String(q.kernel), text(q.input ?? {}), { trace: Boolean(q.trace) });
       case 'kernels': return { ok: true, kernels: await cli.runnable() };
       case 'check': return cli.validate(text(q.graph));
-      case 'run': return cli.run(text(q.graph));
+      case 'run': return cli.run(text(q.graph), cli.sideTables(q.side ?? {}));
       case 'nodes': return { ok: true, nodes: cli.nodes() };
       case 'coverage': return { ok: true, ...cli.entries(q.level) };
       case 'preset': return { ok: true, preset: cli.preset(q.preset) };
@@ -97,7 +97,15 @@ try {
       print(r); code = r.ok ? 0 : 1; break;
     }
     case 'sizes': print(rest.includes('--markdown') ? cli.sizesMarkdown() : cli.linkSizes(opt('--base'), undefined, rest.includes('--timings'))); break;
-    case 'run': { const r = await cli.run(await input(rest[0])); print(r); code = r.ok ? 0 : 1; break; }
+    case 'run': {
+      // --side <node>=<file>, repeated: the table each csv node reads, as the page attaches it
+      const side = Object.fromEntries(rest.flatMap((a, i) => (a === '--side' ? [rest[i + 1] ?? ''] : [])).map((pair) => {
+        const at = pair.indexOf('=');
+        if (at < 1) throw new Error(`--side takes <node>=<csv file>, not ${pair || 'nothing'}`);
+        return [pair.slice(0, at), readFileSync(resolve(process.cwd(), pair.slice(at + 1)), 'utf8')];
+      }));
+      const r = await cli.run(await input(rest[0]), cli.sideTables(side)); print(r); code = r.ok ? 0 : 1; break;
+    }
     default: throw new Error(`unknown command ${cmd}; try: npm run flow -- help`);
   }
 } catch (e) {

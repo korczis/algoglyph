@@ -25,6 +25,8 @@
     "deploy:validate": "scripts/deploy.sh validate",
     "deploy:verify": "scripts/deploy.sh verify",
     "catalogue": "node scripts/catalogue.mjs",
+    "algo": "node scripts/algo.mjs",
+    "contract": "node scripts/contract.mjs --write",
     "wasm": "scripts/wasm.sh",
     "predev": "scripts/wasm.sh --build",
     "prebuild": "scripts/wasm.sh --build",

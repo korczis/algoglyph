@@ -1,29 +1,70 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:5def94d132b43300139a7e1fb2a8b2ed1a4d90e4b7e911075495eef1b25ca1a8
-contract_version: 1
-digest: sha256:94a015733866b228fb5bcc8ab9d49c6748fa2d4b908dbb105af48d6fdd7ae314
-entry: knuth-morris-pratt
-id: algoglyph.knuth-morris-pratt
-params:
-- pattern
-- text
-source: algorithm.rhai
-summary: 'Find every occurrence of a pattern in a text without ever moving back in the text: match the pattern against itself first to fill its prefix function, then after a mismatch slide the pattern so that the characters already known to match still do.'
+id: knuth-morris-pratt
 title: Knuth–Morris–Pratt
-views:
-- readouts
-- chart
-- chart
-- table
+taxonomy: strings/search
+status: live
+engine: string
+labs:
+  - string-search
+sources:
+  - id: sedgewick-aic-1990
+    ref: String Processing
+tags:
+  - string search
+  - automaton
+  - prefix function
+complexity: "O(n + m) comparisons: at most 2n in the search and 2m in the prefix function"
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  prerequisites:
+  - brute-force-search
+  objectives:
+  - Fill the prefix function by matching the pattern against itself, pi[q] being the longest proper prefix of pattern[0..q] that is also its suffix.
+  - Slide the pattern after a mismatch so that pi[q − 1] characters still match, never moving back in the text.
+  - See the count stay linear on Repetitive input, where brute force's grows as n².
+algorithm:
+  paradigm: search
+bounds:
+  model: character comparisons, the prefix function's included
+  worst: 'at most 2n in the search and 2m in the prefix function: O(n + m)'
+claims:
+  - id: pattern-128-repetitive-comparisons-bound
+    statement: >-
+      On Repetitive input of n = 512 with m = 128, the search compares each text character at
+      least once and at most twice and the prefix function at most 2m times, so the count lies
+      between n = 512 and 2n + 2m = 1,280.
+    readout: Character comparisons
+    expect: { range: [512, 1280] }
+    setup:
+      params: { shape: repetitive, n: 512, m: '128' }
+  - id: pattern-64-repetitive-matches
+    statement: >-
+      On Repetitive input of n = 512 with m = 64, the lone b's lie at least m apart with the last
+      at the end, so each one ends one occurrence of a…ab: 4 matches, the count
+      String.prototype.indexOf finds in the same seeded text.
+    readout: Matches
+    expect: { value: 4 }
+    setup:
+      params: { shape: repetitive, n: 512, m: '64' }
+  - id: pattern-4-dna-matches-indexof
+    statement: >-
+      With a pattern of 4 DNA letters in n = 512 the search finds 3 matches, the count
+      String.prototype.indexOf finds in the same seeded text (an independent search).
+    readout: Matches
+    expect: { value: 3 }
+    setup:
+      params: { shape: dna, n: 512, m: '4' }
+
 ---
 
-# Knuth–Morris–Pratt
+A mismatch tells how far the pattern can shift, so the text is never read backwards.
 
-Find every occurrence of a pattern in a text without ever moving back in the text: match the pattern against itself first to fill its prefix function, then after a mismatch slide the pattern so that the characters already known to match still do.
+Before the search the pattern is matched against itself to fill the prefix function row: pi[q] is the length of the longest proper prefix of pattern[0..q] that is also its suffix. Those comparisons are counted with the search's.
 
-`pi[q]` is the length of the longest proper prefix of `pattern[0..=q]` that is also its suffix. Each row of `slides` is one slide after a mismatch in the search: the text position, the characters matched before it and the `pi` characters kept. The prefix function takes at most 2m character comparisons and the search at most 2n: every text character is compared at least once, and each extra comparison is paid for by a slide, which can undo no more matched characters than were matched. Brute force can take n·m on repetitive text. `matches` are the start positions, counted from 0.
+During the search the text index only moves forward. After a mismatch with q characters matched, the highlighted pi[q − 1] says how many of them still match once the pattern slides, so the next comparison is against the same text character. On Repetitive input, whose pattern grows with the text, the count stays linear while brute force's grows as n².
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -71,3 +112,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `knuth_morris_pratt(#{ … })` or `invoke("algoglyph.knuth-morris-pratt", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.knuth-morris-pratt/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_knuth-morris-pratt` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->
