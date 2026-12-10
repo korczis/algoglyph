@@ -18,6 +18,14 @@ Every algorithm has its own folder here, `algorithms/<id>/` (ADR 0021, rule
 check [id]` prints what each folder lacks; `just algo new <id>` scaffolds one; `just algo
 migrate <id>` moves a scattered algorithm in.
 
+Every folder can be tried over MCP, or says why not (rule `project.capability-coverage`, the
+`mcp-tool` column of [`docs/CAPABILITY-COVERAGE.md`](../docs/CAPABILITY-COVERAGE.md)). A folder
+has a tool when a served capability names it: a Rhai package by its `cell.origin.path`, a Rust
+kernel by listing the folder's id in its `catalogue` (and, when the README's front matter names a
+`capability`, the two must agree). A folder without one has its line in
+[`config/algorithm-mcp-reasons.txt`](../config/algorithm-mcp-reasons.txt); adding a tool means
+deleting that line and lowering the ceiling in `config/capability-coverage.yaml`.
+
 ## Algorithm packages
 
 One algorithm, one file: `algorithms/<name>/algorithm.rhai` is a capability with the id
