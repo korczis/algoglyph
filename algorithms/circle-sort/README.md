@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:dae88d909d81ee368ec19017c3b111ae5b02947b506dd66ccf252b25b59bbf9a
+contract_digest: sha256:36836ccf34a3de44312c10c128b73aea2159d008f9869066b0398a67a2cca4e2
 contract_version: 1
 digest: sha256:ae9ab2118f67d1153389f6b157dc19fc64319a0612f56e1700f0f546ca0abcee
 entry: circle-sort

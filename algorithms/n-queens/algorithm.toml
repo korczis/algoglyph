@@ -63,7 +63,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/n-queens/algorithm.rhai"
 digest = "sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a"
-contract_digest = "sha256:c7fde207de044ad142b8936d7e623259d7e143c7a90ff916e2adb85080527723"
+contract_digest = "sha256:3d664300ce5e7f4951c17d20bfce6788d4e147c0e5162dc80e77205b0b7bc6c8"
 check = true
 
 [[capability.params]]
