@@ -238,3 +238,8 @@ deploy:
 [doc('Prove production serves a commit (default origin/main) and answers')]
 deploy-verify *args:
     npm run deploy:verify -- "$@"
+
+[group('delivery')]
+[doc('Is HEAD done: on main, served by production, verified there? 0 done, 10 not yet, 12 cannot tell (ADR 0033)')]
+deployed *args:
+    npm run deployed -- "$@"

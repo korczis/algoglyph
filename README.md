@@ -4982,6 +4982,13 @@ stops at the first failure: the catalogue, the derived facts, the Lean 4 proofs,
 runtime, typecheck, unit tests, README derived sections current, build, the Flowbite Pro
 verifier when present, the browser gate with its line coverage of the change, `majordomus doctor`.
 
+Work is done only when it is on main, production serves it, and CI's Verify production job has
+passed on the served build (ADR 0033). `npm run deployed` (`scripts/deployed.mjs`) answers that for
+HEAD, or for `--head <sha>`. Its exit codes: 0 done, 10 not yet, and 12 when a fact cannot be read.
+It also reads the required checks of the pull request that brought HEAD to main.
+`majordomus finish --outcome completed` runs it as the at-finish gate of `.ai/repo/ci/gates.yaml`,
+and refuses `completed` until it exits 0.
+
 | Layer        | Where |
 |--------------|-------|
 | Catalogue: entries, taxonomy, labs, sources | `catalogue/` |
@@ -5000,6 +5007,7 @@ verifier when present, the browser gate with its line coverage of the change, `m
 | Offline service worker and its cache policy | `src/sw.ts`, `src/core/offline.ts`, `scripts/lib/vite-offline.mjs` |
 | Install channel: the Node MCP host, its manifest and `install.sh`, the end-to-end check | `src/mcp/`, `src/core/capability-host.ts`, `scripts/lib/vite-install.mjs`, `scripts/install-check.mjs` |
 | WebMCP: in-page tools, their worker, the origin-trial token, the browser check | `src/webmcp/`, `config/webmcp.yaml`, `scripts/lib/vite-webmcp.mjs`, `scripts/webmcp-check.mjs` |
+| Done means deployed: the at-finish gate and its decision (ADR 0033) | `scripts/deployed.mjs`, `scripts/lib/deployed.mjs`, `.ai/repo/ci/gates.yaml` |
 | MCP routes: the derived files, `POST mcp` in the service worker, the `#/mcp` page, the browser check | `src/mcp-routes/`, `src/sw.ts`, `scripts/lib/vite-mcp-routes.mjs`, `scripts/mcp-routes-check.mjs` |
 | Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan, types), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `scripts/lib/audit-flow-types.mjs`, `docs/design/flow/` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
