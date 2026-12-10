@@ -100,6 +100,11 @@ mcp-contract bin='target/debug/algoglyph':
     npm run mcp:contract -- {{bin}}
 
 [group('catalogue')]
+[doc('Open an algorithm graph code in a real browser and run it (needs a build in dist/)')]
+graph-check:
+    npm run graph:check
+
+[group('catalogue')]
 [doc('Rewrite the derived algorithm inventory and migration ledger (ADR 0032)')]
 inventory:
     npm run inventory

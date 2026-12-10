@@ -794,6 +794,19 @@
         <div id="mcp-host" data-mcp-host></div>
       </section>
 
+      <!-- The algorithm graph (src/contract/graph-page.ts, ADR 0032): a graph code, checked and run in the lab module -->
+      <section x-show="view === 'graph'" x-cloak aria-labelledby="graph-title" data-graph-page>
+        <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
+            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">Algorithm graph</span></div></li>
+          </ol>
+        </nav>
+        <h1 id="graph-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Algorithm graph</h1>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">A graph of typed algorithm nodes, opened from the code a link carries. Each node is derived from a package's capability and compiled contract; the graph is checked before it runs, and Run executes each package, unedited, in this browser. It is separate from the <a href="#/flow" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">flow editor</a>, whose nodes are catalogue kernels.</p>
+        <div id="graph-host" data-graph-host></div>
+      </section>
+
       <!-- A plate's code and docs (src/ide, ADR 0019): a full-viewport IDE over the plate's real sources -->
       <section x-show="view === 'ide'" x-cloak aria-labelledby="ide-heading" data-ide-page>
         <h1 id="ide-heading" class="sr-only" x-text="'Code and docs: ' + (view === 'ide' && currentId ? currentId : '')"></h1>

@@ -58,6 +58,10 @@ capability and the gate read.
 above in a copy and requires the refusal. ENFORCED by `scripts/contract.mjs`. The MCP surface is
 proved by a real SDK client: every contracted tool answers every reference case, the answer passes the
 contract's oracle and equals the CLI's, and a request a validator refuses is refused; ENFORCED by `scripts/mcp-contract.mjs`.
+A graph of typed algorithm nodes (`src/contract/_node.mjs`, derived from the capability and the compiled
+contract, canonical and digest-checked) opens from a link at `#/graph?g=<code>`, is checked before it runs
+and runs each package unedited in the browser; a doctored code and a binding that does not fit its port
+are refused, in a real browser by ENFORCED by `scripts/graph-route-check.mjs`.
 
 # Verification
 

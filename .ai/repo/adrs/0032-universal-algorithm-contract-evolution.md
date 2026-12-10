@@ -119,3 +119,13 @@ a real browser (edit the Rhai in the editor, run the changed code, oracle names 
 property, draft restored and re-run, lying check() refused, Step, Maximise): exit 0.
 `scripts/mcp-contract.mjs` drove all four through a real MCP SDK client over stdio (oracle verdict,
 CLI parity, refusal of an out-of-contract request).
+
+## The algorithm graph route
+
+`#/graph?g=<code>` opens a graph of typed algorithm nodes (`src/contract/graph-page.ts`): the node types
+are derived from `capabilities.json` and the compiled contracts, the code is digest-checked and
+type-checked before it runs, and Run executes each package unedited in the lab module. It is a
+separate document from the flow editor's graph (`#/flow`), whose nodes are catalogue kernels;
+merging the two type systems is not attempted. `scripts/graph-route-check.mjs` opens a real code in a
+real browser (gcd of 1071 and 462 is 21, then gcd of 21 and 15 is 3), and refuses a doctored code and
+a binding that does not fit its port; it runs in CI (browser shard 1) and in `npm run verify`.

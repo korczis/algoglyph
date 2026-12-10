@@ -77,6 +77,8 @@ else
   AUDIT_COVERAGE=coverage/v8 node scripts/audit-ui.mjs
   step "reference cases of every contracted package, certified in the browser (scripts/contract-cases-check.mjs)"
   AUDIT_COVERAGE=coverage/v8 node scripts/contract-cases-check.mjs --dist dist
+  step "an algorithm graph code opened, checked and run in the browser (scripts/graph-route-check.mjs)"
+  node scripts/graph-route-check.mjs --dist dist
   step "every changed line of src/ ran in the browser gate (scripts/coverage.mjs)"
   node scripts/coverage.mjs --base "$(git merge-base origin/main HEAD)"
   step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"

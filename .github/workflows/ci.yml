@@ -294,6 +294,7 @@ jobs:
         run: |
           if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then export AUDIT_CHANNEL=''; else export AUDIT_CHANNEL=chrome; fi
           node scripts/contract-cases-check.mjs --dist dist
+          node scripts/graph-route-check.mjs --dist dist
       - name: Upload the browser gate screenshots (gallery and every plate, both themes)
         if: always()
         uses: actions/upload-artifact@v7
