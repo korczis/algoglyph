@@ -250,7 +250,7 @@
         <!-- Home -->
         <template x-if="!nodeKey && !facetId && !collection && !query.trim()">
           <div>
-            <!-- Hero: adapted from the Pro marketing hero with a carousel slider (hero-sections) and
+            <!-- Hero: adapted from the Pro marketing hero (hero-sections) and
                  the Pro default CTA buttons; the primary call to action copies the install channel's
                  line (src/mcp/card.ts, derived from the URL this page was served from), the
                  secondary opens the live demo. Every count is derived (src/core/facts.ts). -->
@@ -293,13 +293,55 @@
                   </template>
                 </ul>
               </div>
+            </section>
 
-              <!-- The cinerama (src/ui/cinerama.ts, ADR 0023): adapted from the Pro carousel
-                   (controls, indicators) and Pro cards; one live plate per wing, derived from the
-                   catalogue (src/landing/carousel.ts), the centre screen running its own code -->
-              <div class="min-w-0 lg:col-span-12" x-show="slides.length" data-cinerama="landing"
-                data-cinerama-label="Live plates, one per wing" data-cinerama-autoplay="true"
-                x-data="cinerama" x-effect="sync({ items: slides, thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id, true), active: home })"></div>
+            <!-- The wing gallery (ADR 0029, src/ui/wing-gallery.ts): every wing at once, adapted from
+                 the Pro cards, progress bar and badges; the gallery's plate cards (data-thumb) are
+                 the same picture, here led by the wing. Nothing moves until the reader points at,
+                 focuses or runs a card (src/landing/wings.ts derives the cards) -->
+            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="wings-title" data-landing-wings>
+              <div class="max-w-screen-md mb-6">
+                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">The collection, wing by wing</p>
+                <h2 id="wings-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white"><span x-text="wingCards.length"></span> wings, <span x-text="wingCards.reduce((n, c) => n + c.live, 0)"></span> live plates</h2>
+                <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">Each picture is a plate running its own code in your browser. Point at one, focus it or press Run to watch it move; Expand opens it with its controls.</p>
+              </div>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" x-data="wingGallery" data-wing-gallery aria-label="Wings">
+                <template x-for="c in wingCards" :key="'wing-' + c.key">
+                  <li class="min-w-0 flex flex-row overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm sm:flex-col dark:bg-gray-800 dark:border-gray-700" :data-wing-card="c.key" data-live="">
+                    <template x-if="c.featured">
+                      <a :href="'#/p/' + c.featured.id" :data-wing-peek="c.featured.id" :data-thumb="c.featured.id" :aria-label="'Open ' + c.featured.title + ', the ' + c.title + ' wing. Space runs it, arrow keys move between wings.'" class="relative block w-36 overflow-hidden shrink-0 bg-gray-100 sm:w-full sm:aspect-[8/5] focus:outline-none focus:ring-4 focus:ring-inset focus:ring-primary-300 dark:bg-gray-900 dark:focus:ring-primary-800">
+                        <span data-wing-surface class="absolute inset-0 block">
+                          <img x-show="thumbs[c.featured.id]" :src="thumbs[c.featured.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full">
+                          <span x-show="!thumbs[c.featured.id]" class="flex items-center justify-center w-full h-full font-mono text-xs text-gray-600 dark:text-gray-400">rendering…</span>
+                        </span>
+                      </a>
+                    </template>
+                    <template x-if="!c.featured">
+                      <div class="flex items-center justify-center w-36 p-2 text-xs text-center text-gray-600 bg-gray-50 border-e border-dashed border-gray-300 shrink-0 sm:w-full sm:aspect-[8/5] sm:border-e-0 sm:border-b dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600">Planned: no plate runs yet</div>
+                    </template>
+                    <div class="flex flex-col flex-1 min-w-0 p-3 sm:p-4">
+                      <div class="flex items-start justify-between gap-2 mb-1">
+                        <h3 class="text-base font-bold leading-tight text-gray-900 sm:text-lg dark:text-white"><a :href="'#/c/' + c.key" data-wing-title class="hover:underline focus:outline-none focus:ring-4 focus:ring-primary-300 rounded dark:focus:ring-primary-800" x-text="c.title"></a></h3>
+                        <span class="shrink-0 bg-gray-100 text-gray-800 text-xs font-medium px-2 py-0.5 rounded-md font-mono dark:bg-gray-700 dark:text-gray-300" :data-wing-count="c.live + '/' + c.total" x-text="c.live + ' / ' + c.total + ' live'"></span>
+                      </div>
+                      <p class="hidden mb-3 text-sm text-gray-600 sm:block dark:text-gray-300" x-text="c.summary"></p>
+                      <div class="w-full h-1.5 mb-2 bg-gray-200 rounded-full dark:bg-gray-700" role="img" :aria-label="c.percent + '% of the ' + c.title + ' wing is live'">
+                        <div class="h-1.5 rounded-full bg-primary-700 dark:bg-primary-500" :style="'width:' + c.percent + '%'"></div>
+                      </div>
+                      <p class="mb-2 font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
+                      <div class="flex flex-wrap items-center gap-2 mt-auto">
+                        <template x-if="c.featured">
+                          <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
+                        </template>
+                        <template x-if="c.featured">
+                          <a :href="'#/?wing=' + encodeURIComponent(c.key)" data-wing-expand class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Expand<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
+                        </template>
+                        <a :href="'#/c/' + c.key" class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400"><span x-text="'All ' + c.total"></span></a>
+                      </div>
+                    </div>
+                  </li>
+                </template>
+              </ul>
             </section>
 
             <!-- Get started in three steps: adapted from the Pro feature section (icons list); step 1
@@ -520,30 +562,6 @@
               </section>
             </template>
 
-            <!-- Wings: one card per top-level node, with its shelves and how far it is built -->
-            <section class="mb-6" aria-labelledby="wings-title">
-              <h2 id="wings-title" class="mb-4 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Wings</h2>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <template x-for="w in wings" :key="'card-' + w.key">
-                  <div class="relative flex flex-col p-4 bg-white rounded-lg shadow sm:p-6 hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:bg-gray-800 dark:focus-within:ring-primary-800">
-                    <div class="flex items-start justify-between gap-3 mb-2">
-                      <h3 class="text-lg font-bold leading-tight text-gray-900 dark:text-white"><a :href="'#/c/' + w.key" class="hover:underline after:absolute after:inset-0 focus:outline-none" x-text="w.title"></a></h3>
-                      <span class="shrink-0 bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-md font-mono dark:bg-gray-700 dark:text-gray-300" x-text="w.live + ' / ' + (w.live + w.planned)"></span>
-                    </div>
-                    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400" x-text="w.summary"></p>
-                    <div class="w-full h-1.5 mb-4 bg-gray-200 rounded-full dark:bg-gray-700" role="img" :aria-label="pct(w) + '% of this wing is live'">
-                      <div class="h-1.5 rounded-full bg-primary-600" :style="'width:' + pct(w) + '%'"></div>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5 mt-auto">
-                      <template x-for="s in children(w.key)" :key="s.key">
-                        <a :href="'#/c/' + s.key" class="relative z-10 bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-1 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600" x-text="s.title + ' · ' + (s.live + s.planned)"></a>
-                      </template>
-                    </div>
-                  </div>
-                </template>
-              </div>
-            </section>
-
             <!-- Who it is for: adapted from the Pro feature section (rounded icons) -->
             <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="audiences-title" data-landing-audiences>
               <div class="max-w-screen-md mb-6 lg:mb-8">
@@ -631,17 +649,6 @@
               <h1 id="browse-title" class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : collection && !query.trim() ? 'Collection' : 'Search'"></h1>
               <p class="max-w-3xl mt-2 text-base text-gray-500 dark:text-gray-400" x-text="node ? node.summary : facet ? facet.summary : collection && !query.trim() ? 'Every catalogued algorithm, wing by wing; a live one opens its plate.' : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
             </div>
-
-            <!-- The node's live plates as a cinerama (src/ui/cinerama.ts, ADR 0023): the same
-                 component as the home page, its screens derived from the catalogue -->
-            <template x-if="node && stripFor(nodeKey).length">
-              <!-- the margin is the wrapper's: the strip's full view is fixed to the viewport's edges -->
-              <div class="mb-6">
-                <div class="min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" data-cinerama="node"
-                  x-data="cinerama" x-effect="sync({ items: stripFor(nodeKey), thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id, true),
-                    active: view === 'browse', label: 'Live plates of ' + node.title })"></div>
-              </div>
-            </template>
 
             <!-- Shelves below this node: chips that scroll sideways on a phone -->
             <div x-show="shelves().length" class="flex gap-2 pb-2 mb-4 -mx-4 overflow-x-auto px-4 snap-x" role="list" aria-label="Shelves">

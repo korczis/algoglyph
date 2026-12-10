@@ -1,6 +1,7 @@
 // The site's routes, parsed in one place:
-//   #/                     the home page: the hero, the carousel and the sections
+//   #/                     the home page: the hero, the wing gallery and the sections
 //   #/?status=live|planned  the same, the status filter kept for the views it opens
+//   #/?wing=<key>          the home page with that wing's full view open (ADR 0029)
 //   #/c/<taxonomy path>    a node of the taxonomy
 //   #/p/<id>?seed=…&…      a plate; the query carries its seed and changed parameters
 //   #/lab/<id>?seed=…&…    a lab, the same query format
@@ -41,6 +42,8 @@ export interface Route {
   running?: boolean;
   /** The whole collection's gallery (#/collection), the home page's hero and sections left out. */
   collection?: boolean;
+  /** The home page's wing whose full view is open (#/?wing=<key>, ADR 0029). */
+  wing?: string;
 }
 
 /** What the figure routes resolve against; the catalogue's own by default (tests pass fixtures). */
@@ -96,5 +99,7 @@ export function parseRoute(hash: string,
   if (parts[0] === 'c' && parts.length > 1 && node(parts.slice(1).join('/'))) {
     return { view: 'browse', key: parts.slice(1).join('/'), id: '', query: '', status };
   }
-  return status ? { ...HOME, status } : HOME;
+  const w = new URLSearchParams(query).get('wing') ?? '';
+  const wing = w && node(w)?.depth === 0 ? w : '';
+  return status || wing ? { ...HOME, ...(status ? { status } : {}), ...(wing ? { wing } : {}) } : HOME;
 }

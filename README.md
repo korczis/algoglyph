@@ -56,9 +56,9 @@ Keyboard: Space play/pause, `.` step, `R` reseed, `D` defaults, `S` PNG, `F` ful
 `C` charts beside, over or below, arrows previous/next, `G` collection, `T` theme, `/` search.
 
 The [home page](https://korczis.github.io/algoglyph/) says it in one screen: a hero whose
-button copies the install line for Claude Code, a cinerama of live plates (one per wing, the
-centre one running its own code in your browser, each screen a link to its plate, its code and its
-MCP tool; every wing's page opens with the same strip of its own live plates),
+button copies the install line for Claude Code, a card for every wing (its derived live count and progress, its plate's picture
+running its own code in your browser when you point at it, focus it or press Run, and an Expand
+that opens it with its controls at a shareable address; nothing moves on its own),
 three steps from the line to a real tool call and its real answer (byte for byte, from the
 kernel's committed fixture), the proof (tools, plates, labs and test files counted by the build,
 the commit it was built from), WebMCP, an FAQ on what the install does, and a closing call to
