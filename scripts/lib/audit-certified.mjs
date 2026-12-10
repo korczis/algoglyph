@@ -64,6 +64,10 @@ export async function auditCertified({ browser, context, base, label, page, fail
       // 2. the Lie toggle: forged answer refused, then certified again with it off
       // the deep link scrolls the section into view once it has mounted: wait for the page to rest
       await p.waitForTimeout(1500);
+      // Playwright scrolls a control below the fold into view before it clicks: do that first, so that
+      // the baseline is the page as the visitor has it and only the page's own scrolling is measured
+      await p.locator('[data-lab-lie-label]').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(300);
       const y0 = await p.evaluate(() => window.scrollY);
       await p.click('[data-lab-lie-label]');
       await settled(p, 'lie=1');
