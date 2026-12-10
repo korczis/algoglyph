@@ -419,7 +419,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function citedSection(): HTMLElement {
     const out = h('section', { 'data-ide-cited': '', class: 'pt-4 mt-6 border-t border-gray-200 dark:border-gray-700' },
       h('h2', {}, 'Cited sources and related plates'),
-      h('p', { class: MUTED }, 'Derived from the plate\'s catalogue entry (catalogue/entries, catalogue/sources.yaml).'));
+      h('p', { class: MUTED }, 'Derived from the plate\'s catalogue entry (algorithms/<id>/README.md or catalogue/entries, and catalogue/sources.yaml).'));
     if (!e) return out;
     const srcs = (CATALOGUE as unknown as { sources: { id: string; title: string; author?: string; year?: number; url?: string }[] }).sources;
     const cited = e.sources.map((c) => ({ c, s: srcs.find((x) => x.id === c.id) })).filter((x) => x.s);

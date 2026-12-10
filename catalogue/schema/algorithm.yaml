@@ -1,0 +1,166 @@
+# The contract of an algorithm folder (ADR 0021), validated by scripts/lib/schema.mjs and read by
+# scripts/lib/algo.mjs. `parts` is the layout of algorithms/<id>/: what may live there, which
+# status needs it, and where the same part lived before the folder existed (`legacy`, a file
+# there is reported as scattered). `fields` is the shape of algorithm.toml, the folder's derived
+# manifest: what `just algo sync` writes from the README's front matter (the catalogue entry),
+# public/capabilities.json and the folder's tree. Its block mirrors the capability contract
+# (rule project.capability-contract): one shape for a registry, an inspector, a flow block and
+# an MCP tool. `doc` is the field dictionary docs/ALGORITHM-SCHEMA.md is generated from.
+version: 1
+schema: algoglyph.algorithm/v1
+parts:
+  readme:
+    path: README.md
+    kind: file
+    required: [planned, live]
+    legacy: ['catalogue/entries/{id}.md']
+    doc: The catalogue entry itself, authored once - YAML front matter (catalogue/schema/entry.yaml) and the body (summary, then reading notes). A Rhai package adds a derived region that `just algorithms readme` writes between its markers.
+  manifest:
+    path: algorithm.toml
+    kind: file
+    required: [planned, live]
+    doc: The derived, declarative manifest (the fields below), written by `just algo sync` and refused when stale by `just algo check`.
+  rhai:
+    path: algorithm.rhai
+    kind: file
+    implementation: true
+    doc: The bounded reference implementation, a capability with the id algoglyph.<id> (ADR 0015, rule project.algorithm-package).
+  lean:
+    path: algorithm.lean
+    kind: file
+    doc: A Lean 4 statement or proof of the algorithm. Reported missing when absent, never faked.
+  cases:
+    path: cases.json
+    kind: file
+    doc: The independent reference cases of the Algorithm Contract (ADR 0031), each judged by the contract's oracle outside the editable Rhai. Present only when the entry declares a contract.
+  contract:
+    path: contract.json
+    kind: file
+    doc: The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests.
+  plate:
+    path: plate
+    kind: dir
+    match: [plate.ts]
+    implementation: true
+    legacy: ['src/plates/{id}/', 'src/kernels/{engine}/{id}.ts']
+    doc: The TypeScript plate (plate.ts and the modules it alone imports), found by src/registry.ts. An engine kernel still lives in src/kernels/<engine>/<id>.ts and is reported scattered until the engine harnesses read kernels from the folders.
+  rust:
+    path: rust
+    kind: dir
+    suffix: .rs
+    implementation: true
+    legacy: ['crates/algoglyph-kernels/src/sorting/algorithms/{kernel}.rs']
+    doc: The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders.
+  tests:
+    path: tests
+    kind: dir
+    suffix: .test.ts
+    required: [live]
+    legacy: ['test/{id}.test.ts', 'test/{id}-*.test.ts']
+    doc: Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science).
+  benches:
+    path: benches
+    kind: dir
+    suffix: .bench.ts
+    doc: Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits.
+# a live algorithm needs one of the parts marked `implementation` inside its folder
+implementation_required: [live]
+fields:
+  schema: { type: enum, required: true, values: [algoglyph.algorithm/v1], doc: "Contract version of the manifest." }
+  id: { type: id, required: true, doc: "The folder's name, the catalogue id and the route #/p/<id>." }
+  title: { type: string, required: true, min_length: 2, doc: "From the README's front matter." }
+  status: { type: enum, required: true, values: [live, planned], doc: "From the README's front matter." }
+  engine: { type: string, required: true, doc: "From the README's front matter; custom is a bespoke plate." }
+  taxonomy: { type: string, required: true, doc: "The shelf of catalogue/taxonomy.yaml, from the README's front matter." }
+  capability:
+    type: map
+    doc: The runtime capability that computes it, as public/capabilities.json records it; absent when none does.
+    fields:
+      id: { type: string, required: true, doc: "The capability id (algoglyph.<id> for a Rhai package)." }
+      tool: { type: string, required: true, doc: "The MCP tool name every transport serves it under." }
+      contract_version: { type: integer, required: true, doc: "The contract version a caller pins." }
+      kind: { type: enum, required: true, values: [rhai, rust], doc: "What implements it." }
+      source: { type: string, doc: "The file that implements it, from the repository root." }
+      digest: { type: string, doc: "The SHA-256 of that file, as the registry recorded it." }
+      contract_digest: { type: string, doc: "The SHA-256 of the contract (schemas, parameters, views)." }
+      check: { type: boolean, doc: "True when the package states an independent invariant (fn check)." }
+      params:
+        type: list
+        doc: The request's parameters, as the capability's Smart Cell card lists them.
+        of:
+          type: map
+          fields:
+            path: { type: string, required: true, doc: "The request field." }
+            type: { type: string, required: true, doc: "integer, number, boolean, string, json, point." }
+            label: { type: string }
+            help: { type: string }
+            default: { type: any, doc: "The reference request's value." }
+            min: { type: number }
+            max: { type: number }
+            step: { type: number }
+            unit: { type: string }
+            options: { type: list, of: { type: any } }
+            max_items: { type: integer }
+      views:
+        type: list
+        doc: The views inferred from the reference result (readouts, chart, table, grid, points, list, compare).
+        of:
+          type: map
+          fields:
+            kind: { type: string, required: true }
+            key: { type: string }
+            keys: { type: list }
+            columns: { type: list }
+            of: { type: any }
+            fields: { type: list }
+  flow:
+    type: map
+    required: true
+    doc: The flow studio's block for it (src/flow/packages.ts), inferred from the capability's input and output schemas, never written by hand.
+    fields:
+      block: { type: boolean, required: true, doc: "True when every required request field maps to a port or a parameter." }
+      reason: { type: string, doc: "Why it is not a block, naming the field the flow cannot carry." }
+      inputs:
+        type: list
+        doc: Typed input ports (src/flow/types.ts PortType). A package names no units yet, so a port carries the unit 1.
+        of:
+          type: map
+          fields:
+            id: { type: string, required: true, doc: "The port's id (letters and digits, src/flow/graph.ts)." }
+            from: { type: string, doc: "The request field it fills, when the id had to drop characters." }
+            label: { type: string, required: true }
+            kind: { type: enum, required: true, values: [series, points, table, record] }
+            unit: { type: string }
+            index: { type: string }
+            required: { type: boolean, doc: "Unconnected, the block sends the reference request's value." }
+      outputs:
+        type: list
+        doc: Typed output ports.
+        of:
+          type: map
+          fields:
+            id: { type: string, required: true, doc: "The port's id: the result field it carries, or readouts for every numeric scalar." }
+            from: { type: string, doc: "The result field, when the id had to drop characters." }
+            label: { type: string, required: true }
+            kind: { type: enum, required: true, values: [series, points, table, record] }
+            unit: { type: string }
+            index: { type: string }
+            fields: { type: list, doc: "The result fields a readouts port carries." }
+      params:
+        type: list
+        doc: The block's parameters (src/core/plate.ts ParamDef), from the capability's scalar request fields.
+        of:
+          type: map
+          fields:
+            key: { type: string, required: true }
+            label: { type: string, required: true }
+            kind: { type: enum, required: true, values: [range, select, toggle] }
+            min: { type: number }
+            max: { type: number }
+            step: { type: number }
+            value: { type: any, required: true }
+            options: { type: list }
+  parts:
+    type: map
+    required: true
+    doc: Every part named under parts above, true when the folder has it; derived from the tree (its fields are the part names, never listed twice).

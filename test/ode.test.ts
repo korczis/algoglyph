@@ -10,7 +10,7 @@ import {
 import { lorenz as kernelLorenz, rk4 as kernelRk4, type V3 } from '../src/kernels/numeric/_systems';
 import { lorenz as plateLorenz, rk4Lorenz } from '../src/plates/lorenz-attractor/plate';
 import { derivative, rk4 as pendulumRk4, type Pendulum, type State } from '../src/plates/double-pendulum/dynamics';
-import { accelerate, bodies, leapfrog as nbodyLeapfrog } from '../src/plates/n-body/gravity';
+import { accelerate, bodies, leapfrog as nbodyLeapfrog } from '../algorithms/n-body/plate/gravity';
 
 /** y'' = −y from (1, 0): the exact solution is (cos t, −sin t). */
 const oscillator: Deriv = (_t, y, out) => {

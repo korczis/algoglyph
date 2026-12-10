@@ -7,6 +7,8 @@
 //   catalogue/sources.yaml         cited works and practice areas
 //   catalogue/sources/<id>.yaml    optional: a cited work's algorithms by chapter and section (inventory.mjs)
 //   catalogue/entries/<id>.md      one algorithm: YAML front matter + body (summary, notes)
+//   algorithms/<id>/README.md      the same, inside the algorithm's own folder (ADR 0021); an
+//                                  id lives in one of the two places, never both
 //   catalogue/<family>-sidecar.yaml  optional: entry id -> kernel of a compiled module, played
 //                                  by the adapter src/kernels/<family>-wasm/index.ts
 //   catalogue/figures/             figure occurrences of cited works (ADR 0009, ./figures.mjs)
@@ -19,6 +21,7 @@ import { dataErrors } from './data.mjs';
 import { loadFigures } from './figures.mjs';
 import { INVENTORY_DIR, loadInventories } from './inventory.mjs';
 import { check, loadSchema } from './schema.mjs';
+import { folderEntries, folderPlates, withoutRegion } from './folders.mjs';
 import { loadShape, wingSizeErrors } from './shape.mjs';
 
 /** Lean 4 source without its comments (line `--`, nested block `/- -/`, doc comments included). */
@@ -44,7 +47,10 @@ export const STATUSES = ['live', 'planned'];
 /** A lab compares at least this many entries; the site and the gate read the same constant. */
 export const LAB_MIN = 2;
 export const MODES = ['2d', 'webgl', 'three'];
-/** Engines a kernel may name; `custom` is a bespoke plate under src/plates/<id>/plate.ts. */
+/**
+ * Engines a kernel may name; `custom` is a bespoke plate: algorithms/<id>/plate/plate.ts, or
+ * src/plates/<id>/plate.ts for one not yet in its folder (ADR 0021).
+ */
 export const ENGINES = ['custom', 'array', 'tree', 'hash', 'graph', 'geometry', 'string',
   'numeric', 'signal', 'systems', 'stochastic', 'grid'];
 const ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -242,8 +248,17 @@ export function sidecarOptions(raw, reads, what, errors) {
  * kernels of its own.
  */
 export function discoverCode(root, errors = []) {
-  const plates = list(join(root, 'src/plates'), (p) => statSync(p).isDirectory()
+  const legacy = list(join(root, 'src/plates'), (p) => statSync(p).isDirectory()
     && existsSync(join(p, 'plate.ts')));
+  const inFolders = folderPlates(root);
+  // where each plate's plate.ts is, from the repository root; a plate in both places is refused
+  const plateFiles = Object.fromEntries([
+    ...legacy.map((id) => [id, `src/plates/${id}/plate.ts`]),
+    ...inFolders.map((id) => [id, `algorithms/${id}/plate/plate.ts`])]);
+  for (const id of inFolders) {
+    if (legacy.includes(id)) errors.push(`algorithms/${id}/plate: src/plates/${id} is the same plate; one of them must go`);
+  }
+  const plates = [...new Set([...legacy, ...inFolders])].sort();
   const { files: sidecarFiles, records: sidecars } = readSidecars(root, errors);
   const adapters = new Set(sidecarFiles.map((s) => s.adapter));
   const kernels = [];
@@ -254,7 +269,7 @@ export function discoverCode(root, errors = []) {
   }
   const engines = list(join(root, 'src/engines'), (p) => statSync(p).isDirectory()
     && existsSync(join(p, 'index.ts')));
-  return { plates, kernels, engines, sidecars, sidecarFiles: sidecarFiles.map((s) => s.file) };
+  return { plates, plateFiles, kernels, engines, sidecars, sidecarFiles: sidecarFiles.map((s) => s.file) };
 }
 
 /**
@@ -425,10 +440,15 @@ export function loadCatalogue(root, { code = true } = {}) {
 
   const terms = privateTerms().map((t) => t.toLowerCase());
   const entries = [];
-  const files = list(join(dir, 'entries'), (_, f) => f.endsWith('.md'));
-  for (const f of files) {
-    const file = join(dir, 'entries', f);
-    const rel = relative(root, file);
+  // the entries: catalogue/entries/<id>.md, and algorithms/<id>/README.md (ADR 0021)
+  const files = [
+    ...list(join(dir, 'entries'), (_, f) => f.endsWith('.md')).map((f) => ({ id: basename(f, '.md'), rel: `catalogue/entries/${f}` })),
+    ...folderEntries(root)];
+  const seenAt = new Map();
+  for (const { id, rel } of files) {
+    if (seenAt.has(id)) { errors.push(`${rel}: ${seenAt.get(id)} is the same entry; an id lives in one place`); continue; }
+    seenAt.set(id, rel);
+    const file = join(root, rel);
     const text = readFileSync(file, 'utf8');
     const split = splitFrontMatter(text);
     if (!split) { errors.push(`${rel}: no front matter`); continue; }
@@ -445,9 +465,8 @@ export function loadCatalogue(root, { code = true } = {}) {
     const refs = [];
     check(fm, { type: 'map', fields: schema.fields }, '', shapeErrors, refs);
     for (const e of shapeErrors) err(e);
-    const id = basename(f, '.md');
     for (const r of refs) pendingRefs.push({ ...r, rel, from: id });
-    if (fm.id !== id) err(`id ${fm.id} must equal the file name ${id}`);
+    if (fm.id !== id) err(`id ${fm.id} must equal the ${rel.startsWith('algorithms/') ? 'folder' : 'file'} name ${id}`);
     const leaf = String(fm.taxonomy ?? '');
     if (!byPath.has(leaf)) err(`taxonomy ${leaf || '(missing)'} is not a node of taxonomy.yaml`);
     else if (!leaves.includes(leaf)) err(`taxonomy ${leaf} is not a leaf`);
@@ -460,7 +479,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     }
     const cites = (fm.sources ?? []).map((s) => (typeof s === 'string' ? { id: s } : s));
     for (const s of cites) if (!sources.has(s.id)) err(`source ${s.id} is not declared in sources.yaml`);
-    const paras = paragraphs(split.body);
+    const paras = paragraphs(withoutRegion(split.body));
     const summary = paras[0] ?? '';
     if (summary.length < 20) err('the body must open with a summary of at least 20 characters');
     if (fm.status === 'live' && paras.length < 2) err('a live entry needs reading notes after its summary');
@@ -582,7 +601,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     for (const r of found.sidecars) {
       const e = byId.get(r.id);
       const what = `${r.sidecar}: ${r.id} -> kernel ${r.kernel}`;
-      if (!e) { errors.push(`${what}: no catalogue entry catalogue/entries/${r.id}.md`); continue; }
+      if (!e) { errors.push(`${what}: no catalogue entry catalogue/entries/${r.id}.md or algorithms/${r.id}/README.md`); continue; }
       if (!r.meta) {
         errors.push(`${what}: ${r.manifest} lists no kernel ${r.kernel}`);
         continue;
@@ -656,7 +675,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       if (e.status === 'live' && !has) {
         const unmapped = sidecarFiles.length && SIDECAR_ENGINES.includes(e.engine)
           ? ` and no ${sidecarFiles.join(', ')} maps it` : '';
-        errors.push(`${e.file}: live, but ${e.engine === 'custom' ? `src/plates/${e.id}/plate.ts`
+        errors.push(`${e.file}: live, but ${e.engine === 'custom' ? `algorithms/${e.id}/plate/plate.ts (or src/plates/${e.id}/plate.ts)`
           : `src/kernels/${e.engine}/${e.id}.ts`} does not exist${unmapped}`);
       }
       // a sidecar mapping allows `live` and does not demand it: the plate is promoted by hand
@@ -668,9 +687,10 @@ export function loadCatalogue(root, { code = true } = {}) {
       }
     }
     for (const p of found.plates) {
-      if (!byId.has(p)) errors.push(`src/plates/${p}: no catalogue entry ${p}`);
-      else if (byId.get(p).engine !== 'custom') errors.push(`src/plates/${p}: entry names engine ${byId.get(p).engine}`);
-      else plateMode(byId.get(p), readFileSync(join(root, 'src', 'plates', p, 'plate.ts'), 'utf8'), errors);
+      const at = found.plateFiles[p].replace(/\/plate\.ts$/, '');
+      if (!byId.has(p)) errors.push(`${at}: no catalogue entry ${p}`);
+      else if (byId.get(p).engine !== 'custom') errors.push(`${at}: entry names engine ${byId.get(p).engine}`);
+      else plateMode(byId.get(p), readFileSync(join(root, found.plateFiles[p]), 'utf8'), errors);
     }
     for (const k of found.kernels) {
       const e = byId.get(k.id);
@@ -687,13 +707,18 @@ export function loadCatalogue(root, { code = true } = {}) {
   const testDir = join(root, 'test');
   const testText = existsSync(testDir) ? list(testDir, (_, f) => f.endsWith('.ts'))
     .map((f) => readFileSync(join(testDir, f), 'utf8')).join('\n') : '';
+  // a folder's own tests (algorithms/<id>/tests, ADR 0021) test it by where they are
+  const folderTested = (id) => {
+    const t = join(root, 'algorithms', id, 'tests');
+    return existsSync(t) && readdirSync(t, { recursive: true }).some((f) => String(f).endsWith('.test.ts'));
+  };
   // a plate built from shared code (src/plates/_shared/<module>) is tested by a test that imports
   // the very modules its plate.ts imports, as binary-search is through sorted-search/search; a
   // shared view (the drawing wrapper every such plate uses) proves no algorithm, so it is not one
   const sharedTested = (id) => {
-    const plate = join(root, 'src', 'plates', id, 'plate.ts');
-    if (!existsSync(plate)) return false;
-    const shared = [...readFileSync(plate, 'utf8').matchAll(/from '\.\.\/(_shared\/[^']+)'/g)]
+    const plate = [join(root, 'src', 'plates', id, 'plate.ts'), join(root, 'algorithms', id, 'plate', 'plate.ts')].find(existsSync);
+    if (!plate) return false;
+    const shared = [...readFileSync(plate, 'utf8').matchAll(/from '(?:\.\.\/|\.\.\/\.\.\/\.\.\/src\/plates\/)(_shared\/[^']+)'/g)]
       .map((m) => `plates/${m[1]}'`);
     return shared.some((path) => testText.includes(path) && !path.endsWith("/view'"));
   };
@@ -703,7 +728,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     const harness = e.engine !== 'custom' && existsSync(join(testDir, `kernels-${e.engine}.test.ts`));
     const unit = testText.includes(`plates/${e.id}/`) || testText.includes(`kernels/${e.engine}/${e.id}`)
       || new RegExp(`describe\\(['"\`]${e.id}[:'"\` ]`).test(testText)
-      || sharedTested(e.id);
+      || sharedTested(e.id) || folderTested(e.id);
     e.evidence = { implemented, tested: implemented && (harness || unit) ? (harness ? 'harness' : 'unit') : null };
     // a claim is checked by one instrument for every entry (ADR 0007); its verdict is that test's
     e.evidence.claims = e.claims.length ? { declared: e.claims.length, instrument: claimsInstrument ? 'test/claims.test.ts' : null } : null;
@@ -713,7 +738,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     // 2026-11-12: every experiment standalone and tested, validated, verified, enforced)
     // (a live entry with no code is already refused as such; its missing test is the same gap)
     if (e.status === 'live' && implemented && !e.evidence.tested) {
-      errors.push(`${e.file}: live, but no test names it (a describe('${e.id}'), an import of plates/${e.id}/ or kernels/${e.engine}/${e.id}, or the engine harness test/kernels-${e.engine}.test.ts)`);
+      errors.push(`${e.file}: live, but no test names it (a test in algorithms/${e.id}/tests, a describe('${e.id}'), an import of plates/${e.id}/ or kernels/${e.engine}/${e.id}, or the engine harness test/kernels-${e.engine}.test.ts)`);
     }
     // maturity: each profile needs the ones before it; the first one missing is the next gap
     const documented = documentedGaps(e).length === 0;
@@ -769,6 +794,9 @@ export function loadCatalogue(root, { code = true } = {}) {
           return existsSync(file) && leanProved(readFileSync(file, 'utf8'));
         })
         : [],
+      // the entries in their own folder, algorithms/<id>/README.md (ADR 0021); the rest are
+      // catalogue/entries/<id>.md (the model carries no file paths, the plan derives them)
+      inFolder: files.filter((f) => f.rel.startsWith('algorithms/')).map((f) => f.id),
       facets,
       relationTypes: [...relTypes.values()],
       nodes,
@@ -788,7 +816,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     files: [join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'), join(root, 'config/catalogue.yaml'),
       ...(existsSync(join(root, INVENTORY_DIR)) ? readdirSync(join(root, INVENTORY_DIR)).filter((f) => f.endsWith('.yaml')).map((f) => join(root, INVENTORY_DIR, f)) : []),
       ...(existsSync(join(dir, 'facets.yaml')) ? [join(dir, 'facets.yaml')] : []),
-      ...files.map((f) => join(dir, 'entries', f)), ...sidecarFiles.map((f) => join(root, f)),
+      ...files.map((f) => join(root, f.rel)), ...sidecarFiles.map((f) => join(root, f)),
       ...figures.files, ...(existsSync(join(root, CAPABILITIES)) ? [join(root, CAPABILITIES)] : [])],
   };
 }

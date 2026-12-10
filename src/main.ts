@@ -25,8 +25,9 @@ import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
 import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
-import { nodeStrip, showcase, type Slide } from './landing/carousel';
-import { Cinerama, type CineramaState } from './ui/cinerama';
+import { wingCards } from './landing/wings';
+import { WingGallery } from './ui/wing-gallery';
+import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
 import { built, proofCards } from './landing/proof';
 
@@ -46,8 +47,8 @@ const LOG_STEPS = 1000;
 const THUMB_CACHE = 'algoglyph:thumb:v3';
 const FACTS = facts(CATALOGUE);
 const LIVE = ENTRIES.filter((e) => e.status === 'live');
-// the home page's cinerama: one live plate per wing (src/landing/carousel.ts, src/ui/cinerama.ts)
-const SLIDES = showcase(ENTRIES, roots(), codeDocs.tools);
+// the home page's wing gallery: every wing, with its featured plate (src/landing/wings.ts)
+const WING_CARDS = wingCards(ENTRIES, roots(), codeDocs.tools);
 // p5 and the stage load with the first plate or thumbnail, not with the catalogue pages
 const stageModule = () => import('./core/stage');
 // the running wall (#/<facet>?view=running) loads with its first visit, p5 and the stage with it
@@ -283,6 +284,20 @@ let thumbs: ThumbQueue | null = null;
 // a facet's cards running their plates live (src/core/wall.ts); never proxied
 let wall: Wall | null = null;
 let wallToken = 0;
+// the wing gallery's live card and the wing's full view (ADR 0029); never proxied
+let wingGallery: WingGallery | null = null;
+let wingViewer: WingViewer | null = null;
+
+/** Open the full view on a wing (#/?wing=<key>), or close it when the route has none. */
+function syncWingViewer(key: string): void {
+  const card = WING_CARDS.find((c) => c.key === key);
+  if (!card?.featured) { wingViewer?.close(); return; }
+  wingViewer ??= new WingViewer({
+    load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, theme: currentTheme, reducedMotion,
+    onClose: () => { if (new URLSearchParams(location.hash.split('?')[1] ?? '').has('wing')) location.hash = '#/'; },
+  });
+  void wingViewer.open(card);
+}
 
 function closeWall(): void {
   wallToken++;
@@ -368,9 +383,9 @@ Alpine.data('app', () => ({
   labs: CATALOGUE.labs,
   // figure collections with a routed page (ADR 0009); none is shown before its source review
   collections: liveCollections(),
-  // the landing (src/landing): the cinerama's slides, the demo's real tool call and answer, the
+  // the landing (src/landing): the wing gallery's cards, the demo's real tool call and answer, the
   // proof's derived numbers, the live demo the hero opens
-  slides: SLIDES,
+  wingCards: WING_CARDS,
   /** #/collection: the whole collection's gallery, without the home page around it. */
   collection: false,
   demo: demo(),
@@ -450,7 +465,7 @@ Alpine.data('app', () => ({
     thumbs = new ThumbQueue(
       (id, signal) => this.renderThumb(id, signal),
       (id) => this.view === 'browse' && !this.thumbs[id]
-        && !!document.querySelector(`[data-thumb="${CSS.escape(id)}"], [data-cinerama-thumb="${CSS.escape(id)}"]`),
+        && !!document.querySelector(`[data-thumb="${CSS.escape(id)}"]`),
     );
     thumbObserver = new IntersectionObserver((seen) => {
       for (const s of seen) {
@@ -614,14 +629,8 @@ Alpine.data('app', () => ({
     this.install.copied = ok ? which : '';
     if (ok) setTimeout(() => { if (this.install.copied === which) this.install.copied = ''; }, COPIED_MS);
   },
-  // ---- the cinerama's screens (src/ui/cinerama.ts) ----------------------------------------
-  /** A node page's header strip: every live plate under the node, badged with its wing. */
-  stripFor(key: string): Slide[] {
-    const n = node(key);
-    const w = n ? node(n.path[0] ?? n.key) ?? n : undefined;
-    return n && w ? nodeStrip(under(key), w, codeDocs.tools) : [];
-  },
-  /** The home page is shown: the hero, the cinerama and the sections. */
+  // ---- the wing gallery (src/ui/wing-gallery.ts, ADR 0029) ----------------------------------
+  /** The home page is shown: the hero, the wing gallery and the sections. */
   get home(): boolean {
     return this.view === 'browse' && !this.nodeKey && !this.facetId && !this.collection && !this.query.trim();
   },
@@ -647,6 +656,7 @@ Alpine.data('app', () => ({
     this.wallOn = !!r.running;
     if (!r.running) closeWall();
     this.collection = !!r.collection;
+    syncWingViewer(r.view === 'browse' && !r.facet && !r.collection ? r.wing ?? '' : '');
     if (r.view !== 'flow') closeStudio();
     // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)
     document.body.classList.toggle('studio-open', r.view === 'flow');
@@ -1165,6 +1175,8 @@ Alpine.data('app', () => ({
     document.dispatchEvent(new CustomEvent('dark-mode', { detail: this.theme }));
     if (this.view !== 'browse') void this.mount();
     wall?.restart();
+    wingGallery?.restart();
+    wingViewer?.restart();
     void this.drawChart();
     this.thumbs = {};
     thumbs?.clear();
@@ -1271,17 +1283,14 @@ Alpine.data('app', () => ({
       return;
     }
     const cards = [...document.querySelectorAll<HTMLElement>('[data-thumb]')];
-    // a cinerama's side screens queue their own pictures (src/ui/cinerama.ts): keep them too
-    const screens = [...document.querySelectorAll<HTMLElement>('[data-cinerama-thumb]')];
-    thumbs?.keep(new Set([...cards.map((el) => el.dataset.thumb ?? ''),
-      ...screens.map((el) => el.dataset.cineramaThumb ?? '')]));
+    thumbs?.keep(new Set(cards.map((el) => el.dataset.thumb ?? '')));
     cards.forEach((el) => thumbObserver?.observe(el));
   },
-  queueThumb(id: string, first = false) {
+  queueThumb(id: string) {
     if (this.thumbs[id]) return;
     const cached = cacheGet(`${THUMB_CACHE}:${this.theme}:${id}`);
     if (cached) { this.thumbs[id] = cached; return; }
-    thumbs?.add(id, first);
+    thumbs?.add(id);
   },
   async renderThumb(id: string, signal: AbortSignal) {
     const p = await loadPlate(id);
@@ -1323,25 +1332,19 @@ declare global {
   interface Window { Alpine: typeof Alpine }
 }
 
-// the cinerama (src/ui/cinerama.ts, ADR 0023): the landing's and each node page's strip of live
-// screens. The instance lives in this closure, never in Alpine's reactive data; markup passes
-// the page's slides, thumbnails, theme and thumbnail queue through `sync` (x-effect)
-Alpine.data('cinerama', () => {
-  let c: Cinerama | null = null;
-  return {
-    init(this: { $el: HTMLElement }) {
-      c = new Cinerama(this.$el, {
-        label: this.$el.dataset.cineramaLabel ?? 'Live plates',
-        autoplay: this.$el.dataset.cineramaAutoplay === 'true',
-      }, { load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, paused: reducedMotion });
-    },
-    sync(state: CineramaState) { c?.sync(state); },
-    destroy() {
-      c?.close();
-      c = null;
-    },
-  };
-});
+// the landing's wing gallery (src/ui/wing-gallery.ts, ADR 0029): the instance lives in this
+// closure and in `wingGallery`, never in Alpine's reactive data
+Alpine.data('wingGallery', () => ({
+  init(this: { $el: HTMLElement }) {
+    wingGallery = new WingGallery(this.$el, {
+      load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, theme: currentTheme, reducedMotion,
+    });
+  },
+  destroy() {
+    wingGallery?.close();
+    wingGallery = null;
+  },
+}));
 
 window.Alpine = Alpine;
 Alpine.start();

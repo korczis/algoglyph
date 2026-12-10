@@ -17,7 +17,9 @@ afterEach(() => { for (const t of trees.splice(0)) rmSync(t, { recursive: true, 
 function errorsAfter(edit: (root: string) => void): string[] {
   const root = mkdtempSync(join(tmpdir(), 'algoglyph-maturity-'));
   trees.push(root);
+  // the catalogue: catalogue/ and the entries in the algorithms' folders (ADR 0021)
   cpSync('catalogue', join(root, 'catalogue'), { recursive: true });
+  cpSync('algorithms', join(root, 'algorithms'), { recursive: true });
   edit(root);
   return loadCatalogue(root, { code: false }).errors;
 }
@@ -70,6 +72,7 @@ describe('the documented-wing gate', () => {
     const root = mkdtempSync(join(tmpdir(), 'algoglyph-maturity-'));
     trees.push(root);
     cpSync('catalogue', join(root, 'catalogue'), { recursive: true });
+    cpSync('algorithms', join(root, 'algorithms'), { recursive: true });
     stripThirdPiece(root, 'towers-of-hanoi');
     const { head } = splitFrontMatter(readFileSync(join(root, 'catalogue', 'entries', 'towers-of-hanoi.md'), 'utf8'));
     const fm = parse(head) as Record<string, unknown>;

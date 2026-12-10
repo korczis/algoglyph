@@ -310,7 +310,9 @@ describe('derived and linked', () => {
 
   it('every plate a step links to is a live entry of the catalogue', () => {
     for (const s of cat.steps.filter((x) => x.plate)) {
-      const file = `catalogue/entries/${s.plate}.md`;
+      // its own folder's README (ADR 0021), else its file in catalogue/entries
+      const folder = `algorithms/${s.plate}/README.md`;
+      const file = existsSync(folder) ? folder : `catalogue/entries/${s.plate}.md`;
       expect(existsSync(file), file).toBe(true);
       expect(readFileSync(file, 'utf8')).toMatch(/^status: live$/m);
     }

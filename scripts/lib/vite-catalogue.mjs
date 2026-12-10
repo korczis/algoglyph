@@ -37,7 +37,7 @@ export function catalogue() {
     },
     configureServer(server) {
       // a new or removed entry, plate or kernel changes the model: reload it
-      const dirs = ['catalogue', 'src/plates', 'src/kernels'].map((d) => join(root, d));
+      const dirs = ['catalogue', 'algorithms', 'src/plates', 'src/kernels'].map((d) => join(root, d));
       const touch = (file) => {
         if (!dirs.some((d) => file.startsWith(d))) return;
         const mod = server.moduleGraph.getModuleById(RESOLVED);
@@ -47,7 +47,8 @@ export function catalogue() {
       server.watcher.add(dirs);
       server.watcher.on('add', touch);
       server.watcher.on('unlink', touch);
-      server.watcher.on('change', (f) => { if (f.startsWith(dirs[0])) touch(f); });
+      // an entry's text: catalogue/, or a folder's README.md (ADR 0021)
+      server.watcher.on('change', (f) => { if (f.startsWith(dirs[0]) || (f.startsWith(dirs[1]) && f.endsWith('README.md'))) touch(f); });
     },
   };
 }

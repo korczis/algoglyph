@@ -170,12 +170,14 @@ describe('the claims instrument', () => {
 
 describe('the claims schema', () => {
   const trees: string[] = [];
-  afterAll(() => { for (const t of trees) rmSync(t, { recursive: true, force: true }); });
+  afterAll(() => { for (const t of trees) rmSync(t, { recursive: true, force: true }); }, 60_000);
   /** Errors of a private copy of catalogue/ whose bootstrap-ci entry carries `claims` (YAML). */
   function errorsWith(claimsYaml: string): string[] {
     const root = mkdtempSync(join(tmpdir(), 'algoglyph-claims-'));
     trees.push(root);
     cpSync('catalogue', join(root, 'catalogue'), { recursive: true });
+    // entries moved into their folders (ADR 0021) are part of the catalogue too
+    cpSync('algorithms', join(root, 'algorithms'), { recursive: true });
     const file = join(root, 'catalogue', 'entries', 'bootstrap-ci.md');
     const text = readFileSync(file, 'utf8').replace(/\nclaims:\n(?: {2}.*\n)+/, '\n');
     writeFileSync(file, text.replace(/\n---\n/, `\n${claimsYaml}---\n`));

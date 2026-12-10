@@ -1,29 +1,141 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:3c79f3e9aac92f85eef7a665907daa2a3cc1b89047ab591b5cfa5f0f580ab103
-contract_version: 1
-digest: sha256:3587a1d2f2887288366fb3ed91fb6780c0e52527a1731763f5c99d94767277ab
-entry: topological-sort
-id: algoglyph.topological-sort
-params:
-- edges
-- vertices
-source: algorithm.rhai
-summary: 'Order the vertices of a directed acyclic graph so that every edge points forward: run a depth-first search from every vertex not yet visited and take the reverse of the order in which the vertices finish.'
+id: topological-sort
 title: Topological sort
-views:
-- readouts
-- table
-- chart
-- chart
+taxonomy: graphs/digraphs
+status: live
+engine: graph
+sources:
+  - id: sedgewick-aic
+    ref: "Part 5: Graph Algorithms"
+tags:
+  - dag
+  - topological order
+  - dfs
+complexity: "O(V + E)"
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  objectives:
+    - Put every edge pointing forward by taking the reverse postorder of a DFS.
+    - Watch the vertices take their place in the final order as they finish, the last places filling first, since a vertex finishes only after everything it points to.
+    - Find the root of the last search in place 0, with every edge running from an earlier place to a later one.
+  prerequisites:
+    - depth-first-search
+algorithm:
+  paradigm: search
+bounds:
+  model: "edges examined: each vertex's out-edges scanned once by the searches"
+  best: "m on every input"
+  worst: "m on every input"
+data:
+  - id: edges
+    title: Your edges (from, to, weight)
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: from, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: to, unit: id, min: -1.0e12, max: 1.0e12 }
+      - { key: weight, unit: '1', min: -1.0e12, max: 1.0e12 }
+    rows: { min: 1, max: 3000 }
+    bytes: 131072
+    replaces: shape
+    ignores: [n]
+    url_bytes: 1800
+    note: 'Each row is an edge from its from vertex to its to vertex, which must come after it. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 300 of them; edges to ids past the first 300 are left out and the Input readout says how many. The weight column is read but not used: this algorithm looks only at which vertices are joined. The Order readout lists vertex numbers. A table with a directed cycle has no topological order: the search still finishes, and Edges pointing backward counts the edges the order cannot put forward (none on a DAG; a self-loop is not counted, though no order puts it forward either). Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.'
+claims:
+  - id: no-edge-points-backward
+    statement: >-
+      A vertex finishes only after everything it points to, and the k-th to finish takes place
+      n − 1 − k, so on a DAG every edge runs from an earlier place to a later one: the edges
+      pointing backward are 0, exactly.
+    readout: Edges pointing backward
+    expect: { value: 0 }
+  - id: no-edge-points-backward-at-300
+    statement: >-
+      On the layered DAG of 300 vertices, the most the plate takes, no edge points backward
+      either, 0, exactly.
+    readout: Edges pointing backward
+    expect: { value: 0 }
+    setup:
+      params: { n: 300 }
+  - id: no-edge-points-backward-on-the-signed-dag
+    statement: >-
+      The signed DAG is acyclic as well, so no edge points backward in its order, 0, exactly.
+    readout: Edges pointing backward
+    expect: { value: 0 }
+    setup:
+      params: { shape: signed-dag }
+  - id: no-edge-points-backward-on-the-reasoning-graph
+    statement: >-
+      The reasoning graph's edges all point up a tier, so it is acyclic and no edge points
+      backward in its order, 0, exactly.
+    readout: Edges pointing backward
+    expect: { value: 0 }
+    setup:
+      params: { shape: reasoning }
+  - id: every-vertex-placed
+    statement: >-
+      Each vertex finishes once and takes one place, so the vertices placed equal the Graph
+      readout's vertex count, exactly.
+    readout: Placed
+    expect: { against: Graph, tolerance: 0 }
+  - id: every-edge-scanned-once
+    statement: >-
+      The searches scan every vertex's out-edges once, so the edges examined equal the Graph
+      readout's edge count (its second number), exactly.
+    readout: Edges examined
+    expect: { against: Graph, against_number: 2, tolerance: 0 }
+  - id: every-edge-scanned-once-at-300
+    statement: >-
+      At 300 vertices the edges examined equal the edge count as well, exactly.
+    readout: Edges examined
+    expect: { against: Graph, against_number: 2, tolerance: 0 }
+    setup:
+      params: { n: 300 }
+  - id: last-root-takes-place-0
+    statement: >-
+      A search starts at each vertex that no smaller-numbered vertex reaches, in order, and the
+      last one to start finishes last: on the default DAG a breadth-first search from every vertex
+      finds that vertex 1 is the last such (algorithms/topological-sort/tests/topological-sort-readouts.test.ts), so the order
+      begins with 1, exactly.
+    readout: Order
+    expect: { value: 1 }
+  - id: last-root-takes-place-0-at-seed-7
+    statement: >-
+      At seed 7 the last vertex no smaller-numbered vertex reaches is again vertex 1, so the order
+      begins with 1, exactly.
+    readout: Order
+    expect: { value: 1 }
+    setup:
+      seed: 7
+  - id: a-cycle-points-some-edge-backward
+    statement: >-
+      On the directed input with cycles no order puts every edge forward: of the vertices on a
+      cycle, whichever comes last has an edge back to an earlier one. The breadth-first search
+      from every vertex in the test finds a cycle in this input, so the count is above 0, a hard
+      bound.
+    readout: Edges pointing backward
+    expect: { above: 0 }
+    setup:
+      params: { shape: digraph }
+  - id: a-cycle-points-some-edge-backward-at-seed-7
+    statement: >-
+      On the cyclic input seed 7 draws the test finds a cycle as well, and some edge points
+      backward: above 0.
+    readout: Edges pointing backward
+    expect: { above: 0 }
+    setup:
+      params: { shape: digraph }
+      seed: 7
 ---
 
-# Topological sort
+Reverse postorder of a DFS puts every edge pointing forward.
 
-Order the vertices of a directed acyclic graph so that every edge points forward: run a depth-first search from every vertex not yet visited and take the reverse of the order in which the vertices finish.
+Vertices are coloured by their place in the final order as they finish. A vertex finishes only after everything it points to, so the last places fill first, and the root of the last search finishes last and takes place 0. Every edge then runs from an earlier place to a later one.
 
-A vertex finishes only after everything it points to, and the k-th to finish takes place n − 1 − k, so the last places fill first and the root of the last search takes place 0. Each row of `events` is one vertex entered or finished, with its depth and, on finishing, its place; the searches start from the vertices in increasing order and follow each vertex's edges in the order they are listed, so every edge is examined once. An edge to a vertex still on the search's path closes a cycle: then there is no topological order, the search stops and `cycle` lists that cycle's vertices in edge order. `backward` counts the edges that point backward in the order: 0 on every acyclic graph.
+The last input, a directed graph with cycles, has no such order: whichever vertex of a cycle comes last points back to an earlier one, and the readouts count the edges pointing backward.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -72,3 +184,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `topological_sort(#{ … })` or `invoke("algoglyph.topological-sort", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.topological-sort/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_topological-sort` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

@@ -1,0 +1,69 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "floyd-warshall"
+title = "Floyd–Warshall"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/shortest-paths"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+cases = false
+contract = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.floyd-warshall"
+tool = "algoglyph_floyd-warshall"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/floyd-warshall/algorithm.rhai"
+digest = "sha256:9d75ad270ad7dde38d30fafa402b80480107478958bc44017c6d85d5cae88527"
+contract_digest = "sha256:5b5d1c7bf6ca180ede040fc833b5b6b7ef0708f5688e8af4ace5babf3f48e3b5"
+check = true
+
+[[capability.params]]
+default = [[0, 1, 3], [0, 2, 8], [0, 4, -4], [1, 3, 1], [1, 4, 7], [2, 1, 4], [3, 0, 2], [3, 2, -5], [4, 3, 6]]
+help = "directed edges [from, to, weight], |weight| ≤ 1,000,000"
+label = "Edges"
+max_items = 1600
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 5
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 40
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["finite_pairs", "negative_cycle", "rounds", "vertices"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["improved", "round", "via"]
+key = "by_round"
+kind = "table"
+
+[[capability.views]]
+key = "dist"
+kind = "grid"
+
+[[capability.views]]
+key = "improved_by_round"
+kind = "chart"
