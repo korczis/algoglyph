@@ -152,8 +152,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     controls.replaceChildren();
     fields.length = 0;
     for (const [name, v] of Object.entries(example)) {
-      // a list of numbers is typed comma separated; any other list or record is typed as JSON
-      const isList = Array.isArray(v) && v.every((x) => typeof x === 'number');
+      const isList = Array.isArray(v);
       const id = `contract-in-${name}`;
       const field = h('input', {
         id, class: INPUT, 'data-contract-input': name, type: typeof v === 'number' ? 'number' : 'text',
@@ -164,11 +163,11 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
         if (isList) return field.value.trim() === '' ? [] : field.value.split(',').map((s) => (s.trim() === '' ? Number.NaN : Number(s)));
         try { return JSON.parse(field.value); } catch { return field.value; }
       };
-      const set = (x: unknown) => { field.value = isList && Array.isArray(x) ? x.join(', ') : typeof x === 'object' ? JSON.stringify(x) : String(x); };
+      const set = (x: unknown) => { field.value = Array.isArray(x) ? x.join(', ') : typeof x === 'object' ? JSON.stringify(x) : String(x); };
       set(v);
       field.addEventListener('input', () => { input = readInput(); onInputChanged(); });
       fields.push({ name, read, set });
-      controls.append(h('label', { class: `${Array.isArray(v) ? 'col-span-2' : ''} text-xs text-gray-600 dark:text-gray-400`, for: id }, name, field));
+      controls.append(h('label', { class: `${isList ? 'col-span-2' : ''} text-xs text-gray-600 dark:text-gray-400`, for: id }, name, field));
     }
     input = readInput();
     inputText = JSON.stringify(input);
