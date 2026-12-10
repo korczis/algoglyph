@@ -1734,7 +1734,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:5e6739898d7a7f2d5d95fe641df2285cdff012f583780e46584e1854823aa968",
+        "contract_digest": "sha256:03d17cb88ef6765ec9f2cebfbaf47d3ee1fe683bb893a75f9ee4a93502f04628",
         "origin": {
           "check": true,
           "digest": "sha256:3b19dff0112b10c2e1fa7174a518e2e8d89668d1d285837a8e723c686247137a",
@@ -1913,28 +1913,49 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "aux_writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "height": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "rotations": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1962,7 +1983,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:dbb5afaf680339331ea4105d0fbdab0548950e3749ee05f53c8354de81fef00d",
+        "contract_digest": "sha256:7adb325cc42b2672751bc29c51c7d98825403626911cc7206befd49a35ad4d21",
         "origin": {
           "check": true,
           "digest": "sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468",
@@ -2202,28 +2223,46 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "closed_form_mean": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "events": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "mean": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "mean_by_step": {
             "items": {
-              "type": "number"
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "type": "array"
           },
           "posterior": {
             "items": {
-              "type": "number"
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "type": "array"
           },
           "seen": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2250,7 +2289,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:ab4c5467df651a0dc93e4b320b9c4302330836924a7e606b3b9d3583d194631d",
+        "contract_digest": "sha256:b1ae2f22e456255091794bfa9a6d5d1deeba06935a0aff4b22f5d8218e203486",
         "origin": {
           "check": true,
           "digest": "sha256:e4ddcd8202e75b139c85581866266f9a79cb8ec7e825ec0cdc5092e6d65af182",
@@ -2697,16 +2736,28 @@
             "items": {
               "properties": {
                 "decrease": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "reached": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "relaxed": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "round": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -2725,36 +2776,60 @@
           },
           "decrease_by_round": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "dist": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "edge_checks": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "parent": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "reached": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "relaxations": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "rounds": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "status": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2785,7 +2860,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:708223d5e5ee8cec7792bbceece8df4db79b36b22290adb9de5bc9cabc995d1f",
+        "contract_digest": "sha256:019fa535049133d0ac52b64d6caa84ef039d4847e22ae6a21220c139f49e65c8",
         "origin": {
           "check": true,
           "digest": "sha256:b0d32c217162079367acd72a0d2b2005378f64143e750f9f9307f2d619e2b902",
@@ -2962,22 +3037,37 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "shifts": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -3003,7 +3093,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f6d2b05af35eed7f5976d6a5345dfd9d75771a9bd5f7fd1bfde3c0208b9eac74",
+        "contract_digest": "sha256:bcba59db3b6335d68c53182dc7dd11ca717c58d79ead9e49a98c9a513960fe56",
         "origin": {
           "check": true,
           "digest": "sha256:caaa4bf8ad669edf224f7448862b7215d39691ec666f6e4bc2cfce5c44b326f5",
@@ -3208,40 +3298,73 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "bound": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "found": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "index": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "probes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "steps": {
             "items": {
               "properties": {
                 "hi": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "lo": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "mid": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "probe": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "value": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "went": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -3281,7 +3404,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:bc867fce1febe1345ab428afc50da291d32af5d2d01f1627a8e049a5f0b31742",
+        "contract_digest": "sha256:f51492c104c2231d7ca3f37f497a61d76fc5a174dca499a72382882928650830",
         "origin": {
           "check": true,
           "digest": "sha256:7a9e6501423868fe8944229497932658dfb7745acc195cb512bf2debbf0759f7",
@@ -3620,12 +3743,18 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "cost": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "distances": {
             "items": {
               "items": {
-                "type": "integer"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "type": "array"
             },
@@ -3634,17 +3763,26 @@
           "path": {
             "items": {
               "items": {
-                "type": "integer"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "type": "array"
             },
             "type": "array"
           },
           "processed": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "status": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -3670,7 +3808,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:2de7ea1208cd537ac4bd6cc40b8eb85da841cb7b1b7ec5943c459a86b045095a",
+        "contract_digest": "sha256:1ce3b0f42476413f09f19b14416664843d2b4f096bb4fe7fdd3dedbbfc5e7b23",
         "origin": {
           "check": true,
           "digest": "sha256:dd78b2a381e90d366426d9cf30809f3012514593c25b016c253e6b7425f069b9",
@@ -3848,25 +3986,43 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "passes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -3893,7 +4049,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:ca9c862c97d862ff685079f47601bf199e2f19a334c2c2d4e5f822e636e5cc3e",
+        "contract_digest": "sha256:a019e650208d0f2e5ee0dd8f4c5d7562c0ff4666c18efcbae9413fb240edf729",
         "origin": {
           "check": true,
           "digest": "sha256:dffda72158b201fa7cdde92494080e7f4d19946d131b26b68edac073cad09c71",
@@ -4071,25 +4227,43 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "aux_writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "widest_queue": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -4116,7 +4290,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:dae88d909d81ee368ec19017c3b111ae5b02947b506dd66ccf252b25b59bbf9a",
+        "contract_digest": "sha256:36836ccf34a3de44312c10c128b73aea2159d008f9869066b0398a67a2cca4e2",
         "origin": {
           "check": true,
           "digest": "sha256:ae9ab2118f67d1153389f6b157dc19fc64319a0612f56e1700f0f546ca0abcee",
@@ -4294,25 +4468,43 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "sweeps": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -4339,7 +4531,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f445d04c9ace9654bcdf91a52bb646b8c7fa351b1a6563f7ea9c7bd5cd13f4dc",
+        "contract_digest": "sha256:685713447a57417ae1eacb8bff08b1c3ccf59982146e653392911d8eba538efe",
         "origin": {
           "check": true,
           "digest": "sha256:21bf109325e91a14a53f4331b18e7d7cf76efa5ba4428f9b4d5c8b38eb24200f",
@@ -4521,31 +4713,52 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "gaps": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "passes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -4573,7 +4786,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:d79a90cffa11f7e1d0a70b48b188957176f1dceb4ca43dfe4552617ae04d244b",
+        "contract_digest": "sha256:6bbaa1fb56c70a4accb0e081a631c84822c39e0ef704996afbfc45e5acecf955",
         "origin": {
           "check": true,
           "digest": "sha256:9251366deabd35d02c24653e0ab7aab086bc514d4712901574e4f9763829638f",
@@ -4788,34 +5001,58 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "array_writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "aux_writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "counts": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "placed": {
             "items": {
               "properties": {
                 "from": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "key": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "to": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -4829,13 +5066,19 @@
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "starts": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           }
@@ -4866,7 +5109,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:27f819745fab966dee5714218f8238a95eea43eabd20afa93b0b43ce66834198",
+        "contract_digest": "sha256:059eea4ec4faf725aa088d3805c448873ad061b15960f1e834eba90711549678",
         "origin": {
           "check": true,
           "digest": "sha256:b8a30e6f4eeee7877beb84eaeba631e623b50466efe8137ca3136438f655af6f",
@@ -5043,22 +5286,37 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "cycles": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -5084,7 +5342,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:2c854d2203e6dbb47af875a78c3e2af64209eb19e105561d1b129f071b22e821",
+        "contract_digest": "sha256:d02411c1348dbddb8c3e1c8106eee02d255a9e5a8378d552f5433f19e8d73529",
         "origin": {
           "check": true,
           "digest": "sha256:bcc978f2118bd9e97c7e636b86d7c883adbf53895ac99082ff9e3669eb99a7db",
@@ -5262,25 +5520,43 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "passes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -5307,7 +5583,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263",
+        "contract_digest": "sha256:231bde912f8c855e2bd2f7120aee481facc8bd33795e85a7e3f3af4601d4dbe2",
         "origin": {
           "check": true,
           "digest": "sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1",
@@ -5488,25 +5764,43 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "divisions": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "gcd": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "steps": {
             "items": {
               "properties": {
                 "a": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "b": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "q": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "r": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -5541,7 +5835,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:41cc4e759ff343e51fa16fa9e5c7faac37c41ca04588dd4952688fae41d5811b",
+        "contract_digest": "sha256:be3c1d0edc642fb51eb9ee598d7f0915007b8b2c9e56d660ba2b4e18d1fd662a",
         "origin": {
           "check": true,
           "digest": "sha256:5927cd98305c50098ee05b1d972c01e030ffb34f63c5b0f7fba52c96b8210bff",
@@ -5718,22 +6012,37 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -5759,7 +6068,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:5b5d1c7bf6ca180ede040fc833b5b6b7ef0708f5688e8af4ace5babf3f48e3b5",
+        "contract_digest": "sha256:b9d63bb1d1b20641c93a1e32936034ac35c280e7cee5727ba24dacefd4699ea0",
         "origin": {
           "check": true,
           "digest": "sha256:9d75ad270ad7dde38d30fafa402b80480107478958bc44017c6d85d5cae88527",
@@ -6039,13 +6348,22 @@
             "items": {
               "properties": {
                 "improved": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "round": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "via": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -6060,29 +6378,47 @@
           "dist": {
             "items": {
               "items": {
-                "type": "integer"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "type": "array"
             },
             "type": "array"
           },
           "finite_pairs": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "improved_by_round": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "negative_cycle": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "rounds": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "vertices": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6110,7 +6446,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:4e3f66fbed08c87d08467b7f4d84b77e909abf1fe7529bbf3433e4b9b905ba41",
+        "contract_digest": "sha256:1fbd424eb884963f48a2aed55d12836d0ac74bc8dcc729417f7905829d6d9d63",
         "origin": {
           "check": true,
           "digest": "sha256:7962471a1dbdf4374d4fe14aa00c8cdec81b2f6efc78cfac956861479c342908",
@@ -6287,22 +6623,37 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6328,7 +6679,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:d8a070ac01e21e729580832e157bb2f7c92b2e5e7b4af5419768cb234703bb08",
+        "contract_digest": "sha256:4bd8cd70972233345fac3867cb9e12958422b082c13307b6782742f7bd5391a6",
         "origin": {
           "check": true,
           "digest": "sha256:178ad1e1354f39c50de7fc0c97a54edb6ad652132247742c25191e3c8a88d6a1",
@@ -6521,29 +6872,50 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "build_comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "build_exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "heap": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
@@ -6551,16 +6923,28 @@
             "items": {
               "properties": {
                 "comparisons": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "exchanges": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "heap_size": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "removed": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -6574,7 +6958,10 @@
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6604,7 +6991,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:9b9048543e172dff81f6cc7376d3066f656a3fc06fe2bd1436dfcb47354bf487",
+        "contract_digest": "sha256:820951821cc8c0e4f99cb1da0e683058de4afc49dbb99e52a890634fc344ee8d",
         "origin": {
           "check": true,
           "digest": "sha256:7b875ff0c35d7339e386282921e6176aa62d247492ab943967ebf168d8476951",
@@ -6788,17 +7175,29 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "shifts": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
@@ -6806,19 +7205,34 @@
             "items": {
               "properties": {
                 "comparisons": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "key": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "shifts": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "slot": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "step": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -6833,7 +7247,10 @@
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6860,7 +7277,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:5def94d132b43300139a7e1fb2a8b2ed1a4d90e4b7e911075495eef1b25ca1a8",
+        "contract_digest": "sha256:7134a860b916e5c9f90b3c143d47ebff3413e8628b92d96918cf521413b634ae",
         "origin": {
           "check": true,
           "digest": "sha256:94a015733866b228fb5bcc8ab9d49c6748fa2d4b908dbb105af48d6fdd7ae314",
@@ -7034,46 +7451,79 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "count": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "m": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "matches": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "pi": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "prefix_comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "search_comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "slides": {
             "items": {
               "properties": {
                 "at": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "kept": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "matched": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -7113,7 +7563,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:214c80d95d72348d81810a02b308e3c927dbaff8982817e6f78e08ea633dddc9",
+        "contract_digest": "sha256:f2cf779d4748d5f4e0de2765f56b9877f5ee66b57f500b3bf7acf0e28c63dc9a",
         "origin": {
           "check": true,
           "digest": "sha256:cf657de741e11489311670f7303301a4f03968ab15ff2c6ecae4af5837c60371",
@@ -7291,25 +7741,43 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "aux_writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "rebalances": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -7336,7 +7804,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:58b719c2099d952ea9608d68969d048fa9e95954ef4c8e168d173fe40e9f4bd8",
+        "contract_digest": "sha256:8c90d78ee2a53eb74ccc048fb5d8ec4706ce6e64c23c96ae49660b7c6f85872e",
         "origin": {
           "check": true,
           "digest": "sha256:be234a564c75e0040914ff1bb8f50572db038e163b9b774f5d81e9bdc40e84c5",
@@ -7499,21 +7967,36 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "cells": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "lcs": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "length": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "matching_cells": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "path": {
             "items": {
               "items": {
-                "type": "integer"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "type": "array"
             },
@@ -7522,7 +8005,10 @@
           "table": {
             "items": {
               "items": {
-                "type": "integer"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "type": "array"
             },
@@ -7553,7 +8039,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:c7fde207de044ad142b8936d7e623259d7e143c7a90ff916e2adb85080527723",
+        "contract_digest": "sha256:3d664300ce5e7f4951c17d20bfce6788d4e147c0e5162dc80e77205b0b7bc6c8",
         "origin": {
           "check": true,
           "digest": "sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a",
@@ -7714,12 +8200,18 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "backtracks": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "board": {
             "items": {
               "items": {
-                "type": "integer"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "type": "array"
             },
@@ -7727,36 +8219,57 @@
           },
           "first": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "placed_by_row": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "placed_on": {
             "items": {
               "items": {
-                "type": "integer"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "type": "array"
             },
             "type": "array"
           },
           "placements": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "solutions": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "tries": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -7786,7 +8299,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f43b4862df15401b07e9531940b6678a5ea50c309f7da44dcf1013eedde8c7fd",
+        "contract_digest": "sha256:181a5d7c5ed7d27771d39dc8634caa68323299f34be5b90167a47710dd3d3e48",
         "origin": {
           "check": true,
           "digest": "sha256:f4354f02d828f73b778e1b3d05cc2efbeca48a5bd146e08d982c72bae6f6b76d",
@@ -7965,28 +8478,49 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "last_exchange_round": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "rounds": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -8014,7 +8548,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:1a66a35926c227cc9d790986976a26b24c0a126d02b0d492bb7b79dc0402b67e",
+        "contract_digest": "sha256:ca81327bd2dac0dbc51c8fe1598dcbd88870a4a6ef85083735eeedd9ad9fcf81",
         "origin": {
           "check": true,
           "digest": "sha256:d89bbea5b1a7ee4125d6ead646bc4095e75fd0907e9edc7e78ad5402c0db92a0",
@@ -8191,22 +8725,37 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "pairs": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -8232,7 +8781,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f4517fde550407b0bcb0482402d46a3043ed8002813a068e305558bf327a1850",
+        "contract_digest": "sha256:854e574c3dfbd8d9f4ab2c7e60becd040bd0b15e19292929d03cf1c4f2a8cd93",
         "origin": {
           "check": true,
           "digest": "sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e",
@@ -8422,23 +8971,41 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "max_pending": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "partitions": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
@@ -8446,22 +9013,40 @@
             "items": {
               "properties": {
                 "at": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "comparisons": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "exchanges": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "hi": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "lo": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "pivot": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -8502,7 +9087,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:e16a926da1a4c8b653582dbec21061eab90275f61a1e89ae38f82d4d0e964848",
+        "contract_digest": "sha256:f22f1a31d67bd6b4b33de1dd9bdc7ae02a9eebbd71ed28ed2d5ba27b36d5a53e",
         "origin": {
           "check": true,
           "digest": "sha256:d0855e441e1230eba0b395f25d41e006b03273a24cfe360cbd7c28dc753df897",
@@ -8711,31 +9296,55 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "count": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "hash_hits": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "hash_updates": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "hits": {
             "items": {
               "properties": {
                 "at": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "comparisons": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "hash": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "matched": {
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -8749,26 +9358,44 @@
             "type": "array"
           },
           "m": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "matches": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "pattern_hash": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "spurious": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "window_hashes": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           }
@@ -8802,7 +9429,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:9221e7d4c10e6a4934401c409699437c2a4df0236e18c0faad6ea1de4c460c71",
+        "contract_digest": "sha256:d72137f014825cad5cbb5fddacbc549314387b1b45cb3485a652c9424c6c2995",
         "origin": {
           "check": true,
           "digest": "sha256:af15419cac5bcc15b3fc5739bb39b9db6239448953f32770eec0a376b27010e7",
@@ -8979,22 +9606,37 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -9020,7 +9662,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:3d5ddc6082531ca799326736af1b3f4b58dc1b1c69da4ddf5f3b142f66ec3b6c",
+        "contract_digest": "sha256:6645fa6ccb876dffbf09e0915e4f6a4e3e143a4bbdfef27458c887f0d5633ddd",
         "origin": {
           "check": true,
           "digest": "sha256:0f0fd63bcfc86d5109f297cbd18ede3fa28a2be8c3565408f905dfd4a5739b81",
@@ -9198,25 +9840,43 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exchanges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "passes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -9243,7 +9903,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:51ec396305d2fc7038a08df2a3e470e4103f73df9b4cc32f954d3999e9f39801",
+        "contract_digest": "sha256:f40796bb62ec4cc44cddf3a0e68f217396c176984c865e883adf5f3f09ecf005",
         "origin": {
           "check": true,
           "digest": "sha256:2ca17f67e48699b502026f405044b90564f08a283dad7151b41afa05a88775f0",
@@ -9424,28 +10084,46 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "gaps": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "shifts": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -9472,7 +10150,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:3987fb7407499f2bc3ea7fb730794ded873c1e0080c2c395e19d191392a15bd5",
+        "contract_digest": "sha256:7189c9814839f16ec512a6fe03c9d9816b958512b1347b918bb6f638b0c93b58",
         "origin": {
           "check": true,
           "digest": "sha256:810381efa62fdba22bb5df7a5200b65b758d50e59d5539213001b86118f96041",
@@ -9653,28 +10331,46 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "gaps": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "shifts": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -9701,7 +10397,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:690acb345a5cf3f2c879fbaed47203ef976740c511f1fc962fba555a5e0373db",
+        "contract_digest": "sha256:2fb24fb50afd3b11db52f83e616a6aba5de71cbe200447f1a2b1273e26eb5683",
         "origin": {
           "check": true,
           "digest": "sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931",
@@ -9862,10 +10558,16 @@
             "items": {
               "properties": {
                 "crossed": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "prime": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -9877,20 +10579,32 @@
             "type": "array"
           },
           "count": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "crossings": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "pi": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "primes": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           }
@@ -9918,7 +10632,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6",
+        "contract_digest": "sha256:3061bd183542a63534aa7007eb1f6327c92ca1785f25979bd7b09ba0c06c114f",
         "origin": {
           "check": true,
           "digest": "sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098",
@@ -10108,19 +10822,31 @@
             "items": {
               "properties": {
                 "algorithm": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "comparisons": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "sorted": {
                   "items": {
-                    "type": "integer"
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   },
                   "type": "array"
                 },
                 "writes": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -10134,7 +10860,10 @@
             "type": "array"
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -10157,7 +10886,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:3c79f3e9aac92f85eef7a665907daa2a3cc1b89047ab591b5cfa5f0f580ab103",
+        "contract_digest": "sha256:aec99f1edf60fc43b5e8a4a7888320195d17ea226b6af75ed0656a047411830d",
         "origin": {
           "check": true,
           "digest": "sha256:3587a1d2f2887288366fb3ed91fb6780c0e52527a1731763f5c99d94767277ab",
@@ -10467,35 +11196,59 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "acyclic": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "backward": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "cycle": {
             "items": {},
             "type": "array"
           },
           "edges": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "edges_examined": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "events": {
             "items": {
               "properties": {
                 "depth": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "event": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "place": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "vertex": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -10510,21 +11263,33 @@
           },
           "order": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "place": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "searches": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "vertices": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -10555,7 +11320,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:82bacb4be4d7fad0cee00c3670f8aeab68a8da96b0377335644c726672ffb3ea",
+        "contract_digest": "sha256:0c56a0d5501564d3d8fe95de34cce07e54bac9dece6379f82a4d4d8fa240ee10",
         "origin": {
           "check": true,
           "digest": "sha256:c89695552b9a43f2376d5a45dc84d71583e917ba33a822326c33b5a2d1b210a3",
@@ -10734,28 +11499,49 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "aux_writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "comparisons": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "left_shifts": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "n": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "right_shifts": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "sorted": {
             "items": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "type": "array"
           },
           "writes": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [

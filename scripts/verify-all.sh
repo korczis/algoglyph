@@ -28,6 +28,7 @@ cargo run --quiet --locked -p algoglyph-cli -- capabilities export --check
 cargo run --quiet --locked -p algoglyph-cli -- algorithms readme --check
 node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
 node examples/workflow/mcp-client.mjs target/debug/algoglyph
+node examples/output-schema/mcp-client.mjs target/debug/algoglyph
 
 step "typecheck"
 npx tsc --noEmit

@@ -184,6 +184,7 @@ mcp-e2e-real native='target/debug/algoglyph':
     until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
     node examples/pathfinding/mcp-client.mjs "{{native}}"
     node examples/workflow/mcp-client.mjs "{{native}}"
+    node examples/output-schema/mcp-client.mjs "{{native}}"
     AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native "{{native}}"
     AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native "{{native}}"
     AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native "{{native}}"
