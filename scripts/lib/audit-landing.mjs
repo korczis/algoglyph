@@ -101,7 +101,8 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
       const text = await cert.innerText();
       if (!text.includes(String(Object.keys(CERTIFIED).length))) fail(where, `the certified card says "${text.replace(/\s+/g, ' ')}", not ${Object.keys(CERTIFIED).length}`);
       const href = await cert.locator('a').first().getAttribute('href').catch(() => null);
-      if (!href?.endsWith('mcp-answers-certified.v1.md')) fail(where, `the certified card leads to ${href}, not the rule`);
+      // with the certified labs on the page the card leads to the first lab (ADR 0027), whose page links the rule
+      if (!/#\/\?cert=[a-z][a-z0-9-]*$/.test(href ?? '') && !href?.endsWith('mcp-answers-certified.v1.md')) fail(where, `the certified card leads to ${href}, not a lab or the rule`);
     }
     if (shots) await p.locator('[data-landing-hero]').screenshot({ path: `${shots}/landing-${theme}-${width}.png` });
 

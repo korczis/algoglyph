@@ -18,6 +18,10 @@ step "algorithm contracts (registry ids, derived README, cases, Lean, contract.j
 node scripts/contract.mjs
 node scripts/contract.mjs --negative-control
 
+step "algorithm inventory and migration ledger (derived, fresh; planted defects refused)"
+node scripts/inventory.mjs
+node scripts/inventory.mjs --negative-control
+
 step "bilingual docs (CS/EN complete, fingerprints fresh, links and examples real, derived pages current; planted defects refused)"
 node scripts/i18n.mjs
 node scripts/i18n.mjs --self-test
@@ -40,6 +44,8 @@ cargo run --quiet --locked -p algoglyph-cli -- algorithms readme --check
 node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
 node examples/workflow/mcp-client.mjs target/debug/algoglyph
 node examples/output-schema/mcp-client.mjs target/debug/algoglyph
+node scripts/mcp-contract.mjs target/debug/algoglyph
+node scripts/mcp-contract.mjs --negative-control
 
 step "typecheck"
 npx tsc --noEmit
@@ -70,6 +76,10 @@ else
   [ -n "${AUDIT_CHANNEL:-}" ] || npx playwright-core install chromium
   rm -rf coverage/v8
   AUDIT_COVERAGE=coverage/v8 node scripts/audit-ui.mjs
+  step "reference cases of every contracted package, certified in the browser (scripts/contract-cases-check.mjs)"
+  AUDIT_COVERAGE=coverage/v8 node scripts/contract-cases-check.mjs --dist dist
+  step "an algorithm graph code opened, checked and run in the browser (scripts/graph-route-check.mjs)"
+  node scripts/graph-route-check.mjs --dist dist
   step "every changed line of src/ ran in the browser gate (scripts/coverage.mjs)"
   node scripts/coverage.mjs --base "$(git merge-base origin/main HEAD)"
   step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"
@@ -83,6 +93,8 @@ else
   until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
   AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native target/debug/algoglyph || { kill $srv; exit 1; }
   kill $srv
+  step "certified labs evidence is current (scripts/lab-evidence.mjs --check, native server too)"
+  node scripts/lab-evidence.mjs --check --native target/debug/algoglyph
 fi
 
 if command -v majordomus >/dev/null 2>&1; then

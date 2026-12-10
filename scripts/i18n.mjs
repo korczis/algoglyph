@@ -11,7 +11,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ruleErrors } from './lib/contract.mjs';
-import { CODES, format, judge, ledger, optedIn, RULE_FILE, selfTest, write } from './lib/i18n.mjs';
+import { CODES, format, judge, ledger, optedIn, RULE_FILE, selfTest, sources, write } from './lib/i18n.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -29,7 +29,8 @@ export function main(args, root = ROOT, say = (m) => console.log(`i18n: ${m}`), 
     return 0;
   }
   if (args.includes('--self-test')) {
-    const id = ids[0];
+    // the planted defects need a package with every unit kind (a documented parameter): the first that has one
+    const id = ids.find((i) => [...sources(root, i).units.keys()].some((k) => k.startsWith('param.'))) ?? ids[0];
     if (!id) { cry('no opted-in package to plant a defect in'); return 1; }
     const results = selfTest(root, id);
     for (const r of results) say(`${r.refused ? 'ok     ' : 'FAILED '} ${r.name}`);

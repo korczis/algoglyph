@@ -60,11 +60,11 @@ donekonečna a cyklus skončí.
 
 | Pole | Typ |
 |---|---|
-| `bound` | integer,null |
-| `found` | boolean,null |
-| `index` | integer,null |
-| `n` | integer,null |
-| `probes` | integer,null |
+| `bound` | celé číslo |
+| `found` | ano, nebo ne |
+| `index` | celé číslo |
+| `n` | celé číslo |
+| `probes` | celé číslo |
 | `steps` | seznam záznamů (hi, lo, mid, probe, value, went) |
 
 ## Složitost
@@ -158,7 +158,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:4e53443cb1294e456e0b944d9caa75258d2e7f6218b045dd4a72e621b64d5ba2` |
+| Kontrakt | verze 2, `sha256:1786b445d3cefe07c37d03ca5dccd6585a167982eafd35a0d968f5c5898bf54f` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/binary-search/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

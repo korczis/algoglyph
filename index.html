@@ -438,6 +438,16 @@
               <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the architecture</a></p>
             </section>
 
+            <!-- The certified labs (ADR 0027, src/landing/labs): one component for every certified tool,
+                 driven by config/certified-labs.yaml; every number is the committed evidence
+                 (docs/evidence/certified-labs.json), regenerated and checked on every commit. Mounted
+                 when the section nears the viewport or a link (#/?cert=dijkstra) names a lab. -->
+            <section id="certified-labs" class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-label="Certified answers" data-landing-labs x-show="certLabs.length">
+              <div class="min-w-0" data-labs-host x-init="openCertLabs($el)">
+                <p class="text-gray-600 dark:text-gray-300">Loading the certified labs…</p>
+              </div>
+            </section>
+
             <!-- Proof: adapted from the Pro social-proof stats section; every number is derived
                  (src/landing/proof.ts: the catalogue, the build's test count, the build's commit) -->
             <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="how-title" data-landing-proof>
@@ -794,6 +804,19 @@
         <div id="mcp-host" data-mcp-host></div>
       </section>
 
+      <!-- The algorithm graph (src/contract/graph-page.ts, ADR 0032): a graph code, checked and run in the lab module -->
+      <section x-show="view === 'graph'" x-cloak aria-labelledby="graph-title" data-graph-page>
+        <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
+            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">Algorithm graph</span></div></li>
+          </ol>
+        </nav>
+        <h1 id="graph-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Algorithm graph</h1>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">A graph of typed algorithm nodes, opened from the code a link carries. Each node is derived from a package's capability and compiled contract; the graph is checked before it runs, and Run executes each package, unedited, in this browser. It is separate from the <a href="#/flow" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">flow editor</a>, whose nodes are catalogue kernels.</p>
+        <div id="graph-host" data-graph-host></div>
+      </section>
+
       <!-- A plate's code and docs (src/ide, ADR 0019): a full-viewport IDE over the plate's real sources -->
       <section x-show="view === 'ide'" x-cloak aria-labelledby="ide-heading" data-ide-page>
         <h1 id="ide-heading" class="sr-only" x-text="'Code and docs: ' + (view === 'ide' && currentId ? currentId : '')"></h1>
@@ -925,6 +948,12 @@
               </a>
             </template>
           </nav>
+          <p x-show="(view === 'plate' ? certForPlate(currentId) : view === 'lab' ? certForLab(currentId) : []).length" x-cloak class="flex flex-wrap items-center gap-2 mt-3 text-sm text-gray-700 dark:text-gray-300" data-certified-links>
+            <span class="font-medium text-gray-900 dark:text-white">Certified answers:</span>
+            <template x-for="l in (view === 'plate' ? certForPlate(currentId) : view === 'lab' ? certForLab(currentId) : [])" :key="'cert-' + l.id">
+              <a :href="certHref(l.id)" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400" :data-certified-link="l.id" x-text="l.title + ' (' + l.tool + ')'"></a>
+            </template>
+          </p>
         </div>
 
         <!-- A planned entry: what it will be, where it is filed, what it cites -->

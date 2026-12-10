@@ -30,8 +30,51 @@ pedagogy:
     - Explain why a bad pivot makes the comparisons quadratic.
   misconceptions:
     - Quicksort is always n log n; with this pivot rule sorted input is its worst case.
+    - The pivot ends where it started; it is swapped into the place its rank gives, between the two sides.
+    - Equal keys may be dropped or doubled by an exchange; the multiset of keys never changes.
+  exercises:
+  - id: lose-the-pivot
+    prompt: Break the final placement so the pivot is written back changed, then run it and read which property the independent oracle names.
+    input: { keys: [44, 75, 23, 43, 55, 12, 64, 77, 33, 18, 61, 50] }
+    mutations:
+    - { find: 'a[i] = v;', replace: 'a[i] = v + 1;' }
+    violates: [sorted-is-permutation]
+  - id: check-lies
+    prompt: The same broken placement with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [44, 75, 23, 43, 55, 12, 64, 77, 33, 18, 61, 50] }
+    mutations:
+    - { find: 'a[i] = v;', replace: 'a[i] = v + 1;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
   questions:
     - Why does sorting the smaller side first keep the stack small?
+contract:
+  version: 2
+  runtime:
+    mode: live
+  preconditions:
+  - { id: keys-are-integers-512, statement: 'keys is a list of at most 512 integers, the package''s declared limit.' }
+  oracle: quicksort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - agrees-with-counting-sort
+  - partition-rows-consistent
+  - comparisons-within-worst-case
+  trace:
+    path: steps
+    adapter: partition-rows
+  formal:
+    relation_to_rhai: none
+    scope: There is no Lean file for quicksort; nothing here is formally proved. The Rhai is conformance-tested by the independent oracle and the reference cases.
+  cases: cases.json
+  walk:
+    edit: { find: 'a[i] = v;', replace: 'a[i] = v + 1;' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Partition
+    lieViolates: [sorted-is-permutation]
 algorithm:
   paradigm: divide-and-conquer
   properties: { stable: false, in_place: true, comparison_based: true, deterministic: true, adaptive: false }

@@ -96,7 +96,7 @@ describe('broken variants: the oracle names the violated invariant', () => {
 describe('the properties, one by one, on a hand-made output', () => {
   const input = { keys: [1, 3, 5], key: 3 };
   const good = { n: 3, found: true, index: 1, probes: 1, bound: 2, steps: [{ probe: 1, lo: 0, hi: 2, mid: 1, value: 3, went: 'found' }] };
-  it('hold on a good output', () => { for (const [id, p] of Object.entries(PROPERTIES)) expect((p as { check: (a: unknown, b: unknown) => unknown }).check(input, good), id).toBeNull(); });
+  it('hold on a good output', () => { for (const [id, p] of Object.entries(PROPERTIES).filter(([k]) => props.includes(k))) expect((p as { check: (a: unknown, b: unknown) => unknown }).check(input, good), id).toBeNull(); });
   const bad: [string, Record<string, unknown>][] = [
     ['found-index-holds-key', { ...good, index: 2 }],
     ['found-index-holds-key', { ...good, index: 9 }],

@@ -22,6 +22,51 @@ pedagogy:
     - Apply Bayes' rule on a grid, multiplying every cell by the likelihood of what was seen and renormalising.
     - Check a grid posterior against the closed-form Beta(a + events, b + non-events).
     - See the prior's pull fade as evidence accumulates, every prior ending near the same curve, its width shrinking like 1/√n.
+  misconceptions:
+    - A prior is a fact about the data; it is a belief that the observations outweigh as they accumulate.
+    - A miss does not change the belief; it multiplies every rate by one minus itself, so low rates gain weight.
+    - A grid posterior is exact; it is the closed form only up to the grid's resolution.
+  exercises:
+  - id: wrong-likelihood
+    prompt: Break the likelihood of a miss so it favours high rates, then run it and read which property the independent oracle names. The posterior is still a distribution.
+    input: { a: 2, b: 2, cells: 101, observations: [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0] }
+    mutations:
+    - { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    violates: [mean-matches-closed-form]
+  - id: check-lies
+    prompt: The same broken likelihood with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { a: 2, b: 2, cells: 101, observations: [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0] }
+    mutations:
+    - { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [mean-matches-closed-form]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: beta-prior-and-grid, statement: 'a and b are integers 1..50 and cells an integer 3..1001, the package''s declared bounds.' }
+  - { id: observations-are-bits, statement: 'observations is a list of at most 2000 zeros and ones.' }
+  oracle: bayes-conjugate-reference
+  properties:
+  - counts-match-observations
+  - posterior-is-a-distribution
+  - mean-is-the-grid-mean
+  - mean-matches-closed-form
+  - mean-by-step-matches-closed-form
+  trace:
+    path: mean_by_step
+    adapter: posterior-mean-steps
+  formal:
+    relation_to_rhai: none
+    scope: There is no Lean file for bayes-update; nothing here is formally proved. The Rhai is conformance-tested against the conjugate closed form with a declared tolerance of two grid cells.
+  cases: cases.json
+  walk:
+    edit: { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    editViolates: mean-matches-closed-form
+    editLabel: the conjugate closed form
+    stepWord: Observation
+    lieViolates: [mean-matches-closed-form]
 algorithm:
   paradigm: incremental
 data:

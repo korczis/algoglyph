@@ -236,4 +236,38 @@ fields:
           lean: { type: string, doc: The Lean 4 file of the package, when there is one. }
           relation_to_rhai: { type: enum, required: true, values: [none, model-only, bridged], doc: "model-only: Lean proves a model, not the Rhai; bridged needs a separate proof of the bridge." }
           scope: { type: string, doc: What the proof covers and does not. }
+          case_theorems:
+            type: map
+            doc: >-
+              Output correspondence on a stated domain (Lean maturity level 4, ADR 0032): the
+              reference cases, stated to Lean as one theorem each in a derived file the Lean gate
+              builds. `{name}` substitutes `input.<name>` and `expect.<name>`.
+            fields:
+              file: { type: string, required: true, doc: The derived Lean file in the package folder (cases.lean). }
+              statement: { type: string, required: true, min_length: 3, doc: "The theorem body, e.g. `euclid {a} {b} = {gcd}`." }
+              proof: { type: string, required: true, min_length: 3, doc: "The tactic block, e.g. `by rw [euclid_eq_gcd]; decide`." }
+              namespace: { type: string, required: true, doc: The Lean namespace of the model. }
+              title: { type: string, required: true, min_length: 3 }
       cases: { type: string, required: true, doc: "The independent reference cases, relative to the package folder (cases.json)." }
+      walk:
+        type: map
+        doc: >-
+          What the browser gate plants and expects (ADR 0032): a broken variant edited into the real
+          Rhai, the property the independent oracle must name for it, and the properties the
+          check()-rewritten variant must trip. A contract without it is refused.
+        fields:
+          edit:
+            type: map
+            required: true
+            fields:
+              find: { type: string, required: true, min_length: 1, doc: Text that occurs exactly once in algorithm.rhai. }
+              replace: { type: string, required: true }
+          editViolates: { type: registry, registry: property, required: true, doc: The property the oracle must name for the edit. }
+          editLabel: { type: string, required: true, min_length: 3, doc: The human words for the message when the oracle does not name it. }
+          stepWord: { type: string, required: true, min_length: 2, doc: "The trace adapter's step noun in the Step caption." }
+          lieViolates:
+            type: list
+            required: true
+            min_items: 1
+            of: { type: registry, registry: property }
+            doc: Properties the variant with check() rewritten to return true must still trip.

@@ -56,7 +56,7 @@ describe('the repository', () => {
     expect(l.cs.complete + l.cs.incomplete + l.cs.gap).toBe(l.packages);
     expect(l.cs.gap).toBe(l.packages - l.optedIn);
     expect(l.rows.find((r: { id: string }) => r.id === 'binary-search')).toMatchObject({ opted: true, cs: 'complete', en: 'complete' });
-    expect(l.rows.find((r: { id: string }) => r.id === 'quicksort')).toMatchObject({ opted: false, cs: 'gap', en: 'gap' });
+    expect(l.rows.find((r: { id: string }) => r.id === 'heapsort')).toMatchObject({ opted: false, cs: 'gap', en: 'gap' });
   });
 });
 

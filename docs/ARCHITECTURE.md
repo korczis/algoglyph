@@ -365,6 +365,26 @@ Its `collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar
 the current page at `#/`, then Collection, which opens `#/collection` with every entry and no
 hero, then Home again, and presses `G`.
 
+### Certified labs
+
+The home page's "Certified answers" section (ADR 0027, rule `project.certified-labs-on-landing`)
+shows every tool of `CERTIFIED` (ADR 0026) as a live lab. One component, `src/landing/labs`, is
+driven by `config/certified-labs.yaml`: the tool, the `kind` that says how its certificate is
+drawn (`lp-dual`, `order-or-cycle`, `division-trace`), the claim, the lie the toggle forges, the
+evidence chart and the presets. A lab calls the page's own wasm MCP (`POST mcp` through the service
+worker when it controls the page, else the in-page worker), shows the JSON-RPC wire in the terminal
+shell, and says CERTIFIED, REFUSED (a forged answer) or INPUT REFUSED (the kernel refused the
+request). Its state is the link: `#/?cert=<lab>&preset=<id>&seed=<n>&lie=1&step=<k>&max=1`.
+
+Every figure on the page and in the README is `docs/evidence/certified-labs.json`, written by
+`node scripts/lab-evidence.mjs` (seeds 1..500 through the lab module, and with `--native` through
+the native server, which must answer the same) and refused when stale by `--check` in CI and in
+`scripts/verify-all.sh`. It holds counts, bytes, one SHA-256 per tool and the chart's points, never a
+time. The page's property test replays the same seeds through the same function and compares its
+SHA-256. A plate page and a comparison lab link to the labs that certify them
+(`src/landing/labs/links.ts`), and each lab links back. `scripts/lib/audit-certified.mjs` is the
+browser gate's `certified` section, run on the built site and on production after every deploy.
+
 ### Workflow: intent → plan → run
 
 `#/workflow` (`src/workflow/`) turns a sentence into a plan of declared steps and runs it, in the
