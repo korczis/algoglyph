@@ -14,9 +14,9 @@ scope:
   - algorithms/lorenz-attractor
   - catalogue/entries/lorenz-attractor.md
   - algorithms/boids-3d
-  - catalogue/entries/boids-3d.md
+  - algorithms/boids-3d/README.md
   - algorithms/langton-turmites
-  - catalogue/entries/langton-turmites.md
+  - algorithms/langton-turmites/README.md
   - algorithms/life-like-automata
   - catalogue/entries/life-like-automata.md
   - algorithms/rule-weaver

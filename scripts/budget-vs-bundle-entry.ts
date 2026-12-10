@@ -6,7 +6,7 @@
 import { GROUNDS, palette } from '../src/core/palette';
 import type { Params, PlateCode, PlateContext } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
-import boids3d from '../src/plates/boids-3d/plate';
+import boids3d from '../algorithms/boids-3d/plate/plate';
 import grayScott from '../src/plates/gray-scott/plate';
 import lorenzAttractor from '../src/plates/lorenz-attractor/plate';
 import rippleTank from '../algorithms/ripple-tank/plate/plate';

@@ -59,7 +59,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 60,
+     "n": 63,
      "d": 1,
      "evidence": [
       "README.md",
@@ -197,7 +197,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 66,
+     "n": 67,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -640,7 +640,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "README.md",
@@ -715,11 +715,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 3,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/bubble-sort/README.md"
+      "algorithms/bubble-sort/README.md",
+      "algorithms/stooge-sort/README.md"
      ]
     },
     "route": {
@@ -1210,7 +1211,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 15,
+     "n": 16,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -2808,7 +2809,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 30,
+     "n": 34,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2877,12 +2878,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 10,
+     "n": 11,
      "d": 1,
      "evidence": [
       "README.md",
       "docs/ARCHITECTURE.md",
-      "algorithms/bayes-update/i18n/cs.md"
+      "algorithms/two-slit-amplitudes/README.md"
      ]
     },
     "route": {
@@ -2941,12 +2942,12 @@
      "evidence": [
       "test/algo-folders.test.ts",
       "test/biquad-filters.test.ts",
-      "test/boids-3d-headroom.test.ts"
+      "test/catalogue-new.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 40,
+     "n": 42,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3015,7 +3016,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 100,
+     "n": 108,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3152,7 +3153,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3370,7 +3371,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 50,
+     "n": 51,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3439,7 +3440,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 73,
+     "n": 78,
      "d": 1,
      "evidence": [
       "README.md",

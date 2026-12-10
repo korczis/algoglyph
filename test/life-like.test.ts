@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../src/core/random';
-import langtonTurmites from '../src/plates/langton-turmites/plate';
+import langtonTurmites from '../algorithms/langton-turmites/plate/plate';
 import lifeLikeAutomata from '../src/plates/life-like-automata/plate';
 import { fadeTrace, TRACE_FULL } from '../src/plates/_shared/trace/trace';
 import {
