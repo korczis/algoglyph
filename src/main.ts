@@ -42,6 +42,8 @@ import codeDocs from 'virtual:code-docs';
 import { codeDocsBar, type BarLink } from './ide/links';
 import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from './mcp-routes/routes';
 import { builtChain, chainStages, WEBMCP_DOCS } from './landing/chain';
+import { builtLabs, labHref, labsOfComparison, labsOfPlate, PARAMS as LAB_PARAMS } from './landing/labs/links';
+import type { LabsPage } from './landing/labs/mount';
 
 const LOG_STEPS = 1000;
 
@@ -305,6 +307,50 @@ function closeWall(): void {
   wall?.close();
   wall = null;
 }
+// the certified labs (src/landing/labs, ADR 0027): mounted on the home page when it nears the
+// viewport or a link names one; the checkers, the charts and the evidence load with them
+const CERT_LABS = builtLabs()?.labs ?? [];
+let certLabs: LabsPage | null = null;
+let certObserver: IntersectionObserver | null = null;
+let certHost: HTMLElement | null = null;
+/** idle: nothing mounted or pending; waiting: for the section to near the viewport; busy: loading or mounted. */
+let certState: 'idle' | 'waiting' | 'busy' = 'idle';
+
+function closeCertLabs(): void {
+  certObserver?.disconnect();
+  certObserver = null;
+  certLabs?.unmount();
+  certLabs = null;
+  certState = 'idle';
+}
+
+/** The query of the home route's hash (`#/?cert=…`). */
+const hashQuery = (): string => location.hash.slice(location.hash.indexOf('?') + 1 || location.hash.length);
+
+function openCertLabs(host: HTMLElement): void {
+  closeCertLabs();
+  if (!CERT_LABS.length) return;
+  // the home page's DOM stays while a plate is open: remember the host, mount it again on return
+  certHost = host;
+  const mount = async () => {
+    certObserver?.disconnect();
+    certObserver = null;
+    certState = 'busy';
+    const [{ mountLabs }, evidence] = await Promise.all([import('./landing/labs/mount'), import('../docs/evidence/certified-labs.json')]);
+    if (certHost !== host || !host.isConnected) return;
+    certLabs = mountLabs(host, {
+      data: { labs: CERT_LABS, evidence: evidence.default as never }, query: hashQuery(),
+      writeLink: (q) => history.replaceState(null, '', `#/?${q}`),
+    });
+  };
+  if (new URLSearchParams(hashQuery()).has(LAB_PARAMS.lab)) {
+    void mount().then(() => host.scrollIntoView({ block: 'start' }));
+    return;
+  }
+  certState = 'waiting';
+  certObserver = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) void mount(); }, { rootMargin: '800px' });
+  certObserver.observe(host);
+}
 
 /**
  * What makes two mounts the same scenario for a guess: the seed and every parameter except the
@@ -390,8 +436,15 @@ Alpine.data('app', () => ({
   /** #/collection: the whole collection's gallery, without the home page around it. */
   collection: false,
   demo: demo(),
+  /** The certified labs (config/certified-labs.yaml): the landing's section, the plate and lab pages' links. */
+  certLabs: CERT_LABS,
+  certHref: labHref,
+  openCertLabs(host: HTMLElement) { openCertLabs(host); },
+  /** The labs that certify the plate shown, and those that certify a comparison lab's plates. */
+  certForPlate(id: string) { return labsOfPlate(CERT_LABS, id); },
+  certForLab(id: string) { const l = findLab(id); return l ? labsOfComparison(CERT_LABS, l.entries) : []; },
   proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
-    ...built(), toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
+    ...built(), certLabs: CERT_LABS.length ? { count: CERT_LABS.length, href: labHref(CERT_LABS[0].id) } : null, toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
   // the delivery chain (src/landing/chain.ts, ADR 0025): Rust → WebAssembly → derived Pages (MCP)
   // → GitHub Pages, with the facts the build read; empty outside a build
   chain: ((f) => (f ? chainStages(f, { manifest: 'capabilities.json', card: CARD_FILE, tools: TOOLS_FILE,
@@ -662,6 +715,12 @@ Alpine.data('app', () => ({
     this.wallOn = !!r.running;
     if (!r.running) closeWall();
     this.collection = !!r.collection;
+    // the certified labs run on the home page only; coming back to it mounts them again
+    if (r.view !== 'browse' || r.key || r.facet || r.collection) closeCertLabs();
+    else if (certHost?.isConnected && (certState === 'idle' || (certState === 'waiting' && new URLSearchParams(hashQuery()).has(LAB_PARAMS.lab)))) {
+      const host = certHost;
+      this.$nextTick(() => openCertLabs(host));
+    }
     syncWingViewer(r.view === 'browse' && !r.facet && !r.collection ? r.wing ?? '' : '');
     if (r.view !== 'flow') closeStudio();
     // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)

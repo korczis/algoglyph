@@ -15,6 +15,7 @@ import { sources } from './scripts/lib/vite-sources.mjs';
 import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
 import { CERTIFIED, UNCERTIFIED } from './scripts/lib/mcp-certificates.mjs';
+import { loadLabs, published, PUBLISHED } from './scripts/lib/certified-labs-data.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
 function gitRevision(): string {
@@ -54,6 +55,19 @@ function revision(): Plugin {
   };
 }
 
+// the certified labs' data at a stable public path (docs/ARCHITECTURE.md "Certified labs", ADR 0027)
+function certifiedFile(): Plugin {
+  return {
+    name: 'algoglyph-certified',
+    apply: 'build',
+    closeBundle() {
+      const out = resolve(process.cwd(), 'dist');
+      mkdirSync(out, { recursive: true });
+      writeFileSync(resolve(out, PUBLISHED), `${JSON.stringify(published(process.cwd(), gitRevision()))}\n`);
+    },
+  };
+}
+
 export default defineConfig({
   base: process.env.ALGOGLYPH_BASE ?? './',
   // the offline service worker (src/sw.ts), cache named by the same revision; WebMCP's
@@ -64,7 +78,7 @@ export default defineConfig({
   // the sources of every plate (the manifest, the files, the wasm listings) after the MCP routes,
   // whose tool files a plate's sources name (ADR 0019)
   plugins: [
-    tailwindcss(), catalogue(), contracts(), pacing(), webmcp(), revision(),
+    tailwindcss(), catalogue(), contracts(), pacing(), webmcp(), revision(), certifiedFile(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
     sources({ revision: gitRevision }), offline({ revision: gitRevision }), sourceMaps(),
   ],
@@ -76,6 +90,9 @@ export default defineConfig({
     // the delivery chain's facts for the home page (src/landing/chain.ts, ADR 0025)
     __ALGOGLYPH_CHAIN__: JSON.stringify(chainFacts(process.cwd())),
     // the certified MCP tools and the named candidates (ADR 0026), for the home page's proof
+    // the certified labs resolved against this commit (config/certified-labs.yaml, ADR 0027); the
+    // evidence they show is docs/evidence/certified-labs.json, loaded with the labs
+    __ALGOGLYPH_LABS__: JSON.stringify({ labs: loadLabs().labs, evidence: null }),
     __ALGOGLYPH_CERTIFIED__: JSON.stringify({ certified: Object.keys(CERTIFIED).length,
       candidates: Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length }),
   },
