@@ -10,9 +10,10 @@
 // beside it, labelled untrusted. A result computed from other text than the editor holds now is
 // marked stale. The draft (source and input) is kept in this browser's localStorage only
 // (rule project.user-data-stays-local); nothing is sent anywhere. Flowbite Pro classes throughout.
+import { caseLine, judgeCases, summarise, summaryLine } from '../contract/cases-view';
 import { loadCases, type CasesFile } from '../contract/load';
 import { viewFor } from '../contract/views';
-import { epistemicStatus, ORACLES } from '../contract/registry.mjs';
+import { epistemicStatus } from '../contract/registry.mjs';
 import { evaluate, mutate, stamp, type Contract, type Evaluation } from '../contract/run';
 import type { LabClient } from '../livebook/client';
 import { BADGE } from '../ui/shell-model';
@@ -209,16 +210,14 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     cases ??= await loadCases(contract.id);
     cases$.replaceChildren();
     if (!cases) { cases$.textContent = 'no reference cases'; return; }
-    const oracle = ORACLES[c.oracle];
-    let bad = 0;
-    for (const k of cases.cases) {
-      const e = await evaluate(host.lab(), contract, host.source(), k.input);
-      const why = e.status !== 'ok' ? e.message : oracle.matchesCase(k, e.output) ?? (e.verdict!.ok ? null : e.verdict!.violations.map((v) => v.property).join(', '));
-      if (why) bad++;
-      cases$.append(h('div', { 'data-contract-case': k.id, 'data-state': why ? 'fail' : 'ok', class: why ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400' }, `${why ? 'FAIL' : 'ok'} ${k.id}${why ? `: ${why}` : ''}`));
+    const verdicts = await judgeCases(contract, cases, (input) => evaluate(host.lab(), contract, host.source(), input));
+    for (const v of verdicts) {
+      const line = caseLine(v);
+      cases$.append(h('div', { 'data-contract-case': v.id, 'data-state': line.state, 'data-case-certified': line.certified, title: v.why, class: line.state === 'fail' ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400' }, line.text));
     }
-    cases$.dataset.summary = bad ? 'fail' : 'ok';
-    cases$.prepend(h('div', { class: 'font-medium', 'data-contract-cases-summary': bad ? 'fail' : 'ok' }, `${cases.cases.length - bad} of ${cases.cases.length} reference cases hold`));
+    const sum = summarise(verdicts);
+    cases$.dataset.summary = sum.ok ? 'ok' : 'fail';
+    cases$.prepend(h('div', { class: 'font-medium', 'data-contract-cases-summary': sum.ok ? 'ok' : 'fail' }, summaryLine(sum)));
   }
 
   // ---------- state ----------
