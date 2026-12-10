@@ -7,7 +7,9 @@
 // The generators are seeded (mulberry32) and portable: a shuffle is Fisher-Yates, never
 // `sort(() => r() - 0.5)`, whose order differs between Node's V8 and Chromium's (132 of 500
 // graphs differed on 2026-12-09, knowledge note random-comparator-shuffle-is-not-portable).
-import { readFileSync } from 'node:fs';
+// the manifest is imported, not read with node:fs, so that the browser's bundle (the home page's
+// certified labs, ADR 0027) can import this module too
+import manifest from '../../public/capabilities.json' with { type: 'json' };
 
 /** mulberry32: a seeded PRNG, so every input is reproducible from its seed. */
 export function rng(seed) {
@@ -300,7 +302,7 @@ export const UNCERTIFIED = {
 // classified when it is served, never typed in here.
 const SORTING = /^Sort (a list|one row) of (non-negative )?integer keys\b/;
 export const SORT_CERTIFICATE = 'the output is ascending and a permutation of the input (equal multisets)';
-for (const c of JSON.parse(readFileSync(new URL('../../public/capabilities.json', import.meta.url), 'utf8')).capabilities) {
+for (const c of manifest.capabilities) {
   const t = c.id.replaceAll('.', '_');
   if (SORTING.test(c.summary) && !CERTIFIED[t] && !UNCERTIFIED[t]) UNCERTIFIED[t] = { status: 'candidate', certificate: SORT_CERTIFICATE };
 }
