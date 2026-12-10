@@ -1,12 +1,13 @@
 name: CI
 
-# Runs on pull requests and non-main branches, and is called by pages.yml for main, so the gate
-# in front of a deployment is exactly the gate in front of a merge. Same order as
-# scripts/verify-all.sh.
+# Runs on pull requests, and is called by pages.yml for main, so the gate in front of a
+# deployment is exactly the gate in front of a merge. Same order as scripts/verify-all.sh.
+# Not on branch pushes: a push run and its pull request run share the concurrency group below,
+# so each cancelled the other, and main's branch protection counts a cancelled required check as
+# failed (PR #63 was blocked with all four required checks green beside four cancelled twins).
+# A branch without a pull request is validated by hand: scripts/deploy.sh validate <branch>.
 on:
   pull_request:
-  push:
-    branches-ignore: [main]
   # manual "validate": gh workflow run ci.yml --ref <branch>  (scripts/deploy.sh validate)
   workflow_dispatch:
     inputs:
