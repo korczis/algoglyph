@@ -1,0 +1,225 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "insertion-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "insertion-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "shifts-equal-inversions",
+        "comparisons-equal-inversions-plus-stops",
+        "writes-equal-shifts-plus-moved",
+        "insertion-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "insertion-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of insertion sort returns an ascending permutation of its input with the same length and the same count of every key; nothing proves that algorithm.rhai computes that model, nor its comparison, shift and write counts."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[j + 1] = key;",
+          "replace": "a[j + 1] = key + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Insertion",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Count n − 1 comparisons and no writes on Already sorted, and n(n − 1)/2 comparisons on Reversed.",
+        "Read the Array writes as the inversions plus the keys that move: one shift per inversion and one write that drops each moved key into its slot.",
+        "Watch Nearly sorted finish almost at once, since the work follows the inversions."
+      ],
+      "misconceptions": [
+        "Insertion sort is quadratic on every input; on nearly sorted input its work is close to linear."
+      ],
+      "exercises": [
+        {
+          "id": "count-the-sorted-case",
+          "prompt": "Before you run it, predict the comparisons, shifts and writes on eight keys that are already in order; then run it and read every row of the trace.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the drop so a moved key is written back changed, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              5,
+              2,
+              9,
+              1,
+              5,
+              6,
+              3,
+              8,
+              7,
+              4
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[j + 1] = key;",
+              "replace": "a[j + 1] = key + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "equal-keys-pass",
+          "prompt": "Make the slide pass equal keys by stopping only at a strictly smaller key. The output is still sorted; run it and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              3,
+              1,
+              3,
+              2,
+              1,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if a[j] <= key {",
+              "replace": "if a[j] < key {"
+            }
+          ],
+          "violates": [
+            "shifts-equal-inversions",
+            "insertion-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken drop with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              5,
+              2,
+              9,
+              1,
+              5,
+              6,
+              3,
+              8,
+              7,
+              4
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[j + 1] = key;",
+              "replace": "a[j + 1] = key + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "about n²/4 compares on random keys, n on sorted"
+  },
+  "declarations_digest": "sha256:20525821166a79e343d9c6c05ca5f402586382681d91422a6a5d9e4436ddc32e",
+  "sources": {
+    "entry": "sha256:29af77a66babd59719b3f2c034e7a6550f936952519805a02b103a8fbd37d856",
+    "rhai": "sha256:7b875ff0c35d7339e386282921e6176aa62d247492ab943967ebf168d8476951",
+    "cases": "sha256:000cd326a31ea09d82421c40a3b8a9252650a0697325f229704e7fc2b9ca6142",
+    "readme": "sha256:29af77a66babd59719b3f2c034e7a6550f936952519805a02b103a8fbd37d856",
+    "lean": "sha256:42afb937252c7b08ffa07b806b24cc2418becaa9b5bdbf825b0721eedada5bcf"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:820951821cc8c0e4f99cb1da0e683058de4afc49dbb99e52a890634fc344ee8d"
+    }
+  },
+  "registry": {
+    "validators": [
+      "keys-are-integers-256"
+    ],
+    "oracle": "insertion-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "shifts-equal-inversions",
+      "comparisons-equal-inversions-plus-stops",
+      "writes-equal-shifts-plus-moved",
+      "insertion-rows-consistent"
+    ],
+    "adapter": "insertion-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/insertion-sort/algorithm.lean",
+      "digest": "sha256:42afb937252c7b08ffa07b806b24cc2418becaa9b5bdbf825b0721eedada5bcf",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:20525821166a79e343d9c6c05ca5f402586382681d91422a6a5d9e4436ddc32e"
+    }
+  ],
+  "digest": "sha256:34f735110ca149a5e93879df0f76fb50713c8f4035e75af0adff177378f32c20"
+}
