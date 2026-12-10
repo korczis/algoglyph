@@ -107,6 +107,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+          cache: npm
+      # scripts/lib/lean.mjs reads algorithm.yaml through the yaml package (b4d921cf): without
+      # the lockfile's packages the scan stops at ERR_MODULE_NOT_FOUND before any proof is read.
+      - name: npm ci
+        run: npm ci
       - name: Install elan (pinned, checksum verified)
         run: |
           test "$(uname -sm)" = "Linux x86_64" || { echo "the pinned elan is x86_64 Linux; this runner is $(uname -sm)"; exit 1; }
