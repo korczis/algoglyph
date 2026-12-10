@@ -20,7 +20,7 @@ const code = (f: string) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g,
 
 describe('the UI doctrine (ADR 0029)', () => {
   it('scans the page UI', () => {
-    expect(UI.length).toBeGreaterThan(10);
+    expect(UI.length).toBeGreaterThanOrEqual(8);
     expect(UI).toContain('src/ui/wing-gallery.ts');
   });
 

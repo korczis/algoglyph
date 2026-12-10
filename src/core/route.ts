@@ -100,6 +100,6 @@ export function parseRoute(hash: string,
     return { view: 'browse', key: parts.slice(1).join('/'), id: '', query: '', status };
   }
   const w = new URLSearchParams(query).get('wing') ?? '';
-  const wing = w && node(w)?.depth === 0 ? w : '';
+  const wing = w && CATALOGUE.roots.includes(w) ? w : '';
   return status || wing ? { ...HOME, ...(status ? { status } : {}), ...(wing ? { wing } : {}) } : HOME;
 }
