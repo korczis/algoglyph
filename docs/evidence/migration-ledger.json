@@ -616,14 +616,8 @@
     },
     {
       "id": "insertion-sort",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "kepler-orbits",

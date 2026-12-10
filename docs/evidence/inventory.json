@@ -69,9 +69,9 @@
           "n/a": 0
         },
         "doc-cs": {
-          "real": 8,
+          "real": 9,
           "partial": 0,
-          "missing": 31,
+          "missing": 30,
           "n/a": 0
         },
         "trace": {
@@ -1981,7 +1981,8 @@
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/insertion-sort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
           "status": "real"

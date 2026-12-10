@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 67,
+     "n": 69,
      "d": 1,
      "evidence": [
       "README.md",
@@ -247,7 +247,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 63,
+     "n": 65,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1857,7 +1857,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 10,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1905,7 +1905,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5215,
+     "n": 5214,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3381,7 +3381,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 18,
+     "n": 20,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3454,7 +3454,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 44,
+     "n": 45,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3527,7 +3527,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 112,
+     "n": 115,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3902,7 +3902,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 57,
+     "n": 59,
      "d": 1,
      "evidence": [
       "README.md",
