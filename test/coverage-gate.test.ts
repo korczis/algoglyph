@@ -184,6 +184,54 @@ describe('coverage gate: what feeds it', () => {
     vi.unstubAllEnvs();
   });
 
+  it('keeps what a document ran when the gate reloads the page or opens another document', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'v8-coverage-'));
+    vi.stubEnv('AUDIT_COVERAGE', dir);
+    vi.resetModules();
+    const { cover } = await import('../scripts/lib/v8-coverage.mjs');
+    // each take hands back what the document ran since the last start: bytes [i, i + 1) the i-th time
+    const calls: string[] = [];
+    let taken = 0;
+    let url = 'about:blank';
+    const browser = { close: async () => {} };
+    const context = { pages: () => [], browser: () => browser, close: async () => {} };
+    const p = {
+      context: () => context, url: () => url,
+      goto: async (to: string) => { calls.push(`goto ${to}`); url = new URL(to, url === 'about:blank' ? to : url).href; },
+      reload: async () => { calls.push('reload'); },
+      goBack: async () => { calls.push('back'); },
+      goForward: async () => { calls.push('forward'); },
+      coverage: {
+        startJSCoverage: async () => { calls.push('start'); },
+        stopJSCoverage: async () => {
+          calls.push('take');
+          const i = taken++;
+          return [{ url: 'http://h/assets/app.js', source: 'x'.repeat(10), functions: [{ ranges: [{ startOffset: 0, endOffset: 10, count: 0 }, { startOffset: i, endOffset: i + 1, count: 1 }] }] }];
+        },
+      },
+    };
+    await cover(p);
+    await p.goto('http://h/#/a');
+    // another fragment of the same document keeps it, and its coverage runs on
+    await p.goto('#/b');
+    await p.reload();
+    await p.goBack();
+    await p.goForward();
+    await p.goto('http://h/other');
+    await browser.close();
+    expect(calls).toEqual(['start', 'take', 'start', 'goto http://h/#/a', 'goto #/b', 'take', 'start', 'reload', 'take', 'start', 'back',
+      'take', 'start', 'forward', 'take', 'start', 'goto http://h/other', 'take']);
+    const [file] = readdirSync(dir);
+    expect(JSON.parse(readFileSync(join(dir, file), 'utf8'))).toEqual({ scripts: { 'assets/app.js': [[0, 6]] } });
+    // a page gone before a navigation is dropped, and the navigation goes on
+    const q = { ...p, coverage: { startJSCoverage: async () => {}, stopJSCoverage: async () => { throw new Error('gone'); } } };
+    await cover(q);
+    await q.reload();
+    await q.reload();
+    expect(calls.slice(-2)).toEqual(['reload', 'reload']);
+    vi.unstubAllEnvs();
+  });
+
   it('records nothing without AUDIT_COVERAGE', async () => {
     vi.stubEnv('AUDIT_COVERAGE', '');
     vi.resetModules();
