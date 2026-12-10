@@ -17,6 +17,7 @@ import { evaluate, mutate, stamp, type Contract, type Evaluation } from '../cont
 import type { LabClient } from '../livebook/client';
 import { BADGE } from '../ui/shell-model';
 import { BTN, BTN_PRIMARY, h, MUTED, PANEL_H } from './ui';
+import { fieldText, fieldValue, typedAsNumbers } from './input-field';
 
 export type Mode = 'run' | 'live' | 'step';
 
@@ -152,22 +153,18 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     controls.replaceChildren();
     fields.length = 0;
     for (const [name, v] of Object.entries(example)) {
-      const isList = Array.isArray(v);
+      const isList = typedAsNumbers(v);
       const id = `contract-in-${name}`;
       const field = h('input', {
         id, class: INPUT, 'data-contract-input': name, type: typeof v === 'number' ? 'number' : 'text',
         'aria-label': `${name}${isList ? ' (comma separated)' : ''}`,
       }) as HTMLInputElement;
-      const read = (): unknown => {
-        if (typeof v === 'number') return field.value === '' ? Number.NaN : Number(field.value);
-        if (isList) return field.value.trim() === '' ? [] : field.value.split(',').map((s) => (s.trim() === '' ? Number.NaN : Number(s)));
-        try { return JSON.parse(field.value); } catch { return field.value; }
-      };
-      const set = (x: unknown) => { field.value = Array.isArray(x) ? x.join(', ') : typeof x === 'object' ? JSON.stringify(x) : String(x); };
+      const read = (): unknown => fieldValue(v, field.value);
+      const set = (x: unknown) => { field.value = fieldText(v, x); };
       set(v);
       field.addEventListener('input', () => { input = readInput(); onInputChanged(); });
       fields.push({ name, read, set });
-      controls.append(h('label', { class: `${isList ? 'col-span-2' : ''} text-xs text-gray-600 dark:text-gray-400`, for: id }, name, field));
+      controls.append(h('label', { class: `${Array.isArray(v) ? 'col-span-2' : ''} text-xs text-gray-600 dark:text-gray-400`, for: id }, name, field));
     }
     input = readInput();
     inputText = JSON.stringify(input);
