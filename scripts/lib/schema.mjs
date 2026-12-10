@@ -6,8 +6,11 @@
 //   spec: { type, required, of, fields, values, min_items, min_length, doc }
 //   type: string | integer | number | boolean | id | list | map | enum
 //         | entry | source | lab | taxonomy | relation   (references, resolved by the caller)
+//         | registry (with `registry: validator|property|oracle|adapter`: an id that must resolve to a
+//           real implementation in src/contract/registry.mjs, ADR 0031; an unknown one is an error here)
 import { readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
+import { resolveError } from '../../src/contract/registry.mjs';
 
 export const REFERENCE_TYPES = ['entry', 'source', 'lab', 'taxonomy', 'relation'];
 const ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -90,6 +93,12 @@ export function check(value, spec, path, errors, refs) {
     }
     if (t === 'relation' && !RELATION.test(value)) errors.push(`${at}: ${JSON.stringify(value)} is not a relation type (${RELATION})`);
     if (REFERENCE_TYPES.includes(t)) refs.push({ type: t, value, path: at });
+    return;
+  }
+  if (t === 'registry') {
+    if (typeof value !== 'string') { errors.push(`${at}: expected a string, got ${kind(value)}`); return; }
+    const why = resolveError(spec.registry, value);
+    if (why) errors.push(`${at}: ${why}`);
     return;
   }
   if (t === 'boolean') { if (typeof value !== 'boolean') errors.push(`${at}: expected true or false`); return; }

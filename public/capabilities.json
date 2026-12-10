@@ -1734,6 +1734,147 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:25396066374fa021592d9aa4a88522450a79b1a64bb7e5d5103676a4ae370a78",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": "binary-search",
+            "help": "The algorithm (an `algorithms/<id>` folder with a compiled contract); omitted, the answer lists them.",
+            "label": "Id",
+            "path": "id",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "contract.declarations_digest",
+              "contract.digest",
+              "contract.id",
+              "contract.schema",
+              "contract.version"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "algorithms",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "digest",
+              "version"
+            ],
+            "key": "contract.history",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_algorithm"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "id": "binary-search"
+          },
+          "name": "binary-search"
+        },
+        {
+          "input": {},
+          "name": "list"
+        }
+      ],
+      "id": "algoglyph.contract",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The request: the algorithm's id, or none to list them.",
+        "properties": {
+          "id": {
+            "description": "The algorithm (an `algorithms/<id>` folder with a compiled contract); omitted, the answer lists them.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "ContractRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The answer: the ids that have a contract and, when one was asked for, its compiled contract.",
+        "properties": {
+          "algorithms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "contract": {
+            "description": "The compiled contract.json of the asked algorithm: declarations, source digests, registry\nids, epistemic status and the version history."
+          }
+        },
+        "required": [
+          "algorithms"
+        ],
+        "title": "ContractResult",
+        "type": "object"
+      },
+      "rules": {
+        "read_only": "the capability reads the contracts embedded at build time and changes nothing",
+        "unknown_id": "an id with no compiled contract is refused with reason unknown_algorithm"
+      },
+      "summary": "Read an algorithm's compiled contract: its preconditions, independent oracle, properties, trace adapter, formal status (Lean proves a model, not the Rhai, unless bridged), pedagogy and the digests of every source, versioned and content-addressed.",
+      "title": "The compiled contract of an algorithm"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:5e6739898d7a7f2d5d95fe641df2285cdff012f583780e46584e1854823aa968",
         "origin": {
           "check": true,
