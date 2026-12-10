@@ -8,7 +8,7 @@ import type { Params, PlateCode, PlateContext } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
 import boids3d from '../algorithms/boids-3d/plate/plate';
 import grayScott from '../src/plates/gray-scott/plate';
-import lorenzAttractor from '../src/plates/lorenz-attractor/plate';
+import lorenzAttractor from '../algorithms/lorenz-attractor/plate/plate';
 import rippleTank from '../algorithms/ripple-tank/plate/plate';
 import { installBrowserStubs, p5Stub } from '../test/support/p5-stub';
 

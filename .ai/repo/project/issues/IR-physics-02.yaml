@@ -20,7 +20,7 @@ scope:
   - algorithms/water-waves-two-slit
   - catalogue/entries/water-waves-two-slit.md
   - algorithms/bound-electron-medium
-  - catalogue/entries/bound-electron-medium.md
+  - algorithms/bound-electron-medium/README.md
   - algorithms/colour-matching
   - algorithms/colour-matching/README.md
   - algorithms/compound-eye

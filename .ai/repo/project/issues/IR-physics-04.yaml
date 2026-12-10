@@ -12,7 +12,7 @@ scope:
   - algorithms/minkowski-diagram
   - catalogue/entries/minkowski-diagram.md
   - algorithms/currents-and-magnetic-fields
-  - catalogue/entries/currents-and-magnetic-fields.md
+  - algorithms/currents-and-magnetic-fields/README.md
   - algorithms/magnetism-of-matter
   - algorithms/magnetism-of-matter/README.md
   - algorithms/superconductivity

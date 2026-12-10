@@ -20,7 +20,7 @@ scope:
   - algorithms/elastic-lattice
   - algorithms/elastic-lattice/README.md
   - algorithms/foucault-pendulum
-  - catalogue/entries/foucault-pendulum.md
+  - algorithms/foucault-pendulum/README.md
   - algorithms/kinematics-graphs
   - algorithms/kinematics-graphs/README.md
   - algorithms/least-action
@@ -40,7 +40,7 @@ scope:
   - algorithms/verlet-cloth
   - algorithms/verlet-cloth/README.md
   - algorithms/barnes-hut
-  - catalogue/entries/barnes-hut.md
+  - algorithms/barnes-hut/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

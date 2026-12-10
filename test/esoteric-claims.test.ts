@@ -9,10 +9,10 @@ import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
 import type { Claim } from '../src/core/claims';
 import { input, runSeed } from '../src/plates/_shared/sort-input/input';
 import { factorial, harmonic } from '../src/plates/_shared/theory/combinatorics';
-import { bbsRun, shufflesVariance as bbsVariance } from '../src/plates/bogobogosort/bogobogosort';
-import { bogoRun, shufflesVariance as bogoVariance } from '../src/plates/bogosort/bogosort';
-import { bozoRun, swapsVariance } from '../src/plates/bozosort/bozosort';
-import { slowComparisons } from '../src/plates/slowsort/slowsort';
+import { bbsRun, shufflesVariance as bbsVariance } from '../algorithms/bogobogosort/plate/bogobogosort';
+import { bogoRun, shufflesVariance as bogoVariance } from '../algorithms/bogosort/plate/bogosort';
+import { bozoRun, swapsVariance } from '../algorithms/bozosort/plate/bozosort';
+import { slowComparisons } from '../algorithms/slowsort/plate/slowsort';
 import { stoogeComparisons } from '../algorithms/stooge-sort/plate/stooge';
 
 interface Entry { id: string; claims: Claim[] }

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../src/core/random';
 import langtonTurmites from '../algorithms/langton-turmites/plate/plate';
-import lifeLikeAutomata from '../src/plates/life-like-automata/plate';
+import lifeLikeAutomata from '../algorithms/life-like-automata/plate/plate';
 import { fadeTrace, TRACE_FULL } from '../src/plates/_shared/trace/trace';
 import {
   bounds, CELL_BUDGET, generationsPerFrame, Life, parseRule, PATTERNS, ruleString,
   type Pattern,
-} from '../src/plates/life-like-automata/life';
+} from '../algorithms/life-like-automata/plate/life';
 
 const LIFE = parseRule('B3/S23')!;
 

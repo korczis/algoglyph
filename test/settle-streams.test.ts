@@ -13,9 +13,9 @@ import { mulberry32 } from '../src/core/random';
 import { parse, serialise } from '../src/core/share';
 import {
   rk4 as pendulumStep, type Pendulum, type State,
-} from '../src/plates/double-pendulum/dynamics';
-import { Life, parseRule, PATTERNS, type Rule } from '../src/plates/life-like-automata/life';
-import { rk4Lorenz } from '../src/plates/lorenz-attractor/plate';
+} from '../algorithms/double-pendulum/plate/dynamics';
+import { Life, parseRule, PATTERNS, type Rule } from '../algorithms/life-like-automata/plate/life';
+import { rk4Lorenz } from '../algorithms/lorenz-attractor/plate/plate';
 import {
   COMPLETED_RUNS, LAST_COMPLETED_RUN, RUNS_KEY, RunCounter, runsParam, StreamStop,
 } from '../src/plates/_shared/settle/settle';

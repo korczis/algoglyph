@@ -1,7 +1,7 @@
 // Every exact count and every hard inequality the esoteric shelf (sorting/esoteric) states in a
 // bound (catalogue/entries/*.md, ADR 0006 §4), in the units each plate counts. Eight of the nine
 // are bespoke plates whose step-wise mirrors (src/plates/<id>/) their own tests prove equal to the
-// wasm kernels, counter for counter: test/plate-bogosort.test.ts, plate-bozosort, plate-bogobogosort,
+// wasm kernels, counter for counter: algorithms/bogosort/tests/plate-bogosort.test.ts, plate-bozosort, plate-bogobogosort,
 // plate-slowsort, plate-stooge-sort, plate-worstsort, plate-miracle-sort and plate-stalin-sort.
 // Those tests also prove the exact theory the plates chart: bogosort's expected n!/Πmᵢ! shuffles,
 // bozosort's Markov chain on cycle types, bogobogosort's Σ m! (n! − 1 on average), the slowsort and
@@ -14,14 +14,14 @@ import { describe, expect, it } from 'vitest';
 import { input as arrayInput, OP, SHAPES as ARRAY_SHAPES, trace, type Trace } from '../src/engines/array/trace';
 import { loadSorting } from '../src/kernels/sorting-wasm/_abi';
 import { seedOf, sidecarKernel } from '../src/kernels/sorting-wasm/_adapter';
-import { bogosort, expectedShuffles, type BogoState } from '../src/plates/bogosort/bogosort';
-import { bozosort, countInversions, newState } from '../src/plates/bozosort/bozosort';
-import { bogobogosort, type BbsState } from '../src/plates/bogobogosort/bogobogosort';
-import { slowComparisons, slowsort } from '../src/plates/slowsort/slowsort';
+import { bogosort, expectedShuffles, type BogoState } from '../algorithms/bogosort/plate/bogosort';
+import { bozosort, countInversions, newState } from '../algorithms/bozosort/plate/bozosort';
+import { bogobogosort, type BbsState } from '../algorithms/bogobogosort/plate/bogobogosort';
+import { slowComparisons, slowsort } from '../algorithms/slowsort/plate/slowsort';
 import { STOOGE_EXPONENT, stoogeComparisons, stoogeSort } from '../algorithms/stooge-sort/plate/stooge';
-import { kernelLevels, worstsort, type WorstState } from '../src/plates/worstsort/worstsort';
+import { kernelLevels, worstsort, type WorstState } from '../algorithms/worstsort/plate/worstsort';
 import { miracleCheck } from '../algorithms/miracle-sort/plate/miracle';
-import { stalinRun, survivors } from '../src/plates/stalin-sort/stalin';
+import { stalinRun, survivors } from '../algorithms/stalin-sort/plate/stalin';
 import { items, Stepper, Tracer, type Algorithm, type Items } from '../src/plates/_shared/kernel-mirror/tracer';
 import { input, isSorted, runSeed, SHAPES } from '../src/plates/_shared/sort-input/input';
 import { factorial, harmonic } from '../src/plates/_shared/theory/combinatorics';
@@ -70,7 +70,7 @@ describe('sorting/esoteric: exact bounds against counted runs', () => {
         if (isSorted(keys)) expect([st.shuffles, t.counts.cmp, t.counts.swap], at(keys)).toEqual([0, Math.max(0, n - 1), 0]);
       }
     }
-    // the theory the plate charts (proved in test/plate-bogosort.test.ts), at the plate's default n
+    // the theory the plate charts (proved in algorithms/bogosort/tests/plate-bogosort.test.ts), at the plate's default n
     expect([expectedShuffles([5, 4, 3, 2, 1]), expectedShuffles([2, 1, 1, 2]), expectedShuffles([1, 2, 3, 4, 5])]).toEqual([120, 6, 0]);
   });
 
@@ -125,7 +125,7 @@ describe('sorting/esoteric: exact bounds against counted runs', () => {
       }
     }
     // the exact counts at the plates' default sizes (the recurrences equal the kernels' counts on
-    // every input: test/plate-slowsort.test.ts and algorithms/stooge-sort/tests/plate-stooge-sort.test.ts)
+    // every input: algorithms/slowsort/tests/plate-slowsort.test.ts and algorithms/stooge-sort/tests/plate-stooge-sort.test.ts)
     expect([slowComparisons(16), stoogeComparisons(24), STOOGE_EXPONENT.toFixed(4)]).toEqual([406, 3280, '2.7095']);
   });
 

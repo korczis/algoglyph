@@ -4,8 +4,8 @@
 // kernels played as their sidecar records map them (src/kernels/sorting-wasm) and replayed through
 // the array engine: Comparisons, Array writes (an exchange is two writes, a copy one), Auxiliary
 // writes (every cell of a drawn structure that changes) and the Phase readout's count. Burnt
-// pancake sort is a bespoke plate whose step-wise mirror (src/plates/burnt-pancake-sort/pancake.ts)
-// test/plate-burnt-pancake-sort.test.ts proves equal to the wasm kernel; it is run here as the
+// pancake sort is a bespoke plate whose step-wise mirror (algorithms/burnt-pancake-sort/plate/pancake.ts)
+// algorithms/burnt-pancake-sort/tests/plate-burnt-pancake-sort.test.ts proves equal to the wasm kernel; it is run here as the
 // plate runs it, and its units are the plate's: flips, comparisons, swaps and turns.
 // Spaghetti sort's auxiliary writes and tag sort's comparisons are computed by TypeScript replicas,
 // each checked against the kernel on every input before it stands for it. The flip bounds that
@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
 import { input, OP, SHAPES, trace, type Trace } from '../src/engines/array/trace';
 import { loadSorting } from '../src/kernels/sorting-wasm/_abi';
 import { seedOf, sidecarKernel } from '../src/kernels/sorting-wasm/_adapter';
-import { burntPancakeSort, countUp, pancakeRun, UP, type PancakeState } from '../src/plates/burnt-pancake-sort/pancake';
+import { burntPancakeSort, countUp, pancakeRun, UP, type PancakeState } from '../algorithms/burnt-pancake-sort/plate/pancake';
 import { items, Stepper, Tracer } from '../src/plates/_shared/kernel-mirror/tracer';
 import { DISTINCT, input as plateInput, isSorted, runSeed } from '../src/plates/_shared/sort-input/input';
 

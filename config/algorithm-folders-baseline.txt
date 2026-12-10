@@ -1,6 +1,5 @@
 # Derived by `just algo baseline`: the live algorithms not yet in conforming folders
 # (ADR 0021, rule project.algorithm-folder). This list may only shrink; a new id must conform.
-ach-matrix
 adaptive-quadrature
 adaptiveshiverssort
 additive-congruential
@@ -16,7 +15,6 @@ avl-tree-sort
 b-tree
 backoff-jitter
 balanced-multiway-merge
-barnes-hut
 base-rate-roc
 batcher-merge-exchange
 bayes-update
@@ -34,16 +32,11 @@ blitsort
 block-merge-sort
 blocking-sorted-neighbourhood
 blockquicksort
-bogobogosort
-bogosort
 bootstrap-ci
 boruvka-mst
 bottom-up-heapsort
-bound-electron-medium
-bowyer-watson-delaunay
 box-muller
 boyer-moore
-bozosort
 bpe-tokenisation
 brandes-betweenness
 breadth-first-search
@@ -57,7 +50,6 @@ bst-search-insert
 bubble-sort
 bucket-sort
 buffer-tree-sort
-burnt-pancake-sort
 burstsort
 cartesian-tree-sort
 cascade-merge-sort
@@ -81,7 +73,6 @@ credible-path
 critical-path
 crumsort
 cubic-splines
-currents-and-magnetic-fields
 cycle-sort
 d-ary-heapsort
 dag-shortest-paths
@@ -95,7 +86,6 @@ dijkstra
 dispersive-waves
 double-hashing
 double-metaphone
-double-pendulum
 double-selection-sort
 drift-divergence
 driftsort
@@ -129,7 +119,6 @@ fm-synthesis
 force-atlas2
 ford-fulkerson
 ford-johnson
-foucault-pendulum
 four-vectors
 funnel-sort
 gaussian-elimination
@@ -156,7 +145,6 @@ huffman-coding
 hurst-dfa
 ico-check-digit
 in-place-merge-sort
-indexed-sequential-access
 infix-to-postfix
 insertion-sort
 interior-elimination
@@ -188,17 +176,14 @@ least-squares
 levenshtein-matrix
 lfsr-keystream
 library-sort
-life-like-automata
 linear-congruential
 linear-probing
 lissajous
 longest-common-subsequence
-lorenz-attractor
 louvain-leiden
 lsd-radix-sort
 lyapunov-exponent
 lzw-compression
-mandelbrot-julia
 map-projections
 mapreduce-sort
 matrix-chain
@@ -292,7 +277,6 @@ run-length-encoding
 samplesort
 selection-sort
 separate-chaining
-sequential-search
 shaker-sort
 shapley-values
 shear-sort
@@ -309,9 +293,7 @@ simulated-annealing
 sine-sweep-ir
 sir-cascade
 skasort
-skip-list
 sleep-sort
-slowsort
 smoothsort
 sobol-indices
 soft-body-3d
@@ -323,7 +305,6 @@ splay-tree
 splaysort
 spreading-activation
 spreadsort
-stalin-sort
 stft-spectrogram
 strand-sort
 strassen
@@ -367,7 +348,6 @@ weighted-quick-union
 wikisort
 window-leakage
 wolfsort
-worstsort
 xcorr-alignment
 yen-k-shortest
 yin-pitch

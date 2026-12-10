@@ -8,19 +8,19 @@ import {
   cycle, diagnosticity, inconsistency, inconsistencyByRow, placeLabel, rank, standing, synthetic,
   type Matrix, type Rating,
 }
-  from '../src/plates/ach-matrix/ach';
+  from '../algorithms/ach-matrix/plate/ach';
 import { machine, sortExternally } from '../src/plates/balanced-multiway-merge/merge';
 import { chartGate } from '../src/plates/_shared/publish';
 import { ProbeMap } from '../src/plates/_shared/sorted-search/probe-map';
 import { binarySearch, query, sortedKeys } from '../src/plates/_shared/sorted-search/search';
 import { RingQueue, tick as queueTick, traffic } from '../src/plates/circular-queue/ring';
-import { Isam } from '../src/plates/indexed-sequential-access/isam';
+import { Isam } from '../algorithms/indexed-sequential-access/plate/isam';
 import { interpolationSearch } from '../src/plates/interpolation-search/interpolate';
 import { josephus } from '../src/plates/josephus-circle/josephus';
 import { heap, johnsonTrotter } from '../src/plates/permutation-generation/perm';
 import { ruler, type Order } from '../src/plates/ruler-drawing/ruler';
-import { SequentialList, draw, zipf } from '../src/plates/sequential-search/sequential';
-import { SkipList } from '../src/plates/skip-list/skiplist';
+import { SequentialList, draw, zipf } from '../algorithms/sequential-search/plate/sequential';
+import { SkipList } from '../algorithms/skip-list/plate/skiplist';
 import { apply, hanoi, pegs, type Move } from '../src/plates/towers-of-hanoi/hanoi';
 
 describe('ring-buffer queue', () => {
@@ -662,7 +662,7 @@ describe('chart gate and restarts', () => {
   });
 
   it('a looped ACH case survives a change of size without a remount and clears its chart', async () => {
-    const code = (await import('../src/plates/ach-matrix/plate')).default;
+    const code = (await import('../algorithms/ach-matrix/plate/plate')).default;
     const { sim, params, charts } = mount(code, { e: 12, h: 5, pace: PACING.pace.max, loop: true });
     for (let f = 0; f < 40; f++) sim.draw();
     params.e = 3;

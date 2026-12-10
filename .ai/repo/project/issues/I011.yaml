@@ -10,11 +10,11 @@ scope:
   - "src/plates/fractal"
   - "src/plates/index.ts"
   - "README.md"
-  - "test/fractal.test.ts"
+  - "algorithms/mandelbrot-julia/tests/fractal.test.ts"
 depends_on:
   - "I001"
 acceptance_criteria:
-  - "test/fractal.test.ts: known members stay bounded, known non-members escape at hand-computed steps, the smooth count is continuous, Julia c = 0 is the unit circle, cardioid shortcut claims only bounded points, preset periodicities hold."
+  - "algorithms/mandelbrot-julia/tests/fractal.test.ts: known members stay bounded, known non-members escape at hand-computed steps, the smooth count is continuous, Julia c = 0 is the unit circle, cardioid shortcut claims only bounded points, preset periodicities hold."
   - "npm run verify passes, including the browser gate on the merged train."
 validation:
   - "npm run verify"

@@ -10,11 +10,11 @@ scope:
   - "src/plates/barneshut"
   - "src/plates/index.ts"
   - "README.md"
-  - "test/barneshut.test.ts"
+  - "algorithms/barnes-hut/tests/barneshut.test.ts"
 depends_on:
   - "I001"
 acceptance_criteria:
-  - "test/barneshut.test.ts: θ = 0 equals direct summation; error grows with θ; root mass and centre of mass exact; each body in exactly one leaf; under (N−1)/5 interactions per body at θ = 0.7."
+  - "algorithms/barnes-hut/tests/barneshut.test.ts: θ = 0 equals direct summation; error grows with θ; root mass and centre of mass exact; each body in exactly one leaf; under (N−1)/5 interactions per body at θ = 0.7."
   - "npm run verify passes, including the browser gate on the merged train."
 validation:
   - "npm run verify"

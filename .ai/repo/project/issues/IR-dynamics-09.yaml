@@ -10,15 +10,15 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: doub
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/double-pendulum
-  - catalogue/entries/double-pendulum.md
+  - algorithms/double-pendulum/README.md
   - algorithms/lorenz-attractor
-  - catalogue/entries/lorenz-attractor.md
+  - algorithms/lorenz-attractor/README.md
   - algorithms/boids-3d
   - algorithms/boids-3d/README.md
   - algorithms/langton-turmites
   - algorithms/langton-turmites/README.md
   - algorithms/life-like-automata
-  - catalogue/entries/life-like-automata.md
+  - algorithms/life-like-automata/README.md
   - algorithms/rule-weaver
   - catalogue/entries/rule-weaver.md
   - algorithms/gray-scott

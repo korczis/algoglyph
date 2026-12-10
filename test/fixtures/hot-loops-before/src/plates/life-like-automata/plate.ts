@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/life-like-automata/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/life-like-automata/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { mix, paletteParam, ramp } from '../../../../../../src/core/palette';
 import { num, str, type PlateCode } from '../../../../../../src/core/plate';
@@ -7,7 +7,7 @@ import { runsParam, StreamStop } from '../../../../../../src/plates/_shared/sett
 import { fadeTrace } from '../../../../../../src/plates/_shared/trace/trace';
 import {
   bounds, generationsPerFrame, Life, parseRule, PATTERNS, ruleString, type Pattern, type Rule,
-} from '../../../../../../src/plates/life-like-automata/life';
+} from '../../../../../../algorithms/life-like-automata/plate/life';
 import { Pacer, paceParam } from '../../../../../../src/core/pace';
 
 const RULES: { value: string; label: string }[] = [

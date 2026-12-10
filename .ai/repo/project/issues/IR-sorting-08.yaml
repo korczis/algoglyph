@@ -12,23 +12,23 @@ scope:
   - algorithms/balanced-multiway-merge
   - catalogue/entries/balanced-multiway-merge.md
   - algorithms/burnt-pancake-sort
-  - catalogue/entries/burnt-pancake-sort.md
+  - algorithms/burnt-pancake-sort/README.md
   - algorithms/bogobogosort
-  - catalogue/entries/bogobogosort.md
+  - algorithms/bogobogosort/README.md
   - algorithms/bogosort
-  - catalogue/entries/bogosort.md
+  - algorithms/bogosort/README.md
   - algorithms/bozosort
-  - catalogue/entries/bozosort.md
+  - algorithms/bozosort/README.md
   - algorithms/miracle-sort
   - algorithms/miracle-sort/README.md
   - algorithms/slowsort
-  - catalogue/entries/slowsort.md
+  - algorithms/slowsort/README.md
   - algorithms/stalin-sort
-  - catalogue/entries/stalin-sort.md
+  - algorithms/stalin-sort/README.md
   - algorithms/stooge-sort
   - algorithms/stooge-sort/README.md
   - algorithms/worstsort
-  - catalogue/entries/worstsort.md
+  - algorithms/worstsort/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
