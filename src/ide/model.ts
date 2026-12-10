@@ -98,6 +98,8 @@ export interface IdeQuery {
   file: string; theme: 'dark' | 'light'; view: 'preview' | 'source'; max: boolean; h: string;
   /** The run panel's terminal shell (src/ui/shell.ts): its tab, theme and maximised state. */
   shell: string;
+  /** The contract panel (ADR 0031): run, live or step; the probe shown; maximised. */
+  mode: 'run' | 'live' | 'step'; step: number; cmax: boolean;
 }
 
 export function parseIdeQuery(query: string): IdeQuery {
@@ -109,6 +111,9 @@ export function parseIdeQuery(query: string): IdeQuery {
     max: q.get('max') === '1',
     h: q.get('h') ?? '',
     shell: q.get('shell') ?? '',
+    mode: q.get('mode') === 'live' ? 'live' : q.get('mode') === 'step' ? 'step' : 'run',
+    step: Math.max(0, Number.parseInt(q.get('step') ?? '0', 10) || 0),
+    cmax: q.get('cmax') === '1',
   };
 }
 
@@ -120,5 +125,8 @@ export function ideQueryString(s: IdeQuery): string {
   if (s.max) q.set('max', '1');
   if (s.h) q.set('h', s.h);
   if (s.shell) q.set('shell', s.shell);
+  if (s.mode !== 'run') q.set('mode', s.mode);
+  if (s.mode === 'step' && s.step) q.set('step', String(s.step));
+  if (s.cmax) q.set('cmax', '1');
   return q.toString();
 }
