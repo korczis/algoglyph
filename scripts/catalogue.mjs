@@ -8,6 +8,8 @@
 //   npm run catalogue -- new <id> --title "<t>" --taxonomy <wing/shelf> --engine <e>
 //                                          [--kernel]   scaffold an entry (and a kernel)
 //   npm run catalogue -- unbacked [--under <path>]  live entries without a Rhai package and a Lean 4 file (ADR 0020)
+//   npm run catalogue -- sources [--write] the Sources data the runtime's MCP tools answer from
+//                                          (crates/algoglyph-runtime/data/sources.json), dry run without --write
 //   npm run catalogue -- plan [--write]    the .ai/repo/project milestones and issues derived
 //                                          from the planned entries (dry run without --write)
 //
@@ -18,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml, stringify } from 'yaml';
 import { ENGINES, loadCatalogue } from './lib/catalogue.mjs';
 import { derivePlan, fullyBacked, rhaiBacked } from './lib/plan.mjs';
+import { RUNTIME_FILE, sourcesJson } from './lib/sources-api.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -85,6 +88,8 @@ if (verb === 'validate') {
   let stale = 0;
   if (flag('--check')) {
     for (const f of planFiles(model)) if (!f.same) { console.error(`  stale: ${f.file.slice(ROOT.length + 1)}`); stale++; }
+    const have = existsSync(join(ROOT, RUNTIME_FILE)) ? readFileSync(join(ROOT, RUNTIME_FILE), 'utf8') : '';
+    if (have !== sourcesJson(model)) { console.error(`  stale: ${RUNTIME_FILE}`); stale++; }
   }
   console.log(`catalogue: ${model.entries.length} entries (${live} live, ${model.entries.length - live} planned), `
     + `${model.roots.length} wings, ${model.nodes.length - model.roots.length} shelves, ${model.labs.length} lab(s)`);
@@ -97,7 +102,7 @@ if (verb === 'validate') {
       + `${figures.filter((f) => f.routed).length} routed`
       + (waiting.length ? `; awaiting a source review: ${waiting.join(', ')}` : ''));
   }
-  if (stale) die(1, `${stale} derived plan file(s) are stale; run npm run catalogue -- plan --write`);
+  if (stale) die(1, `${stale} derived file(s) are stale; run npm run catalogue -- plan --write and npm run catalogue -- sources --write`);
 } else if (verb === 'stats') {
   const model = load();
   const backed = rhaiBacked(model);
@@ -173,6 +178,15 @@ if (verb === 'validate') {
       console.log(`catalogue: wrote ${k.slice(ROOT.length + 1)}`);
     }
   }
+} else if (verb === 'sources') {
+  const text = sourcesJson(load());
+  const file = join(ROOT, RUNTIME_FILE);
+  const same = existsSync(file) && readFileSync(file, 'utf8') === text;
+  if (flag('--write') && !same) {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  }
+  console.log(`catalogue: ${RUNTIME_FILE} ${same ? 'is current' : flag('--write') ? 'written' : 'would be written'}`);
 } else if (verb === 'plan') {
   const model = load();
   const files = planFiles(model);

@@ -17431,6 +17431,420 @@
       },
       "summary": "Carve a seeded maze with the binary tree, sidewinder, Aldous-Broder or Wilson generator, solve it from a start to a goal, and answer it as text, cells, links or a PNG.",
       "title": "A perfect maze and its solution"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:3b64f09dfb21d3ec25dada7b567f204288524f54f2e618859ba006c967e4b0e6",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [],
+        "views": [
+          {
+            "columns": [
+              "author",
+              "cited",
+              "id",
+              "inventoried",
+              "kind",
+              "live",
+              "planned",
+              "publisher",
+              "title",
+              "url",
+              "year"
+            ],
+            "key": "sources",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "request_too_large"
+        }
+      ],
+      "examples": [
+        {
+          "input": {},
+          "name": "all"
+        }
+      ],
+      "id": "algoglyph.sources.list",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "title": "SourcesListRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The work as listed: its counts and its chapters' counts, without the algorithms.",
+        "properties": {
+          "sources": {
+            "items": true,
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "title": "SourcesListResult",
+        "type": "object"
+      },
+      "rules": {
+        "data": "derived from catalogue/sources.yaml, catalogue/sources/<id>.yaml and the entries' status (ADR 0028)"
+      },
+      "summary": "List the cited works with how many catalogue entries cite each, how many of them are live, and, for a work inventoried by chapter, its chapters with their live and planned counts.",
+      "title": "The works the catalogue cites"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:27aa476b2cf7aeba90241679cfcdeee17ff3d887af3cbd7a306dcde1f149aadf",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": 11,
+            "help": "Only this chapter number, when the work is inventoried.",
+            "label": "Chapter",
+            "min": 0,
+            "path": "chapter",
+            "type": "integer"
+          },
+          {
+            "default": "murphy-mlapp",
+            "help": "A source id of the catalogue, as `algoglyph.sources.list` gives it.",
+            "label": "Source",
+            "path": "source",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "author",
+              "cited",
+              "id",
+              "inventoried",
+              "kind",
+              "live",
+              "planned",
+              "publisher",
+              "title",
+              "url",
+              "year"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "live",
+              "n",
+              "planned",
+              "title",
+              "total"
+            ],
+            "key": "chapters",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_source"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_chapter"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_status"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "chapter": 11,
+            "source": "murphy-mlapp"
+          },
+          "name": "murphy-chapter"
+        },
+        {
+          "input": {
+            "source": "murphy-mlapp",
+            "status": "live"
+          },
+          "name": "murphy-live"
+        }
+      ],
+      "id": "algoglyph.sources.get",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "chapter": {
+            "description": "Only this chapter number, when the work is inventoried.",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source": {
+            "description": "A source id of the catalogue, as `algoglyph.sources.list` gives it.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Only algorithms whose entry is `live` or `planned`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "SourceGetRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$defs": {
+          "SourceAlgorithm": {
+            "properties": {
+              "entry": {
+                "description": "The catalogue entry that holds it (`#/p/<entry>`).",
+                "type": "string"
+              },
+              "name": {
+                "description": "The name the work gives it.",
+                "type": "string"
+              },
+              "section": {
+                "description": "The section number the work gives it.",
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "section",
+              "name",
+              "entry",
+              "title",
+              "status"
+            ],
+            "type": "object"
+          },
+          "SourceChapter": {
+            "properties": {
+              "algorithms": {
+                "items": {
+                  "$ref": "#/$defs/SourceAlgorithm"
+                },
+                "type": "array"
+              },
+              "live": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "n": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "planned": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              },
+              "total": {
+                "description": "Distinct entries of the chapter.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "n",
+              "title",
+              "total",
+              "live",
+              "planned",
+              "algorithms"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/$defs/SourceChapter"
+            },
+            "type": "array"
+          },
+          "cited": {
+            "description": "Entries that cite the work, and how many of them are live or planned.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inventoried": {
+            "description": "Whether the work's algorithms are inventoried by chapter and section.",
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "live": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "planned": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "year": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "inventoried",
+          "cited",
+          "live",
+          "planned",
+          "chapters"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
+      "rules": {
+        "data": "derived from catalogue/sources.yaml, catalogue/sources/<id>.yaml and the entries' status (ADR 0028)"
+      },
+      "summary": "One cited work: its chapters and sections, each algorithm with the catalogue entry that holds it and whether that entry is live, optionally one chapter or one lifecycle.",
+      "title": "One cited work, chapter by chapter"
     }
   ],
   "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",

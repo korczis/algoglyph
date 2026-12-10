@@ -46,7 +46,7 @@ function algoRow(a: Algorithm): HTMLElement {
   if (l.tool) tags.push(h('a', { href: l.tool.href, class: CHIP, 'data-tool-link': l.tool.name }, `MCP: ${l.tool.name}`));
   for (const r of l.related.slice(0, 4)) tags.push(h('a', { href: r.href, class: CHIP, 'data-related-link': r.id, title: r.type }, r.title));
   return h('tr', { class: 'border-b dark:border-gray-700', 'data-algorithm': a.entry.id },
-    h('td', { class: 'px-4 py-3 font-mono text-sm text-gray-900 dark:text-white whitespace-nowrap' }, a.section ? `§${a.section}` : ''),
+    h('td', { class: 'px-4 py-3 font-mono text-sm text-gray-900 dark:text-white whitespace-nowrap' }, a.section ? `§${a.section}` : 'chapter'),
     h('td', { class: 'px-4 py-3 text-sm text-gray-700 dark:text-gray-300' }, a.name),
     h('td', { class: 'px-4 py-3 text-sm' }, h('a', { href: l.entry, class: LINK, 'data-entry-link': a.entry.id }, a.entry.title)),
     h('td', { class: 'px-4 py-3' }, h('span', { class: a.entry.status === 'live' ? LIVE : PLANNED, 'data-status': a.entry.status }, a.entry.status)),
@@ -111,6 +111,8 @@ function detail(id: string, f: Filter): HTMLElement {
     h('p', { class: 'mb-2 text-sm text-gray-700 dark:text-gray-300' },
       [s.author, s.publisher, s.year, s.kind].filter(Boolean).join(' · '), ' ',
       s.url ? h('a', { href: s.url, class: LINK, rel: 'noopener' }, 'Publisher page') : null),
+    v.inventoried ? h('p', { class: 'mb-2 text-sm text-gray-600 dark:text-gray-300', 'data-inventory-note': '' },
+      'An inventory lists the work\'s algorithms by chapter and section, each one a catalogue entry; the citations, counts and links here are derived from it.') : null,
     h('p', { class: 'mb-4 text-sm text-gray-900 dark:text-white', 'data-source-totals': '' },
       `${v.cited} catalogue entr${v.cited === 1 ? 'y cites' : 'ies cite'} it: ${v.live} live, ${v.planned} planned.`,
       v.inventoried ? ` ${v.chapters.length} chapters are inventoried; ${v.coveredChapters} have a live algorithm.` : ''),

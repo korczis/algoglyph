@@ -10,7 +10,7 @@ chapters:
     title: Introduction
     algorithms:
       - { section: '1.3.1', name: Clustering, entry: k-means-lloyd }
-      - { section: '1.3.3', name: Discovering latent factors, entry: pca-svd }
+      - { section: '1.3.2', name: Discovering latent factors, entry: pca-svd }
       - { section: '1.4.2', name: "Parametric and non-parametric models: K-nearest neighbours", entry: knn-classifier }
       - { section: '1.4.5', name: Linear regression, entry: least-squares }
       - { section: '1.4.6', name: Logistic regression, entry: logistic-regression-irls }
@@ -18,7 +18,7 @@ chapters:
   - n: 2
     title: Probability
     algorithms:
-      - { section: '2.7.1', name: Monte Carlo approximation, entry: monte-carlo-integration }
+      - { name: Monte Carlo approximation, entry: monte-carlo-integration }
       - { section: '2.8.2', name: Kullback-Leibler divergence, entry: kl-divergence }
       - { section: '2.8.3', name: Mutual information, entry: mutual-information-estimation }
   - n: 3
@@ -28,7 +28,7 @@ chapters:
       - { section: '3.4', name: The Dirichlet-multinomial model, entry: dirichlet-multinomial-update }
       - { section: '3.5', name: Naive Bayes classifiers, entry: naive-bayes }
       - { section: '3.5.4', name: Feature selection using mutual information, entry: mutual-information-estimation }
-      - { section: '3.2.1', name: "Likelihood, prior and posterior update", entry: bayes-update }
+      - { name: "Likelihood, prior and posterior update", entry: bayes-update }
   - n: 4
     title: Gaussian models
     algorithms:
@@ -38,7 +38,7 @@ chapters:
       - { section: '4.2.8', name: Nearest shrunken centroids classifier, entry: nearest-shrunken-centroids }
       - { section: '4.6', name: Inferring the parameters of an MVN, entry: gaussian-conjugate-update }
       - { section: '4.4.2', name: Sensor fusion with unknown precisions, entry: inverse-variance-sensor-fusion }
-      - { section: '4.2.5', name: MAP estimation of the covariance matrix, entry: ledoit-wolf-shrinkage }
+      - { section: '4.2.5', name: "Strategies for preventing overfitting: shrinkage", entry: ledoit-wolf-shrinkage }
   - n: 5
     title: Bayesian statistics
     algorithms:
@@ -46,7 +46,7 @@ chapters:
       - { section: '5.3.3', name: Bayes factors, entry: bayes-factor }
       - { section: '5.2.2', name: Credible intervals and highest posterior density, entry: hpd-interval }
       - { section: '5.6', name: Empirical Bayes, entry: empirical-bayes-shrinkage }
-      - { section: '5.6.2', name: "Estimating a vector of means: James-Stein", entry: james-stein-estimator }
+      - { section: '5.6', name: "Estimating a vector of means: James-Stein", entry: james-stein-estimator }
       - { section: '5.7.2', name: "Bayesian decision theory: ROC curves", entry: base-rate-roc }
   - n: 6
     title: Frequentist statistics
@@ -71,9 +71,9 @@ chapters:
       - { section: '8.3.6', name: l2 regularization, entry: logistic-regression-irls }
       - { section: '8.3.7', name: Multi-class logistic regression, entry: softmax-regression }
       - { section: '8.4.1', name: Laplace approximation, entry: laplace-approximation }
-      - { section: '8.4.3', name: Bayesian logistic regression, entry: bayesian-logistic-regression }
+      - { section: '8.4', name: Bayesian logistic regression, entry: bayesian-logistic-regression }
       - { section: '8.5.2', name: Stochastic gradient descent, entry: stochastic-gradient-descent }
-      - { section: '8.5.3', name: The perceptron algorithm, entry: perceptron }
+      - { section: '8.5.4', name: The perceptron algorithm, entry: perceptron }
       - { section: '8.5.3', name: Least mean squares, entry: lms-adaptive-filter }
       - { section: '8.6.3', name: "Fisher's linear discriminant analysis", entry: fisher-lda }
   - n: 9
@@ -86,19 +86,19 @@ chapters:
     title: Directed graphical models (Bayes nets)
     algorithms:
       - { section: '10.5.1', name: d-separation and the Bayes ball algorithm, entry: bayes-ball }
-      - { section: '10.2.5', name: Ancestral sampling, entry: ancestral-sampling }
-      - { section: '10.4.2', name: "Learning from complete data: tabular CPDs", entry: dgm-parameter-learning }
+      - { name: Ancestral sampling, entry: ancestral-sampling }
+      - { name: "Learning from complete data: tabular CPDs", entry: dgm-parameter-learning }
   - n: 11
     title: Mixture models and the EM algorithm
     algorithms:
       - { section: '11.4.1', name: Basic idea of EM, entry: expectation-maximisation }
-      - { section: '11.4.2', name: EM for GMMs, entry: gaussian-mixture-em }
+      - { section: '11.4.2.1', name: EM for GMMs, entry: gaussian-mixture-em }
       - { section: '11.4.2.2', name: EM for mixtures of Bernoullis, entry: bernoulli-mixture-em }
       - { section: '11.4.2.5', name: K-means algorithm, entry: k-means-lloyd }
-      - { section: '11.4.3', name: EM for mixture of experts, entry: mixture-of-experts }
-      - { section: '11.4.5', name: EM for the Student distribution, entry: student-t-em }
-      - { section: '11.4.7', name: Online EM, entry: online-em }
-      - { section: '11.4.8', name: "Other EM variants (generalized EM, ECM)", entry: generalized-em-ecm }
+      - { section: '11.4.2.3', name: EM for mixture of experts, entry: mixture-of-experts }
+      - { name: EM for the Student distribution, entry: student-t-em }
+      - { name: Online EM, entry: online-em }
+      - { name: "Other EM variants (generalized EM, ECM)", entry: generalized-em-ecm }
       - { section: '11.5', name: Model selection for latent variable models, entry: bic-model-selection }
       - { section: '11.6', name: Fitting models with missing data, entry: em-missing-data-gaussian }
   - n: 12
@@ -119,7 +119,7 @@ chapters:
     title: Sparse linear models
     algorithms:
       - { section: '13.2', name: Bayesian variable selection (spike and slab), entry: spike-and-slab-selection }
-      - { section: '13.2.3', name: "Greedy search: orthogonal least squares and matching pursuits", entry: orthogonal-matching-pursuit }
+      - { section: '13.2.3', name: "Algorithms: greedy search (orthogonal least squares, matching pursuits)", entry: orthogonal-matching-pursuit }
       - { section: '13.4.1', name: Coordinate descent, entry: lasso-coordinate-descent }
       - { section: '13.4.2', name: LARS and other homotopy methods, entry: least-angle-regression }
       - { section: '13.4.3', name: Proximal and gradient projection methods, entry: proximal-gradient-ista }
@@ -129,8 +129,8 @@ chapters:
       - { section: '13.5.3', name: Elastic net (ridge and lasso combined), entry: elastic-net }
       - { section: '13.6.2', name: Hierarchical adaptive lasso, entry: adaptive-lasso }
       - { section: '13.7', name: "Sparse Bayesian learning: automatic relevance determination", entry: automatic-relevance-determination }
-      - { section: '13.8', name: Sparse coding and dictionary learning, entry: sparse-coding-dictionary-learning }
-      - { section: '13.3', name: "Compressed sensing: basis pursuit", entry: basis-pursuit }
+      - { name: Sparse coding and dictionary learning, entry: sparse-coding-dictionary-learning }
+      - { section: '13.8', name: "Compressed sensing: basis pursuit", entry: basis-pursuit }
   - n: 14
     title: Kernels
     algorithms:
@@ -140,7 +140,7 @@ chapters:
       - { section: '14.5', name: Support vector machines, entry: svm-smo }
       - { section: '14.5.1', name: SVMs for regression, entry: support-vector-regression }
       - { section: '14.7.2', name: Kernel density estimation (KDE), entry: kernel-density-estimation }
-      - { section: '14.7.4', name: Kernel regression (Nadaraya-Watson), entry: nadaraya-watson-regression }
+      - { section: '14.7.3', name: Kernel regression (Nadaraya-Watson), entry: nadaraya-watson-regression }
       - { section: '14.4.2', name: Kernelized K-medoids clustering, entry: k-medoids-pam }
   - n: 15
     title: Gaussian processes
@@ -156,15 +156,15 @@ chapters:
       - { section: '16.2.5', name: Random forests, entry: random-forest }
       - { section: '16.2.5', name: Bagging, entry: bagging }
       - { section: '16.3.1', name: "Generalized additive models: backfitting", entry: gam-backfitting }
-      - { section: '16.4.1', name: Forward stagewise additive modeling (L2boosting), entry: forward-stagewise-boosting }
+      - { section: '16.4.1', name: Forward stagewise additive modeling, entry: forward-stagewise-boosting }
       - { section: '16.4.3', name: AdaBoost, entry: adaboost }
       - { section: '16.4.4', name: LogitBoost, entry: logitboost }
       - { section: '16.4.5', name: Boosting as functional gradient descent, entry: gradient-boosting }
       - { section: '16.5.4', name: Backpropagation, entry: multilayer-perceptron-backprop }
       - { section: '16.5.1', name: Convolutional neural networks, entry: convolutional-neural-network }
-      - { section: '16.6.2', name: Stacking, entry: stacked-generalisation }
-      - { section: '16.6.3', name: Error-correcting output codes, entry: error-correcting-output-codes }
-      - { section: '16.6.4', name: "Ensemble learning: Bayesian model averaging", entry: bayesian-model-averaging }
+      - { section: '16.6.1', name: Stacking, entry: stacked-generalisation }
+      - { section: '16.6.2', name: Error-correcting output codes, entry: error-correcting-output-codes }
+      - { section: '16.6.3', name: "Ensemble learning: Bayesian model averaging", entry: bayesian-model-averaging }
       - { section: '16.8', name: "Interpreting black-box models: partial dependence plots", entry: partial-dependence }
   - n: 17
     title: Markov and hidden Markov models
@@ -178,20 +178,20 @@ chapters:
       - { section: '17.4.5', name: "Forwards filtering, backwards sampling", entry: forward-filtering-backward-sampling }
       - { section: '17.5.2', name: EM for HMMs (the Baum-Welch algorithm), entry: baum-welch }
       - { section: '17.6.1', name: Variable duration (semi-Markov) HMMs, entry: hidden-semi-markov-model }
-      - { section: '17.6.5', name: Hierarchical HMMs, entry: hierarchical-hmm }
-      - { section: '17.6.6', name: Factorial HMMs, entry: factorial-hmm }
+      - { section: '17.6.2', name: Hierarchical HMMs, entry: hierarchical-hmm }
+      - { section: '17.6.5', name: Factorial HMMs, entry: factorial-hmm }
       - { section: '17.6.7', name: Dynamic Bayesian networks, entry: dynamic-bayesian-network-filtering }
   - n: 18
     title: State space models
     algorithms:
       - { section: '18.3.1', name: The Kalman filtering algorithm, entry: kalman-filter }
-      - { section: '18.3.2', name: The Kalman smoothing algorithm (RTS), entry: rts-smoother }
+      - { section: '18.3.3', name: The Kalman smoothing algorithm (RTS), entry: rts-smoother }
       - { section: '18.2.3', name: "Online parameter learning: recursive least squares", entry: rls-adaptive-filter }
       - { section: '18.5.1', name: Extended Kalman filter (EKF), entry: extended-kalman-filter }
       - { section: '18.5.2', name: Unscented Kalman filter (UKF), entry: unscented-kalman-filter }
       - { section: '18.5.3', name: Assumed density filtering (ADF), entry: assumed-density-filtering }
-      - { section: '18.6.1', name: "Learning for LG-SSM: EM for LDS", entry: lds-em-learning }
-      - { section: '18.6', name: "Hybrid discrete and continuous SSMs: Rao-Blackwellised particle filtering", entry: rao-blackwellised-particle-filter }
+      - { section: '18.6', name: "Learning for LG-SSM: EM for LDS", entry: lds-em-learning }
+      - { name: "Hybrid discrete and continuous SSMs: Rao-Blackwellised particle filtering", entry: rao-blackwellised-particle-filter }
   - n: 19
     title: Undirected graphical models (Markov random fields)
     algorithms:
@@ -204,9 +204,9 @@ chapters:
   - n: 20
     title: Exact inference for graphical models
     algorithms:
-      - { section: '20.2.1', name: Belief propagation on trees (sum-product), entry: belief-propagation }
-      - { section: '20.2.4', name: The max-product algorithm, entry: max-product-belief-propagation }
-      - { section: '20.2.3', name: Gaussian belief propagation, entry: gaussian-belief-propagation }
+      - { section: '20.2', name: Belief propagation on trees (sum-product), entry: belief-propagation }
+      - { section: '20.2', name: The max-product algorithm, entry: max-product-belief-propagation }
+      - { section: '20.2', name: Gaussian belief propagation, entry: gaussian-belief-propagation }
       - { section: '20.3', name: The variable elimination algorithm, entry: variable-elimination }
       - { section: '20.4', name: The junction tree algorithm, entry: junction-tree }
   - n: 21
@@ -217,12 +217,12 @@ chapters:
       - { section: '21.5', name: Variational Bayes, entry: mean-field-variational-inference }
       - { section: '21.6', name: Variational Bayes for Gaussian mixture models, entry: variational-bayes-gmm }
       - { section: '21.7', name: Variational message passing, entry: variational-message-passing }
-      - { section: '21.8.2', name: Local variational bounds for the sigmoid (Jaakkola-Jordan), entry: jaakkola-jordan-bound }
+      - { section: '21.8', name: Local variational bounds for the sigmoid (Jaakkola-Jordan), entry: jaakkola-jordan-bound }
   - n: 22
     title: More variational inference
     algorithms:
       - { section: '22.2', name: Loopy belief propagation, entry: loopy-belief-propagation }
-      - { section: '22.3', name: Expectation propagation, entry: expectation-propagation }
+      - { section: '22.5', name: Expectation propagation, entry: expectation-propagation }
       - { section: '22.4', name: Convex belief propagation (tree-reweighted), entry: tree-reweighted-bp }
       - { section: '22.6.3', name: Graph cuts for MAP estimation, entry: alpha-expansion-graph-cuts }
       - { section: '22.6.4', name: Dual decomposition, entry: dual-decomposition-map }
@@ -234,7 +234,7 @@ chapters:
       - { section: '23.3', name: Rejection sampling, entry: rejection-sampling }
       - { section: '23.3.4', name: Adaptive rejection sampling, entry: adaptive-rejection-sampling }
       - { section: '23.4', name: Importance sampling, entry: importance-sampling }
-      - { section: '23.4.3', name: "Importance sampling for DGMs: likelihood weighting", entry: likelihood-weighting }
+      - { section: '23.4', name: "Importance sampling for DGMs: likelihood weighting", entry: likelihood-weighting }
       - { section: '23.4.4', name: Sampling importance resampling (SIR), entry: sampling-importance-resampling }
       - { section: '23.5', name: Particle filtering, entry: particle-filter }
       - { section: '23.6', name: Rao-Blackwellised particle filtering (RBPF), entry: rao-blackwellised-particle-filter }
@@ -244,8 +244,8 @@ chapters:
       - { section: '24.2', name: Gibbs sampling, entry: gibbs-sampling }
       - { section: '24.2.4', name: Collapsed Gibbs sampling, entry: collapsed-gibbs-sampling }
       - { section: '24.3', name: Metropolis-Hastings algorithm, entry: metropolis-hastings }
-      - { section: '24.3.6', name: Adaptive MCMC, entry: adaptive-metropolis }
-      - { section: '24.3.7', name: Reversible jump (trans-dimensional) MCMC, entry: reversible-jump-mcmc }
+      - { section: '24.3', name: Adaptive MCMC, entry: adaptive-metropolis }
+      - { section: '24.3', name: Reversible jump (trans-dimensional) MCMC, entry: reversible-jump-mcmc }
       - { section: '24.4.3', name: Practical convergence diagnostics (Gelman-Rubin), entry: gelman-rubin-diagnostic }
       - { section: '24.4.4', name: Accuracy of MCMC (effective sample size), entry: effective-sample-size }
       - { section: '24.5.1', name: Slice sampling, entry: slice-sampling }
@@ -257,7 +257,7 @@ chapters:
   - n: 25
     title: Clustering
     algorithms:
-      - { section: '25.2.4', name: Fitting a DP mixture model, entry: dirichlet-process-mixture }
+      - { section: '25.2', name: Fitting a DP mixture model, entry: dirichlet-process-mixture }
       - { section: '25.3', name: Affinity propagation, entry: affinity-propagation }
       - { section: '25.4', name: Spectral clustering, entry: spectral-clustering }
       - { section: '25.5.1', name: "Agglomerative clustering: single link", entry: slink-single-linkage }
@@ -271,9 +271,9 @@ chapters:
       - { section: '26.2.1', name: Relevance networks, entry: relevance-networks }
       - { section: '26.3.1', name: Chow-Liu algorithm for finding the ML tree structure, entry: chow-liu-tree }
       - { section: '26.4.3', name: Exact structural inference (dynamic programming over orders), entry: exact-dag-structure-learning }
-      - { section: '26.4.2', name: "Learning DAG structure: greedy hill climbing", entry: hill-climbing-structure-search }
+      - { section: '26.4', name: "Learning DAG structure: greedy hill climbing", entry: hill-climbing-structure-search }
       - { section: '26.5.2', name: Structural EM, entry: structural-em }
-      - { section: '26.6.3', name: "Learning causal DAG structures: the PC algorithm", entry: pc-algorithm }
+      - { section: '26.6', name: "Learning causal DAG structures: the PC algorithm", entry: pc-algorithm }
       - { section: '26.7.2', name: Graphical lasso, entry: graphical-lasso }
   - n: 27
     title: Latent variable models for discrete data
@@ -293,5 +293,5 @@ chapters:
       - { section: '28.3.1', name: Deep multi-layer perceptrons, entry: multilayer-perceptron-backprop }
       - { section: '28.3.2', name: Deep auto-encoders, entry: autoencoder }
       - { section: '28.3.3', name: Stacked denoising auto-encoders, entry: denoising-autoencoder }
-      - { section: '28.4.1', name: Deep Boltzmann machines, entry: deep-boltzmann-machine }
-      - { section: '28.4.3', name: Greedy layer-wise learning of DBNs, entry: deep-belief-network }
+      - { section: '28.2.2', name: Deep Boltzmann machines, entry: deep-boltzmann-machine }
+      - { section: '28.2.3', name: Deep belief networks, trained greedily layer by layer, entry: deep-belief-network }

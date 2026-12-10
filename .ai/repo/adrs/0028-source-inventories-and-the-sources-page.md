@@ -45,6 +45,17 @@ or a second, parallel catalogue.
    models, graphical models, neural networks and deep learning) because none fitted. Wing
    bounds (ADR 0020) stay: some entries went to Numbers, Graphs, Geometry, Dynamics and Signals.
 
+5. **One derivation, four surfaces.** `scripts/lib/sources-api.mjs` derives the works, chapters
+   and algorithms (with each entry's title and lifecycle) once. The build ships it as
+   `api/sources.json`; `npm run catalogue -- sources --write` writes it to
+   `crates/algoglyph-runtime/data/sources.json`, which the runtime's read-only capabilities
+   `algoglyph.sources.list` and `algoglyph.sources.get` (MCP tools `algoglyph_sources_list` and
+   `algoglyph_sources_get`, CLI, HTTP, the browser's service worker) answer from; `--check`
+   refuses a stale file. The landing page's "Works behind the plates" section shows each work's
+   chapters' coverage and links into the chapter.
+6. **Chapter only when unsure.** A row may omit its section number and then cites the chapter
+   alone; a section number nobody has checked is never invented (rule no-fake-science).
+
 ## Consequences
 
 A further book needs one inventory file and, where an algorithm is missing, a planned entry.

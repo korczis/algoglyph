@@ -6,8 +6,12 @@
 //     filters are in the URL and narrow the rows exactly;
 //   - every link the page shows resolves: an entry, a lab, an MCP tool or a work of the catalogue;
 //   - an entry page lists its citations as links back to the work, at the chapter they name;
+//   - the landing page's Sources section shows each inventoried work with one link per chapter,
+//     each to its chapter on the work's page; the page explains what an inventory is;
+//   - the build serves api/sources.json, byte for byte what the catalogue derives;
 //   - axe and overflow pass on the list and on the work's page.
 import { citationRef } from './inventory.mjs';
+import { sourcesJson } from './sources-api.mjs';
 
 const enc = encodeURIComponent;
 
@@ -20,6 +24,28 @@ export async function auditSources({ context, base, label, page, fail, axe, over
   const tools = new Set(model.capabilities.map((c) => c.id.replaceAll('.', '_')));
   const works = new Set(model.sources.map((s) => s.id));
   try {
+    // the API: the same bytes the catalogue derives
+    const served = await (await fetch(`${base}api/sources.json`)).text();
+    if (served !== sourcesJson(model)) fail(where, 'api/sources.json is not what the catalogue derives');
+    // the landing section
+    await p.goto(base, { waitUntil: 'load' });
+    await p.waitForSelector('[data-sources-home]');
+    for (const inv of model.inventories ?? []) {
+      const card = p.locator(`[data-source-home="${inv.source}"]`);
+      if (!(await card.count())) { fail(where, `the landing does not show ${inv.source}`); continue; }
+      const links = await card.locator('[data-source-home-chapter]').evaluateAll((as) => as.map((a) => [a.getAttribute('data-source-home-chapter'), a.getAttribute('href')]));
+      const want = inv.chapters.map((c) => [String(c.n), `#/sources/${enc(inv.source)}?chapter=${c.n}`]);
+      if (JSON.stringify(links) !== JSON.stringify(want)) fail(where, `the landing's chapter links of ${inv.source} are not the inventory's`);
+    }
+    await axe(p, `${where} landing`);
+    await overflow(p, `${where} landing`);
+    const inv0 = (model.inventories ?? [])[0];
+    if (inv0) {
+      await p.locator(`[data-source-home="${inv0.source}"] [data-source-home-chapter="${inv0.chapters[1].n}"]`).evaluate((a) => a.click());
+      await p.waitForSelector(`[data-chapter="${inv0.chapters[1].n}"]`).catch(() => fail(where, 'a landing chapter link does not open its chapter'));
+      if (await p.locator('[data-chapter]').count() !== 1) fail(where, 'the landing chapter link shows more than the chapter');
+      if (!(await p.locator('[data-inventory-note]').count())) fail(where, 'the page does not explain what an inventory is');
+    }
     await p.goto(`${base}#/sources`, { waitUntil: 'load' });
     await p.waitForSelector('[data-sources-list]');
     const cards = await p.locator('[data-source-card]').count();

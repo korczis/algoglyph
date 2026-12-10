@@ -1,12 +1,14 @@
 // Source inventories and the Sources view (ADR 0028): the inventory is read and refused when a
 // row names no entry, the citations an entry shows are derived from the rows, the view's counts
 // and links are derived from the catalogue, and every link the view shows resolves.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { citationRef, loadInventories } from '../scripts/lib/inventory.mjs';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { API_FILE, RUNTIME_FILE, SOURCES_SCHEMA, sourcesApi, sourcesJson } from '../scripts/lib/sources-api.mjs';
 import { CATALOGUE, entry, lab } from '../src/core/catalogue';
 import { parseRoute } from '../src/core/route';
 import { citationChapter, citationHref, sourceView, sourceViews, sourcesHref, toolName, viewHrefs } from '../src/core/sources';
@@ -183,5 +185,53 @@ describe('citation links and the route', () => {
     expect(parseFilter('chapter=x&status=bad')).toEqual({ chapter: null, status: 'all' });
     expect(filterQuery({ chapter: 4, status: 'planned' })).toBe('chapter=4&status=planned');
     expect(filterQuery({ chapter: null, status: 'all' })).toBe('');
+  });
+});
+
+describe('a row that cites the chapter only', () => {
+  it('is accepted without a section and cites the chapter, never an invented section', () => {
+    const { entries, errors, out } = run(DOC("      - { name: Some idea, entry: alpha }\n"));
+    expect(errors).toEqual([]);
+    expect(entries[0].sources[0].ref).toBe('Ch. 2, Some idea');
+    expect(out[0].chapters[0].algorithms[0].section).toBe('');
+    expect(citationChapter('Ch. 2, Some idea')).toBe(2);
+  });
+  it('still refuses a section that is given and is outside the chapter', () => {
+    expect(run(DOC("      - { section: '9.1', name: Else, entry: alpha }\n")).errors).toHaveLength(1);
+  });
+});
+
+describe('the Sources API', () => {
+  const api = sourcesApi(CATALOGUE);
+  it('is derived from the inventory: every chapter and row, with the entry\'s title and status', () => {
+    expect(api.schema).toBe(SOURCES_SCHEMA);
+    const murphy = api.sources.find((s: { id: string }) => s.id === 'murphy-mlapp');
+    const inv = (CATALOGUE.inventories ?? []).find((i) => i.source === 'murphy-mlapp');
+    expect(murphy.chapters.map((c: { n: number }) => c.n)).toEqual(inv?.chapters.map((c) => c.n));
+    for (const [i, c] of (inv?.chapters ?? []).entries()) {
+      const got = murphy.chapters[i];
+      expect(got.algorithms.map((a: { entry: string }) => a.entry)).toEqual(c.algorithms.map((a) => a.entry));
+      for (const a of got.algorithms) {
+        expect(a.status).toBe(entry(a.entry)?.status);
+        expect(a.title).toBe(entry(a.entry)?.title);
+      }
+      expect(got.live + got.planned).toBe(got.total);
+    }
+  });
+  it('agrees with the page\'s derivation, work by work', () => {
+    for (const v of sourceViews()) {
+      const a = api.sources.find((s: { id: string }) => s.id === v.source.id);
+      expect([a.cited, a.live, a.planned, a.chapters.length]).toEqual([v.cited, v.live, v.planned, v.inventoried ? v.chapters.length : 0]);
+    }
+  });
+  it('is the file the runtime\'s MCP tools answer from, current in the repository', () => {
+    expect(existsSync(RUNTIME_FILE)).toBe(true);
+    expect(readFileSync(RUNTIME_FILE, 'utf8')).toBe(sourcesJson(CATALOGUE));
+    expect(API_FILE).toBe('api/sources.json');
+  });
+  it('is announced to agents: both tools are in the capability manifest', () => {
+    const ids = CATALOGUE.capabilities.map((c) => c.id);
+    expect(ids).toContain('algoglyph.sources.list');
+    expect(ids).toContain('algoglyph.sources.get');
   });
 });

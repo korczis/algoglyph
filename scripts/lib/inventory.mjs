@@ -11,7 +11,7 @@ import { parse as parseYaml } from 'yaml';
 export const INVENTORY_DIR = 'catalogue/sources';
 
 /** The ref an entry carries for one inventory row, the one definition (the page reads the same). */
-export const citationRef = (chapter, row) => `Ch. ${chapter}, §${row.section} ${row.name}`;
+export const citationRef = (chapter, row) => (row.section ? `Ch. ${chapter}, §${row.section} ${row.name}` : `Ch. ${chapter}, ${row.name}`);
 
 /**
  * Read every inventory, check it against the declared sources and the known entries, and give
@@ -43,18 +43,20 @@ export function loadInventories(root, entries, sources, errors) {
       if (typeof c.title !== 'string' || !c.title.trim()) errors.push(`${rel}: chapter ${c.n} has no title`);
       const rows = [];
       for (const r of c.algorithms ?? []) {
-        const at = `${rel}: chapter ${c.n} §${r.section}`;
-        if (typeof r.section !== 'string' || !/^\d+(\.\d+)*$/.test(r.section) || !r.section.startsWith(`${c.n}.`)) {
+        const section = r.section === undefined ? '' : r.section;
+        const at = `${rel}: chapter ${c.n} ${section ? `§${section}` : `row ${r.name}`}`;
+        // a row may cite the chapter only: a section number nobody has checked is never invented
+        if (section !== '' && (typeof section !== 'string' || !/^\d+(\.\d+)*$/.test(section) || !section.startsWith(`${c.n}.`))) {
           errors.push(`${at}: section must be a dotted number inside chapter ${c.n}`);
         }
         if (typeof r.name !== 'string' || r.name.trim().length < 3) errors.push(`${at}: name is missing`);
         const e = byId.get(r.entry);
         if (!e) { errors.push(`${at}: maps to ${r.entry}, which is not an entry of the catalogue`); continue; }
-        const key = `${r.section}\u0000${r.name}\u0000${r.entry}`;
+        const key = `${section}\u0000${r.name}\u0000${r.entry}`;
         if (seenRow.has(key)) { errors.push(`${at}: ${r.entry} is mapped twice at the same place`); continue; }
         seenRow.add(key);
-        rows.push({ section: r.section, name: r.name, entry: r.entry });
-        const ref = citationRef(c.n, r);
+        rows.push({ section, name: r.name, entry: r.entry });
+        const ref = citationRef(c.n, { section, name: r.name });
         if (!e.sources.some((s) => s.id === id && s.ref === ref)) {
           e.sources.push({ id, ref, purpose: 'algorithm-reference' });
         }

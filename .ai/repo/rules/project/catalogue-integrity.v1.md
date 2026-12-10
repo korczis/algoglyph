@@ -43,7 +43,11 @@ keeps private names and locators out of it.
   an undeclared work is refused; an entry's citation of the work ("Ch. 11, §11.4.2 …") is
   derived from the rows, never authored beside them, and the Sources page (`#/sources`, its
   counts, labs and links) is derived from the same rows, so one algorithm stays one entry with
-  many citations. Chapter and section numbers and names only; no text of the work.
+  many citations. The same rows are the API: `api/sources.json` and the runtime's
+  `algoglyph.sources.list`/`.get` tools answer from one derivation, and
+  `crates/algoglyph-runtime/data/sources.json` is held current by `--check`. A row whose section
+  number is not certain cites the chapter only. Chapter and section numbers and names only; no
+  text of the work.
 - Every wing holds between `wing.min` and `wing.max` entries of `config/catalogue.yaml`, live
   and planned together (ADR 0020); its roadmap is its planned entries, never a second list.
 - The milestones `MC-*` and issues `IC-*` (planned entries made live) and `IR-*` (live entries
@@ -61,6 +65,6 @@ exits 1 on stale README regions. Each blocks `npm run verify` and CI.
 
 `npm run catalogue -- --check` and `node scripts/build-readme.mjs --check`, both in
 `scripts/verify-all.sh` and `.github/workflows/ci.yml`; `test/registry.test.ts` checks
-numbering, the taxonomy roll-up and that every live entry loads; `test/sources.test.ts` holds the inventory refusals, the derived citations and that every link of the Sources view resolves, and the browser gate's `sources` section (`scripts/audit-ui.mjs`) proves the page, its filters and the entry pages' citation links; `test/catalogue-shape.test.ts` holds the wing bounds and the batch plan; `test/facets.test.ts` holds
+numbering, the taxonomy roll-up and that every live entry loads; `test/sources.test.ts` holds the inventory refusals, the derived citations and that every link of the Sources view resolves, the runtime's own tests (`cargo test -p algoglyph-runtime`, including a `tools/call` over MCP) hold the tools, and the browser gate's `sources` section (`scripts/audit-ui.mjs`) proves the landing section, the API file, the page, its filters and the entry pages' citation links; `test/catalogue-shape.test.ts` holds the wing bounds and the batch plan; `test/facets.test.ts` holds
 the facet refusals, the derived mode and the `#/3d` route, and the browser gate's `facets`
 section (`scripts/audit-ui.mjs`) proves each facet's sidebar link, landing section and page.

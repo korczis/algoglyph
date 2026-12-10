@@ -14,7 +14,7 @@ import {
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { parseRoute } from './core/route';
-import { citationHref, sourceViews } from './core/sources';
+import { citationHref, sourcesHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
@@ -518,6 +518,15 @@ Alpine.data('app', () => ({
   labEntries(l: Lab): Entry[] { return l.entries.map((id) => entry(id)).filter(Boolean) as Entry[]; },
   sourceHref(id: string, ref?: string): string { return citationHref(id, ref); },
   sourcesCount: sourceViews().length,
+  /** The landing's Sources section: the most cited works, an inventoried one with its chapters' coverage. */
+  sourcesHome: sourceViews().slice(0, 4).map((v) => ({
+    id: v.source.id, title: v.source.title, author: v.source.author ?? '', year: v.source.year ?? '', href: v.href,
+    cited: v.cited, live: v.live, planned: v.planned,
+    chapters: v.inventoried ? v.chapters.map((c) => ({
+      n: c.n, title: c.title, live: c.live, total: c.total, pct: c.total ? Math.round((100 * c.live) / c.total) : 0,
+      href: sourcesHref(v.source.id, `chapter=${c.n}`),
+    })) : [],
+  })),
   sourceTitle(id: string): string { return source(id)?.title ?? id; },
   sourceAuthor(id: string): string { return source(id)?.author ?? ''; },
   wingOf(e: Entry): TaxNode | undefined { return node(e.path[0]); },
