@@ -1,0 +1,79 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "quicksort"
+title = "Quicksort"
+status = "live"
+engine = "array"
+taxonomy = "sorting/quicksort"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+cases = true
+contract = true
+case_theorems = false
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["comparisons", "exchanges", "max_pending", "n", "partitions"]
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.quicksort"
+tool = "algoglyph_quicksort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/quicksort/algorithm.rhai"
+digest = "sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e"
+contract_digest = "sha256:854e574c3dfbd8d9f4ab2c7e60becd040bd0b15e19292929d03cf1c4f2a8cd93"
+check = true
+
+[[capability.params]]
+default = [44, 75, 23, 43, 55, 12, 64, 77, 33, 18, 61, 50]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 512
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["comparisons", "exchanges", "max_pending", "n", "partitions"]
+kind = "readouts"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"
+
+[[capability.views]]
+columns = ["at", "comparisons", "exchanges", "hi", "lo", "pivot"]
+key = "steps"
+kind = "table"

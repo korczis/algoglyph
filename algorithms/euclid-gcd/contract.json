@@ -1,0 +1,171 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "euclid-gcd",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "operands-in-range",
+          "statement": "a and b are integers from 1 to 10^12, the package's declared bounds."
+        }
+      ],
+      "oracle": "euclid-gcd-reference",
+      "properties": [
+        "gcd-matches-binary-gcd",
+        "gcd-divides-both",
+        "division-rows-replay",
+        "divisions-match-rows",
+        "lame-bound"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "division-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves termination, euclid = gcd, the Bezout identity and the soundness of the check certificate for its own model, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.EuclidGcd",
+          "title": "Euclid's algorithm, the reference cases stated to Lean",
+          "statement": "euclid {a} {b} = {gcd}",
+          "proof": "by rw [euclid_eq_gcd]; decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let q = a / b;",
+          "replace": "let q = a / b + 1;"
+        },
+        "editViolates": "division-rows-replay",
+        "editLabel": "the division rows",
+        "stepWord": "Division",
+        "lieViolates": [
+          "division-rows-replay"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Replace (a, b) by (b, a mod b) until the remainder is zero, and read the last divisor as the gcd.",
+        "See each row as a = q*b + r with 0 <= r < b, and why a common divisor of a and b divides r.",
+        "Know that the number of divisions grows with the digits, not the size (Lame), slowest on Fibonacci pairs."
+      ],
+      "misconceptions": [
+        "The larger number must come first; if a < b the first division has q = 0 and only swaps them.",
+        "The quotients matter to the answer; only the remainders do, the quotients are the continued fraction.",
+        "Fewer digits always means fewer divisions; consecutive Fibonacci numbers are the worst case for their size."
+      ],
+      "exercises": [
+        {
+          "id": "wrong-quotient",
+          "prompt": "Break the quotient so a row no longer satisfies a = q*b + r, then run it and read which property the independent oracle names. The gcd is still right.",
+          "input": {
+            "a": 1071,
+            "b": 462
+          },
+          "mutations": [
+            {
+              "find": "let q = a / b;",
+              "replace": "let q = a / b + 1;"
+            }
+          ],
+          "violates": [
+            "division-rows-replay"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken quotient with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "a": 1071,
+            "b": 462
+          },
+          "mutations": [
+            {
+              "find": "let q = a / b;",
+              "replace": "let q = a / b + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "division-rows-replay"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(log min(a, b)) divisions; at most five per decimal digit of the smaller input (Lamé)"
+  },
+  "declarations_digest": "sha256:6ea576e4da3500a7df6f26c72b052ad96cc89f5f09749c70305a413b0f7cf029",
+  "sources": {
+    "entry": "sha256:26a89747a3bdfc59469a8c549199d118f9c87010a76eb101ea198290402946c9",
+    "rhai": "sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1",
+    "cases": "sha256:e3ed835e0e047373e6ce4fcfac0340991e3c7f8f3d10daedc5956bbc605bf86a",
+    "readme": "sha256:26a89747a3bdfc59469a8c549199d118f9c87010a76eb101ea198290402946c9",
+    "lean": "sha256:c0a9d47bb0408c2333cd2525391d6895e4f05c3e32947653cb6baa61d688f9e6"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v1",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:231bde912f8c855e2bd2f7120aee481facc8bd33795e85a7e3f3af4601d4dbe2"
+    }
+  },
+  "registry": {
+    "validators": [
+      "operands-in-range"
+    ],
+    "oracle": "euclid-gcd-reference",
+    "properties": [
+      "gcd-matches-binary-gcd",
+      "gcd-divides-both",
+      "division-rows-replay",
+      "divisions-match-rows",
+      "lame-bound"
+    ],
+    "adapter": "division-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/euclid-gcd/algorithm.lean",
+      "digest": "sha256:c0a9d47bb0408c2333cd2525391d6895e4f05c3e32947653cb6baa61d688f9e6",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:6ea576e4da3500a7df6f26c72b052ad96cc89f5f09749c70305a413b0f7cf029"
+    }
+  ],
+  "digest": "sha256:0eaab128285e5984691065219ae620723f04bae09ff8ce7ff2cfbe3670cc667d"
+}

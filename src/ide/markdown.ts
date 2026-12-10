@@ -85,6 +85,8 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
         return opts.linker ? opts.linker.text(token.text) : escapeHtml(token.text);
       },
       html({ text }: Tokens.HTML | Tokens.Tag) {
+        // a comment is a note to the tools (a derived region's markers, ADR 0021), not text
+        if (/^\s*<!--[\s\S]*?-->\s*$/.test(text)) return '';
         return escapeHtml(text);
       },
       table(this: { parser: { parseInline(t: unknown[]): string } }, token: Tokens.Table) {

@@ -29,6 +29,15 @@ capability and the gate read.
   derived; `algorithms/<id>/cases.json` holds reference cases written apart from the script.
 - **Every id is real.** A validator, oracle, property or adapter id must exist in
   `src/contract/registry.mjs`; an unknown id is a schema error, not a wish.
+- **Discovered, not listed (ADR 0032).** Registry entries live in `src/contract/<id>.mjs`;
+  `src/contract/modules.generated.mjs` is derived by `npm run contract` and refused when stale;
+  one id defined twice is an error. The IDE picture is chosen by trace adapter id
+  (`src/contract/views/<adapter>.ts`), with a generic trace table as the fallback. Each contract
+  declares its `walk` (the edit the browser gate plants, the property the oracle must name, the step
+  word, the properties a lying check() must trip); a contract without it is refused. Negative
+  controls run for every contracted package from its own data. `formal.case_theorems` states the
+  reference cases to Lean in a derived file (Lean maturity level 4, output correspondence on those
+  cases; never a claim about the Rhai).
 - **The judge is outside the Rhai.** The oracle and properties are not read from `algorithm.rhai`;
   a `check()` that always returns true is caught by the oracle (`test/contract.test.ts`, and the
   browser audit runs the broken variants of `pedagogy.exercises`).
@@ -46,7 +55,13 @@ capability and the gate read.
 # Failure behaviour
 
 `node scripts/contract.mjs` exits 1 and names each refusal. `--negative-control` plants each defect
-above in a copy and requires the refusal. ENFORCED by `scripts/contract.mjs`.
+above in a copy and requires the refusal. ENFORCED by `scripts/contract.mjs`. The MCP surface is
+proved by a real SDK client: every contracted tool answers every reference case, the answer passes the
+contract's oracle and equals the CLI's, and a request a validator refuses is refused; ENFORCED by `scripts/mcp-contract.mjs`.
+A graph of typed algorithm nodes (`src/contract/_node.mjs`, derived from the capability and the compiled
+contract, canonical and digest-checked) opens from a link at `#/graph?g=<code>`, is checked before it runs
+and runs each package unedited in the browser; a doctored code and a binding that does not fit its port
+are refused, in a real browser by ENFORCED by `scripts/graph-route-check.mjs`.
 
 # Verification
 

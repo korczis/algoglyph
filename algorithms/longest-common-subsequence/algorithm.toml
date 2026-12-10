@@ -1,0 +1,63 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "longest-common-subsequence"
+title = "Longest common subsequence"
+status = "live"
+engine = "grid"
+taxonomy = "foundations/dynamic-programming"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field a (string) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.longest-common-subsequence"
+tool = "algoglyph_longest-common-subsequence"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/longest-common-subsequence/algorithm.rhai"
+digest = "sha256:be234a564c75e0040914ff1bb8f50572db038e163b9b774f5d81e9bdc40e84c5"
+contract_digest = "sha256:8c90d78ee2a53eb74ccc048fb5d8ec4706ce6e64c23c96ae49660b7c6f85872e"
+check = true
+
+[[capability.params]]
+default = "ABCBDAB"
+help = "the rows, at most 64 characters"
+label = "First string"
+path = "a"
+type = "string"
+
+[[capability.params]]
+default = "BDCABA"
+help = "the columns, at most 64 characters"
+label = "Second string"
+path = "b"
+type = "string"
+
+[[capability.views]]
+keys = ["cells", "lcs", "length", "matching_cells"]
+kind = "readouts"
+
+[[capability.views]]
+key = "path"
+kind = "points"
+
+[[capability.views]]
+key = "table"
+kind = "grid"

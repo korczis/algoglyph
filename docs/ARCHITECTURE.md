@@ -48,6 +48,8 @@ catalogue/                         authored: the only description of the collect
   labs.yaml                        comparison labs: id, title, summary, engine
   facets.yaml                      sections across the wings: id, title, summary, tag, mode
   sources.yaml                     cited works and practice areas
+  sources/<id>.yaml                a cited work's algorithms by chapter and section, one entry per row
+                                   (ADR 0028); its citations and the Sources page (#/sources) derive from it
   entries/<id>.md                  one algorithm: front matter + summary + reading notes
   figures/collections.yaml         figure collections of cited works (ADR 0009)
   figures/<coll>-<vol>-<ch>.yaml   one chapter's figure occurrences: number, class, paraphrase,
@@ -107,6 +109,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a bound on per-frame work | `cellWithin` / `stepsWithin` / `bounded` from `src/core/budget.ts` | `test/budget/` |
 | a plate's pace | `pace` on the `PlateCode` and a `Pacer` from `src/core/pace.ts` (an engine's plates have both); the numbers are `config/pacing.yaml` | `test/pacing.test.ts`, `test/pacing/` |
 | a comparison | a `labs.yaml` entry; entries opt in with `labs: [<id>]` | the entries that name it |
+| a cited work's algorithms by chapter and section | `catalogue/sources/<source-id>.yaml`: chapters and rows of section, name and the one entry that holds it; a missing algorithm is a planned entry | each entry's citation (`Ch. N, §S name`) derived from the rows; the Sources page `#/sources[/<id>?chapter=&status=]` with per-chapter live and planned counts, labs and links; `api/sources.json` and the MCP tools `algoglyph.sources.list`/`.get` from the same derivation (`crates/algoglyph-runtime/src/sources.rs`); `test/sources.test.ts`, the runtime tests, the browser gate's `sources` section (ADR 0028) |
 | a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
@@ -330,19 +333,15 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 - **Hero.** The value proposition, a primary call to action that copies the install line
   (`installCard`, `src/mcp/card.ts`: derived from the URL the page was served from) and a
   secondary one that opens the plate of the capability the install's self-test runs.
-- **Cinerama** (`src/ui/cinerama.ts`, ADR 0023; slides derived by `src/landing/carousel.ts`). One
-  live plate per wing, in the wings' order, preferring one that computes with a capability, shown
-  as a wide, gently curved strip: the centre screen runs the plate's own code (one stage, mounted
-  once the strip settles, paused off screen and under reduced motion, destroyed on every move),
-  its neighbours (two a side on a wide strip, one on a phone) are turned on a concave curve and
-  show their thumbnails. Every screen is a link to `#/p/<id>`; the caption badges the wing with its
-  live/total fraction from the catalogue model and links the plate, its code (`#/ide/<id>`) and
-  each MCP tool that covers it (`#/mcp?tool=`), or says plainly that none does. Previous/next
-  buttons, a dot per slide, arrow keys, Enter opens the centre plate, a full view fills the
-  viewport and Escape leaves it, pause and play; it holds while pointed at, focused or full, and
-  it does not play for a reader who asked for reduced motion until they press play. The same
-  component heads every node's page (`#/c/<wing>`, `#/c/<wing>/<shelf>`) with the node's live
-  plates in catalogue order.
+- **Wing gallery** (`src/ui/wing-gallery.ts`, `src/ui/wing-viewer.ts`, ADR 0029; cards derived by
+  `src/landing/wings.ts`). A Flowbite card for every wing, all at once: its title (`#/c/<wing>`),
+  live/total count and progress bar from the catalogue model, and the picture of its featured plate
+  (one that computes with a capability, else the first live one; `#/p/<id>`). Nothing moves until the
+  reader acts: pointing at, focusing or pressing Run on a card mounts that plate on the stage
+  (one at a time, destroyed on leaving; paused under reduced motion). On the picture, arrows, Home
+  and End move between cards, Space runs or pauses it, "." steps it, Enter opens the plate. Expand
+  opens a modal `<dialog>` with the plate's controls and links, addressed as `#/?wing=<key>`
+  (reload reopens it, Escape closes it). Wing pages show their plate cards, not a strip.
 - **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
   Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
   is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
@@ -359,15 +358,35 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 
 `test/landing.test.ts` holds the modules (the demo's text against the WebAssembly runtime); the
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
-themes at both widths: the hero's copy, the cinerama (`scripts/lib/audit-cinerama.mjs`: slides
-equal to the catalogue's derivation, every screen a link to its plate, the centre canvas's pixels
-changing between frames, every control and key, the full view and Escape, a click opening the
-plate and nothing left running behind it), reduced motion, the demo's answer, the delivery chain's stages and values, and the demo plate,
-with axe and overflow. The `wings` section judges the first wing's header cinerama the same way;
-`test/cinerama.test.ts` holds the strip's pure layout (which screens, how wide, the curve).
+themes at both widths: the hero's copy, the wing gallery (`scripts/lib/audit-wing-gallery.mjs`: the
+cards equal the catalogue's derivation and link where they say, nothing runs before an action,
+focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), reduced
+motion, the demo's answer, the delivery chain's stages and values, and the demo plate. `test/landing.test.ts` holds the cards' derivation
+and the arrow-key maths; `test/ui-doctrine.test.ts` refuses a carousel, a repeating timer or a CSS
+perspective on page UI (rule `project.nothing-moves-unprompted`).
 Its `collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and
 the current page at `#/`, then Collection, which opens `#/collection` with every entry and no
 hero, then Home again, and presses `G`.
+
+### Certified labs
+
+The home page's "Certified answers" section (ADR 0027, rule `project.certified-labs-on-landing`)
+shows every tool of `CERTIFIED` (ADR 0026) as a live lab. One component, `src/landing/labs`, is
+driven by `config/certified-labs.yaml`: the tool, the `kind` that says how its certificate is
+drawn (`lp-dual`, `order-or-cycle`, `division-trace`), the claim, the lie the toggle forges, the
+evidence chart and the presets. A lab calls the page's own wasm MCP (`POST mcp` through the service
+worker when it controls the page, else the in-page worker), shows the JSON-RPC wire in the terminal
+shell, and says CERTIFIED, REFUSED (a forged answer) or INPUT REFUSED (the kernel refused the
+request). Its state is the link: `#/?cert=<lab>&preset=<id>&seed=<n>&lie=1&step=<k>&max=1`.
+
+Every figure on the page and in the README is `docs/evidence/certified-labs.json`, written by
+`node scripts/lab-evidence.mjs` (seeds 1..500 through the lab module, and with `--native` through
+the native server, which must answer the same) and refused when stale by `--check` in CI and in
+`scripts/verify-all.sh`. It holds counts, bytes, one SHA-256 per tool and the chart's points, never a
+time. The page's property test replays the same seeds through the same function and compares its
+SHA-256. A plate page and a comparison lab link to the labs that certify them
+(`src/landing/labs/links.ts`), and each lab links back. `scripts/lib/audit-certified.mjs` is the
+browser gate's `certified` section, run on the built site and on production after every deploy.
 
 ### Workflow: intent → plan → run
 
@@ -745,7 +764,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 
 | Route | View |
 |-------|------|
-| `#/` | the home page: the hero, the carousel and the sections (the sidebar's first link, Home) |
+| `#/` | the home page: the hero, the wing gallery and the sections (the sidebar's first link, Home) |
 | `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
@@ -1048,11 +1067,12 @@ just verify                        # everything CI runs, in CI's order
 | every claim holds (ADR 0007) | `test/claims.test.ts`: the plate run headless with the claim's setup until its readouts settle; the named readout's first number against `expect`; `evidence.claims` derived by `scripts/lib/catalogue.mjs` | verify, CI |
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
-| `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
+| `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | `project.plate-code-and-docs` | `test/ide-*.test.ts` (the derivation on a fixture tree and the repository, the wasm reader, the grammars, the bar, the linker, the renderer), the build's refusal of a tool it did not emit, the browser gate's `ide` section (every Rhai plate and one per wing: the bar, the docs, the bytes, the run) | verify, CI before every deploy, against production with `--url` |
 | `project.delivery-chain` | `build-readme.mjs --check` (the derived `chain` region, refused when incomplete), `test/delivery-chain.test.ts` (the facts on a fixture tree and the repository, the stages, the check with its negative controls, the README, this document and the home page), the browser gate's `landing` section (the four stages with the repository's values, the WebMCP link) | verify, CI before every deploy |
 | `project.mcp-answers-certified` | `test/mcp-certificates.test.ts` (300 seeded answers per certified tool through `tools/call`: certificate, exact prediction, every mutant refused; every served tool classified, with negative controls; no `sort(() => …)` anywhere), `scripts/mcp-proof.mjs` (30 seeded answers per certified tool over stdio and the service worker, certified and byte-equal), `test/landing.test.ts` and the browser gate's `landing` section (the "Certified MCP tools" card) | verify, CI before every deploy |
 | `project.lean-proofs` | `scripts/lean.mjs` (the pin, the scan, the headers, `lake build` with warnings as errors, the `collectAxioms` audit) and its `--negative-control`; `test/lean-gate.test.ts`; the Lean grammar and outline tests; the browser gate's `ide` section opening each proof | pre-commit (`--check`), verify, CI's `Lean 4 proofs` job before every deploy |
+| `fleet.done-means-deployed-and-verified` (ADR 0033) | `scripts/deployed.mjs`, the at-finish gate of `.ai/repo/ci/gates.yaml`. It checks that HEAD is on `origin/main`, that production's `revision.txt` contains it, that a Verify production job passed on that build, and that the required checks of its pull request passed. `test/deployed.test.ts` covers the decision table, four mutants it must refuse, and the script end to end offline. | `majordomus finish --outcome completed` (policy `publication_current`); `npm run deployed` on demand |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |

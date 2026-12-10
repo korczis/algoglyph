@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "binary-search",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -35,7 +35,21 @@
         "relation_to_rhai": "model-only",
         "scope": "Lean proves termination, a found index holds the key, a miss is real on ascending input and the probe bound, for its own model; nothing proves that algorithm.rhai computes that model."
       },
-      "cases": "cases.json"
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let mid = (lo + hi) / 2;",
+          "replace": "let mid = lo;"
+        },
+        "editViolates": "probes-within-bound",
+        "editLabel": "the probe bound",
+        "stepWord": "Probe",
+        "lieViolates": [
+          "miss-is-real",
+          "agrees-with-linear-scan",
+          "trace-replays"
+        ]
+      }
     },
     "pedagogy": {
       "objectives": [
@@ -127,12 +141,12 @@
     },
     "complexity": "at most ⌊lg n⌋ + 1 probes"
   },
-  "declarations_digest": "sha256:5ba2e3169634d9a3400f2573e08bc2dc7fbdb66623d11d055775a872df64777c",
+  "declarations_digest": "sha256:1ebfb74683ff5b753132b3c26f07c2b8ed9641f4a824fc21e8ac9ca189b3351b",
   "sources": {
-    "entry": "sha256:6e44c6cc9de3327ae78d5ed528c53bbba15b106a974fd79cf0493fb2121605d5",
+    "entry": "sha256:5fa9b00d9798d100b9a6f929a1b65e712a11bd1e0501d4e7c86788a73c6582eb",
     "rhai": "sha256:caaa4bf8ad669edf224f7448862b7215d39691ec666f6e4bc2cfce5c44b326f5",
     "cases": "sha256:71833098b8859deea54d209ee4f1183f078d261bc11bd873f3dbc4f86a33cfaf",
-    "readme": "sha256:ba56887b677decd848c1655603b22cd587e08d219189f3b46ef30d93b966be51",
+    "readme": "sha256:5fa9b00d9798d100b9a6f929a1b65e712a11bd1e0501d4e7c86788a73c6582eb",
     "lean": "sha256:629f81617a6b6ea9d10991a4801f000bba7f35118fbb5e98d3ba746651199170"
   },
   "versions": {
@@ -141,7 +155,7 @@
     "runtime_crate": "0.1.0",
     "package_contract": {
       "version": 1,
-      "digest": "sha256:f6d2b05af35eed7f5976d6a5345dfd9d75771a9bd5f7fd1bfde3c0208b9eac74"
+      "digest": "sha256:bcba59db3b6335d68c53182dc7dd11ca717c58d79ead9e49a98c9a513960fe56"
     }
   },
   "registry": {
@@ -174,6 +188,11 @@
     "gate": "scripts/contract.mjs"
   },
   "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
     "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
@@ -181,7 +200,11 @@
     {
       "version": 1,
       "digest": "sha256:5ba2e3169634d9a3400f2573e08bc2dc7fbdb66623d11d055775a872df64777c"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:1ebfb74683ff5b753132b3c26f07c2b8ed9641f4a824fc21e8ac9ca189b3351b"
     }
   ],
-  "digest": "sha256:7870398aeb902faa88f43a7082d4476c80d46aae196014895627e76c8e83bc32"
+  "digest": "sha256:efca47e9ceb55aa0b6f69eeb8789b6738de9a100f4ccdb6020140cbdacb84e23"
 }

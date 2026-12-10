@@ -14,7 +14,7 @@ scope:
   - algorithms/knapsack-dp
   - catalogue/entries/knapsack-dp.md
   - algorithms/longest-common-subsequence
-  - catalogue/entries/longest-common-subsequence.md
+  - algorithms/longest-common-subsequence/README.md
   - algorithms/matrix-chain
   - catalogue/entries/matrix-chain.md
 depends_on: []

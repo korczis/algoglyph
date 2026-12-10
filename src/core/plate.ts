@@ -81,7 +81,8 @@ export interface Chart {
   title: string;
   x: { label: string; log?: boolean };
   y: { label: string; log?: boolean };
-  series: { name: string; points: [number, number][] }[];
+  /** `kind` defaults to a line; a scatter draws its points only, `step` a staircase, `size` a mark's size. */
+  series: { name: string; points: [number, number][]; kind?: 'line' | 'scatter'; step?: boolean; size?: number }[];
 }
 
 export interface PlateContext {

@@ -304,6 +304,9 @@ export const UNCERTIFIED = {
   algoglyph_workflow_search: { status: 'none', reason: 'lists the registry; checked against public/capabilities.json in test/webmcp.test.ts' },
   algoglyph_workflow_interpret: { status: 'none', reason: 'reads a sentence into an intent: language understanding has no certificate' },
   algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },
+  algoglyph_contract: { status: 'none', reason: 'serves the compiled contract.json documents; checked by scripts/contract.mjs and test/contract-gate.test.ts, not by a certificate' },
+  algoglyph_sources_list: { status: 'none', reason: 'lists the cited works and their counts, derived from catalogue/sources.yaml and the inventories; checked by npm run catalogue -- sources --check and test/sources.test.ts' },
+  algoglyph_sources_get: { status: 'none', reason: 'serves one work’s chapters and the entries they map to, derived from its inventory; checked by npm run catalogue -- sources --check and test/sources.test.ts' },
   algoglyph_workflow_run: { status: 'none', reason: 'runs the plan’s steps; each step’s own answer is what a certificate judges' },
 };
 

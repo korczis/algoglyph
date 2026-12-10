@@ -80,9 +80,10 @@ export async function auditWorkflow({ context, base, label, desktop, theme, page
   const away = [];
   p.on('request', (r) => { if (!r.url().startsWith(origin) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) away.push(r.url()); });
 
-  // landing → the screen, first open: the first example planned, nothing configured
-  await p.goto(base, { waitUntil: 'load' });
-  await p.click('[data-landing-workflow]');
+  // the screen, first open: the first example planned, nothing configured. Opened by its route:
+  // the customer home page (#47) no longer links it, so a click on [data-landing-workflow]
+  // waited 90 s for an element that is gone and failed browser gate 1 on every pull request.
+  await p.goto(`${base}#/workflow`, { waitUntil: 'load' });
   await phase(p, 'planned');
   let s = await shown(p);
   if (s.examples['cheapest-path'] !== 'true') fail(where, `the first example is not active on first open: ${JSON.stringify(s.examples)}`);

@@ -14,7 +14,7 @@ scope:
   - algorithms/tarjan-scc
   - catalogue/entries/tarjan-scc.md
   - algorithms/topological-sort
-  - catalogue/entries/topological-sort.md
+  - algorithms/topological-sort/README.md
   - algorithms/transitive-closure
   - catalogue/entries/transitive-closure.md
   - algorithms/boruvka-mst

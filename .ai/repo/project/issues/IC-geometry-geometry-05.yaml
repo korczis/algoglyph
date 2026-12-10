@@ -6,9 +6,15 @@ title: "Geometry and space: batch 5, the geometry plates"
 slug: geometry-and-space-batch-5-geometry-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: monotone-triangulation, ruppert-refinement, fisk-art-gallery, hertel-mehlhorn, mean-value-coordinates, minkowski-sum, polygon-kernel, ramer-douglas-peucker, shoelace-formula, straight-skeleton, visibility-polygon, visvalingam-whyatt, ham-sandwich-cut, jump-and-walk-point-location, line-arrangement, slab-decomposition, topological-sweep, trapezoidal-map."
+objective: "Make live, each with its Rhai package: greedy-triangulation, guibas-stolfi-delaunay, monotone-triangulation, ruppert-refinement, fisk-art-gallery, hertel-mehlhorn, mean-value-coordinates, minkowski-sum, polygon-kernel, ramer-douglas-peucker, shoelace-formula, straight-skeleton, visibility-polygon, visvalingam-whyatt, ham-sandwich-cut, jump-and-walk-point-location, line-arrangement, slab-decomposition, topological-sweep."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/geometry/greedy-triangulation.ts
+  - algorithms/greedy-triangulation
+  - catalogue/entries/greedy-triangulation.md
+  - src/kernels/geometry/guibas-stolfi-delaunay.ts
+  - algorithms/guibas-stolfi-delaunay
+  - catalogue/entries/guibas-stolfi-delaunay.md
   - src/kernels/geometry/monotone-triangulation.ts
   - algorithms/monotone-triangulation
   - catalogue/entries/monotone-triangulation.md
@@ -60,9 +66,6 @@ scope:
   - src/kernels/geometry/topological-sweep.ts
   - algorithms/topological-sweep
   - catalogue/entries/topological-sweep.md
-  - src/kernels/geometry/trapezoidal-map.ts
-  - algorithms/trapezoidal-map
-  - catalogue/entries/trapezoidal-map.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

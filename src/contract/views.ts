@@ -1,36 +1,29 @@
-// The picture of a contracted run, chosen by the contract's trace adapter (ADR 0031): each adapter
-// id names the pure SVG view that draws its frames and the caption of one frame. The IDE's
-// contract panel asks for the view by id, so a new adapter brings its own view and the panel stays
-// generic. test/contract-dijkstra.test.ts.
-import { graphCaption, graphSvg } from './graph-view';
-import type { Edge, GraphFrame } from './dijkstra.mjs';
-import { caption, probeSvg } from './probe-view';
-import type { Frame } from './registry.mjs';
-
-type Input = Record<string, unknown>;
-
-export interface RunView {
-  /** What one frame is called, singular and plural. */
-  unit: [string, string];
-  svg(input: Input, frames: readonly unknown[], upto: number): string;
-  caption(frames: readonly unknown[], at: number): string;
+// Contract views, keyed by trace adapter id (ADR 0032). The contract panel asks for the view of
+// `contract.registry.adapter`; every file in src/contract/views/ exports `ADAPTER` and `view` and
+// is found by the glob below, so a new algorithm's picture is one new file and no edit here. An
+// adapter with no view of its own gets the generic trace table, never a wrong picture.
+export interface ContractView {
+  /** SVG or HTML of numbers and fixed words only: nothing a script returns may become markup. */
+  svg(input: unknown, frames: readonly unknown[], upto: number): string;
+  caption(frames: readonly unknown[], at: number, mode: string): string;
 }
 
-export const VIEWS: Record<string, RunView> = {
-  'probe-interval': {
-    unit: ['probe', 'probes'],
-    svg: (input, frames, upto) => probeSvg({ keys: Array.isArray(input.keys) ? (input.keys as number[]) : [], key: Number(input.key), frames: frames as Frame[], upto }),
-    caption: (frames, at) => caption(frames as Frame[], at),
+const esc = (v: unknown): string => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** The fallback: the frames the adapter produced, as a table of their fields. */
+export const genericView: ContractView = {
+  svg(_input, frames, upto) {
+    const shown = frames.slice(0, Math.max(0, Math.min(upto, frames.length))) as Record<string, unknown>[];
+    if (!shown.length) return '<p data-contract-generic-trace>No steps yet.</p>';
+    const cols = [...new Set(shown.flatMap((f) => Object.keys(f)))];
+    const row = (f: Record<string, unknown>) => `<tr>${cols.map((c) => `<td>${esc(f[c] ?? '')}</td>`).join('')}</tr>`;
+    return `<table data-contract-generic-trace class="text-xs"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.map(row).join('')}</tbody></table>`;
   },
-  'graph-events': {
-    unit: ['operation', 'operations'],
-    svg: (input, frames, upto) => graphSvg({
-      edges: Array.isArray(input.edges) ? (input.edges as Edge[]) : [],
-      start: String(input.start), target: String(input.target), frames: frames as GraphFrame[], upto,
-    }),
-    caption: (frames, at) => graphCaption(frames as GraphFrame[], at),
-  },
+  caption: (frames) => `${frames.length} step${frames.length === 1 ? '' : 's'} in the trace the script emitted.`,
 };
 
-/** The view of an adapter. Every registry adapter has one: test/contract-dijkstra.test.ts refuses one without. */
-export const viewFor = (adapter: string): RunView => VIEWS[adapter];
+const modules = import.meta.glob<{ ADAPTER: string; view: ContractView }>('./views/*.ts', { eager: true });
+export const VIEWS: Record<string, ContractView> = Object.fromEntries(
+  Object.values(modules).map((m) => [m.ADAPTER, m.view]));
+
+export const viewFor = (adapter: string): ContractView => VIEWS[adapter] ?? genericView;

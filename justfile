@@ -65,6 +65,11 @@ catalogue *args:
     npm run catalogue -- "$@"
 
 [group('catalogue')]
+[doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], baseline, bench <id>, schema-doc')]
+algo *args:
+    npm run algo -- "$@"
+
+[group('catalogue')]
 [doc('The MC-*/IC-* plan derived from the planned entries; a dry run without --write')]
 plan *args:
     npm run catalogue -- plan "$@"
@@ -83,6 +88,26 @@ flow *args:
 [doc('Compile every algorithm contract into algorithms/<id>/contract.json (ADR 0031)')]
 contract *args:
     npm run contract -- "$@"
+
+[group('catalogue')]
+[doc('Drive every contracted algorithm through a real MCP client (needs the built algoglyph binary)')]
+mcp-contract bin='target/debug/algoglyph':
+    npm run mcp:contract -- {{bin}}
+
+[group('catalogue')]
+[doc('Open an algorithm graph code in a real browser and run it (needs a build in dist/)')]
+graph-check:
+    npm run graph:check
+
+[group('catalogue')]
+[doc('Rewrite the derived algorithm inventory and migration ledger (ADR 0032)')]
+inventory:
+    npm run inventory
+
+[group('catalogue')]
+[doc('Render the CS/EN pages of every opted-in algorithm, algorithms/<id>/i18n/README.<locale>.md (rule project.bilingual-algorithm-docs)')]
+i18n *args:
+    npm run i18n -- "$@"
 
 # ---- site ---------------------------------------------------------------------------------
 
@@ -189,6 +214,7 @@ mcp-e2e-real native='target/debug/algoglyph':
     until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
     node examples/pathfinding/mcp-client.mjs "{{native}}"
     node examples/workflow/mcp-client.mjs "{{native}}"
+    node examples/output-schema/mcp-client.mjs "{{native}}"
     AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native "{{native}}"
     AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native "{{native}}"
     AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native "{{native}}"
@@ -212,3 +238,8 @@ deploy:
 [doc('Prove production serves a commit (default origin/main) and answers')]
 deploy-verify *args:
     npm run deploy:verify -- "$@"
+
+[group('delivery')]
+[doc('Is HEAD done: on main, served by production, verified there? 0 done, 10 not yet, 12 cannot tell (ADR 0033)')]
+deployed *args:
+    npm run deployed -- "$@"

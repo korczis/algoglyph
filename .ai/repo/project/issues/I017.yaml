@@ -1,0 +1,20 @@
+id: "I017"
+milestone: "M002"
+title: "Infer each result leaf's nullability from the package's own cases"
+slug: "infer-result-leaf-nullability-from-cases"
+priority: "p2"
+profile: "implementation"
+objective: "Infer nullability per leaf of a Rhai package's outputSchema from the package's own cases (algorithms/<id>/cases.json and several reference runs) instead of widening every leaf, so a leaf that is never null in any case stays non-null."
+why: "fix/runtime-describe-nullable-and-mixed-items made describe() (crates/algoglyph-runtime/src/script.rs) type every scalar leaf as its type or null, because one reference output cannot show absence (bellman-ford's dist is null only where a vertex is unreached). The cost: for the uncertified tools the schema no longer refuses a null where none can be right, so it says less than the code knows; certified tools still refuse a wrong null through their certificate."
+scope:
+  - "crates/algoglyph-runtime/src/script.rs"
+  - "public/capabilities.json"
+acceptance_criteria:
+  - "describe() takes every output the package's examples and cases.json produce and marks a leaf nullable only where some output holds null there; a leaf never null stays its bare type."
+  - "examples/output-schema/mcp-client.mjs still validates bellman-ford's unreachable dist and a no_path cost, and a test proves a never-null leaf refuses null."
+  - "capabilities export --check and webmcp-check stay green after the regeneration."
+validation:
+  - "npm run verify"
+evidence_required:
+  - "verified"
+created_at: "2026-12-10"

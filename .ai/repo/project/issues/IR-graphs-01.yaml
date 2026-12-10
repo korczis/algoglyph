@@ -10,7 +10,7 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: brea
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/breadth-first-search
-  - catalogue/entries/breadth-first-search.md
+  - algorithms/breadth-first-search/README.md
   - algorithms/depth-first-search
   - catalogue/entries/depth-first-search.md
   - algorithms/articulation-points

@@ -19,6 +19,8 @@ import { CHAIN_DOC, chainMermaid, chainStages, checkChain, MCP_SPEC, WEBMCP_DOCS
 import { REPO } from '../src/landing/proof.ts';
 import { CERTIFIED, UNCERTIFIED } from './lib/mcp-certificates.mjs';
 import { chainFacts } from './lib/chain-facts.mjs';
+import { evidenceSvg, RESTS_ON as LAB_FILES } from './lib/certified-labs.mjs';
+import { loadLabs } from './lib/certified-labs-data.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README = resolve(ROOT, 'README.md');
@@ -210,6 +212,33 @@ function chainRegion() {
   return body;
 }
 
+// The certified labs (ADR 0027, rule project.certified-labs-on-landing): the committed evidence as a
+// figure (docs/evidence/certified-labs.svg, written with this region) and a table of its numbers.
+const LABS_FIGURE = 'docs/evidence/certified-labs.svg';
+function labsRegion() {
+  const { labs, evidence } = loadLabs(ROOT);
+  if (!evidence) fail('docs/evidence/certified-labs.json is missing; run `node scripts/lab-evidence.mjs`');
+  return {
+    svg: evidenceSvg(labs, evidence),
+    body: [
+      NOTICE.replace('%s', '').replace('catalogue/. ', `${LAB_FILES.spec} and ${LAB_FILES.evidence}. `),
+      `### Certified answers, live on the [home page](${SITE}#/?cert=${labs[0].id})`,
+      '',
+      `![Every seeded request of each certified lab, its bounds and its counts](${LABS_FIGURE})`,
+      '',
+      '| Lab | Tool | Certified | Lies refused | Answer bytes | SHA-256 over seeds 1..' + evidence.seeds + ' |',
+      '| --- | --- | --- | --- | --- | --- |',
+      ...labs.map((l) => { const t = evidence.tools[l.id];
+        return `| [${l.title}](${SITE}#/?cert=${l.id}) | \`${l.tool}\` | ${t.certified}/${t.answered} | ${t.mutants.refused}/${t.mutants.tried} | ${t.bytes} | \`${t.sha256.slice(0, 16)}…\` |`; }),
+      '',
+      'Each lab calls the page\'s own WebAssembly MCP server, shows the JSON-RPC wire and judges the answer by its',
+      'certificate; the Lie toggle forges an answer and the certificate refuses it. The numbers are the committed',
+      `evidence, regenerated and checked on every commit (\`node scripts/lab-evidence.mjs --check\`).`,
+      `[ADR 0027](${LAB_FILES.labsAdr}), [rule](${LAB_FILES.labsRule}).`,
+    ].join('\n'),
+  };
+}
+
 /** The Lean 4 proofs (scripts/lib/lean.mjs, the reading `node scripts/lean.mjs` gates). */
 function proofsRegion(model) {
   const all = proofs(ROOT);
@@ -255,6 +284,8 @@ next = splice(next, 'facets', facetsRegion(model));
 next = splice(next, 'catalogue', catalogueRegion(model));
 next = splice(next, 'install', installRegion());
 next = splice(next, 'chain', chainRegion());
+const labsFigure = labsRegion();
+next = splice(next, 'certified-labs', labsFigure.body);
 next = splice(next, 'proofs', proofsRegion(model));
 
 const where = relative(process.cwd(), README) || 'README.md';
@@ -263,8 +294,11 @@ if (check) {
     fail(`${where} derived sections are stale (catalogue, previews or proofs changed). `
       + 'Run `npm run readme` and commit the result.');
   }
+  const figure = existsSync(resolve(ROOT, LABS_FIGURE)) ? readFileSync(resolve(ROOT, LABS_FIGURE), 'utf8') : '';
+  if (figure !== labsFigure.svg) fail(`${LABS_FIGURE} is stale. Run \`npm run readme\` and commit the result.`);
   console.log(`build-readme: ${where} derived sections are current`);
 } else if (next !== current) {
+  writeFileSync(resolve(ROOT, LABS_FIGURE), labsFigure.svg);
   writeFileSync(README, next);
   console.log(`build-readme: ${where} rewritten`);
 } else {

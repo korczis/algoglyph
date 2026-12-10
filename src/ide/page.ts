@@ -28,7 +28,7 @@ import { siteBase } from '../mcp/card';
 import { mountContractPanel, type ContractPanel } from './contract-panel';
 import { languageOf } from './languages';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
-import { ideQueryString, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
+import { docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
 import { enhanceBlocks, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
 import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
@@ -90,11 +90,15 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-ide-max': '', 'aria-pressed': 'false', onclick: () => { st.max = !st.max; applyMax(); write(); } }, 'Maximise');
   const themeBtn = h('button', { type: 'button', class: BTN, 'data-ide-theme-toggle': '', onclick: () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; applyTheme(); write(); } });
   const fullBtn = h('button', { type: 'button', class: BTN.replace('inline-flex', 'hidden sm:inline-flex'), 'data-ide-fullscreen': '', onclick: () => void fullscreen() }, 'Full screen');
+  // the documents' language (rule project.bilingual-algorithm-docs): shown when the package has its
+  // documents in more than one language; switching opens the other document and leaves the run,
+  // the input, the mode and the step where they are (nothing is remounted)
+  const langGroup = h('div', { class: 'hidden inline-flex rounded-lg shadow-xs', role: 'group', 'aria-label': 'Language of the documents', 'data-ide-lang-switch': '' });
   // one row from sm up; on a phone the title keeps the first row and the actions wrap below it
   const toolbar = h('header', { class: 'flex flex-wrap items-center gap-2 px-3 py-2 bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700' },
     back, h('div', { class: 'flex flex-col min-w-0 flex-1' }, title,
       h('span', { class: `${MUTED} truncate`, 'data-ide-subtitle': '' }, 'Code and docs · loading the sources…')),
-    h('div', { class: 'flex flex-wrap items-center w-full gap-2 sm:w-auto', 'data-ide-actions': '' }, treeBtn, inspBtn, maxBtn, themeBtn, fullBtn));
+    h('div', { class: 'flex flex-wrap items-center w-full gap-2 sm:w-auto', 'data-ide-actions': '' }, treeBtn, inspBtn, langGroup, maxBtn, themeBtn, fullBtn));
 
   const tree = h('nav', { id: 'ide-tree', class: 'ag-ide-side ag-ide-left flex-col w-64 shrink-0 overflow-y-auto bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Files of the plate', 'data-ide-tree': '' });
   const tablist = h('div', { role: 'group', 'aria-label': 'Open files', class: 'flex overflow-x-auto bg-gray-100 border-b border-gray-200 dark:bg-gray-900 dark:border-gray-700', 'data-ide-tabs': '' });
@@ -298,6 +302,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     }
     active = t;
     st.file = path;
+    const lang = docLang(path);
+    if (lang) { st.lang = lang; markLang(); }
     if (!st.h) write();
     renderTabs();
     markTree();
@@ -325,8 +331,26 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     editorHost.classList.toggle('hidden', md);
     preview.classList.toggle('hidden', !md);
     if (md) renderPreview(t);
+    if (lang) preview.setAttribute('lang', lang);
+    else preview.removeAttribute('lang');
     statusLang.textContent = t.record?.lang ?? '';
     root.dataset.ideLoaded = t.path;
+  }
+
+  // ---------- the documents' language ----------
+  function renderLang() {
+    const docs = localeDocs(data?.plate.files ?? []);
+    langGroup.classList.toggle('hidden', docs.length < 2);
+    langGroup.replaceChildren(...docs.map((d, i) => h('button', {
+      type: 'button', lang: d.lang, 'data-ide-lang': d.lang, 'aria-pressed': 'false',
+      class: `px-3 py-1.5 text-xs font-medium text-gray-900 bg-white border border-gray-200 hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-primary-300 dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-primary-800 aria-pressed:bg-primary-700 aria-pressed:text-white aria-pressed:border-primary-700 ${i === 0 ? 'rounded-s-lg' : ''} ${i === docs.length - 1 ? 'rounded-e-lg' : ''}`,
+      title: `The documents in ${d.lang === 'cs' ? 'Czech' : d.lang === 'en' ? 'English' : d.lang}`,
+      onclick: () => { st.lang = d.lang; st.h = ''; void open(d.path); },
+    }, d.lang.toUpperCase())));
+    markLang();
+  }
+  function markLang() {
+    langGroup.querySelectorAll<HTMLButtonElement>('[data-ide-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ideLang === st.lang)));
   }
 
   const integrity = new Map<string, 'match' | 'mismatch'>();
@@ -419,7 +443,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function citedSection(): HTMLElement {
     const out = h('section', { 'data-ide-cited': '', class: 'pt-4 mt-6 border-t border-gray-200 dark:border-gray-700' },
       h('h2', {}, 'Cited sources and related plates'),
-      h('p', { class: MUTED }, 'Derived from the plate\'s catalogue entry (catalogue/entries, catalogue/sources.yaml).'));
+      h('p', { class: MUTED }, 'Derived from the plate\'s catalogue entry (algorithms/<id>/README.md or catalogue/entries, and catalogue/sources.yaml).'));
     if (!e) return out;
     const srcs = (CATALOGUE as unknown as { sources: { id: string; title: string; author?: string; year?: number; url?: string }[] }).sources;
     const cited = e.sources.map((c) => ({ c, s: srcs.find((x) => x.id === c.id) })).filter((x) => x.s);
@@ -615,7 +639,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (data.plate.rhai) {
       tabs.push({ path: data.plate.rhai, state: null, text: '', original: '', record: data.files[data.plate.rhai] });
     }
-    const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file : docsFile(opts.id, codeDocs);
+    renderLang();
+    const chosen = localeDocs(data.plate.files).find((d) => d.lang === st.lang)?.path;
+    const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file : chosen ?? docsFile(opts.id, codeDocs);
     if (first !== data.plate.rhai && data.plate.rhai) {
       // the Rhai tab is open beside the first file, ready to run
       const rt = tabs[0];
@@ -665,6 +691,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   return {
     update(query: string) {
       const next = parseIdeQuery(query);
+      const langDoc = next.lang && next.lang !== st.lang && !(next.file && next.file !== st.file)
+        ? localeDocs(data?.plate.files ?? []).find((d) => d.lang === next.lang)?.path : undefined;
+      if (langDoc) next.file = langDoc;
       const fileChanged = next.file && next.file !== st.file;
       const viewChanged = next.view !== st.view;
       st = next;

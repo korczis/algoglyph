@@ -173,12 +173,25 @@ jobs:
           cargo run --quiet --locked -p algoglyph-cli -- algorithms readme --check
           node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
           node examples/workflow/mcp-client.mjs target/debug/algoglyph
+          node examples/output-schema/mcp-client.mjs target/debug/algoglyph
+          node scripts/mcp-contract.mjs target/debug/algoglyph
+          node scripts/mcp-contract.mjs --negative-control
       - name: Catalogue (schema, references, live and code agree, derived plan current)
         run: node scripts/catalogue.mjs --check
+      - name: Algorithm folders (ADR 0021; layout, manifests, the ratchet of those not yet moved)
+        run: node scripts/algo.mjs check
       - name: Algorithm contracts (rule project.algorithm-contract; planted defects refused)
         run: |
           node scripts/contract.mjs
           node scripts/contract.mjs --negative-control
+      - name: Algorithm inventory and ledger (rule project.algorithm-inventory)
+        run: |
+          node scripts/inventory.mjs
+          node scripts/inventory.mjs --negative-control
+      - name: Bilingual algorithm docs (rule project.bilingual-algorithm-docs; ledger printed; planted defects refused)
+        run: |
+          node scripts/i18n.mjs
+          node scripts/i18n.mjs --self-test
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Unit tests (algorithms against reference values, integrator invariants)
@@ -220,6 +233,10 @@ jobs:
           python3 -m http.server 8790 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
           until curl -fsS http://127.0.0.1:8790/revision.txt >/dev/null 2>&1; do sleep 0.2; done
           AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url http://127.0.0.1:8790/ --native target/debug/algoglyph
+      # The certified labs' evidence (ADR 0027): seeds 1..500 of every lab through the lab module and
+      # the native server must give the committed docs/evidence/certified-labs.json, byte for byte.
+      - name: Certified labs evidence is current (scripts/lab-evidence.mjs --check)
+        run: node scripts/lab-evidence.mjs --check --native target/debug/algoglyph
       # the server card lives at .well-known/mcp.json: a dot directory, which an artifact drops
       # unless told to keep it
       - name: Upload the site
@@ -275,6 +292,14 @@ jobs:
             export AUDIT_CHANNEL=chrome
           fi
           node scripts/audit-ui.mjs --shard "$SHARD" --screenshots "$RUNNER_TEMP/screenshots"
+      - name: Reference cases of every contracted package, certified in a real browser (ADR 0032)
+        if: matrix.shard == 1
+        env:
+          AUDIT_COVERAGE: ${{ runner.temp }}/v8
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then export AUDIT_CHANNEL=''; else export AUDIT_CHANNEL=chrome; fi
+          node scripts/contract-cases-check.mjs --dist dist
+          node scripts/graph-route-check.mjs --dist dist
       - name: Upload the browser gate screenshots (gallery and every plate, both themes)
         if: always()
         uses: actions/upload-artifact@v7

@@ -1,0 +1,118 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "counting-sort"
+title = "Key-indexed counting"
+status = "live"
+engine = "array"
+taxonomy = "sorting/radix"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["array_writes", "aux_writes", "comparisons", "n"]
+
+[[flow.outputs]]
+id = "counts"
+label = "Counts"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "starts"
+label = "Starts"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "range"
+label = "Key range R"
+kind = "range"
+min = 1
+max = 1024
+step = 1
+value = 6
+
+[capability]
+id = "algoglyph.counting-sort"
+tool = "algoglyph_counting-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/counting-sort/algorithm.rhai"
+digest = "sha256:9251366deabd35d02c24653e0ab7aab086bc514d4712901574e4f9763829638f"
+contract_digest = "sha256:6bbaa1fb56c70a4accb0e081a631c84822c39e0ef704996afbfc45e5acecf955"
+check = true
+
+[[capability.params]]
+default = [3, 0, 4, 1, 5, 2, 0, 5, 3, 2, 4, 1, 3, 3]
+help = "the integer keys, each in 0 to R − 1"
+label = "Keys"
+max_items = 4096
+path = "keys"
+type = "json"
+
+[[capability.params]]
+default = 6
+help = "every key lies in 0 to R − 1"
+label = "Key range R"
+max = 1024
+min = 1
+path = "range"
+type = "integer"
+
+[[capability.views]]
+keys = ["array_writes", "aux_writes", "comparisons", "n"]
+kind = "readouts"
+
+[[capability.views]]
+key = "counts"
+kind = "chart"
+
+[[capability.views]]
+columns = ["from", "key", "to"]
+key = "placed"
+kind = "table"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"
+
+[[capability.views]]
+key = "starts"
+kind = "chart"
