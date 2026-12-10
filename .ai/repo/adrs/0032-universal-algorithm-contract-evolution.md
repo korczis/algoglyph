@@ -41,6 +41,18 @@ oracle, 0 a CS document, 20 a Lean file, 4 tests named for them.
    formal definition; 5 requires a `rhai_refines_model` theorem plus a Rhai-to-Lean translation,
    which does not exist yet. Until then `relation_to_rhai: model-only` is the only honest value,
    and the inventory reports Lean structurally (it never claims a file compiles).
+3c. **One proof vocabulary.** ADR 0031's `relation_to_rhai` (`model-only`, `bridged`) and the five
+   levels coexist as two axes of one claim: `model-only` caps the level at 3; levels 4 and 5 need
+   `bridged` or a stated-domain correspondence record. The inventory's `lean` dimension counts
+   packages with an `algorithm.lean` file (22 on main, of which two carry open goals listed in
+   `config/lean-open-goals.yaml`); it is never a count of proofs.
+3d. **Cross-package oracles are data.** A contract may name another capability as its independent
+   oracle (quicksort checked against counting-sort or heapsort, binary-search against a linear
+   scan), run through the same capability runtime; composed invariants run through the flow/DAG.
+3e. **Generalisation owed before the second contracted package** (found reading #79): the IDE
+   contract panel picks its preview by trace adapter id; the browser audit takes its planted
+   mutation, expected violations and exercise id from each contract's data; the negative controls
+   plant into a package chosen by data, not the alphabetically first one.
 3a. **Epistemic states are never merged**: DECLARED, IMPLEMENTED, TESTED, VERIFIED (against an
    independent oracle), ENFORCED (a gate blocks the violation), DEPLOYED (in the verified published
    revision). Reports and the dashboard carry them per dimension; the inventory's `real` means
