@@ -1,4 +1,4 @@
-# The CI model of this repository, read by majordomus (doctor, finish). Only the gates majordomus
+# The CI model of this repository, read by majordomus (doctor, check, finish). Only the gates majordomus
 # must know about are modelled here; the rest of CI stays as .github/workflows/ci.yml and
 # scripts/verify-all.sh run it.
 version: 1
@@ -13,3 +13,24 @@ gates:
     network: true
     runs: node scripts/deployed.mjs
     summary: HEAD is on origin/main, production's revision.txt names a build that contains it, and a Verify production job and the CI jobs passed on that build (0 done, 10 not yet, 12 cannot tell)
+  # project.doctrine-gate and project.capability-coverage: the UI doctrine and the done list as checks.
+  - id: doctrine
+    job: validate
+    runs: node scripts/check-doctrine.mjs
+    summary: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; exemptions listed and none stale
+  - id: doctrine-negative-control
+    job: validate
+    runs: node scripts/check-doctrine.mjs --negative-control
+    summary: every planted defect is refused by its check
+  - id: coverage
+    job: validate
+    runs: node scripts/capability-matrix.mjs --check
+    summary: no capability column has more gaps than its ceiling and the derived files are current
+  - id: coverage-negative-control
+    job: validate
+    runs: node scripts/capability-matrix.mjs --negative-control
+    summary: a new gap in each column is refused
+classes:
+  - id: ui-and-catalogue
+    paths: ['index.html', 'src/**', 'public/**', 'config/**', 'catalogue/**', 'scripts/**', 'package.json', '.github/workflows/**']
+    gates: [doctrine, doctrine-negative-control, coverage, coverage-negative-control]

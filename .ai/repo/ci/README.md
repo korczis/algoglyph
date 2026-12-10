@@ -19,3 +19,9 @@ order: 100
 (`scripts/deployed.mjs`, ADR 0033) is how `finish --outcome completed` refuses work that is not on
 main, not served by production, or not verified there. The rest of CI stays in
 `.github/workflows/ci.yml` and `scripts/verify-all.sh`, which this model does not repeat.
+
+The gates `doctrine`, `doctrine-negative-control`, `coverage` and `coverage-negative-control` enforce
+`project.doctrine-gate` and `project.capability-coverage`; a change under the paths of the class
+`ui-and-catalogue` plans them in `majordomus check`. The browser half of the doctrine runs inside the
+browser gate (`scripts/audit-ui.mjs`, section `doctrine`). A job renamed in `ci.yml` is renamed here in
+the same commit.
