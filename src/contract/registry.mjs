@@ -3,6 +3,9 @@
 // functions are the independent judges: they live outside every editable `algorithm.rhai`, so a
 // `check()` rewritten to return true cannot make a wrong `run()` pass. Plain ES module with a
 // declaration file, so the build tools (Node), the tests and the IDE (browser) share one copy.
+// Per-algorithm entries live in src/contract/<id>.mjs, each exporting VALIDATORS, PROPERTIES,
+// ORACLES and ADAPTERS, merged below; an id defined twice is refused when the module loads.
+import * as dijkstra from './dijkstra.mjs';
 
 /** Largest list the binary-search preconditions accept (the package's own `max_items`). */
 export const MAX_KEYS = 4096;
@@ -166,6 +169,21 @@ export const ADAPTERS = {
     },
   },
 };
+
+/** Add a per-algorithm module's entries to a registry; an id defined twice is refused. */
+export function mergeRegistry(into, from) {
+  for (const [id, v] of Object.entries(from)) {
+    if (Object.hasOwn(into, id)) throw new Error(`contract registry: ${id} is defined twice`);
+    into[id] = v;
+  }
+  return into;
+}
+for (const m of [dijkstra]) {
+  mergeRegistry(VALIDATORS, m.VALIDATORS);
+  mergeRegistry(PROPERTIES, m.PROPERTIES);
+  mergeRegistry(ORACLES, m.ORACLES);
+  mergeRegistry(ADAPTERS, m.ADAPTERS);
+}
 
 /** What runtime modes mean: `live` recomputes on every edit, `run-only` only when asked. */
 export const RUNTIME_MODES = ['live', 'run-only'];

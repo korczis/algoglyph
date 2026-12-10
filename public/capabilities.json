@@ -5225,6 +5225,558 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:bc66196e01b08d4570e019fe40af5c221a898905f3a8b2d8ea99ec98c6d3fbf4",
+        "origin": {
+          "check": true,
+          "digest": "sha256:836d34fc4a59a4e3e356c325b1119725ea8c9a0bd4dab8cfe2a7f8e7224f83e5",
+          "entry": "dijkstra",
+          "kind": "rhai",
+          "package": "dijkstra",
+          "path": "algorithms/dijkstra/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              {
+                "cost": 13.0,
+                "from": "A",
+                "to": "B"
+              },
+              {
+                "cost": 2,
+                "from": "A",
+                "to": "C"
+              },
+              {
+                "cost": 8,
+                "from": "A",
+                "to": "D"
+              },
+              {
+                "cost": 3,
+                "from": "C",
+                "to": "D"
+              },
+              {
+                "cost": 9,
+                "from": "C",
+                "to": "E"
+              },
+              {
+                "cost": 6,
+                "from": "D",
+                "to": "B"
+              },
+              {
+                "cost": 1,
+                "from": "D",
+                "to": "E"
+              },
+              {
+                "cost": 4,
+                "from": "E",
+                "to": "B"
+              },
+              {
+                "cost": 5,
+                "from": "E",
+                "to": "F"
+              },
+              {
+                "cost": 12,
+                "from": "F",
+                "to": "B"
+              },
+              {
+                "cost": 11,
+                "from": "B",
+                "to": "F"
+              },
+              {
+                "cost": 7,
+                "from": "C",
+                "to": "A"
+              },
+              {
+                "cost": 10,
+                "from": "G",
+                "to": "B"
+              }
+            ],
+            "help": "directed edges { from, to, cost }, 0 ≤ cost ≤ 1,000,000,000",
+            "label": "Edges",
+            "max_items": 2000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": "A",
+            "help": "the vertex the path starts from",
+            "label": "Start",
+            "path": "start",
+            "type": "string"
+          },
+          {
+            "default": "B",
+            "help": "the vertex the path must reach",
+            "label": "Target",
+            "path": "target",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "cost",
+              "expansions",
+              "pushed",
+              "stale_skipped",
+              "start",
+              "status",
+              "target",
+              "vertices"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "kind",
+              "step"
+            ],
+            "key": "events",
+            "kind": "table"
+          },
+          {
+            "key": "path",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "cost",
+              "vertex"
+            ],
+            "key": "settled",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              {
+                "cost": 13.0,
+                "from": "A",
+                "to": "B"
+              },
+              {
+                "cost": 2,
+                "from": "A",
+                "to": "C"
+              },
+              {
+                "cost": 8,
+                "from": "A",
+                "to": "D"
+              },
+              {
+                "cost": 3,
+                "from": "C",
+                "to": "D"
+              },
+              {
+                "cost": 9,
+                "from": "C",
+                "to": "E"
+              },
+              {
+                "cost": 6,
+                "from": "D",
+                "to": "B"
+              },
+              {
+                "cost": 1,
+                "from": "D",
+                "to": "E"
+              },
+              {
+                "cost": 4,
+                "from": "E",
+                "to": "B"
+              },
+              {
+                "cost": 5,
+                "from": "E",
+                "to": "F"
+              },
+              {
+                "cost": 12,
+                "from": "F",
+                "to": "B"
+              },
+              {
+                "cost": 11,
+                "from": "B",
+                "to": "F"
+              },
+              {
+                "cost": 7,
+                "from": "C",
+                "to": "A"
+              },
+              {
+                "cost": 10,
+                "from": "G",
+                "to": "B"
+              }
+            ],
+            "start": "A",
+            "target": "B"
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              {
+                "cost": 1,
+                "from": "S",
+                "to": "A"
+              },
+              {
+                "cost": 1,
+                "from": "S",
+                "to": "B"
+              },
+              {
+                "cost": 1,
+                "from": "A",
+                "to": "T"
+              },
+              {
+                "cost": 1,
+                "from": "B",
+                "to": "T"
+              }
+            ],
+            "start": "S",
+            "target": "T"
+          },
+          "name": "ties"
+        },
+        {
+          "input": {
+            "edges": [
+              {
+                "cost": 1,
+                "from": "A",
+                "to": "B"
+              },
+              {
+                "cost": 2,
+                "from": "B",
+                "to": "C"
+              },
+              {
+                "cost": 1,
+                "from": "D",
+                "to": "A"
+              }
+            ],
+            "start": "A",
+            "target": "D"
+          },
+          "name": "unreachable"
+        },
+        {
+          "input": {
+            "edges": [
+              {
+                "cost": 0,
+                "from": "S",
+                "to": "S"
+              },
+              {
+                "cost": 0,
+                "from": "S",
+                "to": "A"
+              },
+              {
+                "cost": 0.25,
+                "from": "A",
+                "to": "B"
+              },
+              {
+                "cost": 0.5,
+                "from": "S",
+                "to": "B"
+              },
+              {
+                "cost": 0.25,
+                "from": "S",
+                "to": "B"
+              }
+            ],
+            "start": "S",
+            "target": "B"
+          },
+          "name": "zero_costs_and_a_loop"
+        }
+      ],
+      "id": "algoglyph.dijkstra",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges { from, to, cost }, 0 ≤ cost ≤ 1,000,000,000",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "cost": {
+                  "type": "number"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cost",
+                "from",
+                "to"
+              ],
+              "type": "object"
+            },
+            "maxItems": 2000,
+            "type": "array"
+          },
+          "start": {
+            "description": "the vertex the path starts from",
+            "type": "string"
+          },
+          "target": {
+            "description": "the vertex the path must reach",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edges",
+          "start",
+          "target"
+        ],
+        "title": "Dijkstra's algorithm request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cost": {
+            "type": "number"
+          },
+          "events": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "payload": {
+                  "properties": {
+                    "cost": {
+                      "type": "number"
+                    },
+                    "op": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "vertex": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cost",
+                    "op",
+                    "size",
+                    "vertex"
+                  ],
+                  "type": "object"
+                },
+                "step": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "payload",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "expansions": {
+            "type": "integer"
+          },
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pushed": {
+            "type": "integer"
+          },
+          "settled": {
+            "items": {
+              "properties": {
+                "cost": {
+                  "type": "number"
+                },
+                "vertex": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cost",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "stale_skipped": {
+            "type": "integer"
+          },
+          "start": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "vertices": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cost",
+          "events",
+          "expansions",
+          "path",
+          "pushed",
+          "settled",
+          "stale_skipped",
+          "start",
+          "status",
+          "target",
+          "vertices"
+        ],
+        "title": "Dijkstra's algorithm result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The cheapest path from a start vertex to a target in a directed graph whose edge costs are never negative: take the cheapest vertex off a priority queue, settle it, and relax every edge out of it, lowering the tentative cost at the edge's head wherever the edge offers a cheaper way.",
+      "title": "Dijkstra's algorithm"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:2c854d2203e6dbb47af875a78c3e2af64209eb19e105561d1b129f071b22e821",
         "origin": {
           "check": true,

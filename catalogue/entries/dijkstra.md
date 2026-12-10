@@ -28,8 +28,60 @@ pedagogy:
     - breadth-first-search
   misconceptions:
     - Dijkstra's algorithm does not handle negative weights; a settled vertex is final only because no edge is negative, which is why the signed inputs are offered to Bellman–Ford and not here.
+  exercises:
+  - id: max-heap
+    prompt: Turn the priority queue around so it pops the dearest entry, run the reference graph, and read which invariants the independent oracle names; the direct edge of 13 now wins.
+    input: { edges: [{ from: A, to: B, cost: 13 }, { from: A, to: C, cost: 2 }, { from: A, to: D, cost: 8 }, { from: C, to: D, cost: 3 }, { from: C, to: E, cost: 9 }, { from: D, to: B, cost: 6 }, { from: D, to: E, cost: 1 }, { from: E, to: B, cost: 4 }, { from: E, to: F, cost: 5 }, { from: F, to: B, cost: 12 }, { from: B, to: F, cost: 11 }, { from: C, to: A, cost: 7 }, { from: G, to: B, cost: 10 }], start: A, target: B }
+    mutations:
+    - { find: '(heap[l][0] < heap[m][0]', replace: '(heap[l][0] > heap[m][0]' }
+    - { find: '(heap[r][0] < heap[m][0]', replace: '(heap[r][0] > heap[m][0]' }
+    - { find: '!(heap[i][0] < heap[p][0]', replace: '!(heap[i][0] > heap[p][0]' }
+    violates: [certified-by-potentials, settled-costs-are-final, graph-trace-replays]
+  - id: relax-on-ties
+    prompt: Let a relaxation that only ties the current cost count as an improvement. The cost stays optimal and the certificate accepts it, but the run no longer follows the documented strategy and the replay of its trace says where.
+    input: { edges: [{ from: S, to: A, cost: 1 }, { from: S, to: B, cost: 1 }, { from: A, to: T, cost: 1 }, { from: B, to: T, cost: 1 }], start: S, target: T }
+    mutations:
+    - { find: 'let improved = type_of(before) == "()" || via < before;', replace: 'let improved = type_of(before) == "()" || via <= before;' }
+    violates: [counters-match-strategy, graph-trace-replays]
+  - id: no-stop-at-target
+    prompt: Delete the stop at the target, so the search runs on after the target is settled. The cost stays optimal, but the run outlasts the documented strategy, the settled list no longer ends at the target and the replay says where the trace went on.
+    input: { edges: [{ from: A, to: B, cost: 13 }, { from: A, to: C, cost: 2 }, { from: A, to: D, cost: 8 }, { from: C, to: D, cost: 3 }, { from: C, to: E, cost: 9 }, { from: D, to: B, cost: 6 }, { from: D, to: E, cost: 1 }, { from: E, to: B, cost: 4 }, { from: E, to: F, cost: 5 }, { from: F, to: B, cost: 12 }, { from: B, to: F, cost: 11 }, { from: C, to: A, cost: 7 }, { from: G, to: B, cost: 10 }], start: A, target: B }
+    mutations:
+    - { find: "        if u == t {\n            break;\n        }\n", replace: "        // the stop at the target is removed\n" }
+    violates: [counters-match-strategy, graph-trace-replays]
+  - id: check-lies
+    prompt: The dearest-first queue again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.
+    input: { edges: [{ from: A, to: B, cost: 13 }, { from: A, to: C, cost: 2 }, { from: A, to: D, cost: 8 }, { from: C, to: D, cost: 3 }, { from: C, to: E, cost: 9 }, { from: D, to: B, cost: 6 }, { from: D, to: E, cost: 1 }, { from: E, to: B, cost: 4 }, { from: E, to: F, cost: 5 }, { from: F, to: B, cost: 12 }, { from: B, to: F, cost: 11 }, { from: C, to: A, cost: 7 }, { from: G, to: B, cost: 10 }], start: A, target: B }
+    mutations:
+    - { find: '(heap[l][0] < heap[m][0]', replace: '(heap[l][0] > heap[m][0]' }
+    - { find: '(heap[r][0] < heap[m][0]', replace: '(heap[r][0] > heap[m][0]' }
+    - { find: '!(heap[i][0] < heap[p][0]', replace: '!(heap[i][0] > heap[p][0]' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [certified-by-potentials, settled-costs-are-final, graph-trace-replays]
 algorithm:
   paradigm: greedy
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: weighted-digraph, statement: 'edges is a list of 1 to 2000 directed edges with non-empty from and to names and a finite numeric cost; start and target are names.' }
+  - { id: non-negative-costs, statement: 'Every cost lies in 0 to 1000000000; a settled vertex is final only because no cost is negative.' }
+  - { id: endpoints-are-vertices, statement: 'The start and the target are each an end of some edge; an empty graph is refused, as algoglyph.graph.dijkstra refuses it.' }
+  oracle: dijkstra-certificate
+  properties:
+  - certified-by-potentials
+  - counters-match-strategy
+  - settled-costs-are-final
+  - graph-trace-replays
+  trace:
+    path: events
+    adapter: graph-events
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: "Lean maturity: compiled property proofs, of the shortest-path certificate the oracle checks and not of Dijkstra's loop. It proves that a feasible potential (d(start) = 0, finite tails give finite heads at most tail plus cost) bounds every walk from below, so a path of cost d(target) is optimal and an infinite d(target) proves there is no path, for integer costs. Nothing proves that algorithm.rhai computes Dijkstra's algorithm, nor that the JavaScript checker computes this model over doubles; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+  cases: cases.json
 data:
   - id: edges
     title: Your edges (from, to, weight)

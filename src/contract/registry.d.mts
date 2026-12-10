@@ -15,3 +15,4 @@ export const idsOf: (kind: string) => string[];
 export const resolveError: (kind: string, id: string) => string | null;
 export const preconditionFailures: (ids: string[], input: unknown) => { validator: string; message: string }[];
 export const epistemicStatus: (a: { formal: { relation_to_rhai: string; proved?: boolean } | null; oracleOk: boolean | null }) => { id: string; label: string };
+export const mergeRegistry: <T extends Record<string, unknown>>(into: T, from: Record<string, unknown>) => T;
