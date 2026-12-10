@@ -37,6 +37,15 @@ parts:
     path: contract.json
     kind: file
     doc: The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests.
+  case_theorems:
+    path: cases.lean
+    kind: file
+    doc: The reference cases stated to Lean as one theorem each (ADR 0032, Lean maturity level 4), derived by `npm run contract` from cases.json when the contract declares formal.case_theorems; built by the Lean gate. Never edited.
+  i18n:
+    path: i18n
+    kind: dir
+    suffix: .md
+    doc: The bilingual documentation (rule project.bilingual-algorithm-docs, ADR 0032) - one authored file per locale (en.md, cs.md) and the derived README.<locale>.md pages, judged complete and fresh by scripts/i18n.mjs.
   plate:
     path: plate
     kind: dir
