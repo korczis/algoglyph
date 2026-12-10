@@ -1540,7 +1540,7 @@
         },
         "tests": {
           "status": "real",
-          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+          "why": "named test files: 1"
         },
         "pedagogy": {
           "status": "real",
