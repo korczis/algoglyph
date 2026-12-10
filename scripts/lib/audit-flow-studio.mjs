@@ -5,9 +5,13 @@
 // node's fields are its parameter schema; a parameter edited on the page computes what the
 // command line's runtime computes for the page's own link; the log says the runtime's events;
 // the Run tab lays the run out in the runtime's order; Run, Stop, Undo, Redo, zoom, fit, the minimap, add by click and by drag, Delete, the
-// inspector's tabs, the share menu, the keys and Escape do what their labels say.
+// inspector's tabs, the share menu, the keys and Escape do what their labels say; files, the
+// export, full screen and the pan are scripts/lib/audit-flow-files.mjs; Types & Components
+// (ref-06) is scripts/lib/audit-flow-types.mjs.
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { auditFlowFiles } from './audit-flow-files.mjs';
+import { auditFlowTypes } from './audit-flow-types.mjs';
 import { linkText } from './audit-flowlink.mjs';
 
 /** The flow's command line (scripts/flow.mjs): the registry and the runtime, without a browser. */
@@ -383,15 +387,20 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   if (!desktop) await closeAll();
   await select('points');
   const pts = async () => (await pageDoc(p))?.nodes.find((n) => n.id === 'points')?.state?.pts?.length ?? -1;
+  // the link is written 300 ms after each change, later on a loaded machine: wait for the count
+  const ptsBecome = async (want) => {
+    let v = await pts();
+    for (let i = 0; i < 40 && v !== want; i++) { await p.waitForTimeout(150); v = await pts(); }
+    return v;
+  };
   const n0 = await pts();
   await p.click('text=Add a point');
   await says(p, /^Point added at the origin\.$/);
-  await p.waitForTimeout(400);
-  const n1 = await pts();
+  const n1 = await ptsBecome(n0 + 1);
   await p.click('text=Remove the last point');
   await says(p, /^Last point removed\.$/);
-  await p.waitForTimeout(400);
-  if (n1 !== n0 + 1 || (await pts()) !== n0) fail(where, `adding and removing a point went ${n0} → ${n1} → ${await pts()}`);
+  const n2 = await ptsBecome(n0);
+  if (n1 !== n0 + 1 || n2 !== n0) fail(where, `adding and removing a point went ${n0} → ${n1} → ${n2}`);
 
   // ---- the share menu, the keys --------------------------------------------------------------
   if (!desktop) await closeAll();
@@ -448,6 +457,40 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   // an import the parser refuses is said, and nothing changes
   await p.setInputFiles('#flow-import', { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{"version": 99}') });
   if (!(await says(p, /^Refused: /))) fail(where, `a broken import said: ${await p.textContent('[data-flow-status]')}`);
+  // a refusal is about the act refused: once a run or an edit moves on, the status bar describes
+  // the graph as it is now, never a refusal left over (a refused link and a refused import above)
+  const statusText = async () => (await p.textContent('[data-flow-status]')) ?? '';
+  if (!desktop) await closeAll();
+  await p.click('[data-flow-run-all]');
+  await settled(p);
+  if ((await statusText()).includes('Refused')) fail(where, `after a refusal and a run, the status bar still says: ${await statusText()}`);
+  await p.setInputFiles('#flow-import', { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{"version": 99}') });
+  if (!(await says(p, /^Refused: /))) fail(where, `a second broken import said: ${await statusText()}`);
+  await select('fit');
+  const degreeWas = await p.inputValue('#flow-p-fit-degree');
+  await p.fill('#flow-p-fit-degree', String(Number(degreeWas) === 2 ? 3 : 2));
+  await p.locator('#flow-p-fit-degree').blur();
+  await settled(p);
+  if ((await statusText()).includes('Refused')) fail(where, `after a refusal and an edit, the status bar still says: ${await statusText()}`);
+  await p.fill('#flow-p-fit-degree', degreeWas);
+  await p.locator('#flow-p-fit-degree').blur();
+  await settled(p);
+  // a refused import and a refused link, then a link that restores: the bar says the restore
+  if (restored.ok) {
+    await p.setInputFiles('#flow-import', { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{"version": 99}') });
+    if (!(await says(p, /^Refused: /))) fail(where, `a third broken import said: ${await statusText()}`);
+    if (!desktop) await closeAll();
+    await p.click('[data-flow-share]');
+    await p.fill('#flow-restore-url', bad);
+    await p.click('[data-flow-restore-load]');
+    await p.fill('#flow-restore-url', url);
+    await p.click('[data-flow-restore-load]');
+    await p.click('[data-flow-restore-open]');
+    await settled(p);
+    const said = await statusText();
+    if (said.includes('Refused') || !said.startsWith('Restored a link')) fail(where, `after a refusal and a restored link, the status bar says: ${said}`);
+  }
+  if (!desktop) await closeAll();
   if (desktop) {
     await p.click('[data-flow-theme]');
     const flipped = await p.evaluate(() => document.documentElement.classList.contains('dark'));
@@ -458,6 +501,10 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   // ---- screenshots, then Escape and Leave give the site back, and Back returns ------------------
   if (desktop) await select('fit');
   if (shots) await p.screenshot({ path: join(shots, `flow-studio-${theme}-${w}.png`) });
+  // ---- a CSV file, its export, refused files, full screen, a canvas that cannot scroll -----------
+  await auditFlowFiles({ p, base, where, fail, desktop, axe, cli, settled, says, pageDoc, select, closeAll, shown, rect, nodeCount });
+  // ---- Types & Components (ref-06): the kinds, their blocks, port marks, type schemas, refusals ------
+  await auditFlowTypes({ p, base, where: `${where} types`, fail, desktop, axe, cli, registry, settled, says, pageDoc, select, closeAll, shown });
   await p.goto(`${base}#/flow?preset=fit`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
   await settled(p);
