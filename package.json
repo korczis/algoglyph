@@ -26,6 +26,7 @@
     "deploy:verify": "scripts/deploy.sh verify",
     "catalogue": "node scripts/catalogue.mjs",
     "contract": "node scripts/contract.mjs --write",
+    "mcp:contract": "node scripts/mcp-contract.mjs",
     "inventory": "node scripts/inventory.mjs --write",
     "wasm": "scripts/wasm.sh",
     "predev": "scripts/wasm.sh --build",

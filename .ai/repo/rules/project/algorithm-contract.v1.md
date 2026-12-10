@@ -55,7 +55,9 @@ capability and the gate read.
 # Failure behaviour
 
 `node scripts/contract.mjs` exits 1 and names each refusal. `--negative-control` plants each defect
-above in a copy and requires the refusal. ENFORCED by `scripts/contract.mjs`.
+above in a copy and requires the refusal. ENFORCED by `scripts/contract.mjs`. The MCP surface is
+proved by a real SDK client: every contracted tool answers every reference case, the answer passes the
+contract's oracle and equals the CLI's, and a request a validator refuses is refused; ENFORCED by `scripts/mcp-contract.mjs`.
 
 # Verification
 
