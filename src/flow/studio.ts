@@ -17,7 +17,6 @@ import {
   type Edge, type GraphDoc, type NodeInstance,
 } from './graph';
 import { BUILD } from './build';
-import { codeBlock } from '../ui/shell';
 import { decodeLink, encodeLink, URL_BUDGET, type LinkResult } from './link';
 import { assess } from './repro';
 import type { AnyNodeDef, Category, PortDecl } from './node';
@@ -32,6 +31,7 @@ import {
 } from './studio-model';
 import { show, type PointsValue, type PortType, type RecordValue, type SeriesValue, type Value } from './types';
 import { BTN, BTN_PRIMARY, fmt, h, LABEL, rgb, s } from '../core/dom';
+import { codeBlock } from '../ui/shell';
 
 const reg = REGISTRY;
 const HEAD = HEAD_H;

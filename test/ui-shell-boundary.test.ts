@@ -88,7 +88,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     expect(deps.filter((d) => /^(highlight\.js|prismjs|shiki|@shikijs\/.*|markdown-it|remark|micromark|showdown|react-syntax-highlighter)$/.test(d))).toEqual([]);
   });
 
-  it('is reused: the IDE, the plate page and the MCP page mount it; the livebooks, the workflow and the flow studio use its block', () => {
+  it('is reused: the IDE, the plate page and the MCP page mount it, and the livebooks, the workflow and the flow studio use its block', () => {
     const files = page();
     const mounts = Object.keys(files).filter((p) => !SHELL.includes(p) && /\bmountShell\s*\(/.test(files[p])).sort();
     expect(mounts).toEqual(['src/ide/page.ts', 'src/ide/try.ts', 'src/mcp-routes/page.ts']);
