@@ -1,5 +1,5 @@
 ---
-# Derived by `node scripts/i18n.mjs --write` from algorithms/bayes-update (i18n/*.md, algorithm.rhai, contract.json), the package's entry and public/capabilities.json: edit the sources it names, never this file.
+# Derived by `node scripts/i18n.mjs --write` from algorithms/bayes-update (i18n/*.md, algorithm.rhai, contract.json), algorithms/bayes-update/README.md and public/capabilities.json: edit the sources it names, never this file.
 schema: algoglyph.i18n-doc/v1
 id: bayes-update
 locale: cs
@@ -148,4 +148,5 @@ Referenční požadavek, jak jej balíček spouští:
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
+| Balíček | `sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

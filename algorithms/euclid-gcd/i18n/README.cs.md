@@ -1,5 +1,5 @@
 ---
-# Derived by `node scripts/i18n.mjs --write` from algorithms/euclid-gcd (i18n/*.md, algorithm.rhai, contract.json), the package's entry and public/capabilities.json: edit the sources it names, never this file.
+# Derived by `node scripts/i18n.mjs --write` from algorithms/euclid-gcd (i18n/*.md, algorithm.rhai, contract.json), algorithms/euclid-gcd/README.md and public/capabilities.json: edit the sources it names, never this file.
 schema: algoglyph.i18n-doc/v1
 id: euclid-gcd
 locale: cs
@@ -145,4 +145,5 @@ Referenční požadavek, jak jej balíček spouští:
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
+| Balíček | `sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

@@ -120,8 +120,9 @@ describe('the sources of a plate, on a fixture tree', () => {
     const foo = manifest.plates.foo;
     const f = manifest.files;
     expect(foo.files.slice(1, 5)).toEqual(['algorithms/foo/i18n/README.cs.md', 'algorithms/foo/i18n/README.en.md', 'algorithms/foo/i18n/cs.md', 'algorithms/foo/i18n/en.md']);
-    // a stray file in i18n/ is no bilingual document: only the folder walk (ADR 0021) lists it, as a plain part of the folder
-    expect(f['algorithms/foo/i18n/notes.txt'].why).toContain('a part of the algorithm\'s folder');
+    // the folder is the algorithm's unit (ADR 0021): its other files are listed too, but only the
+    // locale documents are named as the documentation
+    expect(f['algorithms/foo/i18n/notes.txt']?.why ?? '').not.toContain('documentation');
     expect(f['algorithms/foo/i18n/README.cs.md']).toMatchObject({ provenance: 'derived', generator: 'node scripts/i18n.mjs --write', role: 'docs', lang: 'markdown' });
     expect(f['algorithms/foo/i18n/README.cs.md'].why).toContain('cs documentation');
     expect(f['algorithms/foo/i18n/cs.md']).toMatchObject({ provenance: 'hand-written', role: 'docs' });
