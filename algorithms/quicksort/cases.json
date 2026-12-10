@@ -1,0 +1,172 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "quicksort",
+  "note": "Reference cases written apart from algorithm.rhai: each sorted list is a reference sort of the input; the only hand-derived comparison count is the documented worst case for sorted input, (n-1)(n+4)/2. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "empty",
+      "why": "nothing to sort",
+      "input": {
+        "keys": []
+      },
+      "expect": {
+        "sorted": []
+      }
+    },
+    {
+      "id": "single",
+      "why": "one key is already sorted",
+      "input": {
+        "keys": [
+          5
+        ]
+      },
+      "expect": {
+        "sorted": [
+          5
+        ]
+      }
+    },
+    {
+      "id": "sorted-eight",
+      "why": "sorted input is the rightmost-pivot worst case: (n-1)(n+4)/2 = 42 comparisons",
+      "input": {
+        "keys": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "comparisons": 42
+      }
+    },
+    {
+      "id": "reversed-six",
+      "why": "reversed input",
+      "input": {
+        "keys": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "id": "duplicates",
+      "why": "repeated keys must be kept as often as given",
+      "input": {
+        "keys": [
+          3,
+          1,
+          3,
+          2,
+          3,
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "negatives",
+      "why": "negative keys and a repeat",
+      "input": {
+        "keys": [
+          0,
+          -5,
+          7,
+          -5,
+          12,
+          -1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          -5,
+          -5,
+          -1,
+          0,
+          7,
+          12
+        ]
+      }
+    },
+    {
+      "id": "reference-example",
+      "why": "the package example",
+      "input": {
+        "keys": [
+          44,
+          75,
+          23,
+          43,
+          55,
+          12,
+          64,
+          77,
+          33,
+          18,
+          61,
+          50
+        ]
+      },
+      "expect": {
+        "sorted": [
+          12,
+          18,
+          23,
+          33,
+          43,
+          44,
+          50,
+          55,
+          61,
+          64,
+          75,
+          77
+        ]
+      }
+    }
+  ]
+}

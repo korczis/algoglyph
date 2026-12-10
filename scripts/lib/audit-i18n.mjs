@@ -12,6 +12,7 @@
 //   - a reload of the Czech link opens the Czech document again, in Step mode.
 // The other passes open the Czech document (both themes, 390 and 1440 px) for axe and overflow.
 // `judge` is pure: test/i18n-audit.test.ts proves it refuses doctored observations.
+import { readFileSync } from 'node:fs';
 import { judge as judgeModel, optedIn } from './i18n.mjs';
 
 const enc = encodeURIComponent;
@@ -25,6 +26,9 @@ export function expected(root, id) {
   const pick = (l) => ({ title: model.locales[l].units.get('title'), summary: model.locales[l].units.get('summary') });
   return { en: pick('en'), cs: pick('cs') };
 }
+
+/** How the contract panel's field shows a value: a list of numbers comma-separated, a record as JSON. */
+const fieldText = (v) => (Array.isArray(v) && v.every((x) => typeof x === 'number') ? v.join(', ') : typeof v === 'object' ? JSON.stringify(v) : String(v));
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -77,19 +81,22 @@ const snap = (p) => p.evaluate(() => {
   };
 });
 
-const ready = (p) => p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+// the IDE of THIS package: after a hash route from another package's IDE, the old one is in the page until the new one mounts
+const ready = (p, id) => p.waitForSelector(`[data-ide][data-ide-plate="${id}"] [data-ide-contract][data-contract-ready="true"]`, { timeout: 90000 });
 const docIn = (p, l) => p.waitForFunction((x) => document.querySelector('[data-ide-preview]')?.getAttribute('lang') === x, l, { timeout: 30000 });
 
 async function walk(p, ctx, id, want) {
   const { base, fail } = ctx;
   const where = `${ctx.label} i18n ${id}`;
   await p.goto(`${base}#/ide/${enc(id)}?lang=en`, { waitUntil: 'load' });
-  await ready(p);
+  await ready(p, id);
   await docIn(p, 'en');
   await p.evaluate(() => { window.__i18nIde = document.querySelector('[data-ide]'); window.__i18nContract = document.querySelector('[data-ide-contract]'); });
   const obs = { deep: await snap(p) };
-  // the reader's own experiment: another key, Step, a run, probe 2
-  await p.locator('[data-contract-input="key"]').fill('23');
+  // the reader's own experiment: another request (the last reference case's first field), Step, a run, step 2
+  const last = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8')).cases.at(-1).input;
+  const field = Object.keys(last).find((k) => typeof last[k] === 'number') ?? Object.keys(last)[0];
+  await p.locator(`[data-contract-input="${field}"]`).fill(fieldText(last[field]));
   await p.click('[data-contract-mode-button="step"]');
   await p.click('[data-contract-run]');
   await p.waitForFunction(() => document.querySelector('[data-ide-contract]')?.dataset.contractFresh === 'true', null, { timeout: 60000 });
@@ -112,7 +119,7 @@ async function walk(p, ctx, id, want) {
   // the Czech link, reloaded: the language and the mode come back from the URL alone
   await p.goto(`${base}#/ide/${enc(id)}?file=${enc(DOC(id, 'cs'))}&lang=cs&mode=step`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
-  await ready(p);
+  await ready(p, id);
   await docIn(p, 'cs');
   obs.reload = await snap(p);
   for (const m of judge(obs, want)) fail(where, m);
@@ -132,6 +139,8 @@ export async function auditI18n({ context, base, label, page, fail, axe, overflo
       else {
         await p.goto(`${base}#/ide/${enc(id)}?lang=cs${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
         await docIn(p, 'cs');
+        // every editor on the page has its accessible name before axe looks (the previous route's editors are gone, the new one is named)
+        await p.waitForFunction(() => [...document.querySelectorAll('.cm-content')].every((e) => e.getAttribute('aria-label') || e.getAttribute('aria-labelledby')), null, { timeout: 30000 });
         await axe(p, `${label} i18n ${id} cs`);
         await overflow(p, `${label} i18n ${id} cs`);
       }

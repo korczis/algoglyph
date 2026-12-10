@@ -1,0 +1,103 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "euclid-gcd",
+  "note": "Reference cases written apart from algorithm.rhai: each gcd is the answer of Stein's binary algorithm and each division count a BigInt recount. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each gcd to Lean.",
+  "cases": [
+    {
+      "id": "coprime-pair",
+      "why": "the textbook pair, three divisions",
+      "input": {
+        "a": 1071,
+        "b": 462
+      },
+      "expect": {
+        "gcd": 21,
+        "divisions": 3
+      }
+    },
+    {
+      "id": "swapped-operands",
+      "why": "a < b: the first row swaps them (q = 0)",
+      "input": {
+        "a": 462,
+        "b": 1071
+      },
+      "expect": {
+        "gcd": 21,
+        "divisions": 4
+      }
+    },
+    {
+      "id": "equal-operands",
+      "why": "one division, remainder zero",
+      "input": {
+        "a": 7,
+        "b": 7
+      },
+      "expect": {
+        "gcd": 7,
+        "divisions": 1
+      }
+    },
+    {
+      "id": "b-divides-a",
+      "why": "one division",
+      "input": {
+        "a": 100,
+        "b": 10
+      },
+      "expect": {
+        "gcd": 10,
+        "divisions": 1
+      }
+    },
+    {
+      "id": "coprime-small",
+      "why": "gcd 1",
+      "input": {
+        "a": 17,
+        "b": 5
+      },
+      "expect": {
+        "gcd": 1,
+        "divisions": 3
+      }
+    },
+    {
+      "id": "one-one",
+      "why": "the smallest operands",
+      "input": {
+        "a": 1,
+        "b": 1
+      },
+      "expect": {
+        "gcd": 1,
+        "divisions": 1
+      }
+    },
+    {
+      "id": "fibonacci-slowest",
+      "why": "F59 and F58, the slowest pair below the bound (Lame): 57 divisions",
+      "input": {
+        "a": 956722026041,
+        "b": 591286729879
+      },
+      "expect": {
+        "gcd": 1,
+        "divisions": 57
+      }
+    },
+    {
+      "id": "large-primes",
+      "why": "two primes, gcd 1",
+      "input": {
+        "a": 100000007,
+        "b": 100000037
+      },
+      "expect": {
+        "gcd": 1,
+        "divisions": 7
+      }
+    }
+  ]
+}
