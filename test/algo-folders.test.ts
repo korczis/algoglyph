@@ -168,7 +168,7 @@ describe('the check', () => {
     folder(root, 'good');
     const r = algo.checkOne(algo.loadContext(root), 'good');
     expect(r).toMatchObject({ conform: true, errors: [], required: [], scattered: [] });
-    expect(r.optional).toEqual(['rhai', 'lean', 'cases', 'contract', 'rust', 'benches']);
+    expect(r.optional).toEqual(['rhai', 'lean', 'cases', 'contract', 'case_theorems', 'i18n', 'rust', 'benches']);
     const toml = parseToml(readFileSync(join(root, 'algorithms/good/algorithm.toml'), 'utf8'));
     expect(toml).toMatchObject({ id: 'good', status: 'live', engine: 'custom', parts: { readme: true, manifest: true, plate: true, tests: true, lean: false }, flow: { block: false } });
   });
