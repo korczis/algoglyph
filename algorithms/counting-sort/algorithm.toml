@@ -23,8 +23,51 @@ tests = true
 benches = true
 
 [flow]
-block = false
-reason = "the result has no numeric field for a port"
+block = true
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["array_writes", "aux_writes", "comparisons", "n"]
+
+[[flow.outputs]]
+id = "counts"
+label = "Counts"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "starts"
+label = "Starts"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "range"
+label = "Key range R"
+kind = "range"
+min = 1
+max = 1024
+step = 1
+value = 6
 
 [capability]
 id = "algoglyph.counting-sort"

@@ -23,8 +23,37 @@ tests = true
 benches = true
 
 [flow]
-block = false
-reason = "the result has no numeric field for a port"
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["count", "crossings"]
+
+[[flow.outputs]]
+id = "pi"
+label = "Pi"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "primes"
+label = "Primes"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "n"
+label = "N"
+kind = "range"
+min = 2
+max = 200000
+step = 1
+value = 100
 
 [capability]
 id = "algoglyph.sieve-of-eratosthenes"

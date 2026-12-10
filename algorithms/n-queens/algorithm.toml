@@ -23,8 +23,38 @@ tests = true
 benches = true
 
 [flow]
-block = false
-reason = "the result has no numeric field for a port"
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["backtracks", "n", "placements", "solutions", "tries"]
+
+[[flow.outputs]]
+id = "first"
+label = "First"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "placedbyrow"
+from = "placed_by_row"
+label = "Placed by row"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "n"
+label = "Board size n"
+kind = "range"
+min = 1
+max = 9
+step = 1
+value = 8
 
 [capability]
 id = "algoglyph.n-queens"

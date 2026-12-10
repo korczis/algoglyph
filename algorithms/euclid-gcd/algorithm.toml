@@ -23,8 +23,32 @@ tests = true
 benches = true
 
 [flow]
-block = false
-reason = "the result has no numeric field for a port"
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["divisions", "gcd"]
+
+[[flow.params]]
+key = "a"
+label = "A"
+kind = "range"
+min = 1
+max = 1000000000000
+step = 1
+value = 1071
+
+[[flow.params]]
+key = "b"
+label = "B"
+kind = "range"
+min = 1
+max = 1000000000000
+step = 1
+value = 462
 
 [capability]
 id = "algoglyph.euclid-gcd"

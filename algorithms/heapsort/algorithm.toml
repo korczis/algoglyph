@@ -23,8 +23,36 @@ tests = true
 benches = true
 
 [flow]
-block = false
-reason = "the result has no numeric field for a port"
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["build_comparisons", "build_exchanges", "comparisons", "exchanges", "n", "writes"]
+
+[[flow.outputs]]
+id = "heap"
+label = "Heap"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
 
 [capability]
 id = "algoglyph.heapsort"

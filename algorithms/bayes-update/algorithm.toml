@@ -23,8 +23,63 @@ tests = true
 benches = true
 
 [flow]
-block = false
-reason = "the result has no numeric field for a port"
+block = true
+
+[[flow.inputs]]
+id = "observations"
+label = "Observations"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["closed_form_mean", "events", "mean", "seen"]
+
+[[flow.outputs]]
+id = "meanbystep"
+from = "mean_by_step"
+label = "Mean by step"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "posterior"
+label = "Posterior"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "a"
+label = "A"
+kind = "range"
+min = 1
+max = 50
+step = 1
+value = 2
+
+[[flow.params]]
+key = "b"
+label = "B"
+kind = "range"
+min = 1
+max = 50
+step = 1
+value = 2
+
+[[flow.params]]
+key = "cells"
+label = "Cells"
+kind = "range"
+min = 3
+max = 1001
+step = 1
+value = 101
 
 [capability]
 id = "algoglyph.bayes-update"
