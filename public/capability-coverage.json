@@ -59,7 +59,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 58,
+     "n": 60,
      "d": 1,
      "evidence": [
       "README.md",
@@ -197,7 +197,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 56,
+     "n": 63,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -207,7 +207,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 44,
+     "n": 51,
      "d": 1,
      "evidence": [
       "README.md",
@@ -338,17 +338,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 7,
+     "n": 8,
      "d": 1,
      "evidence": [
       "test/claims.test.ts",
-      "test/controls-bayes-update.test.ts",
-      "test/flow-cli.test.ts"
+      "test/contract-cases-view.test.ts",
+      "test/controls-bayes-update.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 4,
+     "n": 8,
      "d": 1,
      "evidence": [
       "README.md",
@@ -396,7 +396,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 15813,
+     "n": 57385,
      "d": 65536,
      "evidence": [
       "test/budget/inference.test.ts"
@@ -557,12 +557,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 15,
      "d": 1,
      "evidence": [
       "test/contract-audit.test.ts",
-      "test/contract-gate.test.ts",
-      "test/contract.test.ts"
+      "test/contract-cases-view.test.ts",
+      "test/contract-gate.test.ts"
      ]
     },
     "docs": {
@@ -615,7 +615,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 58799,
+     "n": 59730,
      "d": 65536,
      "evidence": [
       "test/budget/searching.test.ts"
@@ -993,21 +993,22 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 8,
+     "n": 9,
      "d": 1,
      "evidence": [
+      "test/contract-packages.test.ts",
       "test/engine-array-marks.test.ts",
-      "test/kernels-sorting-wasm.test.ts",
-      "test/sorting-bounds-parallel.test.ts"
+      "test/kernels-sorting-wasm.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/counting-sort/README.md"
+      "algorithms/counting-sort/README.md",
+      "algorithms/quicksort/README.md"
      ]
     },
     "route": {
@@ -1209,17 +1210,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 12,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
       "test/certified-labs.test.ts",
-      "test/ide-languages.test.ts"
+      "test/contract-cases-view.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 4,
+     "n": 8,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1267,7 +1268,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 13442,
+     "n": 51509,
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
@@ -1499,12 +1500,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 12,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
       "test/engine-array-marks.test.ts",
-      "test/ide-links.test.ts"
+      "test/i18n-audit.test.ts"
      ]
     },
     "docs": {
@@ -2077,17 +2078,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 33,
+     "n": 34,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
       "test/certified-labs.test.ts",
-      "test/engine-array-marks.test.ts"
+      "test/contract-cases-view.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 8,
+     "n": 12,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2135,7 +2136,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 12461,
+     "n": 49613,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2797,7 +2798,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 161,
+     "n": 163,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -2807,7 +2808,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 28,
+     "n": 30,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2876,12 +2877,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 4,
+     "n": 10,
      "d": 1,
      "evidence": [
       "README.md",
       "docs/ARCHITECTURE.md",
-      "algorithms/binary-search/i18n/cs.md"
+      "algorithms/bayes-update/i18n/cs.md"
      ]
     },
     "route": {
@@ -2935,7 +2936,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 129,
+     "n": 133,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -2945,7 +2946,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 37,
+     "n": 40,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3004,7 +3005,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 583,
+     "n": 587,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3014,7 +3015,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 91,
+     "n": 100,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3141,12 +3142,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 29,
+     "n": 30,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
-      "test/controls-grid-weights.test.ts",
-      "test/dijkstra-readouts.test.ts"
+      "test/contract-cases-view.test.ts",
+      "test/controls-grid-weights.test.ts"
      ]
     },
     "docs": {
@@ -3284,12 +3285,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 33,
+     "n": 34,
      "d": 1,
      "evidence": [
       "test/catalogue-new.test.ts",
       "test/claims.test.ts",
-      "test/controls-graph-engine.test.ts"
+      "test/contract-registry.test.ts"
      ]
     },
     "docs": {

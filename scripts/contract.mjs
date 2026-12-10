@@ -11,7 +11,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALGORITHMS, committed, compile, contractedIds, negativeControls, verify } from './lib/contract.mjs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { ALGORITHMS, committed, compile, contractedIds, MODULES_FILE, modulesSource, negativeControls, verify, writeCaseTheorems } from './lib/contract.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -21,8 +23,19 @@ if (args.some((a) => !['--write', '--negative-control', '--check'].includes(a)))
 
 const ids = contractedIds(ROOT);
 if (args.includes('--write')) {
+  // the registry modules are discovered: rewrite the derived list, and re-run when it changed so this process sees the new ids
+  const want = modulesSource(ROOT);
+  const have = existsSync(join(ROOT, MODULES_FILE)) ? readFileSync(join(ROOT, MODULES_FILE), 'utf8') : '';
+  if (want !== have) {
+    writeFileSync(join(ROOT, MODULES_FILE), want);
+    say(`wrote ${MODULES_FILE}`);
+    execFileSync(process.execPath, [process.argv[1], ...args], { stdio: 'inherit' });
+    process.exit(0);
+  }
   let bad = 0;
   for (const id of ids) {
+    const derived = writeCaseTheorems(ROOT, id);
+    if (derived) say(`wrote ${derived}`);
     const { contract, errors } = compile(ROOT, id, committed(ROOT, id));
     if (!contract) { for (const e of errors) console.error(`  ${e}`); bad++; continue; }
     const file = join(ROOT, ALGORITHMS, id, 'contract.json');
@@ -32,13 +45,12 @@ if (args.includes('--write')) {
   }
   if (bad) fail(`${bad} contract(s) did not compile`);
 } else if (args.includes('--negative-control')) {
-  const id = ids[0];
-  if (!id) fail('no contract to plant a defect in');
-  const results = negativeControls(ROOT, id);
+  if (!ids.length) fail('no contract to plant a defect in');
+  const results = ids.flatMap((id, i) => negativeControls(ROOT, id, { global: i === 0 }));
   for (const r of results) say(`${r.refused ? 'ok     ' : 'FAILED '} ${r.name}`);
   const bad = results.filter((r) => !r.refused);
   if (bad.length) { for (const b of bad) console.error(`  ${b.name}: ${b.errors.join(' | ') || 'not refused'}`); fail(`${bad.length} control(s) not refused`); }
-  say(`${results.length - 1} planted defect(s) refused`);
+  say(`${results.length - ids.length} planted defect(s) refused across ${ids.length} package(s)`);
 } else {
   const errors = verify(ROOT);
   if (errors.length) { for (const e of errors) console.error(`  ${e}`); fail(`${errors.length} refusal(s)`); }

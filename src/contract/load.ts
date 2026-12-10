@@ -21,3 +21,12 @@ export async function loadContract(id: string): Promise<Contract | null> {
 export async function loadCases(id: string): Promise<CasesFile | null> {
   return (await cases[at('cases', id)]?.()) ?? null;
 }
+
+// The Rhai of every package, lazily: an oracle that calls another package through the lab runtime
+// (ADR 0032) runs that package's own, unedited source, never a copy written for the judge.
+const sources = import.meta.glob('../../algorithms/*/algorithm.rhai', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+
+/** The unedited source of algorithm package `id`, or null. */
+export async function packageSource(id: string): Promise<string | null> {
+  return (await sources[at('algorithm', id).replace(/\.json$/, '.rhai')]?.()) ?? null;
+}

@@ -2,8 +2,8 @@
 schema: context/v1
 id: ai.repo.ci
 kind: context
-title: CI model
-description: The CI model Majordomus reads (gates.yaml) for the UI doctrine and the capability coverage matrix.
+title: The CI model
+description: The gates majordomus must know about, read by doctor and finish from gates.yaml.
 status: active
 scope: subtree
 providers: ["*"]
@@ -12,11 +12,16 @@ composition: extend
 order: 100
 ---
 
-# CI model
+# The CI model
 
-`gates.yaml` names the gates that enforce `project.doctrine-gate` and `project.capability-coverage`
-and the job of `.github/workflows/ci.yml` that runs each, so `majordomus check` and `finish`
-plan them for a change under the paths of its class. It does not list the rest of CI, which stays
-in `ci.yml` and `scripts/verify-all.sh`; the browser half of the doctrine runs inside the browser
-gate (`scripts/audit-ui.mjs`, section `doctrine`). A job renamed in `ci.yml` is renamed here in
+`gates.yaml` lists the gates Majordomus reads: `majordomus doctor` checks the model, and
+`majordomus finish` runs every gate marked `at-finish: true` live. The gate `deployed`
+(`scripts/deployed.mjs`, ADR 0033) is how `finish --outcome completed` refuses work that is not on
+main, not served by production, or not verified there. The rest of CI stays in
+`.github/workflows/ci.yml` and `scripts/verify-all.sh`, which this model does not repeat.
+
+The gates `doctrine`, `doctrine-negative-control`, `coverage` and `coverage-negative-control` enforce
+`project.doctrine-gate` and `project.capability-coverage`; a change under the paths of the class
+`ui-and-catalogue` plans them in `majordomus check`. The browser half of the doctrine runs inside the
+browser gate (`scripts/audit-ui.mjs`, section `doctrine`). A job renamed in `ci.yml` is renamed here in
 the same commit.
