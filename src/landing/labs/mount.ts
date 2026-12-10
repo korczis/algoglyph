@@ -148,6 +148,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   const wireHost = h('div', { class: 'min-w-0', 'data-lab-wire': '' });
   const chartEl = h('div', { class: 'w-full h-72 min-w-0', 'data-lab-chart': '', role: 'img', 'aria-label': 'Evidence chart' });
   const chartTitle = h('h3', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' });
+  const api = h('p', { class: MUTED, 'data-lab-api': '' });
   const links = h('ul', { class: 'flex flex-wrap gap-x-4 gap-y-2 text-sm', 'data-lab-links': '' });
 
   // ---- the property test: seeds 1..N in this browser, one SHA-256 against the committed evidence ----
@@ -178,7 +179,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
       h('h3', { class: 'mb-1 text-lg font-semibold text-gray-900 dark:text-white' }, 'Property test'),
       h('p', { class: MUTED }, 'The same seeded requests as the evidence run, through this page\'s own wasm: every answer judged by its certificate, every lie refused, and one SHA-256 over the answers compared with the committed evidence.'),
       h('div', { class: 'mt-3' }, propBtn), propOut),
-    links);
+    api, links);
 
   const summary = evidence ? h('p', { class: 'text-base text-gray-600 sm:text-lg dark:text-gray-300', 'data-labs-summary': '' },
     `${labs.length} tools, each over ${evidence.seeds} seeded requests: ${sum((t) => t.certified)} of ${sum((t) => t.answered)} answers pass their certificate and ${sum((t) => t.mutants.refused)} of ${sum((t) => t.mutants.tried)} forged answers are refused. The numbers are the committed evidence, regenerated and checked on every commit.`) : null;
@@ -229,7 +230,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     }
     panel.setAttribute('aria-labelledby', `lab-tab-${l.id}`);
     panel.dataset.lab = l.id;
-    claim.textContent = l.claim;
+    claim.replaceChildren(h('strong', { class: 'font-semibold text-gray-900 dark:text-white' }, 'What the certificate proves: '), l.claim);
     chartTitle.textContent = l.chart.title;
     presetSel.replaceChildren(...l.presets.map((p) => h('option', { value: p.id, selected: p.id === state.preset }, p.label)));
     presetSel.value = state.preset;
@@ -242,6 +243,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
 
   function showLinks(): void {
     const l = lab(), e = entry(l.plate);
+    api.textContent = `Reuse it: POST ${base}mcp with {"method":"tools/call","params":{"name":"${l.tool}","arguments":…}} (answered by this page's service worker), or call the WebMCP tool ${l.tool} on document.modelContext, or install the same server in Claude Code from the home page.`;
     const a = (href: string, text: string, key: string) => h('li', {}, h('a', { href, class: LINK, 'data-lab-link': key }, text));
     links.replaceChildren(
       a(`#/p/${l.plate}`, `The ${e?.title ?? l.plate} plate`, 'plate'),

@@ -245,12 +245,14 @@ describe('every link resolves, in both directions', () => {
     expect(labsOfComparison(labs, [])).toEqual([]);
   });
 
-  it('the proof section shows the labs and leads to the first', () => {
+  it('the existing certified card leads to the first lab, and is not duplicated', () => {
     const n = capabilities.length;
-    const base = { capabilities: n, live: n, labs: n, tests: null, revision: null, toolsHref: 'x' };
-    expect(proofCards(base).some((c) => c.key === 'cert-labs')).toBe(false);
-    const card = proofCards({ ...base, certLabs: { count: labs.length, href: labHref(labs[0].id) } }).find((c) => c.key === 'cert-labs')!;
-    expect([card.value, card.href]).toEqual([String(labs.length), '#/?cert=dijkstra']);
+    const base = { capabilities: n, live: n, labs: n, tests: null, revision: null, toolsHref: 'x', certified: { certified: labs.length, candidates: n } };
+    expect(proofCards(base).find((c) => c.key === 'certified')!.href).toMatch(/mcp-answers-certified/);
+    const cards = proofCards({ ...base, certLabs: { count: labs.length, href: labHref(labs[0].id) } });
+    expect(cards.filter((c) => c.key.startsWith('cert')).length).toBe(1);
+    expect(cards.find((c) => c.key === 'certified')!.href).toBe('#/?cert=dijkstra');
+    expect(cards.find((c) => c.key === 'certified')!.detail).toContain('forge an answer');
     expect(CATALOGUE.labs.length).toBeGreaterThan(0);
   });
 });

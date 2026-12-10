@@ -37,7 +37,7 @@ export async function auditCertified({ browser, context, base, label, page, fail
       const want = `${t.certified}/${t.answered} certified · ${t.mutants.refused}/${t.mutants.tried} lies refused`;
       if (shown !== want) fail(where, `${l.id}: the card says "${shown}", the evidence "${want}"`);
     }
-    if (!(await p.locator('[data-proof="cert-labs"] a').getAttribute('href'))?.includes('cert=')) fail(where, 'the proof card does not link a lab');
+    if (!(await p.locator('[data-proof="certified"] a').getAttribute('href'))?.includes('cert=')) fail(where, 'the proof card does not link a lab');
     if (!(await p.locator('[data-labs-explain]').textContent()).includes('Certified means')) fail(where, 'the section does not say what certified means');
     // the published data: the same evidence, and a decision for every served tool
     const pub = await p.evaluate(async (u) => (await fetch(u)).json(), `${base}certified.json`);
