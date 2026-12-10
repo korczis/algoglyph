@@ -57,6 +57,8 @@ export async function auditCertified({ browser, context, base, label, page, fail
       if (!(await p.locator('[data-lab-chart] canvas').count())) fail(where, `${l.id}: no evidence chart is drawn`);
 
       // 2. the Lie toggle: forged answer refused, then certified again with it off
+      // the deep link scrolls the section into view once it has mounted: wait for the page to rest
+      await p.waitForTimeout(1500);
       const y0 = await p.evaluate(() => window.scrollY);
       await p.click('[data-lab-lie-label]');
       await settled(p, 'lie=1');
@@ -165,7 +167,8 @@ export async function auditCertified({ browser, context, base, label, page, fail
     const q = await page(sw, `${label} certified labs via the service worker`);
     try {
       await q.goto(base);
-      await q.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 90000 }).catch(() => q.reload());
+      await q.evaluate(() => navigator.serviceWorker.ready);
+      if (!(await q.evaluate(() => Boolean(navigator.serviceWorker.controller)))) await q.reload();
       await q.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 90000 });
       await q.goto(`${base}#/?cert=${labs[0].id}`);
       await ready(q, labs[0].tool);

@@ -4,7 +4,7 @@
 // else the in-page worker), shows the JSON-RPC wire in the terminal shell (ADR 0024), judges the
 // answer by its certificate (CERTIFIED, ADR 0026) and lets a Lie toggle forge an answer the
 // certificate visibly refuses. State lives in the link (#/?cert=…). Text is only ever set as text.
-import { renderChart, renderGraph } from '../../core/charts';
+import { disposeChart, renderChart, renderGraph } from '../../core/charts';
 import { h } from '../../core/dom';
 import { entry } from '../../core/catalogue';
 import type { Theme } from '../../core/plate';
@@ -356,6 +356,6 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   void run();
   return {
     apply,
-    unmount() { alive.abort(); onTheme.disconnect(); if (play !== null) clearInterval(play); shell?.destroy(); document.body.classList.remove('overflow-hidden'); root.replaceChildren(); },
+    unmount() { alive.abort(); onTheme.disconnect(); disposeChart(graphEl); disposeChart(chartEl); if (play !== null) clearInterval(play); shell?.destroy(); document.body.classList.remove('overflow-hidden'); root.replaceChildren(); },
   };
 }

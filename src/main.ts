@@ -293,13 +293,15 @@ const CERT_LABS = builtLabs()?.labs ?? [];
 let certLabs: LabsPage | null = null;
 let certObserver: IntersectionObserver | null = null;
 let certHost: HTMLElement | null = null;
+/** idle: nothing mounted or pending; waiting: for the section to near the viewport; busy: loading or mounted. */
+let certState: 'idle' | 'waiting' | 'busy' = 'idle';
 
 function closeCertLabs(): void {
   certObserver?.disconnect();
   certObserver = null;
   certLabs?.unmount();
   certLabs = null;
-  certHost = null;
+  certState = 'idle';
 }
 
 /** The query of the home route's hash (`#/?cert=…`). */
@@ -308,10 +310,12 @@ const hashQuery = (): string => location.hash.slice(location.hash.indexOf('?') +
 function openCertLabs(host: HTMLElement): void {
   closeCertLabs();
   if (!CERT_LABS.length) return;
+  // the home page's DOM stays while a plate is open: remember the host, mount it again on return
   certHost = host;
   const mount = async () => {
     certObserver?.disconnect();
     certObserver = null;
+    certState = 'busy';
     const [{ mountLabs }, evidence] = await Promise.all([import('./landing/labs/mount'), import('../docs/evidence/certified-labs.json')]);
     if (certHost !== host || !host.isConnected) return;
     certLabs = mountLabs(host, {
@@ -323,6 +327,7 @@ function openCertLabs(host: HTMLElement): void {
     void mount().then(() => host.scrollIntoView({ block: 'start' }));
     return;
   }
+  certState = 'waiting';
   certObserver = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) void mount(); }, { rootMargin: '800px' });
   certObserver.observe(host);
 }
@@ -731,6 +736,10 @@ Alpine.data('app', () => ({
     this.collection = !!r.collection;
     // the carousel runs on the home page only: any other route frees its plate
     if (r.view !== 'browse' || r.key || r.facet || r.collection) { closeCarousel(); closeCertLabs(); }
+    else if (certHost?.isConnected && certState === 'idle') {
+      const host = certHost;
+      this.$nextTick(() => openCertLabs(host));
+    }
     if (r.view !== 'flow') closeStudio();
     // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)
     document.body.classList.toggle('studio-open', r.view === 'flow');
