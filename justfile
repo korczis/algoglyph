@@ -84,6 +84,11 @@ flow *args:
 contract *args:
     npm run contract -- "$@"
 
+[group('catalogue')]
+[doc('Rewrite the derived algorithm inventory and migration ledger (ADR 0032)')]
+inventory:
+    npm run inventory
+
 # ---- site ---------------------------------------------------------------------------------
 
 [group('site')]
