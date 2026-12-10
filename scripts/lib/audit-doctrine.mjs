@@ -160,7 +160,6 @@ async function judgeRoute({ context, base, label, page, fail, axe, route, exempt
   } catch (e) {
     return e.message;
   } finally {
-    await p.goto('about:blank').catch(() => {});
     await p.close().catch(() => {});
   }
 }
