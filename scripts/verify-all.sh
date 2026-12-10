@@ -11,6 +11,9 @@ step() { printf '\n== %s\n' "$*"; }
 step "catalogue (schema, references, live and code agree, derived plan current)"
 node scripts/catalogue.mjs --check
 
+step "algorithm folders (ADR 0021: layout, derived manifests, the ratchet of those not yet moved)"
+node scripts/algo.mjs check
+
 step "algorithm contracts (registry ids, derived README, cases, Lean, contract.json; planted defects refused)"
 node scripts/contract.mjs
 node scripts/contract.mjs --negative-control

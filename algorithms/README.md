@@ -1,4 +1,24 @@
-# Algorithm packages
+# Algorithm folders
+
+Every algorithm has its own folder here, `algorithms/<id>/` (ADR 0021, rule
+`project.algorithm-folder`), named by its catalogue id:
+
+| Part | What it is |
+|------|------------|
+| `README.md` | its catalogue entry: YAML front matter and the summary and reading notes |
+| `algorithm.toml` | its manifest, derived by `just algo sync`: identity, the parts it has, its capability's contract, its flow block's typed ports and parameters |
+| `algorithm.rhai` | its Rhai package (below) |
+| `algorithm.lean` | a Lean 4 statement or proof, when one exists |
+| `plate/` | its TypeScript plate |
+| `rust/` | its Rust implementation |
+| `tests/`, `benches/` | its tests (vitest) and benchmarks (`just algo bench <id>`) |
+
+[`catalogue/schema/algorithm.yaml`](../catalogue/schema/algorithm.yaml) declares the layout and
+[`docs/ALGORITHM-SCHEMA.md`](../docs/ALGORITHM-SCHEMA.md) is generated from it. `just algo
+check [id]` prints what each folder lacks; `just algo new <id>` scaffolds one; `just algo
+migrate <id>` moves a scattered algorithm in.
+
+## Algorithm packages
 
 One algorithm, one file: `algorithms/<name>/algorithm.rhai` is a capability with the id
 `algoglyph.<name>` (ADR 0015, rule `project.algorithm-package`). Nothing lists the packages; the
@@ -15,8 +35,9 @@ runtime finds them by this path when it is built. From the one file follow:
   WebAssembly (`crates/algoglyph-lab`);
 - its Smart Cell: controls from the parameters, views inferred from the shape of the reference
   result, at `#/book/cell/algoglyph.<name>` and usable in any livebook;
-- its `README.md` beside the script, with front matter, the parameters, the reference result, the
-  views and how to run it everywhere. Each README here is derived: edit the script, never it.
+- the package region of its `README.md`: the parameters, the reference result, the views and how
+  to run it everywhere, written by `just algorithms readme` between two markers. The rest of the
+  README is the catalogue entry; edit the script for the region, never the region.
 
 ## The file
 
@@ -88,7 +109,7 @@ repository's root lists every proof and its theorems.
 ```sh
 just algorithms new <name> --entry <catalogue id> --title "<title>"   # scaffold algorithms/<name>/algorithm.rhai
 just algorithms list                     # name, id, version, entry, source digest
-just algorithms readme                   # derive every README.md
+just algorithms readme                   # derive every README's package region
 just algorithms readme --check           # refuse a stale one (CI)
 just capabilities                        # rewrite public/capabilities.json with each package's card
 echo '{"a":1071,"b":462}' | just capabilities invoke algoglyph.euclid-gcd -

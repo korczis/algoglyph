@@ -1,5 +1,5 @@
 // fourier-epicycles as it stood before its second pass (slice 30), kept so the default run can be
-// shown unchanged within the test run (test/fourier-epicycles.test.ts). Not served.
+// shown unchanged within the test run (algorithms/fourier-epicycles/tests/fourier-epicycles.test.ts). Not served.
 import { mix, paletteParam, ramp } from '../../../src/core/palette';
 import { bool, num, str, type PlateCode } from '../../../src/core/plate';
 import { dft, evaluate, resample, rmsError, type Term } from './dft';

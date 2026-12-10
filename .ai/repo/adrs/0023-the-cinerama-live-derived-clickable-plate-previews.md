@@ -3,8 +3,9 @@ schema: adr/v1
 id: adr-0023
 kind: adr
 title: "The cinerama: live, derived, clickable plate previews on one curved strip"
-status: accepted
+status: superseded
 date: 2026-12-09
+superseded_by: adr-0029
 tags:
   - ui
   - landing

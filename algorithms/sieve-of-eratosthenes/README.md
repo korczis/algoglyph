@@ -1,28 +1,60 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:2fb24fb50afd3b11db52f83e616a6aba5de71cbe200447f1a2b1273e26eb5683
-contract_version: 1
-digest: sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931
-entry: sieve-of-eratosthenes
-id: algoglyph.sieve-of-eratosthenes
-params:
-- n
-source: algorithm.rhai
-summary: 'Every prime up to n: walk the numbers from 2, and for each one not yet crossed out, cross out its multiples from its square on. What is left standing is prime.'
+id: sieve-of-eratosthenes
 title: Sieve of Eratosthenes
-views:
-- readouts
-- table
-- chart
-- chart
+taxonomy: numerics/number-theory
+status: live
+engine: grid
+sources:
+  - id: sedgewick-aic
+    ref: "Part 2: Data Structures"
+tags:
+  - primes
+  - sieve
+complexity: "Θ(N log log N) crossings"
+claims:
+  - id: primes-found-pi-200
+    statement: >-
+      The survivors of the sieve up to 200 are exactly the π(200) = 46 primes, counted by trial
+      division independently.
+    readout: Primes found
+    expect: { value: 46 }
+    setup:
+      params: { n: 200 }
+  - id: primes-found-pi-600
+    statement: >-
+      Up to 600, the control's top, the survivors are exactly the π(600) = 109 primes.
+    readout: Primes found
+    expect: { value: 109 }
+    setup:
+      params: { n: 600 }
+  - id: crossings-from-p-squared-200
+    statement: >-
+      Starting each prime p at p² and stopping once p² passes N, the sieve crosses the ⌊N/p⌋ − p + 1
+      multiples p², p² + p, … ≤ N of each prime p ≤ √N: for N = 200 the sum over p = 2, 3, 5, 7,
+      11, 13 is 99 + 64 + 36 + 22 + 8 + 3 = 232 crossings, exactly, more than the 153 composites
+      because a composite is crossed once by each prime factor whose square it reaches.
+    readout: Crossings
+    expect: { value: 232 }
+    setup:
+      params: { n: 200 }
+  - id: crossings-from-p-squared-600
+    statement: >-
+      For N = 600 the same sum Σ (⌊N/p⌋ − p + 1) over the primes up to 23 is exactly 806 crossings.
+    readout: Crossings
+    expect: { value: 806 }
+    setup:
+      params: { n: 600 }
 ---
 
-# Sieve of Eratosthenes
+Cross out the multiples of each prime; what survives is prime.
 
-Every prime up to n: walk the numbers from 2, and for each one not yet crossed out, cross out its multiples from its square on. What is left standing is prime.
+The integers 2 to N are laid out in rows. For each number p that is still standing when the sieve reaches it, its multiples from p² on are crossed out; the smaller multiples of p have a smaller prime factor and are already gone. The sieve can stop once p² passes N.
 
-`crossings` counts every cross-out, a number crossed again by a second prime included; it grows like n·ln ln n. `pi` is the prime-counting function, π(x) at every x from 0 to n.
+A composite with several small prime factors is crossed once for each of them, so the crossings exceed the composites; the readouts count both, and the difference is the repeated work that the linear sieve avoids.
+
+When the crossing ends, the survivors are the primes and are filled in. With rows of ten or twenty, the multiples of each prime fall into regular columns and slanted lines.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -65,3 +97,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `sieve_of_eratosthenes(#{ … })` or `invoke("algoglyph.sieve-of-eratosthenes", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.sieve-of-eratosthenes/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_sieve-of-eratosthenes` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

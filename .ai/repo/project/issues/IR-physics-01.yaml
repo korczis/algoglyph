@@ -10,35 +10,35 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: beam
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/beam
-  - catalogue/entries/beam.md
+  - algorithms/beam/README.md
   - algorithms/collisions
-  - catalogue/entries/collisions.md
+  - algorithms/collisions/README.md
   - algorithms/constrained-motion
-  - catalogue/entries/constrained-motion.md
+  - algorithms/constrained-motion/README.md
   - algorithms/driven-oscillator
   - catalogue/entries/driven-oscillator.md
   - algorithms/elastic-lattice
-  - catalogue/entries/elastic-lattice.md
+  - algorithms/elastic-lattice/README.md
   - algorithms/foucault-pendulum
   - catalogue/entries/foucault-pendulum.md
   - algorithms/kinematics-graphs
-  - catalogue/entries/kinematics-graphs.md
+  - algorithms/kinematics-graphs/README.md
   - algorithms/least-action
-  - catalogue/entries/least-action.md
+  - algorithms/least-action/README.md
   - algorithms/scales-atlas
-  - catalogue/entries/scales-atlas.md
+  - algorithms/scales-atlas/README.md
   - algorithms/shape-moments
-  - catalogue/entries/shape-moments.md
+  - algorithms/shape-moments/README.md
   - algorithms/soft-body-3d
   - catalogue/entries/soft-body-3d.md
   - algorithms/spinning-bodies
-  - catalogue/entries/spinning-bodies.md
+  - algorithms/spinning-bodies/README.md
   - algorithms/symmetry-mirror
-  - catalogue/entries/symmetry-mirror.md
+  - algorithms/symmetry-mirror/README.md
   - algorithms/vector-algebra
-  - catalogue/entries/vector-algebra.md
+  - algorithms/vector-algebra/README.md
   - algorithms/verlet-cloth
-  - catalogue/entries/verlet-cloth.md
+  - algorithms/verlet-cloth/README.md
   - algorithms/barnes-hut
   - catalogue/entries/barnes-hut.md
 depends_on: []

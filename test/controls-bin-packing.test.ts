@@ -7,8 +7,8 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { Params, RangeParam } from '../src/core/plate';
 import { parse, serialise } from '../src/core/share';
-import { ALGORITHMS, CAPACITY, items, pack, SHAPES } from '../src/plates/bin-packing/packing';
-import { binPacking } from '../src/plates/bin-packing/plate';
+import { ALGORITHMS, CAPACITY, items, pack, SHAPES } from '../algorithms/bin-packing/plate/packing';
+import { binPacking } from '../algorithms/bin-packing/plate/plate';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
 

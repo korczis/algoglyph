@@ -1,11 +1,11 @@
-// Frozen for test/hot-loops: src/plates/track-planning/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/track-planning/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { mix, paletteParam, ramp, scale, type RGB } from '../../../../../../src/core/palette';
 import { bool, num, type PlateCode } from '../../../../../../src/core/plate';
 import { Raster } from '../../../../../../src/core/raster';
 import { HOLD_FRAMES, Pacer, paceParam } from '../../../../../../src/core/pace';
-import { DEFAULT_COSTS, DEFAULT_RULES, HEADINGS, search, type Plan, type Piece } from '../../../../../../src/plates/track-planning/plan';
-import { terrain, type Terrain } from '../../../../../../src/plates/track-planning/terrain';
+import { DEFAULT_COSTS, DEFAULT_RULES, HEADINGS, search, type Plan, type Piece } from '../../../../../../algorithms/track-planning/plate/plan';
+import { terrain, type Terrain } from '../../../../../../algorithms/track-planning/plate/terrain';
 
 const DX = [-1, 0, 1, 0];
 const DY = [0, 1, 0, -1];

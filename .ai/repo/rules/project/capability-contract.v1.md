@@ -42,7 +42,7 @@ those as a defect.
 - One fixture: a capability's reference request and its native outputs (summary and trace) are
   committed under `crates/algoglyph-kernels/fixtures/<capability>/` and regenerated only by the
   kernel's ignored writer test. The wasm build reproduces them byte for byte
-  (`test/pathfinding-compare.test.ts`, `test/one-euro-filter.test.ts`, `test/maze-runner.test.ts`); `crates/algoglyph-cli/tests/capabilities.rs` runs the real
+  (`test/pathfinding-compare.test.ts`, `algorithms/one-euro-filter/tests/one-euro-filter.test.ts`, `test/maze-runner.test.ts`); `crates/algoglyph-cli/tests/capabilities.rs` runs the real
   binary's `invoke`, Rhai, HTTP and MCP against them; the official MCP SDK does too
   (`examples/pathfinding/mcp-client.mjs`). The page's WebMCP tools (ADR 0016) are the native
   server's own `tools/list` and `tools/call`, answered by the lab module in the browser, and
@@ -67,5 +67,5 @@ those as a defect.
 `algoglyph capabilities export --check`, `node examples/pathfinding/mcp-client.mjs`, `node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph` (and `--url` on production),
 `node scripts/mcp-routes-check.mjs --dist dist --native target/debug/algoglyph` (and `--url` on production),
 `npx vitest run test/mcp-routes.test.ts`,
-`npx vitest run test/pathfinding-compare.test.ts test/one-euro-filter.test.ts test/maze-runner.test.ts`, `node scripts/catalogue.mjs --check` and the
+`npx vitest run test/pathfinding-compare.test.ts algorithms/one-euro-filter/tests/one-euro-filter.test.ts test/maze-runner.test.ts`, `node scripts/catalogue.mjs --check` and the
 browser gate's experiment walkthrough and games section, in `npm run verify` and in CI before every deploy.

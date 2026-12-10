@@ -22,7 +22,7 @@ export const SOURCES_GENERATOR = 'scripts/lib/vite-sources.mjs';
 export type Provenance = 'hand-written' | 'derived' | 'dynamic' | 'generic' | 'wasm' | 'lean4';
 export type Lang = 'typescript' | 'rust' | 'rhai' | 'json' | 'markdown' | 'yaml' | 'wat' | 'lean4' | 'shell' | 'text';
 export type Role = 'docs' | 'entry' | 'plate' | 'kernel' | 'engine' | 'shared' | 'rhai' | 'rust' | 'wasm-abi'
-  | 'mcp-tool' | 'wasm';
+  | 'mcp-tool' | 'wasm' | 'manifest' | 'test' | 'bench';
 
 export interface SourceFile {
   /** The repository path, or for a file the build writes, its path in the site. */
@@ -338,7 +338,13 @@ export function buildManifest(input: ManifestInput): Built {
     const push = (k: string) => { if (!list.includes(k)) list.push(k); };
     const back = input.sidecar[e.id];
     const kernelFile = `src/kernels/${e.engine}/${e.id}.ts`;
-    const mine = [`src/plates/${e.id}/`, kernelFile, `algorithms/${e.id}/`, `catalogue/entries/${e.id}.md`];
+    // the algorithm's own folder (ADR 0021) first, then where its parts lived before it
+    const folder = `algorithms/${e.id}`;
+    const folderReadme = tree.read(`${folder}/README.md`);
+    const entryFile = folderReadme !== null && !folderReadme.replace(/^---\r?\n/, '').startsWith('# Derived by')
+      ? `${folder}/README.md` : `catalogue/entries/${e.id}.md`;
+    const plateDir = tree.list(`${folder}/plate`).length ? `${folder}/plate` : `src/plates/${e.id}`;
+    const mine = [`src/plates/${e.id}/`, kernelFile, `${folder}/`, `catalogue/entries/${e.id}.md`];
     if (back) mine.push(`crates/algoglyph-kernels/src/sorting/algorithms/${back.kernel.replaceAll('-', '_')}.rs`);
 
     // the Rhai package whose meta() names this entry
@@ -347,15 +353,15 @@ export function buildManifest(input: ManifestInput): Built {
     const readme = rhaiPath ? `${dirOf(rhaiPath)}/README.md` : null;
     const docs = readme && tree.read(readme) !== null
       ? repoFile(readme, 'hand-written', 'docs', 'the README beside the plate\'s Rhai package')
-      : repoFile(`catalogue/entries/${e.id}.md`, 'hand-written', 'docs', 'the plate\'s catalogue entry');
+      : repoFile(entryFile, 'hand-written', 'docs', 'the plate\'s catalogue entry');
     push(docs);
-    push(repoFile(`catalogue/entries/${e.id}.md`, 'hand-written', 'entry', 'the plate\'s catalogue entry'));
+    push(repoFile(entryFile, 'hand-written', 'entry', 'the plate\'s catalogue entry'));
     if (rhaiPath) push(repoFile(rhaiPath, 'hand-written', 'rhai', `the Rhai package capabilities.json records for ${e.id}`));
 
     // the TypeScript: the plate's own directory, else the kernel the engine plays, the adapter a
     // sidecar names, and the engine; then everything they import
     const starts: string[] = [];
-    if (e.engine === 'custom') starts.push(...tree.list(`src/plates/${e.id}`).filter((f) => /\.ts$/.test(f) && !/\.test\.ts$/.test(f)).sort((a, b) => (a.endsWith('/plate.ts') ? -1 : b.endsWith('/plate.ts') ? 1 : a.localeCompare(b))));
+    if (e.engine === 'custom') starts.push(...tree.list(plateDir).filter((f) => /\.ts$/.test(f) && !/\.test\.ts$/.test(f)).sort((a, b) => (a.endsWith('/plate.ts') ? -1 : b.endsWith('/plate.ts') ? 1 : a.localeCompare(b))));
     else {
       if (tree.read(kernelFile) !== null) starts.push(kernelFile);
       if (back) starts.push(`src/kernels/${back.adapter}/index.ts`);
@@ -365,7 +371,7 @@ export function buildManifest(input: ManifestInput): Built {
     for (const f of ts) {
       const role: Role = own(f, mine) ? (f === kernelFile ? 'kernel' : 'plate') : f.startsWith('src/engines/') ? 'engine' : 'shared';
       const why = starts.includes(f)
-        ? (e.engine === 'custom' ? `the plate's own directory, src/plates/${e.id}` : f === kernelFile ? `the ${e.engine} engine plays this kernel (catalogue engine: ${e.engine})`
+        ? (e.engine === 'custom' ? `the plate's own directory, ${plateDir}` : f === kernelFile ? `the ${e.engine} engine plays this kernel (catalogue engine: ${e.engine})`
           : f.startsWith('src/engines/') ? `the catalogue entry's engine, ${e.engine}` : `${back ? 'the sidecar maps the entry to this adapter' : 'a start of the plate'}`)
         : `imported by the plate's code`;
       push(repoFile(f, own(f, mine) ? 'hand-written' : 'generic', role, why));
@@ -418,6 +424,15 @@ export function buildManifest(input: ManifestInput): Built {
 
     const proof = lean.find((f) => f.split('/').some((s) => s === e.id || s === `${e.id}.lean`)) ?? null;
     if (proof) push(repoFile(proof, 'lean4', 'docs', 'a Lean 4 file named for the plate'));
+
+    // every other part of the algorithm's folder: its manifest, tests and benchmarks
+    for (const f of tree.list(folder).sort()) {
+      if (list.includes(f)) continue;
+      const part = f.slice(folder.length + 1);
+      const role: Role = part === 'algorithm.toml' ? 'manifest' : part.startsWith('tests/') ? 'test' : part.startsWith('benches/') ? 'bench'
+        : part.startsWith('plate/') ? 'plate' : part.startsWith('rust/') ? 'rust' : 'docs';
+      push(repoFile(f, 'hand-written', role, `a part of the algorithm's folder, ${folder} (ADR 0021)`));
+    }
 
     for (const k of list) files[k].plates++;
     plates[e.id] = { id: e.id, title: e.title, engine: e.engine, files: list, tools: covered, docs, rhai: rhaiPath, lean4: proof };

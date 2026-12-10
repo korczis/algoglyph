@@ -1,28 +1,56 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:4bd8cd70972233345fac3867cb9e12958422b082c13307b6782742f7bd5391a6
-contract_version: 1
-digest: sha256:178ad1e1354f39c50de7fc0c97a54edb6ad652132247742c25191e3c8a88d6a1
-entry: heapsort
-id: algoglyph.heapsort
-params:
-- keys
-source: algorithm.rhai
-summary: 'Sort a list of integer keys in place: build a max-heap bottom-up by sinking every parent from the last one to the root, then repeatedly exchange the maximum at the root with the last key of the heap, shrink the heap by one and sink the key that replaced the root.'
+id: heapsort
 title: Heapsort
-views:
-- readouts
-- chart
-- chart
-- table
+taxonomy: sorting/priority-queues
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: sedgewick-aic
+    ref: "Part 3: Sorting"
+tags:
+  - sorting
+  - heap
+  - priority queue
+  - in-place
+complexity: 2 n lg n compares worst case, in place
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  prerequisites: [binary-heap]
+  objectives:
+  - 'Run Reversed: the input is already a max-heap, so the construction makes n − 1 comparisons and no write before the first exchange.'
+  - 'Read the Comparisons at 512 keys: 7,604 on Random permutation, 7,958 on Already sorted, and never more than 2n⌊lg n⌋ = 9,216 on any input.'
+  - 'Explain why building the heap bottom-up costs fewer than 2n comparisons, while each of the n − 1 removals costs up to two per level.'
+  misconceptions:
+  - 'Sorted input makes heapsort faster; at 512 keys Already sorted costs 7,958 comparisons, more than the 7,604 of Random permutation.'
+algorithm:
+  paradigm: incremental
+  properties:
+    stable: false
+    in_place: true
+bounds:
+  model: 'comparisons and array writes (every write is half of an exchange; no auxiliary write)'
+  average: 'the heap construction at most 2n − 2ν(n) − e₂(n) < 2n comparisons (ν(n) the 1-bits of n, e₂(n) its trailing zero bits), reached by some permutation of every size up to 8, and n − 1 with no write on Reversed; keys all equal 3n − 6 comparisons and 2(n − 1) array writes for n ≥ 3'
+  worst: 'at most 2n⌊lg n⌋ comparisons on any input'
+claims:
+  - id: sorted-costs-more
+    statement: >-
+      On Already sorted at 512 keys heapsort makes more than the 7,604 comparisons it needs on Random permutation.
+    readout: Comparisons
+    expect: { above: 7604 }
+    setup:
+      params: { shape: sorted, n: 512 }
 ---
 
-# Heapsort
+Build a max-heap bottom-up, then repeatedly exchange the maximum to the end and restore the heap.
 
-Sort a list of integer keys in place: build a max-heap bottom-up by sinking every parent from the last one to the root, then repeatedly exchange the maximum at the root with the last key of the heap, shrink the heap by one and sink the key that replaced the root.
+The first phase leaves a rough slope, largest keys towards the left; the second phase peels the maximum off the root and sinks the key that replaced it.
 
-`heap` is the array once the construction is done: every parent at least as large as its children, the largest keys towards the left. Each row of `steps` is one removal: the maximum taken off, the heap size left and the comparisons and exchanges its sink took. A comparison is two children against each other or a parent against its larger child; every exchange is two array writes. Reversed input is already a heap, so the construction makes n − 1 comparisons and no exchange; any input costs at most 2n⌊lg n⌋ comparisons, and keys all equal 3n − 6.
+It never needs extra memory and never goes quadratic, but its long jumps across the array are why quicksort usually beats it in practice.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -69,3 +97,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `heapsort(#{ … })` or `invoke("algoglyph.heapsort", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.heapsort/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_heapsort` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

@@ -1,29 +1,35 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:3d664300ce5e7f4951c17d20bfce6788d4e147c0e5162dc80e77205b0b7bc6c8
-contract_version: 1
-digest: sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a
-entry: n-queens
-id: algoglyph.n-queens
-params:
-- n
-source: algorithm.rhai
-summary: 'Place n queens on an n × n board so that none attacks another, row by row: in each row try every column, take a square only if no queen above shares its column or either diagonal, and when a row has no free square left take back the queen above it and move it on.'
+id: n-queens
 title: Eight queens by backtracking
-views:
-- readouts
-- grid
-- chart
-- chart
-- grid
+taxonomy: foundations/exhaustive
+status: live
+engine: grid
+sources:
+  - id: sedgewick-aic-1990
+    ref: Advanced Topics
+tags:
+  - backtracking
+  - constraint search
+complexity: "exponential in n; the 8 x 8 board has 92 solutions"
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  objectives:
+  - Place queens row by row and back up the moment one is attacked.
+  - 'Count every solution, not just the first: 92 for eight queens.'
+algorithm:
+  paradigm: backtracking
 ---
 
-# Eight queens by backtracking
+Place queens row by row, back up the moment one is attacked, and count the dead ends.
 
-Place n queens on an n × n board so that none attacks another, row by row: in each row try every column, take a square only if no queen above shares its column or either diagonal, and when a row has no free square left take back the queen above it and move it on.
+Queens go down one row at a time. In each row every column is tried; a square is taken only if no queen above it shares its column or either diagonal, which the search keeps as three sets of flags. When a row has no free square left, the queen above it is taken back and moved on: a backtrack.
 
-The search keeps three sets of flags, the columns and the two diagonals, and does not stop at the first solution: it runs to the end of the tree and counts every one, 92 for eight queens. `tries` counts the squares tried, every column of a row once per visit to the row; `placed_on` counts how often a queen was placed on each square and `placed_by_row` how many queens each row took, which peaks in the rows just past the middle, since near the top there are few partial boards to extend and near the bottom few of them survive. A backtrack is a row left with no free square while a queen stands above it. `board` is the first solution found, 1 for a queen, and `first` its column in each row.
+The search does not stop at the first solution. It runs to the end of the tree and frames the board at each complete placement, so the readout reaches the problem's known solution count: 92 for eight queens.
+
+The bar under each square counts how often it was tried. The chart breaks the effort down by row: most queens are placed and taken back in the rows just past the middle, because near the top there are few partial boards to extend and near the bottom few of them survive.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -71,3 +77,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `n_queens(#{ … })` or `invoke("algoglyph.n-queens", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.n-queens/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_n-queens` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

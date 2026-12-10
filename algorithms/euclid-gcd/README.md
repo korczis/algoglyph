@@ -1,27 +1,45 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:231bde912f8c855e2bd2f7120aee481facc8bd33795e85a7e3f3af4601d4dbe2
-contract_version: 1
-digest: sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1
-entry: euclid-gcd
-id: algoglyph.euclid-gcd
-params:
-- a
-- b
-source: algorithm.rhai
-summary: 'The greatest common divisor of two positive integers by repeated remainder: replace the pair (a, b) with (b, a mod b) until the remainder is zero; the last divisor is the answer.'
+id: euclid-gcd
 title: Euclid's algorithm
-views:
-- readouts
-- table
+taxonomy: numerics/number-theory
+status: live
+engine: numeric
+sources:
+  - id: sedgewick-aic-1990
+    ref: Mathematical Algorithms
+tags:
+  - gcd
+  - euclid
+complexity: 'O(log min(a, b)) divisions; at most five per decimal digit of the smaller input (Lamé)'
+related:
+  - karatsuba
+claims:
+  - id: fibonacci-pair-takes-k-minus-2-steps-4-digits
+    statement: >-
+      Consecutive Fibonacci numbers are Euclid's worst case (Lamé): every quotient is 1 but the
+      last, so the remainders step down the sequence one term at a time. The largest pair below
+      10⁴ is F₂₀ = 6,765 and F₁₉ = 4,181, and it takes exactly k − 2 = 18 divisions.
+    readout: Steps
+    expect: { value: 18 }
+    setup:
+      params: { pair: fibonacci, digits: 4 }
+  - id: fibonacci-pair-takes-k-minus-2-steps-7-digits
+    statement: >-
+      Below 10⁷ the pair is F₃₅ = 9,227,465 and F₃₄ = 5,702,887: exactly k − 2 = 33 divisions,
+      inside the Lamé bound of five per decimal digit of the smaller input, 35.
+    readout: Steps
+    expect: { value: 33 }
+    setup:
+      params: { pair: fibonacci, digits: 7 }
 ---
 
-# Euclid's algorithm
+The greatest common divisor by repeated remainders, the oldest algorithm in use.
 
-The greatest common divisor of two positive integers by repeated remainder: replace the pair (a, b) with (b, a mod b) until the remainder is zero; the last divisor is the answer.
+Each division a = q b + r cuts q squares of side b from the a × b rectangle, leaving r × b to cut the other way. The last square fits exactly; its side is gcd(a, b). The quotients are the terms of the continued fraction of a / b.
 
-Each row of `steps` is one division, a = q·b + r. The count of divisions grows with the number of digits, not with the numbers: consecutive Fibonacci numbers are the slowest pairs (Lamé).
+Consecutive Fibonacci numbers are the worst case: every quotient is 1, so each step removes as little as possible, and the chart compares them with the mean over random pairs. The extended algorithm carries the Bezout coefficients x and y along, and the readout checks a x + b y = gcd.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -61,3 +79,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `euclid_gcd(#{ … })` or `invoke("algoglyph.euclid-gcd", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.euclid-gcd/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_euclid-gcd` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->
