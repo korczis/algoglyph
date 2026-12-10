@@ -104,7 +104,7 @@ const VIEWS: Record<Kind, (e: Evaluation, step: number) => CertView> = {
   // potentials d, the slack of every edge, the path against the bound; the trace the kernel's strategy takes
   'lp-dual': (e, step) => {
     const req = e.request;
-    const { edges, start, target } = shortestPath(req) as { edges: { from: string; to: string; cost: number }[]; start: string; target: string };
+    const { edges, start, target } = shortestPath(req);
     const d = bellmanFord(edges, start), a = e.answer;
     const onPath = new Set<string>();
     for (let i = 0; a && i + 1 < (a.path?.length ?? 0); i++) onPath.add(`${a.path[i]}→${a.path[i + 1]}`);

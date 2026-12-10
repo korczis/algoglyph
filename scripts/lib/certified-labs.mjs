@@ -4,7 +4,7 @@
 // so the page (src/landing/labs), scripts/lab-evidence.mjs and the tests share one copy.
 // Every tool's checker, generator, prediction and lies come from CERTIFIED
 // (scripts/lib/mcp-certificates.mjs, ADR 0026); nothing here judges an answer by itself.
-import { bellmanFord, CERTIFIED, vertices } from './mcp-certificates-core.mjs';
+import { asGraphRequest, bellmanFord, CERTIFIED, vertices } from './mcp-certificates-core.mjs';
 
 /** How a certificate is drawn: one renderer each in src/landing/labs/kinds.ts. */
 export const KINDS = ['lp-dual', 'order-or-cycle', 'division-trace'];
@@ -21,21 +21,16 @@ export const RESTS_ON = {
   spec: 'config/certified-labs.yaml',
 };
 
-/**
- * A shortest-path request in either served shape: the graph tool's { input: { graph }, params } or
- * a package's flat { edges, start, target } (algoglyph_dijkstra).
- */
-export const shortestPath = (req) => ({
-  edges: req?.input?.graph?.edges ?? req?.edges ?? null,
-  start: req?.params?.start ?? req?.start,
-  target: req?.params?.target ?? req?.target,
-});
-const graphEdges = (req) => shortestPath(req).edges;
+/** A shortest-path request as edges, start and target: a projection of the one normaliser, asGraphRequest. */
+export const shortestPath = (req) => {
+  const g = asGraphRequest(req);
+  return { edges: g.input.graph.edges, start: g.params.start, target: g.params.target };
+};
 
 /** What a chart can plot: one number (or a category) from a request and its answer. */
 export const MEASURES = {
-  edges: (req) => (graphEdges(req) ?? req.edges ?? []).length,
-  vertices: (req) => (Number.isInteger(req.vertices) ? req.vertices : vertices(graphEdges(req) ?? []).length),
+  edges: (req) => (req?.input?.graph ? req.input.graph.edges : req.edges ?? []).length,
+  vertices: (req) => (Number.isInteger(req.vertices) ? req.vertices : vertices(shortestPath(req).edges).length),
   expansions: (_req, a) => a.expansions,
   pushed: (_req, a) => a.pushed,
   divisions: (_req, a) => a.divisions,

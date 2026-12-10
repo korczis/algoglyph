@@ -218,8 +218,21 @@ export function randomPair(seed) {
 
 // ---------------------------------------------------------------- the certified tools ---------
 
-/** algoglyph_dijkstra's flat request ({ edges, start, target }) in algoglyph_graph_dijkstra's shape. */
-const flatToGraph = (q) => ({ input: { kind: 'graph', graph: { edges: q.edges } }, params: { start: q.start, target: q.target } });
+/**
+ * The one shortest-path request normaliser: the graph tool's shape ({ input: { graph }, params }),
+ * from either served shape, that one or a package's flat { edges, start, target }
+ * (algoglyph_dijkstra). The shape is chosen once, never read field by field; a request that is
+ * neither is refused with the reason.
+ */
+export function asGraphRequest(req) {
+  if (req?.input?.graph) {
+    if (!Array.isArray(req.input.graph.edges)) throw new Error('a graph request needs input.graph.edges, a list');
+    if (!req.params || typeof req.params !== 'object') throw new Error('a graph request needs params { start, target }');
+    return req;
+  }
+  if (Array.isArray(req?.edges)) return { input: { kind: 'graph', graph: { edges: req.edges } }, params: { start: req.start, target: req.target } };
+  throw new Error('not a shortest-path request: neither { input: { graph }, params } nor { edges, start, target }');
+}
 
 /**
  * Every tool whose answers are certified: its name, a seeded generator, the certificate, the
@@ -237,9 +250,9 @@ export const CERTIFIED = {
   },
   algoglyph_dijkstra: {
     gen: (seed) => { const r = randomShortestPath(seed); return { edges: r.input.graph.edges, start: r.params.start, target: r.params.target }; },
-    certify: (req, a) => certifyShortestPath(flatToGraph(req), a),
-    predict: (req, a) => { const p = predictDijkstra(flatToGraph(req)); return p.expansions === a.expansions && p.pushed === a.pushed && p.stale_skipped === a.stale_skipped; },
-    mutants: (a, req) => CERTIFIED.algoglyph_graph_dijkstra.mutants(a, flatToGraph(req)),
+    certify: (req, a) => certifyShortestPath(asGraphRequest(req), a),
+    predict: (req, a) => { const p = predictDijkstra(asGraphRequest(req)); return p.expansions === a.expansions && p.pushed === a.pushed && p.stale_skipped === a.stale_skipped; },
+    mutants: (a, req) => CERTIFIED.algoglyph_graph_dijkstra.mutants(a, asGraphRequest(req)),
   },
   'algoglyph_topological-sort': {
     gen: randomDigraph,
