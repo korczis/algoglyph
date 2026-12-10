@@ -6,6 +6,40 @@ be extended. The decision behind it is ADR 0004
 rules that hold it in place are `project.catalogue-integrity`, `project.viz-component-layer`,
 `project.no-fake-science` and `project.ui-quality-gate` under `.ai/repo/rules/project/`.
 
+## Delivery chain
+
+Every capability reaches its callers by one path, and every explanation of the project shows it
+in this order (ADR 0025, rule `project.delivery-chain`):
+
+```text
+Rust                      crates/: the kernels (algoglyph-kernels), the registry and the MCP server
+  │                       (algoglyph-runtime), the lab (algoglyph-lab), the CLI (algoglyph-cli);
+  │                       Rhai packages (algorithms/<name>/) run on the same runtime
+  ▼  scripts/wasm.sh      cargo rustc --crate-type cdylib --target wasm32-unknown-unknown
+WebAssembly               src/wasm/algoglyph_kernels.wasm, src/wasm/algoglyph_lab.wasm (build
+  │                       outputs); the lab module answers MCP with algoglyph_runtime::mcp::reply
+  ▼  Vite plugins         scripts/lib/vite-mcp-routes.mjs, vite-webmcp.mjs, vite-install.mjs
+Derived Pages (MCP)       capabilities.json, .well-known/mcp.json, mcp/tools.json, mcp/tools/*,
+  │                       WebMCP tools on document.modelContext, POST <base>/mcp from the service
+  │                       worker: every one the native server's own answer, never hand-written
+  ▼  .github/workflows/   pages.yml (validate, deploy, verify) and pages-fast.yml
+GitHub Pages              https://korczis.github.io/algoglyph/, revision.txt verified after each deploy
+```
+
+Browser agents reach the tools through WebMCP, Chrome's proposed web standard for pages that
+offer tools to agents (<https://developer.chrome.com/docs/ai/webmcp>: an origin trial from Chrome
+149, `chrome://flags/#enable-webmcp-testing` on a developer's machine, DevTools and the Model
+Context Tool Inspector extension to debug it). Every other client speaks the Model Context
+Protocol (<https://modelcontextprotocol.io/specification/2025-06-18>) to the same server: Claude
+Code through the install channel, any HTTP client through the MCP routes.
+
+The stages' facts (crate names, module names, tool count, deploy workflows) are never typed in a
+public explanation: `scripts/lib/chain-facts.mjs` reads them from the repository and
+`src/landing/chain.ts` turns them into the stages that the README's derived `chain` region
+(`scripts/build-readme.mjs`) and the home page's `data-landing-chain` section (through the
+build's `__ALGOGLYPH_CHAIN__`) both show. `checkChain` refuses an explanation that misses a
+stage, puts one out of order or omits the WebMCP link.
+
 ## One source
 
 ```text
@@ -316,6 +350,9 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
   plates and labs (the catalogue), test files (counted by `vite.config.ts` as
   `__ALGOGLYPH_TEST_FILES__`) and the commit the site was built from (`__ALGOGLYPH_REVISION__`, the
   same commit `revision.txt` serves and the deploy is verified against).
+- **Delivery chain** (`src/landing/chain.ts`, [Delivery chain](#delivery-chain)). Rust →
+  WebAssembly → Derived Pages (MCP) → GitHub Pages, each stage with the facts the build read
+  (`__ALGOGLYPH_CHAIN__`), and the link to Chrome's WebMCP documentation.
 - **WebMCP**, the ways in, the collection, who it is for, an FAQ (what `install.sh` does, that no
   data leaves the machine, updating and removing, cost, offline) and a closing call to action.
 
@@ -324,7 +361,7 @@ browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks throug
 themes at both widths: the hero's copy, the wing gallery (`scripts/lib/audit-wing-gallery.mjs`: the
 cards equal the catalogue's derivation and link where they say, nothing runs before an action,
 focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), reduced
-motion, the demo's answer and the demo plate. `test/landing.test.ts` holds the cards' derivation
+motion, the demo's answer, the delivery chain's stages and values, and the demo plate. `test/landing.test.ts` holds the cards' derivation
 and the arrow-key maths; `test/ui-doctrine.test.ts` refuses a carousel, a repeating timer or a CSS
 perspective on page UI (rule `project.nothing-moves-unprompted`).
 Its `collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and
@@ -502,11 +539,30 @@ controls the page): the kernel's reference map, the same map with its only gap m
 steps, no walls, the right ends, cost equal to the shortest length); the changed map must change
 the cost, the oversized grid must be refused with `limit_exceeded` by both, the two transports must
 answer alike, and a plain HTTP `POST /mcp` outside the browser must not be answered, because the
-static host has no MCP backend. CI runs it after the MCP routes check; `scripts/verify-all.sh` runs
+static host has no MCP backend. The same run sends 30 seeded requests to every certified tool
+(`CERTIFIED` in `scripts/lib/mcp-certificates.mjs`) through both transports. Each answer must
+pass its certificate, and the two transports must answer byte-equal.
+CI runs it after the MCP routes check; `scripts/verify-all.sh` runs
 it too. `just mcp-e2e-real` is the whole acceptance with nothing stood in: the SDK clients against
 the native server, `webmcp-check`, `mcp-routes-check`, `mcp-proof` and `install-check --real-claude`
 (the real `claude` CLI in a fresh HOME), on the build of `HEAD` served on 127.0.0.1; it refuses to
 run without the real CLI, a native server, or a `dist/` built from `HEAD`.
+
+**Answers that carry their proof** (ADR 0026, rule `project.mcp-answers-certified`). When a tool's
+problem has a certificate, a short checker judges every answer without trusting the kernel:
+- shortest path: LP-dual potentials prove the path cost is the lower bound;
+- topological sort: an order with every edge forward, or a cycle of real edges;
+- gcd: the division trace plus Bézout coefficients recovered from it.
+
+`test/mcp-certificates.test.ts` sends 300 seeded requests per tool through the native server's own
+`tools/call`. Every answer must be certified and its counters predicted exactly from the documented
+strategy, and every mutant (a corrupted answer) must be rejected by its checker. Seeded inputs use
+Fisher–Yates (knowledge `random-comparator-shuffle-is-not-portable`), so a browser rebuilds the
+same input as Node. Every other served tool is classified in `UNCERTIFIED`, either as a candidate
+named with its certificate or as uncertifiable with the reason. The test refuses a served tool
+that has no decision. The home page's proof shows the count as the "Certified MCP tools" card
+(`__ALGOGLYPH_CERTIFIED__`, `src/landing/proof.ts`), and the browser gate's landing section checks
+it.
 ### Charts
 
 A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named series of
@@ -995,5 +1051,7 @@ just verify                        # everything CI runs, in CI's order
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | `project.plate-code-and-docs` | `test/ide-*.test.ts` (the derivation on a fixture tree and the repository, the wasm reader, the grammars, the bar, the linker, the renderer), the build's refusal of a tool it did not emit, the browser gate's `ide` section (every Rhai plate and one per wing: the bar, the docs, the bytes, the run) | verify, CI before every deploy, against production with `--url` |
+| `project.delivery-chain` | `build-readme.mjs --check` (the derived `chain` region, refused when incomplete), `test/delivery-chain.test.ts` (the facts on a fixture tree and the repository, the stages, the check with its negative controls, the README, this document and the home page), the browser gate's `landing` section (the four stages with the repository's values, the WebMCP link) | verify, CI before every deploy |
+| `project.mcp-answers-certified` | `test/mcp-certificates.test.ts` (300 seeded answers per certified tool through `tools/call`: certificate, exact prediction, every mutant refused; every served tool classified, with negative controls; no `sort(() => …)` anywhere), `scripts/mcp-proof.mjs` (30 seeded answers per certified tool over stdio and the service worker, certified and byte-equal), `test/landing.test.ts` and the browser gate's `landing` section (the "Certified MCP tools" card) | verify, CI before every deploy |
 | `project.lean-proofs` | `scripts/lean.mjs` (the pin, the scan, the headers, `lake build` with warnings as errors, the `collectAxioms` audit) and its `--negative-control`; `test/lean-gate.test.ts`; the Lean grammar and outline tests; the browser gate's `ide` section opening each proof | pre-commit (`--check`), verify, CI's `Lean 4 proofs` job before every deploy |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |
