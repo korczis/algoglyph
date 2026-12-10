@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:1a66a35926c227cc9d790986976a26b24c0a126d02b0d492bb7b79dc0402b67e
+contract_digest: sha256:ca81327bd2dac0dbc51c8fe1598dcbd88870a4a6ef85083735eeedd9ad9fcf81
 contract_version: 1
 digest: sha256:d89bbea5b1a7ee4125d6ead646bc4095e75fd0907e9edc7e78ad5402c0db92a0
 entry: pair-insertion-sort

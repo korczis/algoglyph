@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263
+contract_digest: sha256:231bde912f8c855e2bd2f7120aee481facc8bd33795e85a7e3f3af4601d4dbe2
 contract_version: 1
 digest: sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1
 entry: euclid-gcd

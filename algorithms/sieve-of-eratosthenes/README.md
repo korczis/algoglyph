@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:690acb345a5cf3f2c879fbaed47203ef976740c511f1fc962fba555a5e0373db
+contract_digest: sha256:2fb24fb50afd3b11db52f83e616a6aba5de71cbe200447f1a2b1273e26eb5683
 contract_version: 1
 digest: sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931
 entry: sieve-of-eratosthenes

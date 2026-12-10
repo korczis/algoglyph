@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:5def94d132b43300139a7e1fb2a8b2ed1a4d90e4b7e911075495eef1b25ca1a8
+contract_digest: sha256:7134a860b916e5c9f90b3c143d47ebff3413e8628b92d96918cf521413b634ae
 contract_version: 1
 digest: sha256:94a015733866b228fb5bcc8ab9d49c6748fa2d4b908dbb105af48d6fdd7ae314
 entry: knuth-morris-pratt

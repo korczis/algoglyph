@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:dbb5afaf680339331ea4105d0fbdab0548950e3749ee05f53c8354de81fef00d
+contract_digest: sha256:7adb325cc42b2672751bc29c51c7d98825403626911cc7206befd49a35ad4d21
 contract_version: 1
 digest: sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468
 entry: bayes-update

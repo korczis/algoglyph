@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:5b5d1c7bf6ca180ede040fc833b5b6b7ef0708f5688e8af4ace5babf3f48e3b5
+contract_digest: sha256:b9d63bb1d1b20641c93a1e32936034ac35c280e7cee5727ba24dacefd4699ea0
 contract_version: 1
 digest: sha256:9d75ad270ad7dde38d30fafa402b80480107478958bc44017c6d85d5cae88527
 entry: floyd-warshall

@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:58b719c2099d952ea9608d68969d048fa9e95954ef4c8e168d173fe40e9f4bd8
+contract_digest: sha256:8c90d78ee2a53eb74ccc048fb5d8ec4706ce6e64c23c96ae49660b7c6f85872e
 contract_version: 1
 digest: sha256:be234a564c75e0040914ff1bb8f50572db038e163b9b774f5d81e9bdc40e84c5
 entry: longest-common-subsequence
