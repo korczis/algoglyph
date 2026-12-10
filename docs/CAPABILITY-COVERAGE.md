@@ -1,15 +1,16 @@
 # Capability coverage
 
-Derived by `node scripts/capability-matrix.mjs` from the capability registry, the labs and the
-catalogue (rule `project.capability-coverage`); never edited by hand. Each column proves one of the
-epistemic states (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED); each cell is a numerator and a denominator linked to its
-evidence, and a column has a ceiling in `config/coverage.yaml` that may only fall. There is no
-percentage: a cell either holds or is a gap. Latency is not stored here, because it depends on load;
-the browser gate measures it live.
+Derived by `node scripts/capability-matrix.mjs` from the capability registry, the labs, the
+algorithm folders and the catalogue (rule `project.capability-coverage`); never edited by hand.
+Each column proves one of the epistemic states (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED); each cell is a numerator
+and a denominator linked to its evidence, and a column has a ceiling in
+`config/capability-coverage.yaml` that may only fall. There is no percentage: a cell holds, is a
+gap, or is not applicable to its row's kind for a written reason. Latency is not stored here,
+because it depends on load; the browser gate measures it live.
 
 ![coverage matrix](capability-coverage.svg)
 
-Rows: 67 (of kind capability: 46; of kind lab: 21). Live plates: 447, with a capability: 3.
+Rows: 166 (of kind capability: 46; of kind lab: 21; of kind algorithm: 99). Live plates: 447, with a capability: 3.
 
 | column | state | holds for | gaps | ceiling | a cell holds when |
 |---|---|---|---|---|---|
@@ -21,11 +22,16 @@ Rows: 67 (of kind capability: 46; of kind lab: 21). Live plates: 447, with a cap
 | api | DECLARED | 46 of 67 | 21 | 21 | the capability carries an input and an output JSON schema |
 | landing | DEPLOYED | 22 of 67 | 45 | 45 | the entry is in a facet shown on the landing page, or the lab is listed by the home page |
 | perf | ENFORCED | 60 of 67 | 7 | 7 | the main-thread budget suite covers the row's wing (or the labs) and its source folder is within bytes_max |
+| mcp-tool | IMPLEMENTED | 36 of 99 | 63 | 63 | a served capability names the folder: a Rhai package by its cell.origin.path, a Rust kernel by its catalogue; a folder without one has its reason in config/algorithm-mcp-reasons.txt |
+
+## Capabilities (46)
+
+Not applicable to these rows: mcp-tool, because the column asks of each algorithm folder whether a served tool belongs to it; a capability is that tool, and a lab is a page, not a folder.
 
 | row | tests (TESTED) | docs (DECLARED) | route (IMPLEMENTED) | ui (DECLARED) | mcp (VERIFIED) | api (DECLARED) | landing (DEPLOYED) | perf (ENFORCED) |
 |---|---|---|---|---|---|---|---|---|
 | `algoglyph.pathfinding.compare` | [161 of 1](../test/algorithms.test.ts) | [60 of 1](../README.md) | [1 of 1](../catalogue/entries/pathfinding-compare.md) | [1 of 1](../catalogue/entries/pathfinding-compare.md) | [3 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/graphs.test.ts) |
-| `algoglyph.filter.one-euro` | [10 of 1](../test/capability-host.test.ts) | [5 of 1](../README.md) | [1 of 1](../algorithms/one-euro-filter/README.md) | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/signals.test.ts) |
+| `algoglyph.filter.one-euro` | [11 of 1](../test/capability-host.test.ts) | [5 of 1](../README.md) | [1 of 1](../algorithms/one-euro-filter/README.md) | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [26.8 KiB of 64](../test/budget/signals.test.ts) |
 | `algoglyph.contract` | [63 of 1](../test/algo-folders.test.ts) | [51 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.avl-tree-sort` | [3 of 1](../test/rhai-sorting-batch-01.test.ts) | [2 of 1](../README.md) | [1 of 1](../catalogue/entries/avl-tree-sort.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [17.8 KiB of 64](../test/budget/sorting.test.ts) |
 | `algoglyph.bayes-update` | [8 of 1](../test/claims.test.ts) | [8 of 1](../README.md) | [1 of 1](../algorithms/bayes-update/README.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [56.0 KiB of 64](../test/budget/inference.test.ts) |
@@ -40,7 +46,7 @@ Rows: 67 (of kind capability: 46; of kind lab: 21). Live plates: 447, with a cap
 | `algoglyph.counting-sort` | [9 of 1](../test/contract-packages.test.ts) | [6 of 1](../README.md) | [1 of 1](../algorithms/counting-sort/README.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [10.7 KiB of 64](../test/budget/sorting.test.ts) |
 | `algoglyph.cycle-sort` | [3 of 1](../test/rhai-sorting-batch-01.test.ts) | [2 of 1](../README.md) | [1 of 1](../catalogue/entries/cycle-sort.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [10.9 KiB of 64](../test/budget/sorting.test.ts) |
 | `algoglyph.double-selection-sort` | [3 of 1](../test/rhai-sorting-batch-01.test.ts) | [2 of 1](../README.md) | [1 of 1](../catalogue/entries/double-selection-sort.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [13.0 KiB of 64](../test/budget/sorting.test.ts) |
-| `algoglyph.euclid-gcd` | [14 of 1](../test/algo-folders.test.ts) | [8 of 1](../README.md) | [1 of 1](../algorithms/euclid-gcd/README.md) | **gap** 0 of 1 | [3 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [50.3 KiB of 64](../test/budget/numerics.test.ts) |
+| `algoglyph.euclid-gcd` | [15 of 1](../test/algo-folders.test.ts) | [8 of 1](../README.md) | [1 of 1](../algorithms/euclid-gcd/README.md) | **gap** 0 of 1 | [3 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [50.3 KiB of 64](../test/budget/numerics.test.ts) |
 | `algoglyph.exchange-sort` | [4 of 1](../test/budget-isolation.test.ts) | [2 of 1](../README.md) | [1 of 1](../catalogue/entries/exchange-sort.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [10.0 KiB of 64](../test/budget/sorting.test.ts) |
 | `algoglyph.floyd-warshall` | [6 of 1](../test/dag-shortest-paths-readouts.test.ts) | [3 of 1](../README.md) | [1 of 1](../algorithms/floyd-warshall/README.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [25.8 KiB of 64](../test/budget/graphs.test.ts) |
 | `algoglyph.gnome-sort` | [3 of 1](../test/rhai-sorting-batch-01.test.ts) | [2 of 1](../README.md) | [1 of 1](../catalogue/entries/gnome-sort.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [10.2 KiB of 64](../test/budget/sorting.test.ts) |
@@ -64,12 +70,19 @@ Rows: 67 (of kind capability: 46; of kind lab: 21). Live plates: 447, with a cap
 | `algoglyph.two-way-insertion-sort` | [3 of 1](../test/rhai-sorting-batch-01.test.ts) | [2 of 1](../README.md) | [1 of 1](../catalogue/entries/two-way-insertion-sort.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [12.4 KiB of 64](../test/budget/sorting.test.ts) |
 | `algoglyph.workflow.search` | [163 of 1](../test/algorithms.test.ts) | [30 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.workflow.interpret` | [6 of 1](../test/i18n.test.ts) | [10 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
-| `algoglyph.workflow.plan` | [133 of 1](../test/algo-folders.test.ts) | [40 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
-| `algoglyph.workflow.run` | [587 of 1](../test/algo-folders.test.ts) | [100 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
+| `algoglyph.workflow.plan` | [134 of 1](../test/algo-folders.test.ts) | [40 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
+| `algoglyph.workflow.run` | [588 of 1](../test/algo-folders.test.ts) | [100 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.graph.import-csv` | [4 of 1](../test/workflow.test.ts) | [2 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.graph.dijkstra` | [30 of 1](../test/certified-labs.test.ts) | [6 of 1](../README.md) | [1 of 1](../catalogue/entries/dijkstra.md) | [1 of 1](../catalogue/entries/dijkstra.md) | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/graphs.test.ts) |
 | `algoglyph.graph.astar` | [18 of 1](../test/landing.test.ts) | [2 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
-| `algoglyph.maze.generate` | [34 of 1](../test/catalogue-new.test.ts) | [5 of 1](../README.md) | [1 of 1](../catalogue/entries/maze-runner.md) | [1 of 1](../catalogue/entries/maze-runner.md) | [4 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [1 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/graphs.test.ts) |
+| `algoglyph.maze.generate` | [35 of 1](../test/capability-matrix-algorithms.test.ts) | [5 of 1](../README.md) | [1 of 1](../catalogue/entries/maze-runner.md) | [1 of 1](../catalogue/entries/maze-runner.md) | [4 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [1 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/graphs.test.ts) |
+
+## Labs (21)
+
+Not applicable to these rows: mcp-tool, because the column asks of each algorithm folder whether a served tool belongs to it; a capability is that tool, and a lab is a page, not a folder.
+
+| row | tests (TESTED) | docs (DECLARED) | route (IMPLEMENTED) | ui (DECLARED) | mcp (VERIFIED) | api (DECLARED) | landing (DEPLOYED) | perf (ENFORCED) |
+|---|---|---|---|---|---|---|---|---|
 | `lab.sorting` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |
 | `lab.quadrature` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |
 | `lab.interpolation` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |
@@ -91,3 +104,111 @@ Rows: 67 (of kind capability: 46; of kind lab: 21). Live plates: 447, with a cap
 | `lab.signal-transforms` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |
 | `lab.hulls` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |
 | `lab.replication` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |
+
+## Algorithm folders (99)
+
+36 of 99 folders can be tried over MCP; the other 63 each carry a reason in `config/algorithm-mcp-reasons.txt`.
+
+Not applicable to these rows: tests, docs, route, ui, mcp, api, landing, perf, because an algorithm folder is judged here only by whether it can be tried over MCP; its tests, README and parts are judged by just algo check (rule project.algorithm-folder), and its tool's surfaces on that tool's capability row.
+
+| row | mcp-tool (IMPLEMENTED) |
+|---|---|
+| `algorithms/action-plan` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/amplitude-arrows` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/angular-momentum-coupling` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/atmospheric-electricity` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/avl-tree-sort` | [1 of 1](../algorithms/avl-tree-sort/algorithm.rhai): algoglyph.avl-tree-sort |
+| `algorithms/bayes-update` | [1 of 1](../algorithms/bayes-update/algorithm.rhai): algoglyph.bayes-update |
+| `algorithms/beam` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/bellman-ford` | [1 of 1](../algorithms/bellman-ford/algorithm.rhai): algoglyph.bellman-ford |
+| `algorithms/bin-packing` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/binary-insertion-sort` | [1 of 1](../algorithms/binary-insertion-sort/algorithm.rhai): algoglyph.binary-insertion-sort |
+| `algorithms/binary-search` | [1 of 1](../algorithms/binary-search/algorithm.rhai): algoglyph.binary-search |
+| `algorithms/bound-states` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/breadth-first-search` | [1 of 1](../algorithms/breadth-first-search/algorithm.rhai): algoglyph.breadth-first-search |
+| `algorithms/bubble-sort` | [1 of 1](../algorithms/bubble-sort/algorithm.rhai): algoglyph.bubble-sort |
+| `algorithms/cartesian-tree-sort` | [1 of 1](../algorithms/cartesian-tree-sort/algorithm.rhai): algoglyph.cartesian-tree-sort |
+| `algorithms/charged-particles` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/circle-sort` | [1 of 1](../algorithms/circle-sort/algorithm.rhai): algoglyph.circle-sort |
+| `algorithms/collisions` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/colour-matching` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/comb-sort` | [1 of 1](../algorithms/comb-sort/algorithm.rhai): algoglyph.comb-sort |
+| `algorithms/complex-limits` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/compound-eye` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/constrained-motion` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/counting-sort` | [1 of 1](../algorithms/counting-sort/algorithm.rhai): algoglyph.counting-sort |
+| `algorithms/crystal-diffraction` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/crystal-lattices` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/curved-spacetime` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/cycle-sort` | [1 of 1](../algorithms/cycle-sort/algorithm.rhai): algoglyph.cycle-sort |
+| `algorithms/double-selection-sort` | [1 of 1](../algorithms/double-selection-sort/algorithm.rhai): algoglyph.double-selection-sort |
+| `algorithms/dynamic-time-warping` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/elastic-lattice` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/euclid-gcd` | [1 of 1](../algorithms/euclid-gcd/algorithm.rhai): algoglyph.euclid-gcd |
+| `algorithms/exchange-sort` | [1 of 1](../algorithms/exchange-sort/algorithm.rhai): algoglyph.exchange-sort |
+| `algorithms/far-field-diffraction` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/floyd-warshall` | [1 of 1](../algorithms/floyd-warshall/algorithm.rhai): algoglyph.floyd-warshall |
+| `algorithms/forward-kinematics-of-a-limb` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/fourier-epicycles` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/gnome-sort` | [1 of 1](../algorithms/gnome-sort/algorithm.rhai): algoglyph.gnome-sort |
+| `algorithms/hard-disk-gas` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/heapsort` | [1 of 1](../algorithms/heapsort/algorithm.rhai): algoglyph.heapsort |
+| `algorithms/human-pointing` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/insertion-sort` | [1 of 1](../algorithms/insertion-sort/algorithm.rhai): algoglyph.insertion-sort |
+| `algorithms/joint-angle` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/kepler-orbits` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/kinematics-graphs` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/kinetic-chain` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/knuth-morris-pratt` | [1 of 1](../algorithms/knuth-morris-pratt/algorithm.rhai): algoglyph.knuth-morris-pratt |
+| `algorithms/landmark-filters` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/lattice-boltzmann` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/lcr-network` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/least-action` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/library-sort` | [1 of 1](../algorithms/library-sort/algorithm.rhai): algoglyph.library-sort |
+| `algorithms/longest-common-subsequence` | [1 of 1](../algorithms/longest-common-subsequence/algorithm.rhai): algoglyph.longest-common-subsequence |
+| `algorithms/magnetism-of-matter` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/maxwell-1d` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/n-body` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/n-queens` | [1 of 1](../algorithms/n-queens/algorithm.rhai): algoglyph.n-queens |
+| `algorithms/odd-even-sort` | [1 of 1](../algorithms/odd-even-sort/algorithm.rhai): algoglyph.odd-even-sort |
+| `algorithms/one-euro-filter` | [1 of 1](../algorithms/one-euro-filter/README.md): algoglyph.filter.one-euro |
+| `algorithms/pair-insertion-sort` | [1 of 1](../algorithms/pair-insertion-sort/algorithm.rhai): algoglyph.pair-insertion-sort |
+| `algorithms/path-tracing` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas) |
+| `algorithms/poisson-grid` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/polarization-bench` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/punch-impulse` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/quicksort` | [1 of 1](../algorithms/quicksort/algorithm.rhai): algoglyph.quicksort |
+| `algorithms/rabin-karp` | [1 of 1](../algorithms/rabin-karp/algorithm.rhai): algoglyph.rabin-karp |
+| `algorithms/rate-processes` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/ray-casting-bvh` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas) |
+| `algorithms/rays-and-lenses` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/reaction-time` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/rep-counting` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/retarded-fields` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/ripple-tank` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/scales-atlas` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/selection-sort` | [1 of 1](../algorithms/selection-sort/algorithm.rhai): algoglyph.selection-sort |
+| `algorithms/self-energy` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/semiconductors` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/shaker-sort` | [1 of 1](../algorithms/shaker-sort/algorithm.rhai): algoglyph.shaker-sort |
+| `algorithms/shape-moments` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/shellsort-knuth` | [1 of 1](../algorithms/shellsort-knuth/algorithm.rhai): algoglyph.shellsort-knuth |
+| `algorithms/shellsort-sedgewick` | [1 of 1](../algorithms/shellsort-sedgewick/algorithm.rhai): algoglyph.shellsort-sedgewick |
+| `algorithms/sieve-of-eratosthenes` | [1 of 1](../algorithms/sieve-of-eratosthenes/algorithm.rhai): algoglyph.sieve-of-eratosthenes |
+| `algorithms/sort-tapestry` | [1 of 1](../algorithms/sort-tapestry/algorithm.rhai): algoglyph.sort-tapestry |
+| `algorithms/spectra` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/sphere-tracing` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas) |
+| `algorithms/spinning-bodies` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/stern-gerlach-analyzers` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/superconductivity` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/symmetry-mirror` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/thermo-diagrams` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/tight-binding-chain` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/topological-sort` | [1 of 1](../algorithms/topological-sort/algorithm.rhai): algoglyph.topological-sort |
+| `algorithms/track-planning` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/transport-investment` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only (TypeScript) |
+| `algorithms/two-way-insertion-sort` | [1 of 1](../algorithms/two-way-insertion-sort/algorithm.rhai): algoglyph.two-way-insertion-sort |
+| `algorithms/vector-algebra` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/vector-calculus` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/verlet-cloth` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only simulation (TypeScript) |
+| `algorithms/whitted-ray-tracing` | [**gap** 0 of 1](../config/algorithm-mcp-reasons.txt): no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas) |

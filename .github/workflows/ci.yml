@@ -163,8 +163,10 @@ jobs:
         run: |
           node scripts/check-doctrine.mjs
           node scripts/check-doctrine.mjs --negative-control
-      - name: Capability coverage matrix (tests, docs, route, UI, MCP, API, landing)
-        run: node scripts/capability-matrix.mjs --check
+      - name: Capability coverage matrix (tests, docs, route, UI, MCP, API, landing, an MCP tool per algorithm folder; planted gaps refused)
+        run: |
+          node scripts/capability-matrix.mjs --check
+          node scripts/capability-matrix.mjs --negative-control
       # The CLI's tests include its equivalence with the Node facts gate (needs npm ci, done above).
       # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
       # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the
