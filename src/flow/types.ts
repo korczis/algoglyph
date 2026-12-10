@@ -20,6 +20,17 @@ export type PortType =
   /** Measured readouts: label, value, unit. */
   | { kind: 'record' };
 
+/**
+ * What each kind holds, in a reader's words: the studio's Types pane (docs/design/flow/README.md,
+ * ref-06) lists these, and `show()` names a port of the kind with its title.
+ */
+export const KINDS: Readonly<Record<PortType['kind'], { title: string; holds: string }>> = {
+  series: { title: 'Series', holds: 'Values in one unit, sampled along an axis in another: a position 1, a time s, a frequency Hz.' },
+  points: { title: 'Points', holds: 'Points in the plane, x and y each in its own unit.' },
+  table: { title: 'Table', holds: 'Named numeric columns, each with its unit; known once a schema is approved.' },
+  record: { title: 'Readouts', holds: 'Measured readouts, each a label, a value and its unit.' },
+};
+
 export type Bindings = Readonly<Record<string, Unit>>;
 
 export type Unified = { ok: true; bindings: Bindings } | { ok: false; reason: string };
@@ -36,11 +47,11 @@ function fields(t: PortType): [string, Unit][] {
 }
 
 export function show(t: PortType): string {
+  const title = KINDS[t.kind].title;
   switch (t.kind) {
-    case 'series': return `Series<${t.unit}, axis ${t.index}>`;
-    case 'points': return `Points<${t.x}, ${t.y}>`;
-    case 'table': return 'Table';
-    case 'record': return 'Readouts';
+    case 'series': return `${title}<${t.unit}, axis ${t.index}>`;
+    case 'points': return `${title}<${t.x}, ${t.y}>`;
+    default: return title;
   }
 }
 

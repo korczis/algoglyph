@@ -16,6 +16,8 @@ and `just algo sync` writes the derived manifest.
 | manifest | `algorithm.toml` | planned, live |  | The derived, declarative manifest (the fields below), written by `just algo sync` and refused when stale by `just algo check`. |
 | rhai | `algorithm.rhai` | optional (one implementation part for live) |  | The bounded reference implementation, a capability with the id algoglyph.<id> (ADR 0015, rule project.algorithm-package). |
 | lean | `algorithm.lean` | optional |  | A Lean 4 statement or proof of the algorithm. Reported missing when absent, never faked. |
+| cases | `cases.json` | optional |  | The independent reference cases of the Algorithm Contract (ADR 0031), each judged by the contract's oracle outside the editable Rhai. Present only when the entry declares a contract. |
+| contract | `contract.json` | optional |  | The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests. |
 | plate | `plate/` | optional (one implementation part for live) | `src/plates/{id}/`, `src/kernels/{engine}/{id}.ts` | The TypeScript plate (plate.ts and the modules it alone imports), found by src/registry.ts. An engine kernel still lives in src/kernels/<engine>/<id>.ts and is reported scattered until the engine harnesses read kernels from the folders. |
 | rust | `rust/` | optional (one implementation part for live) | `crates/algoglyph-kernels/src/sorting/algorithms/{kernel}.rs` | The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders. |
 | tests | `tests/` | live | `test/{id}.test.ts`, `test/{id}-*.test.ts` | Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). |
@@ -92,6 +94,8 @@ and `just algo sync` writes the derived manifest.
 | `parts.manifest` | boolean | yes | The derived, declarative manifest (the fields below), written by `just algo sync` and refused when stale by `just algo check`. |
 | `parts.rhai` | boolean | yes | The bounded reference implementation, a capability with the id algoglyph.<id> (ADR 0015, rule project.algorithm-package). |
 | `parts.lean` | boolean | yes | A Lean 4 statement or proof of the algorithm. Reported missing when absent, never faked. |
+| `parts.cases` | boolean | yes | The independent reference cases of the Algorithm Contract (ADR 0031), each judged by the contract's oracle outside the editable Rhai. Present only when the entry declares a contract. |
+| `parts.contract` | boolean | yes | The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests. |
 | `parts.plate` | boolean | yes | The TypeScript plate (plate.ts and the modules it alone imports), found by src/registry.ts. An engine kernel still lives in src/kernels/<engine>/<id>.ts and is reported scattered until the engine harnesses read kernels from the folders. |
 | `parts.rust` | boolean | yes | The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders. |
 | `parts.tests` | boolean | yes | Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). |
@@ -131,6 +135,14 @@ and `just algo sync` writes the derived manifest.
 | `pedagogy.misconceptions` | list |  |  |
 | `pedagogy.questions` | list |  |  |
 | `pedagogy.difficulty` | enum |  |  |
+| `pedagogy.exercises` | list |  | Tasks the IDE offers (ADR 0031). A task with `mutations` is a broken variant: each `find` must occur exactly once in algorithm.rhai, the variant is run on `input`, and the independent oracle must name every property in `violates`; the contract gate runs it. |
+| `pedagogy.exercises[].id` | id | yes |  |
+| `pedagogy.exercises[].prompt` | string | yes |  |
+| `pedagogy.exercises[].input` | any |  | The request the task runs on. |
+| `pedagogy.exercises[].mutations` | list |  |  |
+| `pedagogy.exercises[].mutations[].find` | string | yes |  |
+| `pedagogy.exercises[].mutations[].replace` | string | yes |  |
+| `pedagogy.exercises[].violates` | list |  | Properties the oracle must report violated by the broken variant. |
 | `algorithm` | map |  | Declared properties; the engine harness tests what it can (stability, comparisons). |
 | `algorithm.paradigm` | enum |  |  |
 | `algorithm.properties` | map |  |  |
@@ -192,3 +204,20 @@ and `just algo sync` writes the derived manifest.
 | `data[].ignores` | list |  | Keys of the plate's controls that do nothing on a reader's data (they shape the seeded input); the page disables them and says why while the data is picked. |
 | `data[].url_bytes` | integer | yes | The longest encoded table a link carries; a larger one leaves its digest. |
 | `data[].note` | string |  | What the plate does with the data |
+| `contract` | map |  | The Algorithm Contract (ADR 0031, rule project.algorithm-contract): what the algorithm promises, authored once here. Every id resolves in src/contract/registry.mjs or the entry is refused. The README is derived, never authored; contract.json is compiled from this block and the package's files (npm run contract), and a change to the block without a new `version` is refused. |
+| `contract.version` | integer | yes | Bumped by every change to the declarations; the compiled contract.json records each version's digest. |
+| `contract.runtime` | map | yes |  |
+| `contract.runtime.mode` | enum | yes | live: the IDE recomputes on edit (debounced); run-only: only when asked. Both re-execute the AST, there is no JIT. |
+| `contract.preconditions` | list | yes | What a request must satisfy; each id is a validator. |
+| `contract.preconditions[].id` | registry | yes |  |
+| `contract.preconditions[].statement` | string | yes |  |
+| `contract.oracle` | registry | yes | The independent judge |
+| `contract.properties` | list | yes | The invariants the oracle judges on every run. |
+| `contract.trace` | map | yes | The structured trace the algorithm itself emits; the adapter turns it into frames, never inventing a step. |
+| `contract.trace.path` | string | yes | The key of the run result that holds the trace. |
+| `contract.trace.adapter` | registry | yes |  |
+| `contract.formal` | map | yes |  |
+| `contract.formal.lean` | string |  | The Lean 4 file of the package |
+| `contract.formal.relation_to_rhai` | enum | yes | model-only: Lean proves a model, not the Rhai; bridged needs a separate proof of the bridge. |
+| `contract.formal.scope` | string |  | What the proof covers and does not. |
+| `contract.cases` | string | yes | The independent reference cases, relative to the package folder (cases.json). |

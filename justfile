@@ -84,6 +84,11 @@ readme *args:
 flow *args:
     npm run flow -- "$@"
 
+[group('catalogue')]
+[doc('Compile every algorithm contract into algorithms/<id>/contract.json (ADR 0031)')]
+contract *args:
+    npm run contract -- "$@"
+
 # ---- site ---------------------------------------------------------------------------------
 
 [group('site')]

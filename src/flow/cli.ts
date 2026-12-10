@@ -3,6 +3,7 @@
 // DOM — scripts/flow.mjs hands it text and prints what it returns — so a graph an agent
 // proposes is decided by the one parser and checker exactly as an import in the page is.
 import { ENTRIES, type Entry } from '../core/catalogue';
+import { sha256Hex } from '../core/data';
 import type { DataForm } from '../core/solve';
 import { build, DIRECTED, type Graph } from '../engines/graph/graph';
 import { defaultParams, EVENT_CAP, trace as graphTrace, work as graphWork, type GraphKernel, type Options } from '../engines/graph/trace';
@@ -30,8 +31,8 @@ export function nodes(reg: Registry = REGISTRY) {
     category: d.category,
     level: d.origin ? 'derived' : 'declared',
     entries: d.origin ? d.origin.entries.length : d.entry ? 1 : 0,
-    inputs: d.inputs.map((p) => ({ id: p.id, type: show(p.type), required: Boolean(p.required) })),
-    outputs: d.outputs.map((p) => ({ id: p.id, type: show(p.type) })),
+    inputs: d.inputs.map((p) => ({ id: p.id, type: show(p.type), kind: p.type.kind, required: Boolean(p.required) })),
+    outputs: d.outputs.map((p) => ({ id: p.id, type: show(p.type), kind: p.type.kind })),
     params: d.params.map((p) => ({
       key: p.key, kind: p.kind, value: p.value,
       ...(p.kind === 'select' ? { options: p.options.map((o) => o.value) } : {}),
@@ -76,11 +77,20 @@ export function summarise(v: Value, keep = 8) {
     return a.length ? [lo, hi] : [];
   };
   switch (v.kind) {
-    case 'series': return { kind: v.kind, label: v.label, unit: v.unit, axis: v.index.unit, n: v.values.length, head: head(v.values), range: range(v.values) };
+    case 'series': return { kind: v.kind, label: v.label, unit: v.unit, axis: v.index.unit, start: v.index.start, step: v.index.step, n: v.values.length, head: head(v.values), range: range(v.values) };
     case 'points': return { kind: v.kind, x: v.x, y: v.y, n: v.xs.length, xs: head(v.xs), ys: head(v.ys) };
     case 'table': return { kind: v.kind, keys: v.keys, units: v.units, rows: v.rows };
     case 'record': return { kind: v.kind, rows: v.rows };
   }
+}
+
+/**
+ * What a run reads beside the document: each node's attached text (a csv node's table), with the
+ * digest the page computes for it. A link never carries it, so `run --side <node>=<file>` does.
+ */
+export function sideTables(tables: Record<string, string> = {}): SideData {
+  const m = new Map(Object.entries(tables).map(([id, text]) => [id, { text, digest: sha256Hex(text) }]));
+  return (id) => m.get(id);
 }
 
 /** Run a document headless: each node's status, reason, time and summarised outputs. */

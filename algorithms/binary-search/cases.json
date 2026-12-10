@@ -1,0 +1,262 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "binary-search",
+  "note": "Reference cases written apart from algorithm.rhai: each expectation is the answer of a linear scan and a hand count of the probes. The contract gate checks them against the oracle; the tests run the package on them.",
+  "cases": [
+    {
+      "id": "empty-list",
+      "why": "nothing to probe: a miss with zero probes",
+      "input": {
+        "keys": [],
+        "key": 5
+      },
+      "expect": {
+        "found": false,
+        "index": -1,
+        "probes": 0
+      }
+    },
+    {
+      "id": "single-hit",
+      "why": "one key, the key",
+      "input": {
+        "keys": [
+          7
+        ],
+        "key": 7
+      },
+      "expect": {
+        "found": true,
+        "index": 0,
+        "probes": 1
+      }
+    },
+    {
+      "id": "single-miss-below",
+      "why": "one key, the key sorts below it",
+      "input": {
+        "keys": [
+          7
+        ],
+        "key": 3
+      },
+      "expect": {
+        "found": false,
+        "index": -1,
+        "probes": 1
+      }
+    },
+    {
+      "id": "single-miss-above",
+      "why": "one key, the key sorts above it",
+      "input": {
+        "keys": [
+          7
+        ],
+        "key": 9
+      },
+      "expect": {
+        "found": false,
+        "index": -1,
+        "probes": 1
+      }
+    },
+    {
+      "id": "hit-at-the-first-middle",
+      "why": "the key is the middle of the whole list",
+      "input": {
+        "keys": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31,
+          37,
+          41,
+          43,
+          47
+        ],
+        "key": 19
+      },
+      "expect": {
+        "found": true,
+        "index": 7,
+        "probes": 1
+      }
+    },
+    {
+      "id": "first-key",
+      "why": "the leftmost key costs the full bound",
+      "input": {
+        "keys": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31,
+          37,
+          41,
+          43,
+          47
+        ],
+        "key": 2
+      },
+      "expect": {
+        "found": true,
+        "index": 0,
+        "probes": 4
+      }
+    },
+    {
+      "id": "last-key",
+      "why": "the rightmost key costs the full bound",
+      "input": {
+        "keys": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31,
+          37,
+          41,
+          43,
+          47
+        ],
+        "key": 47
+      },
+      "expect": {
+        "found": true,
+        "index": 14,
+        "probes": 4
+      }
+    },
+    {
+      "id": "below-all",
+      "why": "a miss left of every key",
+      "input": {
+        "keys": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31,
+          37,
+          41,
+          43,
+          47
+        ],
+        "key": 1
+      },
+      "expect": {
+        "found": false,
+        "index": -1,
+        "probes": 4
+      }
+    },
+    {
+      "id": "above-all",
+      "why": "a miss right of every key",
+      "input": {
+        "keys": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31,
+          37,
+          41,
+          43,
+          47
+        ],
+        "key": 48
+      },
+      "expect": {
+        "found": false,
+        "index": -1,
+        "probes": 4
+      }
+    },
+    {
+      "id": "between-two-keys",
+      "why": "a miss between neighbours (23 and 29)",
+      "input": {
+        "keys": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31,
+          37,
+          41,
+          43,
+          47
+        ],
+        "key": 24
+      },
+      "expect": {
+        "found": false,
+        "index": -1,
+        "probes": 4
+      }
+    },
+    {
+      "id": "duplicates",
+      "why": "any index holding the key is correct",
+      "input": {
+        "keys": [
+          1,
+          2,
+          2,
+          2,
+          3
+        ],
+        "key": 2
+      },
+      "expect": {
+        "found": true,
+        "index_in": [
+          1,
+          2,
+          3
+        ],
+        "probes": 1
+      }
+    }
+  ]
+}

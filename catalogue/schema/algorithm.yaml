@@ -29,6 +29,14 @@ parts:
     path: algorithm.lean
     kind: file
     doc: A Lean 4 statement or proof of the algorithm. Reported missing when absent, never faked.
+  cases:
+    path: cases.json
+    kind: file
+    doc: The independent reference cases of the Algorithm Contract (ADR 0031), each judged by the contract's oracle outside the editable Rhai. Present only when the entry declares a contract.
+  contract:
+    path: contract.json
+    kind: file
+    doc: The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests.
   plate:
     path: plate
     kind: dir

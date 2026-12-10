@@ -22,8 +22,10 @@ import { classHighlighter } from '@lezer/highlight';
 import codeDocs from 'virtual:code-docs';
 import { CATALOGUE, entry } from '../core/catalogue';
 import { RHAI_KEYWORDS } from '../livebook/editor';
+import { loadContract } from '../contract/load';
 import { workerClient, type LabClient } from '../livebook/client';
 import { siteBase } from '../mcp/card';
+import { mountContractPanel, type ContractPanel } from './contract-panel';
 import { languageOf } from './languages';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
 import { ideQueryString, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
@@ -31,25 +33,7 @@ import { plateFile, type PlateSources, type Provenance, type SourceFile } from '
 import { enhanceBlocks, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
 import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
 
-type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
-
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...kids: (Node | string | null | undefined | false)[]): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === false) continue;
-    if (typeof v === 'function') el.addEventListener(k.replace(/^on/, ''), v as EventListener);
-    else if (k === 'class') el.className = String(v);
-    else el.setAttribute(k, v === true ? '' : String(v));
-  }
-  for (const c of kids) if (c !== null && c !== undefined && c !== false) el.append(c);
-  return el;
-}
-
-const BTN = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
-const BTN_PRIMARY = 'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
-const MUTED = 'text-xs text-gray-600 dark:text-gray-400';
-const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
-const PANEL_H = 'px-3 py-2 text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400';
+import { BTN, BTN_PRIMARY, h, LINK, MUTED, PANEL_H, type Attrs } from './ui';
 
 const NO_PROOF = { label: 'no proof yet', cls: 'bg-white text-gray-700 border border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600' };
 
@@ -83,6 +67,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const tabs: Tab[] = [];
   let active: Tab | null = null;
   let lab: LabClient | null = null;
+  let contract: ContractPanel | null = null;
+  const sourceListeners: (() => void)[] = [];
   const alive = new AbortController();
   const wasDark = document.documentElement.classList.contains('dark');
   const wasOverflow = document.documentElement.style.overflow;
@@ -117,7 +103,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const preview = h('article', { class: 'ag-markdown flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-8 bg-white dark:bg-gray-900 hidden', 'data-ide-preview': '', tabindex: 0, 'aria-label': 'Rendered document' });
   const notice = h('div', { class: 'hidden p-3 m-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-ide-error-notice': '' });
   const runPanel = h('section', { class: 'ag-ide-run flex flex-col h-48 lg:h-60 shrink-0 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Run', 'data-ide-run': '' });
-  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, tablist, pathBar, notice, editorHost, preview, runPanel);
+  const contractHost = h('div', { class: 'contents', 'data-ide-contract-host': '' });
+  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, tablist, pathBar, notice, editorHost, preview, contractHost, runPanel);
   const outlineList = h('ul', { class: 'px-2 pb-2 space-y-0.5 text-xs', 'data-ide-outline': '' });
   const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-gray-700 dark:text-gray-300', 'data-ide-inspector-body': '' });
   const aside = h('aside', { id: 'ide-inspector', class: 'ag-ide-side ag-ide-right flex-col w-72 shrink-0 overflow-y-auto bg-white border-l border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Outline and inspector', 'data-ide-inspector': '' },
@@ -155,6 +142,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (ev.key !== 'Escape' || ev.defaultPrevented) return;
     if (document.fullscreenElement) return;
     if (tree.hasAttribute('data-open') || aside.hasAttribute('data-open')) { closeSides(); ev.preventDefault(); return; }
+    if (contract?.maximised()) { contract.restore(); ev.preventDefault(); return; }
     if (st.max) { st.max = false; applyMax(); write(); ev.preventDefault(); return; }
     ev.preventDefault();
     opts.leave();
@@ -192,7 +180,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
           const line = u.state.doc.lineAt(pos);
           cursor.textContent = `Ln ${line.number}, Col ${pos - line.from + 1}`;
         }
-        if (u.docChanged && active === t) { t.text = u.state.doc.toString(); markTab(t); renderOutline(); }
+        if (u.docChanged && active === t) { t.text = u.state.doc.toString(); markTab(t); renderOutline(); if (t.path === data?.plate.rhai) for (const f of sourceListeners) f(); }
       }),
     ];
     if (lang) exts.push(lang);
@@ -566,6 +554,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const rhaiPath = data?.plate.rhai;
     const t = tabs.find((x) => x.path === rhaiPath);
     if (!t || active !== t) return;
+    void contract?.run();
     let parsed: unknown;
     try { parsed = JSON.parse(input || 'null'); } catch (err) {
       setRun('error', 'input is not JSON');
@@ -637,6 +626,39 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     }
     await open(first);
     if (data.plate.rhai) void loadExamples();
+    if (data.plate.rhai) await mountContract(data.plate.rhai);
+  }
+
+  // ---------- the contract (ADR 0031) ----------
+  /** The Rhai tab, its text as the editor holds it, readable whether or not it is the open tab. */
+  const rhaiTab = () => tabs.find((x) => x.path === data?.plate.rhai);
+  function setRhai(text: string) {
+    const t = rhaiTab();
+    if (!t) return;
+    t.text = text;
+    if (active === t) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+    else if (t.state) t.state = EditorState.create({ doc: text, extensions: extensions(t) });
+    markTab(t);
+    for (const f of sourceListeners) f();
+  }
+  async function mountContract(rhaiPath: string) {
+    const c = await loadContract(opts.id);
+    if (!c || alive.signal.aborted) return;
+    const t = rhaiTab();
+    if (!t) return;
+    if (!t.original) { t.text = t.text || (await fetchText(t.record!)); t.original = t.text; }
+    contract = mountContractPanel({
+      contract: c,
+      source: () => rhaiTab()?.text ?? '',
+      original: () => rhaiTab()?.original ?? '',
+      setSource: setRhai,
+      lab: () => (lab ??= workerClient()),
+      state: { mode: st.mode, step: st.step, max: st.cmax },
+      onState: (s) => { st.mode = s.mode; st.step = s.step; st.cmax = s.max; write(); },
+      onSource: (f) => sourceListeners.push(f),
+    });
+    contractHost.replaceChildren(contract.el);
+    void rhaiPath;
   }
   void load();
 
@@ -649,6 +671,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       applyTheme();
       applyMax();
       term?.setState(st.shell);
+      contract?.setState({ mode: st.mode, step: st.step, max: st.cmax });
       if (fileChanged || viewChanged) void open(st.file);
       else if (st.h) document.getElementById(st.h)?.scrollIntoView({ block: 'start' });
     },
@@ -656,6 +679,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       alive.abort();
       window.removeEventListener('keydown', onKey);
       term?.destroy();
+      contract?.destroy();
       lab?.close();
       inputView?.destroy();
       view.destroy();
