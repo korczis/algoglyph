@@ -6,7 +6,7 @@ title: "Graphs and networks: Rhai and Lean, batch 3"
 slug: graphs-and-networks-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: bellman-ford, credible-path, dag-shortest-paths, dijkstra, floyd-warshall, yen-k-shortest, bipartite-matching."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: bellman-ford, credible-path, dag-shortest-paths, floyd-warshall, yen-k-shortest, bipartite-matching."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/bellman-ford
@@ -15,8 +15,6 @@ scope:
   - catalogue/entries/credible-path.md
   - algorithms/dag-shortest-paths
   - catalogue/entries/dag-shortest-paths.md
-  - algorithms/dijkstra
-  - catalogue/entries/dijkstra.md
   - algorithms/floyd-warshall
   - algorithms/floyd-warshall/README.md
   - algorithms/yen-k-shortest

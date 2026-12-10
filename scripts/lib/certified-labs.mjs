@@ -21,7 +21,16 @@ export const RESTS_ON = {
   spec: 'config/certified-labs.yaml',
 };
 
-const graphEdges = (req) => req?.input?.graph?.edges ?? null;
+/**
+ * A shortest-path request in either served shape: the graph tool's { input: { graph }, params } or
+ * a package's flat { edges, start, target } (algoglyph_dijkstra).
+ */
+export const shortestPath = (req) => ({
+  edges: req?.input?.graph?.edges ?? req?.edges ?? null,
+  start: req?.params?.start ?? req?.start,
+  target: req?.params?.target ?? req?.target,
+});
+const graphEdges = (req) => shortestPath(req).edges;
 
 /** What a chart can plot: one number (or a category) from a request and its answer. */
 export const MEASURES = {
@@ -150,7 +159,7 @@ export function forge(lab, req, answer, kind = lab.lie) {
  * lab steps through. Its counters are predictDijkstra's, which test/certified-labs.test.ts holds.
  */
 export function traceDijkstra(req) {
-  const edges = graphEdges(req), s = req.params.start, t = req.params.target;
+  const { edges, start: s, target: t } = shortestPath(req);
   const adj = new Map(vertices(edges).map((v) => [v, []]));
   for (const e of edges) adj.get(e.from).push(e);
   const dist = new Map([[s, 0]]), done = new Set(), heap = [], events = [];
@@ -205,7 +214,7 @@ export function traceState(events, step) {
  * (slack 0) can lie on a shortest path.
  */
 export function potentials(req) {
-  const edges = graphEdges(req), d = bellmanFord(edges, req.params.start);
+  const { edges, start, target } = shortestPath(req), d = bellmanFord(edges, start);
   const of = (v) => (d.get(v) === Infinity ? null : d.get(v));
   return {
     d: Object.fromEntries([...d].map(([v, x]) => [v, x === Infinity ? null : x])),
@@ -213,7 +222,7 @@ export function potentials(req) {
       const du = of(e.from), dv = of(e.to);
       return { from: e.from, to: e.to, w: e.cost, du, dv, slack: du === null ? null : +(du + e.cost - (dv ?? Infinity)).toFixed(9) };
     }),
-    lower: of(req.params.target),
+    lower: of(target),
   };
 }
 

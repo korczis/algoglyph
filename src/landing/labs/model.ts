@@ -3,7 +3,7 @@
 // Pure: no DOM; the page (./mount.ts), the evidence run and the tests share it. The checkers are
 // CERTIFIED's (scripts/lib/mcp-certificates.mjs); nothing here judges an answer by itself.
 import {
-  BOUNDS, boundPoints, MEASURES as MEASURES_REF, forge, presetRequest, reasonOf, traceDijkstra, traceState,
+  BOUNDS, boundPoints, MEASURES as MEASURES_REF, forge, presetRequest, reasonOf, shortestPath, traceDijkstra, traceState,
   type Evidence, type Kind, type Lab, type LabPreset,
 } from '../../../scripts/lib/certified-labs.mjs';
 import { bellmanFord, CERTIFIED, vertices } from '../../../scripts/lib/mcp-certificates-core.mjs';
@@ -103,8 +103,8 @@ const ring = (ids: string[]) => ids.map((id, i) => ({ id, x: 100 * Math.cos((2 *
 const VIEWS: Record<Kind, (e: Evaluation, step: number) => CertView> = {
   // potentials d, the slack of every edge, the path against the bound; the trace the kernel's strategy takes
   'lp-dual': (e, step) => {
-    const req = e.request as { input: { graph: { edges: { from: string; to: string; cost: number }[] } }; params: { start: string; target: string } };
-    const edges = req.input.graph.edges, { start, target } = req.params;
+    const req = e.request;
+    const { edges, start, target } = shortestPath(req) as { edges: { from: string; to: string; cost: number }[]; start: string; target: string };
     const d = bellmanFord(edges, start), a = e.answer;
     const onPath = new Set<string>();
     for (let i = 0; a && i + 1 < (a.path?.length ?? 0); i++) onPath.add(`${a.path[i]}→${a.path[i + 1]}`);

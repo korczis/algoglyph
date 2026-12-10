@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "dijkstra",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -38,7 +38,21 @@
         "relation_to_rhai": "model-only",
         "scope": "Lean maturity: compiled property proofs, of the shortest-path certificate the oracle checks and not of Dijkstra's loop. It proves that a feasible potential (d(start) = 0, finite tails give finite heads at most tail plus cost) bounds every walk from below, so a path of cost d(target) is optimal and an infinite d(target) proves there is no path, for integer costs. Nothing proves that algorithm.rhai computes Dijkstra's algorithm, nor that the JavaScript checker computes this model over doubles; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
       },
-      "cases": "cases.json"
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "        if u == t {\n            break;\n        }\n",
+          "replace": "        // the stop at the target is removed\n"
+        },
+        "editViolates": "counters-match-strategy",
+        "editLabel": "the counters of the documented strategy",
+        "stepWord": "Operation",
+        "lieViolates": [
+          "certified-by-potentials",
+          "settled-costs-are-final",
+          "graph-trace-replays"
+        ]
+      }
     },
     "pedagogy": {
       "objectives": [
@@ -371,12 +385,12 @@
     },
     "complexity": "O(E log V) with a binary heap"
   },
-  "declarations_digest": "sha256:ddbfa610df4fcfb39dd0fafb6f6c6519cd013853487bce4aed2652bc55c39e67",
+  "declarations_digest": "sha256:f0a257e4665de37505f22bc0df174b392137cb96b1e8cff11a941a410ee54de4",
   "sources": {
-    "entry": "sha256:1278973a0d748fefe3708f2b3daae65a76ad27364c5e1a68d380ef2b4d182e2d",
+    "entry": "sha256:0c95a986e65716266b4d6745799c37eb8cb92c401cc0e580acbb659cf72c3d4e",
     "rhai": "sha256:836d34fc4a59a4e3e356c325b1119725ea8c9a0bd4dab8cfe2a7f8e7224f83e5",
     "cases": "sha256:7f79d0b8085d405f4e28421ad0c7d0989dd92af68bae46e1a37902ec403cfd44",
-    "readme": "sha256:acfb3b5cb148b551b6115831dbc16041b7e9ce5e2ed2297d1b50010e89e68026",
+    "readme": "sha256:0c95a986e65716266b4d6745799c37eb8cb92c401cc0e580acbb659cf72c3d4e",
     "lean": "sha256:f38ba190e09755ce5e4e6f4f1b8f4be449346fc6388804e71a32039e7b2caa09"
   },
   "versions": {
@@ -385,7 +399,7 @@
     "runtime_crate": "0.1.0",
     "package_contract": {
       "version": 1,
-      "digest": "sha256:bc66196e01b08d4570e019fe40af5c221a898905f3a8b2d8ea99ec98c6d3fbf4"
+      "digest": "sha256:021ed4bc809e0f15261e61fa1fc05743b8e624627baeb05480c368e36d807c27"
     }
   },
   "registry": {
@@ -418,6 +432,11 @@
     "gate": "scripts/contract.mjs"
   },
   "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
     "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
@@ -425,7 +444,11 @@
     {
       "version": 1,
       "digest": "sha256:ddbfa610df4fcfb39dd0fafb6f6c6519cd013853487bce4aed2652bc55c39e67"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:f0a257e4665de37505f22bc0df174b392137cb96b1e8cff11a941a410ee54de4"
     }
   ],
-  "digest": "sha256:e66819afa564311ef55ac4c494f5611d8083bc0352a24068228dc52bb9f4a7bc"
+  "digest": "sha256:193e19802de84512e814bdea6e87f2c6c252315d080fc59b6876301aaabe3d02"
 }

@@ -230,6 +230,11 @@ export const ORACLES = {
       }
       return null;
     },
+    /** A copy of a case its own oracle must refuse (the gate's negative control plants it). */
+    contradict(c) {
+      const e = c.expect;
+      return { ...c, expect: e.status === 'found' ? { ...e, cost: e.cost + 1 } : { status: 'found', cost: 0, path: [c.input.start, c.input.target] } };
+    },
     /** null when a run's output is what a reference case expects, else why not. */
     matchesCase(c, out) {
       const e = c.expect;

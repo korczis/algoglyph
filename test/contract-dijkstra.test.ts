@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { CERTIFIED, randomShortestPath } from '../scripts/lib/mcp-certificates-core.mjs';
 import { ADAPTERS as GRAPH_ADAPTERS, certificateRequest, ORACLES as GRAPH_ORACLES, PROPERTIES as GRAPH_PROPERTIES, replayError, VALIDATORS as GRAPH_VALIDATORS, type GraphFrame } from '../src/contract/dijkstra.mjs';
 import { graphCaption, graphSvg, stateAt } from '../src/contract/graph-view';
-import { ADAPTERS, epistemicStatus, idsOf, mergeRegistry, ORACLES, preconditionFailures, PROPERTIES, VALIDATORS } from '../src/contract/registry.mjs';
+import { ADAPTERS, epistemicStatus, idsOf, mergeRegistries, ORACLES, preconditionFailures, PROPERTIES, VALIDATORS } from '../src/contract/registry.mjs';
 import { evaluate, mutate, type Contract } from '../src/contract/run';
 import { VIEWS, viewFor } from '../src/contract/views';
 // @ts-expect-error -- plain ESM shared with the node tooling
@@ -79,7 +79,7 @@ describe('seeded random graphs: every run is certified and follows the documente
       if (e.status !== 'ok' || !e.verdict!.ok || e.ownCheck !== true) failures.push(`${seed}: ${e.message ?? JSON.stringify(e.verdict)}`);
     }
     expect(failures).toEqual([]);
-  }, 120_000);
+  });
 });
 
 describe('the certificate module mutants: corrupted answers are refused by the oracle', () => {
@@ -101,7 +101,7 @@ describe('the certificate module mutants: corrupted answers are refused by the o
     }
     expect(seen).toBeGreaterThan(60);
     expect(names).toEqual(new Set(['fake path', 'cost + 1/4', 'cost − 1/4', 'fake no_path', 'drop a vertex']));
-  }, 60_000);
+  });
 });
 
 describe('preconditions and refusals', () => {
@@ -284,6 +284,16 @@ describe('the reference cases are themselves checked', () => {
     expect(o.caseError({ ...base, expect: { status: 'maybe' } })).toMatch(/found or no_path/);
     expect(o.caseError({ ...base, expect: { status: 'found', cost: 1, path_in: [['A', 'B']], pushed: 9 } })).toMatch(/pushed = 9/);
   });
+  it('contradicts a case so that the oracle refuses it (the gate plants this)', () => {
+    const found = { input: { edges: [E('A', 'B', 1)], start: 'A', target: 'B' }, expect: { status: 'found', cost: 1, path: ['A', 'B'] } };
+    expect(o.caseError(found)).toBeNull();
+    expect(o.contradict(found).expect.cost).toBe(2);
+    expect(o.caseError(o.contradict(found))).toMatch(/lower bound|sums to/);
+    const miss = { input: { edges: [E('A', 'B', 1)], start: 'B', target: 'A' }, expect: { status: 'no_path' } };
+    expect(o.caseError(miss)).toBeNull();
+    expect(o.contradict(miss).expect).toEqual({ status: 'found', cost: 0, path: ['B', 'A'] });
+    expect(o.caseError(o.contradict(miss))).not.toBeNull();
+  });
   it('matches a run against a case field by field', () => {
     const c = { expect: { status: 'found', cost: 1, path: ['A', 'B'], expansions: 2 } };
     expect(o.matchesCase(c, { status: 'no_path' })).toMatch(/status/);
@@ -362,11 +372,11 @@ describe('the views by adapter, and the registry they come from', () => {
     for (const id of idsOf('adapter')) expect(Object.hasOwn(VIEWS, id), id).toBe(true);
     expect(viewFor('graph-events')).toBe(VIEWS['graph-events']);
   });
-  it('the probe view draws through the same interface', () => {
-    const v = viewFor('probe-interval');
-    expect(v.svg({ keys: [1, 3], key: 3 }, [{ probe: 1, lo: 0, hi: 1, mid: 0, value: 1, went: 'right' }], 1)).toContain('data-contract-shown="1"');
-    expect(v.svg({}, [], 0)).toContain('data-contract-frames="0"');
-    expect(v.caption([], 0)).toMatch(/no probes/);
+  it('the graph view captions a step in Step mode and counts the operations otherwise', () => {
+    const f = [{ step: 1, kind: 'frontier', op: 'push', vertex: 'S', cost: 0, size: 1 }];
+    expect(viewFor('graph-events').caption(f, 1, 'step')).toMatch(/push S at 0/);
+    expect(viewFor('graph-events').caption(f, 1, 'run')).toBe('1 operation in the trace the script emitted.');
+    expect(viewFor('graph-events').caption([...f, { ...f[0], step: 2 }], 2, 'run')).toBe('2 operations in the trace the script emitted.');
   });
   it('the graph view reads a request without edges as an empty graph', () => {
     expect(viewFor('graph-events').svg({}, [], 0)).toContain('0 vertices');
@@ -375,8 +385,8 @@ describe('the views by adapter, and the registry they come from', () => {
     for (const [reg, mine] of [[VALIDATORS, GRAPH_VALIDATORS], [PROPERTIES, GRAPH_PROPERTIES], [ORACLES, GRAPH_ORACLES], [ADAPTERS, GRAPH_ADAPTERS]] as const) {
       for (const id of Object.keys(mine)) expect((reg as Record<string, unknown>)[id]).toBe((mine as Record<string, unknown>)[id]);
     }
-    expect(mergeRegistry({ a: 1 }, { b: 2 })).toEqual({ a: 1, b: 2 });
-    expect(() => mergeRegistry({ a: 1 }, { a: 2 })).toThrow(/a is defined twice/);
+    expect(mergeRegistries({ 'a.mjs': { VALIDATORS: { x: 1 } }, 'b.mjs': { VALIDATORS: { y: 2 } } }).validator).toEqual({ x: 1, y: 2 });
+    expect(() => mergeRegistries({ 'a.mjs': { VALIDATORS: { x: 1 } }, 'b.mjs': { VALIDATORS: { x: 2 } } })).toThrow(/defined by/);
   });
 });
 
@@ -388,11 +398,11 @@ describe('the gate on the dijkstra contract', () => {
     expect(contract.history.at(-1)).toEqual({ version: contract.version, digest: (contract as unknown as { declarations_digest: string }).declarations_digest });
   });
   const planted: [string, string, string, string, RegExp][] = [
-    ['an unbumped change to an exercise', 'catalogue/entries/dijkstra.md', 'Turn the priority queue around', 'Reverse the priority queue', /changed without a version bump/],
-    ['an unknown property id', 'catalogue/entries/dijkstra.md', '  - counters-match-strategy\n  - settled', '  - counters-nope\n  - settled', /unknown property id "counters-nope"/],
-    ['an unknown adapter id', 'catalogue/entries/dijkstra.md', 'adapter: graph-events', 'adapter: graph-nope', /unknown adapter id "graph-nope"/],
-    ['an exercise mutation that no longer applies', 'catalogue/entries/dijkstra.md', "via <= before;' }", "via <= before;' }\n    - { find: 'no such text', replace: 'x' }", /occurs 0 times/],
-    ['a bridge claimed with no bridge theorem', 'catalogue/entries/dijkstra.md', 'relation_to_rhai: model-only', 'relation_to_rhai: bridged', /no theorem rhai_refines_model/],
+    ['an unbumped change to an exercise', 'algorithms/dijkstra/README.md', 'Turn the priority queue around', 'Reverse the priority queue', /changed without a version bump/],
+    ['an unknown property id', 'algorithms/dijkstra/README.md', '  - counters-match-strategy\n  - settled', '  - counters-nope\n  - settled', /unknown property id "counters-nope"/],
+    ['an unknown adapter id', 'algorithms/dijkstra/README.md', 'adapter: graph-events', 'adapter: graph-nope', /unknown adapter id "graph-nope"/],
+    ['an exercise mutation that no longer applies', 'algorithms/dijkstra/README.md', "via <= before;' }", "via <= before;' }\n    - { find: 'no such text', replace: 'x' }", /occurs 0 times/],
+    ['a bridge claimed with no bridge theorem', 'algorithms/dijkstra/README.md', 'relation_to_rhai: model-only', 'relation_to_rhai: bridged', /no theorem rhai_refines_model/],
     ['a reference case the certificate contradicts', 'algorithms/dijkstra/cases.json', '"cost": 10,', '"cost": 11,', /case reference-graph: expects/],
     ['a reference case with a wrong counter', 'algorithms/dijkstra/cases.json', '"stale_skipped": 1\n', '"stale_skipped": 2\n', /expects stale_skipped = 2/],
     ['a reference case that breaks a precondition', 'algorithms/dijkstra/cases.json', '"cost": 13', '"cost": -13', /breaks non-negative-costs/],

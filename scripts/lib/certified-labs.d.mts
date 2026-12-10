@@ -25,6 +25,8 @@ export function checkSpec(spec: any, capabilities: any[], live?: Set<string> | n
 export function resolveLabs(spec: any, capabilities: any[], opts?: { live?: Set<string>; algorithms?: Set<string> }): Lab[];
 export function presetRequest(lab: Lab, preset: LabPreset, seed?: number): any;
 export function forge(lab: Lab, req: any, answer: any, kind?: string): { name: string; answer: any; names: string[] } | null;
+/** A shortest-path request in either served shape, as edges, start and target. */
+export function shortestPath(req: any): { edges: { from: string; to: string; cost: number }[] | null; start: string; target: string };
 export function traceDijkstra(req: any): { events: TraceEvent[]; expansions: number; pushed: number; stale_skipped: number };
 export function traceState(events: TraceEvent[], step: number): { settled: Set<string>; frontier: Set<string>; current: string | null; k: number };
 export function reasonOf(text: string): string;
