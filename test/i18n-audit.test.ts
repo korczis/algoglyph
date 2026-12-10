@@ -17,7 +17,7 @@ const after = (l: 'cs' | 'en') => ({
 const good = () => ({
   deep: { lang: 'en', title: want.en.title },
   before: { ...state, hash: '#/ide/binary-search?mode=step&step=2&lang=en' },
-  cs: after('cs'), en: after('en'),
+  cs: after('cs'), en: after('en'), viaUrl: after('cs'),
   reload: { lang: 'cs', title: want.cs.title, mode: 'step' },
 });
 
@@ -43,6 +43,8 @@ describe('the i18n walk', () => {
     ['the URL forgets the language', (o) => { o.cs.hash = '#/ide/binary-search?mode=step&step=2'; }, /does not hold the language/],
     ['the deep link opened Czech', (o) => { o.deep.lang = 'cs'; }, /lang=en opened cs/],
     ['no run before the switch', (o) => { o.before.fresh = 'false'; }, /not a fresh run at probe 2/],
+    ['a language link that remounted', (o) => { o.viaUrl.sameIde = false; }, /a link naming lang=cs inside the IDE/],
+    ['a language link that lost the step', (o) => { o.viaUrl.step = 1; }, /a link naming lang=cs inside the IDE/],
     ['a reload lost the language', (o) => { o.reload.lang = 'en'; }, /reload of the Czech link/],
   ];
   for (const [name, plant, msg] of doctored) {

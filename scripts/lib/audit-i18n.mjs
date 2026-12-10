@@ -8,6 +8,7 @@
 //     the same input, the same mode, the same probe and the same fresh result, and the URL holds
 //     lang=cs beside mode=step&step=2;
 //   - switching back to English restores the English document with the state still in place;
+//   - a link that names only lang=cs, followed inside the open IDE, switches the same way;
 //   - a reload of the Czech link opens the Czech document again, in Step mode.
 // The other passes open the Czech document (both themes, 390 and 1440 px) for axe and overflow.
 // `judge` is pure: test/i18n-audit.test.ts proves it refuses doctored observations.
@@ -52,6 +53,9 @@ export function judge(obs, want) {
     need(s?.fresh === 'true' && s?.shown === b.shown, `switching to ${l} lost the result (${s?.fresh}, ${s?.shown} of ${b.shown} probes shown)`);
     need(s?.hash?.includes(`lang=${l}`) && s?.hash?.includes('mode=step') && s?.hash?.includes('step=2'), `the URL after switching to ${l} does not hold the language and the step (${s?.hash})`);
   }
+  const u = obs.viaUrl ?? {};
+  need(u.lang === 'cs' && u.title === want.cs.title && u.sameIde === true && u.mode === b.mode && u.step === b.step && same(u.inputs, b.inputs),
+    `a link naming lang=cs inside the IDE showed ${u.lang} "${u.title}" (same IDE ${u.sameIde}, ${u.mode} ${u.step})`);
   need(obs.reload?.lang === 'cs' && obs.reload?.title === want.cs.title && obs.reload?.mode === 'step', `a reload of the Czech link shows ${obs.reload?.lang} "${obs.reload?.title}" in ${obs.reload?.mode}`);
   return out;
 }
@@ -101,6 +105,10 @@ async function walk(p, ctx, id, want) {
   await p.click('[data-ide-lang="en"]');
   await docIn(p, 'en');
   obs.en = await snap(p);
+  // a link inside the open IDE that names only the language
+  await p.evaluate((x) => { location.hash = `#/ide/${x}?lang=cs&mode=step&step=2`; }, enc(id));
+  await docIn(p, 'cs');
+  obs.viaUrl = await snap(p);
   // the Czech link, reloaded: the language and the mode come back from the URL alone
   await p.goto(`${base}#/ide/${enc(id)}?file=${enc(DOC(id, 'cs'))}&lang=cs&mode=step`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
