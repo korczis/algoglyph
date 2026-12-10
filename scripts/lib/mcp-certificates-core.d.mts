@@ -20,6 +20,8 @@ export function rng(seed: number): () => number;
 export function shuffle<T>(xs: readonly T[], r: () => number): T[];
 export function vertices(edges: { from: string; to: string }[]): string[];
 export function bellmanFord(edges: { from: string; to: string; cost: number }[], start: string): Map<string, number>;
+/** The graph tool's request shape from either served shape; throws on a request that is neither. */
+export function asGraphRequest(req: any): { input: { kind?: string; graph: { edges: { from: string; to: string; cost: number }[] } }; params: { start: string; target: string } };
 export function certifyShortestPath(req: any, answer: any): Verdict;
 export function predictDijkstra(req: any): { expansions: number; pushed: number; stale_skipped: number };
 export function randomShortestPath(seed: number): any;

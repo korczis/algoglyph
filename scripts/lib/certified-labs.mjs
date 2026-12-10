@@ -4,7 +4,7 @@
 // so the page (src/landing/labs), scripts/lab-evidence.mjs and the tests share one copy.
 // Every tool's checker, generator, prediction and lies come from CERTIFIED
 // (scripts/lib/mcp-certificates.mjs, ADR 0026); nothing here judges an answer by itself.
-import { bellmanFord, CERTIFIED, vertices } from './mcp-certificates-core.mjs';
+import { asGraphRequest, bellmanFord, CERTIFIED, vertices } from './mcp-certificates-core.mjs';
 
 /** How a certificate is drawn: one renderer each in src/landing/labs/kinds.ts. */
 export const KINDS = ['lp-dual', 'order-or-cycle', 'division-trace'];
@@ -21,12 +21,16 @@ export const RESTS_ON = {
   spec: 'config/certified-labs.yaml',
 };
 
-const graphEdges = (req) => req?.input?.graph?.edges ?? null;
+/** A shortest-path request as edges, start and target: a projection of the one normaliser, asGraphRequest. */
+export const shortestPath = (req) => {
+  const g = asGraphRequest(req);
+  return { edges: g.input.graph.edges, start: g.params.start, target: g.params.target };
+};
 
 /** What a chart can plot: one number (or a category) from a request and its answer. */
 export const MEASURES = {
-  edges: (req) => (graphEdges(req) ?? req.edges ?? []).length,
-  vertices: (req) => (Number.isInteger(req.vertices) ? req.vertices : vertices(graphEdges(req) ?? []).length),
+  edges: (req) => (req?.input?.graph ? req.input.graph.edges : req.edges ?? []).length,
+  vertices: (req) => (Number.isInteger(req.vertices) ? req.vertices : vertices(shortestPath(req).edges).length),
   expansions: (_req, a) => a.expansions,
   pushed: (_req, a) => a.pushed,
   divisions: (_req, a) => a.divisions,
@@ -150,7 +154,7 @@ export function forge(lab, req, answer, kind = lab.lie) {
  * lab steps through. Its counters are predictDijkstra's, which test/certified-labs.test.ts holds.
  */
 export function traceDijkstra(req) {
-  const edges = graphEdges(req), s = req.params.start, t = req.params.target;
+  const { edges, start: s, target: t } = shortestPath(req);
   const adj = new Map(vertices(edges).map((v) => [v, []]));
   for (const e of edges) adj.get(e.from).push(e);
   const dist = new Map([[s, 0]]), done = new Set(), heap = [], events = [];
@@ -205,7 +209,7 @@ export function traceState(events, step) {
  * (slack 0) can lie on a shortest path.
  */
 export function potentials(req) {
-  const edges = graphEdges(req), d = bellmanFord(edges, req.params.start);
+  const { edges, start, target } = shortestPath(req), d = bellmanFord(edges, start);
   const of = (v) => (d.get(v) === Infinity ? null : d.get(v));
   return {
     d: Object.fromEntries([...d].map(([v, x]) => [v, x === Infinity ? null : x])),
@@ -213,7 +217,7 @@ export function potentials(req) {
       const du = of(e.from), dv = of(e.to);
       return { from: e.from, to: e.to, w: e.cost, du, dv, slack: du === null ? null : +(du + e.cost - (dv ?? Infinity)).toFixed(9) };
     }),
-    lower: of(req.params.target),
+    lower: of(target),
   };
 }
 

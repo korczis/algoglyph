@@ -77,7 +77,7 @@ README is written:
 flowchart LR
   rust["1. Rust<br/>4 crates"]
   wasm["2. WebAssembly<br/>2 modules"]
-  pages["3. Derived Pages (MCP)<br/>48 tools"]
+  pages["3. Derived Pages (MCP)<br/>49 tools"]
   github["4. GitHub Pages<br/>2 workflows"]
   rust --> wasm
   wasm --> pages
@@ -86,16 +86,16 @@ flowchart LR
   pages -.-> webmcp
 ```
 
-1. **[Rust](https://github.com/korczis/algoglyph/tree/main/crates)**: 4 crates. 13 kernels in Rust and 35 Rhai packages its runtime runs, each one typed contract validated in one place (algoglyph-cli, algoglyph-kernels, algoglyph-lab and algoglyph-runtime).
+1. **[Rust](https://github.com/korczis/algoglyph/tree/main/crates)**: 4 crates. 13 kernels in Rust and 36 Rhai packages its runtime runs, each one typed contract validated in one place (algoglyph-cli, algoglyph-kernels, algoglyph-lab and algoglyph-runtime).
 2. **[WebAssembly](https://github.com/korczis/algoglyph/blob/main/scripts/wasm.sh)**: 2 modules. algoglyph_kernels.wasm and algoglyph_lab.wasm, compiled for wasm32-unknown-unknown; the lab module is the native MCP server, answering in the browser byte for byte.
-3. **[Derived Pages (MCP)](https://korczis.github.io/algoglyph/.well-known/mcp.json)**: 48 tools. capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/, WebMCP tools on document.modelContext and POST mcp from the service worker, all written by the build from the registry.
+3. **[Derived Pages (MCP)](https://korczis.github.io/algoglyph/.well-known/mcp.json)**: 49 tools. capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/, WebMCP tools on document.modelContext and POST mcp from the service worker, all written by the build from the registry.
 4. **[GitHub Pages](https://github.com/korczis/algoglyph/deployments/github-pages)**: 2 workflows. pages-fast.yml and pages.yml deploy to GitHub Pages, gated by only a commit newer than production deploys (.github/actions/deploys-forward); production serves revision.txt and is verified in a real browser after every deploy.
 
 A browser agent finds the tools through [WebMCP](https://developer.chrome.com/docs/ai/webmcp), Chrome's proposed web standard
 for pages that offer tools to agents; every other client speaks the
 [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-06-18) to the same server. [How the chain works](https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain).
 
-**Answers that carry their proof.** Every answer of `algoglyph_graph_dijkstra`, `algoglyph_topological-sort`, `algoglyph_euclid-gcd` is checked by a certificate a short checker verifies, predicted exactly from the documented strategy, and its forged answers are refused, on every commit; 34 more tools have a certificate named and every other tool says why it has none ([rule](.ai/repo/rules/project/mcp-answers-certified.v1.md)).
+**Answers that carry their proof.** Every answer of `algoglyph_graph_dijkstra`, `algoglyph_dijkstra`, `algoglyph_topological-sort`, `algoglyph_euclid-gcd` is checked by a certificate a short checker verifies, predicted exactly from the documented strategy, and its forged answers are refused, on every commit; 34 more tools have a certificate named and every other tool says why it has none ([rule](.ai/repo/rules/project/mcp-answers-certified.v1.md)).
 <!-- algoglyph:derived:end chain -->
 
 <!-- algoglyph:derived:begin certified-labs -->
@@ -109,6 +109,7 @@ for pages that offer tools to agents; every other client speaks the
 | [Shortest path](https://korczis.github.io/algoglyph/#/?cert=dijkstra) | `algoglyph_graph_dijkstra` | 500/500 | 1318/1318 | 134919 | `bd61985205d2c050…` |
 | [Topological order](https://korczis.github.io/algoglyph/#/?cert=topo) | `algoglyph_topological-sort` | 500/500 | 1236/1236 | 816909 | `6f75507488319fb0…` |
 | [Greatest common divisor](https://korczis.github.io/algoglyph/#/?cert=euclid) | `algoglyph_euclid-gcd` | 500/500 | 2275/2275 | 256014 | `764c7ec914a0ae35…` |
+| [Shortest path, the Rhai package](https://korczis.github.io/algoglyph/#/?cert=dijkstra-package) | `algoglyph_dijkstra` | 500/500 | 1318/1318 | 1466242 | `60a55f615c117803…` |
 
 Each lab calls the page's own WebAssembly MCP server, shows the JSON-RPC wire and judges the answer by its
 certificate; the Lie toggle forges an answer and the certificate refuses it. The numbers are the committed
@@ -138,7 +139,7 @@ configuration to add by hand. To remove it:
 curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh -s -- --uninstall
 ```
 
-The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_contract`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`, `algoglyph_sources_list`, `algoglyph_sources_get`.
+The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_contract`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_dijkstra`, `algoglyph_double-selection-sort`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`, `algoglyph_sources_list`, `algoglyph_sources_get`.
 
 ### Use it from a browser: the MCP routes
 
@@ -5161,7 +5162,7 @@ its negative control.
 
 <!-- algoglyph:derived:begin proofs -->
 <!-- Generated by scripts/build-readme.mjs from algorithms/*/algorithm.lean and lean-toolchain. Do not edit by hand: run `npm run readme`. -->
-183 theorems proved and 2 open in 23 proof files, checked by `leanprover/lean4:v4.36.0`. An open goal is stated and checked but its proof is an explicit `sorry`, listed with its reason in [`config/lean-open-goals.yaml`](config/lean-open-goals.yaml). Each file's header says what it proves and what it does not.
+189 theorems proved and 2 open in 24 proof files, checked by `leanprover/lean4:v4.36.0`. An open goal is stated and checked but its proof is an explicit `sorry`, listed with its reason in [`config/lean-open-goals.yaml`](config/lean-open-goals.yaml). Each file's header says what it proves and what it does not.
 
 | Algorithm | Proof | Theorems |
 |-----------|-------|----------|
@@ -5173,6 +5174,7 @@ its negative control.
 | [Circle sort](https://korczis.github.io/algoglyph/#/p/circle-sort) | [`algorithms/circle-sort/algorithm.lean`](algorithms/circle-sort/algorithm.lean) | `cx_perm`, `ring_perm`, `circle_perm`, `sweeps_perm`, `circleSort_perm`, `circleSort_sorted` (open), `circleSort_count` |
 | [Comb sort](https://korczis.github.io/algoglyph/#/p/comb-sort) | [`algorithms/comb-sort/algorithm.lean`](algorithms/comb-sort/algorithm.lean) | `bpass_length`, `bpass_perm`, `bpass_max`, `bpass_le`, `bpass_quiet`, `bubbleSort_perm`, `bubbleSort_sorted`, `combPass_perm`, `passes_perm`, `combSort_sorted`, `combSort_perm`, `combSort_count` |
 | [Cycle sort](https://korczis.github.io/algoglyph/#/p/cycle-sort) | [`algorithms/cycle-sort/algorithm.lean`](algorithms/cycle-sort/algorithm.lean) | `le_maxKey`, `spread_ge`, `spread_sorted`, `spread_count`, `cycleSort_sorted`, `cycleSort_count` |
+| [Dijkstra's algorithm](https://korczis.github.io/algoglyph/#/p/dijkstra) | [`algorithms/dijkstra/algorithm.lean`](algorithms/dijkstra/algorithm.lean) | `walk_edge`, `walk_append`, `walk_lower_bound`, `feasible_lower_bound`, `unreachable_of_infinite`, `optimal_of_tight` |
 | [Double selection sort](https://korczis.github.io/algoglyph/#/p/double-selection-sort) | [`algorithms/double-selection-sort/algorithm.lean`](algorithms/double-selection-sort/algorithm.lean) | `minOf_mem`, `minOf_le`, `maxOf_mem`, `le_maxOf`, `doubleSelectionSort_perm`, `doubleSelectionSort_sorted`, `doubleSelectionSort_count` |
 | [Euclid's algorithm](https://korczis.github.io/algoglyph/#/p/euclid-gcd) | [`algorithms/euclid-gcd/algorithm.lean`](algorithms/euclid-gcd/algorithm.lean) | `euclid_eq_gcd`, `euclid_dvd_left`, `euclid_dvd_right`, `dvd_euclid`, `bezout`, `check_sound` |
 | [Euclid's algorithm](https://korczis.github.io/algoglyph/#/p/euclid-gcd) | [`algorithms/euclid-gcd/cases.lean`](algorithms/euclid-gcd/cases.lean) | `case_coprime_pair`, `case_swapped_operands`, `case_equal_operands`, `case_b_divides_a`, `case_coprime_small`, `case_one_one`, `case_fibonacci_slowest`, `case_large_primes` |

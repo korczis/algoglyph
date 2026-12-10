@@ -1,0 +1,141 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "dijkstra"
+title = "Dijkstra's algorithm"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/shortest-paths"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = false
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field edges (a list of object) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.dijkstra"
+tool = "algoglyph_dijkstra"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/dijkstra/algorithm.rhai"
+digest = "sha256:836d34fc4a59a4e3e356c325b1119725ea8c9a0bd4dab8cfe2a7f8e7224f83e5"
+contract_digest = "sha256:021ed4bc809e0f15261e61fa1fc05743b8e624627baeb05480c368e36d807c27"
+check = true
+
+[[capability.params]]
+help = "directed edges { from, to, cost }, 0 ≤ cost ≤ 1,000,000,000"
+label = "Edges"
+max_items = 2000
+path = "edges"
+type = "json"
+
+[[capability.params.default]]
+cost = 13
+from = "A"
+to = "B"
+
+[[capability.params.default]]
+cost = 2
+from = "A"
+to = "C"
+
+[[capability.params.default]]
+cost = 8
+from = "A"
+to = "D"
+
+[[capability.params.default]]
+cost = 3
+from = "C"
+to = "D"
+
+[[capability.params.default]]
+cost = 9
+from = "C"
+to = "E"
+
+[[capability.params.default]]
+cost = 6
+from = "D"
+to = "B"
+
+[[capability.params.default]]
+cost = 1
+from = "D"
+to = "E"
+
+[[capability.params.default]]
+cost = 4
+from = "E"
+to = "B"
+
+[[capability.params.default]]
+cost = 5
+from = "E"
+to = "F"
+
+[[capability.params.default]]
+cost = 12
+from = "F"
+to = "B"
+
+[[capability.params.default]]
+cost = 11
+from = "B"
+to = "F"
+
+[[capability.params.default]]
+cost = 7
+from = "C"
+to = "A"
+
+[[capability.params.default]]
+cost = 10
+from = "G"
+to = "B"
+
+[[capability.params]]
+default = "A"
+help = "the vertex the path starts from"
+label = "Start"
+path = "start"
+type = "string"
+
+[[capability.params]]
+default = "B"
+help = "the vertex the path must reach"
+label = "Target"
+path = "target"
+type = "string"
+
+[[capability.views]]
+keys = ["cost", "expansions", "pushed", "stale_skipped", "start", "status", "target", "vertices"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["kind", "step"]
+key = "events"
+kind = "table"
+
+[[capability.views]]
+key = "path"
+kind = "list"
+
+[[capability.views]]
+columns = ["cost", "vertex"]
+key = "settled"
+kind = "table"

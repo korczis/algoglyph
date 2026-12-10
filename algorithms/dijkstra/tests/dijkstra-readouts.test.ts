@@ -1,18 +1,18 @@
-// Where dijkstra's claims get their figures (catalogue/entries/dijkstra.md, read by
+// Where dijkstra's claims get their figures (algorithms/dijkstra/README.md, read by
 // test/claims.test.ts). The distances come from a Bellman–Ford written here (rounds of relaxing
 // every arc, no priority queue), reachability from an explicit-stack depth-first search, and the
 // grid's sizes from arithmetic on its rows and columns; the graph is the plate's own input at the
 // claims' seed (makeGraph at the plate's 16:9 aspect, source g.s).
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
-import { DEFAULT_SEED } from '../src/core/claims';
-import type { Params } from '../src/core/plate';
-import { graphInput } from '../src/engines/graph';
-import { makeGraph, type Graph, type Shape } from '../src/engines/graph/graph';
-import { defaultParams, type GraphKernel } from '../src/engines/graph/trace';
-import { kernel as dijkstra } from '../src/kernels/graph/dijkstra';
-import type { Claim } from './support/claims';
+import { loadCatalogue } from '../../../scripts/lib/catalogue.mjs';
+import { DEFAULT_SEED } from '../../../src/core/claims';
+import type { Params } from '../../../src/core/plate';
+import { graphInput } from '../../../src/engines/graph';
+import { makeGraph, type Graph, type Shape } from '../../../src/engines/graph/graph';
+import { defaultParams, type GraphKernel } from '../../../src/engines/graph/trace';
+import { kernel as dijkstra } from '../../../src/kernels/graph/dijkstra';
+import type { Claim } from '../../../test/support/claims';
 
 const ID = 'dijkstra';
 const N = 140;

@@ -398,6 +398,11 @@
       ]
     },
     {
+      "id": "dijkstra",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "double-selection-sort",
       "state": "migrating",
       "blockers": [
@@ -1216,7 +1221,7 @@
     }
   ],
   "legacyLive": {
-    "count": 412,
+    "count": 411,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "ach-matrix",
@@ -1316,7 +1321,6 @@
       "depth-first-search",
       "diff3-merge",
       "digital-search-tree",
-      "dijkstra",
       "dispersive-waves",
       "double-hashing",
       "double-metaphone",
