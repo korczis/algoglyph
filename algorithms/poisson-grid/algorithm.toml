@@ -11,12 +11,12 @@ taxonomy = "physics/electrostatics"
 [parts]
 readme = true
 manifest = true
-rhai = false
+rhai = true
 lean = false
-cases = false
-contract = false
+cases = true
+contract = true
 case_theorems = false
-i18n = false
+i18n = true
 plate = true
 rust = false
 tests = true
@@ -24,4 +24,79 @@ benches = false
 
 [flow]
 block = false
-reason = "no capability computes it"
+reason = "the request field charges (a list of object) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.poisson-grid"
+tool = "algoglyph_poisson-grid"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/poisson-grid/algorithm.rhai"
+digest = "sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1"
+contract_digest = "sha256:51006b060c4f0f6601e2dd44f036ffeaff52e76ed3a27c0f47222fa87d55f952"
+check = true
+
+[[capability.params]]
+default = 8
+help = "grid cells across the box; the grid has cells + 1 nodes a side"
+label = "Cells"
+max = 32
+min = 2
+path = "cells"
+type = "integer"
+
+[[capability.params]]
+help = "line charges at interior nodes: i and j from 1 to cells − 1, q within ±1e6"
+label = "Charges"
+max_items = 16
+path = "charges"
+type = "json"
+
+[[capability.params.default]]
+i = 3
+j = 4
+q = 1.5
+
+[[capability.params]]
+help = "rectangles of interior nodes, i0..i1 by j0..j1, held at potential v within ±1e6"
+label = "Electrodes"
+max_items = 8
+path = "electrodes"
+type = "json"
+
+[[capability.params.default]]
+i0 = 6
+i1 = 6
+j0 = 2
+j1 = 6
+v = 0.25
+
+[[capability.params]]
+default = 500
+help = "the most conjugate-gradient iterations run"
+label = "Max iterations"
+max = 5000
+min = 1
+path = "max_iterations"
+type = "integer"
+
+[[capability.params]]
+default = 1e-10
+help = "the relative residual the solve stops at"
+label = "Tol"
+max = 0.01
+min = 1e-10
+path = "tol"
+type = "number"
+
+[[capability.views]]
+keys = ["converged", "free", "iterations", "nodes", "residual"]
+kind = "readouts"
+
+[[capability.views]]
+key = "phi"
+kind = "grid"
+
+[[capability.views]]
+key = "residuals"
+kind = "chart"

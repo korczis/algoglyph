@@ -99,7 +99,10 @@ describe('algorithm folders: the repository', () => {
   it('passes --check, prints every reason, and its negative control refuses each planted defect', () => {
     const check = spawnSync('node', ['scripts/capability-matrix.mjs', '--check'], { encoding: 'utf8' });
     expect(check.status, check.stderr).toBe(0);
-    expect(check.stdout).toContain('coverage: mcp-tool  kepler-orbits: no Rhai or Rust kernel');
+    // every reason in the file is printed, read from the file rather than named here
+    const { reasons } = parseReasons(readFileSync('config/algorithm-mcp-reasons.txt', 'utf8'));
+    expect(reasons.size).toBeGreaterThan(0);
+    for (const [folder, reason] of reasons) expect(check.stdout).toContain(`coverage: mcp-tool  ${folder}: ${reason}`);
     expect(check.stdout).toContain('coverage: not applicable to algorithm rows');
     const control = spawnSync('node', ['scripts/capability-matrix.mjs', '--negative-control'], { encoding: 'utf8' });
     expect(control.status, control.stderr).toBe(0);
