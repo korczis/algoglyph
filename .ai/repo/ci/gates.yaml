@@ -25,11 +25,11 @@ gates:
   - id: coverage
     job: validate
     runs: node scripts/capability-matrix.mjs --check
-    summary: no capability column has more gaps than its ceiling and the derived files are current
+    summary: no column has more gaps than its ceiling, every algorithm folder has an MCP tool or a current reason, and the derived files are current
   - id: coverage-negative-control
     job: validate
     runs: node scripts/capability-matrix.mjs --negative-control
-    summary: a new gap in each column is refused
+    summary: a new gap in each column, a folder with no tool and no reason, and a stale reason are refused
 classes:
   - id: ui-and-catalogue
     paths: ['index.html', 'src/**', 'public/**', 'config/**', 'catalogue/**', 'scripts/**', 'package.json', '.github/workflows/**']
