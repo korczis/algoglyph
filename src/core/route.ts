@@ -1,6 +1,7 @@
 // The site's routes, parsed in one place:
-//   #/                     the home page: the hero, the carousel and the sections
+//   #/                     the home page: the hero, the wing gallery and the sections
 //   #/?status=live|planned  the same, the status filter kept for the views it opens
+//   #/?wing=<key>          the home page with that wing's full view open (ADR 0029)
 //   #/c/<taxonomy path>    a node of the taxonomy
 //   #/p/<id>?seed=…&…      a plate; the query carries its seed and changed parameters
 //   #/lab/<id>?seed=…&…    a lab, the same query format
@@ -25,7 +26,7 @@ import {
 } from './catalogue';
 import { parseSeed } from './share';
 
-export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'book' | 'workflow' | 'mcp' | 'ide';
+export type View = 'browse' | 'plate' | 'lab' | 'figures' | 'figure' | 'flow' | 'book' | 'workflow' | 'mcp' | 'ide' | 'graph';
 
 export interface Route {
   view: View;
@@ -41,6 +42,8 @@ export interface Route {
   running?: boolean;
   /** The whole collection's gallery (#/collection), the home page's hero and sections left out. */
   collection?: boolean;
+  /** The home page's wing whose full view is open (#/?wing=<key>, ADR 0029). */
+  wing?: string;
 }
 
 /** What the figure routes resolve against; the catalogue's own by default (tests pass fixtures). */
@@ -71,6 +74,7 @@ export function parseRoute(hash: string,
   if (parts[0] === 'book') return { view: 'book', key: parts.slice(1).join('/'), id: '', query };
   if (parts[0] === 'workflow' && parts.length === 1) return { view: 'workflow', key: '', id: '', query };
   if (parts[0] === 'mcp' && parts.length === 1) return { view: 'mcp', key: '', id: '', query };
+  if (parts[0] === 'graph' && parts.length === 1) return { view: 'graph', key: '', id: '', query };
   if (parts[0] === 'collection' && parts.length === 1) return { view: 'browse', key: '', id: '', query: '', status, collection: true };
   if (parts[0] === 'ide' && parts.length === 2 && entry(parts[1])?.status === 'live') return { view: 'ide', key: '', id: parts[1], query };
   if (parts[0] === 'lab' && parts[1] && findLab(parts[1])) {
@@ -80,7 +84,7 @@ export function parseRoute(hash: string,
     const running = new URLSearchParams(query).get('view') === 'running';
     return { view: 'browse', key: '', id: '', query: '', status, facet: parts[0], ...(running ? { running } : {}) };
   }
-  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'collection'].includes(parts[0])
+  const coll = parts[0] && !['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'graph', 'collection'].includes(parts[0])
     ? figures.collections.find((c) => c.id === parts[0]) : undefined;
   if (coll && parts.length === 4) {
     const key = parts.join('/');
@@ -96,5 +100,7 @@ export function parseRoute(hash: string,
   if (parts[0] === 'c' && parts.length > 1 && node(parts.slice(1).join('/'))) {
     return { view: 'browse', key: parts.slice(1).join('/'), id: '', query: '', status };
   }
-  return status ? { ...HOME, status } : HOME;
+  const w = new URLSearchParams(query).get('wing') ?? '';
+  const wing = w && CATALOGUE.roots.includes(w) ? w : '';
+  return status || wing ? { ...HOME, ...(status ? { status } : {}), ...(wing ? { wing } : {}) } : HOME;
 }

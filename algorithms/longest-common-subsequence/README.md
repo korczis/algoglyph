@@ -1,28 +1,42 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:58b719c2099d952ea9608d68969d048fa9e95954ef4c8e168d173fe40e9f4bd8
-contract_version: 1
-digest: sha256:be234a564c75e0040914ff1bb8f50572db038e163b9b774f5d81e9bdc40e84c5
-entry: longest-common-subsequence
-id: algoglyph.longest-common-subsequence
-params:
-- a
-- b
-source: algorithm.rhai
-summary: 'The longest sequence of characters both strings contain in the same order, not necessarily side by side: fill a table over every pair of prefixes, then read one such sequence back from its corner.'
+id: longest-common-subsequence
 title: Longest common subsequence
-views:
-- readouts
-- points
-- grid
+taxonomy: foundations/dynamic-programming
+status: live
+engine: grid
+labs:
+  - dynamic-programming
+sources:
+  - id: sedgewick-aic-1990
+    ref: Advanced Topics
+tags:
+  - dynamic programming
+  - strings
+  - alignment
+complexity: "Θ(mn) time and space for strings of lengths m and n"
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  objectives:
+  - Fill a table over the prefixes of two strings from three neighbours per cell.
+  - Read one longest common subsequence back by a traceback from the corner.
+algorithm:
+  paradigm: dynamic-programming
+bounds:
+  model: table cells computed
+  worst: Θ(mn) for strings of lengths m and n
+  space: Θ(mn)
 ---
 
-# Longest common subsequence
+The longest sequence both strings contain in order, read back from a filled table.
 
-The longest sequence of characters both strings contain in the same order, not necessarily side by side: fill a table over every pair of prefixes, then read one such sequence back from its corner.
+The rows spell the first string and the columns the second. A cell holds the length of the longest common subsequence of the two prefixes: one more than its diagonal neighbour when the letters match, otherwise the larger of the cells above and to the left.
 
-The rows of `table` spell the first string and its columns the second, row and column 0 being the empty prefix. A cell holds the length of the longest common subsequence of the two prefixes: one more than its diagonal neighbour when the characters match, otherwise the larger of the cells above and to the left. The traceback starts in the bottom-right corner: a diagonal step takes the matching character, any other step moves towards the larger neighbour (up on a tie); `path` lists the cells it visits as [row, column]. The characters collected, in reverse, are one longest common subsequence; there may be others of the same length. The same table with costs instead of lengths is edit distance and global alignment.
+The traceback starts in the bottom-right corner and walks back to the edge: a diagonal step takes the matching letter, any other step moves towards the larger neighbour. The letters collected in reverse are one longest common subsequence; there may be others of the same length.
+
+The same table, with costs instead of lengths, is edit distance and global sequence alignment; the dependency on three neighbours is what lets it fill row by row.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -66,3 +80,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `longest_common_subsequence(#{ … })` or `invoke("algoglyph.longest-common-subsequence", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.longest-common-subsequence/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_longest-common-subsequence` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

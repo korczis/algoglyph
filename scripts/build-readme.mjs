@@ -15,6 +15,12 @@ import { OPEN_GOALS_FILE, proofs, TOOLCHAIN_FILE } from './lib/lean.mjs';
 import { SITE } from '../src/core/site.ts';
 import { installLine, NODE_MAJOR, SERVER_NAME, uninstallLine } from '../src/mcp/manifest.ts';
 import { CARD_FILE, MCP_ENDPOINT, PAGE_ROUTE, TOOLS_DIR, TOOLS_FILE } from '../src/mcp-routes/routes.ts';
+import { CHAIN_DOC, chainMermaid, chainStages, checkChain, MCP_SPEC, WEBMCP_DOCS } from '../src/landing/chain.ts';
+import { REPO } from '../src/landing/proof.ts';
+import { CERTIFIED, UNCERTIFIED } from './lib/mcp-certificates.mjs';
+import { chainFacts } from './lib/chain-facts.mjs';
+import { evidenceSvg, RESTS_ON as LAB_FILES } from './lib/certified-labs.mjs';
+import { loadLabs } from './lib/certified-labs-data.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README = resolve(ROOT, 'README.md');
@@ -168,6 +174,71 @@ function installRegion() {
   ].join('\n');
 }
 
+/** The certified MCP tools (ADR 0026), counted from scripts/lib/mcp-certificates.mjs. */
+const RULE_CERTIFIED = '.ai/repo/rules/project/mcp-answers-certified.v1.md';
+function certifiedLine() {
+  const certified = Object.keys(CERTIFIED).map((t) => `\`${t}\``);
+  const candidates = Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length;
+  return `**Answers that carry their proof.** Every answer of ${certified.join(', ')} is checked by a `
+    + 'certificate a short checker verifies, predicted exactly from the documented strategy, and its '
+    + `forged answers are refused, on every commit; ${candidates} more tools have a certificate named `
+    + `and every other tool says why it has none ([rule](${RULE_CERTIFIED})).`;
+}
+
+// The delivery chain (ADR 0025, rule project.delivery-chain): Rust → WebAssembly → derived Pages
+// that follow the MCP convention → GitHub Pages, each stage's facts read from the repository.
+function chainRegion() {
+  const stages = chainStages(chainFacts(ROOT), { manifest: 'capabilities.json', card: CARD_FILE,
+    tools: TOOLS_FILE, toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, SITE, REPO);
+  const body = [
+    NOTICE.replace('%s', '').replace('catalogue/. ', 'crates/, scripts/wasm.sh, public/capabilities.json and .github/workflows/. '),
+    '### From Rust to an MCP server on GitHub Pages',
+    '',
+    'Every tool takes one path, and every number below is read from the repository when this',
+    'README is written:',
+    '',
+    chainMermaid(stages),
+    '',
+    ...stages.map((s) => `${s.step}. **[${s.title}](${s.href})**: ${s.value}. ${s.detail}.`),
+    '',
+    `A browser agent finds the tools through [WebMCP](${WEBMCP_DOCS}), Chrome's proposed web standard`,
+    'for pages that offer tools to agents; every other client speaks the',
+    `[Model Context Protocol](${MCP_SPEC}) to the same server. [How the chain works](${CHAIN_DOC}).`,
+    '',
+    certifiedLine(),
+  ].join('\n');
+  const missing = checkChain(body);
+  if (missing.length) fail(`the chain region is incomplete: ${missing.join('; ')}`);
+  return body;
+}
+
+// The certified labs (ADR 0027, rule project.certified-labs-on-landing): the committed evidence as a
+// figure (docs/evidence/certified-labs.svg, written with this region) and a table of its numbers.
+const LABS_FIGURE = 'docs/evidence/certified-labs.svg';
+function labsRegion() {
+  const { labs, evidence } = loadLabs(ROOT);
+  if (!evidence) fail('docs/evidence/certified-labs.json is missing; run `node scripts/lab-evidence.mjs`');
+  return {
+    svg: evidenceSvg(labs, evidence),
+    body: [
+      NOTICE.replace('%s', '').replace('catalogue/. ', `${LAB_FILES.spec} and ${LAB_FILES.evidence}. `),
+      `### Certified answers, live on the [home page](${SITE}#/?cert=${labs[0].id})`,
+      '',
+      `![Every seeded request of each certified lab, its bounds and its counts](${LABS_FIGURE})`,
+      '',
+      '| Lab | Tool | Certified | Lies refused | Answer bytes | SHA-256 over seeds 1..' + evidence.seeds + ' |',
+      '| --- | --- | --- | --- | --- | --- |',
+      ...labs.map((l) => { const t = evidence.tools[l.id];
+        return `| [${l.title}](${SITE}#/?cert=${l.id}) | \`${l.tool}\` | ${t.certified}/${t.answered} | ${t.mutants.refused}/${t.mutants.tried} | ${t.bytes} | \`${t.sha256.slice(0, 16)}…\` |`; }),
+      '',
+      'Each lab calls the page\'s own WebAssembly MCP server, shows the JSON-RPC wire and judges the answer by its',
+      'certificate; the Lie toggle forges an answer and the certificate refuses it. The numbers are the committed',
+      `evidence, regenerated and checked on every commit (\`node scripts/lab-evidence.mjs --check\`).`,
+      `[ADR 0027](${LAB_FILES.labsAdr}), [rule](${LAB_FILES.labsRule}).`,
+    ].join('\n'),
+  };
+}
+
 /** The Lean 4 proofs (scripts/lib/lean.mjs, the reading `node scripts/lean.mjs` gates). */
 function proofsRegion(model) {
   const all = proofs(ROOT);
@@ -212,6 +283,9 @@ let next = splice(current, 'counts', countsRegion(model));
 next = splice(next, 'facets', facetsRegion(model));
 next = splice(next, 'catalogue', catalogueRegion(model));
 next = splice(next, 'install', installRegion());
+next = splice(next, 'chain', chainRegion());
+const labsFigure = labsRegion();
+next = splice(next, 'certified-labs', labsFigure.body);
 next = splice(next, 'proofs', proofsRegion(model));
 
 const where = relative(process.cwd(), README) || 'README.md';
@@ -220,8 +294,11 @@ if (check) {
     fail(`${where} derived sections are stale (catalogue, previews or proofs changed). `
       + 'Run `npm run readme` and commit the result.');
   }
+  const figure = existsSync(resolve(ROOT, LABS_FIGURE)) ? readFileSync(resolve(ROOT, LABS_FIGURE), 'utf8') : '';
+  if (figure !== labsFigure.svg) fail(`${LABS_FIGURE} is stale. Run \`npm run readme\` and commit the result.`);
   console.log(`build-readme: ${where} derived sections are current`);
 } else if (next !== current) {
+  writeFileSync(resolve(ROOT, LABS_FIGURE), labsFigure.svg);
   writeFileSync(README, next);
   console.log(`build-readme: ${where} rewritten`);
 } else {

@@ -1,7 +1,8 @@
 //! What the gate needs of the catalogue: the ids a route may name. Validation stays with
 //! `scripts/lib/catalogue.mjs` (`npm run catalogue -- --check`); this reads the same files by the
-//! same conventions (ADR 0004): an entry's id is its file name, a taxonomy key is the path of
-//! node ids from the root, a lab is an id of `labs.yaml`.
+//! same conventions (ADR 0004): an entry's id is its file name, or its folder's name for an entry
+//! in `algorithms/<id>/README.md` (ADR 0021), a taxonomy key is the path of node ids from the
+//! root, a lab is an id of `labs.yaml`.
 
 use std::collections::HashSet;
 use std::fs;
@@ -84,5 +85,57 @@ pub fn load(root: &Path) -> Result<Model, String> {
             model.entries.insert(id.to_string());
         }
     }
+    model.entries.extend(folder_entries(root));
     Ok(model)
+}
+
+/// The ids whose entry lives in the algorithm's own folder (ADR 0021): `algorithms/<id>/README.md`
+/// when it is an entry, not a README derived whole (`folderEntries` in `scripts/lib/folders.mjs`).
+fn folder_entries(root: &Path) -> Vec<String> {
+    let Ok(listing) = fs::read_dir(root.join(crate::algorithms::ROOT)) else {
+        return Vec::new();
+    };
+    listing
+        .flatten()
+        .filter(|d| d.path().is_dir())
+        .filter(|d| {
+            fs::read_to_string(d.path().join("README.md"))
+                .is_ok_and(|text| crate::algorithms::is_entry(&text))
+        })
+        .map(|d| d.file_name().to_string_lossy().into_owned())
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_entry_in_its_own_folder_is_an_entry_and_a_derived_readme_is_not() {
+        let root = std::env::temp_dir().join(format!("algoglyph-catalogue-{}", std::process::id()));
+        let write = |rel: &str, text: &str| {
+            let path = root.join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        write(
+            "algorithms/moved/README.md",
+            "---\nid: moved\n---\n\n# Moved\n",
+        );
+        write(
+            "algorithms/old/README.md",
+            "---\n# Derived by `just algorithms readme`\n---\n",
+        );
+        write(
+            "algorithms/bare/algorithm.rhai",
+            "fn run(input) { input }\n",
+        );
+        write("algorithms/stray.md", "---\nid: stray\n---\n");
+        assert_eq!(folder_entries(&root), vec!["moved".to_string()]);
+        fs::remove_dir_all(&root).unwrap();
+        assert!(
+            folder_entries(&root).is_empty(),
+            "no algorithms folder, no entries"
+        );
+    }
 }

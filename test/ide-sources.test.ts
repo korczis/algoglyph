@@ -1,7 +1,7 @@
 // The sources of every plate (src/ide/sources.ts, scripts/lib/vite-sources.mjs, ADR 0019): which
 // files make a plate and what each one is, on a fixture tree whose answer is known, and on the
 // repository itself, where every live plate must have a record whose files exist.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,6 +31,11 @@ const FILES: Record<string, string> = {
   'src/kernels/sorting-wasm/index.ts': "export const f = 'ag_sort_run';\n",
   'algorithms/foo/algorithm.rhai': 'fn run(i) { i }\n',
   'algorithms/foo/README.md': '---\n# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.\n---\n# Foo\n',
+  'algorithms/foo/i18n/en.md': '---\nlocale: en\n---\n## motivation\n\nWhy.\n',
+  'algorithms/foo/i18n/cs.md': '---\nlocale: cs\n---\n## motivation\n\nProč.\n',
+  'algorithms/foo/i18n/README.cs.md': '---\n# Derived by `node scripts/i18n.mjs --write` from algorithms/foo\n---\n# Foo\n',
+  'algorithms/foo/i18n/README.en.md': '---\n# Derived by `node scripts/i18n.mjs --write` from algorithms/foo\n---\n# Foo\n',
+  'algorithms/foo/i18n/notes.txt': 'not a document',
   'proofs/qux/Main.lean': 'theorem t : True := trivial\n',
   'crates/algoglyph-kernels/src/lib.rs': 'pub mod pathfinding;\n',
   'crates/algoglyph-kernels/src/contract.rs': 'pub struct Buffers;\n',
@@ -109,6 +114,20 @@ describe('the sources of a plate, on a fixture tree', () => {
     expect(foo.files).not.toContain('crates/algoglyph-kernels/src/maze/capability.rs');
     expect(foo.files[0]).toBe('algorithms/foo/README.md');
     expect(foo.tools).toEqual([{ name: 'algoglyph_foo', why: expect.stringContaining('meta()') }]);
+  });
+
+  it('lists a package\'s bilingual documents: each language\'s derived page and its authored text', () => {
+    const foo = manifest.plates.foo;
+    const f = manifest.files;
+    expect(foo.files.slice(1, 5)).toEqual(['algorithms/foo/i18n/README.cs.md', 'algorithms/foo/i18n/README.en.md', 'algorithms/foo/i18n/cs.md', 'algorithms/foo/i18n/en.md']);
+    // the folder is the algorithm's unit (ADR 0021): its other files are listed too, but only the
+    // locale documents are named as the documentation
+    expect(f['algorithms/foo/i18n/notes.txt']?.why ?? '').not.toContain('documentation');
+    expect(f['algorithms/foo/i18n/README.cs.md']).toMatchObject({ provenance: 'derived', generator: 'node scripts/i18n.mjs --write', role: 'docs', lang: 'markdown' });
+    expect(f['algorithms/foo/i18n/README.cs.md'].why).toContain('cs documentation');
+    expect(f['algorithms/foo/i18n/cs.md']).toMatchObject({ provenance: 'hand-written', role: 'docs' });
+    expect(f['algorithms/foo/i18n/en.md'].why).toContain('en text');
+    expect(manifest.plates.qux.files.some((x: string) => x.includes('/i18n/'))).toBe(false);
   });
 
   it('derives each file\'s provenance and role from its place and its own header', () => {
@@ -248,7 +267,9 @@ describe('the build plugin', () => {
     const live = Object.values(built.manifest.plates);
     expect(live.length).toBeGreaterThan(0);
     for (const p of live) {
-      expect(p.files).toContain(`catalogue/entries/${p.id}.md`);
+      // the entry: the algorithm's folder README (ADR 0021), else its file in catalogue/entries
+      const folder = `algorithms/${p.id}/README.md`;
+      expect(p.files).toContain(existsSync(folder) ? folder : `catalogue/entries/${p.id}.md`);
       expect(p.files).toContain(p.docs);
       for (const f of p.files) {
         const r = built.manifest.files[f];

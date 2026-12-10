@@ -105,7 +105,7 @@ describe('sidecar fallback: what it refuses', () => {
   it('a mapping to an entry the catalogue does not have, naming both', () => {
     const root = tree((r) => append(r, '  - { id: fixture-no-entry, kernel: k, engine: array }'));
     expect(load(root).errors).toEqual([`${SIDECAR}: fixture-no-entry -> kernel k: `
-      + 'no catalogue entry catalogue/entries/fixture-no-entry.md']);
+      + 'no catalogue entry catalogue/entries/fixture-no-entry.md or algorithms/fixture-no-entry/README.md']);
   });
 
   it('a mapping to an entry of another engine, naming both', () => {

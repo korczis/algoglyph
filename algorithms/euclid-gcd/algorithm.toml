@@ -1,0 +1,86 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "euclid-gcd"
+title = "Euclid's algorithm"
+status = "live"
+engine = "numeric"
+taxonomy = "numerics/number-theory"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["divisions", "gcd"]
+
+[[flow.params]]
+key = "a"
+label = "A"
+kind = "range"
+min = 1
+max = 1000000000000
+step = 1
+value = 1071
+
+[[flow.params]]
+key = "b"
+label = "B"
+kind = "range"
+min = 1
+max = 1000000000000
+step = 1
+value = 462
+
+[capability]
+id = "algoglyph.euclid-gcd"
+tool = "algoglyph_euclid-gcd"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/euclid-gcd/algorithm.rhai"
+digest = "sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1"
+contract_digest = "sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263"
+check = true
+
+[[capability.params]]
+default = 1071
+label = "A"
+max = 1000000000000
+min = 1
+path = "a"
+type = "integer"
+
+[[capability.params]]
+default = 462
+label = "B"
+max = 1000000000000
+min = 1
+path = "b"
+type = "integer"
+
+[[capability.views]]
+keys = ["divisions", "gcd"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["a", "b", "q", "r"]
+key = "steps"
+kind = "table"

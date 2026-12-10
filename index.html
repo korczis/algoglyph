@@ -250,7 +250,7 @@
         <!-- Home -->
         <template x-if="!nodeKey && !facetId && !collection && !query.trim()">
           <div>
-            <!-- Hero: adapted from the Pro marketing hero with a carousel slider (hero-sections) and
+            <!-- Hero: adapted from the Pro marketing hero (hero-sections) and
                  the Pro default CTA buttons; the primary call to action copies the install channel's
                  line (src/mcp/card.ts, derived from the URL this page was served from), the
                  secondary opens the live demo. Every count is derived (src/core/facts.ts). -->
@@ -293,13 +293,55 @@
                   </template>
                 </ul>
               </div>
+            </section>
 
-              <!-- The cinerama (src/ui/cinerama.ts, ADR 0023): adapted from the Pro carousel
-                   (controls, indicators) and Pro cards; one live plate per wing, derived from the
-                   catalogue (src/landing/carousel.ts), the centre screen running its own code -->
-              <div class="min-w-0 lg:col-span-12" x-show="slides.length" data-cinerama="landing"
-                data-cinerama-label="Live plates, one per wing" data-cinerama-autoplay="true"
-                x-data="cinerama" x-effect="sync({ items: slides, thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id, true), active: home })"></div>
+            <!-- The wing gallery (ADR 0029, src/ui/wing-gallery.ts): every wing at once, adapted from
+                 the Pro cards, progress bar and badges; the gallery's plate cards (data-thumb) are
+                 the same picture, here led by the wing. Nothing moves until the reader points at,
+                 focuses or runs a card (src/landing/wings.ts derives the cards) -->
+            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="wings-title" data-landing-wings>
+              <div class="max-w-screen-md mb-6">
+                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">The collection, wing by wing</p>
+                <h2 id="wings-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white"><span x-text="wingCards.length"></span> wings, <span x-text="wingCards.reduce((n, c) => n + c.live, 0)"></span> live plates</h2>
+                <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">Each picture is a plate running its own code in your browser. Point at one, focus it or press Run to watch it move; Expand opens it with its controls.</p>
+              </div>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" x-data="wingGallery" data-wing-gallery aria-label="Wings">
+                <template x-for="c in wingCards" :key="'wing-' + c.key">
+                  <li class="min-w-0 flex flex-row overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm sm:flex-col dark:bg-gray-800 dark:border-gray-700" :data-wing-card="c.key" data-live="">
+                    <template x-if="c.featured">
+                      <a :href="'#/p/' + c.featured.id" :data-wing-peek="c.featured.id" :data-thumb="c.featured.id" :aria-label="'Open ' + c.featured.title + ', the ' + c.title + ' wing. Space runs it, arrow keys move between wings.'" class="relative block w-36 overflow-hidden shrink-0 bg-gray-100 sm:w-full sm:aspect-[8/5] focus:outline-none focus:ring-4 focus:ring-inset focus:ring-primary-300 dark:bg-gray-900 dark:focus:ring-primary-800">
+                        <span data-wing-surface class="absolute inset-0 block">
+                          <img x-show="thumbs[c.featured.id]" :src="thumbs[c.featured.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full">
+                          <span x-show="!thumbs[c.featured.id]" class="flex items-center justify-center w-full h-full text-gray-400 dark:text-gray-600" aria-hidden="true" data-wing-pending><svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4l14 8-14 8z"></path></svg></span>
+                        </span>
+                      </a>
+                    </template>
+                    <template x-if="!c.featured">
+                      <div class="flex items-center justify-center w-36 p-2 text-xs text-center text-gray-600 bg-gray-50 border-e border-dashed border-gray-300 shrink-0 sm:w-full sm:aspect-[8/5] sm:border-e-0 sm:border-b dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600">Planned: no plate runs yet</div>
+                    </template>
+                    <div class="flex flex-col flex-1 min-w-0 p-3 sm:p-4">
+                      <div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 mb-1">
+                        <h3 class="min-w-0 text-base font-bold leading-tight text-gray-900 sm:text-lg dark:text-white"><a :href="'#/c/' + c.key" data-wing-title class="hover:underline focus:outline-none focus:ring-4 focus:ring-primary-300 rounded dark:focus:ring-primary-800" x-text="c.title"></a></h3>
+                        <span class="shrink-0 whitespace-nowrap bg-gray-100 text-gray-800 text-xs font-medium px-2 py-0.5 rounded-md font-mono dark:bg-gray-700 dark:text-gray-300" :data-wing-count="c.live + '/' + c.total" x-text="c.live + ' / ' + c.total + ' live'"></span>
+                      </div>
+                      <p class="hidden mb-3 text-sm text-gray-600 sm:block dark:text-gray-300" x-text="c.summary"></p>
+                      <div class="w-full h-1.5 mb-2 bg-gray-200 rounded-full dark:bg-gray-700" role="img" :aria-label="c.percent + '% of the ' + c.title + ' wing is live'">
+                        <div class="h-1.5 rounded-full bg-primary-700 dark:bg-primary-500" :style="'width:' + c.percent + '%'"></div>
+                      </div>
+                      <p class="mb-2 font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
+                      <div class="flex flex-wrap items-center gap-2 mt-auto">
+                        <template x-if="c.featured">
+                          <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
+                        </template>
+                        <template x-if="c.featured">
+                          <a :href="'#/?wing=' + encodeURIComponent(c.key)" data-wing-expand class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Expand<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
+                        </template>
+                        <a :href="'#/c/' + c.key" class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400"><span x-text="'All ' + c.total"></span></a>
+                      </div>
+                    </div>
+                  </li>
+                </template>
+              </ul>
             </section>
 
             <!-- Get started in three steps: adapted from the Pro feature section (icons list); step 1
@@ -396,6 +438,16 @@
               <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the architecture</a></p>
             </section>
 
+            <!-- The certified labs (ADR 0027, src/landing/labs): one component for every certified tool,
+                 driven by config/certified-labs.yaml; every number is the committed evidence
+                 (docs/evidence/certified-labs.json), regenerated and checked on every commit. Mounted
+                 when the section nears the viewport or a link (#/?cert=dijkstra) names a lab. -->
+            <section id="certified-labs" class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-label="Certified answers" data-landing-labs x-show="certLabs.length">
+              <div class="min-w-0" data-labs-host x-init="openCertLabs($el)">
+                <p class="text-gray-600 dark:text-gray-300">Loading the certified labs…</p>
+              </div>
+            </section>
+
             <!-- Proof: adapted from the Pro social-proof stats section; every number is derived
                  (src/landing/proof.ts: the catalogue, the build's test count, the build's commit) -->
             <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="how-title" data-landing-proof>
@@ -404,7 +456,7 @@
                 <h2 id="how-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Every claim is checked before it ships</h2>
                 <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">Each plate is art and also a claim about what an algorithm or an integrator does. The numbers below are computed by the build, not written by hand.</p>
               </div>
-              <dl class="grid grid-cols-2 gap-4 mb-8 sm:grid-cols-3 xl:grid-cols-5">
+              <dl class="grid grid-cols-2 gap-4 mb-8 sm:grid-cols-3 xl:grid-cols-6">
                 <template x-for="c in proof" :key="'proof-' + c.key">
                   <div class="relative flex flex-col min-w-0 p-4 border border-gray-200 rounded-lg hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:border-gray-700 dark:focus-within:ring-primary-800" :data-proof="c.key">
                     <dt class="order-2 mt-1 text-base font-medium text-gray-900 dark:text-white"><a :href="c.href" class="after:absolute after:inset-0 focus:outline-none" x-text="c.label"></a></dt>
@@ -431,6 +483,28 @@
                   <p class="text-gray-600 dark:text-gray-300">Before Pages deploys, a real browser mounts every plate and lab, runs axe-core for WCAG 2.2 AA and allows no console error or overflow, in light and dark, on phone and desktop; after it deploys, production is checked to serve the commit. <a href="https://github.com/korczis/algoglyph/blob/main/scripts/audit-ui.mjs" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the gate</a></p>
                 </div>
               </div>
+            </section>
+
+            <!-- The delivery chain (ADR 0025, src/landing/chain.ts): Rust → WebAssembly → derived Pages
+                 (MCP) → GitHub Pages, every value read from the repository by the build; adapted from
+                 the Pro stepper and feature sections -->
+            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="chain-title" data-landing-chain x-show="chain.length">
+              <div class="max-w-screen-md mb-6">
+                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">How it gets here</p>
+                <h2 id="chain-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">From Rust to an MCP server on GitHub Pages</h2>
+                <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">Every tool takes one path. The numbers are read from the repository when the site is built.</p>
+              </div>
+              <ol class="grid gap-4 mb-4 sm:grid-cols-2 xl:grid-cols-4">
+                <template x-for="s in chain" :key="'chain-' + s.key">
+                  <li class="relative flex flex-col min-w-0 p-4 border border-gray-200 rounded-lg hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:border-gray-700 dark:focus-within:ring-primary-800" :data-chain-stage="s.key">
+                    <span class="flex items-center justify-center w-8 h-8 mb-3 font-mono text-sm font-bold rounded-full shrink-0 bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200" aria-hidden="true" x-text="s.step"></span>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white"><a :href="s.href" class="after:absolute after:inset-0 focus:outline-none" x-text="s.title" data-chain-title></a></h3>
+                    <p class="mb-2 font-mono text-xl font-bold text-primary-700 dark:text-primary-400" x-text="s.value" data-chain-value></p>
+                    <p class="text-sm text-gray-600 dark:text-gray-300" x-text="s.detail"></p>
+                  </li>
+                </template>
+              </ol>
+              <p class="text-gray-600 dark:text-gray-300">A browser agent finds the tools through <a :href="webmcpDocs" data-chain-webmcp class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">WebMCP</a>, Chrome's proposed web standard for pages that offer tools to agents. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how the chain works</a></p>
             </section>
 
             <!-- WebMCP (ADR 0016): this page is an MCP server for browser agents; adapted from the
@@ -520,30 +594,6 @@
               </section>
             </template>
 
-            <!-- Wings: one card per top-level node, with its shelves and how far it is built -->
-            <section class="mb-6" aria-labelledby="wings-title">
-              <h2 id="wings-title" class="mb-4 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Wings</h2>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <template x-for="w in wings" :key="'card-' + w.key">
-                  <div class="relative flex flex-col p-4 bg-white rounded-lg shadow sm:p-6 hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:bg-gray-800 dark:focus-within:ring-primary-800">
-                    <div class="flex items-start justify-between gap-3 mb-2">
-                      <h3 class="text-lg font-bold leading-tight text-gray-900 dark:text-white"><a :href="'#/c/' + w.key" class="hover:underline after:absolute after:inset-0 focus:outline-none" x-text="w.title"></a></h3>
-                      <span class="shrink-0 bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-md font-mono dark:bg-gray-700 dark:text-gray-300" x-text="w.live + ' / ' + (w.live + w.planned)"></span>
-                    </div>
-                    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400" x-text="w.summary"></p>
-                    <div class="w-full h-1.5 mb-4 bg-gray-200 rounded-full dark:bg-gray-700" role="img" :aria-label="pct(w) + '% of this wing is live'">
-                      <div class="h-1.5 rounded-full bg-primary-600" :style="'width:' + pct(w) + '%'"></div>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5 mt-auto">
-                      <template x-for="s in children(w.key)" :key="s.key">
-                        <a :href="'#/c/' + s.key" class="relative z-10 bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-1 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600" x-text="s.title + ' · ' + (s.live + s.planned)"></a>
-                      </template>
-                    </div>
-                  </div>
-                </template>
-              </div>
-            </section>
-
             <!-- Who it is for: adapted from the Pro feature section (rounded icons) -->
             <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="audiences-title" data-landing-audiences>
               <div class="max-w-screen-md mb-6 lg:mb-8">
@@ -631,17 +681,6 @@
               <h1 id="browse-title" class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : collection && !query.trim() ? 'Collection' : 'Search'"></h1>
               <p class="max-w-3xl mt-2 text-base text-gray-500 dark:text-gray-400" x-text="node ? node.summary : facet ? facet.summary : collection && !query.trim() ? 'Every catalogued algorithm, wing by wing; a live one opens its plate.' : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
             </div>
-
-            <!-- The node's live plates as a cinerama (src/ui/cinerama.ts, ADR 0023): the same
-                 component as the home page, its screens derived from the catalogue -->
-            <template x-if="node && stripFor(nodeKey).length">
-              <!-- the margin is the wrapper's: the strip's full view is fixed to the viewport's edges -->
-              <div class="mb-6">
-                <div class="min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" data-cinerama="node"
-                  x-data="cinerama" x-effect="sync({ items: stripFor(nodeKey), thumbs: { ...thumbs }, theme, want: (id) => queueThumb(id, true),
-                    active: view === 'browse', label: 'Live plates of ' + node.title })"></div>
-              </div>
-            </template>
 
             <!-- Shelves below this node: chips that scroll sideways on a phone -->
             <div x-show="shelves().length" class="flex gap-2 pb-2 mb-4 -mx-4 overflow-x-auto px-4 snap-x" role="list" aria-label="Shelves">
@@ -763,6 +802,19 @@
         <h1 id="mcp-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">MCP routes</h1>
         <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">The site is an MCP server at <code class="font-mono">mcp</code>: its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line on the home page. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
         <div id="mcp-host" data-mcp-host></div>
+      </section>
+
+      <!-- The algorithm graph (src/contract/graph-page.ts, ADR 0032): a graph code, checked and run in the lab module -->
+      <section x-show="view === 'graph'" x-cloak aria-labelledby="graph-title" data-graph-page>
+        <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
+            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">Algorithm graph</span></div></li>
+          </ol>
+        </nav>
+        <h1 id="graph-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Algorithm graph</h1>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">A graph of typed algorithm nodes, opened from the code a link carries. Each node is derived from a package's capability and compiled contract; the graph is checked before it runs, and Run executes each package, unedited, in this browser. It is separate from the <a href="#/flow" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">flow editor</a>, whose nodes are catalogue kernels.</p>
+        <div id="graph-host" data-graph-host></div>
       </section>
 
       <!-- A plate's code and docs (src/ide, ADR 0019): a full-viewport IDE over the plate's real sources -->
@@ -896,6 +948,12 @@
               </a>
             </template>
           </nav>
+          <p x-show="(view === 'plate' ? certForPlate(currentId) : view === 'lab' ? certForLab(currentId) : []).length" x-cloak class="flex flex-wrap items-center gap-2 mt-3 text-sm text-gray-700 dark:text-gray-300" data-certified-links>
+            <span class="font-medium text-gray-900 dark:text-white">Certified answers:</span>
+            <template x-for="l in (view === 'plate' ? certForPlate(currentId) : view === 'lab' ? certForLab(currentId) : [])" :key="'cert-' + l.id">
+              <a :href="certHref(l.id)" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400" :data-certified-link="l.id" x-text="l.title + ' (' + l.tool + ')'"></a>
+            </template>
+          </p>
         </div>
 
         <!-- A planned entry: what it will be, where it is filed, what it cites -->

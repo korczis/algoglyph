@@ -1,0 +1,68 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "knuth-morris-pratt"
+title = "Knuth–Morris–Pratt"
+status = "live"
+engine = "string"
+taxonomy = "strings/search"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field pattern (string) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.knuth-morris-pratt"
+tool = "algoglyph_knuth-morris-pratt"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/knuth-morris-pratt/algorithm.rhai"
+digest = "sha256:94a015733866b228fb5bcc8ab9d49c6748fa2d4b908dbb105af48d6fdd7ae314"
+contract_digest = "sha256:5def94d132b43300139a7e1fb2a8b2ed1a4d90e4b7e911075495eef1b25ca1a8"
+check = true
+
+[[capability.params]]
+default = "ababc"
+help = "the pattern, 1 to 64 characters"
+label = "Pattern"
+path = "pattern"
+type = "string"
+
+[[capability.params]]
+default = "abababcabababcababcababababc"
+help = "the text to search, at most 2048 characters"
+label = "Text"
+path = "text"
+type = "string"
+
+[[capability.views]]
+keys = ["comparisons", "count", "m", "n", "prefix_comparisons", "search_comparisons"]
+kind = "readouts"
+
+[[capability.views]]
+key = "matches"
+kind = "chart"
+
+[[capability.views]]
+key = "pi"
+kind = "chart"
+
+[[capability.views]]
+columns = ["at", "kept", "matched"]
+key = "slides"
+kind = "table"

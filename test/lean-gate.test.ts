@@ -230,7 +230,8 @@ group('the repository', () => {
     expect(all.length).toBeGreaterThan(0);
     expect(all.map((p: { path: string }) => p.path)).toEqual(discover(ROOT));
     for (const p of all) {
-      expect(p.path).toBe(`algorithms/${p.id}/algorithm.lean`);
+      // algorithm.lean, or the case theorems a contract derives from cases.json (ADR 0032)
+      expect([`algorithms/${p.id}/algorithm.lean`, `algorithms/${p.id}/cases.lean`]).toContain(p.path);
       expect(readFileSync(join(ROOT, 'algorithms', p.id, 'algorithm.rhai'), 'utf8')).toContain(`entry: "${p.id}"`);
       expect(p.errors).toEqual([]);
       expect(p.theorems.length).toBeGreaterThan(0);

@@ -232,9 +232,9 @@ export function auditFindings(decls, goals) {
   return out;
 }
 
-/** The leading module docstring (`/-! … -/`), or null. */
+/** The leading module docstring (`/-! … -/`, after any `import` lines), or null. */
 export function moduleDoc(text) {
-  const m = /^\s*\/-!([\s\S]*?)-\//.exec(text);
+  const m = /^\s*(?:import\s+\S+\s*)*\/-!([\s\S]*?)-\//.exec(text);
   return m ? m[1] : null;
 }
 

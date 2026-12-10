@@ -1,0 +1,70 @@
+// The browser gate's judge (scripts/lib/audit-contract.mjs): it passes what a correct IDE shows and
+// refuses each doctored observation (a stale result shown as new, an edit that does not move the
+// picture, an oracle that names nothing, a Lean label that overclaims, a draft that left the machine).
+import { describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { contractSample, judge } from '../scripts/lib/audit-contract.mjs';
+
+const snap = (o: object = {}) => ({ stamp: 's0', fresh: 'true', verdict: 'ok', violations: [] as string[], frames: 4, shown: 4, own: 'passed', epistemic: 'conformance-tested', previewFresh: 'true', stale: false, caption: '', ...o });
+const good = () => ({
+  panel: true, modes: ['run', 'live', 'step'],
+  leanText: 'Lean: a model proof, no sorry. Lean proves a model, not this Rhai.',
+  epistemicText: 'Implementation conformance-tested; Lean proves the model, not this Rhai',
+  runtimeNote: 'Runtime: the script is re-executed as an AST. It is hot re-execution, not a JIT.',
+  beforeRun: snap({ fresh: 'none', verdict: 'none', frames: undefined }),
+  run: snap(),
+  edit: { staleBeforeRun: true, previewFreshBeforeRun: 'false' },
+  editRun: snap({ stamp: 's1', verdict: 'violated', violations: ['probes-within-bound', 'trace-replays'], frames: 11, epistemic: 'not-verified' }),
+  draft: { saved: true, restored: 'restored', sourceEdited: true, restoredRun: 'violated', discarded: true, leftTheBrowser: false },
+  live: snap(),
+  lie: snap({ own: 'passed', verdict: 'violated', violations: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'], epistemic: 'not-verified' }),
+  step: { shown: 2, caption: 'Probe 2 of 4: the interval 8..14', hash: '#/ide/binary-search?mode=step&step=2' },
+  max: { filled: true, stillInIde: true },
+});
+const want = { probes: 4, lean: true, plantViolates: ['probes-within-bound'], editLabel: 'the probe bound', stepWord: 'Probe', lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
+type Obs = ReturnType<typeof good>;
+
+describe('the browser gate judge', () => {
+  it('passes what a correct IDE shows', () => expect(judge(good(), want)).toEqual([]));
+  it('passes a package without Lean that says so, and refuses one that claims a proof', () => {
+    const o = good();
+    o.leanText = 'No Lean file. Lean proves a model, not this Rhai; the Rhai is conformance-tested.';
+    o.epistemicText = 'Implementation conformance-tested (oracle and properties)';
+    expect(judge(o, { ...want, lean: false })).toEqual([]);
+    o.epistemicText = 'Proved (Lean)';
+    expect(judge(o, { ...want, lean: false }).join()).toMatch(/conformance testing only/);
+  });
+  const cases: [string, (o: Obs) => void, RegExp][] = [
+    ['a stale result shown as new', (o) => { o.edit = { staleBeforeRun: false, previewFreshBeforeRun: 'true' }; }, /stale result is shown as new/],
+    ['a preview that stays fresh after an edit', (o) => { o.edit.previewFreshBeforeRun = 'true'; }, /preview still claims/],
+    ['an edit that does not drive the picture', (o) => { o.editRun.stamp = 's0'; }, /did not follow the edit/],
+    ['an oracle that names nothing', (o) => { o.editRun.violations = []; }, /did not name probes-within-bound \(the probe bound\)/],
+    ['an edit that is not marked not-verified', (o) => { o.editRun.epistemic = 'conformance-tested'; }, /labelled conformance-tested/],
+    ['a lying check() that passes the oracle', (o) => { o.lie.verdict = 'ok'; }, /passe?d? the oracle/],
+    ['a lie the oracle does not name', (o) => { o.lie.violations = ['miss-is-real']; }, /did not name trace-replays/],
+    ['Lean claimed as proof of the Rhai', (o) => { o.leanText = 'Lean proves this algorithm.'; }, /not labelled as a model proof/],
+    ['a status that overclaims', (o) => { o.epistemicText = 'Verified'; }, /not that Lean proves the model/],
+    ['a JIT claim', (o) => { o.runtimeNote = 'Compiled to native code by a JIT.'; }, /AST re-execution/],
+    ['a draft that is not saved', (o) => { o.draft.saved = false; }, /not saved/],
+    ['a draft that is not restored', (o) => { o.draft.restored = 'none'; }, /not restored/],
+    ['a restored draft that is not the edited script', (o) => { o.draft.restoredRun = 'ok'; }, /not the edited script/],
+    ['a package without Lean that claims a model proof', (o) => { o.leanText = 'Lean proves this algorithm.'; }, /not labelled|must say so/],
+    ['a draft that is not discarded', (o) => { o.draft.discarded = false; }, /did not clear/],
+    ['a draft that left the machine', (o) => { o.draft.leftTheBrowser = true; }, /left the browser/],
+    ['Live that needs Run', (o) => { o.live.fresh = 'false'; }, /Live did not recompute/],
+    ['Step that does not seek', (o) => { o.step.shown = 4; }, /Step at 2/],
+    ['a URL that forgets the probe', (o) => { o.step.hash = '#/ide/binary-search'; }, /URL does not hold/],
+    ['a maximise that does not fill', (o) => { o.max.filled = false; }, /Maximise did not fill/],
+    ['no panel', (o) => { o.panel = false; }, /no contract panel/],
+    ['a result before anything ran', (o) => { o.beforeRun.fresh = 'true'; }, /before anything ran/],
+    ['a wrong unedited picture', (o) => { o.run.frames = 9; }, /unedited picture/],
+  ];
+  for (const [name, doctor, why] of cases) {
+    it(`refuses ${name}`, () => {
+      const o = good();
+      doctor(o);
+      expect(judge(o, want).join('\n')).toMatch(why);
+    });
+  }
+  it('walks every contracted algorithm', () => expect(contractSample()).toContain('binary-search'));
+});

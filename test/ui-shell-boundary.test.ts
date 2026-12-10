@@ -88,12 +88,12 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     expect(deps.filter((d) => /^(highlight\.js|prismjs|shiki|@shikijs\/.*|markdown-it|remark|micromark|showdown|react-syntax-highlighter)$/.test(d))).toEqual([]);
   });
 
-  it('is reused: the IDE, the plate page and the MCP page mount it, and the livebooks and the workflow use its block', () => {
+  it('is reused: the IDE, the plate page, the MCP page and the certified labs mount it, and the livebooks, the workflow and the flow studio use its block', () => {
     const files = page();
     const mounts = Object.keys(files).filter((p) => !SHELL.includes(p) && /\bmountShell\s*\(/.test(files[p])).sort();
-    expect(mounts).toEqual(['src/ide/page.ts', 'src/ide/try.ts', 'src/mcp-routes/page.ts']);
+    expect(mounts).toEqual(['src/ide/page.ts', 'src/ide/try.ts', 'src/landing/labs/mount.ts', 'src/mcp-routes/page.ts']);
     const blocks = Object.keys(files).filter((p) => !SHELL.includes(p) && /\bcodeBlock\s*\(/.test(files[p])).sort();
-    expect(blocks).toEqual(['src/livebook/prose.ts', 'src/livebook/views.ts', 'src/workflow/screen.ts']);
+    expect(blocks).toEqual(['src/flow/studio.ts', 'src/livebook/prose.ts', 'src/livebook/views.ts', 'src/workflow/screen.ts']);
     expect(files['src/ide/markdown.ts']).toMatch(/codeBlockHtml\(/);
   });
 
