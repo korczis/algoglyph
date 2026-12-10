@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/rabin-karp/algorithm.rhai"
 digest = "sha256:d0855e441e1230eba0b395f25d41e006b03273a24cfe360cbd7c28dc753df897"
-contract_digest = "sha256:e16a926da1a4c8b653582dbec21061eab90275f61a1e89ae38f82d4d0e964848"
+contract_digest = "sha256:f22f1a31d67bd6b4b33de1dd9bdc7ae02a9eebbd71ed28ed2d5ba27b36d5a53e"
 check = true
 
 [[capability.params]]

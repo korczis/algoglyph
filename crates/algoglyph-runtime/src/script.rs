@@ -208,14 +208,32 @@ pub fn infer_schema(v: &Value, path: &str, hints: &Map<String, Value>) -> Value 
 }
 
 /// The JSON Schema of a result, inferred from the example's: a description, not a check.
+///
+/// A schema-validating client (the MCP SDK checks `structuredContent` against `outputSchema`)
+/// turns this description into a check of every answer, so it claims only what one sample proves.
+/// Rhai's `()` is the only absence value and any field may hold it in another answer (a cost that
+/// is null when there is no path, a distance that is null where a vertex is unreached), so a
+/// scalar describes as its type or null, and a null says nothing about the field's type: it
+/// describes as `{}`. Objects keep their properties and required keys. The cost: for a tool no
+/// certificate checks, the schema no longer refuses a null where none can be right; inferring each
+/// leaf's nullability from the package's own cases instead is issue I017
+/// (.ai/repo/project/issues/I017.yaml). An array's items describe as its first item's schema only when every item describes
+/// identically; items of several shapes (a trace whose events differ by kind) describe as `{}`.
+/// Not `anyOf` the shapes present: that would list only the kinds the reference output happens
+/// to hold and refuse an answer with another, the same defect again. The long-term source of an
+/// item schema is the contract's declared trace-event types, not the reference output.
 pub fn describe(v: &Value) -> Value {
     match v {
-        Value::Null => json!({ "type": "null" }),
-        Value::Bool(_) => json!({ "type": "boolean" }),
-        Value::Number(n) if n.is_i64() || n.is_u64() => json!({ "type": "integer" }),
-        Value::Number(_) => json!({ "type": "number" }),
-        Value::String(_) => json!({ "type": "string" }),
-        Value::Array(a) => json!({ "type": "array", "items": a.first().map(describe).unwrap_or(json!({})) }),
+        Value::Null => json!({}),
+        Value::Bool(_) => json!({ "type": ["boolean", "null"] }),
+        Value::Number(n) if n.is_i64() || n.is_u64() => json!({ "type": ["integer", "null"] }),
+        Value::Number(_) => json!({ "type": ["number", "null"] }),
+        Value::String(_) => json!({ "type": ["string", "null"] }),
+        Value::Array(a) => {
+            let first = a.first().map(describe).unwrap_or(json!({}));
+            let same = a.iter().skip(1).all(|x| describe(x) == first);
+            json!({ "type": "array", "items": if same { first } else { json!({}) } })
+        }
         Value::Object(m) => json!({
             "type": "object",
             "properties": m.iter().map(|(k, x)| (k.clone(), describe(x))).collect::<Map<_, _>>(),
@@ -558,6 +576,29 @@ pub fn packages() -> &'static [(&'static str, &'static str)] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_result_is_described_by_what_every_answer_shares() {
+        // a null constrains nothing: another answer may carry a number there
+        assert_eq!(describe(&json!(null)), json!({}));
+        assert_eq!(describe(&json!({ "cost": null }))["properties"]["cost"], json!({}));
+        // homogeneous items keep the first item's schema
+        assert_eq!(
+            describe(&json!([{ "a": 1 }, { "a": 2 }])),
+            json!({ "type": "array", "items": { "type": "object", "properties": { "a": { "type": ["integer", "null"] } }, "required": ["a"] } })
+        );
+        assert_eq!(describe(&json!([1, 2, 3])), json!({ "type": "array", "items": { "type": ["integer", "null"] } }));
+        // a scalar is its type or null: () may stand for any field in another answer
+        assert_eq!(describe(&json!(true)), json!({ "type": ["boolean", "null"] }));
+        assert_eq!(describe(&json!(2.5)), json!({ "type": ["number", "null"] }));
+        assert_eq!(describe(&json!("a")), json!({ "type": ["string", "null"] }));
+        assert_eq!(describe(&json!([])), json!({ "type": "array", "items": {} }));
+        // mixed items (events that differ by kind, a list with nulls) constrain nothing
+        let events = json!([{ "kind": "push", "payload": { "op": "push" } }, { "kind": "visit", "payload": { "vertex": "A" } }]);
+        assert_eq!(describe(&events)["items"], json!({}));
+        assert_eq!(describe(&json!([0, null, 3]))["items"], json!({}));
+        assert_eq!(describe(&json!([1, 2.5]))["items"], json!({}));
+    }
 
     const TINY: &str = "//! # Double\n//!\n//! Twice a number.\n\nfn example() { #{ x: 2 } }\nfn run(input) { #{ y: input.x * 2 } }\nfn check(input, output) { output.y == input.x + input.x }\n";
 

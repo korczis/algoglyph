@@ -368,13 +368,20 @@ export const LABELS = {
   },
 };
 
+/**
+ * A schema's type for the reader. The runtime describes a result's scalar leaf as its type or null
+ * (one sample cannot prove a field is never absent), so a nullable leaf reads as its type here.
+ */
+const baseType = (t) => (Array.isArray(t) ? t.filter((x) => x !== 'null').join('|') || 'null' : t);
 function typeOf(L, s) {
-  if (s.type === 'array') {
+  const t = baseType(s.type);
+  if (t === 'array') {
     const it = s.items ?? {};
-    if (it.type === 'object') return L.types.records(Object.keys(it.properties ?? {}).join(', '));
-    return L.listOf[it.type] ?? `[${it.type}]`;
+    const i = baseType(it.type);
+    if (i === 'object') return L.types.records(Object.keys(it.properties ?? {}).join(', '));
+    return L.listOf[i] ?? `[${i}]`;
   }
-  return L.types[s.type] ?? s.type ?? '';
+  return L.types[t] ?? t ?? '';
 }
 function shortValue(L, loc, v) {
   if (Array.isArray(v) && v.length > 6) return `[${v.slice(0, 4).map((x) => JSON.stringify(x)).join(', ')}, … ${v.length} ${plural(loc, v.length, L.items)}]`;

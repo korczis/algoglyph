@@ -117,7 +117,7 @@
     "runtime_crate": "0.1.0",
     "package_contract": {
       "version": 1,
-      "digest": "sha256:21239960f9466518b82088ec5bec3efbac724d737547542048d18e41a19f0342"
+      "digest": "sha256:41d77ab475755550b8923c5b0a8d41236b62126a3879b544b5cfb310b03c4c8e"
     }
   },
   "registry": {
@@ -158,5 +158,5 @@
       "digest": "sha256:63ea023974184a9e3f75864ca4769cc820e9f2755f316a38c1bb10de7d29e120"
     }
   ],
-  "digest": "sha256:dd8b34b1743f220c9751d5a2cbe1145248c1a76602c436e4ab3d635eb947eeec"
+  "digest": "sha256:fcc5a36acf750c00db30bcf8308f4252043b11dd591086b8af36b644279d9ba8"
 }

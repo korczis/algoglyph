@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:2de7ea1208cd537ac4bd6cc40b8eb85da841cb7b1b7ec5943c459a86b045095a
+contract_digest: sha256:1ce3b0f42476413f09f19b14416664843d2b4f096bb4fe7fdd3dedbbfc5e7b23
 contract_version: 1
 digest: sha256:dd78b2a381e90d366426d9cf30809f3012514593c25b016c253e6b7425f069b9
 entry: bubble-sort
