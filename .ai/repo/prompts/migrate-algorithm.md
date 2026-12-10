@@ -65,8 +65,11 @@ Run, and keep every one green: `npm run contract`, `just algorithms readme`, `np
 `npm run inventory`, `node scripts/lean.mjs` (if you touched Lean),
 `node scripts/audit-ui.mjs --only contract` (edit the Rhai in the browser, run the changed
 code, the oracle names the broken property), and `just mcp-contract` against a built
-`target/debug/algoglyph`. Finish with `just verify`. Commit the regenerated files with their
-sources; the ledger entry must lose exactly the blockers you closed, and no other entry may
+`target/debug/algoglyph`. Finish with `just verify`. The `npm run` forms write; to prove
+nothing is stale on a clean tree, run the checking forms: `node scripts/contract.mjs --check`,
+and `node scripts/i18n.mjs` and `node scripts/inventory.mjs` with no argument (they check by
+default and refuse `--check`); `node scripts/i18n.mjs --self-test` shows the i18n gate still
+refuses its planted defects. Commit the regenerated files with their sources; the ledger entry must lose exactly the blockers you closed, and no other entry may
 gain one.
 
 ## 5. Report and close
