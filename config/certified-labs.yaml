@@ -1,0 +1,103 @@
+# The certified labs on the home page (ADR 0027, rule project.certified-labs-on-landing).
+#
+# One entry per lab, and only data: adding a lab for a tool in CERTIFIED
+# (scripts/lib/mcp-certificates.mjs) is an entry here, never markup. What is not here is derived:
+#   - the tool's checker, generator, prediction and lies: CERTIFIED[tool]
+#   - the plate, its IDE page and its algorithm folder: the capability id's last segment, when the
+#     catalogue has a live entry of that id (scripts/lib/certified-labs.mjs `links`)
+#   - every number the lab and the evaluation show: docs/evidence/certified-labs.json, written by
+#     scripts/lab-evidence.mjs from the lab module on every commit and refused when stale (--check)
+#
+# Fields
+#   id           one word, the lab's key in the link (#/?lab=<id>)
+#   tool         a served tool in CERTIFIED
+#   kind         how its certificate is drawn: lp-dual | order-or-cycle | division-trace
+#                (src/landing/labs/kinds.ts); a new kind is one renderer there
+#   title        the lab's tab
+#   claim        one sentence: what the certificate proves, with the theorem it rests on
+#   lie          the mutant (CERTIFIED[tool].mutants) the Lie toggle forges first
+#   chart        the evidence chart: x and y name measures (scripts/lib/certified-labs.mjs
+#                MEASURES), log axes, and the bounds drawn over it (BOUNDS)
+#   presets      the first is the default; each is one of
+#                  example: <name>     the capability's own example (public/capabilities.json),
+#                                      `with` replacing some of its top-level fields
+#                  request: {...}      a request written here, for an edge the examples miss
+#                  seed: <n>           CERTIFIED[tool].gen(n), the generator the evidence runs
+#                refused: <reason>     the kernel must refuse it with this reason (the precondition
+#                                      at work, not a lie)
+labs:
+  - id: dijkstra
+    tool: algoglyph_graph_dijkstra
+    kind: lp-dual
+    title: Shortest path
+    claim: >-
+      Potentials d with d(start) = 0 and d(v) ≤ d(u) + w on every edge bound every path from
+      below (LP duality), so a path whose cost equals d(target) is optimal, and d(target) = ∞
+      proves there is none.
+    lie: cost − 1/4
+    chart: { x: edges, y: expansions, title: Expansions against edges, bounds: [] }
+    presets:
+      - { id: sample, label: "The capability's sample map", example: sample-map }
+      - { id: unreachable, label: "The sample map, A to G: unreachable", example: sample-map, with: { params: { start: A, target: G } } }
+      - id: towns
+        label: Czech towns, fractional costs
+        request:
+          input:
+            kind: graph
+            graph:
+              edges:
+                - { from: Praha, to: Brno, cost: 205.5 }
+                - { from: Brno, to: Ostrava, cost: 170.25 }
+                - { from: Praha, to: Ostrava, cost: 400 }
+                - { from: Praha, to: Plzeň, cost: 92 }
+                - { from: Plzeň, to: Brno, cost: 290 }
+                - { from: Ostrava, to: Olomouc, cost: 98 }
+                - { from: Brno, to: Olomouc, cost: 77.75 }
+                - { from: Olomouc, to: Ostrava, cost: 95 }
+          params: { start: Praha, target: Ostrava }
+      - id: negative
+        label: "A negative edge: the precondition refuses it"
+        refused: missing_precondition
+        request:
+          input: { kind: graph, graph: { edges: [{ from: A, to: B, cost: 4 }, { from: B, to: C, cost: -2 }, { from: A, to: C, cost: 3 }] } }
+          params: { start: A, target: C }
+      - { id: seed, label: Random digraph from a seed, seed: 215 }
+
+  - id: topo
+    tool: algoglyph_topological-sort
+    kind: order-or-cycle
+    title: Topological order
+    claim: >-
+      An order in which every edge points forward proves the graph acyclic; a cycle made of real
+      edges proves it is not. Either answer is checked in one pass over the edges.
+    lie: swap an edge’s ends
+    chart: { x: vertices, y: edges, series: acyclic, title: Inputs by size, acyclic or not, bounds: [] }
+    presets:
+      - { id: reference, label: "The capability's reference DAG", example: reference }
+      - id: cycle
+        label: "A cycle 0 → 1 → 2 → 0"
+        request: { edges: [[0, 1], [1, 2], [2, 0], [2, 3]], vertices: 4 }
+      - id: build
+        label: "A build: 8 targets"
+        request: { edges: [[0, 2], [1, 2], [2, 3], [2, 4], [3, 5], [4, 5], [5, 6], [1, 7], [7, 6]], vertices: 8 }
+      - { id: seed, label: Random digraph from a seed, seed: 8 }
+
+  - id: euclid
+    tool: algoglyph_euclid-gcd
+    kind: division-trace
+    title: Greatest common divisor
+    claim: >-
+      Every step a = q·b + r with 0 ≤ r < b and a last remainder of 0 make the last divisor
+      gcd(a, b); back-substitution through the same steps gives Bézout x, y with a·x + b·y = gcd,
+      so every common divisor divides it.
+    lie: gcd + 1
+    chart: { x: smaller, y: divisions, xlog: true, title: "Divisions against min(a, b): Lamé's bound", bounds: [lame, golden] }
+    presets:
+      - { id: reference, label: "1071 and 462", example: reference }
+      - { id: fibonacci, label: "Fibonacci neighbours: Lamé's worst case", example: fibonacci }
+      - { id: primes, label: Two primes, example: primes }
+      - id: zero
+        label: "a = 0: out of the contract's range"
+        refused: out_of_range
+        request: { a: 0, b: 5 }
+      - { id: seed, label: A random pair from a seed, seed: 21 }

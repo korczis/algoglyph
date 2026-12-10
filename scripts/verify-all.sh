@@ -89,6 +89,8 @@ else
   until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
   AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native target/debug/algoglyph || { kill $srv; exit 1; }
   kill $srv
+  step "certified labs evidence is current (scripts/lab-evidence.mjs --check, native server too)"
+  node scripts/lab-evidence.mjs --check --native target/debug/algoglyph
 fi
 
 if command -v majordomus >/dev/null 2>&1; then

@@ -438,6 +438,16 @@
               <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the architecture</a></p>
             </section>
 
+            <!-- The certified labs (ADR 0027, src/landing/labs): one component for every certified tool,
+                 driven by config/certified-labs.yaml; every number is the committed evidence
+                 (docs/evidence/certified-labs.json), regenerated and checked on every commit. Mounted
+                 when the section nears the viewport or a link (#/?cert=dijkstra) names a lab. -->
+            <section id="certified-labs" class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-label="Certified answers" data-landing-labs x-show="certLabs.length">
+              <div class="min-w-0" data-labs-host x-init="openCertLabs($el)">
+                <p class="text-gray-600 dark:text-gray-300">Loading the certified labs…</p>
+              </div>
+            </section>
+
             <!-- Proof: adapted from the Pro social-proof stats section; every number is derived
                  (src/landing/proof.ts: the catalogue, the build's test count, the build's commit) -->
             <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="how-title" data-landing-proof>
@@ -925,6 +935,12 @@
               </a>
             </template>
           </nav>
+          <p x-show="(view === 'plate' ? certForPlate(currentId) : view === 'lab' ? certForLab(currentId) : []).length" x-cloak class="flex flex-wrap items-center gap-2 mt-3 text-sm text-gray-700 dark:text-gray-300" data-certified-links>
+            <span class="font-medium text-gray-900 dark:text-white">Certified answers:</span>
+            <template x-for="l in (view === 'plate' ? certForPlate(currentId) : view === 'lab' ? certForLab(currentId) : [])" :key="'cert-' + l.id">
+              <a :href="certHref(l.id)" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400" :data-certified-link="l.id" x-text="l.title + ' (' + l.tool + ')'"></a>
+            </template>
+          </p>
         </div>
 
         <!-- A planned entry: what it will be, where it is filed, what it cites -->

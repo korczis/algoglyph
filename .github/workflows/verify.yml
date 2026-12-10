@@ -90,3 +90,8 @@ jobs:
       # the #/mcp page calls a tool through it (scripts/mcp-routes-check.mjs --url).
       - name: MCP routes on production (the service worker answers POST /mcp as the native server)
         run: AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --url "$BASE_URL"
+      # The certified labs on production (ADR 0027, rule project.certified-labs-on-landing): in a real
+      # browser every lab calls the deployed wasm MCP, shows CERTIFIED with its wire, refuses its lie,
+      # restores a deep link, closes on Escape, repeats the property test and round-trips to its plate.
+      - name: Certified labs on production (call, certify, refuse a lie, deep link, round trip)
+        run: AUDIT_CHANNEL='' node scripts/audit-ui.mjs --url "$BASE_URL" --only certified

@@ -3,14 +3,14 @@
 // owner's dataviz method: one y-axis, categorical hues in a fixed order validated on these
 // surfaces (white / gray-800), series past eight folded to a muted grey rather than a new hue,
 // a legend from two series, direct labels up to four, a crosshair tooltip, recessive grid.
-import { LineChart } from 'echarts/charts';
+import { GraphChart, LineChart, ScatterChart } from 'echarts/charts';
 import { AriaComponent, GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { INK, SERIES } from './ink';
 import type { Chart, Theme } from './plate';
 
-echarts.use([LineChart, GridComponent, TooltipComponent, LegendComponent, AriaComponent, CanvasRenderer]);
+echarts.use([GraphChart, LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, AriaComponent, CanvasRenderer]);
 
 const fmt = (v: number) => (Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 1e-2)
   ? v.toExponential(2) : v.toLocaleString('en-US', { maximumFractionDigits: 3 }));
@@ -52,19 +52,54 @@ export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
     yAxis: { ...axis(c.y, c.y.label), nameGap: 44, nameRotate: 90 },
     series: c.series.map((s, i) => {
       const color = i < 8 ? SERIES[theme][i] : ink.muted;
+      const scatter = s.kind === 'scatter';
       return {
-        type: 'line',
+        type: scatter ? 'scatter' : 'line',
         name: s.name,
         data: s.points.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)
           && (!c.x.log || x > 0) && (!c.y.log || y > 0)),
         showSymbol: false,
-        symbolSize: 8,
-        lineStyle: { width: 2, color },
-        itemStyle: { color },
+        symbolSize: s.size ?? (scatter ? 6 : 8),
+        step: s.step ? 'end' as const : undefined,
+        lineStyle: scatter ? undefined : { width: 2, color },
+        itemStyle: { color, opacity: scatter && !s.size ? 0.55 : 1 },
         emphasis: { focus: 'series', lineStyle: { width: 3 } },
-        endLabel: many <= 4 ? { show: true, formatter: '{a}', color: ink.secondary } : undefined,
+        endLabel: many <= 4 && !scatter ? { show: true, formatter: '{a}', color: ink.secondary } : undefined,
       };
     }),
+  }, { notMerge: true });
+}
+
+/** One graph the certificate talks about: vertices at fixed places, edges with their costs. */
+export interface GraphView {
+  title: string;
+  nodes: { id: string; x: number; y: number; state: 'idle' | 'settled' | 'frontier' | 'current' | 'good' | 'bad' }[];
+  edges: { from: string; to: string; label?: string; state: 'idle' | 'path' | 'bad'; curve?: number }[];
+}
+
+/** Draw a graph in the same layer (ECharts, the same inks): positions are the caller's, never a layout's. */
+export function renderGraph(el: HTMLElement, g: GraphView, theme: Theme): void {
+  let chart = echarts.getInstanceByDom(el);
+  if (!chart) {
+    chart = echarts.init(el, undefined, { renderer: 'canvas' });
+    new ResizeObserver(() => chart?.resize()).observe(el);
+  }
+  const ink = INK[theme], hue = SERIES[theme];
+  const fill = { idle: ink.surface, settled: hue[2], frontier: hue[3], current: hue[1], good: hue[2], bad: hue[7] };
+  chart.setOption({
+    animation: false,
+    aria: { enabled: true, label: { description: `${g.title}: ${g.nodes.length} vertices, ${g.edges.length} edges.` } },
+    textStyle: { color: ink.primary, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' },
+    tooltip: { backgroundColor: ink.surface, borderColor: ink.grid, textStyle: { color: ink.primary } },
+    series: [{
+      type: 'graph', layout: 'none', coordinateSystem: undefined, roam: false, symbolSize: 26, edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 8,
+      label: { show: true, color: ink.primary, fontSize: 11 }, edgeLabel: { color: ink.secondary, fontSize: 10 },
+      data: g.nodes.map((n) => ({ name: n.id, x: n.x, y: n.y, itemStyle: { color: fill[n.state], borderColor: n.state === 'idle' ? ink.muted : ink.primary, borderWidth: n.state === 'current' ? 3 : 1 },
+        label: { color: n.state === 'idle' ? ink.primary : '#ffffff' } })),
+      links: g.edges.map((e) => ({ source: e.from, target: e.to, label: { show: !!e.label, formatter: e.label ?? '' },
+        lineStyle: { color: e.state === 'path' ? hue[0] : e.state === 'bad' ? hue[7] : ink.muted, width: e.state === 'idle' ? 1 : 3, curveness: e.curve ?? 0.1 } })),
+      emphasis: { focus: 'adjacency' },
+    }],
   }, { notMerge: true });
 }
 

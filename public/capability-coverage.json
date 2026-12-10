@@ -1209,12 +1209,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 11,
+     "n": 12,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
-      "test/ide-languages.test.ts",
-      "test/kernels-numeric.test.ts"
+      "test/certified-labs.test.ts",
+      "test/ide-languages.test.ts"
      ]
     },
     "docs": {
@@ -1499,12 +1499,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 11,
+     "n": 12,
      "d": 1,
      "evidence": [
+      "test/certified-labs.test.ts",
       "test/engine-array-marks.test.ts",
-      "test/ide-links.test.ts",
-      "test/kernels-sorting-wasm.test.ts"
+      "test/ide-links.test.ts"
      ]
     },
     "docs": {
@@ -2077,12 +2077,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 33,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
-      "test/engine-array-marks.test.ts",
-      "test/flow-canon.test.ts"
+      "test/certified-labs.test.ts",
+      "test/engine-array-marks.test.ts"
      ]
     },
     "docs": {
@@ -3004,7 +3004,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 582,
+     "n": 583,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3141,12 +3141,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 28,
+     "n": 29,
      "d": 1,
      "evidence": [
+      "test/certified-labs.test.ts",
       "test/controls-grid-weights.test.ts",
-      "test/dijkstra-readouts.test.ts",
-      "test/flow-cli.test.ts"
+      "test/dijkstra-readouts.test.ts"
      ]
     },
     "docs": {
