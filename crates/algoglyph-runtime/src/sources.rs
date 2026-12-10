@@ -76,7 +76,10 @@ struct ListResult {
 #[derive(Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(rename = "SourcesListRequest")]
-struct ListRequest {}
+struct ListRequest {
+    /// Only works of this kind: `book`, `paper` or `software`.
+    kind: Option<String>,
+}
 
 #[derive(Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -125,15 +128,24 @@ impl Capability for List {
             error_schema: schema_of::<InvokeError>(),
             limits: json!({ "max_request_bytes": MAX_REQUEST_BYTES }),
             rules: json!({ "data": "derived from catalogue/sources.yaml, catalogue/sources/<id>.yaml and the entries' status (ADR 0028)" }),
-            errors: errors(&[]),
-            examples: vec![Example { name: "all".into(), input: json!({}) }],
+            errors: errors(&[("invalid_input", "unknown_kind")]),
+            examples: vec![
+                Example { name: "books".into(), input: json!({ "kind": "book" }) },
+                Example { name: "all".into(), input: json!({}) },
+            ],
         }
     }
 
     fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
-        let _: ListRequest = parse(input)?;
+        let req: ListRequest = parse(input)?;
+        if let Some(k) = &req.kind {
+            if !["book", "paper", "software"].contains(&k.as_str()) {
+                return Err(refuse("invalid_input", "unknown_kind", Some("kind"), "kind is book, paper or software".into()));
+            }
+        }
         let sources = data()
             .into_iter()
+            .filter(|s| req.kind.as_ref().is_none_or(|k| &s.kind == k))
             .map(|mut s| {
                 let chapters: Vec<Value> = s.chapters.drain(..).map(|c| json!({ "n": c.n, "title": c.title, "total": c.total, "live": c.live, "planned": c.planned })).collect();
                 let mut v = serde_json::to_value(&s).expect("serialises");
@@ -214,6 +226,10 @@ mod tests {
         let murphy = all["sources"].as_array().unwrap().iter().find(|s| s["id"] == "murphy-mlapp").expect("Murphy is listed");
         assert_eq!(murphy["chapters"].as_array().unwrap().len(), 28);
         assert!(murphy["chapters"][0].get("algorithms").is_none());
+        let papers = List.invoke(r#"{"kind":"paper"}"#).unwrap();
+        assert!(papers["sources"].as_array().unwrap().iter().all(|s| s["kind"] == "paper"));
+        assert!(!papers["sources"].as_array().unwrap().iter().any(|s| s["id"] == "murphy-mlapp"));
+        assert_eq!(List.invoke(r#"{"kind":"x"}"#).unwrap_err().reason, "unknown_kind");
     }
 
     #[test]

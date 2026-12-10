@@ -17435,13 +17435,21 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:3b64f09dfb21d3ec25dada7b567f204288524f54f2e618859ba006c967e4b0e6",
+        "contract_digest": "sha256:7c8fbe577fe4cc71ec7b0cb4ea8c179c9059512b7161600c856950274ced2846",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
           "version": "0.1.0"
         },
-        "params": [],
+        "params": [
+          {
+            "default": "book",
+            "help": "Only works of this kind: `book`, `paper` or `software`.",
+            "label": "Kind",
+            "path": "kind",
+            "type": "string"
+          }
+        ],
         "views": [
           {
             "columns": [
@@ -17499,9 +17507,19 @@
         {
           "code": "invalid_input",
           "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_kind"
         }
       ],
       "examples": [
+        {
+          "input": {
+            "kind": "book"
+          },
+          "name": "books"
+        },
         {
           "input": {},
           "name": "all"
@@ -17511,6 +17529,15 @@
       "input_schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "description": "Only works of this kind: `book`, `paper` or `software`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "title": "SourcesListRequest",
         "type": "object"
       },
