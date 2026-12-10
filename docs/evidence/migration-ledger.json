@@ -616,39 +616,8 @@
     },
     {
       "id": "insertion-sort",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "kepler-orbits",
