@@ -616,7 +616,9 @@ ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authore
   current, cases consistent with a linear scan, Lean free of `sorry`, bridge only with a theorem) and
   writes `algorithms/<id>/contract.json`: declarations, source digests, registry ids, evidence, the
   epistemic statement and a version history that makes each version immutable. The build emits it as
-  `contracts/<id>.json` and `contracts/index.json` (`scripts/lib/vite-contracts.mjs`).
+  `contracts/<id>.json` and `contracts/index.json` (`scripts/lib/vite-contracts.mjs`), and the
+  read-only capability `algoglyph.contract` (`crates/algoglyph-runtime/src/contract.rs`) serves it
+  on every interface, MCP tool `algoglyph_contract` included.
 - **Judged.** `src/contract/run.ts` runs the edited Rhai in the lab module, applies the
   preconditions, then the oracle, which is outside the script; the script's own `check()` is reported
   as untrusted. The trace the script emits becomes frames through the adapter; nothing is synthesised.

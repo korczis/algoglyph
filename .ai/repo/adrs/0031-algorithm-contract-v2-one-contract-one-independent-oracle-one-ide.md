@@ -99,8 +99,10 @@ Lean proves a model, not the Rhai. What had to be corrected:
 
 - binary-search is the first contracted algorithm; `euclid-gcd` and `sort-tapestry` follow as data
   (an entry block, a `cases.json`, registry entries) with no change to the compiler, panel or gate.
-- Next slices: drive the p5 plate from the emitted trace; an `algoglyph.contract` read-only
-  capability in the Rust registry (written and passing its unit tests, held back because it changes
-  `public/capabilities.json` and every MCP surface and the Rust build must run off this machine);
-  reuse the certified-answers mutants; a Lean bridge proof for one algorithm.
+- The contract is reachable over MCP and the API: the read-only `algoglyph.contract` capability
+  (`crates/algoglyph-runtime/src/contract.rs`; the build embeds every `algorithms/*/contract.json`)
+  lists the contracted algorithms and returns one compiled contract by id, on every interface the
+  registry serves.
+- Next slices: drive the p5 plate from the emitted trace; reuse the certified-answers mutants; a
+  Lean bridge proof for one algorithm.
 - A contract's registry ids are code: adding one is reviewed like code, with a test.
