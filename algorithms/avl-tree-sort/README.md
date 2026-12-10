@@ -1,7 +1,7 @@
 ---
 # Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
 check: true
-contract_digest: sha256:5e6739898d7a7f2d5d95fe641df2285cdff012f583780e46584e1854823aa968
+contract_digest: sha256:03d17cb88ef6765ec9f2cebfbaf47d3ee1fe683bb893a75f9ee4a93502f04628
 contract_version: 1
 digest: sha256:3b19dff0112b10c2e1fa7174a518e2e8d89668d1d285837a8e723c686247137a
 entry: avl-tree-sort

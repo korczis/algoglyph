@@ -197,12 +197,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 64,
+     "n": 66,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
-      "test/capability-host.test.ts",
-      "test/contract-audit.test.ts"
+      "test/algo-nullable-flow.test.ts",
+      "test/capability-host.test.ts"
      ]
     },
     "docs": {
@@ -1210,7 +1210,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 14,
+     "n": 15,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3005,12 +3005,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 589,
+     "n": 591,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
-      "test/algorithms.test.ts",
-      "test/articulation-points-claims.test.ts"
+      "test/algo-nullable-flow.test.ts",
+      "test/algorithms.test.ts"
      ]
     },
     "docs": {
@@ -3360,12 +3360,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 176,
+     "n": 177,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
-      "test/articulation-points-readouts.test.ts",
-      "test/brandes-betweenness-claims.test.ts"
+      "test/algo-nullable-flow.test.ts",
+      "test/articulation-points-readouts.test.ts"
      ]
     },
     "docs": {
