@@ -14,27 +14,27 @@ scope:
   - algorithms/currents-and-magnetic-fields
   - catalogue/entries/currents-and-magnetic-fields.md
   - algorithms/magnetism-of-matter
-  - catalogue/entries/magnetism-of-matter.md
+  - algorithms/magnetism-of-matter/README.md
   - algorithms/superconductivity
-  - catalogue/entries/superconductivity.md
+  - algorithms/superconductivity/README.md
   - algorithms/retarded-fields
-  - catalogue/entries/retarded-fields.md
+  - algorithms/retarded-fields/README.md
   - algorithms/lattice-boltzmann
-  - catalogue/entries/lattice-boltzmann.md
+  - algorithms/lattice-boltzmann/README.md
   - algorithms/stable-fluids
   - catalogue/entries/stable-fluids.md
   - algorithms/brownian-walkers
   - catalogue/entries/brownian-walkers.md
   - algorithms/crystal-lattices
-  - catalogue/entries/crystal-lattices.md
+  - algorithms/crystal-lattices/README.md
   - algorithms/hard-disk-gas
-  - catalogue/entries/hard-disk-gas.md
+  - algorithms/hard-disk-gas/README.md
   - algorithms/ising-model
   - catalogue/entries/ising-model.md
   - algorithms/rate-processes
-  - catalogue/entries/rate-processes.md
+  - algorithms/rate-processes/README.md
   - algorithms/thermo-diagrams
-  - catalogue/entries/thermo-diagrams.md
+  - algorithms/thermo-diagrams/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

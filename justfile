@@ -65,6 +65,11 @@ catalogue *args:
     npm run catalogue -- "$@"
 
 [group('catalogue')]
+[doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], baseline, bench <id>, schema-doc')]
+algo *args:
+    npm run algo -- "$@"
+
+[group('catalogue')]
 [doc('The MC-*/IC-* plan derived from the planned entries; a dry run without --write')]
 plan *args:
     npm run catalogue -- plan "$@"

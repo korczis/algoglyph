@@ -12,33 +12,33 @@ scope:
   - algorithms/charges-and-field-lines
   - catalogue/entries/charges-and-field-lines.md
   - algorithms/poisson-grid
-  - catalogue/entries/poisson-grid.md
+  - algorithms/poisson-grid/README.md
   - algorithms/self-energy
-  - catalogue/entries/self-energy.md
+  - algorithms/self-energy/README.md
   - algorithms/semiconductors
-  - catalogue/entries/semiconductors.md
+  - algorithms/semiconductors/README.md
   - algorithms/vector-calculus
-  - catalogue/entries/vector-calculus.md
+  - algorithms/vector-calculus/README.md
   - algorithms/lcr-network
-  - catalogue/entries/lcr-network.md
+  - algorithms/lcr-network/README.md
   - algorithms/amplitude-arrows
-  - catalogue/entries/amplitude-arrows.md
+  - algorithms/amplitude-arrows/README.md
   - algorithms/angular-momentum-coupling
-  - catalogue/entries/angular-momentum-coupling.md
+  - algorithms/angular-momentum-coupling/README.md
   - algorithms/bound-states
-  - catalogue/entries/bound-states.md
+  - algorithms/bound-states/README.md
   - algorithms/spin-precession
   - catalogue/entries/spin-precession.md
   - algorithms/stern-gerlach-analyzers
-  - catalogue/entries/stern-gerlach-analyzers.md
+  - algorithms/stern-gerlach-analyzers/README.md
   - algorithms/tight-binding-chain
-  - catalogue/entries/tight-binding-chain.md
+  - algorithms/tight-binding-chain/README.md
   - algorithms/two-slit-amplitudes
   - catalogue/entries/two-slit-amplitudes.md
   - algorithms/two-slit-classical
   - catalogue/entries/two-slit-classical.md
   - algorithms/curved-spacetime
-  - catalogue/entries/curved-spacetime.md
+  - algorithms/curved-spacetime/README.md
   - algorithms/four-vectors
   - catalogue/entries/four-vectors.md
 depends_on: []

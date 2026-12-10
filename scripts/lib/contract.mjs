@@ -10,7 +10,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { ORACLES, preconditionFailures, RELATIONS } from '../../src/contract/registry.mjs';
+import { capabilityOf } from './algo.mjs';
 import { leanProved, splitFrontMatter } from './catalogue.mjs';
+import { folderEntries, REGION_BEGIN } from './folders.mjs';
 import { check, loadSchema } from './schema.mjs';
 
 export const SCHEMA = 'algoglyph.contract/v1';
@@ -39,14 +41,37 @@ const read = (root, path) => readFileSync(join(root, path), 'utf8');
 const has = (root, path) => existsSync(join(root, path));
 const stripRhaiComments = (src) => src.replace(/\/\/[^\n]*/g, '');
 
+/**
+ * Every entry file and where it lives: the folder's README.md once the algorithm is in its folder
+ * (ADR 0021, scripts/lib/folders.mjs), else catalogue/entries/<id>.md. One resolver, as the loader.
+ */
+export function entryFiles(root) {
+  const out = new Map(folderEntries(root).map((e) => [e.id, e.rel]));
+  const dir = join(root, ENTRIES);
+  if (existsSync(dir)) for (const f of readdirSync(dir).filter((n) => n.endsWith('.md'))) {
+    if (!out.has(f.slice(0, -3))) out.set(f.slice(0, -3), `${ENTRIES}/${f}`);
+  }
+  return out;
+}
+
+/** The path of an entry's own file, or null when it has none. */
+export const entryPathOf = (root, id) => entryFiles(root).get(id) ?? null;
+
 /** Entries whose front matter carries a `contract` block, found by path and a line scan. */
 export function contractedIds(root) {
-  const dir = join(root, ENTRIES);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.endsWith('.md')).filter((f) => {
-    const split = splitFrontMatter(readFileSync(join(dir, f), 'utf8'));
+  return [...entryFiles(root)].filter(([, rel]) => {
+    const split = splitFrontMatter(readFileSync(join(root, rel), 'utf8'));
     return split && /^contract:/m.test(split.head);
-  }).map((f) => f.slice(0, -3)).sort();
+  }).map(([id]) => id).sort();
+}
+
+/** The capability the package computes, as public/capabilities.json records it (digests included). */
+function capabilityOfPackage(root, id) {
+  try {
+    const caps = JSON.parse(read(root, 'public/capabilities.json')).capabilities ?? [];
+    const cap = capabilityOf(id, caps);
+    return cap ? { version: cap.contract_version ?? null, digest: cap.cell?.contract_digest ?? null, source: cap.cell?.origin?.digest ?? null } : null;
+  } catch { return null; }
 }
 
 /** The algorithm folders that hold contract files, with or without an entry that declares them. */
@@ -93,8 +118,8 @@ export function applyMutations(source, mutations) {
 export function compile(root, id, prior = null) {
   const errors = [];
   const err = (m) => errors.push(`${id}: ${m}`);
-  const entryPath = `${ENTRIES}/${id}.md`;
-  if (!has(root, entryPath)) { err(`no catalogue entry ${entryPath}`); return { contract: null, errors }; }
+  const entryPath = entryPathOf(root, id);
+  if (!entryPath) { err(`no catalogue entry (neither ${ALGORITHMS}/${id}/README.md nor ${ENTRIES}/${id}.md)`); return { contract: null, errors }; }
   const entryText = read(root, entryPath);
   const split = splitFrontMatter(entryText);
   let fm = null;
@@ -121,19 +146,19 @@ export function compile(root, id, prior = null) {
   }
   if (!new RegExp(`\\b${c.trace.path}\\b`).test(code)) err(`${rhaiPath} never mentions the trace path "${c.trace.path}"`);
 
-  // 3. the README is derived: its digest is the script's, and its header says who writes it
+  // 3. the README is the entry (ADR 0021) plus the region `just algorithms readme` derives from the
+  //    script; the capability manifest records the script's digest, so a stale one is refused here
   const readmePath = `${dir}/README.md`;
-  let readme = null;
+  const pkg = capabilityOfPackage(root, id);
   let readmeText = '';
   if (!has(root, readmePath)) err(`${readmePath} is missing; run just algorithms readme`);
   else {
     readmeText = read(root, readmePath);
-    const rs = splitFrontMatter(readmeText);
-    try { readme = rs ? parseYaml(rs.head) : null; } catch { readme = null; }
-    if (!readme || !/^# Derived by/m.test(rs?.head ?? '')) err(`${readmePath} is not derived (no "# Derived by" header): it is never authored`);
-    else if (readme.digest !== sha(rhai)) err(`${readmePath} is stale: its digest is ${readme.digest}, the script's is ${sha(rhai)}; run just algorithms readme`);
-    if (readme && readme.entry !== id) err(`${readmePath} names entry ${readme.entry}`);
+    if (!readmeText.includes(REGION_BEGIN)) err(`${readmePath} has no derived region: it is never authored; run just algorithms readme`);
+    if (entryPath !== readmePath) err(`${readmePath} is not the entry: the entry lives in ${entryPath}; run just algo migrate ${id}`);
   }
+  if (!pkg) err(`public/capabilities.json has no capability for ${id}; run just algorithms readme`);
+  else if (pkg.source !== sha(rhai)) err(`${readmePath} is stale: the capability records script digest ${pkg.source}, the script's is ${sha(rhai)}; run just algorithms readme`);
 
   // 4. the independent reference cases
   const casesPath = `${dir}/${c.cases}`;
@@ -208,7 +233,7 @@ export function compile(root, id, prior = null) {
       entry_schema: fm.schema ?? 'algoglyph.entry/v1',
       contract_schema: SCHEMA,
       runtime_crate: crateVersion(root),
-      package_contract: { version: readme.contract_version ?? null, digest: readme.contract_digest ?? null },
+      package_contract: { version: pkg?.version ?? null, digest: pkg?.digest ?? null },
     },
     registry: { validators: c.preconditions.map((p) => p.id), oracle: c.oracle, properties: c.properties, adapter: c.trace.adapter },
     evidence: { lean, tests: EVIDENCE.tests, e2e: EVIDENCE.e2e, gate: GATE },
@@ -253,7 +278,7 @@ export function verify(root) {
   const errors = [];
   const ids = contractedIds(root);
   for (const folder of foldersWithContractFiles(root)) {
-    if (!ids.includes(folder)) errors.push(`${folder}: ${ALGORITHMS}/${folder} holds contract files but ${ENTRIES}/${folder}.md has no \`contract\` block (or no entry)`);
+    if (!ids.includes(folder)) errors.push(`${folder}: ${ALGORITHMS}/${folder} holds contract files but its entry has no \`contract\` block (or no entry)`);
   }
   for (const id of ids) {
     const prior = committed(root, id);
@@ -271,32 +296,32 @@ export function verify(root) {
 
 /** The files a copy needs to be judged: the contract's own inputs and the places it is wired. */
 const COPY = ['catalogue/schema/entry.yaml', RULE_FILE, GATE, ...WIRED, ...EVIDENCE.tests, EVIDENCE.e2e,
-  'crates/algoglyph-runtime/Cargo.toml'];
+  'crates/algoglyph-runtime/Cargo.toml', 'public/capabilities.json'];
 
 /** Each control: a name, a change to a copy of the repository, and the refusal it must draw. */
 export const CONTROLS = [
   { name: 'run() is missing', refuses: /has no fn run\(\)/,
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/algorithm.rhai`, 'fn run(', 'fn runx(') },
   { name: 'the contract changed without a version bump', refuses: /changed without a version bump/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, '  misconceptions:\n', '  misconceptions:\n  - A tampered declaration that the version did not follow.\n') },
+    edit: (r, id) => sub(r, entryPathOf(r, id), '  misconceptions:\n', '  misconceptions:\n  - A tampered declaration that the version did not follow.\n') },
   { name: 'an unknown adapter id', refuses: /unknown adapter id "probe-nope"/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, 'adapter: probe-interval', 'adapter: probe-nope') },
+    edit: (r, id) => sub(r, entryPathOf(r, id), 'adapter: probe-interval', 'adapter: probe-nope') },
   { name: 'an unknown validator id', refuses: /unknown validator id "sorted-nope"/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, '{ id: sorted-ascending,', '{ id: sorted-nope,') },
+    edit: (r, id) => sub(r, entryPathOf(r, id), '{ id: sorted-ascending,', '{ id: sorted-nope,') },
   { name: 'an unknown oracle id', refuses: /unknown oracle id "oracle-nope"/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, 'oracle: binary-search-reference', 'oracle: oracle-nope') },
+    edit: (r, id) => sub(r, entryPathOf(r, id), 'oracle: binary-search-reference', 'oracle: oracle-nope') },
   { name: 'an unknown property id', refuses: /unknown property id "property-nope"/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, '  - miss-is-real\n  - agrees', '  - property-nope\n  - agrees') },
+    edit: (r, id) => sub(r, entryPathOf(r, id), '  - miss-is-real\n  - agrees', '  - property-nope\n  - agrees') },
   { name: 'a catalogue entry is missing', refuses: /holds contract files but/,
-    edit: (r, id) => rmSync(join(r, ENTRIES, `${id}.md`)) },
+    edit: (r, id) => rmSync(join(r, entryPathOf(r, id))) },
   { name: 'a README is stale', refuses: /README\.md is stale/,
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/algorithm.rhai`, '\nfn meta()', '\n// edited after the README was derived\nfn meta()') },
-  { name: 'a README that is authored, not derived', refuses: /is not derived/,
-    edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/README.md`, '# Derived by', '# Written by hand, not derived by') },
+  { name: 'a README that is authored, not derived', refuses: /has no derived region/,
+    edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/README.md`, REGION_BEGIN, '<!-- written by hand -->') },
   { name: 'a Lean sorry', refuses: /holds a sorry or admit/,
     edit: (r, id) => append(r, `${ALGORITHMS}/${id}/algorithm.lean`, '\ntheorem planted : 1 = 2 := by sorry\n') },
   { name: 'a bridge claimed with no bridge theorem', refuses: /no theorem rhai_refines_model/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, 'relation_to_rhai: model-only', 'relation_to_rhai: bridged') },
+    edit: (r, id) => sub(r, entryPathOf(r, id), 'relation_to_rhai: model-only', 'relation_to_rhai: bridged') },
   { name: 'a reference case a linear scan contradicts', refuses: /case hit-at-the-first-middle: expects found/,
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/cases.json`, '"found": true,\n        "index": 7', '"found": false,\n        "index": 7') },
   { name: 'a stale contract.json', refuses: /contract\.json is stale/,
@@ -319,7 +344,7 @@ function append(root, path, text) { writeFileSync(join(root, path), readFileSync
 export function copyOf(root, id) {
   const tmp = mkdtempSync(join(tmpdir(), 'contract-'));
   const put = (rel) => { mkdirSync(dirname(join(tmp, rel)), { recursive: true }); cpSync(join(root, rel), join(tmp, rel), { recursive: true }); };
-  for (const rel of [...COPY, `${ENTRIES}/${id}.md`, `${ALGORITHMS}/${id}`]) if (has(root, rel)) put(rel);
+  for (const rel of [...COPY, entryPathOf(root, id), `${ALGORITHMS}/${id}`]) if (rel && has(root, rel)) put(rel);
   return tmp;
 }
 

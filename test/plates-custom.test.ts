@@ -499,7 +499,11 @@ describe('custom plates run headless', () => {
   const ids = ['circular-queue', 'josephus-circle', 'ruler-drawing', 'towers-of-hanoi',
     'permutation-generation', 'balanced-multiway-merge', 'binary-search', 'interpolation-search',
     'sequential-search', 'skip-list', 'indexed-sequential-access', 'ach-matrix'];
-  const plates = import.meta.glob<PlateCode>('../src/plates/*/plate.ts', { import: 'default' });
+  // a plate in its algorithm's folder (ADR 0021) or still in src/plates, keyed by its id
+  const plates = Object.fromEntries(Object.entries({
+    ...import.meta.glob<PlateCode>('../src/plates/*/plate.ts', { import: 'default' }),
+    ...import.meta.glob<PlateCode>('../algorithms/*/plate/plate.ts', { import: 'default' }),
+  }).map(([k, v]) => [/\/(?:plates|algorithms)\/([^/]+)\//.exec(k)![1], v]));
 
   // a p5 stand-in: every drawing call is a no-op that is counted, every constant a placeholder
   let calls = 0;
@@ -522,7 +526,7 @@ describe('custom plates run headless', () => {
 
   for (const id of ids) {
     it(`${id}: setup, many frames, pointer and every select option, without throwing`, async () => {
-      const code = await plates[`../src/plates/${id}/plate.ts`]();
+      const code = await plates[id]();
       expect(code.id).toBe(id);
       for (const [thumbnail, fastest] of [[true, false], [false, false], [false, true]]) {
         const { ctx, params, stats } = context(code, thumbnail, 42);
