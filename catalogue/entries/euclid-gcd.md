@@ -31,6 +31,63 @@ claims:
     expect: { value: 33 }
     setup:
       params: { pair: fibonacci, digits: 7 }
+pedagogy:
+  difficulty: introductory
+  objectives:
+  - Replace (a, b) by (b, a mod b) until the remainder is zero, and read the last divisor as the gcd.
+  - See each row as a = q*b + r with 0 <= r < b, and why a common divisor of a and b divides r.
+  - Know that the number of divisions grows with the digits, not the size (Lame), slowest on Fibonacci pairs.
+  misconceptions:
+  - The larger number must come first; if a < b the first division has q = 0 and only swaps them.
+  - The quotients matter to the answer; only the remainders do, the quotients are the continued fraction.
+  - Fewer digits always means fewer divisions; consecutive Fibonacci numbers are the worst case for their size.
+  exercises:
+  - id: wrong-quotient
+    prompt: Break the quotient so a row no longer satisfies a = q*b + r, then run it and read which property the independent oracle names. The gcd is still right.
+    input: { a: 1071, b: 462 }
+    mutations:
+    - { find: 'let q = a / b;', replace: 'let q = a / b + 1;' }
+    violates: [division-rows-replay]
+  - id: check-lies
+    prompt: The same broken quotient with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { a: 1071, b: 462 }
+    mutations:
+    - { find: 'let q = a / b;', replace: 'let q = a / b + 1;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [division-rows-replay]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: operands-in-range, statement: 'a and b are integers from 1 to 10^12, the package''s declared bounds.' }
+  oracle: euclid-gcd-reference
+  properties:
+  - gcd-matches-binary-gcd
+  - gcd-divides-both
+  - division-rows-replay
+  - divisions-match-rows
+  - lame-bound
+  trace:
+    path: steps
+    adapter: division-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves termination, euclid = gcd, the Bezout identity and the soundness of the check certificate for its own model, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.EuclidGcd
+      title: Euclid's algorithm, the reference cases stated to Lean
+      statement: euclid {a} {b} = {gcd}
+      proof: by rw [euclid_eq_gcd]; decide
+  cases: cases.json
+  walk:
+    edit: { find: 'let q = a / b;', replace: 'let q = a / b + 1;' }
+    editViolates: division-rows-replay
+    editLabel: the division rows
+    stepWord: Division
+    lieViolates: [division-rows-replay]
 ---
 
 The greatest common divisor by repeated remainders, the oldest algorithm in use.

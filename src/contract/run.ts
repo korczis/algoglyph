@@ -21,8 +21,9 @@ export interface Contract {
       oracle: string;
       properties: string[];
       trace: { path: string; adapter: string };
-      formal: { lean?: string; relation_to_rhai: 'none' | 'model-only' | 'bridged'; scope?: string };
+      formal: { lean?: string; relation_to_rhai: 'none' | 'model-only' | 'bridged'; scope?: string; case_theorems?: { file: string } };
       cases: string;
+      walk?: { edit: { find: string; replace: string }; editViolates: string; editLabel: string; stepWord: string; lieViolates: string[] };
     };
     pedagogy: {
       objectives: string[];
@@ -35,7 +36,7 @@ export interface Contract {
   versions: { runtime_crate: string | null; entry_schema: string; contract_schema: string };
   registry: { validators: string[]; oracle: string; properties: string[]; adapter: string };
   evidence: { lean: { file: string; sorry_free: boolean; checked_by: string } | null; tests: string[]; e2e: string; gate: string };
-  epistemics: { relation_to_rhai: string; statement: string };
+  epistemics: { relation_to_rhai: string; statement: string; lean_level?: { level: number; name: string; domain?: string; evidence: string } };
   history: { version: number; digest: string }[];
 }
 

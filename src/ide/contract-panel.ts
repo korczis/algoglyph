@@ -11,7 +11,7 @@
 // marked stale. The draft (source and input) is kept in this browser's localStorage only
 // (rule project.user-data-stays-local); nothing is sent anywhere. Flowbite Pro classes throughout.
 import { loadCases, type CasesFile } from '../contract/load';
-import { caption, probeSvg } from '../contract/probe-view';
+import { viewFor } from '../contract/views';
 import { epistemicStatus, ORACLES } from '../contract/registry.mjs';
 import { evaluate, mutate, stamp, type Contract, type Evaluation } from '../contract/run';
 import type { LabClient } from '../livebook/client';
@@ -97,7 +97,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   const own = h('p', { class: MUTED, 'data-contract-own-check': 'none' });
   const exercises = h('div', { class: 'flex flex-wrap gap-1.5', 'data-contract-exercises': '' });
   const cases$ = h('div', { class: 'space-y-0.5 text-xs', 'data-contract-cases-result': '' });
-  const svgHost = h('div', { class: 'p-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700', 'data-contract-preview': '', 'data-fresh': 'false' });
+  const svgHost = h('div', { class: 'p-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
   const slider = h('input', { type: 'range', min: '0', max: '0', value: '0', class: 'w-full', 'data-contract-step': '', 'aria-label': 'Probe to show' }) as HTMLInputElement;
   slider.addEventListener('input', () => { setStep(Number(slider.value)); });
   const stepBack = h('button', { type: 'button', class: BTN, 'data-contract-step-back': '', onclick: () => setStep(state.step - 1) }, '◀ Back');
@@ -345,16 +345,17 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     stepNext.disabled = state.step >= frames.length;
     svgHost.dataset.fresh = String(isFresh && current?.status === 'ok');
     svgHost.dataset.stamp = current?.stamp ?? '';
+    svgHost.dataset.contractFrames = String(frames.length);
+    svgHost.dataset.contractShown = String(Math.min(upto, frames.length));
     if (current?.status === 'ok' && current.frameError) {
       svgHost.innerHTML = '';
       svgHost.append(h('p', { class: 'text-xs text-red-700 dark:text-red-400', role: 'alert', 'data-contract-trace-error': '' }, `The trace cannot be drawn: ${current.frameError}`));
     } else if (current?.status === 'ok') {
-      const keys = Array.isArray((input as { keys?: unknown }).keys) ? (input as { keys: number[] }).keys : [];
-      svgHost.innerHTML = probeSvg({ keys, key: Number((input as { key?: unknown }).key), frames, upto });
+      svgHost.innerHTML = viewFor(contract.registry.adapter).svg(input, frames, upto);
     } else {
       svgHost.replaceChildren(h('p', { class: MUTED, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
     }
-    cap.textContent = current?.status === 'ok' && !current.frameError ? (state.mode === 'step' ? caption(frames, state.step) : `${frames.length} probe${frames.length === 1 ? '' : 's'} in the trace the script emitted.`) : '';
+    cap.textContent = current?.status === 'ok' && !current.frameError ? viewFor(contract.registry.adapter).caption(frames, state.step, state.mode) : '';
   }
 
   // exercises are derived from the contract's pedagogy

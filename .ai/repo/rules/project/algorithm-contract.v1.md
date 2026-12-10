@@ -29,6 +29,15 @@ capability and the gate read.
   derived; `algorithms/<id>/cases.json` holds reference cases written apart from the script.
 - **Every id is real.** A validator, oracle, property or adapter id must exist in
   `src/contract/registry.mjs`; an unknown id is a schema error, not a wish.
+- **Discovered, not listed (ADR 0032).** Registry entries live in `src/contract/<id>.mjs`;
+  `src/contract/modules.generated.mjs` is derived by `npm run contract` and refused when stale;
+  one id defined twice is an error. The IDE picture is chosen by trace adapter id
+  (`src/contract/views/<adapter>.ts`), with a generic trace table as the fallback. Each contract
+  declares its `walk` (the edit the browser gate plants, the property the oracle must name, the step
+  word, the properties a lying check() must trip); a contract without it is refused. Negative
+  controls run for every contracted package from its own data. `formal.case_theorems` states the
+  reference cases to Lean in a derived file (Lean maturity level 4, output correspondence on those
+  cases; never a claim about the Rhai).
 - **The judge is outside the Rhai.** The oracle and properties are not read from `algorithm.rhai`;
   a `check()` that always returns true is caught by the oracle (`test/contract.test.ts`, and the
   browser audit runs the broken variants of `pedagogy.exercises`).

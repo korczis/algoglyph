@@ -77,8 +77,34 @@ Debt is visible: 0 of 35 packages are `migrated` at the baseline, 412 live entri
 package. A package moves to `migrated` only when its ledger blockers are empty. GitHub Pages stays
 static; MCP execution is local or remote through the real runtime (ADR 0015).
 
-## Limitation recorded
+## Branch protection (recorded 2026-12-10)
 
-Measured 2026-12-10 through GraphQL: algoglyph has no branch protection rule and no ruleset on any
-branch, so no check is required before merge; the gates run in CI and `npm run verify` only.
-The repository settings are the owner's to change and were not changed.
+Measured through GraphQL before the owner's answer: no branch protection rule and no ruleset on
+any branch, so no check was required before merge. The owner was asked "enable branch protection
+on algoglyph main so a merge requires green CI?" and answered, verbatim, "ano, pokracuj s cim
+muzes at to odsypa" (2026-12-10). It was then enabled: the required checks are Conventional
+commits, Majordomus supervision, Lean 4 proofs and Validate and build; no force push, no deletion;
+administrators are not enforced. The browser gate shards are not required yet (main's shard 1 is
+red on a bare `[data-step]` selector until another branch lands); they join the required set in a
+follow-up once green.
+
+## Served MCP tools carry their certification decision
+
+A change that serves a new MCP tool adds its decision to `scripts/lib/mcp-certificates-core.mjs`
+in the same change (CERTIFIED with a certificate, or UNCERTIFIED with a status and reason);
+otherwise `test/mcp-certificates.test.ts` fails with "served, neither certified nor classified".
+
+## Euclid GCD, the first golden package (measured at this change)
+
+Level: `output-correspondence` (Lean maturity 4) on the 8 reference cases of
+`algorithms/euclid-gcd/cases.json`, and `relation_to_rhai: model-only`: the cases are stated to Lean
+(`cases.lean`, derived, built by the Lean gate, `decide` over the model's gcd theorem) and the Rhai
+is tested against the same cases, so the Rhai is compared to the model on those inputs only. Not
+proved: that the Rhai computes `euclid` in general; that the check always finds its certificate;
+`mul_mod`; Lamé's bound (the bound is checked by the oracle, not proved). The independent oracle is
+Stein's binary gcd over BigInt plus a replay of every division row. A derived typed node descriptor
+(`src/contract/_node.mjs`) has a canonical serialization, a digest, type-checked composition, and a
+graph code that restores topology and parameters; execution runs on the lab runtime. Not done in
+this change: CS/EN content (the i18n slice), a route that opens the graph code in the flow editor,
+and the published outputSchema derived from declared trace event types (events are declared and
+enforced by the adapter and the oracle; the runtime's schema inference is another change).

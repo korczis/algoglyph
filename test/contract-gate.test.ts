@@ -24,15 +24,23 @@ describe('the repository', () => {
   });
 });
 
-describe('negative controls', () => {
-  const results = negativeControls(ROOT, 'binary-search');
-  it('the untouched copy is clean', () => expect(results[0]).toMatchObject({ refused: true, errors: [] }));
-  for (const c of CONTROLS as { name: string }[]) {
-    it(`refuses: ${c.name}`, () => {
-      const r = results.find((x: { name: string }) => x.name === c.name);
-      expect(r?.refused, `${c.name}: ${r?.errors.join(' | ')}`).toBe(true);
+describe('negative controls, per contracted package', () => {
+  const ids: string[] = contractedIds(ROOT);
+  ids.forEach((id, i) => {
+    const results = negativeControls(ROOT, id, { global: i === 0 });
+    it(`${id}: the untouched copy is clean`, () => expect(results[0]).toMatchObject({ refused: true, errors: [] }));
+    for (const c of CONTROLS as { name: string; global?: boolean }[]) {
+      if (c.global && i !== 0) continue;
+      const r = results.find((x: { name: string }) => x.name === `${id}: ${c.name}`);
+      // a control that does not apply to a package (no Lean file, no bridge to plant) is absent, never failed
+      if (!r) continue;
+      it(`${id} refuses: ${c.name}`, () => expect(r.refused, `${c.name}: ${r.errors.join(' | ')}`).toBe(true));
+    }
+    it(`${id}: every unconditional control ran`, () => {
+      const always = (CONTROLS as { applies?: unknown; global?: boolean }[]).filter((c) => !c.applies && (!c.global || i === 0)).length;
+      expect(results.length - 1).toBeGreaterThanOrEqual(always);
     });
-  }
+  });
 });
 
 describe('the registry', () => {

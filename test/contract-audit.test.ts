@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { contractSample, judge } from '../scripts/lib/audit-contract.mjs';
 
-const snap = (o: object = {}) => ({ fresh: 'true', verdict: 'ok', violations: [] as string[], frames: 4, shown: 4, own: 'passed', epistemic: 'conformance-tested', previewFresh: 'true', stale: false, caption: '', ...o });
+const snap = (o: object = {}) => ({ stamp: 's0', fresh: 'true', verdict: 'ok', violations: [] as string[], frames: 4, shown: 4, own: 'passed', epistemic: 'conformance-tested', previewFresh: 'true', stale: false, caption: '', ...o });
 const good = () => ({
   panel: true, modes: ['run', 'live', 'step'],
   leanText: 'Lean: a model proof, no sorry. Lean proves a model, not this Rhai.',
@@ -14,14 +14,14 @@ const good = () => ({
   beforeRun: snap({ fresh: 'none', verdict: 'none', frames: undefined }),
   run: snap(),
   edit: { staleBeforeRun: true, previewFreshBeforeRun: 'false' },
-  editRun: snap({ verdict: 'violated', violations: ['probes-within-bound', 'trace-replays'], frames: 11, epistemic: 'not-verified' }),
+  editRun: snap({ stamp: 's1', verdict: 'violated', violations: ['probes-within-bound', 'trace-replays'], frames: 11, epistemic: 'not-verified' }),
   draft: { saved: true, restored: 'restored', sourceEdited: true, discarded: true, leftTheBrowser: false },
   live: snap(),
   lie: snap({ own: 'passed', verdict: 'violated', violations: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'], epistemic: 'not-verified' }),
   step: { shown: 2, caption: 'Probe 2 of 4: the interval 8..14', hash: '#/ide/binary-search?mode=step&step=2' },
   max: { filled: true, stillInIde: true },
 });
-const want = { probes: 4, lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
+const want = { probes: 4, plantViolates: ['probes-within-bound'], editLabel: 'the probe bound', stepWord: 'Probe', lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
 type Obs = ReturnType<typeof good>;
 
 describe('the browser gate judge', () => {
@@ -29,8 +29,8 @@ describe('the browser gate judge', () => {
   const cases: [string, (o: Obs) => void, RegExp][] = [
     ['a stale result shown as new', (o) => { o.edit = { staleBeforeRun: false, previewFreshBeforeRun: 'true' }; }, /stale result is shown as new/],
     ['a preview that stays fresh after an edit', (o) => { o.edit.previewFreshBeforeRun = 'true'; }, /preview still claims/],
-    ['an edit that does not drive the picture', (o) => { o.editRun.frames = 4; }, /did not follow the edit/],
-    ['an oracle that names nothing', (o) => { o.editRun.violations = []; }, /did not name the probe bound/],
+    ['an edit that does not drive the picture', (o) => { o.editRun.stamp = 's0'; }, /did not follow the edit/],
+    ['an oracle that names nothing', (o) => { o.editRun.violations = []; }, /did not name probes-within-bound \(the probe bound\)/],
     ['an edit that is not marked not-verified', (o) => { o.editRun.epistemic = 'conformance-tested'; }, /labelled conformance-tested/],
     ['a lying check() that passes the oracle', (o) => { o.lie.verdict = 'ok'; }, /passe?d? the oracle/],
     ['a lie the oracle does not name', (o) => { o.lie.violations = ['miss-is-real']; }, /did not name trace-replays/],

@@ -44,7 +44,7 @@ pedagogy:
 algorithm:
   paradigm: search
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -65,6 +65,12 @@ contract:
     relation_to_rhai: model-only
     scope: Lean proves termination, a found index holds the key, a miss is real on ascending input and the probe bound, for its own model; nothing proves that algorithm.rhai computes that model.
   cases: cases.json
+  walk:
+    edit: { find: 'let mid = (lo + hi) / 2;', replace: 'let mid = lo;' }
+    editViolates: probes-within-bound
+    editLabel: the probe bound
+    stepWord: Probe
+    lieViolates: [miss-is-real, agrees-with-linear-scan, trace-replays]
 bounds:
   model: probes
   worst: '⌊lg n⌋ + 1 probes, hit or miss'

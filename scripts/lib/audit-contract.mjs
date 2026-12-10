@@ -19,7 +19,7 @@
 // `judge` is pure: test/contract-audit.test.ts proves it refuses doctored observations (a stale
 // result shown as new, an edit that does not move the picture, an oracle that names nothing, a Lean
 // label that overclaims).
-import { contractedIds } from './contract.mjs';
+import { applyMutations, contractedIds, walkPlan } from './contract.mjs';
 
 const enc = encodeURIComponent;
 const FILE = (id) => `algorithms/${id}/algorithm.rhai`;
@@ -42,7 +42,7 @@ export function judge(obs, want) {
   need(obs.beforeRun?.fresh === 'none' || obs.beforeRun?.fresh === 'false', 'a result is shown before anything ran');
   const base = obs.run;
   need(base?.fresh === 'true' && base?.verdict === 'ok', `the unedited run is not fresh and clean (${base?.fresh}, ${base?.verdict})`);
-  need(base?.frames === want.probes && want.probes > 0, `the unedited picture has ${base?.frames} probes, the reference run has ${want.probes}`);
+  need(base?.frames === want.probes && want.probes > 0, `the unedited picture has ${base?.frames} steps, the reference run has ${want.probes}`);
   need(base?.epistemic === 'conformance-tested', `the status after a clean run is ${base?.epistemic}, not conformance-tested`);
   need(/not this Rhai/i.test(obs.epistemicText ?? ''), `the status says "${obs.epistemicText}", not that Lean proves the model and not this Rhai`);
   const edited = obs.edit;
@@ -50,8 +50,8 @@ export function judge(obs, want) {
   need(edited?.previewFreshBeforeRun === 'false', 'after an edit the preview still claims to be fresh');
   const after = obs.editRun;
   need(after?.fresh === 'true', 'the edited script ran but its result is not marked fresh');
-  need(after?.frames !== undefined && after.frames !== base?.frames, `the picture did not follow the edit: ${after?.frames} probes drawn, as before`);
-  need(after?.verdict === 'violated' && (after.violations ?? []).includes('probes-within-bound'), `the oracle did not name the probe bound the edit broke (${after?.violations?.join()})`);
+  need(after?.frames !== undefined && after.frames > 0 && after.stamp !== base?.stamp, `the picture did not follow the edit: ${after?.frames} steps drawn from stamp ${after?.stamp}, as before`);
+  need(after?.verdict === 'violated' && (want.plantViolates ?? []).some((v) => (after.violations ?? []).includes(v)), `the oracle did not name ${(want.plantViolates ?? []).join()} (${want.editLabel ?? 'the edit'}) (${after?.violations?.join()})`);
   need(after?.epistemic === 'not-verified', `a run that violates the contract is labelled ${after?.epistemic}`);
   need(obs.draft?.saved === true, 'the edited draft was not saved in localStorage');
   need(obs.draft?.restored === 'restored' && obs.draft?.sourceEdited === true, 'the draft was not restored after a reload');
@@ -60,7 +60,7 @@ export function judge(obs, want) {
   need(lie?.own === 'passed', `the rewritten check() did not pass itself (${lie?.own})`);
   need(lie?.verdict === 'violated', 'a check() rewritten to return true made the broken variant pass the oracle');
   for (const p of want.lieViolates ?? []) need((lie?.violations ?? []).includes(p), `the oracle did not name ${p} for the broken variant`);
-  need(obs.step?.shown === 2 && obs.step?.caption?.includes('Probe 2'), `Step at 2 shows ${obs.step?.shown} probes (${obs.step?.caption})`);
+  need(obs.step?.shown === 2 && (obs.step?.caption ?? '').includes(`${want.stepWord ?? ''} 2`), `Step at 2 shows ${obs.step?.shown} steps (${obs.step?.caption})`);
   need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes('step=2'), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
   need(obs.draft?.discarded === true, 'discarding the draft did not clear it');
   need(obs.draft?.leftTheBrowser === false, 'a request left the browser while a draft was kept');
@@ -79,7 +79,7 @@ const snap = (p) => p.evaluate(() => {
     own: el?.querySelector('[data-contract-own-check]')?.dataset.contractOwnCheck,
     epistemic: el?.querySelector('[data-epistemic]')?.dataset.epistemic,
     previewFresh: el?.querySelector('[data-contract-preview]')?.dataset.fresh,
-    stale: Boolean(el?.querySelector('[data-stale]')),
+    stale: Boolean(el?.querySelector('[data-stale]')), stamp: svg?.dataset.stamp ?? el?.querySelector('[data-contract-preview]')?.dataset.stamp ?? '',
     caption: el?.querySelector('[data-contract-caption]')?.textContent ?? '',
   };
 });
@@ -128,9 +128,12 @@ async function walk(p, ctx, id) {
   obs.epistemicText = await p.locator('[data-epistemic]').textContent();
   const probes = obs.run.frames;
 
-  // edit the real Rhai: the middle is the first key, a linear scan that breaks the probe bound
-  const linear = original.replace('let mid = (lo + hi) / 2;', 'let mid = lo;');
-  if (linear === original) throw new Error(`${FILE(id)} no longer holds the line the gate edits`);
+  // edit the real Rhai: the package's own first broken variant (its pedagogy), with its own check() intact
+  const plan = walkPlan(process.cwd(), id);
+  if (!plan.walk) throw new Error(`${id}: the contract declares no walk`);
+  if (!plan.lie) throw new Error(`${id}: pedagogy.exercises needs a variant that rewrites check()`);
+  const linear = applyMutations(original, [plan.walk.edit]);
+  const marker = plan.walk.edit.replace;
   await replaceSource(p, linear);
   await waitFresh(p, 'false');
   const stale = await snap(p);
@@ -146,7 +149,7 @@ async function walk(p, ctx, id) {
   await p.reload({ waitUntil: 'load' });
   await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
   obs.draft.restored = await p.locator('[data-contract-draft]').getAttribute('data-contract-draft');
-  obs.draft.sourceEdited = (await p.locator('[data-ide-editor] .cm-content').textContent()).includes('let mid = lo;');
+  obs.draft.sourceEdited = (await p.locator('[data-ide-editor] .cm-content').textContent()).includes(marker.split('\n')[0].trim());
 
   // Live: back to the repository's script; Run is never pressed
   await p.click('[data-contract-mode-button="live"]');
@@ -156,7 +159,7 @@ async function walk(p, ctx, id) {
 
   // a broken variant with a lying check()
   await p.click('[data-contract-mode-button="run"]');
-  await p.click('[data-contract-exercise="check-lies"]');
+  await p.click(`[data-contract-exercise="${plan.lie.id}"]`);
   await p.click('[data-contract-run]');
   await waitFresh(p);
   obs.lie = await snap(p);
@@ -193,7 +196,7 @@ async function walk(p, ctx, id) {
   obs.max = { filled, stillInIde: restored && (await p.locator('[data-ide]').count()) === 1 };
   p.off('request', onRequest);
 
-  const want = { probes, lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
+  const want = { probes, plantViolates: [plan.walk.editViolates], editLabel: plan.walk.editLabel, stepWord: plan.walk.stepWord, lieViolates: plan.walk.lieViolates };
   for (const m of judge(obs, want)) fail(where, m);
 }
 

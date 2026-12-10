@@ -33,15 +33,15 @@
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 1,
-          "partial": 34,
+          "real": 2,
+          "partial": 33,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 1,
+          "real": 2,
           "partial": 0,
-          "missing": 34,
+          "missing": 33,
           "n/a": 0
         },
         "lean": {
@@ -57,9 +57,9 @@
           "n/a": 0
         },
         "pedagogy": {
-          "real": 1,
+          "real": 2,
           "partial": 32,
-          "missing": 2,
+          "missing": 1,
           "n/a": 0
         },
         "doc-en": {
@@ -75,9 +75,9 @@
           "n/a": 0
         },
         "trace": {
-          "real": 1,
+          "real": 2,
           "partial": 0,
-          "missing": 34,
+          "missing": 33,
           "n/a": 0
         },
         "visualization": {
@@ -1528,12 +1528,11 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
@@ -1544,7 +1543,8 @@
           "why": "covered only by the generic package tests"
         },
         "pedagogy": {
-          "status": "missing"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
@@ -1554,8 +1554,7 @@
           "status": "missing"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",

@@ -173,6 +173,26 @@ export function compile(root, id, prior = null) {
       lean = { file: leanPath, digest: sha(text), sorry_free: leanProved(text), checked_by: 'scripts/lean.mjs, the pinned compiler, in CI' };
     }
   } else if (c.formal.relation_to_rhai !== 'none') err('formal.relation_to_rhai must be none without a Lean file');
+  let caseTheoremsFresh = false;
+  let caseCount = 0;
+  if (c.formal.case_theorems) {
+    const ct = c.formal.case_theorems;
+    const cp = `${dir}/${ct.file}`;
+    try {
+      const cs = JSON.parse(casesText).cases ?? [];
+      caseCount = cs.length;
+      if (!has(root, cp)) err(`${cp} is missing; run npm run contract`);
+      else if (read(root, cp) !== caseTheoremsSource(id, ct, cs)) err(`${cp} is stale (cases.json or the declared statement changed); run npm run contract`);
+      else caseTheoremsFresh = true;
+    } catch (e) { err(`case_theorems: ${e.message}`); }
+  }
+
+  // 5b. the browser walk: planted edit applies, named properties are the contract's
+  if (!c.walk) err('the contract declares no walk (contract.walk: the edit the browser gate plants and the properties it expects)');
+  else {
+    try { applyMutations(rhai, [c.walk.edit]); } catch (e) { err(`contract.walk.edit: ${e.message}`); }
+    for (const v of [c.walk.editViolates, ...c.walk.lieViolates]) if (!c.properties.includes(v)) err(`contract.walk: ${v} is not one of the contract's properties`);
+  }
 
   // 6. exercises: every broken variant must apply to this script
   for (const ex of fm.pedagogy?.exercises ?? []) {
@@ -213,6 +233,7 @@ export function compile(root, id, prior = null) {
     registry: { validators: c.preconditions.map((p) => p.id), oracle: c.oracle, properties: c.properties, adapter: c.trace.adapter },
     evidence: { lean, tests: EVIDENCE.tests, e2e: EVIDENCE.e2e, gate: GATE },
     epistemics: {
+      lean_level: leanLevel({ text: lean ? read(root, lean.file) : null, relation: c.formal.relation_to_rhai, caseTheoremsFresh, caseCount }),
       relation_to_rhai: c.formal.relation_to_rhai,
       statement: c.formal.relation_to_rhai === 'bridged'
         ? 'a proof bridges the Rhai to the Lean model'
@@ -263,6 +284,8 @@ export function verify(root) {
     if (!prior) errors.push(`${id}: ${ALGORITHMS}/${id}/contract.json is missing; run npm run contract`);
     else if (canonical(prior) !== canonical(contract)) errors.push(`${id}: ${ALGORITHMS}/${id}/contract.json is stale (a source or declaration changed); run npm run contract`);
   }
+  const stale = modulesError(root);
+  if (stale) errors.push(stale);
   errors.push(...ruleErrors(root));
   return errors;
 }
@@ -270,43 +293,78 @@ export function verify(root) {
 // ---- negative controls ---------------------------------------------------------------------
 
 /** The files a copy needs to be judged: the contract's own inputs and the places it is wired. */
-const COPY = ['catalogue/schema/entry.yaml', RULE_FILE, GATE, ...WIRED, ...EVIDENCE.tests, EVIDENCE.e2e,
+const COPY = ['catalogue/schema/entry.yaml', 'src/contract', RULE_FILE, GATE, ...WIRED, ...EVIDENCE.tests, EVIDENCE.e2e,
   'crates/algoglyph-runtime/Cargo.toml'];
 
-/** Each control: a name, a change to a copy of the repository, and the refusal it must draw. */
+const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** What a control needs to know about one package, read from its own entry: nothing is a literal. */
+export function controlData(root, id) {
+  const fm = parseYaml(splitFrontMatter(read(root, `${ENTRIES}/${id}.md`)).head);
+  const c = fm.contract;
+  const cases = has(root, `${ALGORITHMS}/${id}/${c.cases}`) ? JSON.parse(read(root, `${ALGORITHMS}/${id}/${c.cases}`)) : { cases: [] };
+  return { adapter: c.trace.adapter, validator: c.preconditions[0].id, oracle: c.oracle, property: c.properties[0],
+    lean: c.formal.lean ?? null, relation: c.formal.relation_to_rhai, firstCase: cases.cases[0] ?? null,
+    hasObjectives: Array.isArray(fm.pedagogy?.objectives) };
+}
+
+/**
+ * Each control: a name, a change to a copy of the repository driven by the package's own data `d`,
+ * the refusal it must draw, and when it applies (a package without a Lean file has no Lean control).
+ */
 export const CONTROLS = [
-  { name: 'run() is missing', refuses: /has no fn run\(\)/,
+  { name: 'run() is missing', refuses: () => /has no fn run\(\)/,
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/algorithm.rhai`, 'fn run(', 'fn runx(') },
-  { name: 'the contract changed without a version bump', refuses: /changed without a version bump/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, '  misconceptions:\n', '  misconceptions:\n  - A tampered declaration that the version did not follow.\n') },
-  { name: 'an unknown adapter id', refuses: /unknown adapter id "probe-nope"/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, 'adapter: probe-interval', 'adapter: probe-nope') },
-  { name: 'an unknown validator id', refuses: /unknown validator id "sorted-nope"/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, '{ id: sorted-ascending,', '{ id: sorted-nope,') },
-  { name: 'an unknown oracle id', refuses: /unknown oracle id "oracle-nope"/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, 'oracle: binary-search-reference', 'oracle: oracle-nope') },
-  { name: 'an unknown property id', refuses: /unknown property id "property-nope"/,
-    edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, '  - miss-is-real\n  - agrees', '  - property-nope\n  - agrees') },
-  { name: 'a catalogue entry is missing', refuses: /holds contract files but/,
+  { name: 'the contract changed without a version bump', refuses: () => /changed without a version bump/, applies: (d) => d.hasObjectives,
+    edit: (r, id) => subRe(r, `${ENTRIES}/${id}.md`, /\n {2}objectives:\n/, '\n  objectives:\n  - A tampered declaration that the version did not follow.\n') },
+  { name: 'an unknown adapter id', refuses: (d) => new RegExp(`unknown adapter id "${esc(d.adapter)}-nope"`),
+    edit: (r, id, d) => subRe(r, `${ENTRIES}/${id}.md`, new RegExp(`adapter: ${esc(d.adapter)}\\b`), `adapter: ${d.adapter}-nope`) },
+  { name: 'an unknown validator id', refuses: (d) => new RegExp(`unknown validator id "${esc(d.validator)}-nope"`),
+    edit: (r, id, d) => subRe(r, `${ENTRIES}/${id}.md`, new RegExp(`id: ${esc(d.validator)}\\b`), `id: ${d.validator}-nope`) },
+  { name: 'an unknown oracle id', refuses: (d) => new RegExp(`unknown oracle id "${esc(d.oracle)}-nope"`),
+    edit: (r, id, d) => subRe(r, `${ENTRIES}/${id}.md`, new RegExp(`oracle: ${esc(d.oracle)}\\b`), `oracle: ${d.oracle}-nope`) },
+  { name: 'an unknown property id', refuses: (d) => new RegExp(`unknown property id "${esc(d.property)}-nope"`),
+    edit: (r, id, d) => subRe(r, `${ENTRIES}/${id}.md`, new RegExp(`(\\n {2}properties:\\n {2}- )${esc(d.property)}\\b`), `$1${d.property}-nope`) },
+  { name: 'an unknown key in the contract block', refuses: () => /unknown (key|field)/i,
+    edit: (r, id) => subRe(r, `${ENTRIES}/${id}.md`, /\ncontract:\n/, '\ncontract:\n  smuggled_key: true\n') },
+  { name: 'a catalogue entry is missing', refuses: () => /holds contract files but/,
     edit: (r, id) => rmSync(join(r, ENTRIES, `${id}.md`)) },
-  { name: 'a README is stale', refuses: /README\.md is stale/,
+  { name: 'a README is stale', refuses: () => /README\.md is stale/,
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/algorithm.rhai`, '\nfn meta()', '\n// edited after the README was derived\nfn meta()') },
-  { name: 'a README that is authored, not derived', refuses: /is not derived/,
+  { name: 'a README that is authored, not derived', refuses: () => /is not derived/,
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/README.md`, '# Derived by', '# Written by hand, not derived by') },
-  { name: 'a Lean sorry', refuses: /holds a sorry or admit/,
-    edit: (r, id) => append(r, `${ALGORITHMS}/${id}/algorithm.lean`, '\ntheorem planted : 1 = 2 := by sorry\n') },
-  { name: 'a bridge claimed with no bridge theorem', refuses: /no theorem rhai_refines_model/,
+  { name: 'a Lean sorry', refuses: () => /holds a sorry or admit/, applies: (d) => Boolean(d.lean),
+    edit: (r, id, d) => append(r, `${ALGORITHMS}/${id}/${d.lean}`, '\ntheorem planted : 1 = 2 := by sorry\n') },
+  { name: 'a bridge claimed with no bridge theorem', refuses: () => /no theorem rhai_refines_model/, applies: (d) => d.relation === 'model-only',
     edit: (r, id) => sub(r, `${ENTRIES}/${id}.md`, 'relation_to_rhai: model-only', 'relation_to_rhai: bridged') },
-  { name: 'a reference case a linear scan contradicts', refuses: /case hit-at-the-first-middle: expects found/,
-    edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/cases.json`, '"found": true,\n        "index": 7', '"found": false,\n        "index": 7') },
-  { name: 'a stale contract.json', refuses: /contract\.json is stale/,
-    edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/cases.json`, '"note": "', '"note": "Edited. ') },
-  { name: 'a rule that claims ENFORCED by a validator that does not exist', refuses: /ENFORCED by scripts\/nope\.mjs, which does not exist/,
+  { name: 'a reference case its own oracle contradicts', refuses: (d) => new RegExp(`case ${esc(d.firstCase?.id)}: `), applies: (d) => Boolean(d.firstCase),
+    edit: (r, id, d) => {
+      const file = join(r, ALGORITHMS, id, 'cases.json');
+      const doc = JSON.parse(readFileSync(file, 'utf8'));
+      doc.cases[0] = ORACLES[d.oracle].contradict(doc.cases[0]);
+      writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
+    } },
+  { name: 'a stale contract.json', refuses: () => /contract\.json is stale/,
+    edit: (r, id) => {
+      const file = join(r, ALGORITHMS, id, 'cases.json');
+      const doc = JSON.parse(readFileSync(file, 'utf8'));
+      doc.note = `Edited. ${doc.note ?? ''}`;
+      writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
+    } },
+  { name: 'a registry module the generated list does not import', refuses: () => /modules\.generated\.mjs is stale/, global: true,
+    edit: (r) => writeFileSync(join(r, 'src/contract/zz-planted.mjs'), 'export const VALIDATORS = {};\n') },
+  { name: 'a rule that claims ENFORCED by a validator that does not exist', refuses: () => /ENFORCED by scripts\/nope\.mjs, which does not exist/, global: true,
     edit: (r) => append(r, RULE_FILE, '\nIt is also ENFORCED by `scripts/nope.mjs`.\n') },
-  { name: 'a rule whose validator no gate runs', refuses: /never runs it/,
+  { name: 'a rule whose validator no gate runs', refuses: () => /never runs it/, global: true,
     edit: (r) => writeFileSync(join(r, 'scripts/verify-all.sh'), read(r, 'scripts/verify-all.sh').replaceAll(GATE, 'scripts/unrelated.mjs')) },
 ];
 
+function subRe(root, path, re, to) {
+  const file = join(root, path);
+  const text = readFileSync(file, 'utf8');
+  if (!re.test(text)) throw new Error(`negative control: ${path} does not match ${re}`);
+  writeFileSync(file, text.replace(re, to));
+}
 function sub(root, path, from, to) {
   const file = join(root, path);
   const text = readFileSync(file, 'utf8');
@@ -324,19 +382,128 @@ export function copyOf(root, id) {
 }
 
 /**
- * Run every control on its own copy: `{ name, refused, errors }`, refused when the gate drew the
- * refusal the control names. The untouched copy must verify clean first.
+ * Run every control that applies to `id` on its own copy: `{ name, refused, errors }`, refused when
+ * the gate drew the refusal the control names. The untouched copy must verify clean first. A
+ * `global` control (the rule itself) is run once, by the caller, on the first package.
  */
-export function negativeControls(root, id) {
+export function negativeControls(root, id, { global = true } = {}) {
   const baseline = copyOf(root, id);
   const base = verify(baseline);
   rmSync(baseline, { recursive: true, force: true });
-  const out = [{ name: 'the untouched copy verifies clean', refused: base.length === 0, errors: base }];
+  const out = [{ name: `${id}: the untouched copy verifies clean`, refused: base.length === 0, errors: base }];
+  const d = controlData(root, id);
   for (const c of CONTROLS) {
+    if ((c.applies && !c.applies(d)) || (c.global && !global)) continue;
     const tmp = copyOf(root, id);
     let errors;
-    try { c.edit(tmp, id); errors = verify(tmp); } catch (e) { errors = [`control failed to apply: ${e.message}`]; } finally { rmSync(tmp, { recursive: true, force: true }); }
-    out.push({ name: c.name, refused: errors.some((m) => c.refuses.test(m)), errors });
+    try { c.edit(tmp, id, d); errors = verify(tmp); } catch (e) { errors = [`control failed to apply: ${e.message}`]; } finally { rmSync(tmp, { recursive: true, force: true }); }
+    out.push({ name: `${id}: ${c.name}`, refused: errors.some((m) => c.refuses(d).test(m)), errors });
   }
   return out;
+}
+
+// ---- the discovered registry modules --------------------------------------------------------
+
+export const MODULES_FILE = 'src/contract/modules.generated.mjs';
+const NOT_MODULES = new Set(['registry.mjs', 'modules.generated.mjs']);
+
+/** The per-algorithm registry modules: src/contract/<id>.mjs, found by path, in code-unit order. */
+export function registryModules(root) {
+  const dir = join(root, 'src/contract');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => f.endsWith('.mjs') && !f.endsWith('.d.mts') && !NOT_MODULES.has(f) && !f.startsWith('_')).sort();
+}
+
+/** The text of src/contract/modules.generated.mjs for `root`: derived, never edited. */
+export function modulesSource(root) {
+  const files = registryModules(root);
+  const names = files.map((f, i) => ({ f, n: `m${i}` }));
+  return [
+    '// Derived by scripts/contract.mjs (npm run contract): every src/contract/<id>.mjs, in code-unit order.',
+    '// Never edited; a stale copy is refused (rule project.algorithm-contract).',
+    ...names.map(({ f, n }) => `import * as ${n} from './${f}';`),
+    '',
+    `export const MODULES = { ${names.map(({ f, n }) => `'${f}': ${n}`).join(', ')} };`,
+    '',
+  ].join('\n');
+}
+
+/** null when the committed modules file matches the files beside it, else why not. */
+export function modulesError(root) {
+  if (!has(root, MODULES_FILE)) return `${MODULES_FILE} is missing; run npm run contract`;
+  return read(root, MODULES_FILE) === modulesSource(root) ? null : `${MODULES_FILE} is stale (a src/contract/<id>.mjs was added or removed); run npm run contract`;
+}
+
+/**
+ * The browser walk of a package, from its own contract (never from literals): `walk` as declared,
+ * and the first exercise that rewrites check() as the lying variant.
+ */
+export function walkPlan(root, id) {
+  const fm = parseYaml(splitFrontMatter(read(root, `${ENTRIES}/${id}.md`)).head);
+  const walk = fm.contract?.walk ?? null;
+  const touchesCheck = (e) => (e.mutations ?? []).some((m) => /\bfn check\(/.test(m.find) || /\bfn check\(/.test(m.replace));
+  const lie = (fm.pedagogy?.exercises ?? []).find(touchesCheck) ?? null;
+  return { walk, lie };
+}
+
+// ---- Lean maturity (ADR 0032) ---------------------------------------------------------------
+
+export const LEAN_LEVELS = ['none', 'definition', 'compiled-properties', 'output-correspondence', 'implementation-correspondence'];
+const leanName = (id) => id.replace(/-/g, '_');
+const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(c.input?.[k] ?? c.expect?.[k]));
+
+/** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
+export function caseTheoremsSource(id, ct, cases) {
+  const names = cases.map((c) => `case_${leanName(c.id)}`);
+  return [
+    `import algorithms.«${id}».algorithm`,
+    '',
+    '/-!',
+    `# ${ct.title}`,
+    '',
+    `Derived by scripts/contract.mjs (npm run contract) from algorithms/${id}/cases.json: never edited.`,
+    'Each reference case is stated to Lean and proved by the model\'s own correctness theorem.',
+    '',
+    'Proved (by `lake build`, with no `sorry`):',
+    ...cases.map((c, i) => `- \`${names[i]}\`: ${fill(ct.statement, c)}`),
+    '',
+    'Not proved:',
+    '- That `algorithm.rhai` returns these values. The package tests compare the Rhai with the same',
+    '  cases.json; Lean states only that the model returns them. This is output correspondence on',
+    '  these cases, not a proof about the Rhai.',
+    '-/',
+    '',
+    `namespace ${ct.namespace}`,
+    '',
+    ...cases.flatMap((c, i) => [`theorem ${names[i]} : ${fill(ct.statement, c)} := ${ct.proof}`, '']),
+    `end ${ct.namespace}`,
+    '',
+  ].join('\n');
+}
+
+/**
+ * The Lean maturity a package earns, from what the files show: 1 none, 2 definition, 3 compiled
+ * properties (theorems, no sorry; the Lean gate compiles them in CI), 4 output correspondence on
+ * the stated reference cases, 5 implementation correspondence (a bridge theorem). Never a boolean.
+ */
+export function leanLevel({ text, relation, caseTheoremsFresh, caseCount }) {
+  const base = { evidence: 'file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)' };
+  if (text == null) return { level: 1, name: LEAN_LEVELS[0], ...base };
+  const proved = leanProved(text);
+  const hasTheorem = /^\s*(theorem|lemma)\s/m.test(text);
+  if (!proved || !hasTheorem) return { level: 2, name: LEAN_LEVELS[1], ...base };
+  if (relation === 'bridged') return { level: 5, name: LEAN_LEVELS[4], ...base };
+  if (caseTheoremsFresh && caseCount > 0) return { level: 4, name: LEAN_LEVELS[3], domain: `the ${caseCount} reference cases of cases.json`, ...base };
+  return { level: 3, name: LEAN_LEVELS[2], ...base };
+}
+
+/** Write the derived case-theorem file of `id` when its contract declares one; returns its path or null. */
+export function writeCaseTheorems(root, id) {
+  const fm = parseYaml(splitFrontMatter(read(root, `${ENTRIES}/${id}.md`)).head);
+  const ct = fm.contract?.formal?.case_theorems;
+  if (!ct || !has(root, `${ALGORITHMS}/${id}/${fm.contract.cases}`)) return null;
+  const cases = JSON.parse(read(root, `${ALGORITHMS}/${id}/${fm.contract.cases}`)).cases ?? [];
+  const path = `${ALGORITHMS}/${id}/${ct.file}`;
+  writeFileSync(join(root, path), caseTheoremsSource(id, ct, cases));
+  return path;
 }
