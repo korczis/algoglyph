@@ -16,6 +16,18 @@ const UNITS = ['kN', 's'];
 
 export async function auditFlowFiles({ p, base, where, fail, desktop, axe, cli, settled, says, pageDoc, select, closeAll, shown, rect, nodeCount }) {
   const scroll = () => p.evaluate(() => { const c = document.querySelector('[data-flow-canvas]'); return [c.scrollLeft, c.scrollTop]; });
+  // the page's link at rest: written 300 ms after a change, so two reads 400 ms apart must agree
+  // before a check compares a later read against it
+  const restingDoc = async () => {
+    let doc = JSON.stringify(await pageDoc(p));
+    for (let i = 0; i < 20; i++) {
+      await p.waitForTimeout(400);
+      const again = JSON.stringify(await pageDoc(p));
+      if (again === doc) return doc;
+      doc = again;
+    }
+    return doc;
+  };
   await p.goto(`${base}#/flow?preset=table`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
   if (!(await settled(p))) { fail(where, 'the table example did not settle'); return; }
@@ -60,7 +72,7 @@ export async function auditFlowFiles({ p, base, where, fail, desktop, axe, cli, 
   if (!(await says(p, new RegExp(`^Saved ${sorted.n} rows as export\\.csv on this device\\.$`)))) fail(where, `saving said: ${await p.textContent('[data-flow-status]')}`);
 
   // ---- a graph document over 64 KB is refused unread, and nothing changes --------------------------
-  const before = JSON.stringify(await pageDoc(p));
+  const before = await restingDoc();
   await p.setInputFiles('#flow-import', { name: 'huge.json', mimeType: 'application/json', buffer: Buffer.alloc(64 * 1024 + 1, ' ') });
   if (!(await says(p, /^Refused: the document is over 64 KB and was not read\.$/))) fail(where, `an oversized import said: ${await p.textContent('[data-flow-status]')}`);
   if (JSON.stringify(await pageDoc(p)) !== before) fail(where, 'an oversized import changed the graph');
@@ -117,7 +129,8 @@ export async function auditFlowFiles({ p, base, where, fail, desktop, axe, cli, 
   let oneDoc = await pageDoc(p);
   for (let i = 0; i < 40 && oneDoc?.nodes.length !== 1; i++) { await p.waitForTimeout(150); oneDoc = await pageDoc(p); }
   if (oneDoc?.nodes.length !== 1) { fail(where, `the page's link never held the imported one-node graph: ${JSON.stringify(oneDoc?.nodes.map((n) => n.id))}`); return; }
-  const docBefore = JSON.stringify(oneDoc);
+  const docBefore = await restingDoc();
+  if (JSON.parse(docBefore)?.nodes.length !== 1) { fail(where, 'the one-node graph did not stay one node'); return; }
   await p.mouse.move(bg[0], bg[1]);
   await p.mouse.down();
   await p.mouse.move(bg[0] - 100, bg[1] - 80, { steps: 4 });
