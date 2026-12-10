@@ -7,6 +7,9 @@
 //   case 1  the kernel's reference map                       (committed fixture)
 //   case 2  the same map with its only gap moved from y=2 to y=12: the path and cost must change
 //   case 3  a 65-wide grid, beyond the contract's limit: both must refuse (limit_exceeded)
+// Then every certified tool (scripts/lib/mcp-certificates.mjs, ADR 0026) answers CERT_SEEDS seeded
+// requests through both transports: each answer must pass its certificate, and the two must be
+// byte-equal.
 // The two transports must also answer byte-equal. A plain HTTP POST to the static server, outside
 // the browser, must NOT be answered: GitHub Pages has no MCP backend, only the worker does.
 // Exit 1 on any finding.
@@ -18,6 +21,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { chromium } from 'playwright-core';
+import { CERTIFIED } from './lib/mcp-certificates.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i < 0 ? dflt : args[i + 1]; };
@@ -34,6 +38,8 @@ const cases = {
   changed: { ...ref, detail: 'summary', grid: { ...ref.grid, walls: moved } },
   invalid: { ...ref, detail: 'summary', grid: { ...ref.grid, width: 65 } },
 };
+const CERT_SEEDS = 30;
+const certReqs = Object.fromEntries(Object.entries(CERTIFIED).map(([t, c]) => [t, Array.from({ length: CERT_SEEDS }, (_, i) => c.gen(i + 1))]));
 const findings = [];
 const fail = (m) => findings.push(m);
 
@@ -78,6 +84,11 @@ await client.connect(new StdioClientTransport({ command: bin, args: ['capabiliti
 const { tools } = await client.listTools();
 const native = {};
 for (const [name, a] of Object.entries(cases)) native[name] = await client.callTool({ name: TOOL, arguments: a });
+const nativeCert = {};
+for (const [t, reqs] of Object.entries(certReqs)) {
+  nativeCert[t] = [];
+  for (const a of reqs) nativeCert[t].push(await client.callTool({ name: t, arguments: a }));
+}
 await client.close();
 
 // 2. browser: the page's service worker answers POST <base>/mcp
@@ -102,6 +113,14 @@ let id = 10;
 for (const [name, a] of Object.entries(cases)) {
   const r = await rpc({ jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: TOOL, arguments: a } });
   sw[name] = { status: r.status, result: JSON.parse(r.text).result };
+}
+const swCert = {};
+for (const [t, reqs] of Object.entries(certReqs)) {
+  swCert[t] = [];
+  for (const a of reqs) {
+    const r = await rpc({ jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: t, arguments: a } });
+    swCert[t].push(JSON.parse(r.text).result);
+  }
 }
 await browser.close();
 
@@ -129,6 +148,20 @@ for (const [who, r] of [['native', native.invalid], ['worker', sw.invalid.result
   const e = r?.isError ? JSON.parse(r.content[0].text).error : null;
   if (!e || e.code !== 'limit_exceeded') fail(`${who} invalid: not refused with limit_exceeded: ${JSON.stringify(r).slice(0, 200)}`);
 }
+const certified = {};
+for (const [t, reqs] of Object.entries(certReqs)) {
+  certified[t] = 0;
+  reqs.forEach((req, i) => {
+    const n = nativeCert[t][i], w = swCert[t][i];
+    for (const [who, r] of [['native', n], ['worker', w]]) {
+      if (!r || r.isError) { fail(`${who} ${t} seed ${i + 1}: refused ${r?.content?.[0]?.text ?? ''}`); return; }
+      const v = CERTIFIED[t].certify(req, JSON.parse(r.content[0].text));
+      if (!v.ok) fail(`${who} ${t} seed ${i + 1}: ${v.reasons.join('; ')}`);
+    }
+    if (n.content[0].text !== w.content[0].text) fail(`${t} seed ${i + 1}: worker and native differ`);
+    else certified[t]++;
+  });
+}
 if (plain.status >= 200 && plain.status < 300) fail(`a plain HTTP POST outside the browser was answered (${plain.status})`);
 if (errors.length) fail(`browser errors: ${errors.join(' | ')}`);
 
@@ -137,7 +170,7 @@ const summary = {
   cost: { valid: costs.valid, changed: costs.changed },
   oracle: { valid: bfs(cases.valid), changed: bfs(cases.changed) },
   refusal: { native: native.invalid.isError, worker: sw.invalid.result?.isError },
-  plain_post_outside_browser: plain.status, findings,
+  certified, plain_post_outside_browser: plain.status, findings,
 };
 if (out) {
   mkdirSync(out, { recursive: true });

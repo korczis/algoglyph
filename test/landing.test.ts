@@ -8,7 +8,8 @@ import { CapabilityHost } from '../src/core/capability-host';
 import { moveCard, share, wingCards, wingHref, type WingEntry } from '../src/landing/wings';
 import { columnsOf } from '../src/ui/wing-gallery';
 import { DEMO_TOOL, demo, serde } from '../src/landing/demo';
-import { built, proofCards, REPO } from '../src/landing/proof';
+import { built, CERTIFIED_RULE, proofCards, REPO } from '../src/landing/proof';
+import { CERTIFIED, UNCERTIFIED } from '../scripts/lib/mcp-certificates.mjs';
 
 const fixture = (path: string) => JSON.parse(readFileSync(`crates/algoglyph-kernels/fixtures/${path}`, 'utf8'));
 
@@ -100,9 +101,10 @@ describe('the proof', () => {
     const rev = 'a'.repeat(40);
     // made-up inputs: the cards carry whatever the catalogue and the build give them
     const [capabilities, live, labs, tests] = [3, 5, 7, 11];
-    const cards = proofCards({ capabilities, live, labs, tests, revision: rev, toolsHref: './capabilities.json' });
+    const cards = proofCards({ capabilities, live, labs, tests, revision: rev, toolsHref: './capabilities.json', certified: { certified: 2, candidates: 13 } });
     expect(cards.map((c) => [c.key, c.value, c.href])).toEqual([
       ['tools', String(capabilities), './capabilities.json'],
+      ['certified', '2', CERTIFIED_RULE],
       ['live', String(live), '#/collection?status=live'],
       ['labs', String(labs), '#/collection?status=all'],
       ['tests', String(tests), `${REPO}/tree/main/test`],
@@ -116,6 +118,13 @@ describe('the proof', () => {
     const b = built();
     expect(b.tests).toBeGreaterThan(0);
     expect(b.revision === null || /^[0-9a-f]{40}$/.test(b.revision)).toBe(true);
+    // the certified card counts what scripts/lib/mcp-certificates.mjs holds (ADR 0026)
+    expect(b.certified).toEqual({ certified: Object.keys(CERTIFIED).length,
+      candidates: Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length });
+    // made-up catalogue inputs: only the certified card's text is under test here
+    const [capabilities, live, labs] = [3, 5, 7];
+    expect(proofCards({ capabilities, live, labs, tests: null, revision: null, toolsHref: 'x', certified: b.certified })[1].detail)
+      .toBe(`every answer checked by a proof certificate on every commit; ${b.certified!.candidates} more tools have one named`);
   });
 });
 
