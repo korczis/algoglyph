@@ -45,16 +45,6 @@
           "dimension": "lean",
           "status": "missing",
           "why": null
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
         }
       ]
     },
@@ -132,19 +122,8 @@
     },
     {
       "id": "binary-search",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "breadth-first-search",
@@ -446,19 +425,8 @@
     },
     {
       "id": "euclid-gcd",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "exchange-sort",
@@ -887,16 +855,6 @@
       "blockers": [
         {
           "dimension": "lean",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "doc-cs",
           "status": "missing",
           "why": null
         }

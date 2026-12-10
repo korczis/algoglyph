@@ -11,6 +11,7 @@ import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
+import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
@@ -59,7 +60,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(), catalogue(), contracts(), pacing(), webmcp(), revision(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
-    sources({ revision: gitRevision }), offline({ revision: gitRevision }),
+    sources({ revision: gitRevision }), offline({ revision: gitRevision }), sourceMaps(),
   ],
   // the same commit inside the bundle: a workflow link's reference names the build that made it
   // (src/flow/build.ts); the number of test files for the home page's proof (src/landing/proof.ts)
@@ -69,6 +70,8 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // maps for the line-coverage gate, written outside dist by sourceMaps() (scripts/coverage.mjs)
+    sourcemap: 'hidden',
     chunkSizeWarningLimit: 1600,
   },
   // the workflow's Web Worker (src/workflow/worker.ts) loads the wasm with a top-level await

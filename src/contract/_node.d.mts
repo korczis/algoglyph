@@ -1,12 +1,13 @@
 export const NODE_SCHEMA: string;
 export const GRAPH_SCHEMA: string;
 export const canonical: (v: unknown) => string;
-export const nodeDescriptor: (cap: any, contract: any) => any;
+export const sha: (s: string) => Promise<string>;
+export const nodeDescriptor: (cap: any, contract: any) => Promise<any>;
 export const serialize: (doc: unknown) => string;
-export const parse: (text: string) => any;
-export const graph: (nodes: any[], edges: any[]) => any;
+export const parse: (text: string) => Promise<any>;
+export const graph: (nodes: any[], edges: any[]) => Promise<any>;
 export const checkGraph: (g: any, descriptors: Record<string, any>) => string[];
 export const order: (g: any) => string[] | null;
 export const runGraph: (g: any, descriptors: Record<string, any>, invoke: (capability: string, input: any) => Promise<any>) => Promise<Record<string, any>>;
 export const encodeGraph: (g: any) => string;
-export const decodeGraph: (code: string) => any;
+export const decodeGraph: (code: string) => Promise<any>;

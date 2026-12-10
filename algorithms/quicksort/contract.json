@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "quicksort",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -19,6 +19,7 @@
         "sorted-is-ascending",
         "sorted-is-permutation",
         "agrees-with-reference-sort",
+        "agrees-with-counting-sort",
         "partition-rows-consistent",
         "comparisons-within-worst-case"
       ],
@@ -121,9 +122,9 @@
     },
     "complexity": "1.39 n lg n compares on average, n²/2 worst case"
   },
-  "declarations_digest": "sha256:715090dff9808519cf413627e9a3309504cfe1ade5ae83867a6c878d8aba80e4",
+  "declarations_digest": "sha256:f4480f68b0325148050a9542e584a0b7e6b59e7d4ad5b9e3ac98dfb3ea5ce82e",
   "sources": {
-    "entry": "sha256:e63ba6ac8c4820e12b8135450e5a2328d963ad1ff3004f0de1a8ceb48a0d94af",
+    "entry": "sha256:b15702650662f44c2cb1994cc84c95b348fd73485a73207c0623099ee8d03311",
     "rhai": "sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e",
     "cases": "sha256:272e65aa6fbd580987ccb5780c2cd8e68fecd6e47a8ba57934595f7949bfd86f",
     "readme": "sha256:3d0f6d9b5d82d237c4b749e3e7ba0e0d5078582641ae38bbfb066be4c6b40617",
@@ -147,6 +148,7 @@
       "sorted-is-ascending",
       "sorted-is-permutation",
       "agrees-with-reference-sort",
+      "agrees-with-counting-sort",
       "partition-rows-consistent",
       "comparisons-within-worst-case"
     ],
@@ -174,7 +176,11 @@
     {
       "version": 1,
       "digest": "sha256:715090dff9808519cf413627e9a3309504cfe1ade5ae83867a6c878d8aba80e4"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:f4480f68b0325148050a9542e584a0b7e6b59e7d4ad5b9e3ac98dfb3ea5ce82e"
     }
   ],
-  "digest": "sha256:6984286ba9a68066d70c98a5b08c8838de6a39bbbef05e141e1a54e8bd2df2c7"
+  "digest": "sha256:8f041f5729a652ccd8755e41073d2debf338ea61e4955514d267486dd375bc6f"
 }

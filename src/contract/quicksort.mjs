@@ -2,7 +2,7 @@
 // algorithms/quicksort/algorithm.rhai. A reference sort and a multiset count, written apart from
 // the package; the partition rows are checked for consistency with the sorted output and the
 // documented worst-case bound. Discovered by src/contract/modules.generated.mjs.
-import { eventError, judgeWith } from './_judge.mjs';
+import { eventError, judgeAsyncWith, judgeWith } from './_judge.mjs';
 
 export const MAX_KEYS = 512;
 const isInt = (v) => typeof v === 'number' && Number.isInteger(v);
@@ -94,10 +94,30 @@ export const PROPERTIES = {
   },
 };
 
+/** counting-sort's request for a list of keys: shifted to start at 0, or null when its range limit (1024) or length limit (4096) does not allow it. */
+const countingRequest = (keys) => {
+  if (!keys.length) return null;
+  const min = Math.min(...keys);
+  const range = Math.max(...keys) - min + 1;
+  return range > 1024 || keys.length > 4096 ? null : { range, keys: keys.map((k) => k - min) };
+};
+
+PROPERTIES['agrees-with-counting-sort'] = {
+  title: 'equal to what the counting-sort package returns, called through the same capability runtime (when its key range of 1024 allows)',
+  needs: { capability: 'algoglyph.counting-sort', request: (input) => countingRequest(input.keys) },
+  check(input, out, ref) {
+    const min = Math.min(...input.keys);
+    const want = ref.sorted.map((k) => k + min);
+    const at = want.findIndex((k, i) => k !== out.sorted?.[i]);
+    return at < 0 && out.sorted?.length === want.length ? null : `sorted[${at}] = ${out.sorted?.[at]}, counting-sort says ${want[at]}`;
+  },
+};
+
 export const ORACLES = {
   'quicksort-reference': {
     title: 'a reference sort, a multiset count and the partition rows, written apart from the package',
     judge: judgeWith(PROPERTIES),
+    judgeAsync: judgeAsyncWith(PROPERTIES),
     caseError(c) {
       const keys = c?.input?.keys;
       if (!Array.isArray(keys) || !keys.every(isInt) || keys.length > MAX_KEYS) return 'the case has no valid keys';

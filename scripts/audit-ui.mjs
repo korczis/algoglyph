@@ -44,6 +44,9 @@
 //     (src/core/thumbs.ts; counted, not timed)
 //   - every contracted algorithm's IDE panel (scripts/lib/audit-contract.mjs, ADR 0031): edit, run,
 //     live, step, the independent oracle, a stale result refused, the draft kept locally
+//   - every package with bilingual documents (scripts/lib/audit-i18n.mjs, rule
+//     project.bilingual-algorithm-docs): CS and EN rendered, the switch keeping the algorithm, the
+//     input, the mode, the step and the result, both languages in the URL and after a reload
 //   - every plate's code and docs (scripts/lib/audit-ide.mjs, ADR 0019): every Rhai package's plate
 //     and one plate per wing, their code-and-docs bar against the build's record (an MCP link per
 //     tool, or "Not callable via MCP yet"), the docs rendered, the IDE's files highlighted with the
@@ -79,12 +82,14 @@ import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
+import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
 import { auditCinerama } from './lib/audit-cinerama.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
+import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -96,10 +101,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -187,6 +192,8 @@ const log = (msg) => console.log(`audit-ui: ${msg}`);
 
 async function page(context, label) {
   const p = await context.newPage();
+  // AUDIT_COVERAGE=<dir>: the bytes of the site's scripts this page runs, for scripts/coverage.mjs
+  await cover(p);
   p.setDefaultTimeout(90000);
   p.on('console', (m) => {
     if (m.type() === 'error') fail(label, `console error: ${m.text()}`);
@@ -1472,6 +1479,9 @@ try {
       }
       if (section('contract') && first) {
         await auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+      }
+      if (section('i18n') && first) {
+        await auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
       }
       await context.close();
     }

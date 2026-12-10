@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { splitFrontMatter } from './catalogue.mjs';
+import { judge as judgeI18n } from './i18n.mjs';
 
 export const SCHEMA = 'algoglyph.inventory/v1';
 export const DIMENSIONS = ['catalogue', 'rhai', 'runtime-checker', 'contract', 'lean', 'tests', 'pedagogy',
@@ -72,7 +73,10 @@ export function inventory(root) {
     const named = tests.filter((t) => t.startsWith(`${id}.`) || t.startsWith(`${id}-`));
     const lean = pkg && has(root, `${base}/algorithm.lean`) ? leanStructure(read(root, `${base}/algorithm.lean`)) : null;
     const contractJson = pkg && has(root, `${base}/contract.json`);
-    const locale = (l) => (pkg && has(root, `${base}/i18n/${l}.md`) ? d('real', `${base}/i18n/${l}.md`)
+    // a locale is real only when the bilingual gate (scripts/i18n.mjs) judges the whole package: complete, fresh, links and examples real
+    const i18n = pkg && has(root, `${base}/i18n`) ? judgeI18n(root, id).errors : null;
+    const locale = (l) => (pkg && has(root, `${base}/i18n/${l}.md`)
+      ? (i18n.length ? d('partial', `${base}/i18n/${l}.md exists; the gate refuses the package: ${i18n[0].code} ${i18n[0].where}`) : d('real', `${base}/i18n/${l}.md, judged complete and fresh by scripts/i18n.mjs`))
       : e?.locales.includes(l) ? d('partial', 'front matter names the locale; no package file') : d('missing'));
     const klass = pkg ? 'package' : e?.status === 'live' ? 'legacy-live' : 'legacy-planned';
     const dim = {
@@ -90,6 +94,7 @@ export function inventory(root) {
             : lean.theorems ? d('real', `structure only: ${lean.theorems} theorem(s)${lean.bridged ? ', bridge theorem present' : ', model only'}; compilation is the Lean gate's verdict`)
               : d('partial', 'definitions only, no theorem'),
       tests: named.length ? d('real', `named test files: ${named.length}`)
+        : pkg && e?.hasContract && has(root, 'test/contract-packages.test.ts') ? d('real', 'test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()')
         : pkg ? d('partial', 'covered only by the generic package tests') : e?.status === 'planned' ? d('n/a', 'planned entry') : d('missing'),
       pedagogy: e?.hasPedagogy ? d(e.exercises ? 'real' : 'partial', e.exercises ? 'objectives and exercises' : 'no exercises') : (e?.status === 'planned' ? d('n/a', 'planned entry') : d('missing')),
       'doc-en': pkg && has(root, `${base}/README.md`) ? d('real', 'derived README (English)') : e?.body.trim() && e.status === 'live' ? d('partial', 'entry body only') : e?.status === 'planned' ? d('n/a', 'planned entry') : d('missing'),

@@ -51,8 +51,8 @@
           "n/a": 0
         },
         "tests": {
-          "real": 4,
-          "partial": 31,
+          "real": 8,
+          "partial": 27,
           "missing": 0,
           "n/a": 0
         },
@@ -69,9 +69,9 @@
           "n/a": 0
         },
         "doc-cs": {
-          "real": 0,
+          "real": 4,
           "partial": 0,
-          "missing": 35,
+          "missing": 31,
           "n/a": 0
         },
         "trace": {
@@ -788,8 +788,8 @@
           "status": "missing"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
           "status": "real",
@@ -800,7 +800,8 @@
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/bayes-update/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
           "status": "real"
@@ -974,8 +975,8 @@
           "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
           "status": "real",
@@ -986,7 +987,8 @@
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/binary-search/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
           "status": "real"
@@ -1537,8 +1539,8 @@
           "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
           "status": "real",
@@ -1549,7 +1551,8 @@
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/euclid-gcd/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
           "status": "real"
@@ -2285,8 +2288,8 @@
           "status": "missing"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
           "status": "real",
@@ -2297,7 +2300,8 @@
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/quicksort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
           "status": "real"

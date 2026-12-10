@@ -2,7 +2,7 @@
 // the Rhai driver, the native commands and the IDE's state in the URL.
 import { describe, expect, it } from 'vitest';
 import {
-  ideQueryString, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands,
+  docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands,
 } from '../src/ide/model';
 import type { Provenance } from '../src/ide/sources';
 
@@ -76,9 +76,9 @@ describe('what the IDE says and runs', () => {
   });
 
   it('keeps the IDE\'s state in the URL and leaves defaults out', () => {
-    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '', shell: '', mode: 'run', step: 0, cmax: false });
+    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '', shell: '', mode: 'run', step: 0, cmax: false, lang: '' });
     const q = parseIdeQuery('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
-    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it', shell: 'light.max', mode: 'run', step: 0, cmax: false });
+    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it', shell: 'light.max', mode: 'run', step: 0, cmax: false, lang: '' });
     const c = parseIdeQuery('mode=step&step=3&cmax=1');
     expect(c).toMatchObject({ mode: 'step', step: 3, cmax: true });
     expect(ideQueryString(c)).toBe('mode=step&step=3&cmax=1');
@@ -87,5 +87,18 @@ describe('what the IDE says and runs', () => {
     expect(ideQueryString(parseIdeQuery('mode=live'))).toBe('mode=live');
     expect(ideQueryString(q)).toBe('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
     expect(ideQueryString(parseIdeQuery('theme=dark&view=preview'))).toBe('');
+  });
+
+  it('keeps the documents\' language in the URL beside the run state, and finds each language\'s document', () => {
+    const q = parseIdeQuery('lang=cs&mode=step&step=2');
+    expect(q).toMatchObject({ lang: 'cs', mode: 'step', step: 2 });
+    expect(ideQueryString(q)).toBe('mode=step&step=2&lang=cs');
+    expect(parseIdeQuery('lang=czech').lang).toBe('');
+    expect(parseIdeQuery('lang=<b>').lang).toBe('');
+    expect(docLang('algorithms/binary-search/i18n/README.cs.md')).toBe('cs');
+    expect(docLang('algorithms/binary-search/i18n/cs.md')).toBeNull();
+    expect(docLang('algorithms/binary-search/README.md')).toBeNull();
+    expect(localeDocs(['algorithms/x/README.md', 'algorithms/x/i18n/README.cs.md', 'algorithms/x/i18n/en.md', 'algorithms/x/i18n/README.en.md']))
+      .toEqual([{ lang: 'cs', path: 'algorithms/x/i18n/README.cs.md' }, { lang: 'en', path: 'algorithms/x/i18n/README.en.md' }]);
   });
 });

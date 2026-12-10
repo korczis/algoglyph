@@ -42,3 +42,36 @@ for (const id of contractedIds(ROOT) as string[]) {
     });
   });
 }
+
+describe('a cross-package oracle (quicksort judged also by counting-sort, ADR 0032)', () => {
+  const oracle = ORACLES['quicksort-reference'];
+  const props = ['agrees-with-counting-sort'];
+  const calls: [string, unknown][] = [];
+  const ctx = { invoke: async (cap: string, req: unknown) => { calls.push([cap, req]); return { sorted: [...(req as { keys: number[] }).keys].sort((a, b) => a - b) }; } };
+  it('calls the other capability with a request it can take, and accepts a correct sort', async () => {
+    calls.length = 0;
+    const v = await oracle.judgeAsync!({ keys: [3, -2, 3, 0] }, { sorted: [-2, 0, 3, 3] }, props, ctx);
+    expect(v).toEqual({ ok: true, violations: [] });
+    expect(calls).toEqual([['algoglyph.counting-sort', { range: 6, keys: [5, 0, 5, 2] }]]);
+  });
+  it('refuses a sort the other package contradicts', async () => {
+    const v = await oracle.judgeAsync!({ keys: [3, 1, 2] }, { sorted: [1, 3, 2] }, props, ctx);
+    expect(v.violations.map((x) => x.property)).toEqual(props);
+  });
+  it('is a violation, never a pass, with no runtime; the synchronous judge refuses to skip it', async () => {
+    expect((await oracle.judgeAsync!({ keys: [2, 1] }, { sorted: [1, 2] }, props)).violations[0].message).toMatch(/no capability runtime/);
+    expect(oracle.judge({ keys: [2, 1] }, { sorted: [1, 2] }, props).violations[0].message).toMatch(/judgeAsync/);
+  });
+  it('does not call when the key range exceeds counting-sort\'s limit, or there are no keys', async () => {
+    calls.length = 0;
+    expect((await oracle.judgeAsync!({ keys: [0, 5000] }, { sorted: [0, 5000] }, props, ctx)).ok).toBe(true);
+    expect((await oracle.judgeAsync!({ keys: [] }, { sorted: [] }, props, ctx)).ok).toBe(true);
+    expect(calls).toEqual([]);
+  });
+  it('really calls the counting-sort package on the lab runtime and agrees', async () => {
+    const contract = JSON.parse(text('algorithms/quicksort/contract.json')) as Contract;
+    const e = await evaluate(lab, contract, text('algorithms/quicksort/algorithm.rhai'), { keys: [9, -4, 9, 0, 7, -4] });
+    expect(e.verdict).toEqual({ ok: true, violations: [] });
+    expect(contract.registry.properties).toContain('agrees-with-counting-sort');
+  });
+});

@@ -80,8 +80,10 @@ describe('the contracts in the build', () => {
     expect(files['contracts/binary-search.json']).toBe(readFileSync(resolve(ROOT, 'algorithms/binary-search/contract.json'), 'utf8'));
     const index = JSON.parse(files['contracts/index.json']);
     expect(index.schema).toBe(INDEX_SCHEMA);
-    expect(index.contracts[0]).toMatchObject({ id: 'binary-search', epistemics: 'model-only', file: 'contracts/binary-search.json' });
-    expect(index.contracts[0].digest).toBe(JSON.parse(files['contracts/binary-search.json']).digest);
+    const bs = index.contracts.find((c: { id: string }) => c.id === 'binary-search');
+    expect(bs).toMatchObject({ id: 'binary-search', epistemics: 'model-only', file: 'contracts/binary-search.json' });
+    expect(index.contracts.map((c: { id: string }) => c.id)).toEqual(contractedIds(ROOT));
+    expect(bs.digest).toBe(JSON.parse(files['contracts/binary-search.json']).digest);
     expect(Object.keys(contractFiles('/nonexistent'))).toEqual(['contracts/index.json']);
   });
 });

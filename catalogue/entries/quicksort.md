@@ -49,7 +49,7 @@ pedagogy:
   questions:
     - Why does sorting the smaller side first keep the stack small?
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -59,6 +59,7 @@ contract:
   - sorted-is-ascending
   - sorted-is-permutation
   - agrees-with-reference-sort
+  - agrees-with-counting-sort
   - partition-rows-consistent
   - comparisons-within-worst-case
   trace:

@@ -349,6 +349,14 @@ export function buildManifest(input: ManifestInput): Built {
       ? repoFile(readme, 'hand-written', 'docs', 'the README beside the plate\'s Rhai package')
       : repoFile(`catalogue/entries/${e.id}.md`, 'hand-written', 'docs', 'the plate\'s catalogue entry');
     push(docs);
+    // the package's bilingual documents (scripts/i18n.mjs, rule project.bilingual-algorithm-docs):
+    // each locale's derived page and the authored file it is rendered from, found by path
+    for (const f of rhaiPath ? tree.list(`${dirOf(rhaiPath)}/i18n`).filter((x) => /\/i18n\/(README\.)?[a-z]{2}\.md$/.test(x)).sort() : []) {
+      const loc = /([a-z]{2})\.md$/.exec(f)![1];
+      push(repoFile(f, 'hand-written', 'docs', f.includes('/README.')
+        ? `the ${loc} documentation, rendered from the package's locale-neutral model`
+        : `the ${loc} text the bilingual documentation is rendered from`));
+    }
     push(repoFile(`catalogue/entries/${e.id}.md`, 'hand-written', 'entry', 'the plate\'s catalogue entry'));
     if (rhaiPath) push(repoFile(rhaiPath, 'hand-written', 'rhai', `the Rhai package capabilities.json records for ${e.id}`));
 

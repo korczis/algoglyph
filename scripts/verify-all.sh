@@ -19,6 +19,10 @@ step "algorithm inventory and migration ledger (derived, fresh; planted defects 
 node scripts/inventory.mjs
 node scripts/inventory.mjs --negative-control
 
+step "bilingual docs (CS/EN complete, fingerprints fresh, links and examples real, derived pages current; planted defects refused)"
+node scripts/i18n.mjs
+node scripts/i18n.mjs --self-test
+
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 
@@ -66,7 +70,10 @@ else
   # Playwright's own Chromium unless AUDIT_CHANNEL names another; the install is a no-op once
   # this playwright-core's revision is in the user cache, and installs nothing system-wide.
   [ -n "${AUDIT_CHANNEL:-}" ] || npx playwright-core install chromium
-  node scripts/audit-ui.mjs
+  rm -rf coverage/v8
+  AUDIT_COVERAGE=coverage/v8 node scripts/audit-ui.mjs
+  step "every changed line of src/ ran in the browser gate (scripts/coverage.mjs)"
+  node scripts/coverage.mjs --base "$(git merge-base origin/main HEAD)"
   step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"
   # Playwright's Chromium with --enable-features=WebMCP: Google Chrome needs the origin trial
   AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph

@@ -57,7 +57,10 @@ for (const id of contractedIds(ROOT)) {
     calls++;
     if (r.isError) { fail(`${id}/${c.id}: refused: ${r.content?.[0]?.text}`); continue; }
     const out = r.structuredContent;
-    const verdict = oracle.judge(c.input, out, contract.registry.properties);
+    // an oracle that calls another package does so through this same MCP server
+    const invoke = async (capability, request) => (await client.callTool({ name: capability.replaceAll('.', '_'), arguments: request })).structuredContent;
+    calls++;
+    const verdict = oracle.judgeAsync ? await oracle.judgeAsync(c.input, out, contract.registry.properties, { invoke }) : oracle.judge(c.input, out, contract.registry.properties);
     if (!verdict.ok) fail(`${id}/${c.id}: the oracle refuses the MCP answer: ${verdict.violations.map((v) => `${v.property}: ${v.message}`).join('; ')}`);
     const why = oracle.matchesCase(c, out);
     if (why) fail(`${id}/${c.id}: ${why}`);

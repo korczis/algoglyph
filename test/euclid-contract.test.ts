@@ -108,13 +108,13 @@ describe('the view and the Lean maturity', () => {
 });
 
 describe('the typed DAG node, derived', async () => {
-  const { nodeDescriptor, parse, serialize, graph, checkGraph, runGraph, encodeGraph, decodeGraph } = await import('../src/contract/_node.mjs');
+  const { sha, nodeDescriptor, parse, serialize, graph, checkGraph, runGraph, encodeGraph, decodeGraph } = await import('../src/contract/_node.mjs');
   const lab = testClient();
   const text = (p: string) => readFileSync(resolve(ROOT, p), 'utf8');
   const contract = JSON.parse(text('algorithms/euclid-gcd/contract.json')) as Contract;
   const source = text('algorithms/euclid-gcd/algorithm.rhai');
   const cap = JSON.parse(text('public/capabilities.json')).capabilities.find((c: { id: string }) => c.id === 'algoglyph.euclid-gcd');
-  const node = nodeDescriptor(cap, contract);
+  const node = await nodeDescriptor(cap, contract);
   const descriptors = { [node.type]: node };
   const invoke = async (capability: string, input: unknown) => {
     expect(capability).toBe('algoglyph.euclid-gcd');
@@ -130,29 +130,36 @@ describe('the typed DAG node, derived', async () => {
     expect(node.outputs.map((o: { port: string }) => o.port)).toEqual(['divisions', 'gcd', 'steps']);
     expect(node.verification).toMatchObject({ oracle: 'euclid-gcd-reference', relation_to_rhai: 'model-only', lean_level: 'output-correspondence' });
   });
-  it('round-trips through its canonical text, and refuses a doctored one', () => {
+  it('round-trips through its canonical text, and refuses a doctored one', async () => {
     const t = serialize(node);
-    expect(parse(t)).toEqual(node);
-    expect(serialize(parse(t))).toBe(t);
-    expect(() => parse(t.replace('"model-only"', '"bridged"'))).toThrow(/digest/);
+    expect(await parse(t)).toEqual(node);
+    expect(serialize(await parse(t))).toBe(t);
+    await expect(parse(t.replace('"model-only"', '"bridged"'))).rejects.toThrow(/digest/);
   });
-  it('type-checks composition: integer ports fit, a table does not, a double binding does not', () => {
+  it('type-checks composition: integer ports fit, a table does not, a double binding does not', async () => {
     const nodes = [{ id: 'n1', type: node.type, params: { a: 1071, b: 462 } }, { id: 'n2', type: node.type, params: { b: 15 } }];
-    expect(checkGraph(graph(nodes, [{ from: { node: 'n1', port: 'gcd' }, to: { node: 'n2', port: 'a' } }]), descriptors)).toEqual([]);
-    expect(checkGraph(graph(nodes, [{ from: { node: 'n1', port: 'steps' }, to: { node: 'n2', port: 'a' } }]), descriptors).join()).toMatch(/does not fit/);
-    expect(checkGraph(graph([{ id: 'n1', type: node.type, params: { a: 0, b: 1 } }], []), descriptors).join()).toMatch(/outside 1\.\.1000000000000/);
-    expect(checkGraph(graph([{ id: 'n2', type: node.type, params: { b: 15 } }], []), descriptors).join()).toMatch(/n2\.a has no value/);
-    expect(checkGraph(graph(nodes, [{ from: { node: 'n1', port: 'gcd' }, to: { node: 'n2', port: 'a' } }, { from: { node: 'n1', port: 'divisions' }, to: { node: 'n2', port: 'a' } }]), descriptors).join()).toMatch(/bound twice/);
+    expect(checkGraph(await graph(nodes, [{ from: { node: 'n1', port: 'gcd' }, to: { node: 'n2', port: 'a' } }]), descriptors)).toEqual([]);
+    expect(checkGraph(await graph(nodes, [{ from: { node: 'n1', port: 'steps' }, to: { node: 'n2', port: 'a' } }]), descriptors).join()).toMatch(/does not fit/);
+    expect(checkGraph(await graph([{ id: 'n1', type: node.type, params: { a: 0, b: 1 } }], []), descriptors).join()).toMatch(/outside 1\.\.1000000000000/);
+    expect(checkGraph(await graph([{ id: 'n2', type: node.type, params: { b: 15 } }], []), descriptors).join()).toMatch(/n2\.a has no value/);
+    expect(checkGraph(await graph(nodes, [{ from: { node: 'n1', port: 'gcd' }, to: { node: 'n2', port: 'a' } }, { from: { node: 'n1', port: 'divisions' }, to: { node: 'n2', port: 'a' } }]), descriptors).join()).toMatch(/bound twice/);
+  });
+  it('digests and codes are byte-identical to Node\'s crypto and Buffer (the browser uses Web Crypto and TextEncoder)', async () => {
+    const { createHash } = await import('node:crypto');
+    const text = serialize({ b: [1, 2], a: 'é—✓' });
+    expect(await sha(text)).toBe(`sha256:${createHash('sha256').update(text).digest('hex')}`);
+    const g = await graph([{ id: 'n1', type: node.type, params: { a: 1, b: 2 } }], []);
+    expect(encodeGraph(g)).toBe(Buffer.from(serialize(g), 'utf8').toString('base64url'));
   });
   it('executes upstream and downstream nodes on the real runtime, from a code that restores the graph', async () => {
-    const g = graph([{ id: 'n1', type: node.type, params: { a: 1071, b: 462 } }, { id: 'n2', type: node.type, params: { b: 15 } }],
+    const g = await graph([{ id: 'n1', type: node.type, params: { a: 1071, b: 462 } }, { id: 'n2', type: node.type, params: { b: 15 } }],
       [{ from: { node: 'n1', port: 'gcd' }, to: { node: 'n2', port: 'a' } }]);
-    const restored = decodeGraph(encodeGraph(g));
+    const restored = await decodeGraph(encodeGraph(g));
     expect(restored).toEqual(g);
     const out = await runGraph(restored, descriptors, invoke);
     expect(out.n1.gcd).toBe(21);
     expect(out.n2.gcd).toBe(3);
     expect(out.n2.steps[0]).toMatchObject({ a: 21, b: 15, q: 1, r: 6 });
-    expect(() => decodeGraph(encodeGraph(g).slice(0, -2))).toThrow();
+    await expect(decodeGraph(encodeGraph(g).slice(0, -2))).rejects.toThrow();
   });
 });

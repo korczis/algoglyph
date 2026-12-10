@@ -4,8 +4,8 @@
 // canonical serialization (sorted keys, no whitespace, a content digest) whose text round-trips
 // exactly, and a code that restores topology and parameters. Execution is by an `invoke` the caller
 // supplies, so every surface runs the one runtime. Underscore-prefixed: a helper, not a registry module.
-import { createHash } from 'node:crypto';
-
+// Browser-safe: Web Crypto (crypto.subtle) and TextEncoder only, so a digest is the same in Node and in
+// the page (test/euclid-contract.test.ts pins both). The digest functions are therefore async.
 export const NODE_SCHEMA = 'algoglyph.flow-node/v1';
 export const GRAPH_SCHEMA = 'algoglyph.flow-graph/v1';
 
@@ -15,12 +15,24 @@ export function canonical(v) {
   if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;
   return JSON.stringify(v);
 }
-const sha = (s) => `sha256:${createHash('sha256').update(s).digest('hex')}`;
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+/** sha256 of the UTF-8 text, as `sha256:<hex>`, by Web Crypto. */
+export const sha = async (s) => `sha256:${hex(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))}`;
+const b64url = (text) => {
+  let bin = '';
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const unb64url = (code) => {
+  const pad = code.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(pad + '='.repeat((4 - (pad.length % 4)) % 4));
+  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+};
 
 const portType = (p) => (Array.isArray(p?.type) ? p.type.join('|') : p?.type ?? 'any');
 
 /** The descriptor of one algorithm's node, from its capability entry and compiled contract. */
-export function nodeDescriptor(cap, contract) {
+export async function nodeDescriptor(cap, contract) {
   const inProps = cap.input_schema?.properties ?? {};
   const outProps = cap.output_schema?.properties ?? {};
   const body = {
@@ -44,24 +56,24 @@ export function nodeDescriptor(cap, contract) {
       lean_level: contract.epistemics.lean_level?.name ?? null,
     },
   };
-  return { ...body, digest: sha(canonical(body)) };
+  return { ...body, digest: await sha(canonical(body)) };
 }
 
 /** Canonical text of a descriptor or graph, and its parse: refused when the digest does not hold. */
 export const serialize = (doc) => canonical(doc);
-export function parse(text) {
+export async function parse(text) {
   const doc = JSON.parse(text);
   const { digest, ...body } = doc;
-  if (doc.schema === NODE_SCHEMA && digest !== sha(canonical(body))) throw new Error('node descriptor digest does not match its content');
+  if (doc.schema === NODE_SCHEMA && digest !== await sha(canonical(body))) throw new Error('node descriptor digest does not match its content');
   if (doc.schema !== NODE_SCHEMA && doc.schema !== GRAPH_SCHEMA) throw new Error(`unknown schema ${doc.schema}`);
   if (canonical(doc) !== text) throw new Error('text is not in canonical form');
   return doc;
 }
 
 /** A graph: nodes {id, type, params}, edges {from: {node, port}, to: {node, port}}. */
-export function graph(nodes, edges) {
+export async function graph(nodes, edges) {
   const body = { schema: GRAPH_SCHEMA, nodes, edges };
-  return { ...body, digest: sha(canonical(body)) };
+  return { ...body, digest: await sha(canonical(body)) };
 }
 
 /** The refusals of a graph against its descriptors (by node type); empty when it can run. */
@@ -135,12 +147,12 @@ export async function runGraph(g, descriptors, invoke) {
 }
 
 /** The code a link carries: base64url of the canonical graph. Restores topology and parameters exactly. */
-export const encodeGraph = (g) => Buffer.from(canonical(g), 'utf8').toString('base64url');
-export const decodeGraph = (code) => {
-  const text = Buffer.from(code, 'base64url').toString('utf8');
-  const g = parse(text);
+export const encodeGraph = (g) => b64url(canonical(g));
+export const decodeGraph = async (code) => {
+  const text = unb64url(code);
+  const g = await parse(text);
   if (g.schema !== GRAPH_SCHEMA) throw new Error('not a graph');
   const { digest, ...body } = g;
-  if (digest !== sha(canonical(body))) throw new Error('graph digest does not match its content');
+  if (digest !== await sha(canonical(body))) throw new Error('graph digest does not match its content');
   return g;
 };
