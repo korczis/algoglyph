@@ -197,7 +197,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 55,
+     "n": 56,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -207,7 +207,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 42,
+     "n": 44,
      "d": 1,
      "evidence": [
       "README.md",
@@ -396,7 +396,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 15778,
+     "n": 15813,
      "d": 65536,
      "evidence": [
       "test/budget/inference.test.ts"
@@ -470,7 +470,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 27832,
+     "n": 27867,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -557,7 +557,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 10,
+     "n": 13,
      "d": 1,
      "evidence": [
       "test/contract-audit.test.ts",
@@ -567,7 +567,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 3,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
@@ -615,7 +615,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 29022,
+     "n": 58799,
      "d": 65536,
      "evidence": [
       "test/budget/searching.test.ts"
@@ -690,7 +690,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 22491,
+     "n": 22526,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -1050,7 +1050,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 10940,
+     "n": 10975,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1209,7 +1209,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 10,
+     "n": 11,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -1267,7 +1267,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 13407,
+     "n": 13442,
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
@@ -1412,7 +1412,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 26334,
+     "n": 26369,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -1499,7 +1499,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 10,
+     "n": 11,
      "d": 1,
      "evidence": [
       "test/engine-array-marks.test.ts",
@@ -1557,7 +1557,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11787,
+     "n": 11822,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1630,7 +1630,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 14205,
+     "n": 14240,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1702,7 +1702,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11844,
+     "n": 11879,
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
@@ -1846,7 +1846,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11072,
+     "n": 11107,
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
@@ -1918,7 +1918,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 10771,
+     "n": 10806,
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
@@ -2077,7 +2077,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 30,
+     "n": 32,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -2135,7 +2135,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 12426,
+     "n": 12461,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2207,7 +2207,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 14408,
+     "n": 14443,
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
@@ -2565,7 +2565,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 9273,
+     "n": 9308,
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
@@ -2652,7 +2652,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 11,
+     "n": 12,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
@@ -2710,7 +2710,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 21770,
+     "n": 21805,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -2797,7 +2797,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 158,
+     "n": 161,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -2807,7 +2807,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 24,
+     "n": 28,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2866,21 +2866,22 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 5,
+     "n": 6,
      "d": 1,
      "evidence": [
+      "test/i18n.test.ts",
       "test/workflow.test.ts",
-      "crates/algoglyph-runtime/src/workflow.rs",
-      "crates/algoglyph-kernels/src/workflow/intent.rs"
+      "crates/algoglyph-runtime/src/workflow.rs"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 4,
      "d": 1,
      "evidence": [
       "README.md",
-      "docs/ARCHITECTURE.md"
+      "docs/ARCHITECTURE.md",
+      "algorithms/binary-search/i18n/cs.md"
      ]
     },
     "route": {
@@ -2934,7 +2935,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 126,
+     "n": 129,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -2944,7 +2945,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 36,
+     "n": 37,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3003,7 +3004,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 579,
+     "n": 582,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3013,7 +3014,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 88,
+     "n": 91,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3140,7 +3141,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 27,
+     "n": 28,
      "d": 1,
      "evidence": [
       "test/controls-grid-weights.test.ts",

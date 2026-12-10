@@ -18,6 +18,10 @@ step "algorithm contracts (registry ids, derived README, cases, Lean, contract.j
 node scripts/contract.mjs
 node scripts/contract.mjs --negative-control
 
+step "bilingual docs (CS/EN complete, fingerprints fresh, links and examples real, derived pages current; planted defects refused)"
+node scripts/i18n.mjs
+node scripts/i18n.mjs --self-test
+
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 

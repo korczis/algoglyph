@@ -7,17 +7,21 @@ description: The owner's UI doctrine (nothing moves by itself, nothing is distor
 statement: Run `node scripts/check-doctrine.mjs` and the doctrine section of the browser gate (`node scripts/audit-ui.mjs --only doctrine`) before merging a change to index.html, src/ or package.json; the change adds no auto-advancing content, no CSS 3D or perspective transform, no control under 24 px square, no unnamed control, no dead link and no second UI kit, and a known violation is a listed exemption naming the branch that removes it.
 status: active
 class: blocking
-depends_on: [fleet.ui-uses-flowbite-pro@1, project.ui-quality-gate@1]
+depends_on: [fleet.ui-uses-flowbite-pro@1, project.ui-quality-gate@1, project.nothing-moves-unprompted@1]
 tags: [ui, accessibility, doctrine, testing]
 ---
 
 # Rationale
 
+This rule measures what `project.nothing-moves-unprompted` states (ADR 0029) on every route the
+site links, not on the landing alone, and adds the checks that rule leaves to a reader: controls
+under 24 px anywhere, unnamed controls, dead links, one UI kit, component-variant ratchets.
+
 The landing carousel (the cinerama, ADR 0023) reached production although the doctrine forbids
 what it does. The review of 2026-12-10 (`.ai/repo/knowledge/curated/review-2026-12-10.md`) found
 why: a doctrine sentence with no measurement is only a reading.
 
-- (a) No rule covered auto-advancing content, CSS 3D on content, or a control smaller than a
+- (a) Before ADR 0029 no rule covered auto-advancing content, CSS 3D on content, or a control smaller than a
   finger. `project.ui-quality-gate` even required the curve ("screens turned on a curve") and
   its gate proved it: the gate tested the defect as a feature.
 - (b) `fleet.ui-uses-flowbite-pro` is verified by "a reviewer"; the owner-level verifier is skipped

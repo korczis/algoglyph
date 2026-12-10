@@ -1,0 +1,31 @@
+/** A checker's verdict: accepted, or the reasons it refused the answer. */
+export interface Verdict { ok: boolean; reasons: string[] }
+
+/** One tool whose answers are certified (ADR 0026). Requests and answers are the tool's JSON. */
+export interface CertifiedTool {
+  gen(seed: number): any;
+  certify(req: any, answer: any): Verdict;
+  predict(req: any, answer: any): boolean;
+  mutants(answer: any, req: any): Record<string, any>;
+}
+
+export const CERTIFIED: Record<string, CertifiedTool>;
+/** Every other served tool: a certificate candidate, or why its answers cannot be certified. */
+export const UNCERTIFIED: Record<string, { status: 'candidate'; certificate: string } | { status: 'none'; reason: string }>;
+export function classify(served: string[]): string[];
+/** The certificate every served sorting tool shares (derived from the manifest's summaries). */
+export const SORT_CERTIFICATE: string;
+export function sortingCandidates(capabilities: { id: string; summary: string }[]): Record<string, { status: 'candidate'; certificate: string }>;
+export function rng(seed: number): () => number;
+export function shuffle<T>(xs: readonly T[], r: () => number): T[];
+export function vertices(edges: { from: string; to: string }[]): string[];
+export function bellmanFord(edges: { from: string; to: string; cost: number }[], start: string): Map<string, number>;
+export function certifyShortestPath(req: any, answer: any): Verdict;
+export function predictDijkstra(req: any): { expansions: number; pushed: number; stale_skipped: number };
+export function randomShortestPath(seed: number): any;
+export function certifyTopologicalSort(req: any, answer: any): Verdict;
+export function predictTopologicalSort(req: any): { acyclic: boolean; cycle: number[]; order: number[] };
+export function randomDigraph(seed: number): { edges: [number, number][]; vertices: number };
+export function certifyGcd(req: any, answer: any): Verdict & { bezout?: [bigint, bigint] };
+export function lame(req: { a: number; b: number }, answer: { divisions: number }): boolean;
+export function randomPair(seed: number): { a: number; b: number };

@@ -145,7 +145,7 @@ evidence, and a column has a ceiling in \`config/coverage.yaml\` that may only f
 percentage: a cell either holds or is a gap. Latency is not stored here, because it depends on load;
 the browser gate measures it live.
 
-![coverage matrix](coverage.svg)
+![coverage matrix](capability-coverage.svg)
 
 Rows: ${rows.length} (of kind capability: ${rows.filter((r) => r.kind === 'capability').length}; of kind lab: ${rows.filter((r) => r.kind === 'lab').length}). Live plates: ${plates.live}, with a capability: ${plates.withCapability}.
 
@@ -171,7 +171,7 @@ const m = build();
 const outs = {
   'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])) }, null, 1)}\n`,
   'docs/CAPABILITY-COVERAGE.md': markdown(m),
-  'docs/coverage.svg': svg(m),
+  'docs/capability-coverage.svg': svg(m),
 };
 
 /** The columns whose gaps exceed their ceiling. */
