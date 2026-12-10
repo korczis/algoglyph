@@ -145,7 +145,11 @@ const kinds = {
   },
 };
 
-export function build() {
+/**
+ * The matrix. `derived: false` leaves out the derived facets (catalogue/facets.yaml `from:`), so the
+ * negative control can prove which landing cells the served-tools facet holds.
+ */
+export function build({ derived = true } = {}) {
   const { errors, model } = loadCatalogue(ROOT);
   if (errors.length) throw new Error(`the catalogue has ${errors.length} error(s)`);
   const capabilities = JSON.parse(read(join(ROOT, cfg.rows.find((r) => r.kind === 'capabilities').from))).capabilities;
@@ -153,7 +157,7 @@ export function build() {
   const ctx = {
     folders,
     corpora: corpora(),
-    inFacet: new Set(model.facets.flatMap((f) => f.entries)),
+    inFacet: new Set(model.facets.filter((f) => derived || !f.from).flatMap((f) => f.entries)),
     labsListed: /x-for="l in labs"/.test(read(join(ROOT, 'index.html'))),
     budgetTests: new Map(readdirSync(join(ROOT, 'test/budget')).filter((f) => f.endsWith('.test.ts'))
       .map((f) => [f.replace('.test.ts', ''), `test/budget/${f}`])),
@@ -264,6 +268,11 @@ function negativeControl(m) {
     expect(over(m.gaps, tight).includes(c), `a new gap in ${c} refused`, `a new gap in ${c} was not refused`);
   }
   expect(!over(m.gaps, Object.fromEntries(COLUMNS.map((k) => [k, { max: m.gaps[k].length }]))).length, 'the current matrix passes', 'the current matrix was refused');
+  // the derived facet (from: served-tools) is what holds the landing cells of the tools' entries
+  const bare = build({ derived: false });
+  expect(bare.gaps.landing.length > cfg.ceilings.landing.max,
+    `without the derived facets the landing column has ${bare.gaps.landing.length} gaps, past its ceiling ${cfg.ceilings.landing.max}`,
+    'the landing column holds its ceiling without the derived facets, so they hold nothing');
   const stale = markdown(m).replace('Capability coverage', 'Capability coverage (edited)');
   expect(stale !== markdown(m), 'an edited derived file is told apart', 'the staleness check cannot tell');
   // the algorithm folders: today's reasons pass, and each planted defect is refused

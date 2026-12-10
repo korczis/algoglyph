@@ -58,7 +58,7 @@ columns:
   landing:
     state: DEPLOYED
     source: { kind: facet }
-    holds: the entry is in a facet shown on the landing page, or the lab is listed by the home page
+    holds: "the entry is in a facet shown on the landing page (the derived try-mcp facet holds every live entry a served tool belongs to), or the lab is listed by the home page"
   perf:
     state: ENFORCED
     source: { kind: budget, bytes_max: 65536 }
@@ -90,5 +90,5 @@ ceilings:
   mcp: { max: 21, reason: "labs are browser-only: no lab is a registry capability yet (issue filed)" }
   api: { max: 21, reason: "labs have no JSON API: same cause as mcp" }
   perf: { max: 9, reason: "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite" }
-  landing: { max: 47, reason: "the facets shown on the landing hold few capabilities" }
+  landing: { max: 10, reason: "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate, and graph Dijkstra names no entry in its catalogue (its plate is linked only by a similar name, which the facet never reads)" }
   mcp-tool: { max: 63, reason: "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)" }
