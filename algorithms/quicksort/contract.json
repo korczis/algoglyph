@@ -1,0 +1,180 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "quicksort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "keys-are-integers-512",
+          "statement": "keys is a list of at most 512 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "quicksort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "partition-rows-consistent",
+        "comparisons-within-worst-case"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "partition-rows"
+      },
+      "formal": {
+        "relation_to_rhai": "none",
+        "scope": "There is no Lean file for quicksort; nothing here is formally proved. The Rhai is conformance-tested by the independent oracle and the reference cases."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[i] = v;",
+          "replace": "a[i] = v + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Partition",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Partition a subfile around a pivot and say where the pivot ends up.",
+        "Explain why a bad pivot makes the comparisons quadratic."
+      ],
+      "misconceptions": [
+        "Quicksort is always n log n; with this pivot rule sorted input is its worst case.",
+        "The pivot ends where it started; it is swapped into the place its rank gives, between the two sides.",
+        "Equal keys may be dropped or doubled by an exchange; the multiset of keys never changes."
+      ],
+      "exercises": [
+        {
+          "id": "lose-the-pivot",
+          "prompt": "Break the final placement so the pivot is written back changed, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              44,
+              75,
+              23,
+              43,
+              55,
+              12,
+              64,
+              77,
+              33,
+              18,
+              61,
+              50
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[i] = v;",
+              "replace": "a[i] = v + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken placement with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              44,
+              75,
+              23,
+              43,
+              55,
+              12,
+              64,
+              77,
+              33,
+              18,
+              61,
+              50
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[i] = v;",
+              "replace": "a[i] = v + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "1.39 n lg n compares on average, n²/2 worst case"
+  },
+  "declarations_digest": "sha256:715090dff9808519cf413627e9a3309504cfe1ade5ae83867a6c878d8aba80e4",
+  "sources": {
+    "entry": "sha256:e63ba6ac8c4820e12b8135450e5a2328d963ad1ff3004f0de1a8ceb48a0d94af",
+    "rhai": "sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e",
+    "cases": "sha256:272e65aa6fbd580987ccb5780c2cd8e68fecd6e47a8ba57934595f7949bfd86f",
+    "readme": "sha256:3d0f6d9b5d82d237c4b749e3e7ba0e0d5078582641ae38bbfb066be4c6b40617",
+    "lean": null
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:f4517fde550407b0bcb0482402d46a3043ed8002813a068e305558bf327a1850"
+    }
+  },
+  "registry": {
+    "validators": [
+      "keys-are-integers-512"
+    ],
+    "oracle": "quicksort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "partition-rows-consistent",
+      "comparisons-within-worst-case"
+    ],
+    "adapter": "partition-rows"
+  },
+  "evidence": {
+    "lean": null,
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 1,
+      "name": "none",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "none",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:715090dff9808519cf413627e9a3309504cfe1ade5ae83867a6c878d8aba80e4"
+    }
+  ],
+  "digest": "sha256:6984286ba9a68066d70c98a5b08c8838de6a39bbbef05e141e1a54e8bd2df2c7"
+}

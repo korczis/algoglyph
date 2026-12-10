@@ -377,7 +377,7 @@ function append(root, path, text) { writeFileSync(join(root, path), readFileSync
 export function copyOf(root, id) {
   const tmp = mkdtempSync(join(tmpdir(), 'contract-'));
   const put = (rel) => { mkdirSync(dirname(join(tmp, rel)), { recursive: true }); cpSync(join(root, rel), join(tmp, rel), { recursive: true }); };
-  for (const rel of [...COPY, `${ENTRIES}/${id}.md`, `${ALGORITHMS}/${id}`]) if (has(root, rel)) put(rel);
+  for (const rel of [...COPY, ...(has(root, RULE_FILE) ? enforcementClaims(read(root, RULE_FILE)) : []), `${ENTRIES}/${id}.md`, `${ALGORITHMS}/${id}`]) if (has(root, rel)) put(rel);
   return tmp;
 }
 
