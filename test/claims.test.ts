@@ -170,7 +170,7 @@ describe('the claims instrument', () => {
 
 describe('the claims schema', () => {
   const trees: string[] = [];
-  afterAll(() => { for (const t of trees) rmSync(t, { recursive: true, force: true }); });
+  afterAll(() => { for (const t of trees) rmSync(t, { recursive: true, force: true }); }, 60_000);
   /** Errors of a private copy of catalogue/ whose bootstrap-ci entry carries `claims` (YAML). */
   function errorsWith(claimsYaml: string): string[] {
     const root = mkdtempSync(join(tmpdir(), 'algoglyph-claims-'));
