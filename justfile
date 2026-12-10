@@ -59,8 +59,8 @@ doctrine *args:
 
 [group('gates')]
 [doc('The capability coverage matrix: tests, docs, route, UI, MCP, API and landing per capability and lab (--check, --negative-control)')]
-coverage *args:
-    npm run coverage -- "$@"
+capability-matrix *args:
+    npm run capability-matrix -- "$@"
 
 [group('gates')]
 [doc('The Lean 4 proofs (algorithms/*/algorithm.lean, pinned by lean-toolchain): build and axiom audit by default; check (pin, scan, headers; no build), control (a planted sorry, an unlisted open goal and a proved listed goal must be refused); open goals: config/lean-open-goals.yaml')]
@@ -73,6 +73,11 @@ lean mode='':
 [doc('Validate the catalogue; verbs: --check, stats, list, new <id> (see scripts/catalogue.mjs)')]
 catalogue *args:
     npm run catalogue -- "$@"
+
+[group('catalogue')]
+[doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], baseline, bench <id>, schema-doc')]
+algo *args:
+    npm run algo -- "$@"
 
 [group('catalogue')]
 [doc('The MC-*/IC-* plan derived from the planned entries; a dry run without --write')]
@@ -88,6 +93,11 @@ readme *args:
 [doc('The typed flow headless: nodes, coverage, check, run, kernel <id> on your data, serve (see scripts/flow.mjs)')]
 flow *args:
     npm run flow -- "$@"
+
+[group('catalogue')]
+[doc('Compile every algorithm contract into algorithms/<id>/contract.json (ADR 0031)')]
+contract *args:
+    npm run contract -- "$@"
 
 # ---- site ---------------------------------------------------------------------------------
 

@@ -5,7 +5,7 @@ kind: feature
 title: Which transport to build, decided by return on investment
 short_title: Transport investment
 headline: Send places, demands, modes and hubs; get every route ranked by ROI, the portfolio within budget, and why each mode won.
-summary: src/plates/transport-investment/invest.ts enumerates each demand's routes on a multimodal graph with the yen-k-shortest kernel on the graph engine, prices each as OpenTTD pays (income on the source-to-sink distance and total transit, the game's time factor including its asymptotic tail; each leg its own costs), keeps the best route by ROI and picks the budgeted portfolio with the knapsack-dp kernel on the grid engine; data.ts echoes the effective inputs.
+summary: algorithms/transport-investment/plate/invest.ts enumerates each demand's routes on a multimodal graph with the yen-k-shortest kernel on the graph engine, prices each as OpenTTD pays (income on the source-to-sink distance and total transit, the game's time factor including its asymptotic tail; each leg its own costs), keeps the best route by ROI and picks the budgeted portfolio with the knapsack-dp kernel on the grid engine; data.ts echoes the effective inputs.
 status: stable
 weight: 50
 domain: backend

@@ -24,12 +24,12 @@
 //     outcome; axe passes in the guess and the outcome states
 //   - Home and Collection (scripts/lib/audit-home.mjs): Home is the sidebar's first link and current
 //     at #/; Collection opens #/collection, every entry without the hero, and is then current
-//   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the cinerama
-//     (src/ui/cinerama.ts, scripts/lib/audit-cinerama.mjs) shows one live plate per wing as the
-//     catalogue derives it, every screen a link to its plate, the centre canvas animating, moves by
-//     buttons, dots and arrow keys, Enter opens, the full view fills the viewport and Escape leaves
-//     it, pauses, and stays still under reduced motion; the demo's answer is the fixture's text,
-//     the demo button opens its plate; the first wing's header cinerama is judged the same way
+//   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the wing
+//     gallery (src/ui/wing-gallery.ts, scripts/lib/audit-wing-gallery.mjs, ADR 0029) shows every
+//     wing as the catalogue derives it, moves nothing until the reader acts, runs a card on focus,
+//     pointer, Space or Run, moves between cards by arrows, opens a wing's full view whose address
+//     survives a reload and which Escape closes, and mounts paused under reduced motion; the
+//     demo's answer is the fixture's text, the demo button opens its plate
 //   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
 //     intents planned, run and exported, every shown node, binding and value equal to the export
 //     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
@@ -42,6 +42,8 @@
 //     raced, and full screen giving the canvas more room
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
+//   - every contracted algorithm's IDE panel (scripts/lib/audit-contract.mjs, ADR 0031): edit, run,
+//     live, step, the independent oracle, a stale result refused, the draft kept locally
 //   - every plate's code and docs (scripts/lib/audit-ide.mjs, ADR 0019): every Rhai package's plate
 //     and one plate per wing, their code-and-docs bar against the build's record (an MCP link per
 //     tool, or "Not callable via MCP yet"), the docs rendered, the IDE's files highlighted with the
@@ -76,13 +78,14 @@ import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditHome } from './lib/audit-home.mjs';
+import { auditContract } from './lib/audit-contract.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
-import { auditCinerama } from './lib/audit-cinerama.mjs';
 import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineControl } from './lib/audit-doctrine.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
+import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -94,10 +97,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,doctrine: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,doctrine: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'doctrine'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'doctrine'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -185,6 +188,8 @@ const log = (msg) => console.log(`audit-ui: ${msg}`);
 
 async function page(context, label) {
   const p = await context.newPage();
+  // AUDIT_COVERAGE=<dir>: the bytes of the site's scripts this page runs, for scripts/coverage.mjs
+  await cover(p);
   p.setDefaultTimeout(90000);
   p.on('console', (m) => {
     if (m.type() === 'error') fail(label, `console error: ${m.text()}`);
@@ -348,7 +353,7 @@ try {
       await p.goto(base, { waitUntil: 'load' });
       if (section('collection') && first) {
       if (PREVIEWS && desktop) {
-        // the carousel's hidden slides draw when they are shown: only the visible pictures count
+        // only the visible pictures count
         await p.waitForFunction(() => [...document.querySelectorAll('main [data-thumb]')]
           .filter((t) => t.checkVisibility()).map((t) => t.querySelector('img'))
           .every((i) => i?.getAttribute('src')?.startsWith('data:image')), null, { timeout: 300000, polling: 500 })
@@ -459,18 +464,6 @@ try {
         await p.waitForSelector('#browse-title');
         await overflow(p, where);
         if (i === 0) await axe(p, where);
-        // the first wing's header: its live plates as a cinerama, derived, live, linked and keyed
-        // (src/ui/cinerama.ts, scripts/lib/audit-cinerama.mjs), in every theme and width
-        if (i === 0) {
-          try {
-            const n = await auditCinerama({ p, kind: 'node', nodeKey: wing, model, where: `${where} cinerama`, fail, walk: false, width: w });
-            log(`${where}: the cinerama's ${n} live plates checked`);
-          } catch (e) {
-            fail(where, `cinerama stopped: ${e.message.split('\n')[0]}`);
-          }
-          await p.goto(`${base}#/c/${wing}`, { waitUntil: 'load' });
-          await p.waitForSelector('#browse-title');
-        }
         if (!proveThumbs) continue;
         const ids = live.filter((e) => e.path[0] === wing).map((e) => e.id);
         // thumbnails render one after another in a queue, so a card waits for every card ahead
@@ -1475,6 +1468,9 @@ try {
       }
       if (section('ide') && first) {
         await auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, sample: IDE_SAMPLE, rev: REV });
+      }
+      if (section('contract') && first) {
+        await auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
       }
       await context.close();
     }

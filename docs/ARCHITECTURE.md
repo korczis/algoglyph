@@ -296,19 +296,15 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 - **Hero.** The value proposition, a primary call to action that copies the install line
   (`installCard`, `src/mcp/card.ts`: derived from the URL the page was served from) and a
   secondary one that opens the plate of the capability the install's self-test runs.
-- **Cinerama** (`src/ui/cinerama.ts`, ADR 0023; slides derived by `src/landing/carousel.ts`). One
-  live plate per wing, in the wings' order, preferring one that computes with a capability, shown
-  as a wide, gently curved strip: the centre screen runs the plate's own code (one stage, mounted
-  once the strip settles, paused off screen and under reduced motion, destroyed on every move),
-  its neighbours (two a side on a wide strip, one on a phone) are turned on a concave curve and
-  show their thumbnails. Every screen is a link to `#/p/<id>`; the caption badges the wing with its
-  live/total fraction from the catalogue model and links the plate, its code (`#/ide/<id>`) and
-  each MCP tool that covers it (`#/mcp?tool=`), or says plainly that none does. Previous/next
-  buttons, a dot per slide, arrow keys, Enter opens the centre plate, a full view fills the
-  viewport and Escape leaves it, pause and play; it holds while pointed at, focused or full, and
-  it does not play for a reader who asked for reduced motion until they press play. The same
-  component heads every node's page (`#/c/<wing>`, `#/c/<wing>/<shelf>`) with the node's live
-  plates in catalogue order.
+- **Wing gallery** (`src/ui/wing-gallery.ts`, `src/ui/wing-viewer.ts`, ADR 0029; cards derived by
+  `src/landing/wings.ts`). A Flowbite card for every wing, all at once: its title (`#/c/<wing>`),
+  live/total count and progress bar from the catalogue model, and the picture of its featured plate
+  (one that computes with a capability, else the first live one; `#/p/<id>`). Nothing moves until the
+  reader acts: pointing at, focusing or pressing Run on a card mounts that plate on the stage
+  (one at a time, destroyed on leaving; paused under reduced motion). On the picture, arrows, Home
+  and End move between cards, Space runs or pauses it, "." steps it, Enter opens the plate. Expand
+  opens a modal `<dialog>` with the plate's controls and links, addressed as `#/?wing=<key>`
+  (reload reopens it, Escape closes it). Wing pages show their plate cards, not a strip.
 - **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
   Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
   is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
@@ -322,12 +318,12 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 
 `test/landing.test.ts` holds the modules (the demo's text against the WebAssembly runtime); the
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
-themes at both widths: the hero's copy, the cinerama (`scripts/lib/audit-cinerama.mjs`: slides
-equal to the catalogue's derivation, every screen a link to its plate, the centre canvas's pixels
-changing between frames, every control and key, the full view and Escape, a click opening the
-plate and nothing left running behind it), reduced motion, the demo's answer and the demo plate,
-with axe and overflow. The `wings` section judges the first wing's header cinerama the same way;
-`test/cinerama.test.ts` holds the strip's pure layout (which screens, how wide, the curve).
+themes at both widths: the hero's copy, the wing gallery (`scripts/lib/audit-wing-gallery.mjs`: the
+cards equal the catalogue's derivation and link where they say, nothing runs before an action,
+focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), reduced
+motion, the demo's answer and the demo plate. `test/landing.test.ts` holds the cards' derivation
+and the arrow-key maths; `test/ui-doctrine.test.ts` refuses a carousel, a repeating timer or a CSS
+perspective on page UI (rule `project.nothing-moves-unprompted`).
 Its `collection` section (`scripts/lib/audit-home.mjs`) clicks Home, the sidebar's first link and
 the current page at `#/`, then Collection, which opens `#/collection` with every entry and no
 hero, then Home again, and presses `G`.
@@ -603,6 +599,32 @@ the algorithm and theorems about it, under a header that lists what is proved an
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.
 
+### Algorithm contract
+
+ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authored once.
+
+- **Authored.** The catalogue entry's `contract` block and `pedagogy.exercises`
+  (`catalogue/schema/entry.yaml`, still `algoglyph.entry/v2`: the change is additive); the reference
+  cases in `algorithms/<id>/cases.json`. The README stays derived.
+- **Resolved.** `src/contract/registry.mjs` holds the validators, properties, oracles and trace
+  adapters; the schema's `registry` type refuses an id that is not there.
+- **Compiled.** `scripts/lib/contract.mjs` checks the package (`run()` present, README derived and
+  current, cases consistent with a linear scan, Lean free of `sorry`, bridge only with a theorem) and
+  writes `algorithms/<id>/contract.json`: declarations, source digests, registry ids, evidence, the
+  epistemic statement and a version history that makes each version immutable. The build emits it as
+  `contracts/<id>.json` and `contracts/index.json` (`scripts/lib/vite-contracts.mjs`), and the
+  read-only capability `algoglyph.contract` (`crates/algoglyph-runtime/src/contract.rs`) serves it
+  on every interface, MCP tool `algoglyph_contract` included.
+- **Judged.** `src/contract/run.ts` runs the edited Rhai in the lab module, applies the
+  preconditions, then the oracle, which is outside the script; the script's own `check()` is reported
+  as untrusted. The trace the script emits becomes frames through the adapter; nothing is synthesised.
+- **Shown.** `src/ide/contract-panel.ts` derives the panel: controls from `example()`, Run, Live
+  (debounced AST re-execution, not a JIT) and Step, the verdict by property, the epistemic status,
+  broken variants, reference cases, pedagogy and evidence; the draft is kept in `localStorage` only.
+- **Refused.** `node scripts/contract.mjs --negative-control` plants each defect on a copy;
+  `test/contract.test.ts` runs the broken variants through the real lab module;
+  `scripts/lib/audit-contract.mjs` drives the IDE in a real browser and its judge is itself tested.
+
 ### The terminal shell
 
 ADR 0024, rule `project.code-surfaces-use-the-shell`. Every code or Markdown surface of the page
@@ -663,7 +685,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 
 | Route | View |
 |-------|------|
-| `#/` | the home page: the hero, the carousel and the sections (the sidebar's first link, Home) |
+| `#/` | the home page: the hero, the wing gallery and the sections (the sidebar's first link, Home) |
 | `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
@@ -809,7 +831,11 @@ graph's edge, a log line is the runtime's trace. Below 1024 px the library and t
 drawers. Starred blocks are the reader's own list, kept in `localStorage` by `src/main.ts`
 (no file under `src/flow/` names a storage API). Its browser checks (`scripts/lib/audit-flow-studio.mjs`) compare the page with the
 command line: the library with `flow nodes`, the fields with each node's schema, and a parameter
-edit's R² with `flow run` of the page's own link.
+edit's R² with `flow run` of the page's own link; `scripts/lib/audit-flow-files.mjs` compares a
+CSV file's export with `flow run --side csv=<file>` and drives full screen (the Fullscreen API,
+and the maximised fallback where a browser has none), the refusals of oversized files and a
+canvas that cannot scroll; `scripts/lib/audit-flow-types.mjs` compares the Types tab (ref-06)
+with `flow nodes`, and a type schema and a refused connection's reason with `flow check`.
 
 ## Livebooks
 
@@ -963,7 +989,7 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
-| `project.capability-coverage` | `scripts/coverage-matrix.mjs --check` and `--negative-control`: one row per capability and lab, eight derived columns, a ceiling per column in `config/coverage.yaml`, `docs/COVERAGE.md` and `public/coverage.json` current | verify, CI |
+| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability and lab, eight derived columns, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current | verify, CI |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |

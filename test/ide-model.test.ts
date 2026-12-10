@@ -76,9 +76,15 @@ describe('what the IDE says and runs', () => {
   });
 
   it('keeps the IDE\'s state in the URL and leaves defaults out', () => {
-    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '', shell: '' });
+    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '', shell: '', mode: 'run', step: 0, cmax: false });
     const q = parseIdeQuery('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
-    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it', shell: 'light.max' });
+    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it', shell: 'light.max', mode: 'run', step: 0, cmax: false });
+    const c = parseIdeQuery('mode=step&step=3&cmax=1');
+    expect(c).toMatchObject({ mode: 'step', step: 3, cmax: true });
+    expect(ideQueryString(c)).toBe('mode=step&step=3&cmax=1');
+    expect(parseIdeQuery('mode=live').mode).toBe('live');
+    expect(parseIdeQuery('mode=bogus&step=x').mode).toBe('run');
+    expect(ideQueryString(parseIdeQuery('mode=live'))).toBe('mode=live');
     expect(ideQueryString(q)).toBe('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
     expect(ideQueryString(parseIdeQuery('theme=dark&view=preview'))).toBe('');
   });

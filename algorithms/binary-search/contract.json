@@ -1,0 +1,187 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "binary-search",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "keys-are-integers",
+          "statement": "keys is a list of at most 4096 integers and key an integer."
+        },
+        {
+          "id": "sorted-ascending",
+          "statement": "The keys are in ascending order; the discarded half is only provably empty then."
+        }
+      ],
+      "oracle": "binary-search-reference",
+      "properties": [
+        "found-index-holds-key",
+        "miss-is-real",
+        "agrees-with-linear-scan",
+        "probes-within-bound",
+        "trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "probe-interval"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves termination, a found index holds the key, a miss is real on ascending input and the probe bound, for its own model; nothing proves that algorithm.rhai computes that model."
+      },
+      "cases": "cases.json"
+    },
+    "pedagogy": {
+      "objectives": [
+        "Keep an interval that must hold the key and halve it by probing its middle.",
+        "See why at most ⌊lg n⌋ + 1 probes are needed, whether the key is found or not.",
+        "Read the probe map as the implicit balanced binary search tree."
+      ],
+      "misconceptions": [
+        "The middle is rounded up, or the interval keeps the probed element; either skips a key or never ends.",
+        "A miss costs fewer probes than a hit; it costs the full floor of lg n plus one on a path that never hits.",
+        "The keys may be in any order; the argument that half can be discarded needs them ascending."
+      ],
+      "exercises": [
+        {
+          "id": "skip-a-key",
+          "prompt": "Break the search so it steps over the probed element's right neighbour, then look up the neighbour and read which invariant the independent oracle names.",
+          "input": {
+            "keys": [
+              2,
+              3,
+              5,
+              7,
+              11,
+              13,
+              17,
+              19,
+              23,
+              29,
+              31,
+              37,
+              41,
+              43,
+              47
+            ],
+            "key": 23
+          },
+          "mutations": [
+            {
+              "find": "lo = mid + 1;",
+              "replace": "lo = mid + 2;"
+            }
+          ],
+          "violates": [
+            "miss-is-real",
+            "agrees-with-linear-scan",
+            "trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken search with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              2,
+              3,
+              5,
+              7,
+              11,
+              13,
+              17,
+              19,
+              23,
+              29,
+              31,
+              37,
+              41,
+              43,
+              47
+            ],
+            "key": 23
+          },
+          "mutations": [
+            {
+              "find": "lo = mid + 1;",
+              "replace": "lo = mid + 2;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "miss-is-real",
+            "agrees-with-linear-scan",
+            "trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "at most ⌊lg n⌋ + 1 probes"
+  },
+  "declarations_digest": "sha256:5ba2e3169634d9a3400f2573e08bc2dc7fbdb66623d11d055775a872df64777c",
+  "sources": {
+    "entry": "sha256:98b73a9b513fa86ac4cf2594ef74b165364db66b88b1527b7e0aee15581291e5",
+    "rhai": "sha256:caaa4bf8ad669edf224f7448862b7215d39691ec666f6e4bc2cfce5c44b326f5",
+    "cases": "sha256:71833098b8859deea54d209ee4f1183f078d261bc11bd873f3dbc4f86a33cfaf",
+    "readme": "sha256:98b73a9b513fa86ac4cf2594ef74b165364db66b88b1527b7e0aee15581291e5",
+    "lean": "sha256:629f81617a6b6ea9d10991a4801f000bba7f35118fbb5e98d3ba746651199170"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:f6d2b05af35eed7f5976d6a5345dfd9d75771a9bd5f7fd1bfde3c0208b9eac74"
+    }
+  },
+  "registry": {
+    "validators": [
+      "keys-are-integers",
+      "sorted-ascending"
+    ],
+    "oracle": "binary-search-reference",
+    "properties": [
+      "found-index-holds-key",
+      "miss-is-real",
+      "agrees-with-linear-scan",
+      "probes-within-bound",
+      "trace-replays"
+    ],
+    "adapter": "probe-interval"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/binary-search/algorithm.lean",
+      "digest": "sha256:629f81617a6b6ea9d10991a4801f000bba7f35118fbb5e98d3ba746651199170",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:5ba2e3169634d9a3400f2573e08bc2dc7fbdb66623d11d055775a872df64777c"
+    }
+  ],
+  "digest": "sha256:b995f07001dd45fa79f5279be715abb0b91fea5f9f2c39eead58d931b6f52445"
+}

@@ -1,74 +1,18 @@
-# The coverage matrix (rule project.capability-coverage, scripts/coverage-matrix.mjs). One row per
-# capability of the registry (public/capabilities.json) and per lab (catalogue/labs.yaml); one column
-# per thing the owner's done list asks of every capability. Every cell is derived; nothing is typed
-# here except the ceilings below.
-version: 1
-
-# The owner's epistemic states, weakest first. A column says which state its cell proves; a cell is
-# a numerator and a denominator with the files that are its evidence, never a percentage.
-#   DECLARED     named in a registry, a catalogue entry or a document
-#   IMPLEMENTED  the code or page exists and is live
-#   TESTED       a test names it
-#   VERIFIED     a check ran against it (the MCP proof runs every example)
-#   ENFORCED     a gate refuses its absence (the main-thread budget suite per wing)
-#   DEPLOYED     served on Pages and reachable from the landing
-states: [DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED]
-
-# Rows come from these sources; a new source is a kind in scripts/coverage-matrix.mjs and a line here.
-rows:
-  - kind: capabilities
-    from: public/capabilities.json
-  - kind: labs
-    from: catalogue/labs.yaml
-
-# Columns: `state` is the rung the cell proves, `source` how it is derived. Kinds: mentions (files of
-# a corpus naming the row), entries (a field of the row's live catalogue entries), registry (a field
-# of the capability), facet (the row's entries in a facet shown on the landing), budget (the
-# main-thread budget suite and the row's source bytes against `bytes_max`). Latency is never stored
-# here: it is measured live by the browser gate and shown in the app, because it depends on load.
-columns:
-  tests:
-    state: TESTED
-    source: { kind: mentions, corpus: tests }
-    holds: a test file names the catalogue entry or the capability
-  docs:
-    state: DECLARED
-    source: { kind: mentions, corpus: docs }
-    holds: a Markdown file (README, docs/, algorithms/<slug>/README.md) names the entry or the capability
-  route:
-    state: IMPLEMENTED
-    source: { kind: entries, field: status, equals: live }
-    holds: "the entry is live at #/p/<id>, or the lab is at #/lab/<id>"
-  ui:
-    state: DECLARED
-    source: { kind: entries, field: interaction, nonempty: true }
-    holds: the entry declares how to drive it (`interaction`), or the lab has its summary
-  mcp:
-    state: VERIFIED
-    source: { kind: registry, field: examples, nonempty: true }
-    holds: the capability is in the registry with an example the MCP proof runs
-  api:
-    state: DECLARED
-    source: { kind: registry, field: input_schema+output_schema }
-    holds: the capability carries an input and an output JSON schema
-  landing:
-    state: DEPLOYED
-    source: { kind: facet }
-    holds: the entry is in a facet shown on the landing page, or the lab is listed by the home page
-  perf:
-    state: ENFORCED
-    source: { kind: budget, bytes_max: 65536 }
-    holds: the main-thread budget suite covers the row's wing (or the labs) and its source folder is within bytes_max
-
-# A gap is a cell false. The matrix may only improve: `max` is the number of gaps allowed in a
-# column, the reason says why the rest are open, and the same list is printed on every run. Lower a
-# ceiling in the change that closes a gap; a new row or a new gap past the ceiling fails the gate.
-ceilings:
-  tests: { max: 20, reason: "no lab names a per-lab test file yet; the matrix counts each until it has one" }
-  docs: { max: 21, reason: "labs are documented by their summary only; a Markdown page per lab closes this" }
-  route: { max: 6, reason: "capabilities whose catalogue entry is not live yet (planned plates)" }
-  ui: { max: 40, reason: "live entries declare no `interaction`: the owner asks every plate to say how it is driven" }
-  mcp: { max: 21, reason: "labs are browser-only: no lab is a registry capability yet (issue filed)" }
-  api: { max: 21, reason: "labs have no JSON API: same cause as mcp" }
-  perf: { max: 6, reason: "capabilities with no catalogue wing (the workflow tools, graph import and graph A*) sit under no main-thread budget suite" }
-  landing: { max: 44, reason: "the facets shown on the landing hold few capabilities; the wing gallery (feature/landing-wing-gallery) widens it" }
+# The written exemptions of the line-coverage gate (scripts/coverage.mjs): files of src/ that no
+# page of the browser gate can run, each with the reason and what tests it instead. Every run
+# prints this list whatever its verdict. A path is a glob (`*` within a folder, `**` across
+# folders). A file not listed here that no built chunk holds is refused when a line of its code
+# changes (a changed type or comment asks for nothing).
+exempt:
+  - path: src/sw.ts
+    reason: the offline service worker, built on its own (scripts/lib/vite-offline.mjs); a page's coverage does not see a worker. scripts/audit-ui.mjs's offline section installs and drives it, and test/offline.test.ts tests its cache policy.
+  - path: src/mcp-routes/serve.ts
+    reason: answers POST mcp inside the service worker, which a page's coverage does not see; scripts/mcp-routes-check.mjs drives it in Chromium, byte for byte against the native server.
+  - path: src/**/worker.ts
+    reason: a Web Worker's entry; page.coverage sees only the page's own scripts. The modules a worker runs are also in the page's chunks and judged there.
+  - path: src/flow/cli.ts
+    reason: the flow's command line (scripts/flow.mjs) runs in Node, never in the page; test/flow-cli.test.ts runs it, and the browser gate uses it as its oracle.
+  - path: src/mcp/**
+    reason: the Node MCP host of the install channel (scripts/lib/vite-install.mjs), never in the page; scripts/install-check.mjs runs it end to end.
+  - path: src/core/capability-host.ts
+    reason: the Node MCP host's capability table, never in the page; scripts/install-check.mjs runs it end to end.

@@ -56,9 +56,9 @@ Keyboard: Space play/pause, `.` step, `R` reseed, `D` defaults, `S` PNG, `F` ful
 `C` charts beside, over or below, arrows previous/next, `G` collection, `T` theme, `/` search.
 
 The [home page](https://korczis.github.io/algoglyph/) says it in one screen: a hero whose
-button copies the install line for Claude Code, a cinerama of live plates (one per wing, the
-centre one running its own code in your browser, each screen a link to its plate, its code and its
-MCP tool; every wing's page opens with the same strip of its own live plates),
+button copies the install line for Claude Code, a card for every wing (its derived live count and progress, its plate's picture
+running its own code in your browser when you point at it, focus it or press Run, and an Expand
+that opens it with its controls at a shareable address; nothing moves on its own),
 three steps from the line to a real tool call and its real answer (byte for byte, from the
 kernel's committed fixture), the proof (tools, plates, labs and test files counted by the build,
 the commit it was built from), WebMCP, an FAQ on what the install does, and a closing call to
@@ -88,7 +88,7 @@ configuration to add by hand. To remove it:
 curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh -s -- --uninstall
 ```
 
-The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`.
+The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_contract`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`.
 
 ### Use it from a browser: the MCP routes
 
@@ -4820,6 +4820,14 @@ WCAG 2.2 A/AA violation, console error, horizontal overflow, missing thumbnail, 
 does not mount a canvas and publish a readout, and it reloads the site with the network off
 (rule `project.ui-quality-gate`).
 
+**Every changed line ran.** The browser gate records, page by page, which bytes of the site's
+scripts ran (V8 block coverage, `AUDIT_COVERAGE=<dir>`), and `scripts/coverage.mjs` maps them back
+to `src/` through the build's source maps (written to `coverage/maps/`, never deployed): any line
+of code a change adds or modifies since its base that no page ran is refused by file and line,
+and so is a changed file no built chunk holds unless `config/coverage.yaml` exempts it with a
+written reason. Every run prints the exemptions; CI runs it after the browser gate, in front of
+every deploy.
+
 **A runtime, not only a page.** The Dijkstra-or-A* experiment (`#/p/pathfinding-compare`)
 computes with `algoglyph.pathfinding.compare`, a capability with one typed, versioned contract
 in Rust (`crates/algoglyph-kernels/src/pathfinding`). The page runs it as WebAssembly and replays
@@ -4857,8 +4865,19 @@ computed or cached; branches run in their own workers; a document shared as a Gi
 pinned to its revision and digest and runs nothing until its reader trusts it. Start with the
 [Pathfinding Laboratory](https://korczis.github.io/algoglyph/#/book/pathfinding-laboratory) and
 its verification runbook. An algorithm that needs no Rust is one Rhai file,
-`algorithms/<name>/algorithm.rhai`; its README, card and every interface are derived from it
+`algorithms/<name>/algorithm.rhai`; its card and every interface are derived from it
 ([algorithms/README.md](algorithms/README.md)).
+
+**One folder per algorithm.** Every algorithm lives in its own folder, `algorithms/<id>/`
+(ADR 0021): `README.md` is its catalogue entry (front matter and prose), `algorithm.toml` its
+derived, declarative manifest (identity, the parts it has, its capability's contract and the
+typed ports of its flow block), then its Rhai package, Lean 4 file, TypeScript plate, Rust,
+`tests/` and `benches/`. `catalogue/schema/algorithm.yaml` declares the layout and
+[docs/ALGORITHM-SCHEMA.md](docs/ALGORITHM-SCHEMA.md) is generated from it. `just algo check`
+names every part a folder lacks and refuses a live algorithm outside a conforming folder unless
+`config/algorithm-folders-baseline.txt`, the list of those not yet moved, names it; that list
+only shrinks. A folder whose manifest declares a flow block appears in the flow studio's library
+with exactly the manifest's ports and parameters.
 
 **Offline.** After the first visit the site works with the network off, a cold reload
 included: a service worker (`src/sw.ts`) keeps every file of the build, the wasm kernels and
@@ -4911,7 +4930,7 @@ npm run readme    # regenerate the derived sections of this README
 `npm run verify` (`scripts/verify-all.sh`) runs the same steps as CI in the same order and
 stops at the first failure: the catalogue, the derived facts, the UI doctrine, the capability coverage matrix, the Lean 4 proofs, the Rust
 runtime, typecheck, unit tests, README derived sections current, build, the Flowbite Pro
-verifier when present, the browser gate, `majordomus doctor`.
+verifier when present, the browser gate with its line coverage of the change, `majordomus doctor`.
 
 | Layer        | Where |
 |--------------|-------|
@@ -4920,9 +4939,9 @@ verifier when present, the browser gate, `majordomus doctor`.
 | Plate contract, stage, palettes, RNG, catalogue model | `src/core/` |
 | Engines (one family's input, drawing, measurement, lab) | `src/engines/<engine>/` |
 | Kernels (one algorithm, no drawing) | `src/kernels/<engine>/<id>.ts` |
-| Bespoke plates | `src/plates/<id>/` |
+| Bespoke plates (until each moves to `algorithms/<id>/plate/`) | `src/plates/<id>/` |
 | Runtime capabilities: contract and engine, registry, HTTP, MCP, Rhai | `crates/algoglyph-kernels/src/{contract.rs,pathfinding/,filter/}`, `crates/algoglyph-runtime/` |
-| Algorithm packages (one Rhai file each, README derived) | `algorithms/<name>/` |
+| Algorithm folders: entry, manifest, Rhai, Lean, plate, Rust, tests, benches (ADR 0021) | `algorithms/<id>/`, `catalogue/schema/algorithm.yaml`, `scripts/algo.mjs`, `scripts/lib/algo.mjs` |
 | Livebooks: documents, the lab module, the pages | `livebooks/`, `crates/algoglyph-lab/`, `src/livebook/` |
 | Workflow: catalogue, interpreter, planner, runner; the screen | `crates/algoglyph-kernels/src/workflow/`, `src/workflow/` |
 | Registry, discovered from the paths above | `src/registry.ts` |
@@ -4932,10 +4951,11 @@ verifier when present, the browser gate, `majordomus doctor`.
 | Install channel: the Node MCP host, its manifest and `install.sh`, the end-to-end check | `src/mcp/`, `src/core/capability-host.ts`, `scripts/lib/vite-install.mjs`, `scripts/install-check.mjs` |
 | WebMCP: in-page tools, their worker, the origin-trial token, the browser check | `src/webmcp/`, `config/webmcp.yaml`, `scripts/lib/vite-webmcp.mjs`, `scripts/webmcp-check.mjs` |
 | MCP routes: the derived files, `POST mcp` in the service worker, the `#/mcp` page, the browser check | `src/mcp-routes/`, `src/sw.ts`, `scripts/lib/vite-mcp-routes.mjs`, `scripts/mcp-routes-check.mjs` |
-| Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks, the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `docs/design/flow/` |
+| Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan, types), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `scripts/lib/audit-flow-types.mjs`, `docs/design/flow/` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
 | UI doctrine: no autoplay, no CSS 3D, 24 px targets, named controls, no dead link, one UI kit, component-variant ratchets; the browser half walks every route the site links | `scripts/check-doctrine.mjs`, `scripts/lib/audit-doctrine.mjs`, `config/doctrine.yaml` |
-| Capability coverage matrix (tests, docs, route, UI, MCP, API, landing and performance per capability and lab, each an epistemic state with numerator, denominator and evidence) | `scripts/coverage-matrix.mjs`, `config/coverage.yaml`, `docs/COVERAGE.md`, `public/coverage.json` |
+| Capability coverage matrix (tests, docs, route, UI, MCP, API, landing and performance per capability and lab, each an epistemic state with numerator, denominator and evidence) | `scripts/capability-matrix.mjs`, `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md`, `public/capability-coverage.json` |
+| Line coverage of changed code: V8 coverage of the browser gate, the build's source maps, the exemptions | `scripts/coverage.mjs`, `scripts/lib/v8-coverage.mjs`, `scripts/lib/coverage-core.mjs`, `scripts/lib/vite-sourcemaps.mjs`, `config/coverage.yaml` |
 | Lean 4 proofs: the pinned toolchain, the Lake project, one proof per algorithm folder, the gate | `lean-toolchain`, `lakefile.lean`, `algorithms/<name>/algorithm.lean`, `scripts/lean.mjs`, `scripts/lib/lean.mjs` |
 | README derived sections | `scripts/build-readme.mjs` |
 | CI, Pages deploy, production verification | `.github/workflows/` |
@@ -4993,7 +5013,46 @@ its negative control.
 | [Two-way insertion sort](https://korczis.github.io/algoglyph/#/p/two-way-insertion-sort) | [`algorithms/two-way-insertion-sort/algorithm.lean`](algorithms/two-way-insertion-sort/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_perm`, `foldl_sorted`, `twoWayInsertionSort_sorted`, `twoWayInsertionSort_perm`, `twoWayInsertionSort_count` |
 <!-- algoglyph:derived:end proofs -->
 
+### Algorithm contract
+
+One contract per algorithm (ADR 0031, rule `project.algorithm-contract`): the catalogue entry's
+`contract` block declares the preconditions, the independent oracle, the properties, the trace
+adapter and the formal relation to the Rhai, and `pedagogy.exercises` the broken variants to try;
+`algorithms/<id>/cases.json` holds reference cases written apart from the script; `npm run
+contract` compiles the content-addressed `algorithms/<id>/contract.json` (also served as
+`contracts/<id>.json`). Every id resolves in `src/contract/registry.mjs` or the entry is refused.
+
+The IDE (`#/ide/<id>`) derives its contract panel from it: **Run**, **Live** (a debounced re-run
+after each edit) and **Step** (seek and replay the trace the script itself emitted). The Rhai is
+re-executed as an AST in a WebAssembly worker; it is not a JIT. The verdict is the independent
+oracle's, outside the editable script, so a `check()` rewritten to return true cannot vouch for a
+wrong `run()`; Lean is labelled as a model proof, not a proof of the Rhai. Your draft stays in this
+browser's `localStorage`.
+
+```sh
+node scripts/contract.mjs                    # judge every contract
+node scripts/contract.mjs --negative-control # plant each defect on a copy; each must be refused
+npm run contract                             # compile contract.json after a version bump
+```
+
 ### Adding an algorithm
+
+A new live algorithm gets its own folder from its first commit (ADR 0021, rule
+`project.algorithm-folder`):
+
+1. `just algo new <id> --title "<title>" --taxonomy <wing/shelf> --engine <engine>` writes
+   `algorithms/<id>/README.md` (the entry, `planned`) and its derived `algorithm.toml`.
+2. Add its implementation in the folder: `plate/plate.ts` for a bespoke plate,
+   `algorithm.rhai` for a Rhai package; its tests in `tests/`, benchmarks in `benches/`
+   (`just algo bench <id>`). Write the summary and reading notes in the README, set
+   `status: live`, then `just algo sync` and `just algo check <id>`, which names every part
+   still missing.
+3. `just algo migrate <id>` moves an algorithm that is still scattered (its entry, plate and
+   tests) into its folder with `git mv`, rewriting every import and path to the moved files;
+   `--guard <branch>` refuses when an open branch changes a file it would move, or changes a
+   file it would edit so that git's three-way merge of the two conflicts.
+
+The older route, for an engine kernel and a planned entry:
 
 1. `npm run catalogue -- new <id> --title "<title>" --taxonomy <wing/shelf> --engine <engine>`
    writes `catalogue/entries/<id>.md` as `planned` with `schema: algoglyph.entry/v2` and one

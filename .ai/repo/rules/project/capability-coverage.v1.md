@@ -4,7 +4,7 @@ version: 1
 kind: rule
 title: Every capability is tested, documented, routed, explained, an MCP tool, a JSON API, on the landing and budgeted
 description: A derived matrix has one row per capability and lab and eight columns; a column never gets more gaps than its ceiling.
-statement: Keep `node scripts/coverage-matrix.mjs --check` green: every capability of public/capabilities.json and every lab of catalogue/labs.yaml has a cell for tests, docs, route, ui, mcp, api, landing and perf, each proving one epistemic state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED) as a numerator and denominator linked to its evidence, never a percentage; a new gap past a column's ceiling in config/coverage.yaml fails, a ceiling is lowered in the change that closes a gap, and docs/COVERAGE.md and public/coverage.json are regenerated, never edited.
+statement: Keep `node scripts/capability-matrix.mjs --check` green: every capability of public/capabilities.json and every lab of catalogue/labs.yaml has a cell for tests, docs, route, ui, mcp, api, landing and perf, each proving one epistemic state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED) as a numerator and denominator linked to its evidence, never a percentage; a new gap past a column's ceiling in config/capability-coverage.yaml fails, a ceiling is lowered in the change that closes a gap, and docs/CAPABILITY-COVERAGE.md and public/capability-coverage.json are regenerated, never edited.
 status: active
 class: blocking
 depends_on: [project.derived-facts@1]
@@ -33,4 +33,4 @@ The gate exits non-zero; the failing columns and rows are printed. It is fixed b
 
 # Verification
 
-`node scripts/coverage-matrix.mjs --check` and `node scripts/coverage-matrix.mjs --negative-control`.
+`node scripts/capability-matrix.mjs --check` and `node scripts/capability-matrix.mjs --negative-control`.

@@ -2,6 +2,8 @@
 .ai/repo/**/.tmp.*
 node_modules/
 dist/
+# the line-coverage gate's inputs: the build's source maps and the browser gate's V8 coverage
+coverage/
 .DS_Store
 *.log
 src/wasm/

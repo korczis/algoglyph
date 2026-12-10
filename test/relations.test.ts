@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { loadCatalogue, splitFrontMatter } from '../scripts/lib/catalogue.mjs';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { entryFile } from '../scripts/lib/plan.mjs';
 
 interface Link { to: string; type: string; title: string; derived: boolean }
 interface Entry { id: string; links: Link[] }
@@ -26,7 +28,7 @@ const linked = (from: string, to: string, type?: string) =>
 
 /** What one entry's front matter declares itself (related, relations). */
 function declared(id: string): { related: string[]; relations: { type: string; target: string }[] } {
-  const text = readFileSync(join(root, 'catalogue', 'entries', `${id}.md`), 'utf8');
+  const text = readFileSync(join(root, entryFile(model, id)), 'utf8');
   const fm = parse(splitFrontMatter(text)?.head ?? '') ?? {};
   return { related: fm.related ?? [], relations: fm.relations ?? [] };
 }

@@ -1,6 +1,6 @@
 //! Every public interface of every capability against its one committed reference: the native
 //! outputs in crates/algoglyph-kernels/fixtures/, which test/pathfinding-compare.test.ts and
-//! test/one-euro-filter.test.ts also hold the wasm build to, byte for byte. Here the real binary is run as a client would run
+//! algorithms/one-euro-filter/tests/one-euro-filter.test.ts also hold the wasm build to, byte for byte. Here the real binary is run as a client would run
 //! it: `invoke`, a Rhai script, the HTTP host over a raw socket and the MCP server over stdio. The
 //! transport envelopes differ; the results inside them must not.
 use std::io::{BufRead, BufReader, Read, Write};

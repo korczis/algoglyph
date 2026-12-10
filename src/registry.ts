@@ -29,7 +29,11 @@ export interface KernelSources {
   adapters: Record<string, Load<SidecarKernel>>;
 }
 
-const PLATES = import.meta.glob<PlateCode>('./plates/*/plate.ts', { import: 'default' });
+// a bespoke plate lives in its algorithm's folder (ADR 0021), or in src/plates/<id>/ until it moves
+const PLATES = {
+  ...import.meta.glob<PlateCode>('./plates/*/plate.ts', { import: 'default' }),
+  ...import.meta.glob<PlateCode>('../algorithms/*/plate/plate.ts', { import: 'default' }),
+};
 const KERNELS = import.meta.glob<unknown>('./kernels/*/[!_]*.ts', { import: 'kernel' });
 const ENGINES = import.meta.glob<Engine>('./engines/*/index.ts', { import: 'engine' });
 // A glob, not a literal import(): each adapter becomes its own lazy chunk, and the bundle
@@ -84,8 +88,8 @@ async function kernel(e: Entry): Promise<unknown> {
 
 async function code(e: Entry): Promise<PlateCode> {
   if (e.engine === 'custom') {
-    const load = PLATES[`./plates/${e.id}/plate.ts`];
-    if (!load) throw new Error(`${e.id}: no src/plates/${e.id}/plate.ts`);
+    const load = PLATES[`../algorithms/${e.id}/plate/plate.ts`] ?? PLATES[`./plates/${e.id}/plate.ts`];
+    if (!load) throw new Error(`${e.id}: no algorithms/${e.id}/plate/plate.ts`);
     return load();
   }
   const [eng, k] = await Promise.all([engine(e.engine), kernel(e)]);

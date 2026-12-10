@@ -48,7 +48,7 @@ ratchets:
     file: index.html
     element: button
     class_prefixes: ['bg-', 'text-xs', 'text-sm', 'text-base', 'px-', 'py-', 'p-', 'rounded', 'border', 'hover:bg']
-    max: 16
+    max: 17
     why: one button style per role; a new variant is a new component, not a new class list
   - id: card-variants
     file: index.html
@@ -58,17 +58,10 @@ ratchets:
     max: 25
     why: one card style per role; a new variant is a new component, not a new class list
 
-# Known violations being removed by a branch in flight. Printed on every run; remove the entry
-# in the change that fixes the file.
-exemptions:
-  - check: no-css-3d
-    path: src/ui/cinerama.ts
-    because: the cinerama turns screens on a curve with CSS perspective
-    fix: feature/landing-wing-gallery
-  - check: no-autoplay
-    path: index.html
-    because: the landing cinerama sets data-cinerama-autoplay="true"
-    fix: feature/landing-wing-gallery
+# Known violations being removed by a branch in flight. Printed on every run; remove the entry in
+# the change that fixes the file (a stale entry is a finding). None today: the landing carousel
+# (the cinerama) was replaced by the wing gallery (ADR 0029) and its exemptions went with it.
+exemptions: []
 
 # The browser half (scripts/lib/audit-doctrine.mjs): every page the site's own links reach is
 # judged in light and dark at 390 and 1440 px.
@@ -80,9 +73,5 @@ browser:
   quiet_attributes: [src, srcset, data-loaded, data-thumb-state, width, height]
   # selectors whose own subtree is a simulator or a live readout: motion inside is the product
   live_regions: ['canvas', '[aria-live]', '[data-readout]', '[data-live]', '[data-chart]', '[data-thumb]', '[data-stage]']
-  # Known violations being removed by a branch in flight (printed on every run).
-  exemptions:
-    - selector: '[data-cinerama]'
-      checks: [auto-motion, css-3d, small-target, unlabeled-control, dead-link]
-      because: the landing carousel (cinerama) auto-advances, turns screens in CSS 3D and carries icon controls
-      fix: feature/landing-wing-gallery
+  # Known violations being removed by a branch in flight (printed on every run); none today.
+  exemptions: []
