@@ -50,7 +50,9 @@ function inspectPage({ minPx, live, quiet, settle, watch, motion }) {
   }
   if (!motion) return new Promise((done) => setTimeout(() => done(out), settle));
   return new Promise((done) => {
-    const moved = new Map();
+    // two windows: a page still hydrating moves once; content that advances by itself moves in both
+    let windowNo = 0;
+    const moved = [new Map(), new Map()];
     const obs = new MutationObserver((records) => {
       for (const r of records) {
         const t = r.target.nodeType === 1 ? r.target : r.target.parentElement;
@@ -59,16 +61,19 @@ function inspectPage({ minPx, live, quiet, settle, watch, motion }) {
         if (t === document.body || (t.parentElement === document.body && t.style.left === '-10000px')) continue;
         if (r.type === 'attributes' && quiet.includes(r.attributeName)) continue;
         // the ancestors are read now: a node replaced later is detached and has none
-        if (!moved.has(t)) moved.set(t, { where: sel(t), ancestors: ancestorSelectors(t) });
+        const key = `${sel(t)}|${ancestorSelectors(t).map((a) => a.join('')).join('>')}`;
+        if (!moved[windowNo].has(key)) moved[windowNo].set(key, { where: sel(t), ancestors: ancestorSelectors(t) });
       }
     });
     setTimeout(() => {
       obs.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
       setTimeout(() => {
-        obs.disconnect();
-        done([...out,
-          ...[...moved.values()].map((m) => ({ check: 'auto-motion', ...m }))]);
-      }, watch);
+        windowNo = 1;
+        setTimeout(() => {
+          obs.disconnect();
+          done([...out, ...[...moved[1]].filter(([k]) => moved[0].has(k)).map(([, m]) => ({ check: 'auto-motion', ...m }))]);
+        }, watch / 2);
+      }, watch / 2);
     }, settle);
   });
   function ancestorSelectors(el) {
