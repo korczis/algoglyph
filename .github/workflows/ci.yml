@@ -32,6 +32,10 @@ permissions:
 env:
   LANG: C.UTF-8
   LC_ALL: C.UTF-8
+  # A named runner is the shared self-hosted one (pages.yml passes it): two vitest workers there,
+  # so this repository and the others' builds fit on one 8-core host (2026-12-10: load 35, swap
+  # 89%). Empty on hosted runners, which keeps vitest's default (scripts/lib/test-workers.mjs).
+  VITEST_MAX_WORKERS: ${{ inputs.runner && '2' || '' }}
 
 # One run per branch: a push supersedes that branch's earlier run, and a push to a branch with an
 # open pull request starts two events (push and pull_request) for the same commit, so both share

@@ -16,6 +16,7 @@ import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
 import { CERTIFIED, UNCERTIFIED } from './scripts/lib/mcp-certificates.mjs';
 import { loadLabs, published, PUBLISHED } from './scripts/lib/certified-labs-data.mjs';
+import { testWorkers } from './scripts/lib/test-workers.mjs';
 
 /** The commit a build is made from: CI's GITHUB_SHA, else HEAD. */
 function gitRevision(): string {
@@ -114,5 +115,7 @@ export default defineConfig({
     // boids invariant test that takes under 2 s here on the shared runner while the other
     // files ran beside it (Pages run 43128794427).
     testTimeout: 120_000,
+    // capped on a shared self-hosted runner (ci.yml sets VITEST_MAX_WORKERS when a runner is named)
+    maxWorkers: testWorkers(),
   },
 });
