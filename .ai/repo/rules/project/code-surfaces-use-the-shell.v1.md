@@ -35,6 +35,12 @@ theme only, and nothing runs in it.
   links (`fileLinks`) the build derived, never typed per plate.
 - **Its state in the link.** Tab, theme and maximised state are `shell=<tab>.<theme>.max` in the
   host's route; Escape restores a maximised shell without leaving the page.
+- **JSON is the JSON view.** Every JSON a reader sees is `src/ui/json-view.ts` (over
+  `src/ui/json-model.ts` and `src/ui/json-paths.ts`): Compact, Pretty and Tree, the path of the
+  caret or node (through ⟨JSON⟩ into a string that holds JSON), Maximize with Escape, the navbar's
+  remembered global switch with a view's own switch winning, editable inputs that stay inputs; a
+  JSON value is never cut for display. JSON shown as a static block (`codeBlock`,
+  `codeBlockHtml` or `codeLinesHtml` with `json`) outside the shell is refused.
 - **Exemptions** are `{path, what, count, because}` in `test/ui-shell-boundary.test.ts`, printed
   on every run; a finding beyond an exemption's count is refused.
 
@@ -54,6 +60,10 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
   renderer call, `marked` import, library import and an exemption exceeded are each refused).
 - `test/ui-shell-model.test.ts`: the state in the link, the block, the links, the prompt's grammar
   and history, the status line, and the Lean 4 and shell grammars.
+- `test/ui-json-model.test.ts`: the JSON view's pure helpers and its paths in a CodeMirror
+  document, with negative cases; `node scripts/audit-ui.mjs --only json`
+  (`scripts/lib/audit-json.mjs`): the JSON view on the landing, `#/mcp`, the workflow inspector, a
+  livebook and the IDE, by keyboard and pointer, at 390 and 1440 px in both themes.
 - `node scripts/audit-ui.mjs --only ide` (in `scripts/verify-all.sh` and CI's browser gate,
   `--url https://korczis.github.io/algoglyph/` after a deploy): the shell on every sampled Rhai
   plate's page, in the IDE and on the MCP page, at 390 and 1440 px in both themes, as

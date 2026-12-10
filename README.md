@@ -4972,6 +4972,15 @@ check; ArrowUp recalls, Maximise fills the window, Escape restores, and the link
 and the theme (`#/p/quicksort?shell=docs.light`). The IDE's run panel and `#/mcp` (where the
 prompt calls the chosen tool) are the same component.
 
+**Read JSON your way.** Every JSON the site shows (MCP requests and responses, run outputs, the
+workflow inspector, livebook values and inputs, the IDE's JSON files) is one view
+([JSON views](docs/ARCHITECTURE.md#json-views)): Compact on one line, Pretty with folds, or Tree,
+walked by the arrow keys and searched by key and value, with the path of the selected node
+(`$.result.content[0].text⟨JSON⟩.gcd`: JSON inside a string opens as a subtree) and Maximize
+(Escape restores). The JSON switch in the top bar sets every view at once and is remembered; a
+view's own switch wins. Inputs stay inputs: Compact and Pretty reformat them, and JSON that does
+not parse is named.
+
 **Readouts are measured.** Every number a plate shows is computed from the simulation's own
 state, never a constant or an estimate; physics plates use a named integrator (RK4, leapfrog,
 Verlet, explicit finite differences) and report a conserved quantity or its drift where one
@@ -5130,6 +5139,7 @@ and refuses `completed` until it exits 0.
 | Done means deployed: the at-finish gate and its decision (ADR 0033) | `scripts/deployed.mjs`, `scripts/lib/deployed.mjs`, `.ai/repo/ci/gates.yaml` |
 | MCP routes: the derived files, `POST mcp` in the service worker, the `#/mcp` page, the browser check | `src/mcp-routes/`, `src/sw.ts`, `scripts/lib/vite-mcp-routes.mjs`, `scripts/mcp-routes-check.mjs` |
 | Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan, types), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `scripts/lib/audit-flow-types.mjs`, `docs/design/flow/` |
+| JSON views: Compact, Pretty and Tree on every JSON surface, the navbar's switch, the browser check | `src/ui/json-view.ts`, `src/ui/json-model.ts`, `src/ui/json-paths.ts`, `scripts/lib/audit-json.mjs` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
 | Line coverage of changed code: V8 coverage of the browser gate, the build's source maps, the exemptions | `scripts/coverage.mjs`, `scripts/lib/v8-coverage.mjs`, `scripts/lib/coverage-core.mjs`, `scripts/lib/vite-sourcemaps.mjs`, `config/coverage.yaml` |
 | Lean 4 proofs: the pinned toolchain, the Lake project, one proof per algorithm folder, the gate | `lean-toolchain`, `lakefile.lean`, `algorithms/<name>/algorithm.lean`, `scripts/lean.mjs`, `scripts/lib/lean.mjs` |
