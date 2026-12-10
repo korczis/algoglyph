@@ -4,7 +4,7 @@
 // so the page (src/landing/labs), scripts/lab-evidence.mjs and the tests share one copy.
 // Every tool's checker, generator, prediction and lies come from CERTIFIED
 // (scripts/lib/mcp-certificates.mjs, ADR 0026); nothing here judges an answer by itself.
-import { bellmanFord, CERTIFIED, vertices } from './mcp-certificates.mjs';
+import { bellmanFord, CERTIFIED, vertices } from './mcp-certificates-core.mjs';
 
 /** How a certificate is drawn: one renderer each in src/landing/labs/kinds.ts. */
 export const KINDS = ['lp-dual', 'order-or-cycle', 'division-trace'];

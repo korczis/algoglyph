@@ -6,7 +6,7 @@ import {
   BOUNDS, boundPoints, MEASURES as MEASURES_REF, forge, presetRequest, reasonOf, traceDijkstra, traceState,
   type Evidence, type Kind, type Lab, type LabPreset,
 } from '../../../scripts/lib/certified-labs.mjs';
-import { bellmanFord, CERTIFIED, vertices } from '../../../scripts/lib/mcp-certificates.mjs';
+import { bellmanFord, CERTIFIED, vertices } from '../../../scripts/lib/mcp-certificates-core.mjs';
 import type { Chart } from '../../core/plate';
 import type { GraphView } from '../../core/charts';
 

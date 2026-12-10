@@ -1,4 +1,4 @@
-// Proof-carrying MCP answers (ADR 0022, rule project.mcp-answers-certified). Seeded requests go
+// Proof-carrying MCP answers (ADR 0026, rule project.mcp-answers-certified). Seeded requests go
 // through the native server's own `tools/call` (the lab module, as WebMCP, the MCP routes and the
 // stdio host answer them); each answer is judged by its certificate, by an exact prediction of the
 // documented strategy, and every checker must reject every corrupted answer (mutation testing).
@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
 import { CERTIFIED, SORT_CERTIFICATE, UNCERTIFIED, classify, certifyGcd, certifyShortestPath, certifyTopologicalSort, rng, shuffle } from '../scripts/lib/mcp-certificates.mjs';
+import { UNCERTIFIED as CORE_UNCERTIFIED, sortingCandidates } from '../scripts/lib/mcp-certificates-core.mjs';
 
 const SEEDS = 300;
 const lab = new CapabilityHost((await WebAssembly.instantiate(readFileSync('src/wasm/algoglyph_lab.wasm'), {})).instance.exports);
@@ -88,6 +89,35 @@ describe('the checkers on the capabilities’ own examples', () => {
     const t = JSON.parse(lab.call('algoglyph_topological-sort', cyc).text);
     expect([t.acyclic, certifyTopologicalSort(cyc, t).ok]).toEqual([false, true]);
     expect(certifyTopologicalSort(cyc, { ...t, cycle: [0, 2] }).reasons).toContain('no edge 0 → 2');
+  });
+});
+
+describe('the import-free core', () => {
+  it('imports nothing, so a browser page loads it as it is', () => {
+    const core = readFileSync('scripts/lib/mcp-certificates-core.mjs', 'utf8');
+    expect(core).not.toMatch(/^\s*import\b|\bimport\s*\(|\brequire\s*\(/m);
+  });
+
+  it('derives the sorting decisions from a manifest without changing its hand decisions', () => {
+    const before = Object.keys(CORE_UNCERTIFIED).length;
+    const derived = sortingCandidates([
+      { id: 'algoglyph.new-sort', summary: 'Sort a list of integer keys by a strategy nobody wrote down.' },
+      { id: 'algoglyph.heapsort', summary: 'Sort a list of integer keys with a heap.' },
+      { id: 'algoglyph.graph.dijkstra', summary: 'Sort a list of integer keys, but it is certified.' },
+      { id: 'algoglyph.something', summary: 'Search a sorted list.' },
+    ]);
+    expect(derived).toEqual({ 'algoglyph_new-sort': { status: 'candidate', certificate: SORT_CERTIFICATE } });
+    expect(Object.keys(CORE_UNCERTIFIED).length).toBe(before);
+  });
+});
+
+describe('the README', () => {
+  it('names the certified tools and the candidates as the library counts them', () => {
+    const readme = readFileSync('README.md', 'utf8');
+    for (const t of Object.keys(CERTIFIED)) expect(readme).toContain(`\`${t}\``);
+    const candidates = Object.values(UNCERTIFIED).filter((u) => u.status === 'candidate').length;
+    expect(readme).toContain(`on every commit; ${candidates} more tools have a certificate named`);
+    expect(readme).toContain('(.ai/repo/rules/project/mcp-answers-certified.v1.md)');
   });
 });
 

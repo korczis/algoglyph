@@ -6,13 +6,9 @@ title: "Physics: Rhai and Lean, batch 4"
 slug: physics-rhai-packages-batch-4
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: curved-spacetime, four-vectors, minkowski-diagram, currents-and-magnetic-fields, magnetism-of-matter, superconductivity, retarded-fields, lattice-boltzmann, stable-fluids, brownian-walkers, crystal-lattices, hard-disk-gas, ising-model, rate-processes, thermo-diagrams."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: minkowski-diagram, currents-and-magnetic-fields, magnetism-of-matter, superconductivity, retarded-fields, lattice-boltzmann, stable-fluids, brownian-walkers, crystal-lattices, hard-disk-gas, ising-model, rate-processes, thermo-diagrams."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/curved-spacetime
-  - catalogue/entries/curved-spacetime.md
-  - algorithms/four-vectors
-  - catalogue/entries/four-vectors.md
   - algorithms/minkowski-diagram
   - catalogue/entries/minkowski-diagram.md
   - algorithms/currents-and-magnetic-fields

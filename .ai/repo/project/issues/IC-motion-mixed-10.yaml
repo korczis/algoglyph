@@ -6,27 +6,9 @@ title: "Human motion: batch 10, the mixed plates"
 slug: human-motion-batch-10-mixed-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: condensation-tracker, interacting-multiple-model, stabilogram-diffusion, hmm-activity-segmentation, lucas-kanade-flow, motion-history-image, openpose-part-affinity-fields, pictorial-structures, st-gcn, motion-graphs."
+objective: "Make live, each with its Rhai package: openpose-part-affinity-fields, pictorial-structures, st-gcn, motion-graphs, lucas-kanade-flow, motion-history-image, condensation-tracker, interacting-multiple-model, stabilogram-diffusion, hmm-activity-segmentation."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/stochastic/condensation-tracker.ts
-  - algorithms/condensation-tracker
-  - catalogue/entries/condensation-tracker.md
-  - src/kernels/stochastic/interacting-multiple-model.ts
-  - algorithms/interacting-multiple-model
-  - catalogue/entries/interacting-multiple-model.md
-  - src/kernels/stochastic/stabilogram-diffusion.ts
-  - algorithms/stabilogram-diffusion
-  - catalogue/entries/stabilogram-diffusion.md
-  - src/kernels/stochastic/hmm-activity-segmentation.ts
-  - algorithms/hmm-activity-segmentation
-  - catalogue/entries/hmm-activity-segmentation.md
-  - src/kernels/grid/lucas-kanade-flow.ts
-  - algorithms/lucas-kanade-flow
-  - catalogue/entries/lucas-kanade-flow.md
-  - src/kernels/grid/motion-history-image.ts
-  - algorithms/motion-history-image
-  - catalogue/entries/motion-history-image.md
   - src/kernels/graph/openpose-part-affinity-fields.ts
   - algorithms/openpose-part-affinity-fields
   - catalogue/entries/openpose-part-affinity-fields.md
@@ -39,6 +21,24 @@ scope:
   - src/kernels/graph/motion-graphs.ts
   - algorithms/motion-graphs
   - catalogue/entries/motion-graphs.md
+  - src/kernels/grid/lucas-kanade-flow.ts
+  - algorithms/lucas-kanade-flow
+  - catalogue/entries/lucas-kanade-flow.md
+  - src/kernels/grid/motion-history-image.ts
+  - algorithms/motion-history-image
+  - catalogue/entries/motion-history-image.md
+  - src/kernels/stochastic/condensation-tracker.ts
+  - algorithms/condensation-tracker
+  - catalogue/entries/condensation-tracker.md
+  - src/kernels/stochastic/interacting-multiple-model.ts
+  - algorithms/interacting-multiple-model
+  - catalogue/entries/interacting-multiple-model.md
+  - src/kernels/stochastic/stabilogram-diffusion.ts
+  - algorithms/stabilogram-diffusion
+  - catalogue/entries/stabilogram-diffusion.md
+  - src/kernels/stochastic/hmm-activity-segmentation.ts
+  - algorithms/hmm-activity-segmentation
+  - catalogue/entries/hmm-activity-segmentation.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

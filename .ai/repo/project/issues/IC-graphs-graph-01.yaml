@@ -6,7 +6,7 @@ title: "Graphs and networks: batch 1, the graph plates"
 slug: graphs-and-networks-batch-1-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: beam-search, bidirectional-search, direction-optimizing-bfs, greedy-best-first-search, iterative-deepening-dfs, lexicographic-bfs, block-cut-tree, chain-decomposition, chinese-postman, christofides-tsp, dynamic-connectivity, stoer-wagner-min-cut, dominator-tree, eades-feedback-arc-set, gabow-scc, johnson-elementary-cycles, karp-minimum-mean-cycle, transitive-reduction, two-sat."
+objective: "Make live, each with its Rhai package: beam-search, bidirectional-search, direction-optimizing-bfs, greedy-best-first-search, iterative-deepening-dfs, lexicographic-bfs, block-cut-tree, chain-decomposition, chinese-postman, christofides-tsp, dynamic-connectivity."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/graph/beam-search.ts
@@ -42,30 +42,6 @@ scope:
   - src/kernels/graph/dynamic-connectivity.ts
   - algorithms/dynamic-connectivity
   - catalogue/entries/dynamic-connectivity.md
-  - src/kernels/graph/stoer-wagner-min-cut.ts
-  - algorithms/stoer-wagner-min-cut
-  - catalogue/entries/stoer-wagner-min-cut.md
-  - src/kernels/graph/dominator-tree.ts
-  - algorithms/dominator-tree
-  - catalogue/entries/dominator-tree.md
-  - src/kernels/graph/eades-feedback-arc-set.ts
-  - algorithms/eades-feedback-arc-set
-  - catalogue/entries/eades-feedback-arc-set.md
-  - src/kernels/graph/gabow-scc.ts
-  - algorithms/gabow-scc
-  - catalogue/entries/gabow-scc.md
-  - src/kernels/graph/johnson-elementary-cycles.ts
-  - algorithms/johnson-elementary-cycles
-  - catalogue/entries/johnson-elementary-cycles.md
-  - src/kernels/graph/karp-minimum-mean-cycle.ts
-  - algorithms/karp-minimum-mean-cycle
-  - catalogue/entries/karp-minimum-mean-cycle.md
-  - src/kernels/graph/transitive-reduction.ts
-  - algorithms/transitive-reduction
-  - catalogue/entries/transitive-reduction.md
-  - src/kernels/graph/two-sat.ts
-  - algorithms/two-sat
-  - catalogue/entries/two-sat.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

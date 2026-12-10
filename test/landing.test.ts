@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
-import { Autoplay, nearby, showcase, SLIDE_MS, slideLabel, wrap, type SlideEntry } from '../src/landing/carousel';
+import { Autoplay, nodeStrip, share, showcase, SLIDE_MS, slideLabel, wrap, type SlideEntry } from '../src/landing/carousel';
 import { DEMO_TOOL, demo, serde } from '../src/landing/demo';
 import { built, CERTIFIED_RULE, proofCards, REPO } from '../src/landing/proof';
 import { CERTIFIED, UNCERTIFIED } from '../scripts/lib/mcp-certificates.mjs';
@@ -17,21 +17,31 @@ const e = (id: string, wing: string, status: 'live' | 'planned' = 'live', capabi
 
 describe('the carousel', () => {
   it('shows one live plate per wing, in the wings\' order, preferring one with a capability', () => {
-    const wings = [{ key: 'a', title: 'A' }, { key: 'b', title: 'B' }, { key: 'c', title: 'C' }];
+    const wings = [{ key: 'a', title: 'A', live: 3, planned: 1 }, { key: 'b', title: 'B', live: 1, planned: 0 },
+      { key: 'c', title: 'C', live: 0, planned: 1 }];
     const slides = showcase([e('b1', 'b'), e('a0', 'a', 'planned'), e('a1', 'a'), e('a2', 'a', 'live', 'x.y'),
-      e('c1', 'c', 'planned')], wings);
+      e('c1', 'c', 'planned')], wings, { a2: ['algoglyph_x_y'] });
     expect(slides).toEqual([
-      { id: 'a2', title: 'A2', summary: 'a2 summary', wing: 'A', capability: 'x.y' },
-      { id: 'b1', title: 'B1', summary: 'b1 summary', wing: 'B', capability: null },
+      { id: 'a2', title: 'A2', summary: 'a2 summary', wing: 'A', wingKey: 'a', live: 3, total: 4, capability: 'x.y', tools: ['algoglyph_x_y'] },
+      { id: 'b1', title: 'B1', summary: 'b1 summary', wing: 'B', wingKey: 'b', live: 1, total: 1, capability: null, tools: [] },
     ]);
+  });
+
+  it('puts every live plate of a node on its strip, in catalogue order, with the node\'s fraction', () => {
+    const wing = { key: 'a', title: 'A', live: 2, planned: 1 };
+    const strip = nodeStrip([e('a1', 'a'), e('a0', 'a', 'planned'), e('a2', 'a', 'live', 'x.y')], wing);
+    expect(strip.map((s) => [s.id, s.wingKey, s.live, s.total, s.tools])).toEqual([
+      ['a1', 'a', 2, 3, []], ['a2', 'a', 2, 3, []]]);
+    expect(nodeStrip([e('a0', 'a', 'planned')], wing)).toEqual([]);
+  });
+
+  it('derives the progress bar\'s share, never dividing by zero', () => {
+    expect([share(1, 4), share(2, 3), share(0, 0), share(5, 5)]).toEqual([25, 67, 0, 100]);
   });
 
   it('wraps at both ends and names each slide', () => {
     expect([wrap(0, -1, 5), wrap(4, 1, 5), wrap(2, 7, 5), wrap(0, 0, 0)]).toEqual([4, 0, 4, 0]);
     expect(slideLabel(2, 8)).toBe('3 of 8');
-    expect(nearby(0, 5)).toEqual([0, 1, 4]);
-    expect(nearby(0, 1)).toEqual([0]);
-    expect(nearby(0, 0)).toEqual([]);
   });
 
   it('plays unless the reader asked for reduced motion, and holds while pointed at', () => {

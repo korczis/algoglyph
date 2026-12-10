@@ -36,11 +36,14 @@ depends on:
   since Chrome 153 that does not break a call in flight.
 - **Descriptor.** `name`, `description`, `inputSchema`, `execute`, optional `annotations`
   (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, from 156 `debugging`) and, **from
-  Chrome 159, `outputSchema`**. That explains the paper's finding F4: Playwright's Chromium 158
-  reported only `name, description, inputSchema` and `annotations: {readOnly}` although the page
-  registers the native `title`, `outputSchema`, `idempotentHint` and `openWorldHint`. The page is
-  not losing them; the browser does not carry them yet. Expect `outputSchema` to appear when the
-  pinned Chromium reaches 159, and let `scripts/webmcp-check.mjs` compare it then.
+  Chrome 159, `outputSchema`**. WebMCP's `ToolAnnotations` is not MCP's, so the page translates
+  (2dcfa13e, #62): `openWorldHint` → `untrustedContentHint` and a destructive write →
+  `consequentialHint`; `idempotentHint` has no WebMCP counterpart and is not passed. In Chromium
+  158 the in-page `Tool` from `getTools()` carries `title`. Playwright's `page.webmcp.tools()`
+  projection is what omits `title` and `outputSchema`. That corrects the paper's finding F4, which
+  read the projection: the agent was not losing `title`, and `outputSchema` arrives with Chrome 159.
+  `scripts/webmcp-check.mjs` reads the in-page `Tool` and compares `outputSchema` wherever the
+  browser exposes it.
 - **Input.** Chrome 155 deprecates JSON-stringified input arguments: an agent passes an object.
 - **Security.** Both APIs sit behind the `tools` Permissions Policy, default `self`: a top-level
   page and its same-origin frames register tools, a cross-origin iframe needs `allow="tools"`;

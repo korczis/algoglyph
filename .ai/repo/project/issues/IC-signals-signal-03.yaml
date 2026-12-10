@@ -6,60 +6,48 @@ title: "Signals and sound: batch 3, the signal plates"
 slug: signals-and-sound-batch-3-signal-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: gcc-phat, mfcc, mls-impulse-response, pyin-pitch, quadratic-peak-interpolation, schroeder-backward-integration, spectral-flux-onset, am-envelope-detector, ca-cfar, costas-loop, digital-pll, direct-digital-synthesis, fm-quadrature-demodulation, gardner-timing-recovery, gold-codes, matched-filter, ofdm-modulation."
+objective: "Make live, each with its Rhai package: chirp-z-transform, constant-q-transform, dct-ii, goertzel-algorithm, lifting-scheme, morlet-cwt, rader-fft, split-radix-fft, walsh-hadamard-transform, blit-oscillator, coupled-form-oscillator, digital-waveguide, formant-synthesis."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/signal/gcc-phat.ts
-  - algorithms/gcc-phat
-  - catalogue/entries/gcc-phat.md
-  - src/kernels/signal/mfcc.ts
-  - algorithms/mfcc
-  - catalogue/entries/mfcc.md
-  - src/kernels/signal/mls-impulse-response.ts
-  - algorithms/mls-impulse-response
-  - catalogue/entries/mls-impulse-response.md
-  - src/kernels/signal/pyin-pitch.ts
-  - algorithms/pyin-pitch
-  - catalogue/entries/pyin-pitch.md
-  - src/kernels/signal/quadratic-peak-interpolation.ts
-  - algorithms/quadratic-peak-interpolation
-  - catalogue/entries/quadratic-peak-interpolation.md
-  - src/kernels/signal/schroeder-backward-integration.ts
-  - algorithms/schroeder-backward-integration
-  - catalogue/entries/schroeder-backward-integration.md
-  - src/kernels/signal/spectral-flux-onset.ts
-  - algorithms/spectral-flux-onset
-  - catalogue/entries/spectral-flux-onset.md
-  - src/kernels/signal/am-envelope-detector.ts
-  - algorithms/am-envelope-detector
-  - catalogue/entries/am-envelope-detector.md
-  - src/kernels/signal/ca-cfar.ts
-  - algorithms/ca-cfar
-  - catalogue/entries/ca-cfar.md
-  - src/kernels/signal/costas-loop.ts
-  - algorithms/costas-loop
-  - catalogue/entries/costas-loop.md
-  - src/kernels/signal/digital-pll.ts
-  - algorithms/digital-pll
-  - catalogue/entries/digital-pll.md
-  - src/kernels/signal/direct-digital-synthesis.ts
-  - algorithms/direct-digital-synthesis
-  - catalogue/entries/direct-digital-synthesis.md
-  - src/kernels/signal/fm-quadrature-demodulation.ts
-  - algorithms/fm-quadrature-demodulation
-  - catalogue/entries/fm-quadrature-demodulation.md
-  - src/kernels/signal/gardner-timing-recovery.ts
-  - algorithms/gardner-timing-recovery
-  - catalogue/entries/gardner-timing-recovery.md
-  - src/kernels/signal/gold-codes.ts
-  - algorithms/gold-codes
-  - catalogue/entries/gold-codes.md
-  - src/kernels/signal/matched-filter.ts
-  - algorithms/matched-filter
-  - catalogue/entries/matched-filter.md
-  - src/kernels/signal/ofdm-modulation.ts
-  - algorithms/ofdm-modulation
-  - catalogue/entries/ofdm-modulation.md
+  - src/kernels/signal/chirp-z-transform.ts
+  - algorithms/chirp-z-transform
+  - catalogue/entries/chirp-z-transform.md
+  - src/kernels/signal/constant-q-transform.ts
+  - algorithms/constant-q-transform
+  - catalogue/entries/constant-q-transform.md
+  - src/kernels/signal/dct-ii.ts
+  - algorithms/dct-ii
+  - catalogue/entries/dct-ii.md
+  - src/kernels/signal/goertzel-algorithm.ts
+  - algorithms/goertzel-algorithm
+  - catalogue/entries/goertzel-algorithm.md
+  - src/kernels/signal/lifting-scheme.ts
+  - algorithms/lifting-scheme
+  - catalogue/entries/lifting-scheme.md
+  - src/kernels/signal/morlet-cwt.ts
+  - algorithms/morlet-cwt
+  - catalogue/entries/morlet-cwt.md
+  - src/kernels/signal/rader-fft.ts
+  - algorithms/rader-fft
+  - catalogue/entries/rader-fft.md
+  - src/kernels/signal/split-radix-fft.ts
+  - algorithms/split-radix-fft
+  - catalogue/entries/split-radix-fft.md
+  - src/kernels/signal/walsh-hadamard-transform.ts
+  - algorithms/walsh-hadamard-transform
+  - catalogue/entries/walsh-hadamard-transform.md
+  - src/kernels/signal/blit-oscillator.ts
+  - algorithms/blit-oscillator
+  - catalogue/entries/blit-oscillator.md
+  - src/kernels/signal/coupled-form-oscillator.ts
+  - algorithms/coupled-form-oscillator
+  - catalogue/entries/coupled-form-oscillator.md
+  - src/kernels/signal/digital-waveguide.ts
+  - algorithms/digital-waveguide
+  - catalogue/entries/digital-waveguide.md
+  - src/kernels/signal/formant-synthesis.ts
+  - algorithms/formant-synthesis
+  - catalogue/entries/formant-synthesis.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

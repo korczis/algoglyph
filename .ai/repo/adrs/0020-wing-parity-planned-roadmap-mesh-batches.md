@@ -73,6 +73,14 @@ entries with Rhai packages.
 6. **Idempotent.** `npm run catalogue -- plan --write` regenerates the same files from the same
    catalogue and keeps the plan state Majordomus recorded; a batch whose entries all went live
    and backed disappears from the plan on the next regeneration.
+7. **Stable batches** (amended 2026-12-09, after the first mesh batch IR-sorting-01). A wing's
+   batches are cut over its whole entry list, live and planned, in the order engine, shelf, id,
+   never over the entries still open: batch `NN` is one set of entries, `IC-<wing>-<engine>-NN`
+   lists its planned members and `IR-<wing>-NN` its live members not yet backed. An issue names
+   the same entries until they are done, so finishing one batch changes no other issue's id or
+   members; an issue may then hold fewer than `batch.min` entries. Adding, removing, re-engining
+   or re-shelving an entry, or reordering a wing's shelves, may reshape that wing's batches, and
+   only those.
 
 ## Consequences
 
