@@ -9,12 +9,14 @@
 //                                              more gaps than its ceiling in config/capability-coverage.yaml,
 //                                              or when an algorithm folder's MCP reason is missing or stale
 //   node scripts/capability-matrix.mjs --negative-control   prove each of those refusals on planted data
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { folderTools, judgeFolders, overCeilings, parseReasons } from './lib/algorithm-tools.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { folderGlobs, shippedBytes, shippedFiles } from './lib/shipped-bytes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -139,7 +141,8 @@ const kinds = {
   },
   budget(row, col, ctx) {
     const test = ctx.budgetTests.get(row.wing);
-    const bytes = row.folder ? files(row.folder, () => true).reduce((n, p) => n + statSync(p).size, 0) : 0;
+    // what the folder ships to the main thread, derived from the site's imports (lib/shipped-bytes.mjs)
+    const bytes = row.folder ? shippedBytes(join(ROOT, row.folder), ctx.globs) : 0;
     const ok = Boolean(test) && bytes <= col.source.bytes_max;
     return cell(ok, bytes, col.source.bytes_max, test ? [test] : []);
   },
@@ -159,6 +162,7 @@ export function build({ derived = true } = {}) {
     corpora: corpora(),
     inFacet: new Set(model.facets.filter((f) => derived || !f.from).flatMap((f) => f.entries)),
     labsListed: /x-for="l in labs"/.test(read(join(ROOT, 'index.html'))),
+    globs: folderGlobs(ROOT),
     budgetTests: new Map(readdirSync(join(ROOT, 'test/budget')).filter((f) => f.endsWith('.test.ts'))
       .map((f) => [f.replace('.test.ts', ''), `test/budget/${f}`])),
   };
@@ -273,6 +277,22 @@ function negativeControl(m) {
   expect(bare.gaps.landing.length > cfg.ceilings.landing.max,
     `without the derived facets the landing column has ${bare.gaps.landing.length} gaps, past its ceiling ${cfg.ceilings.landing.max}`,
     'the landing column holds its ceiling without the derived facets, so they hold nothing');
+  // the perf measure counts what ships and only that: a planted oversized plate module fails the
+  // budget, an oversized README beside it does not, and a module only the plate imports is counted
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'shipped-'));
+    const max = cfg.columns.perf.source.bytes_max;
+    mkdirSync(join(dir, 'plate'));
+    writeFileSync(join(dir, 'plate/plate.ts'), "import { x } from './big';\nexport default x;\n");
+    writeFileSync(join(dir, 'plate/big.ts'), `export const x = '${'a'.repeat(max)}';\n`);
+    writeFileSync(join(dir, 'README.md'), 'r'.repeat(max * 2));
+    const globs = folderGlobs(ROOT), bytes = shippedBytes(dir, globs);
+    const names = shippedFiles(dir, globs).map((p) => p.slice(dir.length + 1));
+    if (!(bytes > max)) { console.error('negative control: an oversized plate module was not counted'); wrong++; } else console.log('negative control: an oversized plate module fails the budget');
+    if (names.includes('README.md')) { console.error('negative control: a README was counted as shipped'); wrong++; }
+    if (!names.includes('plate/big.ts')) { console.error('negative control: a module the plate imports was not counted'); wrong++; }
+    rmSync(dir, { recursive: true, force: true });
+  }
   const stale = markdown(m).replace('Capability coverage', 'Capability coverage (edited)');
   expect(stale !== markdown(m), 'an edited derived file is told apart', 'the staleness check cannot tell');
   // the algorithm folders: today's reasons pass, and each planted defect is refused

@@ -55,6 +55,20 @@ pedagogy:
     - For n = −1, how many perihelia does the orbit need before it nearly returns to its start?
     - Why does halving the field strength GM/(c²a) halve the advance, but not exactly?
     - How would the counts change if the nucleus were a soft cloud of charge instead of a point?
+  exercises:
+  - id: fixed-point
+    prompt: Drop the derivative from the update, so each step is the fixed-point iteration E = M + e·sin E, then run it and read which property the independent oracle names. The answer still satisfies Kepler's equation.
+    input: { eccentricity: 0.5, mean_anomaly: 1.25, tol: 0.000000000001 }
+    mutations:
+    - { find: 'big_e = big_e - f / fp;', replace: 'big_e = big_e - f;' }
+    violates: [steps-are-newton]
+  - id: check-lies
+    prompt: The same fixed-point update with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { eccentricity: 0.5, mean_anomaly: 1.25, tol: 0.000000000001 }
+    mutations:
+    - { find: 'big_e = big_e - f / fp;', replace: 'big_e = big_e - f;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [steps-are-newton]
 algorithm:
   paradigm: numerical-integration
   properties:
@@ -216,6 +230,32 @@ data:
     ignores: [a, e, n, s, delta, particles, beam]
     url_bytes: 1800
     note: Each row is a test body launched at (x, y) with velocity (vx, vy) around a fixed centre of GM = 1; each is integrated for 20π with the integrator and step chosen, and its period, axis and eccentricity are measured from its own apsides.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: orbit-in-range, statement: 'eccentricity is a number from 0 to 0.99, mean_anomaly from 0 to 2π and tol from 1e-12 to 0.001, the package''s declared bounds.' }
+  oracle: kepler-bisection
+  properties:
+  - kepler-equation-holds
+  - matches-bisection
+  - true-anomaly-matches
+  - radius-is-one-minus-e-cos-e
+  - steps-are-newton
+  trace:
+    path: steps
+    adapter: newton-iterates
+  formal:
+    relation_to_rhai: none
+    scope: There is no Lean file for kepler-orbits (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against bisection with the host's sine, and every MCP answer is certified by |E − e·sin E − M| ≤ tol, the root being unique because f′ ≥ 1 − e.
+  cases: cases.json
+  walk:
+    edit: { find: 'big_e = big_e - f / fp;', replace: 'big_e = big_e - f;' }
+    editViolates: steps-are-newton
+    editLabel: the Newton steps
+    stepWord: Iterate
+    lieViolates: [steps-are-newton]
 ---
 
 A body under a central force, in four experiments: the inverse square with Kepler's three laws, other powers of r and whether their orbits close, the first relativistic correction and the perihelion advance it causes, and a repulsive inverse square scattering a beam as Rutherford's alpha particles were scattered.
@@ -231,3 +271,50 @@ A body under a central force, in four experiments: the inverse square with Keple
 **Rutherford scattering.** With the force reversed and κ = q₁q₂/4πε₀m in place of GM, a particle coming in at impact parameter b leaves on a hyperbola turned through θ = 2 atan(κ/(v₀²b)). The plate integrates each particle by RK4, with the step proportional to r/v so that the close approach is resolved, from 10⁴ κ/v₀² away and back; a beam uniform over a disc of radius b_max then has the fraction (cot(θ/2) κ/(v₀² b_max))² deflected beyond θ, which is the sin⁻⁴(θ/2) law per solid angle. The counts in ten bins of equal predicted probability are tested by χ², and the back-scattered fraction against its binomial standard error. The same equation with the sign flipped is gravity; with masses for charges it is in #/p/charges-and-field-lines, and with many bodies pulling on each other it is #/p/n-body.
 
 **Your bodies.** A table of starting positions and velocities runs each body around the same centre for 20π with the integrator and step chosen; every bound one that closes two perihelia in that time gets its period, axis and eccentricity measured, and the worst departure from the third law among them is reported. The table stays in the browser.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `eccentricity` | number | 0.5 | 0 to 0.99 |
+| `mean_anomaly` | number | 1.25 | 0 to 6.283185307179586 |
+| `tol` | number | 1e-12 | 1e-12 to 0.001 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `eccentric_anomaly` | 1.742635935073997 |
+| `iterations` | 4 |
+| `radius` | 1.085497575835728 |
+| `residual` | 1.7763568394002505e-14 |
+| `steps` | [{"e_anomaly":1.25,"f":-0.4744923096777931,"k":0}, {"e_anomaly":1.8133033870532342,"f":0.07793389301835241,"k":1}, {"e_anomaly":1.74372381201295,"f":0.0011811792731446502,"k":2}, {"e_anomaly":1.742636203458607,"f":2.9133087897648124e-7,"k":3}, {"e_anomaly":1.742635935073997,"f":1.7763568394002505e-14,"k":4}] |
+| `true_anomaly` | 2.237177271721659 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `eccentric_anomaly`, `iterations`, `radius`, `residual`, `true_anomaly`
+- a table of `steps` (["e_anomaly", "f", "k"])
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.kepler-orbits) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/kepler-orbits) |
+| CLI | `echo '{"eccentricity":0.5,"mean_anomaly":1.25,"tol":1e-12}' \| just capabilities invoke algoglyph.kepler-orbits -` |
+| Rhai | `kepler_orbits(#{ … })` or `invoke("algoglyph.kepler-orbits", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.kepler-orbits/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_kepler-orbits` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

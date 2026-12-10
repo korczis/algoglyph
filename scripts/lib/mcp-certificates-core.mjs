@@ -216,6 +216,289 @@ export function randomPair(seed) {
   return r() < 0.5 ? { a: x * k, b: x } : { a: x, b: x * k };
 }
 
+// ---------------------------------------------------------------- dynamic time warping -------
+
+/** Whether (i, j) lies in the Sakoe–Chiba band of radius r of an M × N matrix (the package's definition). */
+export const inDtwBand = (i, j, M, N, r) => Math.abs(i - (j * (M - 1)) / (N - 1)) <= r;
+
+/**
+ * The least cost of a warping path to every cell, relaxed along anti-diagonals (i + j = s), an
+ * order the package does not use; Infinity where the band leaves no path.
+ */
+export function dtwPotentials(a, b, r) {
+  const M = a.length, N = b.length, pot = new Float64Array(M * N).fill(Infinity);
+  for (let s = 0; s <= M + N - 2; s++) {
+    for (let i = Math.max(0, s - N + 1); i <= Math.min(M - 1, s); i++) {
+      const j = s - i;
+      if (!inDtwBand(i, j, M, N, r)) continue;
+      const c = Math.abs(a[i] - b[j]);
+      if (!i && !j) { pot[0] = c; continue; }
+      const best = Math.min(i ? pot[(i - 1) * N + j] : Infinity, j ? pot[i * N + j - 1] : Infinity, i && j ? pot[(i - 1) * N + j - 1] : Infinity);
+      if (best < Infinity) pot[i * N + j] = c + best;
+    }
+  }
+  return pot;
+}
+
+/**
+ * Lemma (LP duality on a DAG): potentials p with p(0, 0) = c(0, 0) and p(v) <= p(u) + c(v) on
+ * every step u → v inside the band bound every warping path to v from below. The least costs
+ * computed above are such potentials, so a warping path whose costs add up to p(M − 1, N − 1) is
+ * optimal. The path is checked step by step: it starts at the first pair, ends at the last, each
+ * step moves one frame forward in a, b or both, every pair lies in the band, and each row's cost
+ * and running total re-add from the series. Answer shape: algoglyph.dynamic-time-warping.
+ */
+export function certifyDtw(req, ans) {
+  const { a, b, band } = req, M = a.length, N = b.length, p = ans.path, reasons = [];
+  if (!Array.isArray(p) || !p.length) return { ok: false, reasons: ['no path'] };
+  if (p[0].i !== 0 || p[0].j !== 0) reasons.push(`the path starts at (${p[0].i}, ${p[0].j}), not (0, 0)`);
+  if (p.at(-1).i !== M - 1 || p.at(-1).j !== N - 1) reasons.push(`the path ends at (${p.at(-1).i}, ${p.at(-1).j}), not (${M - 1}, ${N - 1})`);
+  let total = 0;
+  p.forEach((s, k) => {
+    if (!(Number.isInteger(s.i) && Number.isInteger(s.j) && s.i >= 0 && s.i < M && s.j >= 0 && s.j < N)) { reasons.push(`pair ${k + 1} is outside the matrix`); return; }
+    if (!inDtwBand(s.i, s.j, M, N, band)) reasons.push(`pair ${k + 1} (${s.i}, ${s.j}) is outside the band`);
+    if (k) { const di = s.i - p[k - 1].i, dj = s.j - p[k - 1].j; if (!(di >= 0 && dj >= 0 && di <= 1 && dj <= 1 && di + dj > 0)) reasons.push(`step ${k} moves by (${di}, ${dj})`); }
+    const c = Math.abs(a[s.i] - b[s.j]);
+    total += c;
+    if (s.cost !== c || s.total !== total) reasons.push(`pair ${k + 1}: cost ${s.cost} and total ${s.total}, the series give ${c} and ${total}`);
+  });
+  if (ans.distance !== total) reasons.push(`distance ${ans.distance}, the path adds up to ${total}`);
+  if (ans.steps !== p.length || ans.per_step !== ans.distance / p.length) reasons.push('steps or per_step do not follow from the path');
+  const lb = dtwPotentials(a, b, band)[M * N - 1];
+  if (ans.distance !== lb) reasons.push(`distance ${ans.distance} is not the lower bound ${lb}`);
+  return { ok: !reasons.length, reasons: [...new Set(reasons)].slice(0, 5) };
+}
+
+/** The documented strategy: the cells of the band, and the traceback that prefers the diagonal, then a step in a, then in b. */
+export function predictDtw(req) {
+  const { a, b, band } = req, M = a.length, N = b.length, pot = dtwPotentials(a, b, band);
+  let cells = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < M; i++) if (inDtwBand(i, j, M, N, band)) cells++;
+  const back = [[M - 1, N - 1]];
+  let i = M - 1, j = N - 1;
+  while (i > 0 || j > 0) {
+    const diag = i && j ? pot[(i - 1) * N + j - 1] : Infinity, up = i ? pot[(i - 1) * N + j] : Infinity, left = j ? pot[i * N + j - 1] : Infinity;
+    if (diag <= up && diag <= left) { i--; j--; } else if (up <= left) i--; else j--;
+    back.push([i, j]);
+  }
+  return { cells, path: back.reverse() };
+}
+
+/** Two series of 2 to 40 values (integers or quarters, so sums are exact) and a band the path fits in. */
+export function randomSeriesPair(seed) {
+  const r = rng(seed), M = 2 + Math.floor(r() * 39), N = 2 + Math.floor(r() * 39), q = r() < 0.5 ? 4 : 1;
+  const series = (n) => Array.from({ length: n }, () => Math.round((r() * 40 - 20) * q) / q);
+  const a = series(M), b = series(N);
+  let band = r() < 0.4 ? M + N : Math.floor(r() * Math.max(M, N));
+  while (dtwPotentials(a, b, band)[M * N - 1] === Infinity) band++;
+  return { a, b, band };
+}
+
+// ---------------------------------------------------------------- bin packing ----------------
+
+/**
+ * A packing is checked whole: every item in exactly one bin, the loads re-added from the
+ * assignment, no bin over capacity or empty, and the placements a replay of first fit (an item
+ * put into bin k took k + 1 fit tests, one that opened a bin as many as were open). Any-fit
+ * property (Johnson 1974): the first item of a later bin did not fit any earlier bin, and bins only
+ * fill, so any two bins together exceed the capacity; hence bins < 2·Σ size / capacity + 1 <
+ * 2·OPT + 1. And no packing uses fewer than ⌈Σ size / capacity⌉ bins. Answer shape:
+ * algoglyph.bin-packing.
+ */
+export function certifyBinPacking(req, ans) {
+  const { capacity: cap, sizes } = req, n = sizes.length, reasons = [];
+  if (!Array.isArray(ans.assignment) || ans.assignment.length !== n) return { ok: false, reasons: ['the assignment does not name a bin for every item'] };
+  if (!Array.isArray(ans.loads) || ans.loads.length !== ans.bins) reasons.push(`${ans.bins} bins but ${ans.loads?.length} loads`);
+  const loads = new Array(Math.max(0, ans.bins)).fill(0);
+  ans.assignment.forEach((bin, k) => { if (Number.isInteger(bin) && bin >= 0 && bin < ans.bins) loads[bin] += sizes[k]; else reasons.push(`item ${k} has no bin (${bin})`); });
+  loads.forEach((l, k) => { if (l !== ans.loads?.[k]) reasons.push(`bin ${k} holds ${l}, the answer says ${ans.loads?.[k]}`); if (l > cap) reasons.push(`bin ${k} holds ${l} > ${cap}`); if (!l) reasons.push(`bin ${k} is empty`); });
+  const seen = new Set(), open = [];
+  let tests = 0;
+  for (const [k, pl] of (ans.placements ?? []).entries()) {
+    if (seen.has(pl.item) || sizes[pl.item] !== pl.size || ans.assignment[pl.item] !== pl.bin) { reasons.push(`placement ${k + 1} does not match the assignment`); break; }
+    seen.add(pl.item);
+    if (pl.opened ? pl.bin !== open.length || pl.tests !== open.length : !(pl.bin < open.length) || pl.tests !== pl.bin + 1) { reasons.push(`placement ${k + 1} is not a first-fit step`); break; }
+    if (pl.opened) open.push(pl.bin);
+    tests += pl.tests;
+  }
+  if (seen.size !== n) reasons.push(`the placements cover ${seen.size} of ${n} items`);
+  if (tests !== ans.tests) reasons.push(`tests ${ans.tests}, the placements add up to ${tests}`);
+  const sorted = [...loads].sort((x, y) => x - y);
+  if (sorted.length > 1 && sorted[0] + sorted[1] <= cap) reasons.push(`two bins hold ${sorted[0]} + ${sorted[1]} <= ${cap}: first fit would have merged them`);
+  const lb = Math.ceil(sizes.reduce((s, x) => s + x, 0) / cap);
+  if (ans.lower_bound !== lb || ans.bins < lb) reasons.push(`lower bound ${ans.lower_bound}, bins ${ans.bins}; ⌈Σ/capacity⌉ is ${lb}`);
+  return { ok: !reasons.length, reasons: [...new Set(reasons)].slice(0, 5) };
+}
+
+/** The documented strategy: a counted, stable bottom-up merge sort largest first, then first fit. */
+export function predictBinPacking(req) {
+  const { capacity: cap, sizes } = req, n = sizes.length;
+  let a = sizes.map((_, k) => k), compares = 0;
+  for (let w = 1; w < n; w *= 2) {
+    const t = [];
+    for (let lo = 0; lo < n; lo += 2 * w) {
+      const mid = Math.min(lo + w, n), hi = Math.min(lo + 2 * w, n);
+      let i = lo, j = mid;
+      while (i < mid && j < hi) { compares++; t.push(sizes[a[j]] > sizes[a[i]] ? a[j++] : a[i++]); }
+      while (i < mid) t.push(a[i++]);
+      while (j < hi) t.push(a[j++]);
+    }
+    a = t;
+  }
+  const loads = [], assignment = new Array(n);
+  let tests = 0;
+  for (const item of a) {
+    let bin = loads.findIndex((l) => l + sizes[item] <= cap);
+    tests += bin < 0 ? loads.length : bin + 1;
+    if (bin < 0) { loads.push(0); bin = loads.length - 1; }
+    loads[bin] += sizes[item];
+    assignment[item] = bin;
+  }
+  return { compares, tests, assignment, bins: loads.length };
+}
+
+/** Four families of item streams, as on the plate: uniform, small, halves and crumbs, near thirds. */
+export function randomItems(seed) {
+  const r = rng(seed), fam = Math.floor(r() * 4), n = Math.floor(r() * 120), cap = [10, 100, 1000][Math.floor(r() * 3)];
+  const int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+  const sizes = Array.from({ length: n }, (_, k) => (fam === 0 ? int(1, cap) : fam === 1 ? int(1, Math.max(1, Math.floor(cap * 0.3)))
+    : fam === 2 ? (k % 2 ? int(1, Math.max(1, Math.floor(cap * 0.03))) : Math.floor(cap / 2)) : int(Math.ceil(cap * 0.26), Math.floor(cap * 0.4))));
+  return { capacity: cap, sizes };
+}
+
+// ---------------------------------------------------------------- Poisson on a grid ----------
+
+/** The grid of a request: n nodes a side, the held nodes (edge and electrodes) with their potentials, and ρ. */
+export function poissonGrid(req) {
+  const c = req.cells, n = c + 1, h2 = (1 / c) * (1 / c), held = new Map(), rho = new Float64Array(n * n);
+  for (let k = 0; k < n; k++) for (const x of [k, (n - 1) * n + k, k * n, k * n + n - 1]) held.set(x, 0);
+  for (const e of req.electrodes) for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) if (i >= e.i0 && i <= e.i1 && j >= e.j0 && j <= e.j1) held.set(j * n + i, e.v);
+  for (const q of req.charges) rho[q.j * n + q.i] += q.q / h2;
+  return { n, h2, held, rho };
+}
+
+/**
+ * The residual certifies the solve: with A the five-point operator on the free nodes (symmetric
+ * positive definite), ‖ρ − Aφ‖ / ‖b‖ <= tol means φ solves the discrete Poisson problem to that
+ * relative residual, and its error is at most ‖ρ − Aφ‖ / λ_min(A) with λ_min >= 8 sin²(πh/2) / h²
+ * (held electrodes only raise it, by eigenvalue interlacing). Recomputed here from φ itself, with a
+ * hundredth of tol and 1e-13 to spare for rounding between the solver's recurrence and this sum.
+ * Answer shape: algoglyph.poisson-grid.
+ */
+export function certifyPoisson(req, ans) {
+  const { n, h2, held, rho } = poissonGrid(req), p = ans.phi, reasons = [];
+  if (!Array.isArray(p) || p.length !== n || p.some((row) => !Array.isArray(row) || row.length !== n)) return { ok: false, reasons: [`phi is not ${n} × ${n}`] };
+  for (const [k, v] of held) if (p[Math.floor(k / n)][k % n] !== v) reasons.push(`held node (${k % n}, ${Math.floor(k / n)}) is at ${p[Math.floor(k / n)][k % n]}, not ${v}`);
+  const at = (k) => p[Math.floor(k / n)][k % n], fixedPart = (k) => (held.has(k) ? held.get(k) : 0);
+  let res = 0, b = 0;
+  for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+    const k = j * n + i;
+    if (held.has(k)) continue;
+    const s = (4 * at(k) - at(k - 1) - at(k + 1) - at(k - n) - at(k + n)) / h2;
+    const f = -(fixedPart(k - 1) + fixedPart(k + 1) + fixedPart(k - n) + fixedPart(k + n)) / h2;
+    res += (rho[k] - s) ** 2;
+    b += (rho[k] - f) ** 2;
+  }
+  const rel = Math.sqrt(res) / (b > 0 ? Math.sqrt(b) : 1);
+  if (!Array.isArray(ans.residuals) || ans.iterations !== ans.residuals.length - 1 || ans.residual !== ans.residuals.at(-1)) reasons.push('iterations and residual do not follow from residuals');
+  if (ans.converged !== (ans.residual <= req.tol)) reasons.push(`converged is ${ans.converged} for residual ${ans.residual} and tol ${req.tol}`);
+  if (ans.converged && rel > req.tol * 1.01 + 1e-13) reasons.push(`the recomputed residual ${rel} exceeds tol ${req.tol}`);
+  if (!ans.converged && ans.iterations !== req.max_iterations) reasons.push('not converged, yet stopped before max_iterations');
+  return { ok: !reasons.length, reasons: [...new Set(reasons)].slice(0, 5), residual: rel };
+}
+
+/** The documented strategy, re-run in the same order of operations: Jacobi-preconditioned conjugate gradients from φ = 0 on the free nodes. */
+export function predictPoisson(req) {
+  const { n, h2, held, rho } = poissonGrid(req), N = n * n, phi = new Float64Array(N);
+  for (const [k, v] of held) phi[k] = v;
+  const free = [];
+  for (let k = 0; k < N; k++) if (!held.has(k)) free.push(k);
+  const diag = 4 / h2, r = new Float64Array(N), z = new Float64Array(N), d = new Float64Array(N), w = new Float64Array(N);
+  const A = (x, k) => ((x[k] - x[k - 1]) + (x[k] - x[k + 1]) + (x[k] - x[k - n]) + (x[k] - x[k + n])) / h2;
+  let b2 = 0;
+  for (const k of free) { r[k] = rho[k] - A(phi, k); b2 += r[k] * r[k]; }
+  const norm = b2 > 0 ? Math.sqrt(b2) : 1;
+  let rz = 0;
+  for (const k of free) { z[k] = r[k] / diag; d[k] = z[k]; rz += r[k] * z[k]; }
+  let residual = Math.sqrt(b2) / norm, iterations = 0;
+  while (iterations < req.max_iterations && residual > req.tol) {
+    let dq = 0;
+    for (const k of free) { w[k] = A(d, k); dq += d[k] * w[k]; }
+    const alpha = rz / dq;
+    let r2 = 0, next = 0;
+    for (const k of free) { phi[k] += alpha * d[k]; r[k] -= alpha * w[k]; z[k] = r[k] / diag; r2 += r[k] * r[k]; next += r[k] * z[k]; }
+    const beta = next / rz;
+    rz = next;
+    for (const k of free) d[k] = z[k] + beta * d[k];
+    iterations++;
+    residual = Math.sqrt(r2) / norm;
+  }
+  return { iterations, residual };
+}
+
+/** A grid of 2 to 24 cells with up to 4 charges and up to 3 electrodes (quarters, so ρ is exact). */
+export function randomPoisson(seed) {
+  const r = rng(seed), cells = 2 + Math.floor(r() * 23), inner = () => 1 + Math.floor(r() * (cells - 1));
+  const charges = Array.from({ length: Math.floor(r() * 5) }, () => ({ i: inner(), j: inner(), q: Math.round((r() * 8 - 4) * 4) / 4 }));
+  const electrodes = Array.from({ length: Math.floor(r() * 4) }, () => {
+    const i0 = inner(), j0 = inner();
+    return { i0, j0, i1: Math.min(cells - 1, i0 + Math.floor(r() * 3)), j1: Math.min(cells - 1, j0 + Math.floor(r() * 3)), v: Math.round((r() * 4 - 2) * 4) / 4 };
+  });
+  return { cells, charges, electrodes, tol: [1e-10, 1e-8, 1e-6][Math.floor(r() * 3)], max_iterations: 5000 };
+}
+
+// ---------------------------------------------------------------- Kepler's equation ----------
+
+/**
+ * f(E) = E − e·sin E − M has f′(E) = 1 − e·cos E >= 1 − e > 0 for e < 1, so its root E* is unique
+ * and |E − E*| <= |f(E)| / (1 − e): a small |f(E)| certifies E. Recomputed with the host's sine,
+ * not the package's series, with 1e-14 to spare for the two sines' rounding. The true anomaly is
+ * checked by tan(ν/2) = √((1 + e)/(1 − e))·tan(E/2) without a division, the radius by
+ * r = 1 − e·cos E, and every Newton step E ← E − f/f′ is replayed. Answer shape:
+ * algoglyph.kepler-orbits.
+ */
+export function certifyKepler(req, ans) {
+  const e = req.eccentricity, M = req.mean_anomaly, E = ans.eccentric_anomaly, nu = ans.true_anomaly, reasons = [];
+  const f = (x) => x - e * Math.sin(x) - M;
+  if (!(Math.abs(f(E)) <= req.tol + 1e-14)) reasons.push(`|E − e·sin E − M| = ${Math.abs(f(E))} exceeds tol ${req.tol}`);
+  if (!(Math.abs(ans.radius - (1 - e * Math.cos(E))) <= 1e-12)) reasons.push(`radius ${ans.radius} is not 1 − e·cos E = ${1 - e * Math.cos(E)}`);
+  const cross = Math.sin(nu / 2) * Math.sqrt(1 - e) * Math.cos(E / 2) - Math.cos(nu / 2) * Math.sqrt(1 + e) * Math.sin(E / 2);
+  if (!(nu >= 0 && nu < 2 * Math.PI) || !(Math.abs(cross) <= 1e-12)) reasons.push(`true anomaly ${nu} does not match E = ${E}`);
+  const S = ans.steps;
+  if (!Array.isArray(S) || !S.length || ans.iterations !== S.length - 1) return { ok: false, reasons: [...reasons, 'iterations do not follow from steps'] };
+  if (S[0].e_anomaly !== (e < 0.8 ? M : Math.PI)) reasons.push(`Newton starts at ${S[0].e_anomaly}, not ${e < 0.8 ? 'M' : 'π'}`);
+  S.forEach((s, k) => {
+    if (s.k !== k || !(Math.abs(s.f - f(s.e_anomaly)) <= 1e-13)) reasons.push(`step ${k}: f = ${s.f}, recomputed ${f(s.e_anomaly)}`);
+    if (k) { const p = S[k - 1].e_anomaly, want = p - f(p) / (1 - e * Math.cos(p)); if (!(Math.abs(s.e_anomaly - want) <= 1e-12 * (1 + Math.abs(want)))) reasons.push(`step ${k} is not a Newton step from step ${k - 1}`); }
+  });
+  if (S.at(-1).e_anomaly !== E || S.at(-1).f !== ans.residual) reasons.push('the last step is not the answer');
+  return { ok: !reasons.length, reasons: [...new Set(reasons)].slice(0, 5) };
+}
+
+/** The package's portable sine and cosine, re-implemented in the same order of operations. */
+export function seriesSinCos(x) {
+  const HI = 1.5707963267948966, LO = 6.123233995736766e-17, k = Math.floor(x / HI + 0.5), r = (x - k * HI) - k * LO, r2 = r * r;
+  let s = r, c = 1, t = r;
+  for (let m = 1; m < 10; m++) { t = -t * r2 / ((2 * m) * (2 * m + 1)); s += t; }
+  t = 1;
+  for (let m = 1; m < 11; m++) { t = -t * r2 / ((2 * m - 1) * (2 * m)); c += t; }
+  return [[s, c], [c, -s], [-s, -c], [-c, s]][((k % 4) + 4) % 4];
+}
+
+/** The documented strategy: Newton from M (e < 0.8) or π, on the package's series, until |f| <= tol. */
+export function predictKepler(req) {
+  const e = req.eccentricity, M = req.mean_anomaly;
+  let E = e < 0.8 ? M : Math.PI, sc = seriesSinCos(E), f = E - e * sc[0] - M, iterations = 0;
+  while (Math.abs(f) > req.tol && iterations < 50) { E = E - f / (1 - e * sc[1]); iterations++; sc = seriesSinCos(E); f = E - e * sc[0] - M; }
+  return { iterations, eccentric_anomaly: E };
+}
+
+/** An eccentricity in [0, 0.99] (a fifth of them past 0.9), a mean anomaly in [0, 2π], a tolerance. */
+export function randomOrbit(seed) {
+  const r = rng(seed), e = r() < 0.2 ? 0.9 + r() * 0.09 : r() * 0.99;
+  return { eccentricity: e, mean_anomaly: r() * 2 * Math.PI, tol: [1e-12, 1e-10, 1e-8][Math.floor(r() * 3)] };
+}
+
 // ---------------------------------------------------------------- the certified tools ---------
 
 /**
@@ -261,6 +544,66 @@ export const CERTIFIED = {
       return { 'gcd + 1': { ...a, gcd: a.gcd + 1 }, 'gcd × 2': { ...a, gcd: a.gcd * 2 }, 'drop the last step': { ...a, steps: a.steps.slice(0, -1), divisions: a.divisions - 1 },
         'wrong quotient': { ...a, steps: s }, ...(a.gcd > 1 ? { 'gcd → 1': { ...a, gcd: 1 } } : {}) };
     },
+  },
+  'algoglyph_dynamic-time-warping': {
+    gen: randomSeriesPair,
+    certify: certifyDtw,
+    predict: (req, a) => { const p = predictDtw(req); return p.cells === a.cells && `${p.path}` === `${a.path.map((s) => [s.i, s.j])}`; },
+    mutants: (a, req) => {
+      const m = { 'distance + 1/2': { ...a, distance: a.distance + 0.5 }, 'distance − 1/4': { ...a, distance: a.distance - 0.25 } };
+      if (a.path.length > 2) m['drop a pair'] = { ...a, path: [a.path[0], ...a.path.slice(2)], steps: a.steps - 1 };
+      // a costlier warping path, with its own honest costs: optimality is what refuses it
+      const M = req.a.length, N = req.b.length, pairs = [];
+      for (let i = 0; i < M; i++) pairs.push([i, 0]);
+      for (let j = 1; j < N; j++) pairs.push([M - 1, j]);
+      if (pairs.every(([i, j]) => inDtwBand(i, j, M, N, req.band))) {
+        let total = 0;
+        const path = pairs.map(([i, j]) => { const cost = Math.abs(req.a[i] - req.b[j]); total += cost; return { i, j, cost, total }; });
+        if (total > a.distance) m['a costlier path'] = { ...a, path, distance: total, steps: path.length, per_step: total / path.length };
+      }
+      return m;
+    },
+  },
+  'algoglyph_bin-packing': {
+    gen: randomItems,
+    certify: certifyBinPacking,
+    predict: (req, a) => { const p = predictBinPacking(req); return p.compares === a.compares && p.tests === a.tests && p.bins === a.bins && `${p.assignment}` === `${a.assignment}`; },
+    mutants: (a) => {
+      if (!a.assignment.length) return { 'a phantom bin': { ...a, bins: 1, loads: [1] } };
+      const m = { 'drop an item': { ...a, assignment: [-1, ...a.assignment.slice(1)] }, 'one bin fewer': { ...a, bins: a.bins - 1, loads: a.loads.slice(0, -1) },
+        'misreport a load': { ...a, loads: [a.loads[0] + 1, ...a.loads.slice(1)] } };
+      // split the last bin: two bins that fit together, which first fit never leaves
+      const last = a.bins - 1, items = a.assignment.flatMap((b, k) => (b === last ? [k] : []));
+      if (items.length > 1) {
+        const k = items.at(-1), moved = a.placements.find((p) => p.item === k).size;
+        const assignment = a.assignment.map((b, x) => (x === k ? a.bins : b));
+        m['split a bin'] = { ...a, bins: a.bins + 1, assignment, loads: [...a.loads.slice(0, -1), a.loads[last] - moved, moved] };
+      }
+      return m;
+    },
+  },
+  'algoglyph_poisson-grid': {
+    gen: randomPoisson,
+    certify: certifyPoisson,
+    predict: (req, a) => { const p = predictPoisson(req); return p.iterations === a.iterations && p.residual === a.residual; },
+    mutants: (a, req) => {
+      const { n, held } = poissonGrid(req), big = 1 + Math.max(...a.phi.flat().map(Math.abs));
+      const m = { 'one iteration fewer': { ...a, iterations: a.iterations - 1 }, 'a charged edge': { ...a, phi: a.phi.map((row, j) => (j ? row : row.map((v, i) => (i === 1 ? 1e-3 : v)))) } };
+      const k = [...Array(n * n).keys()].find((x) => !held.has(x));
+      if (k !== undefined) m['a free node moved'] = { ...a, phi: a.phi.map((row, j) => row.map((v, i) => (j * n + i === k ? v + big : v))) };
+      return m;
+    },
+  },
+  'algoglyph_kepler-orbits': {
+    gen: randomOrbit,
+    certify: certifyKepler,
+    predict: (req, a) => { const p = predictKepler(req); return p.iterations === a.iterations && p.eccentric_anomaly === a.eccentric_anomaly; },
+    mutants: (a) => ({
+      'E + 1e-3': { ...a, eccentric_anomaly: a.eccentric_anomaly + 1e-3 },
+      'ν + 0.01': { ...a, true_anomaly: a.true_anomaly + 0.01 },
+      'radius + 1e-6': { ...a, radius: a.radius + 1e-6 },
+      ...(a.steps.length > 1 ? { 'skip a step': { ...a, steps: [a.steps[0], ...a.steps.slice(2)], iterations: a.iterations - 1 } } : {}),
+    }),
   },
 };
 
