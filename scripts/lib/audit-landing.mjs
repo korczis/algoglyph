@@ -63,6 +63,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     // (scripts/lib/audit-wing-gallery.mjs)
     const n = await auditWingGallery({ p, model, where: `${where} wing gallery`, fail, axe, overflow, base });
     await p.waitForSelector('[data-landing-result] summary');
+    if (shots) await p.locator('[data-landing-wings]').screenshot({ path: `${shots}/wings-${theme}-${width}.png` });
 
     // the demo: the answer the server prints for the kernel's reference request
     const envelope = JSON.parse(readFileSync('crates/algoglyph-kernels/fixtures/pathfinding/reference.summary.json', 'utf8'));
@@ -93,7 +94,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     await q.goto(base);
     await auditWingGallery({ p: q, model, where: `${where} reduced motion`, fail, axe, overflow, base, reduced: true });
   } catch (e) {
-    fail(where, `reduced motion stopped: ${e.message.split('\n')[0]}`);
+    fail(where, `reduced motion stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
   }
   await still.close();
 }

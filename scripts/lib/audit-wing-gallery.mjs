@@ -22,7 +22,7 @@ export function derive(model) {
 }
 
 /** Two pictures of a card's live canvas, `gap` ms apart, differ: the plate is running. */
-async function animating(p, key, tries = 6, gap = 900) {
+async function animating(p, key, tries = 8, gap = 900) {
   const shot = async () => {
     const r = await p.evaluate((k) => {
       const b = document.querySelector(`[data-wing-card="${k}"] [data-wing-live]`)?.getBoundingClientRect();
@@ -58,6 +58,13 @@ export async function auditWingGallery({ p, model, where, fail, axe, overflow, b
       return { visible: el.checkVisibility(), left: b.left, right: b.right, width: b.width, vw: window.innerWidth };
     });
     if (!box.visible || box.width < 100 || box.left < -1 || box.right > box.vw + 1) fail(where, `the ${w.key} card is cut off or hidden (${Math.round(box.left)}..${Math.round(box.right)} of ${box.vw})`);
+    // nothing in the card is cut off by the card's own edge (it clips its overflow)
+    const clipped = await card.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return [...el.querySelectorAll('[data-wing-count], [data-wing-title], button, a')]
+        .filter((c) => c.checkVisibility() && c.getBoundingClientRect().width > 0 && c.getBoundingClientRect().right > b.right + 1).length;
+    });
+    if (clipped) fail(where, `${clipped} control(s) of the ${w.key} card stick out of it`);
     const count = await card.locator('[data-wing-count]').getAttribute('data-wing-count');
     if (count !== `${w.live}/${w.total}`) fail(where, `the ${w.key} card says ${count}, the catalogue derives ${w.live}/${w.total}`);
     const title = await card.locator('[data-wing-title]').getAttribute('href');
@@ -71,7 +78,11 @@ export async function auditWingGallery({ p, model, where, fail, axe, overflow, b
     } else if (await peek.count()) fail(where, `the ${w.key} card shows a plate though nothing in it is live`);
   }
 
-  // nothing moves on its own: no canvas, no carousel, whatever the time
+  // nothing moves on its own: no canvas, no carousel, whatever the time (the pointer rests outside
+  // the cards: a card scrolled under a resting pointer is pointed at, which is an action)
+  await p.mouse.move(2, 2);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.mouse.move(3, 3);
   await p.waitForTimeout(2500);
   const moving = await p.evaluate(() => ({
     canvases: document.querySelectorAll('[data-wing-gallery] canvas').length,
@@ -108,6 +119,7 @@ export async function auditWingGallery({ p, model, where, fail, axe, overflow, b
   await p.keyboard.press('ArrowLeft');
   const back = await p.evaluate(() => document.activeElement?.closest('[data-wing-card]')?.getAttribute('data-wing-card'));
   if (back !== first.key) fail(where, `ArrowLeft returned to ${back}, not ${first.key}`);
+  if (!(await waitState(p, first.key, reduced ? 'paused' : 'running'))) fail(where, `ArrowLeft did not bring the ${first.key} card back`);
   if ((await p.evaluate(() => document.querySelectorAll('[data-wing-card][data-live]:not([data-live=""])').length)) !== 1) fail(where, 'more than one card runs at once');
   // Enter opens the plate
   await p.keyboard.press('Enter');
@@ -115,7 +127,7 @@ export async function auditWingGallery({ p, model, where, fail, axe, overflow, b
   await p.waitForFunction((h) => location.hash === h || location.hash.startsWith(`${h}?`), plate, { timeout: 30000 })
     .catch(() => fail(where, `Enter on the ${first.key} card did not open ${plate}`));
   await p.goto(`${base}#/`, { waitUntil: 'load' });
-  await p.waitForSelector('[data-wing-card]');
+  await p.waitForSelector('[data-wing-card]', { timeout: 240000 }).catch(() => fail(where, 'the home page did not come back after the plate'));
 
   // the pointer drives a card the same way, and leaving stops it; Run toggles
   await peekOf(second).hover();

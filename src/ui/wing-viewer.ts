@@ -21,7 +21,7 @@ export interface WingViewerDeps {
 }
 
 const BTN = 'inline-flex items-center justify-center min-h-[2.5rem] px-3 py-2 text-sm font-medium rounded-lg focus:outline-none focus:ring-4';
-const PRIMARY = `${BTN} text-white bg-primary-700 hover:bg-primary-800 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800`;
+const PRIMARY = `${BTN} text-white bg-primary-700 hover:bg-primary-800 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800`;
 const SECONDARY = `${BTN} text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700`;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', attrs: Record<string, string> = {}, text?: string): HTMLElementTagNameMap[K] {

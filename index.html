@@ -312,7 +312,7 @@
                       <a :href="'#/p/' + c.featured.id" :data-wing-peek="c.featured.id" :data-thumb="c.featured.id" :aria-label="'Open ' + c.featured.title + ', the ' + c.title + ' wing. Space runs it, arrow keys move between wings.'" class="relative block w-36 overflow-hidden shrink-0 bg-gray-100 sm:w-full sm:aspect-[8/5] focus:outline-none focus:ring-4 focus:ring-inset focus:ring-primary-300 dark:bg-gray-900 dark:focus:ring-primary-800">
                         <span data-wing-surface class="absolute inset-0 block">
                           <img x-show="thumbs[c.featured.id]" :src="thumbs[c.featured.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full">
-                          <span x-show="!thumbs[c.featured.id]" class="flex items-center justify-center w-full h-full font-mono text-xs text-gray-600 dark:text-gray-400">rendering…</span>
+                          <span x-show="!thumbs[c.featured.id]" class="flex items-center justify-center w-full h-full text-gray-400 dark:text-gray-600" aria-hidden="true" data-wing-pending><svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4l14 8-14 8z"></path></svg></span>
                         </span>
                       </a>
                     </template>
@@ -320,9 +320,9 @@
                       <div class="flex items-center justify-center w-36 p-2 text-xs text-center text-gray-600 bg-gray-50 border-e border-dashed border-gray-300 shrink-0 sm:w-full sm:aspect-[8/5] sm:border-e-0 sm:border-b dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600">Planned: no plate runs yet</div>
                     </template>
                     <div class="flex flex-col flex-1 min-w-0 p-3 sm:p-4">
-                      <div class="flex items-start justify-between gap-2 mb-1">
-                        <h3 class="text-base font-bold leading-tight text-gray-900 sm:text-lg dark:text-white"><a :href="'#/c/' + c.key" data-wing-title class="hover:underline focus:outline-none focus:ring-4 focus:ring-primary-300 rounded dark:focus:ring-primary-800" x-text="c.title"></a></h3>
-                        <span class="shrink-0 bg-gray-100 text-gray-800 text-xs font-medium px-2 py-0.5 rounded-md font-mono dark:bg-gray-700 dark:text-gray-300" :data-wing-count="c.live + '/' + c.total" x-text="c.live + ' / ' + c.total + ' live'"></span>
+                      <div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 mb-1">
+                        <h3 class="min-w-0 text-base font-bold leading-tight text-gray-900 sm:text-lg dark:text-white"><a :href="'#/c/' + c.key" data-wing-title class="hover:underline focus:outline-none focus:ring-4 focus:ring-primary-300 rounded dark:focus:ring-primary-800" x-text="c.title"></a></h3>
+                        <span class="shrink-0 whitespace-nowrap bg-gray-100 text-gray-800 text-xs font-medium px-2 py-0.5 rounded-md font-mono dark:bg-gray-700 dark:text-gray-300" :data-wing-count="c.live + '/' + c.total" x-text="c.live + ' / ' + c.total + ' live'"></span>
                       </div>
                       <p class="hidden mb-3 text-sm text-gray-600 sm:block dark:text-gray-300" x-text="c.summary"></p>
                       <div class="w-full h-1.5 mb-2 bg-gray-200 rounded-full dark:bg-gray-700" role="img" :aria-label="c.percent + '% of the ' + c.title + ' wing is live'">
@@ -331,7 +331,7 @@
                       <p class="mb-2 font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
                       <div class="flex flex-wrap items-center gap-2 mt-auto">
                         <template x-if="c.featured">
-                          <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
+                          <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
                         </template>
                         <template x-if="c.featured">
                           <a :href="'#/?wing=' + encodeURIComponent(c.key)" data-wing-expand class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Expand<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
