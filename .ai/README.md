@@ -110,6 +110,14 @@ The effective rule set is additive: every active vendored rule plus every active
 rule. A project rule may add a constraint; nothing here weakens or replaces a baseline
 rule, and there is no override mechanism.
 
+Two project rules are measured rather than read, so a defect they name cannot reach a merge:
+`project.doctrine-gate` (the UI doctrine: nothing moves by itself, nothing is distorted, every
+target at least 24 px, every control named, no dead link, one UI kit; `config/doctrine.yaml`,
+`scripts/check-doctrine.mjs`, the browser gate's `doctrine` section) and
+`project.capability-coverage` (a derived matrix of the owner's done list per capability and lab;
+`config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md`). The review that produced them, with the reason each
+earlier rule failed to catch its defect, is `repo/knowledge/curated/review-2026-12-10.md`.
+
 Rule identity is the `id` and `version` in the front matter, never the file name. A rule
 may depend on others through `depends_on`, each entry an exact `id@version`. Resolution is
 deterministic: a missing dependency, a cycle, or two rules claiming one identity at the

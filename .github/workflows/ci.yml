@@ -159,6 +159,12 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Derived facts (no hand-typed counts, plate numbers or dangling links)
         run: node scripts/check-facts.mjs
+      - name: UI doctrine (no autoplay, no CSS 3D, no dead link, one UI kit; planted defects refused)
+        run: |
+          node scripts/check-doctrine.mjs
+          node scripts/check-doctrine.mjs --negative-control
+      - name: Capability coverage matrix (tests, docs, route, UI, MCP, API, landing)
+        run: node scripts/capability-matrix.mjs --check
       # The CLI's tests include its equivalence with the Node facts gate (needs npm ci, done above).
       # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
       # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the

@@ -16,6 +16,7 @@ tags:
   - bin packing
   - next fit
   - first fit decreasing
+interaction: Choose the mix of items and how many to pack (and, for halves and crumbs, the largest crumb); watch next fit, first fit and first fit decreasing fill their bins side by side against the lower bound ⌈Σ size / capacity⌉.
 motivation: Warehouse logistics spend most of their time on exactly this.
 complexity: next fit O(n); first fit O(n · bins) as scanned here, O(n log n) with a tournament tree; first fit decreasing adds an O(n log n) sort
 relations:
