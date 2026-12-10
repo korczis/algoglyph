@@ -32,7 +32,7 @@ fn meta() {
             charges: #{ max_items: 16, help: "line charges at interior nodes: i and j from 1 to cells − 1, q within ±1e6" },
             electrodes: #{ max_items: 8, help: "rectangles of interior nodes, i0..i1 by j0..j1, held at potential v within ±1e6" },
             tol: #{ min: 0.0000000001, max: 0.01, help: "the relative residual the solve stops at" },
-            max_iterations: #{ min: 1, max: 5000 },
+            max_iterations: #{ min: 1, max: 5000, help: "the most conjugate-gradient iterations run" },
         },
         examples: #{
             // one free node: the potential is q / 4 after one iteration

@@ -48,7 +48,7 @@ Náboj q v uzlu (i, j) je tam hustota q / h². (Aφ) v uzlu je pětibodová dife
 | `cells` | celé číslo | `8` | od 2, do 32 | počet buněk mřížky přes krabici; mřížka má na každé straně cells + 1 uzlů |
 | `charges` | seznam záznamů (i, j, q) | `[{"i":3, "j":4, "q":1.5}]` | nejvýše 16 položek | liniové náboje ve vnitřních uzlech: i a j od 1 do cells − 1, q v rozsahu ±1e6 |
 | `electrodes` | seznam záznamů (i0, i1, j0, j1, v) | `[{"i0":6, "i1":6, "j0":2, "j1":6, "v":0.25}]` | nejvýše 8 položek | obdélníky vnitřních uzlů, i0..i1 krát j0..j1, držené na potenciálu v v rozsahu ±1e6 |
-| `max_iterations` | celé číslo | `500` | od 1, do 5000 |  |
+| `max_iterations` | celé číslo | `500` | od 1, do 5000 | nejvyšší počet spuštěných iterací sdružených gradientů |
 | `tol` | číslo | `1e-10` | od 1e-10, do 0.01 | relativní reziduum, u kterého se řešení zastaví |
 
 ## Výstup
@@ -148,10 +148,10 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:124ff0ba2d7f6a57de1949c52f219f8c9d4f4c3764a235af1f9f14832fa9a8b6` |
+| Kontrakt | verze 1, `sha256:67cb92eb43ea7956b8abd810071a8b921237ebcccfa39fa62ed0df3fd0d00a7c` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:3b434f627ede8dfbb5e95ff97656203c0cced282742e73dea1a240200b63b90b` |
+| Balíček | `sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

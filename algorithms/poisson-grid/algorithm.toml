@@ -32,8 +32,8 @@ tool = "algoglyph_poisson-grid"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/poisson-grid/algorithm.rhai"
-digest = "sha256:3b434f627ede8dfbb5e95ff97656203c0cced282742e73dea1a240200b63b90b"
-contract_digest = "sha256:6a8ace8d7e37f0931bc713f7dc76e24cbe9ca1e5c3c8e8bfe9330cc144c3c4e5"
+digest = "sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1"
+contract_digest = "sha256:c14e03964652df92cbbc21dd84fa1b58cea7e05b447bf4b77941c5b3903e8860"
 check = true
 
 [[capability.params]]
@@ -73,6 +73,7 @@ v = 0.25
 
 [[capability.params]]
 default = 500
+help = "the most conjugate-gradient iterations run"
 label = "Max iterations"
 max = 5000
 min = 1

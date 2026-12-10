@@ -21,6 +21,7 @@ translates:
   property.steps-are-newton: "sha256:dfaba15a83976c9f"
   formal.scope: "sha256:d4d975d46272a958"
   param.eccentricity: "sha256:5a6a90f15e8678b1"
+  param.mean_anomaly: "sha256:239ce86ce5ba998a"
   param.tol: "sha256:a8b07de5cf1de007"
   motivation: "sha256:b3c6ba6aa9c1535f"
   steps: "sha256:be130588fab8ce59"
@@ -94,6 +95,10 @@ Pro kepler-orbits neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není fo
 ## param.eccentricity
 
 výstřednost dráhy e, od 0 (kružnice) do 0.99
+
+## param.mean_anomaly
+
+střední anomálie M v radiánech, 2π·(čas od průchodu perihelem)/perioda
 
 ## param.tol
 

@@ -44,7 +44,7 @@ Newton starts at E₀ = M when e < 0.8 and at E₀ = π otherwise, steps E ← E
 | Parameter | Type | Default | Range | Meaning |
 |---|---|---|---|---|
 | `eccentricity` | number | `0.5` | from 0, to 0.99 | the orbit's eccentricity e, from 0 (a circle) to 0.99 |
-| `mean_anomaly` | number | `1.25` | from 0, to 6.283185307179586 |  |
+| `mean_anomaly` | number | `1.25` | from 0, to 6.283185307179586 | the mean anomaly M in radians, 2π·(time since perihelion)/period |
 | `tol` | number | `1e-12` | from 1e-12, to 0.001 | the largest \|E − e·sin E − M\| accepted |
 
 ## Output
@@ -146,10 +146,10 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:35cb00691fb5b8c69386315516571194fb7ac41bd474c1267cb7e9e18814e9d1` |
+| Contract | version 1, `sha256:dd8b34b1743f220c9751d5a2cbe1145248c1a76602c436e4ab3d635eb947eeec` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:2547e4c32305c4b774960fd9f5f9efd667617fee1f5c79c8908ef9310c20408d` |
+| Package | `sha256:c01605945ccd0ecbf6db24df444a95efe297dc2d7c9d31e0d5a9665b23a38309` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

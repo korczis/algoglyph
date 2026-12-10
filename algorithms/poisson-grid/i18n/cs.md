@@ -24,6 +24,7 @@ translates:
   param.cells: "sha256:554e50424048d657"
   param.charges: "sha256:451b4ef267504572"
   param.electrodes: "sha256:7584dedc3dfd8d52"
+  param.max_iterations: "sha256:8b8bd92b745aef0b"
   param.tol: "sha256:d2a09edb316b894e"
   motivation: "sha256:7c7601d47d23d06f"
   steps: "sha256:3b75a05738637781"
@@ -107,6 +108,10 @@ liniové náboje ve vnitřních uzlech: i a j od 1 do cells − 1, q v rozsahu �
 ## param.electrodes
 
 obdélníky vnitřních uzlů, i0..i1 krát j0..j1, držené na potenciálu v v rozsahu ±1e6
+
+## param.max_iterations
+
+nejvyšší počet spuštěných iterací sdružených gradientů
 
 ## param.tol
 

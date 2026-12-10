@@ -21,7 +21,7 @@ fn meta() {
         entry: "kepler-orbits",
         params: #{
             eccentricity: #{ min: 0, max: 0.99, help: "the orbit's eccentricity e, from 0 (a circle) to 0.99" },
-            mean_anomaly: #{ min: 0, max: 6.283185307179586 },
+            mean_anomaly: #{ min: 0, max: 6.283185307179586, help: "the mean anomaly M in radians, 2π·(time since perihelion)/period" },
             tol: #{ min: 0.000000000001, max: 0.001, help: "the largest |E − e·sin E − M| accepted" },
         },
         examples: #{

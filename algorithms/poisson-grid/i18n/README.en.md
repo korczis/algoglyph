@@ -48,7 +48,7 @@ A charge q at node (i, j) is a density q / h² there. (Aφ) at a node is the fiv
 | `cells` | integer | `8` | from 2, to 32 | grid cells across the box; the grid has cells + 1 nodes a side |
 | `charges` | list of records (i, j, q) | `[{"i":3, "j":4, "q":1.5}]` | at most 16 items | line charges at interior nodes: i and j from 1 to cells − 1, q within ±1e6 |
 | `electrodes` | list of records (i0, i1, j0, j1, v) | `[{"i0":6, "i1":6, "j0":2, "j1":6, "v":0.25}]` | at most 8 items | rectangles of interior nodes, i0..i1 by j0..j1, held at potential v within ±1e6 |
-| `max_iterations` | integer | `500` | from 1, to 5000 |  |
+| `max_iterations` | integer | `500` | from 1, to 5000 | the most conjugate-gradient iterations run |
 | `tol` | number | `1e-10` | from 1e-10, to 0.01 | the relative residual the solve stops at |
 
 ## Output
@@ -149,10 +149,10 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:124ff0ba2d7f6a57de1949c52f219f8c9d4f4c3764a235af1f9f14832fa9a8b6` |
+| Contract | version 1, `sha256:67cb92eb43ea7956b8abd810071a8b921237ebcccfa39fa62ed0df3fd0d00a7c` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:3b434f627ede8dfbb5e95ff97656203c0cced282742e73dea1a240200b63b90b` |
+| Package | `sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

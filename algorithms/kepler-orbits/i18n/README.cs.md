@@ -43,7 +43,7 @@ Newton začíná v E₀ = M, když e < 0.8, jinak v E₀ = π, krokuje E ← E �
 | Parametr | Typ | Výchozí hodnota | Rozsah | Význam |
 |---|---|---|---|---|
 | `eccentricity` | číslo | `0.5` | od 0, do 0.99 | výstřednost dráhy e, od 0 (kružnice) do 0.99 |
-| `mean_anomaly` | číslo | `1.25` | od 0, do 6.283185307179586 |  |
+| `mean_anomaly` | číslo | `1.25` | od 0, do 6.283185307179586 | střední anomálie M v radiánech, 2π·(čas od průchodu perihelem)/perioda |
 | `tol` | číslo | `1e-12` | od 1e-12, do 0.001 | největší přijatelné \|E − e·sin E − M\| |
 
 ## Výstup
@@ -145,10 +145,10 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:35cb00691fb5b8c69386315516571194fb7ac41bd474c1267cb7e9e18814e9d1` |
+| Kontrakt | verze 1, `sha256:dd8b34b1743f220c9751d5a2cbe1145248c1a76602c436e4ab3d635eb947eeec` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:2547e4c32305c4b774960fd9f5f9efd667617fee1f5c79c8908ef9310c20408d` |
+| Balíček | `sha256:c01605945ccd0ecbf6db24df444a95efe297dc2d7c9d31e0d5a9665b23a38309` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |
