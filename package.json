@@ -34,7 +34,8 @@
     "pretest": "scripts/wasm.sh --build",
     "facts": "node scripts/check-facts.mjs",
     "lean": "node scripts/lean.mjs",
-    "flow": "node scripts/flow.mjs"
+    "flow": "node scripts/flow.mjs",
+    "deployed": "node scripts/deployed.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
