@@ -142,7 +142,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:a59f63173a7f04061e4e89550e16d9130cb3c0c9a76bff2b08e7d5ee3d30142e` |
+| Contract | version 1, `sha256:0eaab128285e5984691065219ae620723f04bae09ff8ce7ff2cfbe3670cc667d` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/euclid-gcd/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

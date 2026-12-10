@@ -34,6 +34,10 @@ runtime finds them by this path when it is built. From the one file follow:
 
 - its contract: the input schema, the parameters and their defaults, inferred from the reference
   request, and every request checked against it before the script runs;
+- its result schema, inferred from the reference result as a description of what every answer
+  shares: a null constrains nothing (it may be a number in another answer) and a list whose items
+  differ in shape constrains its items not at all, because an MCP client checks every answer
+  against it (`examples/output-schema/mcp-client.mjs`);
 - its interfaces: a Rust capability in the registry, a Rhai function, a local HTTP operation, an
   MCP tool, the CLI's `capabilities invoke`, and the browser, where the same runtime runs as
   WebAssembly (`crates/algoglyph-lab`);
