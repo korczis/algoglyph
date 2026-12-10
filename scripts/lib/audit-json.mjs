@@ -139,6 +139,14 @@ async function keys(p, call, { where, fail }) {
   await p.click(`${call} [data-k='["grid"]'] .jv-caret`);
   if ((await p.getAttribute(`${call} [data-k='["grid"]']`, 'aria-expanded')) !== 'true') fail(where, 'the caret did not open $.grid');
   await p.dblclick(`${call} [data-k='["grid"]'] > .jv-row`);
+  // an array element: Enter shows it in Pretty by its index, its value selected
+  await p.click(`${call} [data-json-mode-btn="tree"]`);
+  await p.click(`${call} [data-depth="0"]`);
+  await p.click(`${call} [data-k='["grid","walls",0]'] > .jv-row`);
+  await p.keyboard.press('Enter');
+  if ((await path(p, call)) !== '$.grid.walls[0]') fail(where, `Enter on an array element shows ${await path(p, call)}`);
+  const wall = await p.evaluate(() => getSelection()?.toString() ?? '');
+  try { if (JSON.stringify(JSON.parse(wall)) !== JSON.stringify(fixture.grid.walls[0])) fail(where, 'Enter selected another value than $.grid.walls[0]'); } catch { fail(where, `Enter selected ${wall.slice(0, 60)}, not $.grid.walls[0]'s JSON`); }
   // Maximize: the whole viewport, Escape closes it, the focus returns
   await p.click(`${call} [data-json-act="max"]`);
   const box = await p.locator('[data-json-dialog][open] [role=tree]').boundingBox();
