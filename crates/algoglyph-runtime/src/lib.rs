@@ -27,6 +27,7 @@
 //! MCP protocol ([`mcp`]) needs no socket and is in every build.
 
 pub mod cell;
+pub mod contract;
 #[cfg(feature = "hosts")]
 pub mod http;
 pub mod maze;
@@ -171,6 +172,7 @@ impl Registry {
         let mut r = Registry::empty();
         r.register(Box::new(pathfinding::Compare));
         r.register(Box::new(one_euro::OneEuro));
+        r.register(Box::new(contract::Contracts));
         for (name, source) in script::packages() {
             let c = script::ScriptCapability::new(script::BUILTIN_PREFIX, name, source)
                 .unwrap_or_else(|e| panic!("algorithms/{name}/{}: {e}", script::SOURCE_FILE));

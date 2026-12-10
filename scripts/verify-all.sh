@@ -11,6 +11,10 @@ step() { printf '\n== %s\n' "$*"; }
 step "catalogue (schema, references, live and code agree, derived plan current)"
 node scripts/catalogue.mjs --check
 
+step "algorithm contracts (registry ids, derived README, cases, Lean, contract.json; planted defects refused)"
+node scripts/contract.mjs
+node scripts/contract.mjs --negative-control
+
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 
