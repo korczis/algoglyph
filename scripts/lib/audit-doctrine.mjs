@@ -143,21 +143,36 @@ export async function negativeControl(context, fail) {
   await p.close();
 }
 
-/** The doctrine pass over every derived route, in the context's theme and width. */
-export async function auditDoctrine({ context, base, label, page, fail, axe, log, routes, share }) {
-  const p = await page(context, `${label} doctrine`);
-  const exempted = new Map();
-  for (const r of share(routes)) {
-    const where = `${label} ${r}`;
-    await p.goto(base + r, { waitUntil: 'load' });
-    // a plate and a lab are simulators: its canvas and readouts move by design, so only the static checks run
-    const { findings, exempted: ex } = await inspect(p, /^#\/(p|lab)\//.test(r) ? { ...config, settle_ms: 1200, watch_ms: 0 } : config);
+/** One route in a page of its own (a plate that crashed or leaked must not take the next route down). */
+async function judgeRoute({ context, base, label, page, fail, axe, route, exempted }) {
+  const where = `${label} ${route}`;
+  const p = await page(context, where);
+  try {
+    await p.goto(base + route, { waitUntil: 'load' });
+    // a plate and a lab are simulators: their canvas and readouts move by design, so only the static checks run
+    const { findings, exempted: ex } = await inspect(p, /^#\/(p|lab)\//.test(route) ? { ...config, settle_ms: 1200, watch_ms: 0 } : config);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (over > 1) fail(where, `horizontal overflow of ${over}px`);
     for (const f of findings) fail(where, `${f.check}: ${f.where}`);
     for (const f of ex) exempted.set(`${f.check} ${f.fix}`, f.because);
     await axe(p, where);
+    return true;
+  } catch (e) {
+    return e.message;
+  } finally {
+    await p.goto('about:blank').catch(() => {});
+    await p.close().catch(() => {});
+  }
+}
+
+/** The doctrine pass over every derived route, in the context's theme and width. */
+export async function auditDoctrine({ context, base, label, page, fail, axe, log, routes, share }) {
+  const exempted = new Map();
+  for (const route of share(routes)) {
+    let got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
+    // a crashed or closed page is the browser's, not the site's: once more, then it is a finding
+    if (got !== true && /crash|closed|Target/i.test(got)) got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
+    if (got !== true) fail(`${label} ${route}`, `doctrine pass did not finish: ${got.split('\n')[0]}`);
   }
   for (const [k, because] of exempted) log(`${label}: doctrine exemption ${k} (${because})`);
-  await p.close();
 }
