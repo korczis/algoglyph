@@ -6,7 +6,7 @@
 //                                              docs/coverage.svg
 //   node scripts/coverage-matrix.mjs --check   fail when a written file is stale, or when a column
 //                                              has more gaps than its ceiling in config/coverage.yaml
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
@@ -27,82 +27,127 @@ function files(dir, keep) {
   return out;
 }
 const read = (p) => readFileSync(p, 'utf8');
+const rel = (p) => p.startsWith(ROOT) ? p.slice(ROOT.length + 1) : p;
 
 /** The spellings of a slug in code: bubble-sort, bubble_sort, bubbleSort. */
 const spellings = (slug) => [slug, slug.replaceAll('-', '_'), slug.replace(/-(\w)/g, (_, c) => c.toUpperCase())];
 
+/** Named corpora of files a `mentions` column searches. */
+function corpora() {
+  const tests = [...files('test', (p) => /\.(ts|mjs)$/.test(p)), ...files('crates', (p) => /\.rs$|fixture\.json$/.test(p)),
+    ...files('algorithms', (p) => /test/.test(p))].map((p) => ({ p: rel(p), t: read(p) }))
+    .filter((f) => !f.p.endsWith('.rs') || /#\[(cfg\()?test/.test(f.t));
+  const docs = [join(ROOT, 'README.md'), ...files('docs', (p) => p.endsWith('.md')), ...files('algorithms', (p) => p.endsWith('.md'))]
+    .filter((p) => !p.endsWith('COVERAGE.md')).map((p) => ({ p: rel(p), t: read(p) }));
+  return { tests, docs };
+}
+
+/** Sources of rows: each returns { id, kind, title, keys, entries, capability?, lab?, wing, bytes }. */
+function rowsOf(model) {
+  const byId = new Map(model.entries.map((e) => [e.id, e]));
+  const out = [];
+  for (const src of cfg.rows) {
+    if (src.kind === 'capabilities') {
+      for (const c of JSON.parse(read(join(ROOT, src.from))).capabilities) {
+        const slug = c.id.replace(/^algoglyph\./, '');
+        const ids = [...new Set([...(c.catalogue ?? []), slug.split('.').pop()])];
+        const entries = ids.map((i) => byId.get(i)).filter(Boolean);
+        out.push({ id: c.id, kind: 'capability', title: c.title, keys: [...ids.flatMap(spellings), c.id], entries,
+          capability: c, wing: entries[0]?.path?.[0] ?? null, folder: `algorithms/${slug.split('.').pop()}` });
+      }
+    } else if (src.kind === 'labs') {
+      for (const l of model.labs) {
+        out.push({ id: `lab.${l.id}`, kind: 'lab', title: l.title, keys: [`${l.id}-lab`, `lab/${l.id}`], entries: [], lab: l, wing: 'labs', folder: null });
+      }
+    } else throw new Error(`coverage.yaml: unknown row source ${src.kind}`);
+  }
+  return out;
+}
+
+/** A cell: ok, the numerator and denominator it shows, and the files that are its evidence. */
+const cell = (ok, n, d, evidence = []) => ({ ok, n, d, evidence: evidence.slice(0, 3) });
+
+const kinds = {
+  mentions(row, col, ctx) {
+    const keys = row.kind !== 'lab' ? row.keys
+      : row.keys.concat(col.source.corpus === 'docs' ? [row.title] : [`'${row.lab.id}'`, `"${row.lab.id}"`]);
+    const pool = ctx.corpora[col.source.corpus].filter((f) => row.kind !== 'lab' || col.source.corpus !== 'tests' || /lab|book/i.test(f.p));
+    const hits = pool.filter((f) => keys.some((k) => f.p.includes(k) || f.t.includes(k))).map((f) => f.p);
+    return cell(hits.length > 0, hits.length, 1, hits);
+  },
+  entries(row, col) {
+    if (row.kind === 'lab') {
+      const ok = col.source.field === 'status' || (row.lab.summary ?? '').trim() !== '';
+      return cell(ok, ok ? 1 : 0, 1, ['catalogue/labs.yaml']);
+    }
+    const { field, equals, nonempty } = col.source;
+    const hits = row.entries.filter((e) => (nonempty ? String(e[field] ?? '').trim() !== '' : e[field] === equals));
+    return cell(hits.length > 0, hits.length, Math.max(row.entries.length, 1), hits.map((e) => `catalogue/entries/${e.id}.md`));
+  },
+  registry(row, col) {
+    if (row.kind === 'lab') return cell(false, 0, 1);
+    const fields = col.source.field.split('+');
+    const ok = fields.every((f) => { const v = row.capability[f]; return Array.isArray(v) ? v.length > 0 : Boolean(v); });
+    const n = fields.length === 1 && Array.isArray(row.capability[fields[0]]) ? row.capability[fields[0]].length : Number(ok);
+    return cell(ok, n, 1, ok ? ['public/capabilities.json'] : []);
+  },
+  facet(row, col, ctx) {
+    if (row.kind === 'lab') return cell(ctx.labsListed, ctx.labsListed ? 1 : 0, 1, ['index.html']);
+    const hits = row.entries.filter((e) => ctx.inFacet.has(e.id));
+    return cell(hits.length > 0, hits.length, Math.max(row.entries.length, 1), ['catalogue/facets.yaml']);
+  },
+  budget(row, col, ctx) {
+    const test = ctx.budgetTests.get(row.wing);
+    const bytes = row.folder ? files(row.folder, () => true).reduce((n, p) => n + statSync(p).size, 0) : 0;
+    const ok = Boolean(test) && bytes <= col.source.bytes_max;
+    return cell(ok, bytes, col.source.bytes_max, test ? [test] : []);
+  },
+};
+
 export function build() {
   const { errors, model } = loadCatalogue(ROOT);
   if (errors.length) throw new Error(`the catalogue has ${errors.length} error(s)`);
-  const registry = JSON.parse(read(join(ROOT, 'public/capabilities.json'))).capabilities;
-  const byId = new Map(model.entries.map((e) => [e.id, e]));
-  const tests = [...files('test', (p) => /\.(ts|mjs)$/.test(p)), ...files('crates', (p) => /\.rs$|fixture\.json$/.test(p)),
-    ...files('algorithms', (p) => /test/.test(p))].map((p) => ({ p, t: read(p) }))
-    .filter((f) => !f.p.endsWith('.rs') || /#\[(cfg\()?test/.test(f.t));
-  const docs = [join(ROOT, 'README.md'), ...files('docs', (p) => p.endsWith('.md')), ...files('algorithms', (p) => p.endsWith('.md'))]
-    .filter((p) => !p.endsWith('COVERAGE.md')).map((p) => ({ p, t: read(p) }));
-  const index = read(join(ROOT, 'index.html'));
-  const inFacet = new Set(model.facets.flatMap((f) => f.entries));
-  const mentions = (list, keys) => keys.some((k) => list.some((f) => f.p.includes(k) || f.t.includes(k)));
-
-  const rows = [];
-  for (const c of registry) {
-    const slug = c.id.replace(/^algoglyph\./, '');
-    const ids = [...new Set([...(c.catalogue ?? []), slug.split('.').pop()])];
-    const keys = [...ids.flatMap(spellings), c.id];
-    const live = ids.map((i) => byId.get(i)).filter((e) => e?.status === 'live');
-    rows.push({
-      id: c.id, kind: 'capability', title: c.title,
-      cells: {
-        tests: mentions(tests, keys),
-        docs: mentions(docs, keys),
-        route: live.length > 0,
-        ui: live.some((e) => (e.interaction ?? '').trim() !== ''),
-        mcp: (c.examples ?? []).length > 0,
-        api: Boolean(c.input_schema && c.output_schema),
-        landing: live.some((e) => inFacet.has(e.id)),
-      },
-    });
-  }
-  const labsListed = /x-for="l in labs"/.test(index);
-  for (const l of model.labs) {
-    const keys = [`${l.id}-lab`, `lab/${l.id}`, l.id];
-    rows.push({
-      id: `lab.${l.id}`, kind: 'lab', title: l.title,
-      cells: {
-        tests: mentions(tests.filter((f) => /lab|book/i.test(f.p)), [`${l.id}-lab`, `lab/${l.id}`, `'${l.id}'`, `"${l.id}"`]),
-        docs: mentions(docs, [`${l.id}-lab`, `lab/${l.id}`, l.title]),
-        route: true,
-        ui: (l.summary ?? '').trim() !== '',
-        mcp: false,
-        api: false,
-        landing: labsListed,
-      },
-    });
-  }
-  const gaps = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => !r.cells[c]).map((r) => r.id)]));
+  const ctx = {
+    corpora: corpora(),
+    inFacet: new Set(model.facets.flatMap((f) => f.entries)),
+    labsListed: /x-for="l in labs"/.test(read(join(ROOT, 'index.html'))),
+    budgetTests: new Map(readdirSync(join(ROOT, 'test/budget')).filter((f) => f.endsWith('.test.ts'))
+      .map((f) => [f.replace('.test.ts', ''), `test/budget/${f}`])),
+  };
+  const rows = rowsOf(model).map((r) => ({
+    id: r.id, kind: r.kind, title: r.title,
+    cells: Object.fromEntries(COLUMNS.map((c) => [c, kinds[cfg.columns[c].source.kind](r, cfg.columns[c], ctx)])),
+  }));
+  const gaps = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => !r.cells[c].ok).map((r) => r.id)]));
   return { rows, gaps, plates: { live: model.entries.filter((e) => e.status === 'live').length,
     withCapability: model.entries.filter((e) => e.status === 'live' && e.capability).length } };
 }
 
-const mark = (b) => (b ? 'yes' : '**gap**');
+const text = (c, col) => {
+  const ev = c.evidence[0];
+  const shown = col === 'perf' ? `${(c.n / 1024).toFixed(1)} KiB of ${(c.d / 1024).toFixed(0)}` : `${c.n} of ${c.d}`;
+  const label = c.ok ? shown : `**gap** ${shown}`;
+  return ev ? `[${label}](../${ev})` : label;
+};
 export function markdown({ rows, gaps, plates }) {
-  const head = `| row | ${COLUMNS.join(' | ')} |\n|---|${COLUMNS.map(() => '---').join('|')}|`;
-  const body = rows.map((r) => `| \`${r.id}\` | ${COLUMNS.map((c) => mark(r.cells[c])).join(' | ')} |`).join('\n');
-  const sum = COLUMNS.map((c) => `| ${c} | ${gaps[c].length} | ${cfg.ceilings[c].max} | ${cfg.columns[c]} |`).join('\n');
+  const head = `| row | ${COLUMNS.map((c) => `${c} (${cfg.columns[c].state})`).join(' | ')} |\n|---|${COLUMNS.map(() => '---').join('|')}|`;
+  const body = rows.map((r) => `| \`${r.id}\` | ${COLUMNS.map((c) => text(r.cells[c], c)).join(' | ')} |`).join('\n');
+  const sum = COLUMNS.map((c) => `| ${c} | ${cfg.columns[c].state} | ${rows.length - gaps[c].length} of ${rows.length} | ${gaps[c].length} | ${cfg.ceilings[c].max} | ${cfg.columns[c].holds} |`).join('\n');
   return `# Capability coverage
 
 Derived by \`node scripts/coverage-matrix.mjs\` from the capability registry, the labs and the
-catalogue (rule \`project.capability-coverage\`); never edited by hand. A cell is a gap when the
-column's definition below does not hold; each column has a ceiling in \`config/coverage.yaml\`
-that may only fall.
+catalogue (rule \`project.capability-coverage\`); never edited by hand. Each column proves one of the
+epistemic states (${cfg.states.join(', ')}); each cell is a numerator and a denominator linked to its
+evidence, and a column has a ceiling in \`config/coverage.yaml\` that may only fall. There is no
+percentage: a cell either holds or is a gap. Latency is not stored here, because it depends on load;
+the browser gate measures it live.
 
 ![coverage matrix](coverage.svg)
 
 Rows: ${rows.length} (of kind capability: ${rows.filter((r) => r.kind === 'capability').length}; of kind lab: ${rows.filter((r) => r.kind === 'lab').length}). Live plates: ${plates.live}, with a capability: ${plates.withCapability}.
 
-| column | gaps | ceiling | a cell holds when |
-|---|---|---|---|
+| column | state | holds for | gaps | ceiling | a cell holds when |
+|---|---|---|---|---|---|
 ${sum}
 
 ${head}
@@ -114,17 +159,18 @@ export function svg({ rows }) {
   const cw = 54; const rh = 10; const left = 190; const top = 40;
   const w = left + COLUMNS.length * cw + 10; const h = top + rows.length * rh + 10;
   const cells = rows.map((r, i) => `<text x="4" y="${top + i * rh + 8}" font-size="8" fill="#6b7280">${r.id.slice(0, 40)}</text>`
-    + COLUMNS.map((c, j) => `<rect x="${left + j * cw}" y="${top + i * rh}" width="${cw - 2}" height="${rh - 2}" fill="${r.cells[c] ? '#16a34a' : '#dc2626'}"><title>${r.id} ${c}: ${r.cells[c] ? 'yes' : 'gap'}</title></rect>`).join('')).join('\n');
-  const heads = COLUMNS.map((c, j) => `<text x="${left + j * cw}" y="30" font-size="10" fill="#374151">${c}</text>`).join('');
+    + COLUMNS.map((c, j) => `<rect x="${left + j * cw}" y="${top + i * rh}" width="${cw - 2}" height="${rh - 2}" fill="${r.cells[c].ok ? '#16a34a' : '#dc2626'}"><title>${r.id} ${c} (${cfg.columns[c].state}): ${r.cells[c].ok ? 'holds' : 'gap'}, ${r.cells[c].n} of ${r.cells[c].d}</title></rect>`).join('')).join('\n');
+  const heads = COLUMNS.map((c, j) => `<text x="${left + j * cw}" y="30" font-size="9" fill="#374151">${c}</text>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Capability coverage matrix: green cells hold, red cells are gaps">\n${heads}\n${cells}\n</svg>\n`;
 }
 
 const m = build();
 const outs = {
-  'public/coverage.json': `${JSON.stringify({ columns: cfg.columns, rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])) }, null, 1)}\n`,
+  'public/coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])) }, null, 1)}\n`,
   'docs/COVERAGE.md': markdown(m),
   'docs/coverage.svg': svg(m),
 };
+
 /** The columns whose gaps exceed their ceiling. */
 export const over = (gaps, ceilings) => COLUMNS.filter((c) => gaps[c].length > ceilings[c].max);
 

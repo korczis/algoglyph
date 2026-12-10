@@ -1,12 +1,45 @@
 {
+ "states": [
+  "DECLARED",
+  "IMPLEMENTED",
+  "TESTED",
+  "VERIFIED",
+  "ENFORCED",
+  "DEPLOYED"
+ ],
  "columns": {
-  "tests": "a test file under test/, crates/*/tests or algorithms/<slug>/ names the catalogue entry or the capability",
-  "docs": "a Markdown file (README, docs/, algorithms/<slug>/README.md) names the catalogue entry or the capability",
-  "route": "the entry is live at",
-  "ui": "the entry declares how to drive it (`interaction`), or the lab has its summary",
-  "mcp": "the capability is in the registry with an example the MCP proof runs",
-  "api": "the capability carries an input and an output JSON schema",
-  "landing": "the entry is in a facet shown on the landing page, or the lab is listed by the home page"
+  "tests": {
+   "state": "TESTED",
+   "holds": "a test file names the catalogue entry or the capability"
+  },
+  "docs": {
+   "state": "DECLARED",
+   "holds": "a Markdown file (README, docs/, algorithms/<slug>/README.md) names the entry or the capability"
+  },
+  "route": {
+   "state": "IMPLEMENTED",
+   "holds": "the entry is live at #/p/<id>, or the lab is at #/lab/<id>"
+  },
+  "ui": {
+   "state": "DECLARED",
+   "holds": "the entry declares how to drive it (`interaction`), or the lab has its summary"
+  },
+  "mcp": {
+   "state": "VERIFIED",
+   "holds": "the capability is in the registry with an example the MCP proof runs"
+  },
+  "api": {
+   "state": "DECLARED",
+   "holds": "the capability carries an input and an output JSON schema"
+  },
+  "landing": {
+   "state": "DEPLOYED",
+   "holds": "the entry is in a facet shown on the landing page, or the lab is listed by the home page"
+  },
+  "perf": {
+   "state": "ENFORCED",
+   "holds": "the main-thread budget suite covers the row's wing (or the labs) and its source folder is within bytes_max"
+  }
  },
  "rows": [
   {
@@ -14,13 +47,74 @@
    "kind": "capability",
    "title": "Dijkstra and A* on one grid",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": true,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 159,
+     "d": 1,
+     "evidence": [
+      "test/algorithms.test.ts",
+      "test/bin-packing.test.ts",
+      "test/bootstrap-se-readout.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 12,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/FLOWLINK.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/pathfinding-compare.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/pathfinding-compare.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -28,13 +122,71 @@
    "kind": "capability",
    "title": "The One Euro filter over a recording",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 10,
+     "d": 1,
+     "evidence": [
+      "test/capability-host.test.ts",
+      "test/landmark-filters.test.ts",
+      "test/one-euro-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/one-euro-filter.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    }
    }
   },
   {
@@ -42,13 +194,71 @@
    "kind": "capability",
    "title": "AVL tree sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-trees.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/avl-tree-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/avl-tree-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 18193,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -56,13 +266,72 @@
    "kind": "capability",
    "title": "Bayesian updating on a grid",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "test/claims.test.ts",
+      "test/controls-bayes-update.test.ts",
+      "test/flow-cli.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/rfc/0001-typed-reactive-dag.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/bayes-update.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5866,
+     "d": 65536,
+     "evidence": [
+      "test/budget/inference.test.ts"
+     ]
+    }
    }
   },
   {
@@ -70,13 +339,73 @@
    "kind": "capability",
    "title": "Bellman–Ford",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": true,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "test/bellman-ford-readouts.test.ts",
+      "test/controls-bellman-ford.test.ts",
+      "test/controls-grid-weights.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/bellman-ford/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/bellman-ford.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/bellman-ford.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 11340,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -84,13 +413,71 @@
    "kind": "capability",
    "title": "Binary insertion sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "test/sorting-bounds-hybrid.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/binary-insertion-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/binary-insertion-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 11323,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -98,13 +485,71 @@
    "kind": "capability",
    "title": "Binary search",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/plates-custom.test.ts",
+      "test/searching-bounds-hash.test.ts",
+      "test/searching-sorted-claims.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/binary-search/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/binary-search.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 11303,
+     "d": 65536,
+     "evidence": [
+      "test/budget/searching.test.ts"
+     ]
+    }
    }
   },
   {
@@ -112,13 +557,74 @@
    "kind": "capability",
    "title": "Breadth-first search on a grid",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": true,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/breadth-first-search-readouts.test.ts",
+      "test/relations.test.ts",
+      "test/u-graph/breadth-first-search.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/breadth-first-search/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/breadth-first-search.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/breadth-first-search.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7212,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -126,13 +632,71 @@
    "kind": "capability",
    "title": "Bubble sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 9,
+     "d": 1,
+     "evidence": [
+      "test/flow-runtime.test.ts",
+      "test/kernels-sorting-wasm.test.ts",
+      "test/rhai-sorting-batch-01.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/bubble-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/bubble-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 11662,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -140,13 +704,71 @@
    "kind": "capability",
    "title": "Cartesian tree sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-trees.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/cartesian-tree-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/cartesian-tree-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 15561,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -154,13 +776,71 @@
    "kind": "capability",
    "title": "Circle sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/circle-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/circle-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 12282,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -168,13 +848,71 @@
    "kind": "capability",
    "title": "Comb sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/comb-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/comb-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 13610,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -182,13 +920,71 @@
    "kind": "capability",
    "title": "Key-indexed counting",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "test/engine-array-marks.test.ts",
+      "test/kernels-sorting-wasm.test.ts",
+      "test/sorting-bounds-parallel.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/counting-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/counting-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6585,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -196,13 +992,71 @@
    "kind": "capability",
    "title": "Cycle sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/cycle-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/cycle-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 11162,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -210,13 +1064,71 @@
    "kind": "capability",
    "title": "Double selection sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/double-selection-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/double-selection-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 13355,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -224,13 +1136,72 @@
    "kind": "capability",
    "title": "Euclid's algorithm",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "test/ide-languages.test.ts",
+      "test/kernels-numeric.test.ts",
+      "test/lean-gate.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/euclid-gcd.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 9253,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
+     ]
+    }
    }
   },
   {
@@ -238,13 +1209,71 @@
    "kind": "capability",
    "title": "Exchange sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/budget-isolation.test.ts",
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/exchange-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/exchange-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 10262,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -252,13 +1281,71 @@
    "kind": "capability",
    "title": "Floyd–Warshall",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/bellman-ford-readouts.test.ts",
+      "test/dag-shortest-paths-readouts.test.ts",
+      "test/floyd-warshall-readouts.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/floyd-warshall/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/floyd-warshall.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 9803,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -266,13 +1353,71 @@
    "kind": "capability",
    "title": "Gnome sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/gnome-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/gnome-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 10494,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -280,13 +1425,72 @@
    "kind": "capability",
    "title": "Heapsort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 9,
+     "d": 1,
+     "evidence": [
+      "test/engine-array-marks.test.ts",
+      "test/ide-links.test.ts",
+      "test/kernels-sorting-wasm.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/heapsort/README.md",
+      "algorithms/sort-tapestry/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/heapsort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7702,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -294,13 +1498,72 @@
    "kind": "capability",
    "title": "Insertion sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/kernels-array.test.ts",
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/binary-insertion-sort/README.md",
+      "algorithms/insertion-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/insertion-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 10333,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -308,13 +1571,71 @@
    "kind": "capability",
    "title": "Knuth–Morris–Pratt",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/controls-string-search.test.ts",
+      "test/kernels-string.test.ts",
+      "test/strings-bounds.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/knuth-morris-pratt/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/knuth-morris-pratt.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7254,
+     "d": 65536,
+     "evidence": [
+      "test/budget/strings.test.ts"
+     ]
+    }
    }
   },
   {
@@ -322,13 +1643,71 @@
    "kind": "capability",
    "title": "Library sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/budget-isolation.test.ts",
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/library-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/library-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 13821,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -336,13 +1715,70 @@
    "kind": "capability",
    "title": "Longest common subsequence",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/kernels-grid.test.ts",
+      "test/relations.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/longest-common-subsequence/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/longest-common-subsequence.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7628,
+     "d": 65536,
+     "evidence": [
+      "test/budget/foundations.test.ts"
+     ]
+    }
    }
   },
   {
@@ -350,13 +1786,70 @@
    "kind": "capability",
    "title": "Eight queens by backtracking",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/flow-cli.test.ts",
+      "test/kernels-grid.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/n-queens/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/n-queens.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7673,
+     "d": 65536,
+     "evidence": [
+      "test/budget/foundations.test.ts"
+     ]
+    }
    }
   },
   {
@@ -364,13 +1857,71 @@
    "kind": "capability",
    "title": "Odd-even transposition sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/budget-isolation.test.ts",
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/odd-even-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/odd-even-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 11145,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -378,13 +1929,71 @@
    "kind": "capability",
    "title": "Pair insertion sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/pair-insertion-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/pair-insertion-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 12935,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -392,13 +2001,72 @@
    "kind": "capability",
    "title": "Quicksort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 28,
+     "d": 1,
+     "evidence": [
+      "test/engine-array-marks.test.ts",
+      "test/flow-canon.test.ts",
+      "test/flow-cli.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/rfc/0002-flowlink-v2.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/quicksort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7700,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -406,13 +2074,71 @@
    "kind": "capability",
    "title": "Rabin–Karp",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/controls-rabin-karp.test.ts",
+      "test/controls-string-search.test.ts",
+      "test/kernels-string.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/rabin-karp/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/rabin-karp.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8907,
+     "d": 65536,
+     "evidence": [
+      "test/budget/strings.test.ts"
+     ]
+    }
    }
   },
   {
@@ -420,13 +2146,72 @@
    "kind": "capability",
    "title": "Selection sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/kernels-array.test.ts",
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/double-selection-sort/README.md",
+      "algorithms/selection-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/selection-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 9369,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -434,13 +2219,71 @@
    "kind": "capability",
    "title": "Cocktail shaker sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/shaker-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/shaker-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 14731,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -448,13 +2291,70 @@
    "kind": "capability",
    "title": "Shellsort, 3h + 1 increments",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/shellsort-knuth/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/shellsort-knuth.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 13266,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -462,13 +2362,70 @@
    "kind": "capability",
    "title": "Shellsort, Sedgewick increments",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/shellsort-sedgewick/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/shellsort-sedgewick.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 13389,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -476,13 +2433,69 @@
    "kind": "capability",
    "title": "Sieve of Eratosthenes",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "test/kernels-grid.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/sieve-of-eratosthenes/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/sieve-of-eratosthenes.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 4562,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
+     ]
+    }
    }
   },
   {
@@ -490,13 +2503,71 @@
    "kind": "capability",
    "title": "Sort Tapestry",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/algorithms.test.ts",
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-overview.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/sort-tapestry/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/sort-tapestry.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 17029,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -504,13 +2575,71 @@
    "kind": "capability",
    "title": "Topological sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 10,
+     "d": 1,
+     "evidence": [
+      "test/controls-critical-path.test.ts",
+      "test/controls-topological-sort.test.ts",
+      "test/controls-transitive-support.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/topological-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/topological-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8842,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -518,13 +2647,71 @@
    "kind": "capability",
    "title": "Two-way insertion sort",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-sorting-batch-01.test.ts",
+      "test/sorting-bounds-elementary.test.ts",
+      "crates/algoglyph-kernels/src/sorting/fixture.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/two-way-insertion-sort/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/two-way-insertion-sort.md"
+     ]
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 12715,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    }
    }
   },
   {
@@ -532,13 +2719,68 @@
    "kind": "capability",
    "title": "Search the workflow catalogue",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": false,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 152,
+     "d": 1,
+     "evidence": [
+      "test/algorithms.test.ts",
+      "test/articulation-points-claims.test.ts",
+      "test/articulation-points-readouts.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 12,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/design/flow/README.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
+    }
    }
   },
   {
@@ -546,13 +2788,67 @@
    "kind": "capability",
    "title": "Read an intent",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": false,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/workflow.test.ts",
+      "crates/algoglyph-runtime/src/workflow.rs",
+      "crates/algoglyph-kernels/src/workflow/intent.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
+    }
    }
   },
   {
@@ -560,13 +2856,68 @@
    "kind": "capability",
    "title": "Plan a workflow",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": false,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 123,
+     "d": 1,
+     "evidence": [
+      "test/action-plan.test.ts",
+      "test/amplitude-arrows.test.ts",
+      "test/atmospheric-electricity.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/plans/feynman-lab.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
+    }
    }
   },
   {
@@ -574,13 +2925,68 @@
    "kind": "capability",
    "title": "Run a workflow plan",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": false,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 554,
+     "d": 1,
+     "evidence": [
+      "test/action-plan.test.ts",
+      "test/algorithms.test.ts",
+      "test/articulation-points-claims.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 43,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/FLOWLINK.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
+    }
    }
   },
   {
@@ -588,13 +2994,67 @@
    "kind": "capability",
    "title": "CSV → graph",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": false,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/workflow.test.ts",
+      "crates/algoglyph-runtime/src/workflow.rs",
+      "crates/algoglyph-kernels/src/workflow/runner.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
+    }
    }
   },
   {
@@ -602,13 +3062,73 @@
    "kind": "capability",
    "title": "Dijkstra",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": true,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 27,
+     "d": 1,
+     "evidence": [
+      "test/controls-grid-weights.test.ts",
+      "test/dijkstra-readouts.test.ts",
+      "test/flow-cli.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/dijkstra.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/dijkstra.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -616,13 +3136,67 @@
    "kind": "capability",
    "title": "A*",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": false,
-    "ui": false,
-    "mcp": true,
-    "api": true,
-    "landing": false
+    "tests": {
+     "ok": true,
+     "n": 18,
+     "d": 1,
+     "evidence": [
+      "test/landing.test.ts",
+      "test/livebook.test.ts",
+      "test/pathfinding-compare.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
+    }
    }
   },
   {
@@ -630,13 +3204,74 @@
    "kind": "capability",
    "title": "A perfect maze and its solution",
    "cells": {
-    "tests": true,
-    "docs": true,
-    "route": true,
-    "ui": true,
-    "mcp": true,
-    "api": true,
-    "landing": true
+    "tests": {
+     "ok": true,
+     "n": 32,
+     "d": 1,
+     "evidence": [
+      "test/catalogue-new.test.ts",
+      "test/claims.test.ts",
+      "test/controls-graph-engine.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/rfc/0001-typed-reactive-dag.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/maze-runner.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/entries/maze-runner.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -644,13 +3279,62 @@
    "kind": "lab",
    "title": "Sorting lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -658,13 +3342,62 @@
    "kind": "lab",
    "title": "Quadrature lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -672,13 +3405,62 @@
    "kind": "lab",
    "title": "Interpolation lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -686,13 +3468,62 @@
    "kind": "lab",
    "title": "Dynamic programming lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -700,13 +3531,62 @@
    "kind": "lab",
    "title": "Hashing lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -714,13 +3594,62 @@
    "kind": "lab",
    "title": "Search tree lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -728,13 +3657,62 @@
    "kind": "lab",
    "title": "Union-find lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -742,13 +3720,62 @@
    "kind": "lab",
    "title": "Stochastic search lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -756,13 +3783,64 @@
    "kind": "lab",
    "title": "Uncertainty lab",
    "cells": {
-    "tests": true,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "test/controls-lab-uncertainty.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -770,13 +3848,62 @@
    "kind": "lab",
    "title": "Graph search lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -784,13 +3911,62 @@
    "kind": "lab",
    "title": "Shortest paths lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -798,13 +3974,62 @@
    "kind": "lab",
    "title": "Spanning trees lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -812,13 +4037,62 @@
    "kind": "lab",
    "title": "Maximum flow lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -826,13 +4100,62 @@
    "kind": "lab",
    "title": "Strong components lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -840,13 +4163,62 @@
    "kind": "lab",
    "title": "Communities lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -854,13 +4226,62 @@
    "kind": "lab",
    "title": "Centrality lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -868,13 +4289,62 @@
    "kind": "lab",
    "title": "String search lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -882,13 +4352,62 @@
    "kind": "lab",
    "title": "Name similarity lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -896,13 +4415,62 @@
    "kind": "lab",
    "title": "Transforms lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -910,13 +4478,62 @@
    "kind": "lab",
    "title": "Convex hull lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   },
   {
@@ -924,13 +4541,62 @@
    "kind": "lab",
    "title": "Replication lab",
    "cells": {
-    "tests": false,
-    "docs": false,
-    "route": true,
-    "ui": true,
-    "mcp": false,
-    "api": false,
-    "landing": true
+    "tests": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "docs": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "api": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    }
    }
   }
  ],
@@ -941,6 +4607,7 @@
   "ui": 40,
   "mcp": 21,
   "api": 21,
-  "landing": 44
+  "landing": 44,
+  "perf": 6
  }
 }
