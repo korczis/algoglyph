@@ -63,6 +63,14 @@ describe('the repository', () => {
 describe('the self-test', () => {
   const results = selfTest(ROOT, 'binary-search');
   it('finds the untouched copy clean', () => expect(results[0]).toMatchObject({ code: null, refused: true, errors: [] }));
+  it('accepts an underscored parameter key, and refuses an underscore before the dot', () => {
+    expect(results.find((r: { name: string }) => r.name === 'underscored param key (accepted)')).toMatchObject({ code: null, refused: true, errors: [] });
+    expect(results.find((r: { name: string }) => r.name.startsWith('malformed-body (an underscore'))).toMatchObject({ refused: true });
+    const out: Err[] = [];
+    const { units } = parseLocale('---\nx: 1\n---\n## param.max_iterations\n\nok\n## param_x.y\n\nno\n', 'f', out);
+    expect([...units.keys()]).toEqual(['param.max_iterations']);
+    expect(codes(out)).toEqual(['malformed-body']);
+  });
   for (const code of CODES as string[]) {
     it(`plants and refuses ${code}`, () => {
       const mine = results.filter((r: { code: string }) => r.code === code);

@@ -24,7 +24,7 @@ cell missing and nobody could say how many (review 2026-12-10).
 - A ceiling only falls. A new capability or lab arrives with every cell, or the ceiling is raised
   in a change that says why (an issue, not silence).
 - Rows and columns are data (`rows` and `columns` of the config, each column a `state` and a `source` kind); a new source kind (the contract and proof maturity of the universal algorithm contract) is a kind in the script and a line in the config, not a second matrix.
-- Latency is never stored (it depends on load); the performance column holds load-independent measures: the main-thread budget suite covering the row and its source bytes.
+- Latency is never stored (it depends on load); the performance column holds load-independent measures: the main-thread budget suite covering the row and the bytes its folder ships to the main thread: the plate module and every module it imports from the folder, eager files and the `.rhai`, derived from the site's `import.meta.glob` patterns (`scripts/lib/shipped-bytes.mjs`, `test/shipped-bytes.test.ts`, and a planted oversized plate module in `--negative-control`); README, i18n, tests and lazy JSON data never count.
 - **Every algorithm folder can be tried over MCP, or says why not.** The `algorithms` row source
   has one row per folder (ADR 0021). Its `mcp-tool` cell holds when a served capability belongs to
   the folder, read from data the registry owns: a Rhai package's `cell.origin.path`

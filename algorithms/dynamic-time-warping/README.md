@@ -51,6 +51,20 @@ pedagogy:
     - With no noise, why is the warping cost per step not exactly zero although the attempt is the template, re-timed?
     - Set the band's radius to 3. Where does the true warp leave the band, and what does the path do there?
     - Which grade should a trainer show the athlete for a slow but complete jab, and which for a quick one that stops short?
+  exercises:
+  - id: signed-cost
+    prompt: Drop the absolute value from the cost the matrix is filled with, then run it and read which property the independent oracle names. The path is still a warping path and its costs still re-add.
+    input: { a: [0.0, 1.5, 3.25, 4.0, 3.5, 1.25, 0.0], b: [0.0, 0.25, 1.5, 3.0, 4.0, 4.25, 3.5, 1.0, 0.5], band: 3 }
+    mutations:
+    - { find: 'let c = (a[i] - b[j]).abs();', replace: 'let c = a[i] - b[j];' }
+    violates: [distance-is-the-least-warping-cost]
+  - id: check-lies
+    prompt: The same signed cost with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { a: [0.0, 1.5, 3.25, 4.0, 3.5, 1.25, 0.0], b: [0.0, 0.25, 1.5, 3.0, 4.0, 4.25, 3.5, 1.0, 0.5], band: 3 }
+    mutations:
+    - { find: 'let c = (a[i] - b[j]).abs();', replace: 'let c = a[i] - b[j];' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [distance-is-the-least-warping-cost]
 algorithm:
   paradigm: dynamic-programming
   properties:
@@ -128,6 +142,32 @@ claims:
     expect: { value: 345 }
     setup:
       params: { band: 3 }
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: two-bounded-series, statement: 'a and b are lists of 2 to 128 numbers within ±1e6, the package''s declared bounds.' }
+  - { id: band-admits-a-path, statement: 'band is an integer from 0 to 256 whose Sakoe–Chiba band holds a warping path from the first pair to the last.' }
+  oracle: dtw-reference
+  properties:
+  - warping-path-is-valid
+  - path-costs-re-add
+  - distance-is-the-least-warping-cost
+  - path-counts-follow
+  trace:
+    path: path
+    adapter: warping-path
+  formal:
+    relation_to_rhai: none
+    scope: There is no Lean file for dynamic-time-warping (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a row-major dynamic programme written apart from it, and every MCP answer is certified by a lower bound from LP duality on the band's grid.
+  cases: cases.json
+  walk:
+    edit: { find: 'let c = (a[i] - b[j]).abs();', replace: 'let c = a[i] - b[j];' }
+    editViolates: distance-is-the-least-warping-cost
+    editLabel: the least warping cost
+    stepWord: Pair
+    lieViolates: [distance-is-the-least-warping-cost]
 ---
 
 A jab graded against a coach's template whatever its tempo: dynamic time warping pairs every frame of the attempt with the frame of the template it corresponds to, so a slow or uneven punch of the right shape scores well and a quick one that stops short scores badly.
@@ -141,3 +181,49 @@ Two distances are reported side by side. The time-warping cost per step is the p
 The Sakoe–Chiba band limits the path to cells within a radius of the diagonal. It saves work, (M + N) times the radius instead of M times N, and it encodes an assumption: that the tempo never drifts by more than that many frames. When the true warp leaves the band, the path must cut across the movement, pairing frames that do not correspond, and the cost rises for an attempt that was perfect. The default radius of 60 frames leaves the path free.
 
 What a grader should take from it: report the warping cost as the grade of form, read the tempo from the path (its slope is the speed of the attempt against the template's), and choose the band from how much a real athlete's tempo varies. The cost depends on the noise: 2° of it, whose mean absolute size is 1.6°, raises the cost per step from 0.92° to 1.68° on average over 200 seeds (1.30 to 2.11), so compare costs only between recordings of similar quality. The pair is seeded: the same seed and settings give the same noise and the same alignment.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `a` | json | [0.0, 1.5, 3.25, 4.0, … 7 items] | at most 128 items |
+| `b` | json | [0.0, 0.25, 1.5, 3.0, … 9 items] | at most 128 items |
+| `band` | integer | 3 | 0 to 256 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `cells` | 45 |
+| `distance` | 1.5 |
+| `path` | [{"cost":0.0,"i":0,"j":0,"total":0.0}, {"cost":0.25,"i":0,"j":1,"total":0.25}, {"cost":0.0,"i":1,"j":2,"total":0.25}, {"cost":0.25,"i":2,"j":3,"total":0.5}, … 9 items] |
+| `per_step` | 0.16666666666666666 |
+| `steps` | 9 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `cells`, `distance`, `per_step`, `steps`
+- a table of `path` (["cost", "i", "j", "total"])
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.dynamic-time-warping) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/dynamic-time-warping) |
+| CLI | `echo '{"a":[0.0,1.5,3.25,4.0,3.5,1.25,0.0],"b":[0.0,0.25,1.5,3.0,4.0,4.25,3.5,1.0,0.5],"band":3}' \| just capabilities invoke algoglyph.dynamic-time-warping -` |
+| Rhai | `dynamic_time_warping(#{ … })` or `invoke("algoglyph.dynamic-time-warping", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.dynamic-time-warping/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_dynamic-time-warping` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->
