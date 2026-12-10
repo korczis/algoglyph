@@ -216,13 +216,12 @@ sources:
     pathspec: ':(glob)docs/**/*.md'
     required: false
 
-  # The catalogue (ADR 0004): one entry per algorithm, the single description of the
-  # collection, searchable through the index like every other document.
-  - id: catalogue
-    kind: document
-    discovery: vcs
-    pathspec: ':(glob)catalogue/entries/*.md'
-    required: false
+  # The catalogue (ADR 0004) is deliberately not a source class. Its entries carry the
+  # algoglyph.entry/v2 front matter (id, taxonomy, engine, schema, folded `>-` scalars), which
+  # a `document` class reads against majordomus.document/v1 and refuses: 2100 diagnostics on
+  # every index and no entry readable as knowledge. scripts/catalogue.mjs is the reader of
+  # the entries; the index is searched through the plan issues derived from them. Restore a
+  # class here when the tool can read a foreign front-matter schema.
 
   - id: readme
     kind: document
