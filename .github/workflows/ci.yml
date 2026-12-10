@@ -178,6 +178,10 @@ jobs:
         run: |
           node scripts/contract.mjs
           node scripts/contract.mjs --negative-control
+      - name: Algorithm inventory and ledger (rule project.algorithm-inventory)
+        run: |
+          node scripts/inventory.mjs
+          node scripts/inventory.mjs --negative-control
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Unit tests (algorithms against reference values, integrator invariants)

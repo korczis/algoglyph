@@ -15,6 +15,10 @@ step "algorithm contracts (registry ids, derived README, cases, Lean, contract.j
 node scripts/contract.mjs
 node scripts/contract.mjs --negative-control
 
+step "algorithm inventory and migration ledger (derived, fresh; planted defects refused)"
+node scripts/inventory.mjs
+node scripts/inventory.mjs --negative-control
+
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 
