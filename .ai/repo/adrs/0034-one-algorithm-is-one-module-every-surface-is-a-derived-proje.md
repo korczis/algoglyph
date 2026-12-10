@@ -89,7 +89,9 @@ view of what a module still lacks (PR #94 adds the first column of it, an MCP to
 5. **Gaps are data and only shrink.** `config/algorithm-module-gaps.yaml` maps each projection to
    the folders that lack it, each with its reason, generalising PR #94's reasons file. An unlisted
    gap is refused, a listed folder that now holds the projection makes the file stale, and
-   `just algo check <id>` prints the module's row, one line per projection. Rust and Lean are not
+   `just algo check <id>` prints the module's row, one line per projection. A new live algorithm is
+   never added to the gaps file: it carries every projection from its first commit (owner answer,
+   below); the file lists only the folders that existed when it was seeded. Rust and Lean are not
    added to `required: [live]`: that would push the folders that conform today out of the folder
    ratchet; the gaps file carries them instead. A missing part is reported, never stubbed (rule
    `project.no-fake-science`); a tool may write the derived binding `rust/contract.rs`, never
@@ -126,6 +128,14 @@ view of what a module still lacks (PR #94 adds the first column of it, an MCP to
 - Deep equality between implementations needs a declared comparison for floats and for traces that
   may legitimately differ; the contract states it.
 - `public/capabilities.json` is regenerated off the developer machine for every Rust change.
-- Open for the owner: whether Rhai or Rust serves a tool where both exist (this record says Rhai),
-  and whether a new live algorithm must carry every projection from its first commit (the
-  shrink-only gaps file says yes).
+- Both questions this record left to the owner are answered (see "Owner answers" below): Rhai
+  serves where both exist, and a new live algorithm carries every projection from its first commit.
+
+## Owner answers
+
+Asked in session 562812bc-4597-441a-bc4d-bd500185d7f9 on 2026-12-10: (1) where a folder holds
+both a Rhai and a Rust implementation, which one serves its tool; (2) must a new live algorithm
+carry every projection from its first commit. Answered by the owner in that session on
+2026-12-10, about 19:55 CET, verbatim: "Rhai serves, every projection from first commit".
+Point 2 (Rhai serves while one exists) and point 5 (a new live algorithm is never added to the
+gaps file) record these answers. The record's status stays proposed until the owner sets it.
