@@ -9,24 +9,24 @@ the browser gate measures it live.
 
 ![coverage matrix](capability-coverage.svg)
 
-Rows: 67 (of kind capability: 46; of kind lab: 21). Live plates: 447, with a capability: 3.
+Rows: 69 (of kind capability: 48; of kind lab: 21). Live plates: 447, with a capability: 3.
 
 | column | state | holds for | gaps | ceiling | a cell holds when |
 |---|---|---|---|---|---|
-| tests | TESTED | 47 of 67 | 20 | 20 | a test file names the catalogue entry or the capability |
-| docs | DECLARED | 46 of 67 | 21 | 21 | a Markdown file (README, docs/, algorithms/<slug>/README.md) names the entry or the capability |
-| route | IMPLEMENTED | 60 of 67 | 7 | 7 | the entry is live at #/p/<id>, or the lab is at #/lab/<id> |
-| ui | DECLARED | 26 of 67 | 41 | 41 | the entry declares how to drive it (`interaction`), or the lab has its summary |
-| mcp | VERIFIED | 46 of 67 | 21 | 21 | the capability is in the registry with an example the MCP proof runs |
-| api | DECLARED | 46 of 67 | 21 | 21 | the capability carries an input and an output JSON schema |
-| landing | DEPLOYED | 22 of 67 | 45 | 45 | the entry is in a facet shown on the landing page, or the lab is listed by the home page |
-| perf | ENFORCED | 60 of 67 | 7 | 7 | the main-thread budget suite covers the row's wing (or the labs) and its source folder is within bytes_max |
+| tests | TESTED | 49 of 69 | 20 | 20 | a test file names the catalogue entry or the capability |
+| docs | DECLARED | 48 of 69 | 21 | 21 | a Markdown file (README, docs/, algorithms/<slug>/README.md) names the entry or the capability |
+| route | IMPLEMENTED | 60 of 69 | 9 | 9 | the entry is live at #/p/<id>, or the lab is at #/lab/<id> |
+| ui | DECLARED | 26 of 69 | 43 | 43 | the entry declares how to drive it (`interaction`), or the lab has its summary |
+| mcp | VERIFIED | 48 of 69 | 21 | 21 | the capability is in the registry with an example the MCP proof runs |
+| api | DECLARED | 48 of 69 | 21 | 21 | the capability carries an input and an output JSON schema |
+| landing | DEPLOYED | 22 of 69 | 47 | 47 | the entry is in a facet shown on the landing page, or the lab is listed by the home page |
+| perf | ENFORCED | 60 of 69 | 9 | 9 | the main-thread budget suite covers the row's wing (or the labs) and its source folder is within bytes_max |
 
 | row | tests (TESTED) | docs (DECLARED) | route (IMPLEMENTED) | ui (DECLARED) | mcp (VERIFIED) | api (DECLARED) | landing (DEPLOYED) | perf (ENFORCED) |
 |---|---|---|---|---|---|---|---|---|
 | `algoglyph.pathfinding.compare` | [161 of 1](../test/algorithms.test.ts) | [60 of 1](../README.md) | [1 of 1](../catalogue/entries/pathfinding-compare.md) | [1 of 1](../catalogue/entries/pathfinding-compare.md) | [3 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/graphs.test.ts) |
 | `algoglyph.filter.one-euro` | [10 of 1](../test/capability-host.test.ts) | [5 of 1](../README.md) | [1 of 1](../algorithms/one-euro-filter/README.md) | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/signals.test.ts) |
-| `algoglyph.contract` | [63 of 1](../test/algo-folders.test.ts) | [51 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
+| `algoglyph.contract` | [64 of 1](../test/algo-folders.test.ts) | [51 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.avl-tree-sort` | [3 of 1](../test/rhai-sorting-batch-01.test.ts) | [2 of 1](../README.md) | [1 of 1](../catalogue/entries/avl-tree-sort.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [17.8 KiB of 64](../test/budget/sorting.test.ts) |
 | `algoglyph.bayes-update` | [8 of 1](../test/claims.test.ts) | [8 of 1](../README.md) | [1 of 1](../algorithms/bayes-update/README.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [56.0 KiB of 64](../test/budget/inference.test.ts) |
 | `algoglyph.bellman-ford` | [8 of 1](../test/controls-bellman-ford.test.ts) | [2 of 1](../README.md) | [1 of 1](../algorithms/bellman-ford/README.md) | [1 of 1](../algorithms/bellman-ford/README.md) | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [27.2 KiB of 64](../test/budget/graphs.test.ts) |
@@ -64,12 +64,14 @@ Rows: 67 (of kind capability: 46; of kind lab: 21). Live plates: 447, with a cap
 | `algoglyph.two-way-insertion-sort` | [3 of 1](../test/rhai-sorting-batch-01.test.ts) | [2 of 1](../README.md) | [1 of 1](../catalogue/entries/two-way-insertion-sort.md) | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [12.4 KiB of 64](../test/budget/sorting.test.ts) |
 | `algoglyph.workflow.search` | [163 of 1](../test/algorithms.test.ts) | [30 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.workflow.interpret` | [6 of 1](../test/i18n.test.ts) | [10 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
-| `algoglyph.workflow.plan` | [133 of 1](../test/algo-folders.test.ts) | [40 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
-| `algoglyph.workflow.run` | [587 of 1](../test/algo-folders.test.ts) | [100 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
+| `algoglyph.workflow.plan` | [135 of 1](../test/algo-folders.test.ts) | [40 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
+| `algoglyph.workflow.run` | [589 of 1](../test/algo-folders.test.ts) | [100 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.graph.import-csv` | [4 of 1](../test/workflow.test.ts) | [2 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.graph.dijkstra` | [30 of 1](../test/certified-labs.test.ts) | [6 of 1](../README.md) | [1 of 1](../catalogue/entries/dijkstra.md) | [1 of 1](../catalogue/entries/dijkstra.md) | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/graphs.test.ts) |
 | `algoglyph.graph.astar` | [18 of 1](../test/landing.test.ts) | [2 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `algoglyph.maze.generate` | [34 of 1](../test/catalogue-new.test.ts) | [5 of 1](../README.md) | [1 of 1](../catalogue/entries/maze-runner.md) | [1 of 1](../catalogue/entries/maze-runner.md) | [4 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [1 of 1](../catalogue/facets.yaml) | [0.0 KiB of 64](../test/budget/graphs.test.ts) |
+| `algoglyph.sources.list` | [176 of 1](../test/algo-folders.test.ts) | [50 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
+| `algoglyph.sources.get` | [308 of 1](../test/articulation-points-claims.test.ts) | [73 of 1](../README.md) | **gap** 0 of 1 | **gap** 0 of 1 | [2 of 1](../public/capabilities.json) | [1 of 1](../public/capabilities.json) | [**gap** 0 of 1](../catalogue/facets.yaml) | **gap** 0.0 KiB of 64 |
 | `lab.sorting` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |
 | `lab.quadrature` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |
 | `lab.interpolation` | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../catalogue/labs.yaml) | [1 of 1](../catalogue/labs.yaml) | **gap** 0 of 1 | **gap** 0 of 1 | [1 of 1](../index.html) | [0.0 KiB of 64](../test/budget/labs.test.ts) |

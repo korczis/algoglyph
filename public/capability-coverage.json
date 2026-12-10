@@ -197,7 +197,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 63,
+     "n": 64,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -2936,7 +2936,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 133,
+     "n": 135,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3005,7 +3005,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 587,
+     "n": 589,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3350,6 +3350,144 @@
      "evidence": [
       "test/budget/graphs.test.ts"
      ]
+    }
+   }
+  },
+  {
+   "id": "algoglyph.sources.list",
+   "kind": "capability",
+   "title": "The works the catalogue cites",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 176,
+     "d": 1,
+     "evidence": [
+      "test/algo-folders.test.ts",
+      "test/articulation-points-readouts.test.ts",
+      "test/brandes-betweenness-claims.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 50,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ALGORITHM-SCHEMA.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
+    }
+   }
+  },
+  {
+   "id": "algoglyph.sources.get",
+   "kind": "capability",
+   "title": "One cited work, chapter by chapter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 308,
+     "d": 1,
+     "evidence": [
+      "test/articulation-points-claims.test.ts",
+      "test/barneshut.test.ts",
+      "test/brandes-betweenness-claims.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 73,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ALGORITHM-SCHEMA.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": false,
+     "n": 0,
+     "d": 65536,
+     "evidence": []
     }
    }
   },
@@ -4682,11 +4820,11 @@
  "gaps": {
   "tests": 20,
   "docs": 21,
-  "route": 7,
-  "ui": 41,
+  "route": 9,
+  "ui": 43,
   "mcp": 21,
   "api": 21,
-  "landing": 45,
-  "perf": 7
+  "landing": 47,
+  "perf": 9
  }
 }

@@ -6,9 +6,11 @@ title: "Numbers and computation: Rhai and Lean, batch 3"
 slug: numbers-and-computation-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: finite-differences, adaptive-quadrature, simpson-quadrature."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: polynomial-interpolation, finite-differences, adaptive-quadrature, simpson-quadrature."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/polynomial-interpolation
+  - catalogue/entries/polynomial-interpolation.md
   - algorithms/finite-differences
   - catalogue/entries/finite-differences.md
   - algorithms/adaptive-quadrature

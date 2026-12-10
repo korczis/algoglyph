@@ -6,12 +6,27 @@ title: "Dynamics and complexity: batch 4, the numeric plates"
 slug: dynamics-and-complexity-batch-4-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: grassberger-procaccia, sindy, binary-segmentation, pelt, chimera-states, circle-map, master-stability-function, mirollo-strogatz, ott-antonsen, swarmalators, van-der-pol, winfree-model, cucker-smale, intelligent-driver-model, social-force."
+objective: "Make live, each with its Rhai package: false-nearest-neighbours, grassberger-procaccia, hidden-semi-markov-model, hierarchical-hmm, markov-chain-mle, markov-chain-stationary-distribution, sindy, binary-segmentation, pelt, chimera-states, circle-map, master-stability-function, mirollo-strogatz, ott-antonsen, swarmalators, van-der-pol, winfree-model."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/false-nearest-neighbours.ts
+  - algorithms/false-nearest-neighbours
+  - catalogue/entries/false-nearest-neighbours.md
   - src/kernels/numeric/grassberger-procaccia.ts
   - algorithms/grassberger-procaccia
   - catalogue/entries/grassberger-procaccia.md
+  - src/kernels/numeric/hidden-semi-markov-model.ts
+  - algorithms/hidden-semi-markov-model
+  - catalogue/entries/hidden-semi-markov-model.md
+  - src/kernels/numeric/hierarchical-hmm.ts
+  - algorithms/hierarchical-hmm
+  - catalogue/entries/hierarchical-hmm.md
+  - src/kernels/numeric/markov-chain-mle.ts
+  - algorithms/markov-chain-mle
+  - catalogue/entries/markov-chain-mle.md
+  - src/kernels/numeric/markov-chain-stationary-distribution.ts
+  - algorithms/markov-chain-stationary-distribution
+  - catalogue/entries/markov-chain-stationary-distribution.md
   - src/kernels/numeric/sindy.ts
   - algorithms/sindy
   - catalogue/entries/sindy.md
@@ -45,15 +60,6 @@ scope:
   - src/kernels/numeric/winfree-model.ts
   - algorithms/winfree-model
   - catalogue/entries/winfree-model.md
-  - src/kernels/numeric/cucker-smale.ts
-  - algorithms/cucker-smale
-  - catalogue/entries/cucker-smale.md
-  - src/kernels/numeric/intelligent-driver-model.ts
-  - algorithms/intelligent-driver-model
-  - catalogue/entries/intelligent-driver-model.md
-  - src/kernels/numeric/social-force.ts
-  - algorithms/social-force
-  - catalogue/entries/social-force.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

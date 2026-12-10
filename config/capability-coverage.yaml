@@ -66,9 +66,9 @@ columns:
 ceilings:
   tests: { max: 20, reason: "no lab names a per-lab test file yet; the matrix counts each until it has one" }
   docs: { max: 21, reason: "labs are documented by their summary only; a Markdown page per lab closes this" }
-  route: { max: 7, reason: "capabilities whose catalogue entry is not live yet (planned plates), and the universal contract tool, which has no plate" }
-  ui: { max: 41, reason: "live entries declare no `interaction`: the owner asks every plate to say how it is driven" }
+  route: { max: 9, reason: "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate" }
+  ui: { max: 43, reason: "live entries declare no `interaction`: the owner asks every plate to say how it is driven" }
   mcp: { max: 21, reason: "labs are browser-only: no lab is a registry capability yet (issue filed)" }
   api: { max: 21, reason: "labs have no JSON API: same cause as mcp" }
-  perf: { max: 7, reason: "capabilities with no catalogue wing (the workflow tools, graph import, graph A* and the universal contract) sit under no main-thread budget suite" }
-  landing: { max: 45, reason: "the facets shown on the landing hold few capabilities" }
+  perf: { max: 9, reason: "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite" }
+  landing: { max: 47, reason: "the facets shown on the landing hold few capabilities" }
