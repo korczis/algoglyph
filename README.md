@@ -4991,6 +4991,28 @@ its negative control.
 | [Two-way insertion sort](https://korczis.github.io/algoglyph/#/p/two-way-insertion-sort) | [`algorithms/two-way-insertion-sort/algorithm.lean`](algorithms/two-way-insertion-sort/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_perm`, `foldl_sorted`, `twoWayInsertionSort_sorted`, `twoWayInsertionSort_perm`, `twoWayInsertionSort_count` |
 <!-- algoglyph:derived:end proofs -->
 
+### Algorithm contract
+
+One contract per algorithm (ADR 0031, rule `project.algorithm-contract`): the catalogue entry's
+`contract` block declares the preconditions, the independent oracle, the properties, the trace
+adapter and the formal relation to the Rhai, and `pedagogy.exercises` the broken variants to try;
+`algorithms/<id>/cases.json` holds reference cases written apart from the script; `npm run
+contract` compiles the content-addressed `algorithms/<id>/contract.json` (also served as
+`contracts/<id>.json`). Every id resolves in `src/contract/registry.mjs` or the entry is refused.
+
+The IDE (`#/ide/<id>`) derives its contract panel from it: **Run**, **Live** (a debounced re-run
+after each edit) and **Step** (seek and replay the trace the script itself emitted). The Rhai is
+re-executed as an AST in a WebAssembly worker; it is not a JIT. The verdict is the independent
+oracle's, outside the editable script, so a `check()` rewritten to return true cannot vouch for a
+wrong `run()`; Lean is labelled as a model proof, not a proof of the Rhai. Your draft stays in this
+browser's `localStorage`.
+
+```sh
+node scripts/contract.mjs                    # judge every contract
+node scripts/contract.mjs --negative-control # plant each defect on a copy; each must be refused
+npm run contract                             # compile contract.json after a version bump
+```
+
 ### Adding an algorithm
 
 1. `npm run catalogue -- new <id> --title "<title>" --taxonomy <wing/shelf> --engine <engine>`

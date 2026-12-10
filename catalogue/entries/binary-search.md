@@ -23,8 +23,48 @@ pedagogy:
   - Keep an interval that must hold the key and halve it by probing its middle.
   - See why at most ⌊lg n⌋ + 1 probes are needed, whether the key is found or not.
   - Read the probe map as the implicit balanced binary search tree.
+  misconceptions:
+  - The middle is rounded up, or the interval keeps the probed element; either skips a key or never ends.
+  - A miss costs fewer probes than a hit; it costs the full floor of lg n plus one on a path that never hits.
+  - The keys may be in any order; the argument that half can be discarded needs them ascending.
+  exercises:
+  - id: skip-a-key
+    prompt: Break the search so it steps over the probed element's right neighbour, then look up the neighbour and read which invariant the independent oracle names.
+    input: { keys: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47], key: 23 }
+    mutations:
+    - { find: 'lo = mid + 1;', replace: 'lo = mid + 2;' }
+    violates: [miss-is-real, agrees-with-linear-scan, trace-replays]
+  - id: check-lies
+    prompt: The same broken search with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47], key: 23 }
+    mutations:
+    - { find: 'lo = mid + 1;', replace: 'lo = mid + 2;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [miss-is-real, agrees-with-linear-scan, trace-replays]
 algorithm:
   paradigm: search
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: keys-are-integers, statement: keys is a list of at most 4096 integers and key an integer. }
+  - { id: sorted-ascending, statement: The keys are in ascending order; the discarded half is only provably empty then. }
+  oracle: binary-search-reference
+  properties:
+  - found-index-holds-key
+  - miss-is-real
+  - agrees-with-linear-scan
+  - probes-within-bound
+  - trace-replays
+  trace:
+    path: steps
+    adapter: probe-interval
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves termination, a found index holds the key, a miss is real on ascending input and the probe bound, for its own model; nothing proves that algorithm.rhai computes that model.
+  cases: cases.json
 bounds:
   model: probes
   worst: '⌊lg n⌋ + 1 probes, hit or miss'

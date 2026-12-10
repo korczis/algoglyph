@@ -603,6 +603,30 @@ the algorithm and theorems about it, under a header that lists what is proved an
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.
 
+### Algorithm contract
+
+ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authored once.
+
+- **Authored.** The catalogue entry's `contract` block and `pedagogy.exercises`
+  (`catalogue/schema/entry.yaml`, still `algoglyph.entry/v2`: the change is additive); the reference
+  cases in `algorithms/<id>/cases.json`. The README stays derived.
+- **Resolved.** `src/contract/registry.mjs` holds the validators, properties, oracles and trace
+  adapters; the schema's `registry` type refuses an id that is not there.
+- **Compiled.** `scripts/lib/contract.mjs` checks the package (`run()` present, README derived and
+  current, cases consistent with a linear scan, Lean free of `sorry`, bridge only with a theorem) and
+  writes `algorithms/<id>/contract.json`: declarations, source digests, registry ids, evidence, the
+  epistemic statement and a version history that makes each version immutable. The build emits it as
+  `contracts/<id>.json` and `contracts/index.json` (`scripts/lib/vite-contracts.mjs`).
+- **Judged.** `src/contract/run.ts` runs the edited Rhai in the lab module, applies the
+  preconditions, then the oracle, which is outside the script; the script's own `check()` is reported
+  as untrusted. The trace the script emits becomes frames through the adapter; nothing is synthesised.
+- **Shown.** `src/ide/contract-panel.ts` derives the panel: controls from `example()`, Run, Live
+  (debounced AST re-execution, not a JIT) and Step, the verdict by property, the epistemic status,
+  broken variants, reference cases, pedagogy and evidence; the draft is kept in `localStorage` only.
+- **Refused.** `node scripts/contract.mjs --negative-control` plants each defect on a copy;
+  `test/contract.test.ts` runs the broken variants through the real lab module;
+  `scripts/lib/audit-contract.mjs` drives the IDE in a real browser and its judge is itself tested.
+
 ### The terminal shell
 
 ADR 0024, rule `project.code-surfaces-use-the-shell`. Every code or Markdown surface of the page
