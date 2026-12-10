@@ -46,7 +46,8 @@ stage, puts one out of order or omits the WebMCP link.
 catalogue/                         authored: the only description of the collection
   taxonomy.yaml                    the classification tree, any depth, display order
   labs.yaml                        comparison labs: id, title, summary, engine
-  facets.yaml                      sections across the wings: id, title, summary, tag, mode
+  facets.yaml                      sections across the wings: id, title, summary, and a tag (with
+                                   a mode) or a `from` that derives the members (served-tools)
   sources.yaml                     cited works and practice areas
   sources/<id>.yaml                a cited work's algorithms by chapter and section, one entry per row
                                    (ADR 0028); its citations and the Sources page (#/sources) derive from it
@@ -111,6 +112,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a comparison | a `labs.yaml` entry; entries opt in with `labs: [<id>]` | the entries that name it |
 | a cited work's algorithms by chapter and section | `catalogue/sources/<source-id>.yaml`: chapters and rows of section, name and the one entry that holds it; a missing algorithm is a planned entry | each entry's citation (`Ch. N, §S name`) derived from the rows; the Sources page `#/sources[/<id>?chapter=&status=]` with per-chapter live and planned counts, labs and links; `api/sources.json` and the MCP tools `algoglyph.sources.list`/`.get` from the same derivation (`crates/algoglyph-runtime/src/sources.rs`); `test/sources.test.ts`, the runtime tests, the browser gate's `sources` section (ADR 0028) |
 | a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
+| a derived section across the wings | a `facets.yaml` facet with `from:` instead of a tag (`served-tools`; a facet with neither, or both, is refused) | `served-tools`: every live entry a served MCP tool belongs to, by the link of the capability matrix's `mcp-tool` column (`scripts/lib/algorithm-tools.mjs` `entryTools`: a Rhai package's `cell.origin.path`, a Rust kernel's `catalogue`), shown as **Try it over MCP** at `#/try-mcp`, in the sidebar and on the landing page, each card linking its plate and its tool at `#/mcp?tool=<name>`; it holds the matrix's `landing` cell of every capability with a live entry; `test/facets.test.ts`, the browser gate's `facets` section (every member's plate and tool link) |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
@@ -353,6 +355,11 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 - **Delivery chain** (`src/landing/chain.ts`, [Delivery chain](#delivery-chain)). Rust →
   WebAssembly → Derived Pages (MCP) → GitHub Pages, each stage with the facts the build read
   (`__ALGOGLYPH_CHAIN__`), and the link to Chrome's WebMCP documentation.
+- **Facets** (`catalogue/facets.yaml`, the [Extension points](#extension-points) table). One section per facet with
+  every member's picture: the tagged **3D and ray tracing**, and the derived **Try it over MCP**,
+  whose members are computed from the registry (each live entry a served MCP tool belongs to) and
+  whose cards each link the plate and its tool on `#/mcp`. Adding a tool to an algorithm puts its
+  plate here with no edit to the facet.
 - **WebMCP**, the ways in, the collection, who it is for, an FAQ (what `install.sh` does, that no
   data leaves the machine, updating and removing, cost, offline) and a closing call to action.
 
@@ -767,7 +774,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/` | the home page: the hero, the wing gallery and the sections (the sidebar's first link, Home) |
 | `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
-| `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
+| `#/<facet>` | a section across the wings, e.g. `#/3d` (tagged) or `#/try-mcp` (derived from the served tools, each card also linking `#/mcp?tool=<name>`) (`catalogue/facets.yaml`) |
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
 | `#/lab/<id>?seed=<n>&<key>=<value>` | a lab, with the same query |
@@ -1068,7 +1075,7 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
-| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
+| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |

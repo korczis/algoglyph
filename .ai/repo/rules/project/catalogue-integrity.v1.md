@@ -32,8 +32,11 @@ keeps private names and locators out of it.
   (`~/.config/algoglyph/private-terms`, or `$ALGOGLYPH_PRIVATE_TERMS`) adds names locally.
 - A bespoke plate's drawing mode is read from its `plate.ts`, never authored in its entry; an
   entry that states another mode is refused.
-- A section across the wings is a facet of `catalogue/facets.yaml` (id, title, summary, tag,
-  optional mode): its members are the entries carrying its tag, never a list; its id takes no
+- A section across the wings is a facet of `catalogue/facets.yaml` (id, title, summary, and
+  either a tag with an optional mode, or `from:` a derived source; a facet with neither or both is
+  refused): a tag facet's members are the entries carrying its tag, never a list, and a derived
+  facet's are computed (`served-tools`, **Try it over MCP**: every live entry a served MCP tool
+  belongs to, each linked to its tool on `#/mcp`; rule `project.capability-coverage`); its id takes no
   route of the site; a facet with a `mode` refuses a plate drawn in that mode without its tag,
   so a new WebGL plate cannot miss the 3D section (`#/3d`). The site routes it at `#/<id>`,
   links it from the sidebar and shows it on the landing page, and the README lists it.
