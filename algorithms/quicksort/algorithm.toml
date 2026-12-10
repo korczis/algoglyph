@@ -21,29 +21,8 @@ tests = true
 benches = true
 
 [flow]
-block = true
-params = []
-
-[[flow.inputs]]
-id = "keys"
-label = "Keys"
-kind = "series"
-unit = "1"
-index = "1"
-required = false
-
-[[flow.outputs]]
-id = "readouts"
-label = "Readouts"
-kind = "record"
-fields = ["comparisons", "exchanges", "max_pending", "n", "partitions"]
-
-[[flow.outputs]]
-id = "sorted"
-label = "Sorted"
-kind = "series"
-unit = "1"
-index = "1"
+block = false
+reason = "the result has no numeric field for a port"
 
 [capability]
 id = "algoglyph.quicksort"
@@ -52,7 +31,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/quicksort/algorithm.rhai"
 digest = "sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e"
-contract_digest = "sha256:f4517fde550407b0bcb0482402d46a3043ed8002813a068e305558bf327a1850"
+contract_digest = "sha256:854e574c3dfbd8d9f4ab2c7e60becd040bd0b15e19292929d03cf1c4f2a8cd93"
 check = true
 
 [[capability.params]]

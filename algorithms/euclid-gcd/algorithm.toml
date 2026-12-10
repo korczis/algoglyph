@@ -21,32 +21,8 @@ tests = true
 benches = true
 
 [flow]
-block = true
-inputs = []
-
-[[flow.outputs]]
-id = "readouts"
-label = "Readouts"
-kind = "record"
-fields = ["divisions", "gcd"]
-
-[[flow.params]]
-key = "a"
-label = "A"
-kind = "range"
-min = 1
-max = 1000000000000
-step = 1
-value = 1071
-
-[[flow.params]]
-key = "b"
-label = "B"
-kind = "range"
-min = 1
-max = 1000000000000
-step = 1
-value = 462
+block = false
+reason = "the result has no numeric field for a port"
 
 [capability]
 id = "algoglyph.euclid-gcd"
@@ -55,7 +31,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/euclid-gcd/algorithm.rhai"
 digest = "sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1"
-contract_digest = "sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263"
+contract_digest = "sha256:231bde912f8c855e2bd2f7120aee481facc8bd33795e85a7e3f3af4601d4dbe2"
 check = true
 
 [[capability.params]]

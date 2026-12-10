@@ -31,7 +31,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/bellman-ford/algorithm.rhai"
 digest = "sha256:e4ddcd8202e75b139c85581866266f9a79cb8ec7e825ec0cdc5092e6d65af182"
-contract_digest = "sha256:ab4c5467df651a0dc93e4b320b9c4302330836924a7e606b3b9d3583d194631d"
+contract_digest = "sha256:b1ae2f22e456255091794bfa9a6d5d1deeba06935a0aff4b22f5d8218e203486"
 check = true
 
 [[capability.params]]

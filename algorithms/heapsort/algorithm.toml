@@ -21,36 +21,8 @@ tests = true
 benches = true
 
 [flow]
-block = true
-params = []
-
-[[flow.inputs]]
-id = "keys"
-label = "Keys"
-kind = "series"
-unit = "1"
-index = "1"
-required = false
-
-[[flow.outputs]]
-id = "readouts"
-label = "Readouts"
-kind = "record"
-fields = ["build_comparisons", "build_exchanges", "comparisons", "exchanges", "n", "writes"]
-
-[[flow.outputs]]
-id = "heap"
-label = "Heap"
-kind = "series"
-unit = "1"
-index = "1"
-
-[[flow.outputs]]
-id = "sorted"
-label = "Sorted"
-kind = "series"
-unit = "1"
-index = "1"
+block = false
+reason = "the result has no numeric field for a port"
 
 [capability]
 id = "algoglyph.heapsort"
@@ -59,7 +31,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/heapsort/algorithm.rhai"
 digest = "sha256:178ad1e1354f39c50de7fc0c97a54edb6ad652132247742c25191e3c8a88d6a1"
-contract_digest = "sha256:d8a070ac01e21e729580832e157bb2f7c92b2e5e7b4af5419768cb234703bb08"
+contract_digest = "sha256:4bd8cd70972233345fac3867cb9e12958422b082c13307b6782742f7bd5391a6"
 check = true
 
 [[capability.params]]

@@ -21,51 +21,8 @@ tests = true
 benches = true
 
 [flow]
-block = true
-
-[[flow.inputs]]
-id = "keys"
-label = "Keys"
-kind = "series"
-unit = "1"
-index = "1"
-required = false
-
-[[flow.outputs]]
-id = "readouts"
-label = "Readouts"
-kind = "record"
-fields = ["array_writes", "aux_writes", "comparisons", "n"]
-
-[[flow.outputs]]
-id = "counts"
-label = "Counts"
-kind = "series"
-unit = "1"
-index = "1"
-
-[[flow.outputs]]
-id = "sorted"
-label = "Sorted"
-kind = "series"
-unit = "1"
-index = "1"
-
-[[flow.outputs]]
-id = "starts"
-label = "Starts"
-kind = "series"
-unit = "1"
-index = "1"
-
-[[flow.params]]
-key = "range"
-label = "Key range R"
-kind = "range"
-min = 1
-max = 1024
-step = 1
-value = 6
+block = false
+reason = "the result has no numeric field for a port"
 
 [capability]
 id = "algoglyph.counting-sort"
@@ -74,7 +31,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/counting-sort/algorithm.rhai"
 digest = "sha256:9251366deabd35d02c24653e0ab7aab086bc514d4712901574e4f9763829638f"
-contract_digest = "sha256:d79a90cffa11f7e1d0a70b48b188957176f1dceb4ca43dfe4552617ae04d244b"
+contract_digest = "sha256:6bbaa1fb56c70a4accb0e081a631c84822c39e0ef704996afbfc45e5acecf955"
 check = true
 
 [[capability.params]]
