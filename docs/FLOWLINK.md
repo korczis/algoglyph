@@ -86,6 +86,7 @@ npm run flow -- link decode <url>     # the document the link carries
 npm run flow -- link inspect <url|file>   # parts, sizes, hashes, each node's capability, the level
 npm run flow -- link hash <url|file>
 npm run flow -- link verify <url>
+npm run flow -- run <file|-> [--side <node>=<csv file>]   # run a document; --side attaches a csv node's table, which no link carries
 npm run flow -- sizes [--markdown|--timings]
 ```
 

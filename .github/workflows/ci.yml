@@ -228,6 +228,14 @@ jobs:
           path: dist
           if-no-files-found: error
           include-hidden-files: true
+      # the build's source maps, written outside dist (scripts/lib/vite-sourcemaps.mjs), for the
+      # line-coverage gate below: they map the browser gate's V8 coverage back to src/
+      - name: Upload the build's source maps
+        uses: actions/upload-artifact@v7
+        with:
+          name: sourcemaps
+          path: coverage/maps
+          if-no-files-found: error
 
   # The browser gate judges the site validate built, as its own job so a hosted runner can run it
   # in parts side by side (scripts/audit-ui.mjs --shard): the whole gate took a hosted runner
@@ -256,6 +264,8 @@ jobs:
       - name: Browser gate (axe WCAG 2.2 AA, console errors, overflow, every plate renders)
         env:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          # the bytes of the site's scripts every page ran (scripts/lib/v8-coverage.mjs)
+          AUDIT_COVERAGE: ${{ runner.temp }}/v8
         run: |
           if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
             npx playwright-core install --with-deps chromium
@@ -271,3 +281,51 @@ jobs:
           name: screenshots-${{ matrix.shard }}
           path: ${{ runner.temp }}/screenshots
           if-no-files-found: warn
+      - name: Upload the browser gate's V8 coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-${{ matrix.shard }}
+          path: ${{ runner.temp }}/v8
+          if-no-files-found: error
+
+  # The owner's rule: every change ships tests that run every line it adds or modifies. Every
+  # line of src/ the change adds or modifies, mapped from the browser gate's V8 coverage through
+  # the build's source maps, must have run; a file no chunk holds must be exempted in
+  # config/coverage.yaml with a written reason, and the exemptions are printed on every run.
+  # The change is measured from the pull request's base, else the commit before the push, else
+  # where the branch left main. A deploy needs this job as it needs every other (pages.yml).
+  coverage:
+    name: Every changed line ran (scripts/coverage.mjs)
+    needs: [validate, browser]
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: sourcemaps
+          path: coverage/maps
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: v8-*
+          path: coverage/v8
+          merge-multiple: true
+      - name: Every changed line of src/ ran in the browser gate
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=$(git merge-base origin/main HEAD)
+          fi
+          node scripts/coverage.mjs --base "$BASE"
