@@ -56,11 +56,11 @@ forever and the loop ends.
 
 | Field | Type |
 |---|---|
-| `bound` | integer |
-| `found` | yes or no |
-| `index` | integer |
-| `n` | integer |
-| `probes` | integer |
+| `bound` | integer,null |
+| `found` | boolean,null |
+| `index` | integer,null |
+| `n` | integer,null |
+| `probes` | integer,null |
 | `steps` | list of records (hi, lo, mid, probe, value, went) |
 
 ## Complexity
@@ -153,7 +153,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:b995f07001dd45fa79f5279be715abb0b91fea5f9f2c39eead58d931b6f52445` |
+| Contract | version 1, `sha256:4e53443cb1294e456e0b944d9caa75258d2e7f6218b045dd4a72e621b64d5ba2` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/binary-search/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
