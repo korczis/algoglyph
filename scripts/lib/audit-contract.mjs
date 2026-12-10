@@ -1,0 +1,222 @@
+// The browser gate's contract section (scripts/audit-ui.mjs --only contract, ADR 0031, rule
+// project.algorithm-contract): every contracted algorithm's IDE, driven in a real browser the way a
+// reader drives it. In the dark desktop pass each is walked whole:
+//   - the panel is there with its mode buttons, Lean labelled as a model proof ("not this Rhai")
+//     and the runtime said to be AST re-execution, not a JIT;
+//   - Run: the unedited script is judged clean and the probe map shows the trace it emitted;
+//   - the real Rhai is edited in the editor: until it runs the old result is marked stale (a stale
+//     result shown as fresh is refused); Run makes the picture follow the edit (a different number
+//     of probes drawn) and the independent oracle names the invariants the edit broke;
+//   - the draft is kept in this browser's localStorage and restored after a reload;
+//   - Live: restoring the script recomputes by itself, debounced, with no Run pressed;
+//   - a broken variant whose check() was rewritten to return true passes its own check and is
+//     still refused by the oracle, which names the violated properties;
+//   - Step: the slider seeks the trace the script emitted, the picture and caption follow and the
+//     mode and probe live in the URL;
+//   - the draft is discardable and no request leaves the browser;
+//   - Maximise fills the viewport and Escape restores it without leaving the IDE.
+// The other passes open the panel (both themes, 390 and 1440 px) for axe and overflow.
+// `judge` is pure: test/contract-audit.test.ts proves it refuses doctored observations (a stale
+// result shown as new, an edit that does not move the picture, an oracle that names nothing, a Lean
+// label that overclaims).
+import { contractedIds } from './contract.mjs';
+
+const enc = encodeURIComponent;
+const FILE = (id) => `algorithms/${id}/algorithm.rhai`;
+
+/** The contracted algorithms the gate walks: derived from the catalogue entries that declare one. */
+export const contractSample = (root = process.cwd()) => contractedIds(root);
+
+/**
+ * Judge what the browser showed: `obs` is the observations of one walk, `want` what the repository
+ * says (the broken variant's expected violations, the probes of the reference run). Returns the
+ * list of failures; empty when the contract held in the browser.
+ */
+export function judge(obs, want) {
+  const out = [];
+  const need = (ok, msg) => { if (!ok) out.push(msg); };
+  need(obs.panel, 'the IDE shows no contract panel');
+  need(obs.modes?.join() === 'run,live,step', `the modes are ${obs.modes?.join()}, not run,live,step`);
+  need(/model proof/i.test(obs.leanText ?? '') && /not this Rhai/i.test(obs.leanText ?? ''), 'Lean is not labelled as a model proof that does not cover this Rhai');
+  need(/AST/.test(obs.runtimeNote ?? '') && /not a JIT/i.test(obs.runtimeNote ?? ''), 'the runtime note does not say AST re-execution, not a JIT');
+  need(obs.beforeRun?.fresh === 'none' || obs.beforeRun?.fresh === 'false', 'a result is shown before anything ran');
+  const base = obs.run;
+  need(base?.fresh === 'true' && base?.verdict === 'ok', `the unedited run is not fresh and clean (${base?.fresh}, ${base?.verdict})`);
+  need(base?.frames === want.probes && want.probes > 0, `the unedited picture has ${base?.frames} probes, the reference run has ${want.probes}`);
+  need(base?.epistemic === 'conformance-tested', `the status after a clean run is ${base?.epistemic}, not conformance-tested`);
+  need(/not this Rhai/i.test(obs.epistemicText ?? ''), `the status says "${obs.epistemicText}", not that Lean proves the model and not this Rhai`);
+  const edited = obs.edit;
+  need(edited?.staleBeforeRun === true, 'after an edit the old result is not marked stale: a stale result is shown as new');
+  need(edited?.previewFreshBeforeRun === 'false', 'after an edit the preview still claims to be fresh');
+  const after = obs.editRun;
+  need(after?.fresh === 'true', 'the edited script ran but its result is not marked fresh');
+  need(after?.frames !== undefined && after.frames !== base?.frames, `the picture did not follow the edit: ${after?.frames} probes drawn, as before`);
+  need(after?.verdict === 'violated' && (after.violations ?? []).includes('probes-within-bound'), `the oracle did not name the probe bound the edit broke (${after?.violations?.join()})`);
+  need(after?.epistemic === 'not-verified', `a run that violates the contract is labelled ${after?.epistemic}`);
+  need(obs.draft?.saved === true, 'the edited draft was not saved in localStorage');
+  need(obs.draft?.restored === 'restored' && obs.draft?.sourceEdited === true, 'the draft was not restored after a reload');
+  need(obs.live?.fresh === 'true' && obs.live?.verdict === 'ok' && obs.live?.frames === want.probes, 'Live did not recompute the restored script by itself');
+  const lie = obs.lie;
+  need(lie?.own === 'passed', `the rewritten check() did not pass itself (${lie?.own})`);
+  need(lie?.verdict === 'violated', 'a check() rewritten to return true made the broken variant pass the oracle');
+  for (const p of want.lieViolates ?? []) need((lie?.violations ?? []).includes(p), `the oracle did not name ${p} for the broken variant`);
+  need(obs.step?.shown === 2 && obs.step?.caption?.includes('Probe 2'), `Step at 2 shows ${obs.step?.shown} probes (${obs.step?.caption})`);
+  need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes('step=2'), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
+  need(obs.draft?.discarded === true, 'discarding the draft did not clear it');
+  need(obs.draft?.leftTheBrowser === false, 'a request left the browser while a draft was kept');
+  need(obs.max?.filled === true && obs.max?.stillInIde === true, 'Maximise did not fill the viewport, or Escape left the IDE instead of restoring');
+  return out;
+}
+
+const snap = (p) => p.evaluate(() => {
+  const el = document.querySelector('[data-ide-contract]');
+  const svg = el?.querySelector('[data-contract-svg]');
+  return {
+    fresh: el?.dataset.contractFresh, mode: el?.dataset.contractMode,
+    verdict: el?.querySelector('[data-contract-verdict]')?.dataset.contractVerdict,
+    violations: [...(el?.querySelectorAll('[data-violation]') ?? [])].map((x) => x.dataset.violation),
+    frames: svg ? Number(svg.dataset.contractFrames) : undefined, shown: svg ? Number(svg.dataset.contractShown) : undefined,
+    own: el?.querySelector('[data-contract-own-check]')?.dataset.contractOwnCheck,
+    epistemic: el?.querySelector('[data-epistemic]')?.dataset.epistemic,
+    previewFresh: el?.querySelector('[data-contract-preview]')?.dataset.fresh,
+    stale: Boolean(el?.querySelector('[data-stale]')),
+    caption: el?.querySelector('[data-contract-caption]')?.textContent ?? '',
+  };
+});
+
+/** Wait until the panel holds a result computed from the text on screen (or the stale state). */
+async function waitFresh(p, value = 'true', ms = 60000) {
+  await p.waitForFunction((v) => document.querySelector('[data-ide-contract]')?.dataset.contractFresh === v
+    && document.querySelector('[data-contract-verdict]')?.dataset.contractVerdict !== 'none', value, { timeout: ms });
+}
+
+const replaceSource = async (p, text) => {
+  await p.locator('[data-ide-editor] .cm-content').click();
+  await p.keyboard.press('ControlOrMeta+A');
+  await p.keyboard.insertText(text);
+};
+
+const open = async (p, base, id, theme) => {
+  await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
+  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+};
+
+/** Walk one contracted algorithm whole, in the dark desktop pass. */
+async function walk(p, ctx, id) {
+  const { base, fail } = ctx;
+  const where = `${ctx.label} contract ${id}`;
+  const rec = await (await fetch(`${base}sources/plates/${id}.json`)).json();
+  const original = await (await fetch(new URL(rec.files[FILE(id)].url, base).href)).text();
+  const outside = [];
+  const onRequest = (r) => { const u = r.url(); if (!u.startsWith(base) && !/^(blob|data):/.test(u)) outside.push(u); };
+  p.on('request', onRequest);
+  await open(p, base, id, 'dark');
+  await p.evaluate(() => localStorage.clear());
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  const obs = { panel: true };
+  obs.modes = await p.$$eval('[data-contract-mode-button]', (bs) => bs.map((b) => b.dataset.contractModeButton));
+  await p.locator('[data-contract-evidence] summary').click();
+  obs.leanText = await p.locator('[data-contract-lean]').textContent();
+  obs.runtimeNote = await p.locator('[data-contract-runtime-note]').textContent();
+  obs.beforeRun = await snap(p);
+
+  // Run: the unedited script, judged by the independent oracle
+  await p.click('[data-contract-run]');
+  await waitFresh(p);
+  obs.run = await snap(p);
+  obs.epistemicText = await p.locator('[data-epistemic]').textContent();
+  const probes = obs.run.frames;
+
+  // edit the real Rhai: the middle is the first key, a linear scan that breaks the probe bound
+  const linear = original.replace('let mid = (lo + hi) / 2;', 'let mid = lo;');
+  if (linear === original) throw new Error(`${FILE(id)} no longer holds the line the gate edits`);
+  await replaceSource(p, linear);
+  await waitFresh(p, 'false');
+  const stale = await snap(p);
+  obs.edit = { staleBeforeRun: stale.stale && stale.fresh === 'false', previewFreshBeforeRun: stale.previewFresh };
+  await p.keyboard.press('ControlOrMeta+Enter');
+  await waitFresh(p);
+  obs.editRun = await snap(p);
+  if (ctx.shots) await p.screenshot({ path: `${ctx.shots}/contract-${id}-edited.png` }).catch(() => undefined);
+
+  // the draft: saved after the edit, restored after a reload
+  await p.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('algoglyph:draft:')), null, { timeout: 10000 }).catch(() => undefined);
+  obs.draft = { saved: await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('algoglyph:draft:'))) };
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  obs.draft.restored = await p.locator('[data-contract-draft]').getAttribute('data-contract-draft');
+  obs.draft.sourceEdited = (await p.locator('[data-ide-editor] .cm-content').textContent()).includes('let mid = lo;');
+
+  // Live: back to the repository's script; Run is never pressed
+  await p.click('[data-contract-mode-button="live"]');
+  await p.click('[data-contract-reset]');
+  await waitFresh(p);
+  obs.live = await snap(p);
+
+  // a broken variant with a lying check()
+  await p.click('[data-contract-mode-button="run"]');
+  await p.click('[data-contract-exercise="check-lies"]');
+  await p.click('[data-contract-run]');
+  await waitFresh(p);
+  obs.lie = await snap(p);
+
+  // Step: back to the real script, seek the trace the script emitted
+  await p.click('[data-contract-reset]');
+  await p.click('[data-contract-mode-button="step"]');
+  await p.click('[data-contract-run]');
+  await waitFresh(p);
+  await p.locator('[data-contract-step]').fill('2');
+  await p.waitForFunction(() => document.querySelector('[data-contract-svg]')?.dataset.contractShown === '2', null, { timeout: 10000 }).catch(() => undefined);
+  const st = await snap(p);
+  obs.step = { shown: st.shown, caption: st.caption, hash: await p.evaluate(() => location.hash) };
+  await ctx.axe(p, `${where} step`);
+  await ctx.overflow(p, `${where} step`);
+
+  // discard the draft
+  await replaceSource(p, linear);
+  await p.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('algoglyph:draft:')), null, { timeout: 10000 }).catch(() => undefined);
+  await p.click('[data-contract-discard]');
+  obs.draft.discarded = await p.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith('algoglyph:draft:')));
+  obs.draft.leftTheBrowser = outside.length > 0;
+
+  // Maximise, then Escape restores without leaving the IDE
+  await p.click('[data-contract-max]');
+  const filled = await p.evaluate(() => {
+    const r = document.querySelector('[data-ide-contract]').getBoundingClientRect();
+    return r.width >= innerWidth - 2 && r.height >= innerHeight - 2;
+  });
+  await ctx.axe(p, `${where} maximised`);
+  await p.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined));
+  await p.keyboard.press('Escape');
+  const restored = await p.evaluate(() => !document.querySelector('[data-ide-contract]')?.hasAttribute('data-max'));
+  obs.max = { filled, stillInIde: restored && (await p.locator('[data-ide]').count()) === 1 };
+  p.off('request', onRequest);
+
+  const want = { probes, lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
+  for (const m of judge(obs, want)) fail(where, m);
+}
+
+/** The contract section of the browser gate. */
+export async function auditContract({ context, base, label, page, fail, axe, overflow, log, shots, theme, width }) {
+  const whole = theme === 'dark' && width >= 1024;
+  const ids = contractSample();
+  const p = await page(context, `${label} contract`);
+  const ctx = { base, label, fail, axe, overflow, shots };
+  for (const id of ids) {
+    try {
+      if (whole) await walk(p, ctx, id);
+      else {
+        await open(p, base, id, theme);
+        await p.click('[data-contract-run]');
+        await waitFresh(p);
+        await axe(p, `${label} contract ${id}`);
+        await overflow(p, `${label} contract ${id}`);
+      }
+    } catch (e) {
+      fail(`${label} contract ${id}`, `stopped: ${e.message.split('\n')[0]}`);
+    }
+  }
+  log(`contract ${label}: ${ids.length} algorithm(s)${whole ? ' walked whole' : ''}`);
+  await p.close();
+}

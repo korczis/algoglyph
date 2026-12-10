@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
+import { contracts } from './scripts/lib/vite-contracts.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
@@ -57,7 +58,7 @@ export default defineConfig({
   // the sources of every plate (the manifest, the files, the wasm listings) after the MCP routes,
   // whose tool files a plate's sources name (ADR 0019)
   plugins: [
-    tailwindcss(), catalogue(), pacing(), webmcp(), revision(),
+    tailwindcss(), catalogue(), contracts(), pacing(), webmcp(), revision(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
     sources({ revision: gitRevision }), offline({ revision: gitRevision }), sourceMaps(),
   ],

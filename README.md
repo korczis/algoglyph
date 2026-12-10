@@ -88,7 +88,7 @@ configuration to add by hand. To remove it:
 curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh -s -- --uninstall
 ```
 
-The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`.
+The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_contract`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`.
 
 ### Use it from a browser: the MCP routes
 
@@ -4999,6 +4999,28 @@ its negative control.
 | [Sort Tapestry](https://korczis.github.io/algoglyph/#/p/sort-tapestry) | [`algorithms/sort-tapestry/algorithm.lean`](algorithms/sort-tapestry/algorithm.lean) | `ascending_iff`, `sameKeys_iff`, `checkRow_iff` |
 | [Two-way insertion sort](https://korczis.github.io/algoglyph/#/p/two-way-insertion-sort) | [`algorithms/two-way-insertion-sort/algorithm.lean`](algorithms/two-way-insertion-sort/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_perm`, `foldl_sorted`, `twoWayInsertionSort_sorted`, `twoWayInsertionSort_perm`, `twoWayInsertionSort_count` |
 <!-- algoglyph:derived:end proofs -->
+
+### Algorithm contract
+
+One contract per algorithm (ADR 0031, rule `project.algorithm-contract`): the catalogue entry's
+`contract` block declares the preconditions, the independent oracle, the properties, the trace
+adapter and the formal relation to the Rhai, and `pedagogy.exercises` the broken variants to try;
+`algorithms/<id>/cases.json` holds reference cases written apart from the script; `npm run
+contract` compiles the content-addressed `algorithms/<id>/contract.json` (also served as
+`contracts/<id>.json`). Every id resolves in `src/contract/registry.mjs` or the entry is refused.
+
+The IDE (`#/ide/<id>`) derives its contract panel from it: **Run**, **Live** (a debounced re-run
+after each edit) and **Step** (seek and replay the trace the script itself emitted). The Rhai is
+re-executed as an AST in a WebAssembly worker; it is not a JIT. The verdict is the independent
+oracle's, outside the editable script, so a `check()` rewritten to return true cannot vouch for a
+wrong `run()`; Lean is labelled as a model proof, not a proof of the Rhai. Your draft stays in this
+browser's `localStorage`.
+
+```sh
+node scripts/contract.mjs                    # judge every contract
+node scripts/contract.mjs --negative-control # plant each defect on a copy; each must be refused
+npm run contract                             # compile contract.json after a version bump
+```
 
 ### Adding an algorithm
 

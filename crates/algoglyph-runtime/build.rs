@@ -30,6 +30,26 @@ fn main() {
         out.push_str(&format!("    ({name:?}, include_str!({:?})),\n", file.display().to_string()));
     }
     out.push(']');
-    let dest = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR")).join("algorithm_packages.rs");
-    fs::write(dest, out).expect("OUT_DIR is writable");
+    let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
+    fs::write(out_dir.join("algorithm_packages.rs"), out).expect("OUT_DIR is writable");
+
+    // the compiled contracts (scripts/contract.mjs): every `algorithms/<name>/contract.json`, found
+    // by its path, embedded the same way, for the `algoglyph.contract` capability
+    let mut contracts: Vec<(String, PathBuf)> = Vec::new();
+    if let Ok(dirs) = fs::read_dir(&root) {
+        for d in dirs.flatten() {
+            let file = d.path().join("contract.json");
+            if file.is_file() {
+                println!("cargo:rerun-if-changed={}", file.display());
+                contracts.push((d.file_name().to_string_lossy().into_owned(), file.canonicalize().expect("a contract path resolves")));
+            }
+        }
+    }
+    contracts.sort();
+    let mut out = String::from("&[\n");
+    for (name, file) in &contracts {
+        out.push_str(&format!("    ({name:?}, include_str!({:?})),\n", file.display().to_string()));
+    }
+    out.push(']');
+    fs::write(out_dir.join("algorithm_contracts.rs"), out).expect("OUT_DIR is writable");
 }

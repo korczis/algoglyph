@@ -31,6 +31,7 @@ import {
 } from './studio-model';
 import { show, type PointsValue, type PortType, type RecordValue, type SeriesValue, type Value } from './types';
 import { BTN, BTN_PRIMARY, fmt, h, LABEL, rgb, s } from '../core/dom';
+import { codeBlock } from '../ui/shell';
 
 const reg = REGISTRY;
 const HEAD = HEAD_H;
@@ -1502,8 +1503,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
           h('span', { class: `block mt-1 text-xs ${MUTED}` }, e.summary)) : ''),
       h('div', { class: 'py-2 border-b border-gray-100 dark:border-studio-line' },
         h('h3', { class: `mb-1 ${H2}` }, 'Type schema'),
-        h('pre', { class: 'p-2 overflow-x-auto font-mono text-xs leading-5 rounded bg-gray-50 text-gray-900 dark:bg-studio-ground dark:text-gray-100', 'data-flow-signature': n.id, tabindex: 0 },
-          signature(d, check(store.graph, reg).types.get(n.id) ?? {}).join('\n'))),
+        codeBlock(signature(d, check(store.graph, reg).types.get(n.id) ?? {}).join('\n'), 'text',
+          { label: 'type schema', numbers: false, attrs: { 'data-flow-signature': n.id, tabindex: '0' } })),
       h('div', { class: 'py-2 text-xs text-gray-700 dark:text-gray-300', 'data-flow-trace': true },
         h('h3', { class: `mb-1 ${H2}` }, 'Last run'),
         h('p', { 'data-flow-trace-text': true }, traceText(n.id, t))));
