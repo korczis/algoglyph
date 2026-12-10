@@ -38,7 +38,7 @@
   },
   "perf": {
    "state": "ENFORCED",
-   "holds": "the main-thread budget suite covers the row's wing (or the labs) and its source folder is within bytes_max"
+   "holds": "the main-thread budget suite covers the row's wing (or the labs) and what its folder ships to the main thread is within bytes_max: the plate module and every module it imports from the folder, eager files and the .rhai, derived from the site's import.meta.glob patterns (scripts/lib/shipped-bytes.mjs); README, i18n, tests and lazy JSON data never count"
   },
   "mcp-tool": {
    "state": "IMPLEMENTED",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 60,
+     "n": 67,
      "d": 1,
      "evidence": [
       "README.md",
@@ -218,7 +218,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 27426,
+     "n": 12800,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -237,7 +237,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 67,
+     "n": 68,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -247,7 +247,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 51,
+     "n": 63,
      "d": 1,
      "evidence": [
       "README.md",
@@ -367,7 +367,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 18193,
+     "n": 5963,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -444,7 +444,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 57385,
+     "n": 5026,
      "d": 65536,
      "evidence": [
       "test/budget/inference.test.ts"
@@ -522,10 +522,89 @@
     },
     "perf": {
      "ok": true,
-     "n": 27867,
+     "n": 9490,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.bin-packing",
+   "kind": "capability",
+   "title": "First fit decreasing",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/controls-bin-packing.test.ts",
+      "test/package-certificates.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/bin-packing/README.md",
+      "algorithms/bin-packing/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/bin-packing/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/bin-packing/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 21999,
+     "d": 65536,
+     "evidence": [
+      "test/budget/systems.test.ts"
      ]
     },
     "mcp-tool": {
@@ -598,7 +677,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11323,
+     "n": 4206,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -675,7 +754,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 59730,
+     "n": 4304,
      "d": 65536,
      "evidence": [
       "test/budget/searching.test.ts"
@@ -754,7 +833,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 22526,
+     "n": 5679,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -830,7 +909,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11662,
+     "n": 3380,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -906,7 +985,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 15561,
+     "n": 6016,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -982,7 +1061,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 12282,
+     "n": 4208,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1058,7 +1137,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 13610,
+     "n": 3437,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1135,7 +1214,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 10975,
+     "n": 5465,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1211,7 +1290,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11162,
+     "n": 3947,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1287,10 +1366,89 @@
     },
     "perf": {
      "ok": true,
-     "n": 13355,
+     "n": 3471,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.dynamic-time-warping",
+   "kind": "capability",
+   "title": "Dynamic time warping",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/package-certificates.test.ts",
+      "test/shipped-bytes.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/dynamic-time-warping/README.md",
+      "algorithms/dynamic-time-warping/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dynamic-time-warping/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dynamic-time-warping/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 23172,
+     "d": 65536,
+     "evidence": [
+      "test/budget/motion.test.ts"
      ]
     },
     "mcp-tool": {
@@ -1364,7 +1522,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 51509,
+     "n": 4215,
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
@@ -1440,7 +1598,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 10262,
+     "n": 3058,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1517,7 +1675,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 26369,
+     "n": 8004,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -1593,7 +1751,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 10494,
+     "n": 3404,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1670,7 +1828,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11822,
+     "n": 6117,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1747,10 +1905,89 @@
     },
     "perf": {
      "ok": true,
-     "n": 14240,
+     "n": 5217,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.kepler-orbits",
+   "kind": "capability",
+   "title": "Kepler's equation by Newton's method",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/capability-matrix-algorithms.test.ts",
+      "test/certified-labs.test.ts",
+      "test/package-certificates.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 13,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/charged-particles/README.md",
+      "algorithms/collisions/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/kepler-orbits/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/kepler-orbits/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 36934,
+     "d": 65536,
+     "evidence": [
+      "test/budget/physics.test.ts"
      ]
     },
     "mcp-tool": {
@@ -1823,7 +2060,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11879,
+     "n": 5455,
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
@@ -1899,7 +2136,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 13821,
+     "n": 6609,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1975,7 +2212,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11107,
+     "n": 5822,
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
@@ -2051,7 +2288,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 10806,
+     "n": 5946,
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
@@ -2127,7 +2364,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11145,
+     "n": 4262,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2203,10 +2440,89 @@
     },
     "perf": {
      "ok": true,
-     "n": 12935,
+     "n": 4595,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.poisson-grid",
+   "kind": "capability",
+   "title": "Poisson's equation on a grid by conjugate gradients",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/package-certificates.test.ts",
+      "test/shipped-bytes.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/poisson-grid/README.md",
+      "algorithms/semiconductors/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/poisson-grid/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/poisson-grid/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 24384,
+     "d": 65536,
+     "evidence": [
+      "test/budget/physics.test.ts"
      ]
     },
     "mcp-tool": {
@@ -2280,7 +2596,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 49613,
+     "n": 6245,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2356,7 +2672,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 14443,
+     "n": 7114,
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
@@ -2433,7 +2749,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 9369,
+     "n": 2941,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2509,7 +2825,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 14731,
+     "n": 3758,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2584,7 +2900,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 13266,
+     "n": 3741,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2659,7 +2975,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 13389,
+     "n": 3777,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2734,7 +3050,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 9308,
+     "n": 3632,
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
@@ -2810,7 +3126,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 17029,
+     "n": 10148,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2887,7 +3203,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 21805,
+     "n": 6918,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -2963,7 +3279,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 12715,
+     "n": 5327,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2992,7 +3308,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 30,
+     "n": 33,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3065,7 +3381,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 10,
+     "n": 18,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3138,7 +3454,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 40,
+     "n": 44,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3201,7 +3517,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 592,
+     "n": 593,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3211,7 +3527,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 100,
+     "n": 112,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3586,7 +3902,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 50,
+     "n": 56,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3649,7 +3965,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 309,
+     "n": 310,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -3659,7 +3975,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 73,
+     "n": 77,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5546,13 +5862,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/bin-packing/algorithm.rhai"
      ],
-     "note": "no Rhai or Rust kernel: plate-only (TypeScript)"
+     "note": "algoglyph.bin-packing"
     }
    }
   },
@@ -6554,13 +6870,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/dynamic-time-warping/algorithm.rhai"
      ],
-     "note": "no Rhai or Rust kernel: plate-only (TypeScript)"
+     "note": "algoglyph.dynamic-time-warping"
     }
    }
   },
@@ -7226,13 +7542,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/kepler-orbits/algorithm.rhai"
      ],
-     "note": "no Rhai or Rust kernel: plate-only simulation (TypeScript)"
+     "note": "algoglyph.kepler-orbits"
     }
    }
   },
@@ -8090,13 +8406,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/poisson-grid/algorithm.rhai"
      ],
-     "note": "no Rhai or Rust kernel: plate-only simulation (TypeScript)"
+     "note": "algoglyph.poisson-grid"
     }
    }
   },
@@ -9884,19 +10200,19 @@
   "ui": 43,
   "mcp": 21,
   "api": 21,
-  "landing": 47,
+  "landing": 51,
   "perf": 9,
-  "mcp-tool": 63
+  "mcp-tool": 59
  },
  "applicable": {
-  "tests": 69,
-  "docs": 69,
-  "route": 69,
-  "ui": 69,
-  "mcp": 69,
-  "api": 69,
-  "landing": 69,
-  "perf": 69,
+  "tests": 73,
+  "docs": 73,
+  "route": 73,
+  "ui": 73,
+  "mcp": 73,
+  "api": 73,
+  "landing": 73,
+  "perf": 73,
   "mcp-tool": 99
  }
 }

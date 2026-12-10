@@ -1,0 +1,122 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "bin-packing",
+  "note": "Reference cases written apart from algorithm.rhai: each bin count is first fit decreasing re-run with the host's stable sort (src/contract/bin-packing.mjs), checked by hand where small (no items 0, three full items 3, six halves pairing into 3 bins plus one of crumbs 4), and each lower bound ⌈Σ size / capacity⌉. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "no-items",
+      "why": "nothing to pack: no bins, and a lower bound of 0",
+      "input": {
+        "capacity": 10,
+        "sizes": []
+      },
+      "expect": {
+        "bins": 0,
+        "lower_bound": 0
+      }
+    },
+    {
+      "id": "full-items",
+      "why": "three items of the full capacity: a bin each",
+      "input": {
+        "capacity": 10,
+        "sizes": [
+          10,
+          10,
+          10
+        ]
+      },
+      "expect": {
+        "bins": 3,
+        "lower_bound": 3
+      }
+    },
+    {
+      "id": "example",
+      "why": "the package example: ten items, four full bins",
+      "input": {
+        "capacity": 10,
+        "sizes": [
+          6,
+          5,
+          5,
+          4,
+          3,
+          7,
+          2,
+          2,
+          5,
+          1
+        ]
+      },
+      "expect": {
+        "bins": 4,
+        "lower_bound": 4
+      }
+    },
+    {
+      "id": "halves-and-crumbs",
+      "why": "six halves pair into three full bins; the crumbs share a fourth",
+      "input": {
+        "capacity": 100,
+        "sizes": [
+          50,
+          3,
+          50,
+          2,
+          50,
+          1,
+          50,
+          3,
+          50,
+          2,
+          50,
+          1
+        ]
+      },
+      "expect": {
+        "bins": 4,
+        "lower_bound": 4
+      }
+    },
+    {
+      "id": "near-thirds",
+      "why": "near thirds: three fit only when small enough",
+      "input": {
+        "capacity": 100,
+        "sizes": [
+          34,
+          26,
+          40,
+          30,
+          33,
+          27,
+          38,
+          29,
+          35
+        ]
+      },
+      "expect": {
+        "bins": 4,
+        "lower_bound": 3
+      }
+    },
+    {
+      "id": "unit-capacity",
+      "why": "capacity 1: every item fills its own bin",
+      "input": {
+        "capacity": 1,
+        "sizes": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expect": {
+        "bins": 4,
+        "lower_bound": 4
+      }
+    }
+  ]
+}

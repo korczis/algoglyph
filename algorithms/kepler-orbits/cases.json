@@ -1,0 +1,101 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "kepler-orbits",
+  "note": "Reference cases written apart from algorithm.rhai: each eccentric anomaly is the root bisection finds on [0, 2π] with the host's sine (src/contract/kepler-orbits.mjs), exact by hand where it can be (a circle E = M; perihelion E = 0; aphelion E = π, each before any Newton step). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "circle",
+      "why": "e = 0: E = M exactly, before any Newton step",
+      "input": {
+        "eccentricity": 0,
+        "mean_anomaly": 3,
+        "tol": 1e-12
+      },
+      "expect": {
+        "eccentric_anomaly": 3,
+        "tolerance": 1e-9,
+        "iterations": 0
+      }
+    },
+    {
+      "id": "perihelion",
+      "why": "M = 0: the body is at perihelion, E = 0",
+      "input": {
+        "eccentricity": 0.5,
+        "mean_anomaly": 0,
+        "tol": 1e-12
+      },
+      "expect": {
+        "eccentric_anomaly": 0,
+        "tolerance": 1e-9,
+        "iterations": 0
+      }
+    },
+    {
+      "id": "aphelion",
+      "why": "M = π: the body is at aphelion, E = π",
+      "input": {
+        "eccentricity": 0.5,
+        "mean_anomaly": 3.141592653589793,
+        "tol": 1e-12
+      },
+      "expect": {
+        "eccentric_anomaly": 3.141592653589793,
+        "tolerance": 1e-9,
+        "iterations": 0
+      }
+    },
+    {
+      "id": "example",
+      "why": "the package example: e = 0.5, M = 1.25",
+      "input": {
+        "eccentricity": 0.5,
+        "mean_anomaly": 1.25,
+        "tol": 1e-12
+      },
+      "expect": {
+        "eccentric_anomaly": 1.7426359350739808,
+        "tolerance": 1e-9
+      }
+    },
+    {
+      "id": "earth",
+      "why": "Earth a quarter of a year after perihelion",
+      "input": {
+        "eccentricity": 0.0167,
+        "mean_anomaly": 1.5707963267948966,
+        "tol": 1e-12
+      },
+      "expect": {
+        "eccentric_anomaly": 1.587493998766706,
+        "tolerance": 1e-9
+      }
+    },
+    {
+      "id": "halley",
+      "why": "Halley's comet near perihelion: Newton starts at π",
+      "input": {
+        "eccentricity": 0.967,
+        "mean_anomaly": 0.1,
+        "tol": 1e-12
+      },
+      "expect": {
+        "eccentric_anomaly": 0.7802277443640644,
+        "tolerance": 1e-9
+      }
+    },
+    {
+      "id": "nearly-parabolic-full-turn",
+      "why": "e = 0.99 at M = 2π: the end of the orbit, the slowest convergence",
+      "input": {
+        "eccentricity": 0.99,
+        "mean_anomaly": 6.283185307179586,
+        "tol": 1e-12
+      },
+      "expect": {
+        "eccentric_anomaly": 6.283185307179586,
+        "tolerance": 1e-9
+      }
+    }
+  ]
+}

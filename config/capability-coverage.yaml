@@ -62,7 +62,7 @@ columns:
   perf:
     state: ENFORCED
     source: { kind: budget, bytes_max: 65536 }
-    holds: the main-thread budget suite covers the row's wing (or the labs) and its source folder is within bytes_max
+    holds: "the main-thread budget suite covers the row's wing (or the labs) and what its folder ships to the main thread is within bytes_max: the plate module and every module it imports from the folder, eager files and the .rhai, derived from the site's import.meta.glob patterns (scripts/lib/shipped-bytes.mjs); README, i18n, tests and lazy JSON data never count"
   mcp-tool:
     state: IMPLEMENTED
     source: { kind: folder-tool, reasons: config/algorithm-mcp-reasons.txt }
@@ -90,5 +90,5 @@ ceilings:
   mcp: { max: 21, reason: "labs are browser-only: no lab is a registry capability yet (issue filed)" }
   api: { max: 21, reason: "labs have no JSON API: same cause as mcp" }
   perf: { max: 9, reason: "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite" }
-  landing: { max: 47, reason: "the facets shown on the landing hold few capabilities" }
-  mcp-tool: { max: 63, reason: "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)" }
+  landing: { max: 51, reason: "the facets shown on the landing hold few capabilities: one facet (3D) exists, so a new capability adds a gap its change cannot close (47 to 51 for the four package tools of #96); a derived Try-it-over-MCP facet, members computed from the served tools, brings it down (issue #98)" }
+  mcp-tool: { max: 59, reason: "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)" }
