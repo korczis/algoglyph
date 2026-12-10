@@ -29,7 +29,7 @@ function inspectPage({ minPx, live, quiet, settle, watch, motion }) {
     if (e.tagName === 'CANVAS' || inLive(e)) continue;
     const s = getComputedStyle(e);
     if (s.perspective !== 'none' || s.transformStyle === 'preserve-3d' || /matrix3d/.test(s.transform)) {
-      out.push({ check: 'css-3d', where: sel(e), el: e });
+      out.push({ check: 'css-3d', where: sel(e), ancestors: ancestorSelectors(e) });
     }
   }
   const controls = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=link]';
@@ -38,33 +38,36 @@ function inspectPage({ minPx, live, quiet, settle, watch, motion }) {
     const b = e.getBoundingClientRect();
     const inline = e.tagName === 'A' && getComputedStyle(e).display === 'inline';
     if ((b.width < minPx - 0.5 || b.height < minPx - 0.5) && !inline) {
-      out.push({ check: 'small-target', where: `${sel(e)} ${Math.round(b.width)}x${Math.round(b.height)}`, el: e });
+      out.push({ check: 'small-target', where: `${sel(e)} ${Math.round(b.width)}x${Math.round(b.height)}`, ancestors: ancestorSelectors(e) });
     }
     if (e.tagName !== 'A') {
       const named = e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title
         || e.textContent.trim() || (e.labels && e.labels.length) || e.value && e.type === 'button';
-      if (!named) out.push({ check: 'unlabeled-control', where: sel(e), el: e });
+      if (!named) out.push({ check: 'unlabeled-control', where: sel(e), ancestors: ancestorSelectors(e) });
     } else if (['#', '', 'javascript:void(0)'].includes(e.getAttribute('href') ?? '')) {
-      out.push({ check: 'dead-link', where: sel(e), el: e });
+      out.push({ check: 'dead-link', where: sel(e), ancestors: ancestorSelectors(e) });
     }
   }
-  if (!motion) return new Promise((done) => setTimeout(() => done(out.map((o) => ({ check: o.check, where: o.where, ancestors: ancestorSelectors(o.el) }))), settle));
+  if (!motion) return new Promise((done) => setTimeout(() => done(out), settle));
   return new Promise((done) => {
-    const moved = new Set();
+    const moved = new Map();
     const obs = new MutationObserver((records) => {
       for (const r of records) {
         const t = r.target.nodeType === 1 ? r.target : r.target.parentElement;
-        if (!t || t.tagName === 'CANVAS' || inLive(t)) continue;
+        if (!t || !t.isConnected || t.tagName === 'CANVAS' || inLive(t)) continue;
+        // the thumbnail renderer parks its off-screen hosts in <body> (src/core/stage.ts): a picture arriving
+        if (t === document.body || (t.parentElement === document.body && t.style.left === '-10000px')) continue;
         if (r.type === 'attributes' && quiet.includes(r.attributeName)) continue;
-        moved.add(t);
+        // the ancestors are read now: a node replaced later is detached and has none
+        if (!moved.has(t)) moved.set(t, { where: sel(t), ancestors: ancestorSelectors(t) });
       }
     });
     setTimeout(() => {
       obs.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
       setTimeout(() => {
         obs.disconnect();
-        for (const t of moved) out.push({ check: 'auto-motion', where: sel(t), el: t });
-        done(out.map((o) => ({ check: o.check, where: o.where, ancestors: ancestorSelectors(o.el) })));
+        done([...out,
+          ...[...moved.values()].map((m) => ({ check: 'auto-motion', ...m }))]);
       }, watch);
     }, settle);
   });
@@ -142,8 +145,8 @@ export async function auditDoctrine({ context, base, label, page, fail, axe, log
   for (const r of share(routes)) {
     const where = `${label} ${r}`;
     await p.goto(base + r, { waitUntil: 'load' });
-    // a plate is a simulator: its canvas and readouts move by design, so only the static checks run
-    const { findings, exempted: ex } = await inspect(p, r.startsWith('#/p/') ? { ...config, settle_ms: 1200, watch_ms: 0 } : config);
+    // a plate and a lab are simulators: its canvas and readouts move by design, so only the static checks run
+    const { findings, exempted: ex } = await inspect(p, /^#\/(p|lab)\//.test(r) ? { ...config, settle_ms: 1200, watch_ms: 0 } : config);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (over > 1) fail(where, `horizontal overflow of ${over}px`);
     for (const f of findings) fail(where, `${f.check}: ${f.where}`);
