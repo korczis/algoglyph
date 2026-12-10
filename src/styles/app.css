@@ -356,3 +356,21 @@ body.studio-open [data-flow-shell] { position: fixed; inset: 0; z-index: 40; }
   background-color: var(--color-studio-ground);
   background-image: radial-gradient(circle, #2b3a55 1px, transparent 1.2px);
 }
+
+/* WCAG 2.5.8 target size (rule project.doctrine-gate): a link or button is at least 24 px tall, and a
+   range input's 8 px track gets padding so its row is 24 px while the drawn track stays 8 px. The
+   review of 2026-12-10 measured 20 px chips, trails and tool links on every plate page. */
+a[href]:not(.sr-only),
+button:not(.sr-only),
+.ag-shell-input {
+  min-height: 24px;
+}
+a.inline-block {
+  display: inline-flex;
+  align-items: center;
+}
+input[type='range'] {
+  box-sizing: content-box;
+  padding-block: 8px;
+  background-clip: content-box;
+}

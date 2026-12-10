@@ -1,0 +1,155 @@
+// The browser half of the doctrine gate (rule project.doctrine-gate, config/doctrine.yaml `browser`).
+// Pages are derived from the site's own links and catalogue, never typed. On each page, in a real
+// browser, in the theme and width the pass is given:
+//   css-3d            no element outside a canvas has a perspective, preserve-3d or 3D transform
+//   auto-motion       nothing outside a simulator canvas or live readout changes by itself
+//   small-target      every control is at least 24 px square (inline text links excepted, WCAG 2.5.8)
+//   unlabeled-control every visible button, input and select has an accessible name
+//   dead-link         no link goes to '#', '' or javascript:
+//   axe               zero WCAG 2.2 A/AA violations (target-size included)
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+export const config = parseYaml(readFileSync(join(ROOT, 'config/doctrine.yaml'), 'utf8')).browser;
+
+/** Runs in the page: returns { check, where }[] for the settled page. `cfg` is the browser config. */
+function inspectPage({ minPx, live, quiet, settle, watch, motion }) {
+  const sel = (e) => `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${typeof e.className === 'string' && e.className ? `.${e.className.trim().split(/\s+/)[0]}` : ''}`;
+  const visible = (e) => {
+    const b = e.getBoundingClientRect();
+    const s = getComputedStyle(e);
+    return b.width > 1 && b.height > 1 && s.visibility !== 'hidden' && s.display !== 'none';
+  };
+  const inLive = (e) => live.some((l) => e.closest(l));
+  const out = [];
+  for (const e of document.querySelectorAll('*')) {
+    if (e.tagName === 'CANVAS' || inLive(e)) continue;
+    const s = getComputedStyle(e);
+    if (s.perspective !== 'none' || s.transformStyle === 'preserve-3d' || /matrix3d/.test(s.transform)) {
+      out.push({ check: 'css-3d', where: sel(e), el: e });
+    }
+  }
+  const controls = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=link]';
+  for (const e of document.querySelectorAll(controls)) {
+    if (!visible(e)) continue;
+    const b = e.getBoundingClientRect();
+    const inline = e.tagName === 'A' && getComputedStyle(e).display === 'inline';
+    if ((b.width < minPx - 0.5 || b.height < minPx - 0.5) && !inline) {
+      out.push({ check: 'small-target', where: `${sel(e)} ${Math.round(b.width)}x${Math.round(b.height)}`, el: e });
+    }
+    if (e.tagName !== 'A') {
+      const named = e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title
+        || e.textContent.trim() || (e.labels && e.labels.length) || e.value && e.type === 'button';
+      if (!named) out.push({ check: 'unlabeled-control', where: sel(e), el: e });
+    } else if (['#', '', 'javascript:void(0)'].includes(e.getAttribute('href') ?? '')) {
+      out.push({ check: 'dead-link', where: sel(e), el: e });
+    }
+  }
+  if (!motion) return new Promise((done) => setTimeout(() => done(out.map((o) => ({ check: o.check, where: o.where, ancestors: ancestorSelectors(o.el) }))), settle));
+  return new Promise((done) => {
+    const moved = new Set();
+    const obs = new MutationObserver((records) => {
+      for (const r of records) {
+        const t = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+        if (!t || t.tagName === 'CANVAS' || inLive(t)) continue;
+        if (r.type === 'attributes' && quiet.includes(r.attributeName)) continue;
+        moved.add(t);
+      }
+    });
+    setTimeout(() => {
+      obs.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+      setTimeout(() => {
+        obs.disconnect();
+        for (const t of moved) out.push({ check: 'auto-motion', where: sel(t), el: t });
+        done(out.map((o) => ({ check: o.check, where: o.where, ancestors: ancestorSelectors(o.el) })));
+      }, watch);
+    }, settle);
+  });
+  function ancestorSelectors(el) {
+    const a = [];
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) a.push(n);
+    return a.map((n) => n.getAttributeNames().filter((x) => x.startsWith('data-')).map((x) => `[${x}]`));
+  }
+}
+
+/** Findings on the current page, minus the exemptions that name a branch in flight. */
+export async function inspect(p, cfg = config) {
+  const raw = await p.evaluate(inspectPage, {
+    minPx: cfg.min_target_px, live: cfg.live_regions, quiet: cfg.quiet_attributes,
+    settle: cfg.settle_ms, watch: cfg.watch_ms, motion: cfg.watch_ms > 0,
+  });
+  const findings = [];
+  const exempted = [];
+  for (const f of raw) {
+    const ex = (cfg.exemptions ?? []).find((x) => x.checks.includes(f.check)
+      && f.ancestors.some((attrs) => attrs.includes(x.selector)));
+    (ex ? exempted : findings).push(ex ? { ...f, because: ex.because, fix: ex.fix } : f);
+  }
+  return { findings, exempted };
+}
+
+/** The routes the site's own links reach from the landing page (two link hops, plates by model). */
+export async function derive(p, base, model) {
+  const seen = new Set(['#/']);
+  let frontier = ['#/'];
+  for (let hop = 0; hop < 2; hop++) {
+    const next = [];
+    for (const r of frontier) {
+      await p.goto(base + r, { waitUntil: 'load' });
+      await p.waitForTimeout(800);
+      const hrefs = await p.evaluate(() => [...document.querySelectorAll('a[href^="#/"]')].map((a) => a.getAttribute('href')));
+      for (const h of hrefs) {
+        const k = h.split('?')[0];
+        if (!seen.has(k)) { seen.add(k); next.push(k); }
+      }
+    }
+    frontier = next.filter((r) => !r.startsWith('#/p/'));
+  }
+  for (const e of model.entries) if (e.status === 'live') seen.add(`#/p/${e.id}`);
+  return [...seen];
+}
+
+const SELF_BAD = `<!doctype html><title>x</title><body><main>
+<div id=t style="perspective:600px"><div style="transform:rotateY(20deg)">slide</div></div>
+<button style="width:10px;height:10px"></button><a href="#">go</a><p id=m>0</p>
+<script>setInterval(()=>{document.getElementById('m').textContent=Date.now()},300)</script></main></body>`;
+const SELF_GOOD = `<!doctype html><title>x</title><body><main><button style="width:40px;height:40px" aria-label="ok">x</button>
+<canvas id=c width=20 height=20></canvas>
+<script>setInterval(()=>{const c=document.getElementById('c');c.width=c.width+0;c.getContext('2d').fillRect(0,0,5,5)},100)</script></main></body>`;
+
+/** A page with every defect must be refused for each check, and a clean one with a live canvas pass. */
+export async function negativeControl(context, fail) {
+  const quick = { ...config, exemptions: [], settle_ms: 200, watch_ms: 1500 };
+  const p = await context.newPage();
+  await p.setContent(SELF_BAD);
+  const bad = new Set((await inspect(p, quick)).findings.map((f) => f.check));
+  for (const c of ['css-3d', 'auto-motion', 'small-target', 'unlabeled-control', 'dead-link']) {
+    if (!bad.has(c)) fail('doctrine negative control', `a page with the ${c} defect was not refused`);
+  }
+  await p.setContent(SELF_GOOD);
+  const good = (await inspect(p, quick)).findings;
+  if (good.length) fail('doctrine negative control', `a clean page was refused: ${JSON.stringify(good.map((f) => f.check))}`);
+  await p.close();
+}
+
+/** The doctrine pass over every derived route, in the context's theme and width. */
+export async function auditDoctrine({ context, base, label, page, fail, axe, log, routes, share }) {
+  const p = await page(context, `${label} doctrine`);
+  const exempted = new Map();
+  for (const r of share(routes)) {
+    const where = `${label} ${r}`;
+    await p.goto(base + r, { waitUntil: 'load' });
+    // a plate is a simulator: its canvas and readouts move by design, so only the static checks run
+    const { findings, exempted: ex } = await inspect(p, r.startsWith('#/p/') ? { ...config, settle_ms: 1200, watch_ms: 0 } : config);
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (over > 1) fail(where, `horizontal overflow of ${over}px`);
+    for (const f of findings) fail(where, `${f.check}: ${f.where}`);
+    for (const f of ex) exempted.set(`${f.check} ${f.fix}`, f.because);
+    await axe(p, where);
+  }
+  for (const [k, because] of exempted) log(`${label}: doctrine exemption ${k} (${because})`);
+  await p.close();
+}

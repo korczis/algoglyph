@@ -80,6 +80,7 @@ import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
 import { auditCinerama } from './lib/audit-cinerama.mjs';
+import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineControl } from './lib/audit-doctrine.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 
@@ -93,10 +94,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,doctrine: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'doctrine'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -315,6 +316,7 @@ async function readout(p, where, url) {
   if (!state.readouts) fail(where, 'no readout published');
 }
 
+let doctrineRoutes;
 try {
   for (const theme of ['dark', 'light']) {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
@@ -1463,6 +1465,13 @@ try {
       }
       if (section('landing') && first) {
         await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
+      }
+      // the doctrine section (rule project.doctrine-gate): every route the site's links reach, judged
+      // for motion, 3D, target size, labels, dead links and axe; a planted page proves it refuses
+      if (section('doctrine')) {
+        if (first) await doctrineControl(context, fail);
+        doctrineRoutes ??= await deriveRoutes(await page(context, `${label} derive`), base, model);
+        await auditDoctrine({ context, base, label, page, fail, axe, log, routes: doctrineRoutes, share });
       }
       if (section('ide') && first) {
         await auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, sample: IDE_SAMPLE, rev: REV });

@@ -1,0 +1,946 @@
+{
+ "columns": {
+  "tests": "a test file under test/, crates/*/tests or algorithms/<slug>/ names the catalogue entry or the capability",
+  "docs": "a Markdown file (README, docs/, algorithms/<slug>/README.md) names the catalogue entry or the capability",
+  "route": "the entry is live at",
+  "ui": "the entry declares how to drive it (`interaction`), or the lab has its summary",
+  "mcp": "the capability is in the registry with an example the MCP proof runs",
+  "api": "the capability carries an input and an output JSON schema",
+  "landing": "the entry is in a facet shown on the landing page, or the lab is listed by the home page"
+ },
+ "rows": [
+  {
+   "id": "algoglyph.pathfinding.compare",
+   "kind": "capability",
+   "title": "Dijkstra and A* on one grid",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": true,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.filter.one-euro",
+   "kind": "capability",
+   "title": "The One Euro filter over a recording",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.avl-tree-sort",
+   "kind": "capability",
+   "title": "AVL tree sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.bayes-update",
+   "kind": "capability",
+   "title": "Bayesian updating on a grid",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.bellman-ford",
+   "kind": "capability",
+   "title": "Bellman–Ford",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": true,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.binary-insertion-sort",
+   "kind": "capability",
+   "title": "Binary insertion sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.binary-search",
+   "kind": "capability",
+   "title": "Binary search",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.breadth-first-search",
+   "kind": "capability",
+   "title": "Breadth-first search on a grid",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": true,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.bubble-sort",
+   "kind": "capability",
+   "title": "Bubble sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.cartesian-tree-sort",
+   "kind": "capability",
+   "title": "Cartesian tree sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.circle-sort",
+   "kind": "capability",
+   "title": "Circle sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.comb-sort",
+   "kind": "capability",
+   "title": "Comb sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.counting-sort",
+   "kind": "capability",
+   "title": "Key-indexed counting",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.cycle-sort",
+   "kind": "capability",
+   "title": "Cycle sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.double-selection-sort",
+   "kind": "capability",
+   "title": "Double selection sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.euclid-gcd",
+   "kind": "capability",
+   "title": "Euclid's algorithm",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.exchange-sort",
+   "kind": "capability",
+   "title": "Exchange sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.floyd-warshall",
+   "kind": "capability",
+   "title": "Floyd–Warshall",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.gnome-sort",
+   "kind": "capability",
+   "title": "Gnome sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.heapsort",
+   "kind": "capability",
+   "title": "Heapsort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.insertion-sort",
+   "kind": "capability",
+   "title": "Insertion sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.knuth-morris-pratt",
+   "kind": "capability",
+   "title": "Knuth–Morris–Pratt",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.library-sort",
+   "kind": "capability",
+   "title": "Library sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.longest-common-subsequence",
+   "kind": "capability",
+   "title": "Longest common subsequence",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.n-queens",
+   "kind": "capability",
+   "title": "Eight queens by backtracking",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.odd-even-sort",
+   "kind": "capability",
+   "title": "Odd-even transposition sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.pair-insertion-sort",
+   "kind": "capability",
+   "title": "Pair insertion sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.quicksort",
+   "kind": "capability",
+   "title": "Quicksort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.rabin-karp",
+   "kind": "capability",
+   "title": "Rabin–Karp",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.selection-sort",
+   "kind": "capability",
+   "title": "Selection sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.shaker-sort",
+   "kind": "capability",
+   "title": "Cocktail shaker sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.shellsort-knuth",
+   "kind": "capability",
+   "title": "Shellsort, 3h + 1 increments",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.shellsort-sedgewick",
+   "kind": "capability",
+   "title": "Shellsort, Sedgewick increments",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.sieve-of-eratosthenes",
+   "kind": "capability",
+   "title": "Sieve of Eratosthenes",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.sort-tapestry",
+   "kind": "capability",
+   "title": "Sort Tapestry",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.topological-sort",
+   "kind": "capability",
+   "title": "Topological sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.two-way-insertion-sort",
+   "kind": "capability",
+   "title": "Two-way insertion sort",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.workflow.search",
+   "kind": "capability",
+   "title": "Search the workflow catalogue",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": false,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.workflow.interpret",
+   "kind": "capability",
+   "title": "Read an intent",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": false,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.workflow.plan",
+   "kind": "capability",
+   "title": "Plan a workflow",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": false,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.workflow.run",
+   "kind": "capability",
+   "title": "Run a workflow plan",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": false,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.graph.import-csv",
+   "kind": "capability",
+   "title": "CSV → graph",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": false,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.graph.dijkstra",
+   "kind": "capability",
+   "title": "Dijkstra",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": true,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.graph.astar",
+   "kind": "capability",
+   "title": "A*",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": false,
+    "ui": false,
+    "mcp": true,
+    "api": true,
+    "landing": false
+   }
+  },
+  {
+   "id": "algoglyph.maze.generate",
+   "kind": "capability",
+   "title": "A perfect maze and its solution",
+   "cells": {
+    "tests": true,
+    "docs": true,
+    "route": true,
+    "ui": true,
+    "mcp": true,
+    "api": true,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.sorting",
+   "kind": "lab",
+   "title": "Sorting lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.quadrature",
+   "kind": "lab",
+   "title": "Quadrature lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.interpolation",
+   "kind": "lab",
+   "title": "Interpolation lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.dynamic-programming",
+   "kind": "lab",
+   "title": "Dynamic programming lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.hashing",
+   "kind": "lab",
+   "title": "Hashing lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.search-trees",
+   "kind": "lab",
+   "title": "Search tree lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.union-find",
+   "kind": "lab",
+   "title": "Union-find lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.stochastic-search",
+   "kind": "lab",
+   "title": "Stochastic search lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.uncertainty",
+   "kind": "lab",
+   "title": "Uncertainty lab",
+   "cells": {
+    "tests": true,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.graph-search",
+   "kind": "lab",
+   "title": "Graph search lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.shortest-paths",
+   "kind": "lab",
+   "title": "Shortest paths lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.spanning-trees",
+   "kind": "lab",
+   "title": "Spanning trees lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.max-flow",
+   "kind": "lab",
+   "title": "Maximum flow lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.strong-components",
+   "kind": "lab",
+   "title": "Strong components lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.communities",
+   "kind": "lab",
+   "title": "Communities lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.centrality",
+   "kind": "lab",
+   "title": "Centrality lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.string-search",
+   "kind": "lab",
+   "title": "String search lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.name-similarity",
+   "kind": "lab",
+   "title": "Name similarity lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.signal-transforms",
+   "kind": "lab",
+   "title": "Transforms lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.hulls",
+   "kind": "lab",
+   "title": "Convex hull lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  },
+  {
+   "id": "lab.replication",
+   "kind": "lab",
+   "title": "Replication lab",
+   "cells": {
+    "tests": false,
+    "docs": false,
+    "route": true,
+    "ui": true,
+    "mcp": false,
+    "api": false,
+    "landing": true
+   }
+  }
+ ],
+ "gaps": {
+  "tests": 20,
+  "docs": 21,
+  "route": 6,
+  "ui": 40,
+  "mcp": 21,
+  "api": 21,
+  "landing": 44
+ }
+}

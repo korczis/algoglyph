@@ -1,0 +1,26 @@
+# The coverage matrix (rule project.capability-coverage, scripts/coverage-matrix.mjs). One row per
+# capability of the registry (public/capabilities.json) and per lab (catalogue/labs.yaml); one column
+# per thing the owner's done list asks of every capability. Every cell is derived; nothing is typed
+# here except the ceilings below.
+version: 1
+
+columns:
+  tests: a test file under test/, crates/*/tests or algorithms/<slug>/ names the catalogue entry or the capability
+  docs: a Markdown file (README, docs/, algorithms/<slug>/README.md) names the catalogue entry or the capability
+  route: the entry is live at #/p/<id>, or the lab is at #/lab/<id>
+  ui: the entry declares how to drive it (`interaction`), or the lab has its summary
+  mcp: the capability is in the registry with an example the MCP proof runs
+  api: the capability carries an input and an output JSON schema
+  landing: the entry is in a facet shown on the landing page, or the lab is listed by the home page
+
+# A gap is a cell false. The matrix may only improve: `max` is the number of gaps allowed in a
+# column, the reason says why the rest are open, and the same list is printed on every run. Lower a
+# ceiling in the change that closes a gap; a new row or a new gap past the ceiling fails the gate.
+ceilings:
+  tests: { max: 20, reason: "no lab names a per-lab test file yet; the matrix counts each until it has one" }
+  docs: { max: 21, reason: "labs are documented by their summary only; a Markdown page per lab closes this" }
+  route: { max: 6, reason: "capabilities whose catalogue entry is not live yet (planned plates)" }
+  ui: { max: 40, reason: "live entries declare no `interaction`: the owner asks every plate to say how it is driven" }
+  mcp: { max: 21, reason: "labs are browser-only: no lab is a registry capability yet (issue filed)" }
+  api: { max: 21, reason: "labs have no JSON API: same cause as mcp" }
+  landing: { max: 44, reason: "the facets shown on the landing hold few capabilities; the wing gallery (feature/landing-wing-gallery) widens it" }

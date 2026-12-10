@@ -30,6 +30,8 @@
     "prebuild": "scripts/wasm.sh --build",
     "pretest": "scripts/wasm.sh --build",
     "facts": "node scripts/check-facts.mjs",
+    "doctrine": "node scripts/check-doctrine.mjs",
+    "coverage": "node scripts/coverage-matrix.mjs",
     "lean": "node scripts/lean.mjs",
     "flow": "node scripts/flow.mjs"
   },

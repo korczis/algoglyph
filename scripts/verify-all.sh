@@ -14,6 +14,13 @@ node scripts/catalogue.mjs --check
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 
+step "UI doctrine (no autoplay, no CSS 3D, no dead link, one UI kit; planted defects refused)"
+node scripts/check-doctrine.mjs
+node scripts/check-doctrine.mjs --negative-control
+
+step "capability coverage matrix (every cell derived; a column never gets more gaps; files current)"
+node scripts/coverage-matrix.mjs --check
+
 step "Lean 4 proofs (the pinned toolchain; no sorry, admit or axiom; a planted sorry refused)"
 node scripts/lean.mjs
 node scripts/lean.mjs --negative-control

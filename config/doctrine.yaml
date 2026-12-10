@@ -1,0 +1,88 @@
+# The doctrine gate (rule project.doctrine-gate, scripts/check-doctrine.mjs). Data only: the gate
+# has no list of its own. Each check names a pattern, the files it reads and a reason; an
+# exemption names the file, why, and the branch that removes the exemption, and is printed on every
+# run. An exemption whose file no longer matches the pattern is itself a finding (a stale exemption
+# hides the next defect).
+version: 1
+
+checks:
+  - id: no-css-3d
+    why: >-
+      A 3D or perspective transform in the DOM distorts what it shows (a plot, a card, a caption);
+      a picture is read flat. p5 and three.js scenes are canvases and are not this check.
+    pattern: 'style\.(perspective|perspectiveOrigin|transformStyle)\b|(?<![.\w])(perspective\s*[:(]|preserve-3d|rotate[XYZ]\(|translateZ|translate3d|matrix3d)'
+    include: ['index.html', 'src/**/*.ts', 'src/**/*.css', 'src/**/*.html']
+    exclude: ['src/plates/**', 'src/core/three-view.ts', 'src/engines/**', 'src/kernels/**']
+  - id: no-autoplay
+    why: >-
+      Content that advances without a user action cannot be read at the reader's pace
+      (WCAG 2.2.2), and a carousel hides content behind motion. Motion starts on a user action.
+    pattern: '(?i)autoplay\s*[:=]\s*[''"]?true|data-[a-z-]*autoplay\s*=\s*"true"'
+    include: ['index.html', 'src/**/*.ts', 'src/**/*.html']
+    exclude: ['src/plates/**']
+  - id: no-dead-link
+    why: A link that goes nowhere is a dead end; every link leads to a page or an action.
+    pattern: 'href="(#|javascript:[^"]*)?"'
+    include: ['index.html', 'src/**/*.ts', 'src/**/*.html']
+    exclude: []
+  - id: no-other-ui-kit
+    why: Every UI is Flowbite Pro on Tailwind (fleet.ui-uses-flowbite-pro); no second kit.
+    pattern: '"(bootstrap|@mui/[^"]+|antd|@chakra-ui/[^"]+|bulma|daisyui|vuetify|primevue|semantic-ui[^"]*|@mantine/[^"]+|materialize-css)"\s*:'
+    include: ['package.json']
+    exclude: []
+
+# Files that must say something, so a check cannot pass by reading nothing.
+requires:
+  - file: package.json
+    pattern: '"flowbite"\s*:'
+    why: the Flowbite dependency is declared (fleet.ui-uses-flowbite-pro)
+  - file: index.html
+    pattern: 'dark:bg-gray-800'
+    why: the page is built from Flowbite's Tailwind component classes
+
+# One component per pattern: the distinct utility signatures (colour, padding, radius, border) of
+# every <button> and every card in index.html, counted. A signature is a variant; the count may only
+# fall. Lower `max` in the change that unifies two variants into one component class.
+ratchets:
+  - id: button-variants
+    file: index.html
+    element: button
+    class_prefixes: ['bg-', 'text-xs', 'text-sm', 'text-base', 'px-', 'py-', 'p-', 'rounded', 'border', 'hover:bg']
+    max: 16
+    why: one button style per role; a new variant is a new component, not a new class list
+  - id: card-variants
+    file: index.html
+    element: 'div|article|a'
+    must_have: ['rounded-lg', 'shadow']
+    class_prefixes: ['p-', 'sm:p-', 'bg-', 'rounded', 'shadow', 'border']
+    max: 25
+    why: one card style per role; a new variant is a new component, not a new class list
+
+# Known violations being removed by a branch in flight. Printed on every run; remove the entry
+# in the change that fixes the file.
+exemptions:
+  - check: no-css-3d
+    path: src/ui/cinerama.ts
+    because: the cinerama turns screens on a curve with CSS perspective
+    fix: feature/landing-wing-gallery
+  - check: no-autoplay
+    path: index.html
+    because: the landing cinerama sets data-cinerama-autoplay="true"
+    fix: feature/landing-wing-gallery
+
+# The browser half (scripts/lib/audit-doctrine.mjs): every page the site's own links reach is
+# judged in light and dark at 390 and 1440 px.
+browser:
+  min_target_px: 24            # WCAG 2.2 SC 2.5.8; also checked by axe target-size
+  settle_ms: 2500              # the page is left alone this long before motion is watched
+  watch_ms: 4000               # and watched this long: nothing outside a canvas may change
+  # attributes whose change is a picture arriving, not content moving
+  quiet_attributes: [src, srcset, data-loaded, data-thumb-state, width, height]
+  # selectors whose own subtree is a simulator or a live readout: motion inside is the product
+  live_regions: ['canvas', '[aria-live]', '[data-readout]', '[data-live]', '[data-chart]', '[data-thumb]', '[data-stage]']
+  # Known violations being removed by a branch in flight (printed on every run).
+  exemptions:
+    - selector: '[data-cinerama]'
+      checks: [auto-motion, css-3d, small-target, unlabeled-control, dead-link]
+      because: the landing carousel (cinerama) auto-advances, turns screens in CSS 3D and carries icon controls
+      fix: feature/landing-wing-gallery

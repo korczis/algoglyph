@@ -4909,7 +4909,7 @@ npm run readme    # regenerate the derived sections of this README
 ```
 
 `npm run verify` (`scripts/verify-all.sh`) runs the same steps as CI in the same order and
-stops at the first failure: the catalogue, the derived facts, the Lean 4 proofs, the Rust
+stops at the first failure: the catalogue, the derived facts, the UI doctrine, the capability coverage matrix, the Lean 4 proofs, the Rust
 runtime, typecheck, unit tests, README derived sections current, build, the Flowbite Pro
 verifier when present, the browser gate, `majordomus doctor`.
 
@@ -4934,6 +4934,8 @@ verifier when present, the browser gate, `majordomus doctor`.
 | MCP routes: the derived files, `POST mcp` in the service worker, the `#/mcp` page, the browser check | `src/mcp-routes/`, `src/sw.ts`, `scripts/lib/vite-mcp-routes.mjs`, `scripts/mcp-routes-check.mjs` |
 | Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks, the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `docs/design/flow/` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
+| UI doctrine: no autoplay, no CSS 3D, 24 px targets, named controls, no dead link, one UI kit, component-variant ratchets; the browser half walks every route the site links | `scripts/check-doctrine.mjs`, `scripts/lib/audit-doctrine.mjs`, `config/doctrine.yaml` |
+| Capability coverage matrix (tests, docs, route, UI, MCP, API, landing per capability and lab) | `scripts/coverage-matrix.mjs`, `config/coverage.yaml`, `docs/COVERAGE.md`, `public/coverage.json` |
 | Lean 4 proofs: the pinned toolchain, the Lake project, one proof per algorithm folder, the gate | `lean-toolchain`, `lakefile.lean`, `algorithms/<name>/algorithm.lean`, `scripts/lean.mjs`, `scripts/lib/lean.mjs` |
 | README derived sections | `scripts/build-readme.mjs` |
 | CI, Pages deploy, production verification | `.github/workflows/` |
