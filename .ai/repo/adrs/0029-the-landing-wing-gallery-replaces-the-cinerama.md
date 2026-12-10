@@ -5,7 +5,7 @@ kind: adr
 title: "The landing's wing gallery replaces the cinerama: every wing at once, nothing moves unprompted"
 status: accepted
 date: 2026-12-10
-supersedes: adr-0023
+supersedes: [adr-0023]
 tags:
   - ui
   - landing
