@@ -6,60 +6,63 @@ title: "Distributed systems: batch 3, the systems plates"
 slug: distributed-systems-batch-3-systems-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: viewstamped-replication, weighted-voting-quorums, zab-atomic-broadcast, aimd, bbr-congestion-control, codel, deficit-round-robin, gcra, leaky-bucket, sliding-window-rate-limit, tcp-cubic, tcp-slow-start, weighted-fair-queueing, nakamoto-consensus, arc-cache, belady-optimal, clock-second-chance."
+objective: "Make live, each with its Rhai package: dominant-resource-fairness, earliest-deadline-first, johnson-flow-shop, multilevel-feedback-queue, priority-inheritance, rate-monotonic, round-robin-scheduling, srpt-scheduling, stride-scheduling, work-stealing, berkeley-clock-sync, cristian-clock-sync, dotted-version-vectors, hybrid-logical-clocks, interval-tree-clocks, marzullo-intersection, matrix-clocks, network-time-protocol."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/systems/viewstamped-replication.ts
-  - algorithms/viewstamped-replication
-  - catalogue/entries/viewstamped-replication.md
-  - src/kernels/systems/weighted-voting-quorums.ts
-  - algorithms/weighted-voting-quorums
-  - catalogue/entries/weighted-voting-quorums.md
-  - src/kernels/systems/zab-atomic-broadcast.ts
-  - algorithms/zab-atomic-broadcast
-  - catalogue/entries/zab-atomic-broadcast.md
-  - src/kernels/systems/aimd.ts
-  - algorithms/aimd
-  - catalogue/entries/aimd.md
-  - src/kernels/systems/bbr-congestion-control.ts
-  - algorithms/bbr-congestion-control
-  - catalogue/entries/bbr-congestion-control.md
-  - src/kernels/systems/codel.ts
-  - algorithms/codel
-  - catalogue/entries/codel.md
-  - src/kernels/systems/deficit-round-robin.ts
-  - algorithms/deficit-round-robin
-  - catalogue/entries/deficit-round-robin.md
-  - src/kernels/systems/gcra.ts
-  - algorithms/gcra
-  - catalogue/entries/gcra.md
-  - src/kernels/systems/leaky-bucket.ts
-  - algorithms/leaky-bucket
-  - catalogue/entries/leaky-bucket.md
-  - src/kernels/systems/sliding-window-rate-limit.ts
-  - algorithms/sliding-window-rate-limit
-  - catalogue/entries/sliding-window-rate-limit.md
-  - src/kernels/systems/tcp-cubic.ts
-  - algorithms/tcp-cubic
-  - catalogue/entries/tcp-cubic.md
-  - src/kernels/systems/tcp-slow-start.ts
-  - algorithms/tcp-slow-start
-  - catalogue/entries/tcp-slow-start.md
-  - src/kernels/systems/weighted-fair-queueing.ts
-  - algorithms/weighted-fair-queueing
-  - catalogue/entries/weighted-fair-queueing.md
-  - src/kernels/systems/nakamoto-consensus.ts
-  - algorithms/nakamoto-consensus
-  - catalogue/entries/nakamoto-consensus.md
-  - src/kernels/systems/arc-cache.ts
-  - algorithms/arc-cache
-  - catalogue/entries/arc-cache.md
-  - src/kernels/systems/belady-optimal.ts
-  - algorithms/belady-optimal
-  - catalogue/entries/belady-optimal.md
-  - src/kernels/systems/clock-second-chance.ts
-  - algorithms/clock-second-chance
-  - catalogue/entries/clock-second-chance.md
+  - src/kernels/systems/dominant-resource-fairness.ts
+  - algorithms/dominant-resource-fairness
+  - catalogue/entries/dominant-resource-fairness.md
+  - src/kernels/systems/earliest-deadline-first.ts
+  - algorithms/earliest-deadline-first
+  - catalogue/entries/earliest-deadline-first.md
+  - src/kernels/systems/johnson-flow-shop.ts
+  - algorithms/johnson-flow-shop
+  - catalogue/entries/johnson-flow-shop.md
+  - src/kernels/systems/multilevel-feedback-queue.ts
+  - algorithms/multilevel-feedback-queue
+  - catalogue/entries/multilevel-feedback-queue.md
+  - src/kernels/systems/priority-inheritance.ts
+  - algorithms/priority-inheritance
+  - catalogue/entries/priority-inheritance.md
+  - src/kernels/systems/rate-monotonic.ts
+  - algorithms/rate-monotonic
+  - catalogue/entries/rate-monotonic.md
+  - src/kernels/systems/round-robin-scheduling.ts
+  - algorithms/round-robin-scheduling
+  - catalogue/entries/round-robin-scheduling.md
+  - src/kernels/systems/srpt-scheduling.ts
+  - algorithms/srpt-scheduling
+  - catalogue/entries/srpt-scheduling.md
+  - src/kernels/systems/stride-scheduling.ts
+  - algorithms/stride-scheduling
+  - catalogue/entries/stride-scheduling.md
+  - src/kernels/systems/work-stealing.ts
+  - algorithms/work-stealing
+  - catalogue/entries/work-stealing.md
+  - src/kernels/systems/berkeley-clock-sync.ts
+  - algorithms/berkeley-clock-sync
+  - catalogue/entries/berkeley-clock-sync.md
+  - src/kernels/systems/cristian-clock-sync.ts
+  - algorithms/cristian-clock-sync
+  - catalogue/entries/cristian-clock-sync.md
+  - src/kernels/systems/dotted-version-vectors.ts
+  - algorithms/dotted-version-vectors
+  - catalogue/entries/dotted-version-vectors.md
+  - src/kernels/systems/hybrid-logical-clocks.ts
+  - algorithms/hybrid-logical-clocks
+  - catalogue/entries/hybrid-logical-clocks.md
+  - src/kernels/systems/interval-tree-clocks.ts
+  - algorithms/interval-tree-clocks
+  - catalogue/entries/interval-tree-clocks.md
+  - src/kernels/systems/marzullo-intersection.ts
+  - algorithms/marzullo-intersection
+  - catalogue/entries/marzullo-intersection.md
+  - src/kernels/systems/matrix-clocks.ts
+  - algorithms/matrix-clocks
+  - catalogue/entries/matrix-clocks.md
+  - src/kernels/systems/network-time-protocol.ts
+  - algorithms/network-time-protocol
+  - catalogue/entries/network-time-protocol.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

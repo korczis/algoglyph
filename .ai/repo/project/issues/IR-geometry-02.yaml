@@ -6,29 +6,25 @@ title: "Geometry and space: Rhai and Lean, batch 2"
 slug: geometry-and-space-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: general-sweep, orthogonal-sweep, bowyer-watson-delaunay, closest-pair, voronoi-diagram, voronoi-relax, dbscan, k-means-plus-plus, haversine-hhi, map-projections."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: interior-elimination, quickhull, grid-method, h3-hex-binning, kd-tree, r-tree, general-sweep, orthogonal-sweep."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/interior-elimination
+  - catalogue/entries/interior-elimination.md
+  - algorithms/quickhull
+  - catalogue/entries/quickhull.md
+  - algorithms/grid-method
+  - catalogue/entries/grid-method.md
+  - algorithms/h3-hex-binning
+  - catalogue/entries/h3-hex-binning.md
+  - algorithms/kd-tree
+  - catalogue/entries/kd-tree.md
+  - algorithms/r-tree
+  - catalogue/entries/r-tree.md
   - algorithms/general-sweep
   - catalogue/entries/general-sweep.md
   - algorithms/orthogonal-sweep
   - catalogue/entries/orthogonal-sweep.md
-  - algorithms/bowyer-watson-delaunay
-  - catalogue/entries/bowyer-watson-delaunay.md
-  - algorithms/closest-pair
-  - catalogue/entries/closest-pair.md
-  - algorithms/voronoi-diagram
-  - catalogue/entries/voronoi-diagram.md
-  - algorithms/voronoi-relax
-  - catalogue/entries/voronoi-relax.md
-  - algorithms/dbscan
-  - catalogue/entries/dbscan.md
-  - algorithms/k-means-plus-plus
-  - catalogue/entries/k-means-plus-plus.md
-  - algorithms/haversine-hhi
-  - catalogue/entries/haversine-hhi.md
-  - algorithms/map-projections
-  - catalogue/entries/map-projections.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

@@ -14664,7 +14664,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:96bdd5075bcde8e1fd6c8a7a5944636e36b52f544c9ce98383511433ecd6cd83",
+        "contract_digest": "sha256:2057f2ac0fe7c42b47811288c294f5b67ca30933909cb0bd493fbe8cbfc60b5e",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -15011,7 +15011,7 @@
             "type": "object"
           },
           "InputSource": {
-            "description": "Where the input comes from: a fixture of the catalogue by id, a CSV's text, or a typed graph.",
+            "description": "Where the input comes from: `fixture` or `csv`, the kinds that provide an EdgeTable.",
             "oneOf": [
               {
                 "additionalProperties": false,
@@ -15046,24 +15046,6 @@
                 "required": [
                   "kind",
                   "text"
-                ],
-                "type": "object"
-              },
-              {
-                "additionalProperties": false,
-                "description": "A graph given as data.",
-                "properties": {
-                  "graph": {
-                    "$ref": "#/$defs/TypedGraph"
-                  },
-                  "kind": {
-                    "const": "graph",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "kind",
-                  "graph"
                 ],
                 "type": "object"
               }
@@ -15111,7 +15093,7 @@
           },
           "input": {
             "$ref": "#/$defs/InputSource",
-            "description": "The source of the step's first input: a fixture, a CSV, or a typed graph."
+            "description": "The source of the step's input (an EdgeTable): `fixture` or `csv`."
           },
           "params": {
             "additionalProperties": {
@@ -15251,13 +15233,13 @@
           "version": 1
         }
       },
-      "summary": "Read an edge table with the header from,to,cost. Every row is one directed edge from → to; a cost is a plain decimal and finite. Derives the facts the planner checks: directed, finite_weights, no_geometry, and nonnegative_weights when no cost is negative. Reads a EdgeTable (no parameters), answers a WeightedDigraph. Preconditions: none. Guarantees: directed, finite_weights, no_geometry.",
+      "summary": "Read an edge table with the header from,to,cost. Every row is one directed edge from → to; a cost is a plain decimal and finite. Derives the facts the planner checks: directed, finite_weights, no_geometry, and nonnegative_weights when no cost is negative. Reads an EdgeTable (no parameters), answers a WeightedDigraph. Preconditions: none. Guarantees: directed, finite_weights, no_geometry.",
       "title": "CSV → graph"
     },
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:a086922b76cc944714d5e633601dfb9ff0b1c14b392cd3695d78547afeff6bfb",
+        "contract_digest": "sha256:8fd1251aab7011e4ae9bba54685080174593f3af52592db6708e03ffcd7c892b",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -15751,44 +15733,8 @@
             "type": "object"
           },
           "InputSource": {
-            "description": "Where the input comes from: a fixture of the catalogue by id, a CSV's text, or a typed graph.",
+            "description": "Where the input comes from: `graph`, the kinds that provide a WeightedDigraph.",
             "oneOf": [
-              {
-                "additionalProperties": false,
-                "description": "A fixture the catalogue declares: a reproducible reference, its bytes in every build.",
-                "properties": {
-                  "id": {
-                    "type": "string"
-                  },
-                  "kind": {
-                    "const": "fixture",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "kind",
-                  "id"
-                ],
-                "type": "object"
-              },
-              {
-                "additionalProperties": false,
-                "description": "An edge table's text; every row is a directed edge.",
-                "properties": {
-                  "kind": {
-                    "const": "csv",
-                    "type": "string"
-                  },
-                  "text": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "kind",
-                  "text"
-                ],
-                "type": "object"
-              },
               {
                 "additionalProperties": false,
                 "description": "A graph given as data.",
@@ -15851,7 +15797,7 @@
           },
           "input": {
             "$ref": "#/$defs/InputSource",
-            "description": "The source of the step's first input: a fixture, a CSV, or a typed graph."
+            "description": "The source of the step's input (a WeightedDigraph): `graph`."
           },
           "params": {
             "additionalProperties": {
@@ -16011,7 +15957,7 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:814b105d5f962fd1d2ab0505161e6d84026e6d9a9192c4e1a04cd9cdc8e254bd",
+        "contract_digest": "sha256:220e6ac70699e3367379265c639d24dbb2bf3fce6d49c64e5b9ecc1243b469db",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -16505,44 +16451,8 @@
             "type": "object"
           },
           "InputSource": {
-            "description": "Where the input comes from: a fixture of the catalogue by id, a CSV's text, or a typed graph.",
+            "description": "Where the input comes from: `graph`, the kinds that provide a WeightedDigraph.",
             "oneOf": [
-              {
-                "additionalProperties": false,
-                "description": "A fixture the catalogue declares: a reproducible reference, its bytes in every build.",
-                "properties": {
-                  "id": {
-                    "type": "string"
-                  },
-                  "kind": {
-                    "const": "fixture",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "kind",
-                  "id"
-                ],
-                "type": "object"
-              },
-              {
-                "additionalProperties": false,
-                "description": "An edge table's text; every row is a directed edge.",
-                "properties": {
-                  "kind": {
-                    "const": "csv",
-                    "type": "string"
-                  },
-                  "text": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "kind",
-                  "text"
-                ],
-                "type": "object"
-              },
               {
                 "additionalProperties": false,
                 "description": "A graph given as data.",
@@ -16605,7 +16515,7 @@
           },
           "input": {
             "$ref": "#/$defs/InputSource",
-            "description": "The source of the step's first input: a fixture, a CSV, or a typed graph."
+            "description": "The source of the step's input (a WeightedDigraph): `graph`."
           },
           "params": {
             "additionalProperties": {

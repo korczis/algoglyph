@@ -6,7 +6,7 @@ title: "Strings and text: Rhai and Lean, batch 1"
 slug: strings-and-text-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: boyer-moore, brute-force-search, knuth-morris-pratt, rabin-karp, recursive-descent-parser, regex-nfa, bpe-tokenisation, huffman-coding, lzw-compression, run-length-encoding, crc-division, entropy-map, ico-check-digit, lfsr-keystream."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: boyer-moore, brute-force-search, knuth-morris-pratt, rabin-karp."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/boyer-moore
@@ -17,26 +17,6 @@ scope:
   - catalogue/entries/knuth-morris-pratt.md
   - algorithms/rabin-karp
   - catalogue/entries/rabin-karp.md
-  - algorithms/recursive-descent-parser
-  - catalogue/entries/recursive-descent-parser.md
-  - algorithms/regex-nfa
-  - catalogue/entries/regex-nfa.md
-  - algorithms/bpe-tokenisation
-  - catalogue/entries/bpe-tokenisation.md
-  - algorithms/huffman-coding
-  - catalogue/entries/huffman-coding.md
-  - algorithms/lzw-compression
-  - catalogue/entries/lzw-compression.md
-  - algorithms/run-length-encoding
-  - catalogue/entries/run-length-encoding.md
-  - algorithms/crc-division
-  - catalogue/entries/crc-division.md
-  - algorithms/entropy-map
-  - catalogue/entries/entropy-map.md
-  - algorithms/ico-check-digit
-  - catalogue/entries/ico-check-digit.md
-  - algorithms/lfsr-keystream
-  - catalogue/entries/lfsr-keystream.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

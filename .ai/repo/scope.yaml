@@ -30,6 +30,11 @@ in:
   - test/**
   - tests/**
   - config/**
+  # the catalogue (one Markdown file per algorithm, the taxonomy), the algorithm folders
+  # (ADR 0021) and the Rust kernels: discovered by the catalogue class, so read
+  - catalogue/**
+  - algorithms/**
+  - crates/**
   - docs/**
   - README.md
   - AGENTS.md
