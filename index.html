@@ -49,7 +49,7 @@
             <span class="sr-only">Open the catalogue</span>
             <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"></path></svg>
           </button>
-          <a href="#/" class="flex items-center mr-4 lg:mr-14">
+          <a href="#/" class="flex items-center mr-2 sm:mr-4 lg:mr-14">
             <svg class="h-8 w-8 mr-3" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="7" class="fill-gray-900 dark:fill-gray-950"></rect>
               <rect x="6" y="18" width="3" height="8" rx="1" fill="#fe9f6d"></rect>
@@ -75,6 +75,12 @@
             <span class="sr-only">Keyboard shortcuts</span>
             <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path stroke-linecap="round" d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>
           </button>
+          <label for="json-mode" class="hidden text-xs font-medium text-gray-700 sm:inline dark:text-gray-300">JSON</label>
+          <select id="json-mode" x-model="jsonMode" @change="setJsonMode(jsonMode)" aria-label="Show every JSON view as" title="Every JSON view on the site: Compact, Pretty or Tree (a view's own switch wins); remembered" class="block w-[5.5rem] py-1.5 ps-2 pe-7 text-xs text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" data-json-global>
+            <option value="compact">Compact</option>
+            <option value="pretty">Pretty</option>
+            <option value="tree">Tree</option>
+          </select>
           <button type="button" id="theme-toggle" data-tooltip-target="tooltip-toggle" @click="toggleTheme()" :aria-pressed="theme === 'dark'" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
             <span class="sr-only">Dark theme</span>
             <svg x-show="theme === 'light'" class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
@@ -433,15 +439,17 @@
                 </li>
               </ol>
               <div class="grid gap-4 mt-6 lg:grid-cols-2">
-                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-call>
+                <!-- each JSON is the site's JSON view (src/ui/json-view.ts), mounted when its panel opens -->
+                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-call @toggle="$el.open && jsonView($refs.callJson, demo.args, 'The tool call\'s arguments', 'data-landing-call-json')">
                   <summary class="text-sm font-semibold text-gray-900 cursor-pointer dark:text-white">The tool call Claude sends: <code class="font-mono" x-text="demo.tool"></code></summary>
-                  <pre tabindex="0" aria-label="The tool call's arguments" class="p-3 mt-2 overflow-x-auto font-mono text-xs text-gray-100 bg-gray-900 rounded-lg max-h-72 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-950 dark:focus:ring-primary-800"><code x-text="demo.args"></code></pre>
+                  <div class="mt-2 min-w-0" x-ref="callJson"></div>
                 </details>
-                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-result>
+                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-result @toggle="$el.open && jsonView($refs.resultJson, demo.text, 'The tool result\'s text', 'data-landing-result-text')">
                   <summary class="text-sm font-semibold text-gray-900 cursor-pointer dark:text-white">The answer, byte for byte as the server prints it</summary>
-                  <pre tabindex="0" aria-label="The tool result's text" class="p-3 mt-2 overflow-auto font-mono text-xs text-gray-100 whitespace-pre-wrap break-all bg-gray-900 rounded-lg max-h-72 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-950 dark:focus:ring-primary-800"><code x-text="demo.text" data-landing-result-text></code></pre>
+                  <div class="mt-2 min-w-0" x-ref="resultJson"></div>
                 </details>
               </div>
+              <p class="mt-3 text-sm text-gray-600 dark:text-gray-300" data-landing-json-help>Every JSON on the site opens in the same view: <strong class="font-semibold text-gray-900 dark:text-white">Compact</strong> (one line; the answer above is then the server's bytes), <strong class="font-semibold text-gray-900 dark:text-white">Pretty</strong> (folds) or <strong class="font-semibold text-gray-900 dark:text-white">Tree</strong> (arrows move, Enter shows the node in Pretty, search finds keys and values). The status line names the path, JSON inside a string opens as a subtree, and Maximize fills the screen. The <em>JSON</em> switch in the top bar sets every view at once and is remembered; a view's own switch wins.</p>
               <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the architecture</a></p>
             </section>
 

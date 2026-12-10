@@ -399,7 +399,7 @@ async function mcpShell(ctx, tool) {
     const r = await prompt(p, 'mcp', 'example');
     if (r?.status !== 'ok' || r.json !== want) fail(where, `example at the MCP prompt: ${r?.status} ${r?.error || r?.json?.slice(0, 80)}, not ${want.slice(0, 80)}`);
     const shown = await p.evaluate(() => {
-      try { return JSON.parse(document.querySelector('[data-mcp-response]')?.textContent ?? '').result ? 'result' : 'no result'; } catch { return 'not JSON'; }
+      try { return JSON.parse(document.querySelector('[data-mcp-response]')?.getAttribute('data-json') ?? '').result ? 'result' : 'no result'; } catch { return 'not JSON'; }
     });
     if (shown !== 'result') fail(where, `the response tab after a prompt call reads ${shown}`);
     await prompt(p, 'mcp', 'open request', false).catch(() => undefined);

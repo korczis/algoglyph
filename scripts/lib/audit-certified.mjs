@@ -52,7 +52,8 @@ export async function auditCertified({ browser, context, base, label, page, fail
       await ready(p, l.tool).catch(() => fail(where, `${l.id}: the lab did not answer`));
       if ((await verdict(p)) !== 'certified') fail(where, `${l.id}: the first answer is ${await verdict(p)}, not certified`);
       if ((await p.locator('[data-lab-verdict-word]').textContent()) !== 'CERTIFIED') fail(where, `${l.id}: the verdict does not say CERTIFIED`);
-      const req = await p.locator('[data-lab-request]').textContent(), res = await p.locator('[data-lab-response]').textContent();
+      // the wire is two JSON views (src/ui/json-view.ts): data-json is each value whole
+      const req = await p.locator('[data-lab-request]').getAttribute('data-json') ?? '', res = await p.locator('[data-lab-response]').getAttribute('data-json') ?? '';
       if (!req.includes('"tools/call"') || !req.includes(l.tool)) fail(where, `${l.id}: the wire's request is not a tools/call of ${l.tool}`);
       if (!res.includes('"jsonrpc"') || !res.includes('"result"')) fail(where, `${l.id}: the wire's response is not a JSON-RPC result`);
       const via = await p.locator('[data-labs-root]').getAttribute('data-via');
