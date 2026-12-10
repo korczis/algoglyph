@@ -28,7 +28,7 @@ scope:
   - algorithms/proportion-extend-sort
   - catalogue/entries/proportion-extend-sort.md
   - algorithms/quicksort
-  - catalogue/entries/quicksort.md
+  - algorithms/quicksort/README.md
   - algorithms/quicksort-median-of-three
   - catalogue/entries/quicksort-median-of-three.md
   - algorithms/quicksort-three-way

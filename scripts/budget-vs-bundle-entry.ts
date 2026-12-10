@@ -9,7 +9,7 @@ import { mulberry32 } from '../src/core/random';
 import boids3d from '../src/plates/boids-3d/plate';
 import grayScott from '../src/plates/gray-scott/plate';
 import lorenzAttractor from '../src/plates/lorenz-attractor/plate';
-import rippleTank from '../src/plates/ripple-tank/plate';
+import rippleTank from '../algorithms/ripple-tank/plate/plate';
 import { installBrowserStubs, p5Stub } from '../test/support/p5-stub';
 
 export interface Corner { label: string; plate: PlateCode; params: Params }

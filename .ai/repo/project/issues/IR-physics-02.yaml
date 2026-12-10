@@ -10,37 +10,37 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: kepl
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/kepler-orbits
-  - catalogue/entries/kepler-orbits.md
+  - algorithms/kepler-orbits/README.md
   - algorithms/n-body
-  - catalogue/entries/n-body.md
+  - algorithms/n-body/README.md
   - algorithms/quantum-tunnelling
   - catalogue/entries/quantum-tunnelling.md
   - algorithms/ripple-tank
-  - catalogue/entries/ripple-tank.md
+  - algorithms/ripple-tank/README.md
   - algorithms/water-waves-two-slit
   - catalogue/entries/water-waves-two-slit.md
   - algorithms/bound-electron-medium
   - catalogue/entries/bound-electron-medium.md
   - algorithms/colour-matching
-  - catalogue/entries/colour-matching.md
+  - algorithms/colour-matching/README.md
   - algorithms/compound-eye
-  - catalogue/entries/compound-eye.md
+  - algorithms/compound-eye/README.md
   - algorithms/crystal-diffraction
-  - catalogue/entries/crystal-diffraction.md
+  - algorithms/crystal-diffraction/README.md
   - algorithms/far-field-diffraction
-  - catalogue/entries/far-field-diffraction.md
+  - algorithms/far-field-diffraction/README.md
   - algorithms/maxwell-1d
-  - catalogue/entries/maxwell-1d.md
+  - algorithms/maxwell-1d/README.md
   - algorithms/polarization-bench
-  - catalogue/entries/polarization-bench.md
+  - algorithms/polarization-bench/README.md
   - algorithms/rays-and-lenses
-  - catalogue/entries/rays-and-lenses.md
+  - algorithms/rays-and-lenses/README.md
   - algorithms/spectra
-  - catalogue/entries/spectra.md
+  - algorithms/spectra/README.md
   - algorithms/atmospheric-electricity
-  - catalogue/entries/atmospheric-electricity.md
+  - algorithms/atmospheric-electricity/README.md
   - algorithms/charged-particles
-  - catalogue/entries/charged-particles.md
+  - algorithms/charged-particles/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

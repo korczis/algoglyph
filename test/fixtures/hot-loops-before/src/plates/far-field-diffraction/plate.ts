@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/far-field-diffraction/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/far-field-diffraction/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 // Far-field diffraction (src/plates/_shared/optics/fraunhofer.ts): an aperture on a 256 × 256 grid,
 // its Fraunhofer pattern by the two-dimensional FFT, and light arriving on it photon by photon.
