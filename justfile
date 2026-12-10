@@ -89,6 +89,11 @@ flow *args:
 contract *args:
     npm run contract -- "$@"
 
+[group('catalogue')]
+[doc('Render the CS/EN pages of every opted-in algorithm, algorithms/<id>/i18n/README.<locale>.md (rule project.bilingual-algorithm-docs)')]
+i18n *args:
+    npm run i18n -- "$@"
+
 # ---- site ---------------------------------------------------------------------------------
 
 [group('site')]

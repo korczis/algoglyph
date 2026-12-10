@@ -44,6 +44,9 @@
 //     (src/core/thumbs.ts; counted, not timed)
 //   - every contracted algorithm's IDE panel (scripts/lib/audit-contract.mjs, ADR 0031): edit, run,
 //     live, step, the independent oracle, a stale result refused, the draft kept locally
+//   - every package with bilingual documents (scripts/lib/audit-i18n.mjs, rule
+//     project.bilingual-algorithm-docs): CS and EN rendered, the switch keeping the algorithm, the
+//     input, the mode, the step and the result, both languages in the URL and after a reload
 //   - every plate's code and docs (scripts/lib/audit-ide.mjs, ADR 0019): every Rhai package's plate
 //     and one plate per wing, their code-and-docs bar against the build's record (an MCP link per
 //     tool, or "Not callable via MCP yet"), the docs rendered, the IDE's files highlighted with the
@@ -79,6 +82,7 @@ import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
+import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
@@ -96,10 +100,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -594,7 +598,7 @@ try {
         // one Step moves the run and leaves it paused (that it moves each search by exactly one
         // cell is test/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
         const unstepped = await readouts();
-        await p.click('[data-step]');
+        await p.click('button[data-step]');
         await p.waitForFunction((b) => [...document.querySelectorAll('#main dl [data-readout]')]
           .map((d) => `${d.dataset.readout}=${d.querySelector('dd')?.textContent}`).join('|') !== b, unstepped, { timeout: READOUT_MS })
           .catch(() => fail(where, 'Step once did not move the run'));
@@ -674,7 +678,7 @@ try {
         await p.route(stageFile, async (r) => { caught++; await held; await r.continue(); });
         await p.reload({ waitUntil: 'commit' });
         await p.locator('[data-predict] input[type=radio]').first().check({ timeout: READOUT_MS });
-        if (await p.locator('[data-step]').isEnabled()) fail(where, 'Step once is offered before there is a run to step');
+        if (await p.locator('button[data-step]').isEnabled()) fail(where, 'Step once is offered before there is a run to step');
         await p.click('[data-run-both]');
         if (!caught) fail(where, 'the stage module was not held back, so an early Run both went untested');
         release();
@@ -1462,6 +1466,9 @@ try {
       }
       if (section('contract') && first) {
         await auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+      }
+      if (section('i18n') && first) {
+        await auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
       }
       await context.close();
     }
