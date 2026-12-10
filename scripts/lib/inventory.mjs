@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { splitFrontMatter } from './catalogue.mjs';
+import { entryFiles } from './contract.mjs';
 import { judge as judgeI18n } from './i18n.mjs';
 
 export const SCHEMA = 'algoglyph.inventory/v1';
@@ -34,9 +35,9 @@ const d = (status, why) => (why ? { status, why } : { status });
 /** The entries of the catalogue as {id, fm, body}, front matter read as the few scalar keys we need. */
 function readEntries(root) {
   const out = new Map();
-  for (const f of dirs(root, 'catalogue/entries').map((x) => x.name).filter((n) => n.endsWith('.md')).sort()) {
-    const id = f.slice(0, -3);
-    const sp = splitFrontMatter(read(root, `catalogue/entries/${f}`));
+  // an entry is algorithms/<id>/README.md, or catalogue/entries/<id>.md until it moves (ADR 0021): one resolver
+  for (const [id, rel] of [...entryFiles(root)].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    const sp = splitFrontMatter(read(root, rel));
     const head = sp?.head ?? '';
     const top = (k) => new RegExp(`^${k}:\\s*(.+)$`, 'm').exec(head)?.[1]?.trim().replace(/^['"]|['"]$/g, '') ?? null;
     out.set(id, {
@@ -59,7 +60,8 @@ function testIndex(root) {
 
 export function inventory(root) {
   const entries = readEntries(root);
-  const pkgIds = new Set(dirs(root, 'algorithms').filter((x) => x.isDirectory()).map((x) => x.name));
+  // a Rhai package is a folder with algorithm.rhai; a folder without one is an entry that moved (ADR 0021), still legacy
+  const pkgIds = new Set(dirs(root, 'algorithms').filter((x) => x.isDirectory() && has(root, `algorithms/${x.name}/algorithm.rhai`)).map((x) => x.name));
   const tests = testIndex(root);
   const plates = new Set(dirs(root, 'src/plates').filter((x) => x.isDirectory()).map((x) => x.name));
   const ids = [...new Set([...entries.keys(), ...pkgIds])].sort();
@@ -106,7 +108,7 @@ export function inventory(root) {
       mcp: pkg ? d('real', `capability algoglyph.${id} (ADR 0015)`) : d('n/a', 'no package'),
     };
     return { id, class: klass, engine: e?.engine ?? null, entryStatus: e?.status ?? null, taxonomy: e?.taxonomy ?? null,
-      path: pkg ? base : e ? `catalogue/entries/${id}.md` : null, dimensions: dim };
+      path: pkg ? base : e ? (entryFiles(root).get(id) ?? null) : null, dimensions: dim };
   });
   const summary = {};
   for (const c of CLASSES) {

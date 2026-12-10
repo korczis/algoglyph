@@ -1,0 +1,135 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "bayes-update"
+title = "Bayesian updating"
+status = "live"
+engine = "stochastic"
+taxonomy = "inference/belief"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+cases = true
+contract = true
+case_theorems = false
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "observations"
+label = "Observations"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["closed_form_mean", "events", "mean", "seen"]
+
+[[flow.outputs]]
+id = "meanbystep"
+from = "mean_by_step"
+label = "Mean by step"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "posterior"
+label = "Posterior"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "a"
+label = "A"
+kind = "range"
+min = 1
+max = 50
+step = 1
+value = 2
+
+[[flow.params]]
+key = "b"
+label = "B"
+kind = "range"
+min = 1
+max = 50
+step = 1
+value = 2
+
+[[flow.params]]
+key = "cells"
+label = "Cells"
+kind = "range"
+min = 3
+max = 1001
+step = 1
+value = 101
+
+[capability]
+id = "algoglyph.bayes-update"
+tool = "algoglyph_bayes-update"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/bayes-update/algorithm.rhai"
+digest = "sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468"
+contract_digest = "sha256:dbb5afaf680339331ea4105d0fbdab0548950e3749ee05f53c8354de81fef00d"
+check = true
+
+[[capability.params]]
+default = 2
+label = "A"
+max = 50
+min = 1
+path = "a"
+type = "integer"
+
+[[capability.params]]
+default = 2
+label = "B"
+max = 50
+min = 1
+path = "b"
+type = "integer"
+
+[[capability.params]]
+default = 101
+label = "Cells"
+max = 1001
+min = 3
+path = "cells"
+type = "integer"
+
+[[capability.params]]
+default = [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0]
+label = "Observations"
+max_items = 2000
+path = "observations"
+type = "json"
+
+[[capability.views]]
+keys = ["closed_form_mean", "events", "mean", "seen"]
+kind = "readouts"
+
+[[capability.views]]
+key = "mean_by_step"
+kind = "chart"
+
+[[capability.views]]
+key = "posterior"
+kind = "chart"

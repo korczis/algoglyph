@@ -1,0 +1,79 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "insertion-sort"
+title = "Insertion sort"
+status = "live"
+engine = "array"
+taxonomy = "sorting/elementary"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["comparisons", "n", "shifts", "writes"]
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.insertion-sort"
+tool = "algoglyph_insertion-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/insertion-sort/algorithm.rhai"
+digest = "sha256:7b875ff0c35d7339e386282921e6176aa62d247492ab943967ebf168d8476951"
+contract_digest = "sha256:9b9048543e172dff81f6cc7376d3066f656a3fc06fe2bd1436dfcb47354bf487"
+check = true
+
+[[capability.params]]
+default = [5, 2, 9, 1, 5, 6, 3, 8, 7, 4]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 256
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["comparisons", "n", "shifts", "writes"]
+kind = "readouts"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "key", "shifts", "slot", "step"]
+key = "steps"
+kind = "table"

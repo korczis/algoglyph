@@ -68,6 +68,11 @@
           "why": null
         },
         {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
           "dimension": "pedagogy",
           "status": "partial",
           "why": "no exercises"
@@ -143,6 +148,11 @@
           "dimension": "lean",
           "status": "missing",
           "why": null
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
         },
         {
           "dimension": "pedagogy",
@@ -482,6 +492,11 @@
           "dimension": "lean",
           "status": "missing",
           "why": null
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
         },
         {
           "dimension": "pedagogy",
@@ -1140,6 +1155,11 @@
           "dimension": "lean",
           "status": "missing",
           "why": null
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
         },
         {
           "dimension": "pedagogy",

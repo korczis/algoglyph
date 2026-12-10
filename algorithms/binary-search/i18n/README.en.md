@@ -1,5 +1,5 @@
 ---
-# Derived by `node scripts/i18n.mjs --write` from algorithms/binary-search (i18n/*.md, algorithm.rhai, contract.json), catalogue/entries/binary-search.md and public/capabilities.json: edit the sources it names, never this file.
+# Derived by `node scripts/i18n.mjs --write` from algorithms/binary-search (i18n/*.md, algorithm.rhai, contract.json), the package's entry and public/capabilities.json: edit the sources it names, never this file.
 schema: algoglyph.i18n-doc/v1
 id: binary-search
 locale: en
@@ -153,11 +153,10 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:1e79cc15d5cb6c84c3e8be85f7e9e288f967bfd51bdad059a202991789547636` |
+| Contract | version 2, `sha256:1786b445d3cefe07c37d03ca5dccd6585a167982eafd35a0d968f5c5898bf54f` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/binary-search/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:caaa4bf8ad669edf224f7448862b7215d39691ec666f6e4bc2cfce5c44b326f5` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

@@ -25,6 +25,7 @@
     "deploy:validate": "scripts/deploy.sh validate",
     "deploy:verify": "scripts/deploy.sh verify",
     "catalogue": "node scripts/catalogue.mjs",
+    "algo": "node scripts/algo.mjs",
     "contract": "node scripts/contract.mjs --write",
     "mcp:contract": "node scripts/mcp-contract.mjs",
     "inventory": "node scripts/inventory.mjs --write",

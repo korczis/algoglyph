@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { PROPERTIES } from '../../src/contract/registry.mjs';
+import { entryPathOf } from './contract.mjs';
 
 export const SCHEMA = 'algoglyph.i18n/v1';
 export const DOC_SCHEMA = 'algoglyph.i18n-doc/v1';
@@ -159,7 +160,7 @@ export function sources(root, id, out = []) {
   put('title', doc.title, `${dir}/algorithm.rhai (# title)`);
   put('summary', doc.summary, `${dir}/algorithm.rhai (summary)`);
   put('explanation', doc.notes, `${dir}/algorithm.rhai (notes)`);
-  const entryPath = `catalogue/entries/${id}.md`;
+  const entryPath = entryPathOf(root, id) ?? `catalogue/entries/${id}.md`;
   const entry = has(root, entryPath) ? parseYaml(frontMatter(read(root, entryPath))?.head ?? '') ?? {} : {};
   put('complexity', entry.complexity, `${entryPath} (complexity)`);
   for (const ex of entry.pedagogy?.exercises ?? []) put(`exercise.${ex.id}`, ex.prompt, `${entryPath} (pedagogy.exercises ${ex.id})`);
@@ -217,7 +218,7 @@ function checkText(root, id, key, text, ref, where, out) {
   for (const href of linksOf(text)) {
     if (href.startsWith(SITE)) {
       const m = /#\/(?:p|ide)\/([a-z0-9-]+)/.exec(href);
-      if (m && !has(root, `catalogue/entries/${m[1]}.md`)) err(out, 'broken-link', where, `${key}: ${href} names no catalogue entry ${m[1]}`);
+      if (m && !entryPathOf(root, m[1])) err(out, 'broken-link', where, `${key}: ${href} names no catalogue entry ${m[1]}`);
     } else if (!/^[a-z][a-z0-9+.-]*:/i.test(href) && !href.startsWith('#')) {
       const target = posix.normalize(posix.join(`algorithms/${id}/i18n`, href.split('#')[0]));
       if (!has(root, target)) err(out, 'broken-link', where, `${key}: ${href} leads to ${target}, which does not exist`);
@@ -271,8 +272,8 @@ export function judge(root, id) {
       const matched = new Set();
       for (const [k, v] of named) {
         const at = list.findIndex((item) => norm(item) === norm(v));
-        if (at < 0) err(out, 'orphan-key', `${dir}/en.md`, `${k} matches no pedagogy.${ID_LISTS[prefix]} item of catalogue/entries/${id}.md: the entry changed, so name its new text`);
-        else { matched.add(at); pivot.set(k, { text: list[at], from: `catalogue/entries/${id}.md (pedagogy.${ID_LISTS[prefix]})` }); }
+        if (at < 0) err(out, 'orphan-key', `${dir}/en.md`, `${k} matches no pedagogy.${ID_LISTS[prefix]} item of the package's entry: the entry changed, so name its new text`);
+        else { matched.add(at); pivot.set(k, { text: list[at], from: `${entryPathOf(root, id)} (pedagogy.${ID_LISTS[prefix]})` }); }
       }
       list.forEach((item, i) => { if (!matched.has(i)) err(out, 'missing-key', `${dir}/en.md`, `pedagogy.${ID_LISTS[prefix]} item "${norm(item).slice(0, 60)}…" has no ${prefix}.<id> unit`); });
     }
@@ -397,7 +398,7 @@ export function render(model, loc) {
   const other = LOCALES.filter((l) => l !== loc);
   const site = (l) => `${SITE}#/ide/${id}?file=${encodeURIComponent(`algorithms/${id}/i18n/README.${l}.md`)}&lang=${l}`;
   const s = [];
-  s.push('---', `# Derived by \`node ${GATE} --write\` from algorithms/${id} (i18n/*.md, algorithm.rhai, contract.json), catalogue/entries/${id}.md and ${MANIFEST}: ${LABELS.en.editNote}.`,
+  s.push('---', `# Derived by \`node ${GATE} --write\` from algorithms/${id} (i18n/*.md, algorithm.rhai, contract.json), the package's entry and ${MANIFEST}: ${LABELS.en.editNote}.`,
     `schema: ${DOC_SCHEMA}`, `id: ${id}`, `locale: ${loc}`, `review: ${prov.review ?? 'draft'}`, `authored_by: ${JSON.stringify(prov.authored_by ?? '')}`, '---', '');
   s.push(`# ${t('title')}`, '');
   s.push(`**${L.language}:** ${L.self} · ${other.map((o) => `[${L.other[o]}](README.${o}.md)`).join(' · ')} · [${L.onSite}](${site(loc)})`, '');
@@ -486,8 +487,8 @@ export function write(root) {
 
 /** The files a package's model reads, copied into another root (the self-test's sandbox). */
 export function copyPackage(root, to, id) {
-  for (const p of [`algorithms/${id}`, `catalogue/entries/${id}.md`, MANIFEST]) {
-    if (!has(root, p)) continue;
+  for (const p of [`algorithms/${id}`, entryPathOf(root, id), MANIFEST]) {
+    if (!p || !has(root, p)) continue;
     mkdirSync(dirname(join(to, p)), { recursive: true });
     cpSync(join(root, p), join(to, p), { recursive: true });
   }

@@ -30,13 +30,13 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   scroll offset, and at 1440 px finds the canvas and the first chart in view together in beside
   and over, in full screen as well (plate and lab), the overlay inside the canvas, the choice
   surviving a reload and `C` cycling it (and doing nothing on a plate without charts).
-- The landing and every node page open with the cinerama (`src/ui/cinerama.ts`, ADR 0023), one
-  component: its slides are what the catalogue derives (one live plate per wing on the landing,
-  every live plate of the node on its page, each with its wing's live/total fraction), every
-  screen is a link to its plate, the centre screen runs its plate (its canvas's pixels change
-  between frames) and nothing runs once the reader leaves; the `landing` and `wings` sections
-  (`scripts/lib/audit-cinerama.mjs`) prove it with keys, the full view and Escape, a click, both
-  themes and both widths, and reduced motion leaves it still.
+- The landing shows every wing at once as a card (`src/ui/wing-gallery.ts`, ADR 0029, rule
+  `project.nothing-moves-unprompted`): the `landing` section (`scripts/lib/audit-wing-gallery.mjs`)
+  proves that the cards equal the catalogue's derivation, each links its wing, its plate and its
+  full view, nothing runs before the reader acts, focus, arrows, Space, the pointer and Run drive a
+  card's plate, Expand opens a modal whose address (`#/?wing=<key>`) survives a reload and which
+  Escape closes, in both themes and widths, with axe, no overflow, and a still first frame under
+  reduced motion.
 - The home page and the collection are reached by name: the `collection` section
   (`scripts/lib/audit-home.mjs`) finds Home the sidebar's first link and the current page at `#/`,
   Collection opening `#/collection` (every catalogued entry, no hero, then current), Home bringing

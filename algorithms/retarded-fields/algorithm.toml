@@ -1,0 +1,27 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "retarded-fields"
+title = "The Fields of a Moving Charge"
+status = "live"
+engine = "custom"
+taxonomy = "physics/radiation"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "no capability computes it"

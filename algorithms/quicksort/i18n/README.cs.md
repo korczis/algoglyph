@@ -1,5 +1,5 @@
 ---
-# Derived by `node scripts/i18n.mjs --write` from algorithms/quicksort (i18n/*.md, algorithm.rhai, contract.json), catalogue/entries/quicksort.md and public/capabilities.json: edit the sources it names, never this file.
+# Derived by `node scripts/i18n.mjs --write` from algorithms/quicksort (i18n/*.md, algorithm.rhai, contract.json), the package's entry and public/capabilities.json: edit the sources it names, never this file.
 schema: algoglyph.i18n-doc/v1
 id: quicksort
 locale: cs
@@ -141,10 +141,9 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:8f041f5729a652ccd8755e41073d2debf338ea61e4955514d267486dd375bc6f` |
+| Kontrakt | verze 2, `sha256:a65c646918204c7856d2a6aea31c765c2d8512d342ff8674629cce2527e59997` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

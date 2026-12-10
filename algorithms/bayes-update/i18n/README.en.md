@@ -1,5 +1,5 @@
 ---
-# Derived by `node scripts/i18n.mjs --write` from algorithms/bayes-update (i18n/*.md, algorithm.rhai, contract.json), catalogue/entries/bayes-update.md and public/capabilities.json: edit the sources it names, never this file.
+# Derived by `node scripts/i18n.mjs --write` from algorithms/bayes-update (i18n/*.md, algorithm.rhai, contract.json), the package's entry and public/capabilities.json: edit the sources it names, never this file.
 schema: algoglyph.i18n-doc/v1
 id: bayes-update
 locale: en
@@ -144,10 +144,9 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:1241feb716c33640e92d573d51b5c3bcf3412b4e1edc1cdbace02ad3ac95b00e` |
+| Contract | version 1, `sha256:7a4cfab8ae66634f0e24a657da3a5c3794320e2d4565c680014a24030e9d100e` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

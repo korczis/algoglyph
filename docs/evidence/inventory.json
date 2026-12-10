@@ -51,8 +51,8 @@
           "n/a": 0
         },
         "tests": {
-          "real": 8,
-          "partial": 27,
+          "real": 4,
+          "partial": 31,
           "missing": 0,
           "n/a": 0
         },
@@ -81,8 +81,8 @@
           "n/a": 0
         },
         "visualization": {
-          "real": 2,
-          "partial": 33,
+          "real": 1,
+          "partial": 34,
           "missing": 0,
           "n/a": 0
         },
@@ -140,9 +140,9 @@
           "n/a": 412
         },
         "tests": {
-          "real": 123,
+          "real": 59,
           "partial": 0,
-          "missing": 289,
+          "missing": 353,
           "n/a": 0
         },
         "pedagogy": {
@@ -170,8 +170,8 @@
           "n/a": 412
         },
         "visualization": {
-          "real": 117,
-          "partial": 295,
+          "real": 53,
+          "partial": 359,
           "missing": 0,
           "n/a": 0
         },
@@ -850,8 +850,8 @@
           "status": "missing"
         },
         "tests": {
-          "status": "real",
-          "why": "named test files: 1"
+          "status": "partial",
+          "why": "covered only by the generic package tests"
         },
         "pedagogy": {
           "status": "partial",
@@ -994,8 +994,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "real",
-          "why": "src/plates/binary-search"
+          "status": "partial",
+          "why": "generic Smart Cell views only"
         },
         "smart-cell": {
           "status": "real",
@@ -1037,8 +1037,8 @@
           "status": "missing"
         },
         "tests": {
-          "status": "real",
-          "why": "named test files: 1"
+          "status": "partial",
+          "why": "covered only by the generic package tests"
         },
         "pedagogy": {
           "status": "partial",
@@ -1664,8 +1664,8 @@
           "status": "missing"
         },
         "tests": {
-          "status": "real",
-          "why": "named test files: 1"
+          "status": "partial",
+          "why": "covered only by the generic package tests"
         },
         "pedagogy": {
           "status": "partial",
@@ -2788,8 +2788,8 @@
           "status": "missing"
         },
         "tests": {
-          "status": "real",
-          "why": "named test files: 1"
+          "status": "partial",
+          "why": "covered only by the generic package tests"
         },
         "pedagogy": {
           "status": "partial",

@@ -1,5 +1,5 @@
 ---
-# Derived by `node scripts/i18n.mjs --write` from algorithms/quicksort (i18n/*.md, algorithm.rhai, contract.json), catalogue/entries/quicksort.md and public/capabilities.json: edit the sources it names, never this file.
+# Derived by `node scripts/i18n.mjs --write` from algorithms/quicksort (i18n/*.md, algorithm.rhai, contract.json), the package's entry and public/capabilities.json: edit the sources it names, never this file.
 schema: algoglyph.i18n-doc/v1
 id: quicksort
 locale: en
@@ -144,10 +144,9 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:8f041f5729a652ccd8755e41073d2debf338ea61e4955514d267486dd375bc6f` |
+| Contract | version 2, `sha256:a65c646918204c7856d2a6aea31c765c2d8512d342ff8674629cce2527e59997` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

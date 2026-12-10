@@ -56,9 +56,9 @@ Keyboard: Space play/pause, `.` step, `R` reseed, `D` defaults, `S` PNG, `F` ful
 `C` charts beside, over or below, arrows previous/next, `G` collection, `T` theme, `/` search.
 
 The [home page](https://korczis.github.io/algoglyph/) says it in one screen: a hero whose
-button copies the install line for Claude Code, a cinerama of live plates (one per wing, the
-centre one running its own code in your browser, each screen a link to its plate, its code and its
-MCP tool; every wing's page opens with the same strip of its own live plates),
+button copies the install line for Claude Code, a card for every wing (its derived live count and progress, its plate's picture
+running its own code in your browser when you point at it, focus it or press Run, and an Expand
+that opens it with its controls at a shareable address; nothing moves on its own),
 three steps from the line to a real tool call and its real answer (byte for byte, from the
 kernel's committed fixture), the proof (tools, plates, labs and test files counted by the build,
 the commit it was built from), WebMCP, an FAQ on what the install does, and a closing call to
@@ -4865,8 +4865,19 @@ computed or cached; branches run in their own workers; a document shared as a Gi
 pinned to its revision and digest and runs nothing until its reader trusts it. Start with the
 [Pathfinding Laboratory](https://korczis.github.io/algoglyph/#/book/pathfinding-laboratory) and
 its verification runbook. An algorithm that needs no Rust is one Rhai file,
-`algorithms/<name>/algorithm.rhai`; its README, card and every interface are derived from it
+`algorithms/<name>/algorithm.rhai`; its card and every interface are derived from it
 ([algorithms/README.md](algorithms/README.md)).
+
+**One folder per algorithm.** Every algorithm lives in its own folder, `algorithms/<id>/`
+(ADR 0021): `README.md` is its catalogue entry (front matter and prose), `algorithm.toml` its
+derived, declarative manifest (identity, the parts it has, its capability's contract and the
+typed ports of its flow block), then its Rhai package, Lean 4 file, TypeScript plate, Rust,
+`tests/` and `benches/`. `catalogue/schema/algorithm.yaml` declares the layout and
+[docs/ALGORITHM-SCHEMA.md](docs/ALGORITHM-SCHEMA.md) is generated from it. `just algo check`
+names every part a folder lacks and refuses a live algorithm outside a conforming folder unless
+`config/algorithm-folders-baseline.txt`, the list of those not yet moved, names it; that list
+only shrinks. A folder whose manifest declares a flow block appears in the flow studio's library
+with exactly the manifest's ports and parameters.
 
 **Offline.** After the first visit the site works with the network off, a cold reload
 included: a service worker (`src/sw.ts`) keeps every file of the build, the wasm kernels and
@@ -4928,9 +4939,9 @@ verifier when present, the browser gate with its line coverage of the change, `m
 | Plate contract, stage, palettes, RNG, catalogue model | `src/core/` |
 | Engines (one family's input, drawing, measurement, lab) | `src/engines/<engine>/` |
 | Kernels (one algorithm, no drawing) | `src/kernels/<engine>/<id>.ts` |
-| Bespoke plates | `src/plates/<id>/` |
+| Bespoke plates (until each moves to `algorithms/<id>/plate/`) | `src/plates/<id>/` |
 | Runtime capabilities: contract and engine, registry, HTTP, MCP, Rhai | `crates/algoglyph-kernels/src/{contract.rs,pathfinding/,filter/}`, `crates/algoglyph-runtime/` |
-| Algorithm packages (one Rhai file each, README derived) | `algorithms/<name>/` |
+| Algorithm folders: entry, manifest, Rhai, Lean, plate, Rust, tests, benches (ADR 0021) | `algorithms/<id>/`, `catalogue/schema/algorithm.yaml`, `scripts/algo.mjs`, `scripts/lib/algo.mjs` |
 | Livebooks: documents, the lab module, the pages | `livebooks/`, `crates/algoglyph-lab/`, `src/livebook/` |
 | Workflow: catalogue, interpreter, planner, runner; the screen | `crates/algoglyph-kernels/src/workflow/`, `src/workflow/` |
 | Registry, discovered from the paths above | `src/registry.ts` |
@@ -5024,6 +5035,23 @@ npm run contract                             # compile contract.json after a ver
 ```
 
 ### Adding an algorithm
+
+A new live algorithm gets its own folder from its first commit (ADR 0021, rule
+`project.algorithm-folder`):
+
+1. `just algo new <id> --title "<title>" --taxonomy <wing/shelf> --engine <engine>` writes
+   `algorithms/<id>/README.md` (the entry, `planned`) and its derived `algorithm.toml`.
+2. Add its implementation in the folder: `plate/plate.ts` for a bespoke plate,
+   `algorithm.rhai` for a Rhai package; its tests in `tests/`, benchmarks in `benches/`
+   (`just algo bench <id>`). Write the summary and reading notes in the README, set
+   `status: live`, then `just algo sync` and `just algo check <id>`, which names every part
+   still missing.
+3. `just algo migrate <id>` moves an algorithm that is still scattered (its entry, plate and
+   tests) into its folder with `git mv`, rewriting every import and path to the moved files;
+   `--guard <branch>` refuses when an open branch changes a file it would move, or changes a
+   file it would edit so that git's three-way merge of the two conflicts.
+
+The older route, for an engine kernel and a planned entry:
 
 1. `npm run catalogue -- new <id> --title "<title>" --taxonomy <wing/shelf> --engine <engine>`
    writes `catalogue/entries/<id>.md` as `planned` with `schema: algoglyph.entry/v2` and one

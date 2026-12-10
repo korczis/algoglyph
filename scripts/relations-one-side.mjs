@@ -10,17 +10,23 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { splitFrontMatter, twoSidedPairs } from './lib/catalogue.mjs';
+import { folderEntries } from './lib/folders.mjs';
 
 const root = process.cwd();
 const dir = join(root, 'catalogue', 'entries');
 const check = process.argv.includes('--check');
 
 const files = new Map();
-for (const f of readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
-  const text = readFileSync(join(dir, f), 'utf8');
+// an entry lives in catalogue/entries/<id>.md or, once moved, in algorithms/<id>/README.md (ADR 0021)
+const sources = [
+  ...readdirSync(dir).filter((x) => x.endsWith('.md')).map((f) => join(dir, f)),
+  ...folderEntries(root).map((e) => join(root, e.rel)),
+].sort();
+for (const file of sources) {
+  const text = readFileSync(file, 'utf8');
   const fm = parse(splitFrontMatter(text)?.head ?? '') ?? {};
   files.set(fm.id, {
-    file: join(dir, f), text,
+    file, text,
     related: Array.isArray(fm.related) ? fm.related : [],
     typed: new Map((fm.relations ?? []).map((r) => [r.target, r.type])),
   });

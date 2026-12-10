@@ -1,5 +1,5 @@
 ---
-# Derived by `node scripts/i18n.mjs --write` from algorithms/binary-search (i18n/*.md, algorithm.rhai, contract.json), catalogue/entries/binary-search.md and public/capabilities.json: edit the sources it names, never this file.
+# Derived by `node scripts/i18n.mjs --write` from algorithms/binary-search (i18n/*.md, algorithm.rhai, contract.json), the package's entry and public/capabilities.json: edit the sources it names, never this file.
 schema: algoglyph.i18n-doc/v1
 id: binary-search
 locale: cs
@@ -158,11 +158,10 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:1e79cc15d5cb6c84c3e8be85f7e9e288f967bfd51bdad059a202991789547636` |
+| Kontrakt | verze 2, `sha256:1786b445d3cefe07c37d03ca5dccd6585a167982eafd35a0d968f5c5898bf54f` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/binary-search/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:caaa4bf8ad669edf224f7448862b7215d39691ec666f6e4bc2cfce5c44b326f5` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

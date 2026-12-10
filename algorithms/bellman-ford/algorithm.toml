@@ -1,0 +1,84 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "bellman-ford"
+title = "Bellman–Ford"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/shortest-paths"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.bellman-ford"
+tool = "algoglyph_bellman-ford"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/bellman-ford/algorithm.rhai"
+digest = "sha256:e4ddcd8202e75b139c85581866266f9a79cb8ec7e825ec0cdc5092e6d65af182"
+contract_digest = "sha256:ab4c5467df651a0dc93e4b320b9c4302330836924a7e606b3b9d3583d194631d"
+check = true
+
+[[capability.params]]
+default = [[4, 5, 35], [5, 4, 35], [4, 7, 37], [5, 7, 28], [7, 5, 28], [5, 1, 32], [0, 4, 38], [0, 2, 26], [7, 3, 39], [1, 3, 29], [2, 7, 34], [6, 2, -120], [3, 6, 52], [6, 0, -140], [6, 4, -125]]
+help = "directed edges [from, to, weight], |weight| ≤ 1,000,000"
+label = "Edges"
+max_items = 2000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "the vertex the distances are measured from"
+label = "Source"
+max = 99
+min = 0
+path = "source"
+type = "integer"
+
+[[capability.params]]
+default = 8
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 100
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["edge_checks", "reached", "relaxations", "rounds", "status"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["decrease", "reached", "relaxed", "round"]
+key = "by_round"
+kind = "table"
+
+[[capability.views]]
+key = "decrease_by_round"
+kind = "chart"
+
+[[capability.views]]
+key = "dist"
+kind = "chart"
+
+[[capability.views]]
+key = "parent"
+kind = "chart"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dft, evaluate, resample, rmsError } from '../src/plates/fourier-epicycles/dft';
-import { shape } from '../src/plates/fourier-epicycles/plate';
+import { dft, evaluate, resample, rmsError } from '../algorithms/fourier-epicycles/plate/dft';
+import { shape } from '../algorithms/fourier-epicycles/plate/plate';
 import { mulberry32 } from '../src/core/random';
 
 describe('fourier', () => {

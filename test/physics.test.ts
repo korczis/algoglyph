@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rk4Lorenz, lorenz } from '../src/plates/lorenz-attractor/plate';
-import { accelerate, bodies, energy as nEnergy, leapfrog, momentum } from '../src/plates/n-body/gravity';
+import { accelerate, bodies, energy as nEnergy, leapfrog, momentum } from '../algorithms/n-body/plate/gravity';
 import { energy, rk4, type Pendulum, type State } from '../src/plates/double-pendulum/dynamics';
 
 describe('double pendulum', () => {

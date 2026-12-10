@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/bound-states/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/bound-states/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 // Bound states in one dimension (src/plates/_shared/quantum/eigen.ts): the levels and states of a box,
 // a finite well, a double well, the harmonic oscillator and the hydrogen atom's radial equation, by

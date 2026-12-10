@@ -28,7 +28,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const DIRS = ['src/plates', 'src/engines', 'src/kernels'];
+const DIRS = ['algorithms', 'src/plates', 'src/engines', 'src/kernels'];
 /** Helpers that cost a property read per call, in any loop. */
 const HOT = ['flush'];
 /** Helpers that also allocate a colour per call, in a loop that shades pixels. */
@@ -46,7 +46,8 @@ function files(dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) out.push(...files(p));
+    // a folder's tests and benches run no frame (ADR 0021)
+    if (statSync(p).isDirectory()) { if (name !== 'tests' && name !== 'benches') out.push(...files(p)); }
     else if (/\.tsx?$/.test(name) && !/\.d\.ts$/.test(name)) out.push(p);
   }
   return out;
