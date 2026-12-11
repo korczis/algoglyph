@@ -6,7 +6,10 @@
 //   - no console error, Flowbite warning or uncaught exception anywhere
 //   - no horizontal overflow
 //   - every facet (catalogue/facets.yaml) is linked from the sidebar and shown on the landing
-//     page, and its page at #/<id> shows exactly its live entries and passes axe
+//     page, and its page at #/<id> shows exactly its live entries and passes axe; a derived facet
+//     (from: served-tools, #/try-mcp) links each member's plate and exactly its MCP tools there and
+//     on the landing, and (dark desktop) every member's plate opens, every tool link opens #/mcp
+//     and every tool's file is served; a tag facet links no tool, and a tool not served is refused
 //   - every live entry's thumbnail renders on its wing page (dark, desktop; one wait per card)
 //   - every live plate and every runnable lab mounts a canvas of non-zero size and publishes a
 //     readout
@@ -143,6 +146,86 @@ const shareBy = (list, weight) => {
   return list.filter((x) => part.get(x) === K - 1);
 };
 const first = K === 1;
+
+/** The #/mcp route of a tool (src/ide/links.ts toolHref). */
+const toolRoute = (t) => `#/mcp?tool=${encodeURIComponent(t)}`;
+
+/**
+ * The tool links each card shows under `scope`, by member: { id: [href, ...] }. A gallery card's
+ * links are its siblings (`own` false), a landing card's its children (`own` true).
+ */
+const cardTools = (p, scope, member, own) => p.locator(`${scope} [${member}]`).evaluateAll((cards, [m, o]) => Object.fromEntries(cards
+  .filter((c) => c.checkVisibility()).map((c) => [c.getAttribute(m), [...(o ? c : c.parentElement).querySelectorAll(':scope > [data-facet-tool]')]
+    .map((a) => a.getAttribute('href'))])), [member, own]);
+
+/** Whether the site serves a tool's file (mcp/tools/<name>.json naming it): the routes' own answer. */
+async function served(t) {
+  // a static host may answer a missing file with the page itself: the tool's own JSON, or nothing
+  const r = await fetch(`${base}mcp/tools/${encodeURIComponent(t)}.json`).catch(() => null);
+  try { return Boolean(r?.ok) && (await r.json()).name === t; } catch { return false; }
+}
+
+/**
+ * A derived facet (catalogue/facets.yaml `from: served-tools`, issue #98): on the landing page and
+ * at #/<id> every member's card links its plate and exactly its tools at #/mcp?tool=<name>, and a
+ * tag facet's cards link none. In the dark desktop pass every member's plate is opened (its bar
+ * links the facet's tools), every tool link is followed to the MCP page and every tool's file is
+ * served; a negative control proves the served check refuses a tool the registry does not serve.
+ */
+async function facetTools(p, f, want, where, walk) {
+  const expected = Object.fromEntries(want.map((id) => [id, (f.tools?.[id] ?? []).map(toolRoute)]));
+  const page = await cardTools(p, 'main', 'data-gallery-card', false);
+  if (!f.from) {
+    // negative control: a tag facet carries no tools, so its cards, here and on the landing, link none
+    const any = Object.entries(page).filter(([, ts]) => ts.length).map(([id]) => id);
+    await p.goto(base, { waitUntil: 'load' });
+    await p.waitForSelector(`[data-facet-home="${f.id}"]`, { timeout: READOUT_MS }).catch(() => undefined);
+    const home = await p.locator(`[data-facet-home="${f.id}"] [data-facet-tool]`).count();
+    if (any.length || home) fail(where, `a tag facet's cards link MCP tools: ${any.join(', ')}${home ? ` and ${home} on the landing` : ''}`);
+    return;
+  }
+  for (const id of want) {
+    if (JSON.stringify(page[id] ?? []) !== JSON.stringify(expected[id])) {
+      fail(where, `the card of ${id} links ${JSON.stringify(page[id] ?? [])}, not its tools ${JSON.stringify(expected[id])}`);
+    }
+  }
+  await p.goto(base, { waitUntil: 'load' });
+  await p.waitForSelector(`[data-facet-home="${f.id}"]`, { timeout: READOUT_MS }).catch(() => undefined);
+  const home = await cardTools(p, `[data-facet-home="${f.id}"]`, 'data-facet-member', true);
+  const plates = await p.locator(`[data-facet-home="${f.id}"] [data-facet-member] > a[href^="#/p/"]`)
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  for (const id of want) {
+    if (JSON.stringify(home[id] ?? []) !== JSON.stringify(expected[id])) {
+      fail(`${where} landing`, `the card of ${id} links ${JSON.stringify(home[id] ?? [])}, not its tools ${JSON.stringify(expected[id])}`);
+    }
+    if (!plates.includes(`#/p/${id}`)) fail(`${where} landing`, `no card links the plate #/p/${id}`);
+  }
+  if (!walk) return;
+  // the first member's tool link, clicked on the landing card as a reader would
+  const [id0] = want;
+  const t0 = f.tools[id0][0];
+  await p.click(`[data-facet-home="${f.id}"] [data-facet-member="${id0}"] [data-facet-tool="${t0}"]`);
+  await p.waitForFunction((h) => location.hash === h && document.querySelector('[data-mcp-tool]'), toolRoute(t0), { timeout: READOUT_MS })
+    .catch(() => fail(`${where} ${id0}`, `the landing card's tool link did not open ${toolRoute(t0)}`));
+  for (const id of want) {
+    const at = `${where} ${id}`;
+    await p.goto(`${base}#/p/${id}`, { waitUntil: 'load' });
+    const bar = await p.waitForFunction((x) => document.querySelector('[data-code-docs] [data-code-docs-link="ide"]')
+      ?.getAttribute('href') === `#/ide/${x}`, id, { timeout: READOUT_MS }).then(() => true).catch(() => false);
+    if (!bar) { fail(at, 'its plate page did not open'); continue; }
+    const links = await p.locator('[data-code-docs] [data-code-docs-link="mcp"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    for (const href of expected[id]) if (!links.includes(href)) fail(at, `its plate's bar does not link ${href} (${links.join(', ') || 'no tool'})`);
+    for (const t of f.tools[id]) {
+      await p.goto(`${base}${toolRoute(t)}`, { waitUntil: 'load' });
+      await p.waitForFunction((h) => location.hash === h && document.querySelector('[data-mcp-tool]'), toolRoute(t), { timeout: READOUT_MS })
+        .catch(() => fail(at, `${toolRoute(t)} does not open the MCP page`));
+      if (!(await served(t))) fail(at, `the tool ${t} is not served (mcp/tools/${t}.json)`);
+    }
+  }
+  // negative control: the served check refuses a tool the registry does not serve
+  if (await served('algoglyph_no-such-tool')) fail(where, 'negative control: a tool the registry does not serve passed the served check');
+  log(`${where}: ${want.length} member(s), each plate opened and each tool linked, routed and served; a tool not served refused`);
+}
 // The data section runs with the page's CPU slowed this many times (Chrome DevTools throttling), so
 // a fast machine meets the timing a slow runner has: Lundra's x86 runner failed plates of the
 // data loop that every fast machine passed (run 43317023187), and 8× here reproduced it.
@@ -415,6 +498,12 @@ try {
         await overflow(p, where);
         await axe(p, where);
         log(`${where}: ${shown.length} plate(s) shown`);
+        await facetTools(p, f, want, where, desktop && theme === 'dark');
+        // back on the facet's page (the check above leaves it) for its running wall
+        await p.goto(`${base}#/${f.id}`, { waitUntil: 'load' });
+        await p.waitForFunction((t) => [...document.querySelectorAll('#browse-title')]
+          .some((el) => el.checkVisibility() && el.textContent === t), f.title, { timeout: READOUT_MS })
+          .catch(() => fail(where, `the page is not titled ${f.title} on return`));
 
         // the running wall (src/core/wall.ts): reached from the page's own toggle, every live
         // card runs its plate on a canvas of its own, never more than MAX_RUNNING at once, the

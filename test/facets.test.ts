@@ -1,22 +1,25 @@
-// Facets (catalogue/facets.yaml): sections across the wings, derived from the tags, at #/<id>.
+// Facets (catalogue/facets.yaml): sections across the wings at #/<id>, their members derived from
+// the tags, or computed (`from: served-tools`, Try it over MCP: every live entry a served MCP tool
+// belongs to, issue #98).
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { entryTools, toolName, toolTargets } from '../scripts/lib/algorithm-tools.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { loadFacets, plateMode, RESERVED_ROUTES } from '../scripts/lib/catalogue.mjs';
-import { CATALOGUE, facet, facetEntries } from '../src/core/catalogue';
+import { DERIVED_FACETS, loadFacets, plateMode, RESERVED_ROUTES } from '../scripts/lib/catalogue.mjs';
+import { CATALOGUE, facet, facetEntries, facetTools } from '../src/core/catalogue';
 import { parseRoute } from '../src/core/route';
 
-type Fixture = { id: string; tags: string[]; mode: string; file: string };
-const entry = (id: string, mode: string, tags: string[]): Fixture =>
-  ({ id, mode, tags, file: `catalogue/entries/${id}.md` });
+type Fixture = { id: string; tags: string[]; mode: string; file: string; status: string };
+const entry = (id: string, mode: string, tags: string[], status = 'live'): Fixture =>
+  ({ id, mode, tags, file: `catalogue/entries/${id}.md`, status });
 
-function load(yaml: string, entries: Fixture[], code = true) {
+function load(yaml: string, entries: Fixture[], code = true, capabilities: object[] = []) {
   const dir = mkdtempSync(join(tmpdir(), 'facets-'));
   writeFileSync(join(dir, 'facets.yaml'), yaml);
   const errors: string[] = [];
-  const facets = loadFacets(dir, entries, RESERVED_ROUTES, code, errors);
+  const facets = loadFacets(dir, entries, RESERVED_ROUTES, code, errors, capabilities);
   return { facets, errors };
 }
 
@@ -73,7 +76,7 @@ describe('loadFacets', () => {
     }
     const twice = `${FACET()}  - id: 3d\n    title: Again\n    summary: Again.\n    tag: 3D\n`;
     expect(load(twice, [cube]).errors).toContain('catalogue/facets.yaml facets[1]: duplicate id 3d');
-    expect(load(FACET().replace('    tag: 3D\n', ''), [cube]).errors)
+    expect(load(FACET().replace('    summary: Every plate in three dimensions.\n', ''), [cube]).errors)
       .toEqual(['catalogue/facets.yaml facets[0]: title, summary and tag are required']);
   });
 
@@ -81,6 +84,120 @@ describe('loadFacets', () => {
     const src = readFileSync(join(__dirname, '../src/core/route.ts'), 'utf8');
     const listed = /!\[([^\]]+)\]\.includes\(parts\[0\]\)/.exec(src)?.[1];
     expect(listed?.split(',').map((s) => s.trim().replace(/'/g, ''))).toEqual(RESERVED_ROUTES);
+  });
+});
+
+const rhai = (id: string, path: string) => ({ id, cell: { origin: { kind: 'rhai', path } } });
+const rust = (id: string, catalogue: string[] = []) => ({ id, catalogue, cell: { origin: { kind: 'rust' } } });
+
+const DERIVED = (extra = '') => `version: 1
+facets:
+  - id: try-mcp
+    title: Try it over MCP
+    summary: Every plate an agent can call.
+    from: served-tools
+${extra}`;
+
+describe('the derived facet (from: served-tools)', () => {
+  const entries = [entry('gcd', '2d', []), entry('filter', '2d', []), entry('maze', 'three', ['3D']),
+    entry('soon', '2d', [], 'planned'), entry('plain', '2d', [])];
+  const caps = [
+    rhai('algoglyph.gcd', 'algorithms/gcd/algorithm.rhai'),
+    rust('algoglyph.filter.one-euro', ['filter']),
+    // two tools for one entry, and a tool whose entry is planned: only live entries are members
+    rust('algoglyph.maze.generate', ['maze', 'soon']),
+    rust('algoglyph.maze.solve', ['maze']),
+    // named like an entry, linked to none: a similarity of names is never a link
+    rust('algoglyph.plain'),
+    // a Rhai origin outside a folder belongs to nothing
+    rhai('algoglyph.stray', 'packages/stray.rhai'),
+  ];
+
+  it('links a capability to its entries by origin.path or catalogue, and names its tool', () => {
+    expect(toolName('algoglyph.filter.one-euro')).toBe('algoglyph_filter_one-euro');
+    expect(toolTargets(caps[0])).toEqual([{ id: 'gcd', via: 'origin.path', evidence: 'algorithms/gcd/algorithm.rhai' }]);
+    expect(toolTargets(caps[2]).map((t) => t.id)).toEqual(['maze', 'soon']);
+    expect(toolTargets(caps[5])).toEqual([]);
+    expect(toolTargets({ id: 'algoglyph.none' })).toEqual([]);
+    const tools = entryTools(['gcd', 'filter', 'maze', 'plain'], [...caps, rust('algoglyph.maze.generate', ['maze'])]);
+    expect([...tools]).toEqual([
+      ['gcd', ['algoglyph_gcd']],
+      ['filter', ['algoglyph_filter_one-euro']],
+      ['maze', ['algoglyph_maze_generate', 'algoglyph_maze_solve']],
+    ]);
+  });
+
+  it('computes its members, live and in entry order, each with its tools', () => {
+    const { facets, errors } = load(DERIVED(), entries, true, caps);
+    expect(errors).toEqual([]);
+    expect(facets).toEqual([{ id: 'try-mcp', title: 'Try it over MCP', summary: 'Every plate an agent can call.',
+      from: 'served-tools', modes: [], entries: ['gcd', 'filter', 'maze'],
+      tools: { gcd: ['algoglyph_gcd'], filter: ['algoglyph_filter_one-euro'], maze: ['algoglyph_maze_generate', 'algoglyph_maze_solve'] } }]);
+    expect(facetTools(facets[0], 'maze')).toEqual(['algoglyph_maze_generate', 'algoglyph_maze_solve']);
+    expect(facetTools(facets[0], 'plain')).toEqual([]);
+    expect(facetTools(undefined, 'gcd')).toEqual([]);
+  });
+
+  it('sits beside a tag facet in one file', () => {
+    const both = `${FACET()}${DERIVED().replace('version: 1\nfacets:\n', '')}`;
+    const { facets, errors } = load(both, entries, true, caps);
+    expect(errors).toEqual([]);
+    expect(facets.map((f: { id: string }) => f.id)).toEqual(['3d', 'try-mcp']);
+    expect(facets[0].entries).toEqual(['maze']);
+  });
+
+  it('refuses a facet that is neither a tag facet nor a derived one', () => {
+    const neither = FACET().replace('    tag: 3D\n', '');
+    expect(load(neither, entries, true, caps).errors).toEqual([
+      `catalogue/facets.yaml facets[0]: a facet names a tag (its members carry it) or from: ${DERIVED_FACETS.join(' | ')} (its members are derived), and this one names neither`,
+    ]);
+    expect(load(neither, entries, true, caps).facets).toEqual([]);
+  });
+
+  it('refuses an unknown source, a tag or mode beside a source, and a missing title', () => {
+    expect(load(DERIVED().replace('served-tools', 'popular'), entries, true, caps).errors)
+      .toEqual(['catalogue/facets.yaml facets[0]: from popular is not a derived facet (served-tools)']);
+    for (const extra of ['    tag: 3D\n', '    mode: webgl\n']) {
+      expect(load(DERIVED(extra), entries, true, caps).errors)
+        .toEqual(['catalogue/facets.yaml facets[0]: a derived facet (from: served-tools) computes its members, so it names no tag and no mode']);
+    }
+    expect(load(DERIVED().replace('    title: Try it over MCP\n', ''), entries, true, caps).errors)
+      .toEqual(['catalogue/facets.yaml facets[0]: title and summary are required']);
+    expect(load(DERIVED().replace('id: try-mcp', 'id: mcp'), entries, true, caps).errors)
+      .toContain('catalogue/facets.yaml facets[0]: id mcp is already a route of the site');
+  });
+
+  it('refuses a derived facet with no member, judged only with the code', () => {
+    const none = [rust('algoglyph.plain')];
+    expect(load(DERIVED(), entries, true, none).errors).toEqual(['catalogue/facets.yaml facets[0]: no live entry has a served MCP tool']);
+    expect(load(DERIVED(), entries, false, none).errors).toEqual([]);
+  });
+});
+
+describe('the Try it over MCP facet', () => {
+  const f = facet('try-mcp')!;
+  const registry: { id: string; catalogue?: string[]; cell?: { origin?: { kind?: string; path?: string } } }[] =
+    JSON.parse(readFileSync(join(__dirname, '../public/capabilities.json'), 'utf8')).capabilities;
+  const live = CATALOGUE.entries.filter((e) => e.status === 'live');
+
+  it('holds exactly the live entries a served tool belongs to, each linked to a served tool', () => {
+    expect(f.from).toBe('served-tools');
+    expect(f.tag).toBeUndefined();
+    const served = new Set(registry.map((c) => toolName(c.id)));
+    const linked = new Set(registry.flatMap((c) => toolTargets(c).map((t) => t.id)));
+    expect(f.entries).toEqual(live.filter((e) => linked.has(e.id)).map((e) => e.id));
+    expect(f.entries.length).toBeGreaterThan(0);
+    for (const id of f.entries) {
+      expect(f.tools?.[id]?.length, id).toBeGreaterThan(0);
+      for (const t of f.tools?.[id] ?? []) expect(served.has(t), t).toBe(true);
+    }
+    expect(Object.keys(f.tools ?? {}).sort()).toEqual([...f.entries].sort());
+  });
+
+  it('is routed at #/try-mcp like every facet', () => {
+    expect(parseRoute('#/try-mcp')).toMatchObject({ view: 'browse', facet: 'try-mcp', key: '' });
+    expect(parseRoute('#/try-mcp?view=running')).toMatchObject({ facet: 'try-mcp', running: true });
+    expect(facetEntries('try-mcp').map((e) => e.id).sort()).toEqual([...f.entries].sort());
   });
 });
 
