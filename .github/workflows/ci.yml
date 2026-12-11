@@ -7,7 +7,13 @@ name: CI
 # failed (PR #63 was blocked with all four required checks green beside four cancelled twins).
 # A branch without a pull request is validated by hand: scripts/deploy.sh validate <branch>.
 on:
+  # `closed` as well as the default three: a merged or closed pull request's branch gets no more
+  # pushes, so nothing superseded its unfinished run, and its browser gates held hosted runners for
+  # 1.5-2.5 h after the merge while the Pages deploy queued behind them (2026-12-10, #94 and #96).
+  # The `closed` run joins the branch's concurrency group below and cancels that run; every job
+  # skips on it (`if` at the top of each), so it needs no runner, which a cleanup job would.
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   # manual "validate": gh workflow run ci.yml --ref <branch>  (scripts/deploy.sh validate)
   workflow_dispatch:
     inputs:
@@ -51,6 +57,7 @@ concurrency:
 jobs:
   commits:
     name: Conventional commits
+    if: github.event.action != 'closed'
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
@@ -74,6 +81,7 @@ jobs:
 
   supervision:
     name: Majordomus supervision
+    if: github.event.action != 'closed'
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     env:
       MAJORDOMUS_VERSION: v1.0.1
@@ -102,6 +110,7 @@ jobs:
   # fetches that compiler, cached with Lake's build output.
   lean:
     name: Lean 4 proofs
+    if: github.event.action != 'closed'
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     timeout-minutes: 30
     env:
@@ -140,6 +149,7 @@ jobs:
 
   validate:
     name: Validate and build
+    if: github.event.action != 'closed'
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     # The job grows with the live plates: the budget gate and the browser gate visit every one.
     # Measured on lundra-algoglyph: run 43083820780 (19 plates) 1311 s; run 43156574615 (257 plates)
@@ -273,6 +283,7 @@ jobs:
   # self-hosted runner, a single machine, runs it whole, as before. A deploy needs every part.
   browser:
     name: Browser gate ${{ matrix.shard }}/${{ strategy.job-total }}
+    if: github.event.action != 'closed'
     needs: validate
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     timeout-minutes: 90
@@ -334,6 +345,7 @@ jobs:
   # where the branch left main. A deploy needs this job as it needs every other (pages.yml).
   coverage:
     name: Every changed line ran (scripts/coverage.mjs)
+    if: github.event.action != 'closed'
     needs: [validate, browser]
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     timeout-minutes: 15

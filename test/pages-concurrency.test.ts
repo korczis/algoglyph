@@ -33,3 +33,26 @@ describe('pages-fast.yml concurrency', () => {
     expect(fast.jobs.deploy.concurrency.group).not.toBe(fast.jobs.build.concurrency.group);
   });
 });
+
+// CI's run of a closed pull request: it joins the branch's group and cancels the branch's
+// unfinished run, and every job skips on it, so it holds no runner (2026-12-10: #94's and #96's
+// browser gates held hosted runners for 1.5-2.5 h after their merge, Pages queued behind them).
+const ci = parse(readFileSync('.github/workflows/ci.yml', 'utf8'));
+
+describe('ci.yml on a closed pull request', () => {
+  it('runs on closed as well as the three default pull_request types', () => {
+    expect(ci.on.pull_request.types).toEqual(['opened', 'synchronize', 'reopened', 'closed']);
+  });
+
+  it('shares the branch group and cancels on a pull request ref, so the closed run supersedes', () => {
+    expect(ci.concurrency.group).toBe('ci-${{ github.head_ref || github.ref_name }}');
+    expect(ci.concurrency['cancel-in-progress']).toBe("${{ github.ref != 'refs/heads/main' }}");
+  });
+
+  it('skips every job on closed, so the cancelling run needs no runner', () => {
+    const jobs = Object.entries(ci.jobs as Record<string, { if?: string }>);
+    expect(jobs.length).toBeGreaterThan(0);
+    const unguarded = jobs.filter(([, job]) => job.if !== "github.event.action != 'closed'");
+    expect(unguarded.map(([id]) => id)).toEqual([]);
+  });
+});
