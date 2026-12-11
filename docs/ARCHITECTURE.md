@@ -360,7 +360,9 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
 themes at both widths: the hero's copy, the wing gallery (`scripts/lib/audit-wing-gallery.mjs`: the
 cards equal the catalogue's derivation and link where they say, nothing runs before an action,
-focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), reduced
+focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), the hero's plate
+(`auditHero`: the fullest wings offered, its picture before an action, Run and Pause, one plate on
+the page, another wing picked), reduced
 motion, the demo's answer, the delivery chain's stages and values, and the demo plate. `test/landing.test.ts` holds the cards' derivation
 and the arrow-key maths; `test/ui-doctrine.test.ts` refuses a carousel, a repeating timer or a CSS
 perspective on page UI (rule `project.nothing-moves-unprompted`).
@@ -764,7 +766,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 
 | Route | View |
 |-------|------|
-| `#/` | the home page: the hero, the wing gallery and the sections (the sidebar's first link, Home) |
+| `#/` | the home page: the hero with its live plate (the fullest wings' own, run by the reader), the wing gallery and the sections (the sidebar's first link, Home) |
 | `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
