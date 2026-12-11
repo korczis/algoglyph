@@ -27,7 +27,8 @@ often merges land. `test/pages-concurrency.test.ts` refuses `cancel-in-progress:
 
 A merged or closed pull request leaves no CI behind to hold runners in front of the deploy: CI
 also runs on `closed`, joins the branch's `ci-<branch>` group and cancels the branch's unfinished
-run, and every job skips on that event, so the cancelling run needs no runner itself. The same
+run, and every job skips on that event, so the cancelling run needs no runner itself. It cancels
+by its action, since a merged pull request's run carries `refs/heads/main` as its ref. The same
 test file refuses a missing `closed` type and any job without the skip.
 
 ## What it does not do
