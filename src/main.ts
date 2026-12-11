@@ -1,7 +1,7 @@
 import './styles/app.css';
 import Alpine from 'alpinejs';
 import 'flowbite';
-import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, facet as findFacet, facetEntries,
+import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, facet as findFacet, facetEntries, facetTools,
   figure as findFigure, lab as findLab,
   labsUnder, linkGroups, liveCollections, node, prose, roots, routedChapters, search, source, trail, under,
   type Chapter, type Collection, type Entry, type Facet, type Figure, type Lab, type Status, type TaxNode,
@@ -40,7 +40,7 @@ import type { McpPage } from './mcp-routes/page';
 import type { IdePage } from './ide/page';
 import type { Shell } from './ui/shell';
 import codeDocs from 'virtual:code-docs';
-import { codeDocsBar, type BarLink } from './ide/links';
+import { codeDocsBar, toolHref, type BarLink } from './ide/links';
 import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from './mcp-routes/routes';
 import { builtChain, chainStages, WEBMCP_DOCS } from './landing/chain';
 import { builtLabs, labHref, labsOfComparison, labsOfPlate, PARAMS as LAB_PARAMS } from './landing/labs/links';
@@ -599,6 +599,13 @@ Alpine.data('app', () => ({
   // ---- catalogue views -------------------------------------------------------------------
   get node(): TaxNode | undefined { return this.nodeKey ? node(this.nodeKey) : undefined; },
   get facet(): Facet | undefined { return this.facetId ? findFacet(this.facetId) : undefined; },
+  /**
+   * The MCP tools a facet links for one member, each with its #/mcp route: a `served-tools`
+   * facet's (catalogue/facets.yaml), the facet shown when none is given; none for a tag facet.
+   */
+  memberTools(id: string, f?: Facet): { name: string; href: string }[] {
+    return facetTools(f ?? this.facet, id).map((name) => ({ name, href: toolHref(name) }));
+  },
   get trail(): TaxNode[] { return this.nodeKey ? trail(this.nodeKey) : []; },
   get current(): Entry | undefined {
     return this.view === 'plate' || this.view === 'figure' ? entry(this.currentId) : undefined;

@@ -21,6 +21,7 @@ import { dataErrors } from './data.mjs';
 import { loadFigures } from './figures.mjs';
 import { INVENTORY_DIR, loadInventories } from './source-inventory.mjs';
 import { check, loadSchema } from './schema.mjs';
+import { entryTools } from './algorithm-tools.mjs';
 import { folderEntries, folderPlates, withoutRegion } from './folders.mjs';
 import { loadShape, wingSizeErrors } from './shape.mjs';
 
@@ -310,12 +311,21 @@ export function plateMode(e, source, errors) {
 export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'graph', 'sources', 'collection'];
 
 /**
- * Facets (catalogue/facets.yaml): sections of the collection across its wings, each the entries
- * carrying its tag, at the route #/<id>. A facet that names a `mode` also refuses a plate drawn
- * in that mode without its tag, so a new 3D plate cannot be left out of the 3D section. Its
- * members are derived, never listed.
+ * The derived facets (`from:` in catalogue/facets.yaml): a facet whose members are computed from
+ * data the collection already owns, never tagged. `served-tools` is every live entry that a served
+ * MCP tool belongs to, by the link of the capability matrix's mcp-tool column
+ * (scripts/lib/algorithm-tools.mjs): a Rhai package's cell.origin.path, a Rust kernel's catalogue.
  */
-export function loadFacets(dir, entries, reserved, code, errors) {
+export const DERIVED_FACETS = ['served-tools'];
+
+/**
+ * Facets (catalogue/facets.yaml): sections of the collection across its wings, at the route
+ * #/<id>. A tag facet's members are the entries carrying its tag; a facet that names a `mode` also
+ * refuses a plate drawn in that mode without its tag, so a new 3D plate cannot be left out of the
+ * 3D section. A derived facet (`from:` one of DERIVED_FACETS) computes its members, and carries
+ * each member's MCP tools. A facet that is neither, or both, is refused. Members are never listed.
+ */
+export function loadFacets(dir, entries, reserved, code, errors, capabilities = []) {
   const file = join(dir, 'facets.yaml');
   if (!existsSync(file)) return [];
   const doc = readYaml(file, errors);
@@ -327,6 +337,28 @@ export function loadFacets(dir, entries, reserved, code, errors) {
     if (seen.has(f.id)) errors.push(`${at}: duplicate id ${f.id}`);
     seen.add(f.id);
     if (reserved.includes(f.id)) errors.push(`${at}: id ${f.id} is already a route of the site`);
+    if (f.from !== undefined) {
+      if (!f.title || !f.summary) { errors.push(`${at}: title and summary are required`); continue; }
+      if (f.tag !== undefined || f.mode !== undefined) {
+        errors.push(`${at}: a derived facet (from: ${f.from}) computes its members, so it names no tag and no mode`);
+        continue;
+      }
+      if (!DERIVED_FACETS.includes(f.from)) {
+        errors.push(`${at}: from ${f.from} is not a derived facet (${DERIVED_FACETS.join(', ')})`);
+        continue;
+      }
+      const live = entries.filter((e) => e.status === 'live').map((e) => e.id);
+      const tools = entryTools(live, capabilities);
+      const members = live.filter((id) => tools.has(id));
+      if (code && !members.length) errors.push(`${at}: no live entry has a served MCP tool`);
+      out.push({ id: f.id, title: f.title, summary: f.summary, from: f.from, modes: [], entries: members,
+        tools: Object.fromEntries(members.map((id) => [id, tools.get(id)])) });
+      continue;
+    }
+    if (f.tag === undefined) {
+      errors.push(`${at}: a facet names a tag (its members carry it) or from: ${DERIVED_FACETS.join(' | ')} (its members are derived), and this one names neither`);
+      continue;
+    }
     if (!f.title || !f.summary || !f.tag) { errors.push(`${at}: title, summary and tag are required`); continue; }
     const modes = [f.mode ?? []].flat();
     if (!modes.every((m) => MODES.includes(m))) errors.push(`${at}: mode must be one of ${MODES.join(', ')}`);
@@ -779,7 +811,8 @@ export function loadCatalogue(root, { code = true } = {}) {
   // figure occurrences (ADR 0009): derived after the evidence, which decides what is routed
   for (const e of entries) e.figures = [];
   const figures = loadFigures(root, { entries, sources, errors, reserved: RESERVED_ROUTES });
-  const facets = loadFacets(dir, entries, [...RESERVED_ROUTES, ...figures.collections.map((c) => c.id)], code, errors);
+  const facets = loadFacets(dir, entries, [...RESERVED_ROUTES, ...figures.collections.map((c) => c.id)], code, errors,
+    [...capabilities.values()]);
   return {
     errors,
     model: {

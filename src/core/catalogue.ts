@@ -140,15 +140,24 @@ export interface Source {
   url?: string;
 }
 
-/** A section across the wings (catalogue/facets.yaml): every entry carrying its tag. */
+/**
+ * A section across the wings (catalogue/facets.yaml): every entry carrying its tag, or, for a
+ * derived facet, every entry its `from` computes (`served-tools`: each live entry a served MCP
+ * tool belongs to, with its tools).
+ */
 export interface Facet {
   id: string;
   title: string;
   summary: string;
-  tag: string;
+  /** A tag facet's tag; a derived facet has none. */
+  tag?: string;
+  /** A derived facet's source (scripts/lib/catalogue.mjs DERIVED_FACETS); a tag facet has none. */
+  from?: 'served-tools';
   /** A plate drawn in one of these modes must carry the tag; the catalogue gate refuses one that does not. */
   modes: string[];
   entries: string[];
+  /** A `served-tools` facet's MCP tool names per member, each opened at #/mcp?tool=<name>. */
+  tools?: Record<string, string[]>;
 }
 
 export interface Catalogue {
@@ -216,6 +225,8 @@ export const facetEntries = (id: string): Entry[] => {
   const ids = new Set(facet(id)?.entries ?? []);
   return ENTRIES.filter((e) => ids.has(e.id));
 };
+/** The MCP tools a facet links for one member (a `served-tools` facet's); none for a tag facet. */
+export const facetTools = (f: Facet | undefined, id: string): string[] => f?.tools?.[id] ?? [];
 export const lab = (id: string): Lab | undefined => LABS.get(id);
 export const source = (id: string): Source | undefined => SOURCES.get(id);
 export const roots = (): TaxNode[] => CATALOGUE.roots.map((k) => NODES.get(k) as TaxNode);
