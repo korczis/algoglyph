@@ -96,8 +96,8 @@
   </nav>
 
   <!-- Sidebar: the taxonomy tree, derived from catalogue/taxonomy.yaml and the entries -->
-  <aside id="sidebar" class="fixed top-0 left-0 z-40 w-72 h-screen pt-16 transition-transform -translate-x-full bg-white border-r border-gray-200 lg:translate-x-0 dark:bg-gray-800 dark:border-gray-700" aria-label="Sidebar">
-    <div class="h-full px-3 pt-5 pb-4 overflow-y-auto bg-white dark:bg-gray-800">
+  <aside id="sidebar" class="fixed top-0 left-0 z-40 w-72 lg:w-80 h-screen pt-16 transition-transform -translate-x-full bg-white border-r border-gray-200 lg:translate-x-0 dark:bg-gray-800 dark:border-gray-700" aria-label="Sidebar">
+    <div class="h-full px-3 pt-5 pb-4 overflow-y-auto bg-white sidebar-scroll dark:bg-gray-800">
       <div class="space-y-2 divide-y divide-gray-200 dark:divide-gray-700">
         <ul class="pb-2 space-y-1 font-medium">
           <li>
@@ -163,8 +163,8 @@
               <div class="flex items-center">
                 <a :href="'#/c/' + w.key" class="flex items-center flex-1 min-w-0 p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === w.key ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === w.key ? 'page' : null" :title="w.title + ': ' + pct(w) + '% live'">
                   <svg class="w-6 h-6 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-sidebar-ring><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gray-600"></circle><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" class="stroke-primary-600 dark:stroke-primary-400" :stroke-dasharray="pct(w) + ' 100'"></circle></svg>
-                  <span class="flex-1 ml-3 truncate" x-text="w.title"></span>
-                  <span class="ml-2 inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" data-sidebar-count x-text="w.live + ' / ' + (w.live + w.planned)"></span>
+                  <span class="flex-1 min-w-0 ml-3 leading-snug break-words" data-sidebar-title x-text="w.title"></span>
+                  <span class="ml-2 shrink-0 whitespace-nowrap inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" data-sidebar-count x-text="w.live + ' / ' + (w.live + w.planned)"></span>
                 </a>
                 <button type="button" class="p-2.5 ml-1 text-gray-500 rounded-lg hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700" :aria-expanded="open[w.key]" :aria-controls="'wing-' + w.id" @click="open[w.key] = !open[w.key]">
                   <span class="sr-only" x-text="(open[w.key] ? 'Collapse ' : 'Expand ') + w.title"></span>
@@ -176,8 +176,8 @@
                   <li>
                     <a :href="'#/c/' + s.key" class="flex items-center w-full p-2 pl-4 text-sm text-gray-900 rounded-lg hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === s.key || (current && current.taxonomy === s.key) ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === s.key ? 'page' : null" :title="s.title + ': ' + pct(s) + '% live'">
                       <svg class="w-4 h-4 ml-1 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-sidebar-ring><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gray-600"></circle><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" class="stroke-primary-600 dark:stroke-primary-400" :stroke-dasharray="pct(s) + ' 100'"></circle></svg>
-                      <span class="flex-1 ml-4 truncate" x-text="s.title"></span>
-                      <span class="ml-2 inline-flex items-center justify-center px-2 h-5 text-xs font-medium rounded-full text-gray-700 bg-gray-100 dark:bg-gray-700 dark:text-gray-200" data-sidebar-count x-text="s.live + ' / ' + (s.live + s.planned)"></span>
+                      <span class="flex-1 min-w-0 ml-4 leading-snug break-words" data-sidebar-title x-text="s.title"></span>
+                      <span class="ml-2 shrink-0 whitespace-nowrap inline-flex items-center justify-center px-2 h-5 text-xs font-medium rounded-full text-gray-700 bg-gray-100 dark:bg-gray-700 dark:text-gray-200" data-sidebar-count x-text="s.live + ' / ' + (s.live + s.planned)"></span>
                     </a>
                   </li>
                 </template>
@@ -219,7 +219,7 @@
     </div>
   </aside>
 
-  <div class="pt-16 lg:ml-72">
+  <div class="pt-16 lg:ml-80">
     <main id="main" class="px-4 pt-6 pb-4" tabindex="-1">
 
       <!-- Browse: the collection, a wing or a shelf -->
@@ -756,16 +756,60 @@
           </div>
         </template>
 
-        <!-- A node (wing or shelf), or search results -->
+        <!-- A node (wing or shelf), a facet, the collection, or search results: adapted from the Pro
+             page header with stat cards, the table header's toolbar and the landing's wing cards
+             (ADR 0029, src/ui/wing-gallery.ts): a card's plate runs live on the card the reader
+             points at, focuses or presses Run on, and on no other -->
         <template x-if="nodeKey || facetId || collection || query.trim()">
           <div>
-            <div class="mb-4">
-              <h1 id="browse-title" class="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : collection && !query.trim() ? 'Collection' : 'Search'"></h1>
-              <p class="max-w-3xl mt-2 text-base text-gray-500 dark:text-gray-400" x-text="node ? node.summary : facet ? facet.summary : collection && !query.trim() ? 'Every catalogued algorithm, wing by wing; a live one opens its plate.' : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
+            <div class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" data-browse-header>
+              <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div class="min-w-0">
+                  <h1 id="browse-title" class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : collection && !query.trim() ? 'Collection' : 'Search'"></h1>
+                  <p class="max-w-3xl mt-2 text-base text-gray-600 dark:text-gray-300" x-text="node ? node.summary : facet ? facet.summary : collection && !query.trim() ? 'Every catalogued algorithm, wing by wing; a live one opens its plate.' : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0" x-show="(nodeKey || facetId) && scopeCount('live')" data-browse-actions>
+                  <a :href="browseHref(!wallOn)" data-browse-run-all class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                    <svg class="w-4 h-4 mr-2 -ml-1" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path x-show="!wallOn" d="M7 4v16l13-8z"></path><path x-show="wallOn" d="M6 5h4v14H6zM14 5h4v14h-4z"></path></svg>
+                    <span x-text="wallOn ? 'Show pictures' : 'Run all ' + scopeCount('live')"></span>
+                  </a>
+                  <template x-if="labsHere().length">
+                    <a :href="'#/lab/' + labsHere()[0].id" data-browse-lab class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                      <svg class="w-4 h-4 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
+                      <span x-text="'Compare in ' + labsHere()[0].title"></span>
+                    </a>
+                  </template>
+                </div>
+              </div>
+              <!-- Stat cards: derived from the catalogue, never typed -->
+              <dl class="grid gap-3 mt-5" :class="shelves().length ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'" data-browse-stats>
+                <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                  <dt class="text-xs font-medium text-gray-600 dark:text-gray-300">Live plates</dt>
+                  <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white" data-browse-stat="live" x-text="scopeCount('live')"></dd>
+                </div>
+                <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                  <dt class="text-xs font-medium text-gray-600 dark:text-gray-300">Planned</dt>
+                  <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white" data-browse-stat="planned" x-text="scopeCount('planned')"></dd>
+                </div>
+                <div x-show="shelves().length" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                  <dt class="text-xs font-medium text-gray-600 dark:text-gray-300">Shelves</dt>
+                  <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white" data-browse-stat="shelves" x-text="shelves().length"></dd>
+                </div>
+                <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                  <dt class="text-xs font-medium text-gray-600 dark:text-gray-300">Labs</dt>
+                  <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white" data-browse-stat="labs" x-text="labsHere().length"></dd>
+                </div>
+              </dl>
+              <div class="flex items-center gap-3 mt-4">
+                <div class="flex-1 h-2 bg-gray-200 rounded-full dark:bg-gray-700" role="img" :aria-label="Math.round(100 * scopeCount('live') / Math.max(1, scopeCount('all'))) + '% of these entries are live'" data-browse-progress>
+                  <div class="h-2 rounded-full bg-primary-700 dark:bg-primary-500" :style="'width:' + Math.round(100 * scopeCount('live') / Math.max(1, scopeCount('all'))) + '%'"></div>
+                </div>
+                <span class="font-mono text-xs text-gray-600 dark:text-gray-300" x-text="Math.round(100 * scopeCount('live') / Math.max(1, scopeCount('all'))) + '% live'"></span>
+              </div>
             </div>
 
             <!-- Shelves below this node: chips that scroll sideways on a phone -->
-            <div x-show="shelves().length" class="flex gap-2 pb-2 mb-4 -mx-4 overflow-x-auto px-4 snap-x" role="list" aria-label="Shelves">
+            <div x-show="shelves().length" class="flex gap-2 pb-2 mb-4 -mx-4 overflow-x-auto px-4 snap-x sm:flex-wrap sm:mx-0 sm:px-0 sm:overflow-visible" role="list" aria-label="Shelves" data-browse-shelves>
               <template x-for="s in shelves()" :key="'chip-' + s.key">
                 <a role="listitem" :href="'#/c/' + s.key" class="snap-start shrink-0 inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white">
                   <span x-text="s.title"></span>
@@ -774,71 +818,102 @@
               </template>
             </div>
 
-            <!-- Labs that compare entries of this node -->
-            <div x-show="labsHere().length" class="grid grid-cols-1 gap-4 mb-6 md:grid-cols-2">
+            <!-- Labs that compare entries of this node: one spans the row, more share it -->
+            <div x-show="labsHere().length" class="grid grid-cols-1 gap-4 mb-4" :class="labsHere().length > 1 ? 'md:grid-cols-2' : ''" data-browse-labs>
               <template x-for="l in labsHere()" :key="'labcard-' + l.id">
-                <a :href="'#/lab/' + l.id" class="flex items-start gap-4 p-4 bg-white rounded-lg shadow hover:shadow-lg sm:p-6 dark:bg-gray-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800">
-                  <span class="flex items-center justify-center w-10 h-10 rounded-full shrink-0 bg-primary-100 dark:bg-primary-900">
-                    <svg class="w-5 h-5 text-primary-700 dark:text-primary-300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
+                <a :href="'#/lab/' + l.id" data-browse-labcard class="flex flex-col gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex-row sm:items-center hover:shadow-md sm:p-5 dark:bg-gray-800 dark:border-gray-700 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800">
+                  <span class="flex items-center justify-center w-12 h-12 rounded-lg shrink-0 bg-primary-100 dark:bg-primary-900">
+                    <svg class="w-6 h-6 text-primary-700 dark:text-primary-300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
                   </span>
-                  <span>
+                  <span class="flex-1 min-w-0">
                     <span class="block mb-1 text-lg font-bold text-gray-900 dark:text-white" x-text="l.title"></span>
-                    <span class="block text-sm text-gray-500 dark:text-gray-400" x-text="l.summary"></span>
-                    <span class="block mt-2 text-xs font-medium text-primary-700 dark:text-primary-400" x-text="l.entries.length + ' algorithms compared'"></span>
+                    <span class="block text-sm text-gray-600 dark:text-gray-300" x-text="l.summary"></span>
+                  </span>
+                  <span class="inline-flex items-center self-start px-3 py-2 text-sm font-medium rounded-lg shrink-0 sm:self-center text-primary-700 bg-primary-50 dark:bg-gray-700 dark:text-primary-300">
+                    <span x-text="'Open, ' + l.entries.length + ' compared'"></span>
+                    <svg class="w-3.5 h-3.5 ml-2 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 14 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"></path></svg>
                   </span>
                 </a>
               </template>
             </div>
 
-            <!-- Toolbar: count, search on phones, status filter -->
-            <div class="items-end justify-between gap-4 mb-4 sm:flex">
-              <p class="text-sm text-gray-500 dark:text-gray-400" aria-live="polite">Showing <span x-text="shown().length"></span> of <span x-text="scopeCount('all')"></span><span x-show="query.trim()">, matching “<span x-text="query.trim()"></span>”</span></p>
-              <div class="flex flex-col gap-3 mt-3 sm:mt-0 sm:items-end">
+            <!-- Toolbar, adapted from the Pro table header: count, search on phones, status, pictures or running -->
+            <div class="flex flex-col gap-3 p-3 mb-4 bg-white rounded-lg shadow sm:flex-row sm:items-center sm:justify-between sm:p-4 dark:bg-gray-800" data-browse-toolbar>
+              <p class="text-sm text-gray-600 dark:text-gray-300" aria-live="polite">Showing <span class="font-semibold text-gray-900 dark:text-white" x-text="shown().length"></span> of <span class="font-semibold text-gray-900 dark:text-white" x-text="scopeCount('all')"></span><span x-show="query.trim()">, matching “<span x-text="query.trim()"></span>”</span></p>
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div class="w-full md:hidden sm:w-64">
                   <label for="browse-search" class="sr-only">Search the catalogue</label>
                   <input type="search" id="browse-search" x-model="query" @input="onSearch()" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" placeholder="Search, e.g. heap, Dijkstra">
                 </div>
-                <!-- A facet's cards as pictures, or each running its plate live (src/core/wall.ts) -->
-                <div x-show="facetId" class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Show the plates as">
-                  <a :href="facetHref(false)" data-wall-toggle="pictures" :aria-current="!wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-gray-200 rounded-s-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="!wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Pictures</a>
-                  <a :href="facetHref(true)" data-wall-toggle="running" :aria-current="wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-l-0 border-gray-200 rounded-e-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">All running</a>
+                <!-- The cards as pictures, or each running its plate live (src/core/wall.ts) -->
+                <div x-show="(nodeKey || facetId) && scopeCount('live')" class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Show the plates as">
+                  <a :href="browseHref(false)" data-wall-toggle="pictures" :aria-current="!wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-gray-200 rounded-s-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="!wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Pictures</a>
+                  <a :href="browseHref(true)" data-wall-toggle="running" :aria-current="wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-l-0 border-gray-200 rounded-e-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">All running</a>
                 </div>
                 <div class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Filter by status">
                   <template x-for="(s, i) in ['all', 'live', 'planned']" :key="s">
-                    <button type="button" @click="status = s; $nextTick(() => observeThumbs())" :aria-pressed="status === s" class="grow px-3 py-2 text-sm font-medium border border-gray-200 sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="[status === s ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300', i === 0 ? 'rounded-s-lg' : '', i === 2 ? 'rounded-e-lg' : '', i ? 'border-l-0' : '']" x-text="(s === 'all' ? 'All' : s === 'live' ? 'Live' : 'Planned') + ' · ' + scopeCount(s)"></button>
+                    <button type="button" @click="status = s; $nextTick(() => observeThumbs())" :aria-pressed="status === s" :disabled="s !== 'all' && status !== s && !scopeCount(s)" class="grow px-3 py-2 text-sm font-medium border border-gray-200 sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-white disabled:hover:text-gray-500 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700 dark:disabled:text-gray-400 dark:disabled:hover:bg-gray-800" :class="[status === s ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300', i === 0 ? 'rounded-s-lg' : '', i === 2 ? 'rounded-e-lg' : '', i ? 'border-l-0' : '']" x-text="(s === 'all' ? 'All' : s === 'live' ? 'Live' : 'Planned') + ' · ' + scopeCount(s)"></button>
                   </template>
                 </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <!-- The cards: the landing's wing card (ADR 0029) per entry; a live card's picture is its
+                 plate's thumbnail and runs the plate on pointer, focus, Space or Run -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" x-data="wingGallery" data-browse-grid>
               <template x-for="e in shown()" :key="e.id">
                 <div class="flex flex-col min-w-0 gap-1">
-                <a :href="'#/p/' + e.id" :data-gallery-card="e.id" class="flex flex-col flex-1 overflow-hidden transition rounded-lg group focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800" :class="e.status === 'live' ? 'bg-white shadow hover:shadow-lg dark:bg-gray-800' : 'bg-gray-50 border-2 border-dashed border-gray-300 hover:border-primary-500 dark:bg-gray-900 dark:border-gray-600'">
-                  <div class="relative overflow-hidden aspect-[8/5]" :class="e.status === 'live' ? 'bg-gray-100 dark:bg-gray-950' : ''" :data-thumb="e.status === 'live' ? e.id : null">
-                    <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
-                    <div x-show="!thumbs[e.id]" class="flex flex-col items-center justify-center w-full h-full gap-1 p-4 text-center">
-                      <span x-show="e.status === 'live'" class="font-mono text-xs text-gray-600 dark:text-gray-400" x-text="wallOn ? 'starting…' : 'rendering…'"></span>
-                      <template x-if="e.status === 'planned'">
-                        <span class="font-mono text-xs text-gray-600 dark:text-gray-400" x-text="e.engine === 'custom' ? 'bespoke plate' : e.engine + ' engine'"></span>
-                      </template>
-                    </div>
-                    <template x-if="wallOn && e.status === 'live'">
-                      <div class="absolute inset-0 pointer-events-none" :data-live="e.id"></div>
+                  <article :data-gallery-card="e.id" :data-wing-card="e.status === 'live' && !wallOn ? e.id : null" class="flex flex-col flex-1 overflow-hidden transition rounded-lg" :class="e.status === 'live' ? 'bg-white border border-gray-200 shadow-sm hover:shadow-md dark:bg-gray-800 dark:border-gray-700' : 'bg-gray-50 border-2 border-dashed border-gray-300 dark:bg-gray-900 dark:border-gray-600'">
+                    <template x-if="e.status === 'live'">
+                      <div class="relative overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-950">
+                        <span x-show="!thumbs[e.id]" class="absolute inset-0 flex items-center justify-center font-mono text-xs text-gray-600 dark:text-gray-400" x-text="wallOn ? 'starting…' : 'rendering…'"></span>
+                        <a :href="'#/p/' + e.id" :data-wing-peek="wallOn ? null : e.id" :data-thumb="e.id" :aria-label="'Open ' + e.title + (wallOn ? '' : '. Space runs it here, arrow keys move between cards.')" class="absolute inset-0 block focus:outline-none focus:ring-4 focus:ring-inset focus:ring-primary-300 dark:focus:ring-primary-800">
+                          <span data-wing-surface class="absolute inset-0 block">
+                            <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full">
+                          </span>
+                        </a>
+                        <template x-if="wallOn">
+                          <div class="absolute inset-0 pointer-events-none" :data-live="e.id"></div>
+                        </template>
+                        <span x-show="wallOn && wallStats[e.id]" class="absolute bottom-2 inset-x-2 px-2 py-0.5 font-mono text-xs truncate rounded-md pointer-events-none bg-gray-900/75 text-white backdrop-blur" :data-wall-stat="e.id" x-text="wallStats[e.id]"></span>
+                        <span class="absolute top-3 left-3 px-2 py-0.5 font-mono text-xs font-medium rounded-md pointer-events-none plate-no bg-gray-900/70 text-white backdrop-blur" x-text="'PL. ' + e.no"></span>
+                      </div>
                     </template>
-                    <span x-show="wallOn && wallStats[e.id]" class="absolute bottom-2 inset-x-2 px-2 py-0.5 font-mono text-xs truncate rounded-md bg-gray-900/75 text-white backdrop-blur" :data-wall-stat="e.id" x-text="wallStats[e.id]"></span>
-                    <span class="absolute top-3 left-3 px-2 py-0.5 font-mono text-xs font-medium rounded-md plate-no bg-gray-900/70 text-white backdrop-blur" x-text="'PL. ' + e.no"></span>
-                    <span x-show="e.status === 'planned'" class="absolute top-3 right-3 bg-gray-200 text-gray-800 text-xs font-semibold px-2 py-0.5 rounded-md dark:bg-gray-700 dark:text-gray-200">Planned</span>
-                  </div>
-                  <div class="flex flex-col flex-1 p-4 sm:p-5">
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                      <span class="text-xs font-medium tracking-wide uppercase truncate text-primary-700 dark:text-primary-500" x-text="shelfOf(e) ? shelfOf(e).title : ''"></span>
+                    <template x-if="e.status !== 'live'">
+                      <div class="relative flex flex-col items-center justify-center gap-1 p-4 text-center aspect-[8/5] border-b border-dashed border-gray-300 dark:border-gray-600">
+                        <span class="font-mono text-xs text-gray-600 dark:text-gray-400" x-text="e.engine === 'custom' ? 'bespoke plate' : e.engine + ' engine'"></span>
+                        <span class="absolute top-3 left-3 px-2 py-0.5 font-mono text-xs font-medium rounded-md plate-no bg-gray-900/70 text-white" x-text="'PL. ' + e.no"></span>
+                        <span class="absolute top-3 right-3 bg-gray-200 text-gray-800 text-xs font-semibold px-2 py-0.5 rounded-md dark:bg-gray-700 dark:text-gray-200">Planned</span>
+                      </div>
+                    </template>
+                    <div class="flex flex-col flex-1 min-w-0 p-4">
+                      <p x-show="showShelf(e)" class="mb-1 text-xs font-semibold tracking-wide uppercase truncate text-primary-700 dark:text-primary-400" x-text="showShelf(e) ? shelfOf(e).title : ''"></p>
+                      <h3 class="mb-1 text-lg font-bold leading-tight text-gray-900 dark:text-white">
+                        <a :href="'#/p/' + e.id" class="rounded hover:underline focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800" x-text="e.title"></a>
+                      </h3>
+                      <p class="mb-3 text-sm text-gray-600 line-clamp-3 dark:text-gray-300" :title="e.summary" x-text="e.summary"></p>
+                      <ul x-show="e.complexity" class="flex flex-wrap gap-1.5 mb-3" aria-label="Complexity" data-complexity>
+                        <template x-for="(b, i) in badges(e)" :key="i">
+                          <li :data-case="b.case" class="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-md" :class="badgeClass(b.case)"><span x-show="b.label" class="font-medium" x-text="b.label"></span><span class="font-mono" x-text="b.bound"></span></li>
+                        </template>
+                      </ul>
+                      <p x-show="e.status === 'live' && !wallOn" class="mb-3 font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
+                      <div class="flex flex-wrap items-center gap-2 mt-auto">
+                        <template x-if="e.status === 'live' && !wallOn">
+                          <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + e.title"></span></button>
+                        </template>
+                        <template x-if="e.status === 'live'">
+                          <a :href="'#/p/' + e.id" data-card-open class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Open<span class="sr-only" x-text="' ' + e.title"></span></a>
+                        </template>
+                        <template x-if="labsOf(e.id).length">
+                          <a :href="'#/lab/' + labsOf(e.id)[0].id" data-card-lab class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400">In the lab<span class="sr-only" x-text="' ' + labsOf(e.id)[0].title"></span></a>
+                        </template>
+                        <template x-if="e.status !== 'live'">
+                          <a :href="'#/p/' + e.id" class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400">Read the entry<span class="sr-only" x-text="' ' + e.title"></span></a>
+                        </template>
+                      </div>
                     </div>
-                    <h3 class="mb-2 text-lg font-bold leading-tight text-gray-900 dark:text-white" x-text="e.title"></h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400" x-text="e.summary"></p>
-                    <p x-show="e.complexity" class="mt-3 font-mono text-xs text-gray-500 dark:text-gray-400" x-text="e.complexity"></p>
-                  </div>
-                </a>
+                  </article>
                   <!-- on a served-tools facet's page (#/try-mcp) each card also links its MCP tool -->
                   <template x-for="t in memberTools(e.id)" :key="t.name">
                         <a :href="t.href" :data-facet-tool="t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="inline-flex items-center min-w-0 gap-1 px-2 min-h-6 font-mono text-sm font-medium rounded-md text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-300 dark:text-primary-500 dark:focus:ring-primary-800"><span class="shrink-0">MCP</span><span class="sr-only"> tool </span><span class="truncate" x-text="t.name"></span></a>
@@ -848,7 +923,7 @@
             </div>
             <div x-show="shown().length === 0" x-cloak class="p-8 mt-4 text-center bg-white rounded-lg shadow dark:bg-gray-800">
               <h2 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Nothing here matches</h2>
-              <p class="mb-4 text-gray-500 dark:text-gray-400">Search looks in titles, summaries, tags and shelf names, with accents and case ignored.</p>
+              <p class="mb-4 text-gray-600 dark:text-gray-300">Search looks in titles, summaries, tags and shelf names, with accents and case ignored.</p>
               <button type="button" @click="query = ''; status = 'all'" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">Clear the filters</button>
             </div>
           </div>
