@@ -23,6 +23,10 @@ cinerama of ADR 0023 for exactly these reasons).
   strip is not used.
 - A live plate on a card starts on pointer, focus or Run, runs on that card only and stops when the
   reader leaves; under `prefers-reduced-motion` it mounts paused.
+- The hero's plate (`data-hero-stage`, the fullest wings from `heroCards` in
+  `src/landing/wings.ts`) follows the same card pattern: its picture until the reader acts, then
+  Run. One plate runs on the whole page, so a gallery card that starts stops the hero's
+  (`src/ui/wing-gallery.ts`), and picking another wing stops it.
 - Targets are at least 24 by 24 CSS px (WCAG 2.5.8); no content is clipped by an ellipsis on a phone.
 - A full view is a modal `<dialog>` that Escape closes, and its state is in the address.
 

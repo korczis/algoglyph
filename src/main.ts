@@ -25,7 +25,7 @@ import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
 import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
-import { wingCards } from './landing/wings';
+import { heroCards, wingCards } from './landing/wings';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
@@ -52,6 +52,7 @@ const FACTS = facts(CATALOGUE);
 const LIVE = ENTRIES.filter((e) => e.status === 'live');
 // the home page's wing gallery: every wing, with its featured plate (src/landing/wings.ts)
 const WING_CARDS = wingCards(ENTRIES, roots(), codeDocs.tools);
+const HERO_CARDS = heroCards(WING_CARDS);
 // p5 and the stage load with the first plate or thumbnail, not with the catalogue pages
 const stageModule = () => import('./core/stage');
 // the running wall (#/<facet>?view=running) loads with its first visit, p5 and the stage with it
@@ -317,6 +318,8 @@ let wall: Wall | null = null;
 let wallToken = 0;
 // the wing gallery's live card and the wing's full view (ADR 0029); never proxied
 let wingGallery: WingGallery | null = null;
+// the hero's own gallery of one card (index.html data-hero-stage): the plate the reader picks
+let heroGallery: WingGallery | null = null;
 let wingViewer: WingViewer | null = null;
 
 /** Open the full view on a wing (#/?wing=<key>), or close it when the route has none. */
@@ -461,6 +464,16 @@ Alpine.data('app', () => ({
   // the landing (src/landing): the wing gallery's cards, the demo's real tool call and answer, the
   // proof's derived numbers, the live demo the hero opens
   wingCards: WING_CARDS,
+  /** The hero's plates (src/landing/wings.ts heroCards) and the one it shows. */
+  heroCards: HERO_CARDS,
+  heroKey: HERO_CARDS[0]?.key ?? '',
+  /** Show another wing's plate in the hero: the running one stops, the new picture is drawn. */
+  pickHero(key: string) {
+    if (key === this.heroKey) return;
+    heroGallery?.idle();
+    this.heroKey = key;
+    this.$nextTick(() => this.observeThumbs());
+  },
   /** #/collection: the whole collection's gallery, without the home page around it. */
   collection: false,
   demo: demo(),
@@ -1289,6 +1302,7 @@ Alpine.data('app', () => ({
     if (this.view !== 'browse') void this.mount();
     wall?.restart();
     wingGallery?.restart();
+    heroGallery?.restart();
     wingViewer?.restart();
     void this.drawChart();
     this.thumbs = {};
@@ -1447,6 +1461,18 @@ declare global {
 
 // the landing's wing gallery (src/ui/wing-gallery.ts, ADR 0029): the instance lives in this
 // closure and in `wingGallery`, never in Alpine's reactive data
+Alpine.data('heroStage', () => ({
+  init(this: { $el: HTMLElement }) {
+    heroGallery = new WingGallery(this.$el, {
+      load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, theme: currentTheme, reducedMotion,
+    });
+  },
+  destroy() {
+    heroGallery?.close();
+    heroGallery = null;
+  },
+}));
+
 Alpine.data('wingGallery', () => ({
   init(this: { $el: HTMLElement }) {
     wingGallery = new WingGallery(this.$el, {
