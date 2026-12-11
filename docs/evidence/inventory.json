@@ -45,9 +45,9 @@
           "n/a": 0
         },
         "lean": {
-          "real": 20,
+          "real": 21,
           "partial": 2,
-          "missing": 17,
+          "missing": 16,
           "n/a": 0
         },
         "tests": {
@@ -2525,7 +2525,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
