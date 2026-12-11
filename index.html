@@ -660,7 +660,7 @@
                     </a>
                       <!-- a served-tools facet links each member's MCP tool beside its plate (catalogue/facets.yaml) -->
                       <template x-for="t in memberTools(e.id, f)" :key="t.name">
-                        <a :href="t.href" :data-facet-tool="t.name" :aria-label="'MCP tool ' + t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="inline-flex items-center min-w-0 gap-1 px-2 min-h-6 font-mono text-xs font-medium rounded-md text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-300 dark:text-primary-500 dark:focus:ring-primary-800"><span class="shrink-0">MCP</span><span class="truncate" x-text="t.name"></span></a>
+                        <a :href="t.href" :data-facet-tool="t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="inline-flex items-center min-w-0 gap-1 px-2 min-h-6 font-mono text-xs font-medium rounded-md text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-300 dark:text-primary-500 dark:focus:ring-primary-800"><span class="shrink-0">MCP</span><span class="sr-only"> tool </span><span class="truncate" x-text="t.name"></span></a>
                       </template>
                     </div>
                   </template>
@@ -833,7 +833,7 @@
                 </a>
                   <!-- on a served-tools facet's page (#/try-mcp) each card also links its MCP tool -->
                   <template x-for="t in memberTools(e.id)" :key="t.name">
-                        <a :href="t.href" :data-facet-tool="t.name" :aria-label="'MCP tool ' + t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="inline-flex items-center min-w-0 gap-1 px-2 min-h-6 font-mono text-sm font-medium rounded-md text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-300 dark:text-primary-500 dark:focus:ring-primary-800"><span class="shrink-0">MCP</span><span class="truncate" x-text="t.name"></span></a>
+                        <a :href="t.href" :data-facet-tool="t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="inline-flex items-center min-w-0 gap-1 px-2 min-h-6 font-mono text-sm font-medium rounded-md text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-300 dark:text-primary-500 dark:focus:ring-primary-800"><span class="shrink-0">MCP</span><span class="sr-only"> tool </span><span class="truncate" x-text="t.name"></span></a>
                       </template>
                 </div>
               </template>
