@@ -22,6 +22,9 @@ export interface WingGalleryDeps {
 
 const PEEK = '[data-wing-peek]';
 
+/** The gallery whose card runs now: one stage on the whole page (the hero's and the wings'). */
+let running: WingGallery | null = null;
+
 /** The columns of a grid: the cards that share the first card's row. */
 export function columnsOf(tops: number[]): number {
   return Math.max(1, tops.filter((t) => Math.abs(t - (tops[0] ?? 0)) < 2).length);
@@ -79,6 +82,12 @@ export class WingGallery {
     return this.live?.peek.dataset.wingPeek ?? '';
   }
 
+  /** Stop the running card, if any: the reader picked another plate for this gallery. */
+  idle(): void {
+    this.token++;
+    this.stop();
+  }
+
   /** The theme changed: the running card mounts again in it. */
   restart(): void {
     const l = this.live;
@@ -119,6 +128,8 @@ export class WingGallery {
     const id = peek.dataset.wingPeek ?? '';
     const token = ++this.token;
     this.stop();
+    if (running && running !== this) running.idle();
+    running = this;
     const [plate, { Stage }] = await Promise.all([this.deps.load(id), import('../core/stage')]);
     const surface = peek.querySelector<HTMLElement>('[data-wing-surface]');
     if (token !== this.token || this.closed || !plate || !surface || !peek.isConnected) return;
@@ -144,6 +155,7 @@ export class WingGallery {
     const l = this.live;
     if (!l) return;
     this.live = null;
+    if (running === this) running = null;
     l.stage.destroy();
     l.host.remove();
     this.paint(l.peek, '');

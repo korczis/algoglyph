@@ -16,7 +16,7 @@ import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from '../../src/mcp-ro
 import { REPO } from '../../src/landing/proof.ts';
 import { chainFacts } from './chain-facts.mjs';
 
-import { auditWingGallery } from './audit-wing-gallery.mjs';
+import { auditHero, auditWingGallery } from './audit-wing-gallery.mjs';
 
 /** A value printed as serde_json prints a `Value`: compact, every object's keys in byte order. */
 function serde(v) {
@@ -70,6 +70,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     // the wing gallery: every wing at once, nothing moving unprompted, keys, pointer, full view
     // (scripts/lib/audit-wing-gallery.mjs)
     const n = await auditWingGallery({ p, model, where: `${where} wing gallery`, fail, axe, overflow, base });
+    await auditHero({ p, model, where: `${where} hero plate`, fail });
     await p.waitForSelector('[data-landing-result] summary');
     if (shots) await p.locator('[data-landing-wings]').screenshot({ path: `${shots}/wings-${theme}-${width}.png` });
 
@@ -131,6 +132,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
   try {
     await q.goto(base);
     await auditWingGallery({ p: q, model, where: `${where} reduced motion`, fail, axe, overflow, base, reduced: true });
+    await auditHero({ p: q, model, where: `${where} reduced motion hero`, fail, reduced: true });
   } catch (e) {
     fail(where, `reduced motion stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
   }

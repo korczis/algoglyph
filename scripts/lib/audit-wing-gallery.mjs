@@ -42,11 +42,71 @@ async function animating(p, key, tries = 8, gap = 900) {
 const waitState = (p, key, want, timeout = 120000) => p.waitForFunction(([k, w]) => document.querySelector(`[data-wing-card="${k}"]`)?.getAttribute('data-live') === w
   && (w === '' || document.querySelector(`[data-wing-card="${k}"] [data-wing-live] canvas`)), [key, want], { timeout }).then(() => true, () => false);
 
+/**
+ * The hero's plate (index.html data-hero-stage, src/landing/wings.ts heroCards): it offers the
+ * fullest wings that have a plate, most live first, and shows the first; its picture is drawn and
+ * nothing moves before the reader acts; Run runs it (pausing again on a second press), and a
+ * gallery card that starts stops it, so one plate runs on the page; picking another wing shows
+ * that wing's plate, stopped. Under reduced motion pointing at it mounts it paused.
+ */
+export async function auditHero({ p, model, where, fail, reduced = false }) {
+  const want = derive(model).map((w, i) => ({ ...w, i })).filter((w) => w.live)
+    .sort((a, b) => b.live - a.live || a.i - b.i).slice(0, 4);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.waitForSelector('[data-hero-stage] [data-wing-peek]', { timeout: 60000 });
+  const picks = await p.locator('[data-hero-pick]').evaluateAll((els) => els.map((el) => el.getAttribute('data-hero-pick')));
+  if (picks.join() !== want.map((w) => w.key).join()) fail(where, `the hero offers ${picks.join()}, not the fullest wings ${want.map((w) => w.key).join()}`);
+  const shown = await p.getAttribute('[data-hero-stage] [data-wing-card]', 'data-hero-wing');
+  const peek = await p.getAttribute('[data-hero-stage] [data-wing-peek]', 'data-wing-peek');
+  if (shown !== want[0]?.key || !want[0]?.ids.has(peek)) fail(where, `the hero shows ${shown} (${peek}), not a live plate of ${want[0]?.key}`);
+  if ((await p.getAttribute('[data-hero-stage] [data-hero-open]', 'href')) !== `#/p/${peek}`) fail(where, 'the hero\'s Open does not lead to its plate');
+  await p.waitForFunction(() => /^(blob|data):/.test(document.querySelector('[data-hero-stage] img')?.getAttribute('src') ?? ''), null, { timeout: 120000 })
+    .catch(() => fail(where, 'the hero never drew its plate\'s picture'));
+  await p.mouse.move(3, 3);
+  if ((await p.locator('[data-hero-stage] canvas').count()) || (await p.getAttribute('[data-hero-stage] [data-wing-card]', 'data-live'))) fail(where, 'the hero moves before the reader acts');
+
+  if (reduced) {
+    await p.locator('[data-hero-stage] [data-wing-peek]').hover();
+    if (!(await waitState(p, 'hero', 'paused'))) fail(where, 'pointing at the hero under reduced motion did not mount its plate paused');
+    await p.mouse.move(3, 3);
+    if (!(await waitState(p, 'hero', '', 30000))) fail(where, 'leaving the hero left its plate mounted');
+    return;
+  }
+  await p.click('[data-hero-stage] [data-wing-run]');
+  if (!(await waitState(p, 'hero', 'running'))) fail(where, 'Run did not run the hero\'s plate');
+  const still = await animating(p, 'hero');
+  if (still) fail(where, still);
+  if ((await p.textContent('[data-hero-stage] [data-wing-run-label]')) !== 'Pause') fail(where, 'the hero\'s Run button does not offer Pause while it runs');
+  await p.click('[data-hero-stage] [data-wing-run]');
+  if (!(await waitState(p, 'hero', 'paused'))) fail(where, 'a second press of Run did not pause the hero');
+  await p.click('[data-hero-stage] [data-wing-run]');
+  // one plate on the page: a gallery card that starts stops the hero's
+  const card = derive(model).find((w) => w.live);
+  await p.locator(`[data-wing-card="${card.key}"] [data-wing-run]`).click();
+  if (!(await waitState(p, card.key, 'running'))) fail(where, `Run did not run the ${card.key} card`);
+  if (!(await waitState(p, 'hero', '', 30000))) fail(where, 'a gallery card started while the hero\'s plate kept running');
+  await p.locator(`[data-wing-card="${card.key}"] [data-wing-run]`).click();
+  await p.evaluate(() => window.scrollTo(0, 0));
+  // another wing: its own plate, stopped, and its picture drawn
+  if (want[1]) {
+    await p.click('[data-hero-stage] [data-wing-run]');
+    await waitState(p, 'hero', 'running');
+    await p.click(`[data-hero-pick="${want[1].key}"]`);
+    await p.waitForFunction((k) => document.querySelector('[data-hero-stage] [data-wing-card]')?.getAttribute('data-hero-wing') === k, want[1].key, { timeout: 30000 })
+      .catch(() => fail(where, `picking ${want[1].key} did not show that wing in the hero`));
+    const next = await p.getAttribute('[data-hero-stage] [data-wing-peek]', 'data-wing-peek');
+    if (!want[1].ids.has(next)) fail(where, `the hero shows ${next}, not a live plate of ${want[1].key}`);
+    if ((await p.getAttribute(`[data-hero-pick="${want[1].key}"]`, 'aria-pressed')) !== 'true') fail(where, 'the picked wing\'s chip does not say it is pressed');
+    if (await p.evaluate(() => document.querySelectorAll('[data-wing-live] canvas').length)) fail(where, 'a plate still runs after another wing was picked');
+    await p.click(`[data-hero-pick="${want[0].key}"]`);
+  }
+}
+
 /** Judge the gallery on the home page of `p`; returns the number of wings checked. */
 export async function auditWingGallery({ p, model, where, fail, axe, overflow, base, reduced = false }) {
   const wings = derive(model);
   await p.waitForSelector('[data-wing-gallery] [data-wing-card]', { timeout: 60000 });
-  const cards = p.locator('[data-wing-card]');
+  const cards = p.locator('[data-wing-gallery] [data-wing-card]');
   if ((await cards.count()) !== wings.length) fail(where, `${await cards.count()} wing cards for ${wings.length} wings`);
 
   // every wing at once: visible, inside the viewport's width, linking where it says
@@ -85,7 +145,7 @@ export async function auditWingGallery({ p, model, where, fail, axe, overflow, b
   await p.mouse.move(3, 3);
   await p.waitForTimeout(2500);
   const moving = await p.evaluate(() => ({
-    canvases: document.querySelectorAll('[data-wing-gallery] canvas').length,
+    canvases: document.querySelectorAll('[data-wing-gallery] canvas, [data-hero-stage] canvas').length,
     live: [...document.querySelectorAll('[data-wing-card]')].filter((c) => c.getAttribute('data-live')).length,
     carousel: document.querySelectorAll('[data-carousel-play], [data-carousel-step], [aria-roledescription="carousel"]').length,
   }));
