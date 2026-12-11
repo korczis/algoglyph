@@ -14,6 +14,7 @@ import { rhaiDriver } from '../ide/model';
 import { renderMarkdown, type Rendered, type RenderOptions } from '../ide/markdown';
 import type { Lang, Provenance } from '../ide/sources';
 import { workerClient, type LabClient } from '../livebook/client';
+import { mountJsonView, type JsonView } from './json-view';
 import {
   BADGE, checkKey, codeBlockHtml, codeLinesHtml, HELP, History, LANG_LABEL, nextTheme, outcomeLine, parseCommand,
   parseShellState, PROVENANCE, shellStateString, type BlockOptions, type RunOutcome, type ShellLink, type ShellState,
@@ -186,6 +187,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   const defaults: ShellState = { tab: opts.tab ?? (opts.runner ? TERMINAL : tabs[0] ?? ''), theme: opts.theme ?? 'auto', max: false };
   let st = parseShellState(opts.state, defaults, tabs);
   const texts = new Map<string, string>();
+  const jsonViews = new Map<string, JsonView>();
   const history = new History();
   const uid = `shell-${opts.id}-${Math.random().toString(36).slice(2, 8)}`;
   let lastInput: unknown;
@@ -256,6 +258,11 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
       art.innerHTML = renderDoc(text, f.render).html;
       enhanceBlocks(art);
       content.append(art);
+    } else if (f.lang === 'json') {
+      // a JSON file is the JSON view: Compact, Pretty or Tree, its paths, Maximize
+      content.className = 'flex flex-col flex-1 min-h-0 p-1';
+      jsonViews.get(f.id)?.destroy();
+      jsonViews.set(f.id, mountJsonView(content, { text, title: f.path ?? f.label, fill: true, attrs: { 'data-shell-json': f.id, ...(f.attrs ?? {}) } }));
     } else {
       const pre = h('pre', { class: 'ag-shell-code ag-shell-file', tabindex: 0, 'data-code-lang': f.lang, 'data-shell-numbers': '', 'aria-label': f.path ?? f.label, ...(f.attrs ?? {}) });
       pre.append(h('code'));
@@ -307,10 +314,10 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     box.append(h('span', { class: `${BADGE} ${tone}`, 'data-shell-outcome': '' }, outcomeLine(o)));
     if (o.prints?.length) box.append(h('pre', { class: 'ag-shell-code ag-shell-out', tabindex: 0, 'data-shell-prints': '', 'aria-label': 'Printed' }, o.prints.join('\n')));
     if (o.ok) {
-      const pre = h('pre', { class: 'ag-shell-code ag-shell-out', tabindex: 0, 'data-shell-output': '', 'data-json': JSON.stringify(o.output) ?? 'null', 'data-check': JSON.stringify(o.check ?? null), 'aria-label': 'Output' });
-      pre.append(h('code'));
-      pre.firstElementChild!.innerHTML = codeLinesHtml(`${JSON.stringify(o.output, null, 2) ?? 'null'}\n`, 'json');
-      box.append(pre);
+      // the output is the JSON view, whole however large, in the reader's mode
+      const out = h('div', { 'data-shell-output': '', 'data-json': JSON.stringify(o.output) ?? 'null', 'data-check': JSON.stringify(o.check ?? null), 'aria-label': 'Output' });
+      mountJsonView(out, { value: o.output, title: 'Output', maxHeight: '16rem' });
+      box.append(out);
     } else {
       box.append(h('div', { class: 'text-red-700 dark:text-red-400 whitespace-pre-wrap break-words', 'data-shell-error': '', 'data-reason': o.error?.reason ?? '' }, o.error?.message ?? 'failed'));
     }
@@ -417,7 +424,8 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   themeBtn.addEventListener('click', () => setTheme(nextTheme(st.theme, pageDark())));
 
   const onKey = (ev: KeyboardEvent) => {
-    if (ev.key !== 'Escape' || !st.max) return;
+    // a maximized JSON view's dialog closes first, the shell staying as it is
+    if (ev.key !== 'Escape' || !st.max || document.querySelector('dialog[open]')) return;
     // capture, on the window: the host's own Escape (leaving the IDE) waits for the next one
     ev.preventDefault();
     ev.stopPropagation();
@@ -478,6 +486,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     exec,
     destroy() {
       window.removeEventListener('keydown', onKey, true);
+      for (const v of jsonViews.values()) v.destroy();
       opts.runner?.close?.();
       root.remove();
     },

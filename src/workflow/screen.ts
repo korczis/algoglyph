@@ -10,6 +10,7 @@ import type { Envelope } from '../core/capability';
 import type { Catalogue, InputSource, Interpretation, Mode, Plan, RunResult, SearchResult } from './api';
 import { createClient, type Client } from './client';
 import { copyText, installCard } from '../mcp/card';
+import { JsonView } from '../ui/json-view';
 import { codeBlock, setCode } from '../ui/shell';
 import {
   activeExample, bindingKey, exportDoc, graphModel, inspect, linkQuery, readQuery, resultView, Tickets,
@@ -60,10 +61,8 @@ export interface ScreenOptions {
 
 export interface Screen { unmount(): void }
 
-const fmtJson = (v: unknown, max = 4000) => {
-  const t = JSON.stringify(v, null, 2) ?? 'null';
-  return t.length > max ? `${t.slice(0, max)}\n… (${t.length - max} more characters)` : t;
-};
+/** A value in the inspector: the JSON view, whole however large (the tree renders it lazily). */
+const jsonOf = (v: unknown, key: string, label: string) => new JsonView({ value: v, title: label, maxHeight: '18rem', attrs: { 'data-wf-inspect': key, 'aria-label': label } }).root;
 
 export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   const client: Client = createClient();
@@ -425,7 +424,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     const kids: (Node | string)[] = [];
     if (id === 'input') {
       kids.push(h('h3', { class: 'text-base font-semibold text-gray-900 dark:text-white' }, 'Input'),
-        codeBlock(fmtJson(plan.input), 'json', { label: 'input', attrs: { 'data-wf-inspect': 'input', 'aria-label': 'Input' } }));
+        jsonOf(plan.input, 'input', 'Input'));
     } else {
       const x = inspect(plan, run, id);
       const step = cat.steps.find((s) => s.id === x.node?.step);
@@ -435,11 +434,11 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
         ...(step?.plate ? [h('a', { href: `#/p/${step.plate}`, class: 'text-sm font-medium underline text-primary-700 hover:no-underline dark:text-primary-400', 'data-wf-plate': step.plate }, 'See it drawn on its plate')] : []),
         h('p', { class: 'mt-2 text-sm text-gray-700 dark:text-gray-300' }, `Preconditions: ${step?.preconditions.join(', ') || 'none'}. Guarantees: ${step?.guarantees.join(', ')}.`),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Parameters'),
-        codeBlock(fmtJson(x.params), 'json', { label: 'parameters', attrs: { 'data-wf-inspect': 'params', 'aria-label': 'Parameters' } }),
+        jsonOf(x.params, 'params', 'Parameters'),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Inputs'),
-        codeBlock(fmtJson(x.inputs), 'json', { label: 'inputs', attrs: { 'data-wf-inspect': 'inputs', 'aria-label': 'Inputs' } }),
+        jsonOf(x.inputs, 'inputs', 'Inputs'),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Outputs'),
-        codeBlock(x.outputs ? fmtJson(x.outputs) : 'Not run yet.', x.outputs ? 'json' : 'text', { label: 'outputs', attrs: { 'data-wf-inspect': 'outputs', 'aria-label': 'Outputs' } }),
+        x.outputs ? jsonOf(x.outputs, 'outputs', 'Outputs') : h('p', { class: MUTED, 'data-wf-inspect': 'outputs' }, 'Not run yet.'),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Why'),
         h('ul', { class: 'text-sm list-disc list-inside text-gray-700 dark:text-gray-300' }, ...x.reasons.map((r) => h('li', {}, r.text))));
     }

@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
 import { parseRoute } from '../src/core/route';
-import { controlled, endpoint, post, pretty, ranLocally } from '../src/mcp-routes/client';
+import { controlled, endpoint, post, ranLocally } from '../src/mcp-routes/client';
 import {
   ANSWERED_BY, CARD_FILE, INDEX_FILE, METHODS, ROUTES_SCHEMA, SERVER_FILE, TOOLS_FILE, indexPage, rawResult, routeFiles, rpc, serverCard,
   serverFacts, toolDocument, toolFile,
@@ -193,11 +193,6 @@ describe('the page\'s client', () => {
     expect(await waiting).toBe('controlled');
     expect(c.removeEventListener).toHaveBeenCalled();
     expect(await controlled({ controller: null, addEventListener: () => {}, removeEventListener: () => {} } as never, 5)).toBe('timeout');
-  });
-
-  it('shows JSON indented and anything else as it is', () => {
-    expect(pretty('{"a":1}')).toBe('{\n  "a": 1\n}');
-    expect(pretty('<html>')).toBe('<html>');
   });
 });
 

@@ -13,7 +13,6 @@
 // 0024): the run panel's terminal is a shell whose prompt runs the edited package too.
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, type CompletionContext } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
-import { json } from '@codemirror/lang-json';
 import { bracketMatching, foldGutter, foldKeymap, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
@@ -30,6 +29,7 @@ import { languageOf } from './languages';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
 import { docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
+import { mountJsonView, type JsonView } from '../ui/json-view';
 import { enhanceBlocks, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
 import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
 
@@ -105,10 +105,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const pathBar = h('div', { class: 'flex flex-wrap items-center gap-2 px-3 py-1.5 text-xs bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'data-ide-pathbar': '' });
   const editorHost = h('div', { class: 'ag-editor ag-ide-editor flex-1 min-h-0 overflow-hidden', 'data-ide-editor': '' });
   const preview = h('article', { class: 'ag-markdown flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-8 bg-white dark:bg-gray-900 hidden', 'data-ide-preview': '', tabindex: 0, 'aria-label': 'Rendered document' });
+  // a JSON file, shown as the JSON view (Compact, Pretty, Tree); Source is the editor over its bytes
+  const jsonPane = h('div', { class: 'flex flex-col flex-1 min-h-0 p-2 bg-white dark:bg-gray-900 hidden', 'data-ide-json': '' });
+  let jsonView: JsonView | null = null;
   const notice = h('div', { class: 'hidden p-3 m-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-ide-error-notice': '' });
   const runPanel = h('section', { class: 'ag-ide-run flex flex-col h-48 lg:h-60 shrink-0 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Run', 'data-ide-run': '' });
   const contractHost = h('div', { class: 'contents', 'data-ide-contract-host': '' });
-  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, tablist, pathBar, notice, editorHost, preview, contractHost, runPanel);
+  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, tablist, pathBar, notice, editorHost, preview, jsonPane, contractHost, runPanel);
   const outlineList = h('ul', { class: 'px-2 pb-2 space-y-0.5 text-xs', 'data-ide-outline': '' });
   const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-gray-700 dark:text-gray-300', 'data-ide-inspector-body': '' });
   const aside = h('aside', { id: 'ide-inspector', class: 'ag-ide-side ag-ide-right flex-col w-72 shrink-0 overflow-y-auto bg-white border-l border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Outline and inspector', 'data-ide-inspector': '' },
@@ -328,8 +331,12 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     renderOutline();
     renderRun();
     const md = t.record?.lang === 'markdown' && st.view === 'preview';
-    editorHost.classList.toggle('hidden', md);
+    const js = t.record?.lang === 'json' && st.view === 'preview';
+    editorHost.classList.toggle('hidden', md || js);
     preview.classList.toggle('hidden', !md);
+    jsonPane.classList.toggle('hidden', !js);
+    jsonView?.destroy();
+    jsonView = js ? mountJsonView(jsonPane, { text: t.text, title: t.path, fill: true }) : null;
     if (md) renderPreview(t);
     if (lang) preview.setAttribute('lang', lang);
     else preview.removeAttribute('lang');
@@ -366,12 +373,12 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const copy = h('button', { type: 'button', class: BTN, 'data-ide-copy-file': '', onclick: () => void copyText(t.text, copy, 'Copy') }, 'Copy');
     const raw = f.url ? h('a', { href: new URL(f.url, base).href, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-raw': '' }, 'Raw') : null;
     const gh = f.url.startsWith('sources/files/') ? h('a', { href: `${REPO}${f.path}`, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-github': '' }, 'GitHub') : null;
-    const toggle = f.lang === 'markdown' ? h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Show the document as' },
+    const toggle = f.lang === 'markdown' || f.lang === 'json' ? h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Show the document as' },
       ...(['preview', 'source'] as const).map((v, i) => h('button', {
         type: 'button', 'data-ide-view': v, 'aria-pressed': String(st.view === v),
         class: `px-2.5 py-1 text-xs font-medium border border-gray-200 dark:border-gray-600 ${i ? 'rounded-e-lg border-l-0' : 'rounded-s-lg'} ${st.view === v ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300'}`,
         onclick: () => { st.view = v; void open(t.path); write(); },
-      }, v === 'preview' ? 'Rendered' : 'Source'))) : null;
+      }, v === 'source' ? 'Source' : f.lang === 'json' ? 'JSON view' : 'Rendered'))) : null;
     pathBar.replaceChildren(...[
       h('span', { class: 'font-mono text-gray-900 break-all dark:text-gray-100', 'data-ide-path': '' }, f.path),
       badge(f.provenance, { 'data-ide-badge': '' }),
@@ -469,7 +476,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   // ---------- the run panel ----------
   const examples: { name: string; input: unknown }[] = [];
   let input = '';
-  let inputView: EditorView | null = null;
+  let inputView: JsonView | null = null;
   const runState = h('span', { class: `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`, 'data-ide-run-status': 'idle' }, 'idle');
   // the terminal: a shell whose prompt runs the package as edited, beside the Run button
   const termHost = h('div', { class: 'min-w-0', 'data-ide-output': '' });
@@ -498,16 +505,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const runBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-ide-run-button': '', onclick: () => void run(), title: 'Run (Ctrl/Cmd-Enter)' }, '▶ Run in the browser');
     const resetBtn = h('button', { type: 'button', class: BTN, 'data-ide-reset': '', onclick: () => resetRhai() }, 'Reset to the repository');
     const exBtns = examples.map((x, i) => h('button', { type: 'button', class: BTN, 'data-ide-example': x.name, onclick: () => setInput(JSON.stringify(x.input), i) }, x.name));
-    const inputHost = h('div', { class: 'ag-editor rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden', 'data-ide-input': '' });
+    // the input is an editable JSON view: Compact and Pretty reformat it, Ctrl/Cmd-Enter runs
+    const inputHost = h('div', { class: 'min-w-0', 'data-ide-input': '' });
     inputView?.destroy();
-    inputView = new EditorView({
-      parent: inputHost,
-      state: EditorState.create({ doc: input, extensions: [json(), syntaxHighlighting(classHighlighter), EditorView.lineWrapping,
-        keymap.of([{ key: 'Mod-Enter', run: () => { void run(); return true; } }, ...defaultKeymap, ...historyKeymap]), history(),
-        EditorView.contentAttributes.of({ 'aria-label': 'Input (JSON)' }),
-        EditorView.updateListener.of((u) => { if (u.docChanged) { input = u.state.doc.toString(); cliLine.textContent = runCommands(opts.id, rhaiPath, input).native; } })] }),
+    inputView = mountJsonView(inputHost, {
+      text: input, editable: true, title: 'Input', maxHeight: '12rem', onRun: () => void run(),
+      onChange: (text) => { input = text; cliLine.textContent = runCommands(opts.id, rhaiPath, input).native; },
     });
-    inputView.scrollDOM.tabIndex = 0;
     const cliLine = h('code', { class: 'block p-2 font-mono text-xs break-all bg-gray-100 rounded-lg dark:bg-gray-900', 'data-ide-cli': '' }, cmds.native);
     const copyCli = h('button', { type: 'button', class: BTN, 'data-ide-copy-cli': '', onclick: () => void copyText(runCommands(opts.id, rhaiPath, input).native, copyCli, 'Copy command') }, 'Copy command');
     const copyScript = h('button', { type: 'button', class: BTN, 'data-ide-copy-script': '', onclick: () => void copyText(`${active!.text}\n${rhaiDriver(hasCheck)}`, copyScript, 'Copy script') }, 'Copy script');
@@ -543,7 +547,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   let hasCheck = true;
   function setInput(text: string, at = -1) {
     input = text;
-    if (inputView) inputView.dispatch({ changes: { from: 0, to: inputView.state.doc.length, insert: text } });
+    inputView?.setText(text);
     for (const b of runPanel.querySelectorAll<HTMLElement>('[data-ide-example]')) b.setAttribute('aria-pressed', String(examples[at]?.name === b.dataset.ideExample));
   }
   function resetRhai() {
@@ -711,6 +715,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       contract?.destroy();
       lab?.close();
       inputView?.destroy();
+      jsonView?.destroy();
       view.destroy();
       host.replaceChildren();
       document.documentElement.classList.toggle('dark', wasDark);
