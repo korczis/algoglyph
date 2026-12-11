@@ -157,7 +157,9 @@ outside the browser uses the line above. [Call a tool live](https://korczis.gith
 The catalogue, one Markdown file per algorithm under `catalogue/entries/`, is the only
 description of the collection: its taxonomy (`catalogue/taxonomy.yaml`) orders the wings and
 shelves below and numbers the plates. Live plates show their preview; planned ones are listed
-under each wing. Each title opens the entry on the live site.
+under each wing. Each title opens the entry on the live site. On the site, every wing and shelf
+page lists its plates as cards that run live under the pointer or on Run, with their complexity
+as badges, and its **Run all** (`#/c/<path>?view=running`) runs every card at once.
 
 Sections across the wings gather the plates that share a tag, whatever wing they sit in, at
 their own address on the site (`catalogue/facets.yaml`; a facet that names a drawing mode also

@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 161,
+     "n": 162,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",

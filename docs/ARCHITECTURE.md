@@ -342,6 +342,17 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
   and End move between cards, Space runs or pauses it, "." steps it, Enter opens the plate. Expand
   opens a modal `<dialog>` with the plate's controls and links, addressed as `#/?wing=<key>`
   (reload reopens it, Escape closes it). Wing pages show their plate cards, not a strip.
+- **Browse pages** (`#/c/<path>`, `#/<facet>`, `#/collection`, search; `index.html`, audited by
+  `scripts/lib/audit-browse.mjs`). The same quality as the landing, from the same Pro parts: a page
+  header with stat cards (live, planned, shelves, labs) and a live-share progress bar derived from
+  the catalogue, Run all (the node's running view) and the lab as actions; one lab card spans the
+  row; a toolbar adapted from the Pro table header, where a status with no entries is disabled.
+  Every card is the wing gallery's card per entry, run by the same `WingGallery`: its plate runs
+  on the card under the pointer, on focus, Space or Run, one at a time, with its first readout on
+  the card. Its complexity line reads as badges per case (`src/ui/complexity.ts`; a clause that
+  names no case stays one badge, word for word), and it links its lab. The sidebar's wing and
+  shelf titles wrap rather than truncate, and the page's `color-scheme` follows the theme class,
+  so a light page on a dark system never draws a dark scrollbar.
 - **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
   Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
   is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
@@ -767,6 +778,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/` | the home page: the hero, the wing gallery and the sections (the sidebar's first link, Home) |
 | `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
+| `#/c/<taxonomy path>?view=running` | the same node with every card running its plate live (`src/core/wall.ts`), opened by the page's Run all |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |

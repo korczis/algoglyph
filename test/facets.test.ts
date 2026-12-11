@@ -132,7 +132,10 @@ describe('the 3D facet', () => {
     expect(parseRoute('#/3d?view=running')).toMatchObject({ facet: '3d', running: true });
     expect(parseRoute('#/3d?status=live&view=running')).toMatchObject({ status: 'live', running: true });
     expect(parseRoute('#/3d?view=pictures').running).toBeUndefined();
-    expect(parseRoute('#/c/physics?view=running').running).toBeUndefined();
+    // a node runs its cards too (the browse page's Run all), with its status kept
+    expect(parseRoute('#/c/physics?view=running')).toMatchObject({ view: 'browse', key: 'physics', running: true });
+    expect(parseRoute('#/c/physics?status=live&view=running')).toMatchObject({ status: 'live', running: true });
+    expect(parseRoute('#/c/physics').running).toBeUndefined();
     expect(parseRoute('#/nope').facet).toBeUndefined();
   });
 });

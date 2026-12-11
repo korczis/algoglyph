@@ -26,6 +26,7 @@ import { labRunnable, loadLab, loadPlate } from './registry';
 import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
 import { wingCards } from './landing/wings';
+import { type Badge, type Case, complexityBadges } from './ui/complexity';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
@@ -317,6 +318,15 @@ let wall: Wall | null = null;
 let wallToken = 0;
 // the wing gallery's live card and the wing's full view (ADR 0029); never proxied
 let wingGallery: WingGallery | null = null;
+// a complexity badge's colours by case: the Pro badge pairs, AA in both themes
+const BADGE: Record<Case, string> = {
+  best: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
+  average: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+  worst: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
+  every: 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300',
+  space: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
+  note: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+};
 let wingViewer: WingViewer | null = null;
 
 /** Open the full view on a wing (#/?wing=<key>), or close it when the route has none. */
@@ -485,7 +495,7 @@ Alpine.data('app', () => ({
   facets: CATALOGUE.facets.map((f) => ({ ...f, items: facetEntries(f.id) })),
   /** The facet the browse view shows, or '' (#/<facet id>). */
   facetId: '',
-  /** The facet's cards run their plates live (#/<facet>?view=running). */
+  /** The facet's or node's cards run their plates live (?view=running). */
   wallOn: false,
   /** Each running card's first readout, shown on the card. */
   wallStats: {} as Record<string, string>,
@@ -647,6 +657,13 @@ Alpine.data('app', () => ({
     void this.mount();
   },
   shelfOf(e: Entry): TaxNode | undefined { return node(e.taxonomy); },
+  /** A card names its shelf only where the page is not that shelf already. */
+  showShelf(e: Entry): boolean { return !!node(e.taxonomy) && e.taxonomy !== this.nodeKey; },
+  /** The labs that compare this entry, for its card's link. */
+  labsOf(id: string): Lab[] { return CATALOGUE.labs.filter((l) => l.entries.includes(id)); },
+  /** A gallery card's complexity line as badges (src/ui/complexity.ts). */
+  badges(e: Entry): Badge[] { return e.complexity ? complexityBadges(e.complexity) : []; },
+  badgeClass(c: Case): string { return BADGE[c]; },
   /** A claim's expectation and setup in words (src/core/claims.ts, shared with the instrument). */
   claimExpects(c: Claim): string { return expectationText(c); },
   claimSetup(c: Claim): string { return setupText(c); },
@@ -1359,13 +1376,13 @@ Alpine.data('app', () => ({
   },
 
   // ---- lazy thumbnails: rendered for cards in view, one at a time ---------------------------
-  /** The query of a facet's page with its status filter kept, running or as pictures. */
-  facetHref(running: boolean): string {
+  /** The address of the facet's or node's page with its status filter kept, running or as pictures. */
+  browseHref(running: boolean): string {
     const q = new URLSearchParams();
     if (this.status !== 'all') q.set('status', this.status);
     if (running) q.set('view', 'running');
     const s = q.toString();
-    return `#/${this.facetId}${s ? `?${s}` : ''}`;
+    return `#/${this.facetId || `c/${this.nodeKey}`}${s ? `?${s}` : ''}`;
   },
   async observeWall() {
     const token = ++wallToken;
@@ -1381,7 +1398,8 @@ Alpine.data('app', () => ({
         else delete this.wallStats[id];
       },
     });
-    wall.observe([...document.querySelectorAll<HTMLElement>('main [data-live]')]);
+    // a gallery card's own data-live is its hover state (src/ui/wing-gallery.ts), not a wall slot
+    wall.observe([...document.querySelectorAll<HTMLElement>('main [data-live]:not([data-gallery-card])')]);
     (window as unknown as { __wall?: Wall }).__wall = wall;
   },
 
@@ -1445,19 +1463,25 @@ declare global {
   interface Window { Alpine: typeof Alpine }
 }
 
-// the landing's wing gallery (src/ui/wing-gallery.ts, ADR 0029): the instance lives in this
-// closure and in `wingGallery`, never in Alpine's reactive data
-Alpine.data('wingGallery', () => ({
-  init(this: { $el: HTMLElement }) {
-    wingGallery = new WingGallery(this.$el, {
-      load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, theme: currentTheme, reducedMotion,
-    });
-  },
-  destroy() {
-    wingGallery?.close();
-    wingGallery = null;
-  },
-}));
+// the wing gallery (src/ui/wing-gallery.ts, ADR 0029) on the landing and on every browse page:
+// each grid's instance lives in its own closure, and `wingGallery` names the one on the page, so
+// a page that mounts its grid before the last one is destroyed keeps its own
+Alpine.data('wingGallery', () => {
+  let own: WingGallery | null = null;
+  return {
+    init(this: { $el: HTMLElement }) {
+      own = new WingGallery(this.$el, {
+        load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, theme: currentTheme, reducedMotion,
+      });
+      wingGallery = own;
+    },
+    destroy() {
+      own?.close();
+      if (wingGallery === own) wingGallery = null;
+      own = null;
+    },
+  };
+});
 
 window.Alpine = Alpine;
 Alpine.start();
