@@ -46,7 +46,9 @@ describe('ci.yml on a closed pull request', () => {
 
   it('shares the branch group and cancels on a pull request ref, so the closed run supersedes', () => {
     expect(ci.concurrency.group).toBe('ci-${{ github.head_ref || github.ref_name }}');
-    expect(ci.concurrency['cancel-in-progress']).toBe("${{ github.ref != 'refs/heads/main' }}");
+    // a merged pull request's closed run has github.ref refs/heads/main, so it cancels by action
+    expect(ci.concurrency['cancel-in-progress'])
+      .toBe("${{ github.ref != 'refs/heads/main' || github.event.action == 'closed' }}");
   });
 
   it('skips every job on closed, so the cancelling run needs no runner', () => {

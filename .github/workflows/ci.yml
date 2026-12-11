@@ -49,10 +49,13 @@ env:
 # pull request, ref_name on a push) rather than github.ref, which differs between the two events
 # (refs/pull/N/merge, refs/heads/<branch>) and let both run in full on the hosted runners
 # (2026-12-08: every PR push queued two 7-job runs). main's runs (called by pages.yml, which keeps
-# its own group) are never cancelled from here.
+# its own group) are never cancelled from here. A closed pull request's run always cancels: once
+# the pull request is merged its github.ref is the base branch, refs/heads/main, so the first
+# clause alone left #104's own closed run pending behind the run it was meant to cancel
+# (2026-12-11, run 48692583559). Its group is still the head branch's, never main's.
 concurrency:
   group: ci-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' || github.event.action == 'closed' }}
 
 jobs:
   commits:
