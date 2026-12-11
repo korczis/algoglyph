@@ -18,9 +18,9 @@ import { bogosort, expectedShuffles, type BogoState } from '../src/plates/bogoso
 import { bozosort, countInversions, newState } from '../src/plates/bozosort/bozosort';
 import { bogobogosort, type BbsState } from '../src/plates/bogobogosort/bogobogosort';
 import { slowComparisons, slowsort } from '../src/plates/slowsort/slowsort';
-import { STOOGE_EXPONENT, stoogeComparisons, stoogeSort } from '../src/plates/stooge-sort/stooge';
+import { STOOGE_EXPONENT, stoogeComparisons, stoogeSort } from '../algorithms/stooge-sort/plate/stooge';
 import { kernelLevels, worstsort, type WorstState } from '../src/plates/worstsort/worstsort';
-import { miracleCheck } from '../src/plates/miracle-sort/miracle';
+import { miracleCheck } from '../algorithms/miracle-sort/plate/miracle';
 import { stalinRun, survivors } from '../src/plates/stalin-sort/stalin';
 import { items, Stepper, Tracer, type Algorithm, type Items } from '../src/plates/_shared/kernel-mirror/tracer';
 import { input, isSorted, runSeed, SHAPES } from '../src/plates/_shared/sort-input/input';
@@ -125,7 +125,7 @@ describe('sorting/esoteric: exact bounds against counted runs', () => {
       }
     }
     // the exact counts at the plates' default sizes (the recurrences equal the kernels' counts on
-    // every input: test/plate-slowsort.test.ts and test/plate-stooge-sort.test.ts)
+    // every input: test/plate-slowsort.test.ts and algorithms/stooge-sort/tests/plate-stooge-sort.test.ts)
     expect([slowComparisons(16), stoogeComparisons(24), STOOGE_EXPONENT.toFixed(4)]).toEqual([406, 3280, '2.7095']);
   });
 

@@ -1,5 +1,5 @@
 // boids-3d's flock.ts as it was on main before fix/boids-3d-headroom, copied verbatim (this header
-// added): the frozen reference test/boids-3d-headroom.test.ts steps beside the current module.
+// added): the frozen reference algorithms/boids-3d/tests/boids-3d-headroom.test.ts steps beside the current module.
 // Reynolds boids (1987) in a box with soft walls: separation, alignment and cohesion within a
 // perception radius, each a steering force (desired velocity minus current velocity) capped at a
 // maximum force, and speed held between a floor and a ceiling. Neighbours come from a uniform

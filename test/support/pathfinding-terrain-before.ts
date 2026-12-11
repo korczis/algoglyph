@@ -1,11 +1,11 @@
 // pathfinding-terrain's plate as it was at 1235976, before its map build was spread over frames,
-// kept verbatim (imports re-rooted) as the reference test/pathfinding-terrain-rebuild.test.ts
+// kept verbatim (imports re-rooted) as the reference algorithms/pathfinding-terrain/tests/pathfinding-terrain-rebuild.test.ts
 // compares the plate's default run with, in the same run.
 import { mix, paletteParam, ramp, scale, type RGB } from '../../src/core/palette';
 import { bool, num, str, type PlateCode } from '../../src/core/plate';
 import { Raster } from '../../src/core/raster';
 import { mulberry32 } from '../../src/core/random';
-import { Search, terrain, type Kind, type Terrain } from '../../src/plates/pathfinding-terrain/search';
+import { Search, terrain, type Kind, type Terrain } from '../../algorithms/pathfinding-terrain/plate/search';
 import { HOLD_FRAMES, Pacer, paceParam } from '../../src/core/pace';
 
 const LABELS: Record<Kind, string> = {

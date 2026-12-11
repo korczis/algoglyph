@@ -1,11 +1,11 @@
-// Frozen for test/hot-loops: src/plates/langton-turmites/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/langton-turmites/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { mix, paletteParam, ramp, type RGB } from '../../../../../../src/core/palette';
 import { num, str, type PlateCode } from '../../../../../../src/core/plate';
 import { Raster } from '../../../../../../src/core/raster';
 import { runsParam, StreamStop } from '../../../../../../src/plates/_shared/settle/settle';
 import { fadeTrace } from '../../../../../../src/plates/_shared/trace/trace';
-import { parseTurmite, Turmite, type Ant } from '../../../../../../src/plates/langton-turmites/ant';
+import { parseTurmite, Turmite, type Ant } from '../../../../../../algorithms/langton-turmites/plate/ant';
 
 const TURMITES = ['RL', 'RLR', 'LLRR', 'LRRRRRLLR', 'RRLLLRLLLRRR'];
 const CHART_POINTS = 400;
