@@ -1,9 +1,9 @@
-// Frozen for test/hot-loops: src/plates/hash-avalanche/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/hash-avalanche/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { mix, paletteParam, ramp } from '../../../../../../src/core/palette';
 import { num, str, type PlateCode } from '../../../../../../src/core/plate';
 import { Raster } from '../../../../../../src/core/raster';
-import { fnv1aWords, popcount, sha256Words } from '../../../../../../src/plates/hash-avalanche/hash';
+import { fnv1aWords, popcount, sha256Words } from '../../../../../../algorithms/hash-avalanche/plate/hash';
 
 const FUNCTIONS = {
   sha256: { label: 'SHA-256', bits: 256, run: sha256Words },
