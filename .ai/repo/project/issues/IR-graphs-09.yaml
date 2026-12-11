@@ -10,13 +10,13 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: maze
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/maze-flood
-  - catalogue/entries/maze-flood.md
+  - algorithms/maze-flood/README.md
   - algorithms/maze-runner
   - catalogue/entries/maze-runner.md
   - algorithms/pathfinding-compare
   - catalogue/entries/pathfinding-compare.md
   - algorithms/pathfinding-terrain
-  - catalogue/entries/pathfinding-terrain.md
+  - algorithms/pathfinding-terrain/README.md
   - algorithms/track-planning
   - algorithms/track-planning/README.md
   - algorithms/transport-investment

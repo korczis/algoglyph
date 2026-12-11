@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { binary, neighbourhoods, next } from '../src/plates/rule-weaver/rule';
-import { fnv1aWords, hex, popcount, sha256Words } from '../src/plates/hash-avalanche/hash';
+import { fnv1aWords, hex, popcount, sha256Words } from '../algorithms/hash-avalanche/plate/hash';
 import { collatz } from '../src/plates/collatz-coral/plate';
-import { backtracker, flood, floodStep, grid, passages, path, prim } from '../src/plates/maze-flood/maze';
+import { backtracker, flood, floodStep, grid, passages, path, prim } from '../algorithms/maze-flood/plate/maze';
 import { ALGORITHMS, isSorted, type Counter } from '../src/plates/sort-tapestry/algorithms';
-import { label } from '../src/plates/voronoi-relax/plate';
+import { label } from '../algorithms/voronoi-relax/plate/plate';
 import { mulberry32, shuffle } from '../src/core/random';
 
 describe('sorting generators', () => {
