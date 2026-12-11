@@ -300,6 +300,39 @@
                   </template>
                 </ul>
               </div>
+              <!-- The hero's plate (src/landing/wings.ts heroCards, src/ui/wing-gallery.ts): the
+                   fullest wings' own plates, the gallery's card pattern at hero size. Its picture is
+                   the plate's thumbnail; the plate runs its own code when the reader points at,
+                   focuses or runs it, and nothing moves before that (rule
+                   project.nothing-moves-unprompted). One stage runs on the whole page. -->
+              <div class="self-center min-w-0 lg:col-span-6" x-data="heroStage" data-hero-stage>
+                <template x-for="c in heroCards.filter((h) => h.key === heroKey)" :key="'hero-' + c.key">
+                  <figure class="overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700" data-wing-card="hero" :data-hero-wing="c.key" data-live="">
+                    <a :href="'#/p/' + c.featured.id" :data-wing-peek="c.featured.id" :data-thumb="c.featured.id" :aria-label="'Open ' + c.featured.title + ', the ' + c.title + ' wing. Space runs it here, Enter opens it.'" class="relative block w-full overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800">
+                      <span data-wing-surface class="absolute inset-0 block">
+                        <img x-show="thumbs[c.featured.id]" :src="thumbs[c.featured.id]" alt="" width="800" height="500" class="object-cover w-full h-full">
+                        <span x-show="!thumbs[c.featured.id]" class="flex items-center justify-center w-full h-full text-gray-400 dark:text-gray-600" aria-hidden="true" data-wing-pending><svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4l14 8-14 8z"></path></svg></span>
+                      </span>
+                    </a>
+                    <figcaption class="flex flex-wrap items-center justify-between gap-3 p-4">
+                      <div class="min-w-0">
+                        <p class="text-xs font-semibold tracking-wide uppercase text-primary-700 dark:text-primary-400" x-text="c.title"></p>
+                        <p class="text-base font-semibold text-gray-900 break-words dark:text-white" x-text="c.featured.title"></p>
+                        <p class="font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2.5rem] px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
+                        <a :href="'#/p/' + c.featured.id" data-hero-open class="inline-flex items-center justify-center min-h-[2.5rem] px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Open<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
+                      </div>
+                    </figcaption>
+                  </figure>
+                </template>
+                <div class="flex flex-wrap gap-2 mt-3" role="group" aria-label="The plate the hero shows">
+                  <template x-for="c in heroCards" :key="'hero-pick-' + c.key">
+                    <button type="button" @click="pickHero(c.key)" :aria-pressed="String(heroKey === c.key)" :data-hero-pick="c.key" class="px-3 py-1.5 text-sm font-medium border border-gray-200 rounded-full hover:bg-gray-100 hover:text-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white" :class="heroKey === c.key ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'" x-text="c.title"></button>
+                  </template>
+                </div>
+              </div>
             </section>
 
             <!-- The wing gallery (ADR 0029, src/ui/wing-gallery.ts): every wing at once, adapted from
