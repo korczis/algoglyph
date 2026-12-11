@@ -24,7 +24,7 @@ computation to be callable as a Rust library, from the browser through WebAssemb
 function, an HTTP operation, an MCP tool and from a Majordomus workflow, under one typed,
 versioned contract (`algoglyph.pathfinding.compare`, `contract_version: 1`).
 
-What existed: the Cartographer (`src/plates/pathfinding-terrain/search.ts`) searches weighted
+What existed: the Cartographer (`algorithms/pathfinding-terrain/plate/search.ts`) searches weighted
 terrain in TypeScript, with Dijkstra, A* and greedy best-first over eight neighbours; the Rust
 crate `algoglyph-kernels` ran sorting in the browser through a plain C ABI; the CLI hosted Rhai
 for the derived-facts port. There was no HTTP host, no MCP server and no capability registry.
