@@ -24,9 +24,11 @@ capability and the gate read.
 
 - **One authored source.** `contract` (version, runtime mode `live` or `run-only`, preconditions
   by validator id, oracle id, property ids, trace path and adapter id, formal relation) and
-  `pedagogy.exercises` live in `catalogue/entries/<id>.md`, schema `algoglyph.entry/v2` extended
-  additively (schema file `catalogue/schema/entry.yaml`). `algorithms/<id>/README.md` stays
-  derived; `algorithms/<id>/cases.json` holds reference cases written apart from the script.
+  `pedagogy.exercises` live in the catalogue entry, schema `algoglyph.entry/v2` extended
+  additively (schema file `catalogue/schema/entry.yaml`). For a package that entry is the front
+  matter of `algorithms/<id>/README.md` (ADR 0021 moved it there from `catalogue/entries/<id>.md`,
+  which still holds entries without a folder); the README's derived parts stay derived;
+  `algorithms/<id>/cases.json` holds reference cases written apart from the script.
 - **Every id is real.** A validator, oracle, property or adapter id must exist in
   `src/contract/registry.mjs`; an unknown id is a schema error, not a wish.
 - **Discovered, not listed (ADR 0032).** Registry entries live in `src/contract/<id>.mjs`;
