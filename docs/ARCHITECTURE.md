@@ -371,7 +371,9 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
 themes at both widths: the hero's copy, the wing gallery (`scripts/lib/audit-wing-gallery.mjs`: the
 cards equal the catalogue's derivation and link where they say, nothing runs before an action,
-focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), reduced
+focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), the hero's plate
+(`auditHero`: the fullest wings offered, its picture before an action, Run and Pause, one plate on
+the page, another wing picked), reduced
 motion, the demo's answer, the delivery chain's stages and values, and the demo plate. `test/landing.test.ts` holds the cards' derivation
 and the arrow-key maths; `test/ui-doctrine.test.ts` refuses a carousel, a repeating timer or a CSS
 perspective on page UI (rule `project.nothing-moves-unprompted`).
@@ -739,11 +741,53 @@ is one component, `src/ui/shell.ts` (DOM) over `src/ui/shell-model.ts` (pure):
   through it); the plate page's "Try it" (`src/ide/try.ts`) on every live plate a Rhai package
   computes (`virtual:code-docs` `rhai`): the package's source and docs as tabs and a prompt; the
   MCP page (`src/mcp-routes/page.ts`): request and response as tabs, the prompt calls the tool.
-  The static `codeBlock` frames the livebooks' values, prints and fences and the workflow screen.
+  The static `codeBlock` frames the livebooks' prints and fences and the workflow screen's sample.
 - **Enforced.** `test/ui-shell-boundary.test.ts` refuses a `<pre>`, a highlighter or renderer
   call, `marked` or another highlighting or Markdown library outside the shell, by file and line,
   with each exemption printed; the `ide` section of the browser gate drives the shell in all
   three places at 390 and 1440 px in both themes.
+
+### JSON views
+
+Every place the site shows JSON mounts one component, `src/ui/json-view.ts` (DOM, CodeMirror)
+over `src/ui/json-model.ts` (pure: formatting, JSON inside strings, paths, search, the remembered
+mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Lezer JSON tree):
+
+- **Three modes.** Compact (one line; a text given byte for byte, such as the server's own print
+  of the landing demo's answer, stays those bytes), Pretty (a container stays on one line when it
+  fits in 72 characters, the rest breaks and folds in CodeMirror's gutter; Fold all, Unfold all)
+  and Tree (an ARIA `tree`: rendered lazily, a hundred children of a node at a time with the next
+  page on a button; ArrowUp, ArrowDown, Home, End move, ArrowRight and ArrowLeft open and close
+  or step in and out, Enter or Space shows the node in Pretty with its value selected; a depth
+  of 1, 2, 3 or all; search over keys and values opens the matches' ancestors and counts them).
+- **Paths.** The status line shows the JSON path of the caret or the selected node
+  (`$.result.content[0].text⟨JSON⟩.gcd`); a string that holds an object or an array as JSON (MCP's
+  `result.content[0].text`) opens as a subtree behind the ⟨JSON⟩ step. Copy path and Copy JSON
+  copy the selected node's path and value.
+- **Maximize.** A `<dialog>` over the whole viewport with the value as a tree at the selected
+  path; Escape or Close returns the focus to Maximize, and a maximized shell or the IDE around it
+  keeps its state.
+- **One switch for all.** The navbar's JSON select (`#json-mode`) sets every view's mode and is
+  remembered in `localStorage` (`algoglyph-json-mode`); a view whose own switch the reader used
+  keeps its choice. Views not on the page any more free themselves on the next switch.
+- **Inputs stay inputs.** An editable view (the `#/mcp` arguments, the IDE's Run input, a
+  livebook's JSON input and Smart Cell request, a Smart Cell's JSON parameter) is reformatted by
+  Compact and Pretty; JSON that does not parse is named in the status line and the mode stays;
+  Ctrl/Cmd-Enter runs where the host runs.
+- **Where.** The shell's JSON file tabs (the `#/mcp` and certified labs' request and response,
+  as received) and its run output; the landing demo's call and answer (mounted when their panel
+  opens); a refused lab input; the workflow inspector; a livebook's value view, JSON cells and
+  JSON parameters; the IDE's JSON files (JSON view or Source, the bytes) and Run input. Nothing is
+  cut for display any more: a large value is shown whole, CodeMirror and the tree render lazily.
+- **The palette** is the shell's (`.ag-json` shares `.ag-shell`'s variables), so a view follows
+  the theme of the shell or page around it.
+- **Enforced.** `test/ui-shell-boundary.test.ts` refuses JSON shown as a static block
+  (`codeBlock`, `codeLinesHtml` with `json`) and lists every mount; `test/ui-json-model.test.ts`
+  tests the pure helpers with negative cases; the `json` section of the browser gate
+  (`scripts/lib/audit-json.mjs`) switches modes on the landing, `#/mcp`, the workflow inspector,
+  a livebook and the IDE, walks the tree by keyboard, searches, follows a path through ⟨JSON⟩,
+  maximizes with Escape, reloads to prove the global switch is remembered, and checks axe and
+  overflow at 390 and 1440 px in both themes.
 
 ## Pacing
 
@@ -775,7 +819,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 
 | Route | View |
 |-------|------|
-| `#/` | the home page: the hero, the wing gallery and the sections (the sidebar's first link, Home) |
+| `#/` | the home page: the hero with its live plate (the fullest wings' own, run by the reader), the wing gallery and the sections (the sidebar's first link, Home) |
 | `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
 | `#/c/<taxonomy path>?view=running` | the same node with every card running its plate live (`src/core/wall.ts`), opened by the page's Run all |

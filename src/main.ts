@@ -25,11 +25,12 @@ import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
 import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
-import { wingCards } from './landing/wings';
+import { heroCards, wingCards } from './landing/wings';
 import { type Badge, type Case, complexityBadges } from './ui/complexity';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
+import { parseMode, setGlobalMode, storedMode } from './ui/json-model';
 import { built, proofCards, REPO } from './landing/proof';
 
 import type { View } from './core/route';
@@ -53,6 +54,7 @@ const FACTS = facts(CATALOGUE);
 const LIVE = ENTRIES.filter((e) => e.status === 'live');
 // the home page's wing gallery: every wing, with its featured plate (src/landing/wings.ts)
 const WING_CARDS = wingCards(ENTRIES, roots(), codeDocs.tools);
+const HERO_CARDS = heroCards(WING_CARDS);
 // p5 and the stage load with the first plate or thumbnail, not with the catalogue pages
 const stageModule = () => import('./core/stage');
 // the running wall (#/<facet>?view=running) loads with its first visit, p5 and the stage with it
@@ -327,6 +329,8 @@ const BADGE: Record<Case, string> = {
   space: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
   note: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
 };
+// the hero's own gallery of one card (index.html data-hero-stage): the plate the reader picks
+let heroGallery: WingGallery | null = null;
 let wingViewer: WingViewer | null = null;
 
 /** Open the full view on a wing (#/?wing=<key>), or close it when the route has none. */
@@ -471,9 +475,27 @@ Alpine.data('app', () => ({
   // the landing (src/landing): the wing gallery's cards, the demo's real tool call and answer, the
   // proof's derived numbers, the live demo the hero opens
   wingCards: WING_CARDS,
+  /** The hero's plates (src/landing/wings.ts heroCards) and the one it shows. */
+  heroCards: HERO_CARDS,
+  heroKey: HERO_CARDS[0]?.key ?? '',
+  /** Show another wing's plate in the hero: the running one stops, the new picture is drawn. */
+  pickHero(key: string) {
+    if (key === this.heroKey) return;
+    heroGallery?.idle();
+    this.heroKey = key;
+    this.$nextTick(() => this.observeThumbs());
+  },
   /** #/collection: the whole collection's gallery, without the home page around it. */
   collection: false,
   demo: demo(),
+  /** The navbar's JSON switch: every JSON view's mode, remembered (src/ui/json-model.ts). */
+  jsonMode: storedMode(),
+  setJsonMode(m: string) { const v = parseMode(m); if (v) { this.jsonMode = v; setGlobalMode(v); } },
+  /** Mount a JSON view into `host` once, CodeMirror loaded only then (the landing demo's panels). */
+  jsonView(host: HTMLElement, text: string, title: string, hook: string) {
+    if (host.childElementCount) return;
+    void import('./ui/json-view').then((m) => m.mountJsonView(host, { text, title, attrs: { [hook]: '' } }));
+  },
   /** The certified labs (config/certified-labs.yaml): the landing's section, the plate and lab pages' links. */
   certLabs: CERT_LABS,
   certHref: labHref,
@@ -548,6 +570,7 @@ Alpine.data('app', () => ({
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
     ['S', 'Save PNG'], ['F', 'Full screen'], ['← →', 'Previous / next live plate'], ['G', 'Collection'],
     ['C', 'Charts beside, over or below the plate'], ['T', 'Toggle theme'], ['/', 'Search'], ['V', 'Reset the view (where a plate offers it)'],
+    ['↑ ↓ ← → Enter', 'In a JSON tree: move, close, open, show the node in Pretty'],
   ] as [string, string][],
 
   init() {
@@ -1306,6 +1329,7 @@ Alpine.data('app', () => ({
     if (this.view !== 'browse') void this.mount();
     wall?.restart();
     wingGallery?.restart();
+    heroGallery?.restart();
     wingViewer?.restart();
     void this.drawChart();
     this.thumbs = {};
@@ -1462,6 +1486,19 @@ Alpine.data('app', () => ({
 declare global {
   interface Window { Alpine: typeof Alpine }
 }
+
+// the hero's stage of one card (index.html data-hero-stage), a WingGallery of its own
+Alpine.data('heroStage', () => ({
+  init(this: { $el: HTMLElement }) {
+    heroGallery = new WingGallery(this.$el, {
+      load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, theme: currentTheme, reducedMotion,
+    });
+  },
+  destroy() {
+    heroGallery?.close();
+    heroGallery = null;
+  },
+}));
 
 // the wing gallery (src/ui/wing-gallery.ts, ADR 0029) on the landing and on every browse page:
 // each grid's instance lives in its own closure, and `wingGallery` names the one on the page, so

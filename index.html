@@ -49,7 +49,7 @@
             <span class="sr-only">Open the catalogue</span>
             <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"></path></svg>
           </button>
-          <a href="#/" class="flex items-center mr-4 lg:mr-14">
+          <a href="#/" class="flex items-center mr-2 sm:mr-4 lg:mr-14">
             <svg class="h-8 w-8 mr-3" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="7" class="fill-gray-900 dark:fill-gray-950"></rect>
               <rect x="6" y="18" width="3" height="8" rx="1" fill="#fe9f6d"></rect>
@@ -75,6 +75,12 @@
             <span class="sr-only">Keyboard shortcuts</span>
             <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path stroke-linecap="round" d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>
           </button>
+          <label for="json-mode" class="hidden text-xs font-medium text-gray-700 sm:inline dark:text-gray-300">JSON</label>
+          <select id="json-mode" x-model="jsonMode" @change="setJsonMode(jsonMode)" aria-label="Show every JSON view as" title="Every JSON view on the site: Compact, Pretty or Tree (a view's own switch wins); remembered" class="block w-[5.5rem] py-1.5 ps-2 pe-7 text-xs text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" data-json-global>
+            <option value="compact">Compact</option>
+            <option value="pretty">Pretty</option>
+            <option value="tree">Tree</option>
+          </select>
           <button type="button" id="theme-toggle" data-tooltip-target="tooltip-toggle" @click="toggleTheme()" :aria-pressed="theme === 'dark'" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
             <span class="sr-only">Dark theme</span>
             <svg x-show="theme === 'light'" class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
@@ -300,6 +306,39 @@
                   </template>
                 </ul>
               </div>
+              <!-- The hero's plate (src/landing/wings.ts heroCards, src/ui/wing-gallery.ts): the
+                   fullest wings' own plates, the gallery's card pattern at hero size. Its picture is
+                   the plate's thumbnail; the plate runs its own code when the reader points at,
+                   focuses or runs it, and nothing moves before that (rule
+                   project.nothing-moves-unprompted). One stage runs on the whole page. -->
+              <div class="self-center min-w-0 lg:col-span-6" x-data="heroStage" data-hero-stage>
+                <template x-for="c in heroCards.filter((h) => h.key === heroKey)" :key="'hero-' + c.key">
+                  <figure class="overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700" data-wing-card="hero" :data-hero-wing="c.key" data-live="">
+                    <a :href="'#/p/' + c.featured.id" :data-wing-peek="c.featured.id" :data-thumb="c.featured.id" :aria-label="'Open ' + c.featured.title + ', the ' + c.title + ' wing. Space runs it here, Enter opens it.'" class="relative block w-full overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800">
+                      <span data-wing-surface class="absolute inset-0 block">
+                        <img x-show="thumbs[c.featured.id]" :src="thumbs[c.featured.id]" alt="" width="800" height="500" class="object-cover w-full h-full">
+                        <span x-show="!thumbs[c.featured.id]" class="flex items-center justify-center w-full h-full text-gray-400 dark:text-gray-600" aria-hidden="true" data-wing-pending><svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4l14 8-14 8z"></path></svg></span>
+                      </span>
+                    </a>
+                    <figcaption class="flex flex-wrap items-center justify-between gap-3 p-4">
+                      <div class="min-w-0">
+                        <p class="text-xs font-semibold tracking-wide uppercase text-primary-700 dark:text-primary-400" x-text="c.title"></p>
+                        <p class="text-base font-semibold text-gray-900 break-words dark:text-white" x-text="c.featured.title"></p>
+                        <p class="font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2.5rem] px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
+                        <a :href="'#/p/' + c.featured.id" data-hero-open class="inline-flex items-center justify-center min-h-[2.5rem] px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Open<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
+                      </div>
+                    </figcaption>
+                  </figure>
+                </template>
+                <div class="flex flex-wrap gap-2 mt-3" role="group" aria-label="The plate the hero shows">
+                  <template x-for="c in heroCards" :key="'hero-pick-' + c.key">
+                    <button type="button" @click="pickHero(c.key)" :aria-pressed="String(heroKey === c.key)" :data-hero-pick="c.key" class="px-3 py-1.5 text-sm font-medium border border-gray-200 rounded-full hover:bg-gray-100 hover:text-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white" :class="heroKey === c.key ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'" x-text="c.title"></button>
+                  </template>
+                </div>
+              </div>
             </section>
 
             <!-- The wing gallery (ADR 0029, src/ui/wing-gallery.ts): every wing at once, adapted from
@@ -433,15 +472,17 @@
                 </li>
               </ol>
               <div class="grid gap-4 mt-6 lg:grid-cols-2">
-                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-call>
+                <!-- each JSON is the site's JSON view (src/ui/json-view.ts), mounted when its panel opens -->
+                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-call @toggle="$el.open && jsonView($refs.callJson, demo.args, 'The tool call\'s arguments', 'data-landing-call-json')">
                   <summary class="text-sm font-semibold text-gray-900 cursor-pointer dark:text-white">The tool call Claude sends: <code class="font-mono" x-text="demo.tool"></code></summary>
-                  <pre tabindex="0" aria-label="The tool call's arguments" class="p-3 mt-2 overflow-x-auto font-mono text-xs text-gray-100 bg-gray-900 rounded-lg max-h-72 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-950 dark:focus:ring-primary-800"><code x-text="demo.args"></code></pre>
+                  <div class="mt-2 min-w-0" x-ref="callJson"></div>
                 </details>
-                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-result>
+                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-result @toggle="$el.open && jsonView($refs.resultJson, demo.text, 'The tool result\'s text', 'data-landing-result-text')">
                   <summary class="text-sm font-semibold text-gray-900 cursor-pointer dark:text-white">The answer, byte for byte as the server prints it</summary>
-                  <pre tabindex="0" aria-label="The tool result's text" class="p-3 mt-2 overflow-auto font-mono text-xs text-gray-100 whitespace-pre-wrap break-all bg-gray-900 rounded-lg max-h-72 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-950 dark:focus:ring-primary-800"><code x-text="demo.text" data-landing-result-text></code></pre>
+                  <div class="mt-2 min-w-0" x-ref="resultJson"></div>
                 </details>
               </div>
+              <p class="mt-3 text-sm text-gray-600 dark:text-gray-300" data-landing-json-help>Every JSON on the site opens in the same view: <strong class="font-semibold text-gray-900 dark:text-white">Compact</strong> (one line; the answer above is then the server's bytes), <strong class="font-semibold text-gray-900 dark:text-white">Pretty</strong> (folds) or <strong class="font-semibold text-gray-900 dark:text-white">Tree</strong> (arrows move, Enter shows the node in Pretty, search finds keys and values). The status line names the path, JSON inside a string opens as a subtree, and Maximize fills the screen. The <em>JSON</em> switch in the top bar sets every view at once and is remembered; a view's own switch wins.</p>
               <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the architecture</a></p>
             </section>
 

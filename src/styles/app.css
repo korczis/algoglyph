@@ -287,7 +287,7 @@
 /* The terminal shell (src/ui/shell.ts, ADR 0024): the one frame of every code and Markdown surface.
    Its palette is variables, light by default and dark wherever the dark variant holds, so a shell
    the reader set to light or dark is that inside a page of either theme. */
-.ag-shell {
+.ag-shell, .ag-json {
   --sh-bg: var(--color-white); --sh-bar: var(--color-gray-100); --sh-fg: var(--color-gray-900);
   --sh-border: var(--color-gray-200); --sh-gutter: var(--color-gray-500); --sh-prompt: var(--color-green-700);
   --sh-kw: var(--color-purple-700); --sh-str: var(--color-green-800); --sh-num: var(--color-blue-700);
@@ -297,7 +297,8 @@
   --sh-var: var(--color-indigo-700);
   background: var(--sh-bg); color: var(--sh-fg);
 }
-.ag-shell:where(.dark, .dark *):not(:where([data-shell-theme="light"], [data-shell-theme="light"] *)) {
+.ag-shell:where(.dark, .dark *):not(:where([data-shell-theme="light"], [data-shell-theme="light"] *)),
+.ag-json:where(.dark, .dark *):not(:where([data-shell-theme="light"], [data-shell-theme="light"] *)) {
   --sh-bg: var(--color-gray-950); --sh-bar: var(--color-gray-800); --sh-fg: var(--color-gray-100);
   --sh-border: var(--color-gray-700); --sh-gutter: var(--color-gray-400); --sh-prompt: var(--color-green-400);
   --sh-kw: var(--color-purple-300); --sh-str: var(--color-green-300); --sh-num: var(--color-blue-300);
@@ -333,22 +334,45 @@
 .ag-shell-input:focus { outline: none; }
 .ag-shell-pane[data-max] { position: fixed; inset: 0; z-index: 70; border-radius: 0; }
 .ag-shell-pane[data-max] .ag-shell-body { height: auto; flex: 1 1 auto; }
-.ag-shell .tok-keyword { color: var(--sh-kw); font-weight: 600; }
-.ag-shell .tok-string, .ag-shell .tok-string2, .ag-shell .tok-literal { color: var(--sh-str); }
-.ag-shell .tok-number { color: var(--sh-num); }
-.ag-shell .tok-atom, .ag-shell .tok-bool { color: var(--sh-atom); }
-.ag-shell .tok-comment { color: var(--sh-com); font-style: italic; }
-.ag-shell .tok-propertyName, .ag-shell .tok-labelName { color: var(--sh-prop); }
-.ag-shell .tok-variableName { color: var(--sh-fg); }
-.ag-shell .tok-variableName.tok-function, .ag-shell .tok-function { color: var(--sh-fn); }
-.ag-shell .tok-variableName2 { color: var(--sh-var); }
-.ag-shell .tok-operator, .ag-shell .tok-punctuation { color: var(--sh-op); }
-.ag-shell .tok-typeName, .ag-shell .tok-className, .ag-shell .tok-namespace { color: var(--sh-type); }
-.ag-shell .tok-macroName, .ag-shell .tok-meta { color: var(--sh-meta); }
-.ag-shell .tok-heading { color: var(--sh-head); font-weight: 700; }
-.ag-shell .tok-link, .ag-shell .tok-url { color: var(--sh-link); text-decoration: underline; }
-.ag-shell .tok-strong { font-weight: 700; }
-.ag-shell .tok-emphasis { font-style: italic; }
+.ag-shell .tok-keyword, .ag-json .tok-keyword { color: var(--sh-kw); font-weight: 600; }
+.ag-shell .tok-string, .ag-shell .tok-string2, .ag-shell .tok-literal, .ag-json .tok-string, .ag-json .tok-string2, .ag-json .tok-literal { color: var(--sh-str); }
+.ag-shell .tok-number, .ag-json .tok-number { color: var(--sh-num); }
+.ag-shell .tok-atom, .ag-shell .tok-bool, .ag-json .tok-atom, .ag-json .tok-bool { color: var(--sh-atom); }
+.ag-shell .tok-comment, .ag-json .tok-comment { color: var(--sh-com); font-style: italic; }
+.ag-shell .tok-propertyName, .ag-shell .tok-labelName, .ag-json .tok-propertyName, .ag-json .tok-labelName { color: var(--sh-prop); }
+.ag-shell .tok-variableName, .ag-json .tok-variableName { color: var(--sh-fg); }
+.ag-shell .tok-variableName.tok-function, .ag-shell .tok-function, .ag-json .tok-variableName.tok-function, .ag-json .tok-function { color: var(--sh-fn); }
+.ag-shell .tok-variableName2, .ag-json .tok-variableName2 { color: var(--sh-var); }
+.ag-shell .tok-operator, .ag-shell .tok-punctuation, .ag-json .tok-operator, .ag-json .tok-punctuation { color: var(--sh-op); }
+.ag-shell .tok-typeName, .ag-shell .tok-className, .ag-shell .tok-namespace, .ag-json .tok-typeName, .ag-json .tok-className, .ag-json .tok-namespace { color: var(--sh-type); }
+.ag-shell .tok-macroName, .ag-shell .tok-meta, .ag-json .tok-macroName, .ag-json .tok-meta { color: var(--sh-meta); }
+.ag-shell .tok-heading, .ag-json .tok-heading { color: var(--sh-head); font-weight: 700; }
+.ag-shell .tok-link, .ag-shell .tok-url, .ag-json .tok-link, .ag-json .tok-url { color: var(--sh-link); text-decoration: underline; }
+.ag-shell .tok-strong, .ag-json .tok-strong { font-weight: 700; }
+.ag-shell .tok-emphasis, .ag-json .tok-emphasis { font-style: italic; }
+
+/* The JSON view (src/ui/json-view.ts): the shell's palette over a CodeMirror document or an ARIA
+   tree; the editor and the tree scroll inside a cap, the dialog's view fills the viewport */
+.ag-json { border: 1px solid var(--sh-border); }
+.ag-json-bar, .ag-json-status { background: var(--sh-bar); }
+.ag-json-bar { border-bottom: 1px solid var(--sh-border); }
+.ag-json-status { border-top: 1px solid var(--sh-border); color: var(--sh-fg); }
+.ag-json .cm-editor { max-height: var(--jv-max, 24rem); background: var(--sh-bg); color: var(--sh-fg); font-size: 0.8125rem; }
+.ag-json .cm-editor.cm-focused { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
+.ag-json .cm-scroller { font-family: var(--font-mono); line-height: 1.55; }
+.ag-json .cm-gutters { background: var(--sh-bar); color: var(--sh-gutter); border-right: 1px solid var(--sh-border); }
+.ag-json .cm-activeLine, .ag-json .cm-activeLineGutter { background: color-mix(in oklab, var(--sh-border) 45%, transparent); }
+.ag-json .cm-cursor { border-left-color: var(--sh-fg); }
+.ag-json .cm-foldPlaceholder { background: var(--sh-bar); border-color: var(--sh-border); color: var(--sh-fg); }
+.ag-json .cm-selectionBackground, .ag-json .cm-focused .cm-selectionBackground { background: color-mix(in oklab, var(--color-primary-400) 35%, transparent) !important; }
+.ag-json-tree { max-height: var(--jv-max, 24rem); background: var(--sh-bg); }
+.ag-json[data-fill] .cm-editor, .ag-json[data-fill] .ag-json-tree { max-height: none; height: 100%; }
+.ag-json .jv-row:hover { background: color-mix(in oklab, var(--sh-border) 60%, transparent); }
+.ag-json .jv-sel { background: color-mix(in oklab, var(--color-primary-200) 60%, var(--sh-bg)); }
+.ag-json:where(.dark, .dark *):not(:where([data-shell-theme="light"], [data-shell-theme="light"] *)) .jv-sel { background: var(--color-gray-700); }
+.ag-json .jv-hit { outline: 2px solid var(--color-yellow-400); outline-offset: -2px; }
+.ag-json [role=treeitem]:focus { outline: none; }
+.ag-json [role=treeitem]:focus-visible > .jv-row { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
 
 /* the flow studio (src/flow/studio.ts): full viewport while #/flow is open; the site's top bar,
    sidebar and footer step aside, and Escape or Leave returns to them */

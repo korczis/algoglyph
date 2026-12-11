@@ -16,7 +16,7 @@ import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from '../../src/mcp-ro
 import { REPO } from '../../src/landing/proof.ts';
 import { chainFacts } from './chain-facts.mjs';
 
-import { auditWingGallery } from './audit-wing-gallery.mjs';
+import { auditHero, auditWingGallery } from './audit-wing-gallery.mjs';
 
 /** A value printed as serde_json prints a `Value`: compact, every object's keys in byte order. */
 function serde(v) {
@@ -70,13 +70,20 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     // the wing gallery: every wing at once, nothing moving unprompted, keys, pointer, full view
     // (scripts/lib/audit-wing-gallery.mjs)
     const n = await auditWingGallery({ p, model, where: `${where} wing gallery`, fail, axe, overflow, base });
+    await auditHero({ p, model, where: `${where} hero plate`, fail });
     await p.waitForSelector('[data-landing-result] summary');
     if (shots) await p.locator('[data-landing-wings]').screenshot({ path: `${shots}/wings-${theme}-${width}.png` });
 
     // the demo: the answer the server prints for the kernel's reference request
     const envelope = JSON.parse(readFileSync('crates/algoglyph-kernels/fixtures/pathfinding/reference.summary.json', 'utf8'));
+    // the demo: its answer is a JSON view mounted when the panel opens; in Compact it is the
+    // server's bytes, whatever mode the reader keeps for the rest
     await p.click('[data-landing-result] summary');
-    if ((await p.textContent('[data-landing-result-text]')) !== serde(envelope.result)) fail(where, 'the demo\'s answer is not the fixture\'s text');
+    const view = p.locator('[data-landing-result-text]');
+    await view.waitFor({ state: 'visible', timeout: 30000 }).catch(() => fail(where, 'the demo\'s answer opened no JSON view'));
+    if (serde(JSON.parse((await view.getAttribute('data-json')) ?? 'null')) !== serde(envelope.result)) fail(where, 'the demo\'s answer is not the fixture\'s value');
+    await view.locator('[data-json-mode-btn="compact"]').click();
+    if ((await view.locator('.cm-content').textContent()) !== serde(envelope.result)) fail(where, 'the demo\'s answer in Compact is not the fixture\'s text');
 
     // the delivery chain: Rust → WebAssembly → derived Pages (MCP) → GitHub Pages, as the repository says
     await p.locator('[data-landing-chain]').scrollIntoViewIfNeeded();
@@ -125,6 +132,7 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
   try {
     await q.goto(base);
     await auditWingGallery({ p: q, model, where: `${where} reduced motion`, fail, axe, overflow, base, reduced: true });
+    await auditHero({ p: q, model, where: `${where} reduced motion hero`, fail, reduced: true });
   } catch (e) {
     fail(where, `reduced motion stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
   }
