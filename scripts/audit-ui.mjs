@@ -94,6 +94,7 @@ import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineContr
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
+import { auditJson } from './lib/audit-json.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
@@ -106,10 +107,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,json: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'json'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -1575,6 +1576,10 @@ try {
       }
       if (section('i18n') && first) {
         await auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+      }
+      // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)
+      if (section('json') && first) {
+        await auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE });
       }
       await context.close();
     }

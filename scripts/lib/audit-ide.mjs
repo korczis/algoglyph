@@ -399,7 +399,7 @@ async function mcpShell(ctx, tool) {
     const r = await prompt(p, 'mcp', 'example');
     if (r?.status !== 'ok' || r.json !== want) fail(where, `example at the MCP prompt: ${r?.status} ${r?.error || r?.json?.slice(0, 80)}, not ${want.slice(0, 80)}`);
     const shown = await p.evaluate(() => {
-      try { return JSON.parse(document.querySelector('[data-mcp-response]')?.textContent ?? '').result ? 'result' : 'no result'; } catch { return 'not JSON'; }
+      try { return JSON.parse(document.querySelector('[data-mcp-response]')?.getAttribute('data-json') ?? '').result ? 'result' : 'no result'; } catch { return 'not JSON'; }
     });
     if (shown !== 'result') fail(where, `the response tab after a prompt call reads ${shown}`);
     await prompt(p, 'mcp', 'open request', false).catch(() => undefined);
@@ -513,9 +513,9 @@ async function plate(p, ctx, id, whole) {
   }
   if (whole && rec.plate.lean4) {
     // its Lean 4 proof (rule project.lean-proofs): highlighted as Lean, byte for byte the repository's
-    await openFile(p, base, id, rec.plate.lean4);
+    await openFile(p, base, id, rec.plate.lean4, theme);
     await source(p, where, rec.plate.lean4, repoText(rec.plate.lean4, rev), fail);
-    const lang = await p.evaluate(() => document.querySelector('[data-ide-lang]')?.textContent ?? '');
+    const lang = await p.evaluate(() => document.querySelector('span[data-ide-lang]')?.textContent ?? '');
     if (lang !== 'lean4') fail(where, `${rec.plate.lean4} opens as ${lang || 'nothing'}, not lean4`);
     await axe(p, `${where} lean`);
     if (shots) await p.screenshot({ path: `${shots}/ide-${id}-lean-${theme}-${width}.png` });

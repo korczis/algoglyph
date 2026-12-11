@@ -29,6 +29,7 @@ import { heroCards, wingCards } from './landing/wings';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
+import { parseMode, setGlobalMode, storedMode } from './ui/json-model';
 import { built, proofCards, REPO } from './landing/proof';
 
 import type { View } from './core/route';
@@ -477,6 +478,14 @@ Alpine.data('app', () => ({
   /** #/collection: the whole collection's gallery, without the home page around it. */
   collection: false,
   demo: demo(),
+  /** The navbar's JSON switch: every JSON view's mode, remembered (src/ui/json-model.ts). */
+  jsonMode: storedMode(),
+  setJsonMode(m: string) { const v = parseMode(m); if (v) { this.jsonMode = v; setGlobalMode(v); } },
+  /** Mount a JSON view into `host` once, CodeMirror loaded only then (the landing demo's panels). */
+  jsonView(host: HTMLElement, text: string, title: string, hook: string) {
+    if (host.childElementCount) return;
+    void import('./ui/json-view').then((m) => m.mountJsonView(host, { text, title, attrs: { [hook]: '' } }));
+  },
   /** The certified labs (config/certified-labs.yaml): the landing's section, the plate and lab pages' links. */
   certLabs: CERT_LABS,
   certHref: labHref,
@@ -551,6 +560,7 @@ Alpine.data('app', () => ({
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
     ['S', 'Save PNG'], ['F', 'Full screen'], ['← →', 'Previous / next live plate'], ['G', 'Collection'],
     ['C', 'Charts beside, over or below the plate'], ['T', 'Toggle theme'], ['/', 'Search'], ['V', 'Reset the view (where a plate offers it)'],
+    ['↑ ↓ ← → Enter', 'In a JSON tree: move, close, open, show the node in Pretty'],
   ] as [string, string][],
 
   init() {

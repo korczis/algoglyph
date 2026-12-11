@@ -284,12 +284,13 @@ try {
   check(JSON.stringify(exampleNames) === JSON.stringify(examples[pick].map((e) => e.name)), `#/mcp: ${pick} shows examples ${exampleNames.join(' ')}`);
   /** Click Call and hold the page's request and response to the reference. */
   const callAndCompare = async (label) => {
-    const before = await page.locator('[data-mcp-request]').textContent();
+    // the request and the response are JSON views (src/ui/json-view.ts): data-json is the value whole
+    const before = await page.locator('[data-mcp-request]').getAttribute('data-json');
     await page.locator('[data-mcp-call]').click();
-    await page.waitForFunction((b) => document.querySelector('[data-mcp-request]')?.textContent !== b, before);
+    await page.waitForFunction((b) => document.querySelector('[data-mcp-request]')?.getAttribute('data-json') !== b, before);
     await page.locator('[data-mcp-local="true"]').waitFor();
-    const sent = JSON.stringify(JSON.parse(await page.locator('[data-mcp-request]').textContent()));
-    const shown = JSON.parse(await page.locator('[data-mcp-response]').textContent());
+    const sent = await page.locator('[data-mcp-request]').getAttribute('data-json');
+    const shown = JSON.parse(await page.locator('[data-mcp-response]').getAttribute('data-json'));
     const ref = JSON.parse(await reference(sent));
     check(JSON.stringify(shown) === JSON.stringify(ref), `#/mcp ${label}: the response shown is not the reference's`);
     check(Number(await page.locator('[data-mcp-latency]').getAttribute('data-mcp-latency')) >= 0, `#/mcp ${label}: no latency`);
