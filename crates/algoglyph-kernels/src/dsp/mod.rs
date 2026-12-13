@@ -1,0 +1,109 @@
+//! Signal processing for software-defined radio, written once here and used natively and as
+//! wasm32: the receiver blocks a radio is built from, and the measures that prove it.
+//!
+//! Every block keeps its state between calls, so a stream cut into blocks of any size gives the
+//! same output as the whole stream at once (each block's tests hold it to that). No block
+//! allocates while it processes, after its first call at a given block size.
+//!
+//! - [`window`] and [`fir`]: Kaiser-window FIR design to an attenuation and a transition band.
+//! - [`decim`]: polyphase FIR decimation, real or complex, computing only the kept outputs.
+//! - [`resample`]: rational polyphase resampling (up `L`, down `M`).
+//! - [`nco`]: a phase-continuous numerically controlled oscillator and mixer.
+//! - [`fm`]: the polar discriminator, de-emphasis, and [`fm::WfmReceiver`], a broadcast FM
+//!   receiver from wideband IQ to 48 kHz audio, planned in stages for the input rate.
+//! - [`measure`]: FFT, tone power and SINAD.
+//! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM modulation.
+//! - [`abi`] (feature `dsp-abi`): the streaming C ABI, for wasm32 and for native hosts.
+//!
+//! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
+
+pub mod decim;
+pub mod fir;
+pub mod fm;
+pub mod measure;
+pub mod nco;
+pub mod resample;
+pub mod synth;
+pub mod window;
+
+#[cfg(feature = "dsp-abi")]
+pub mod abi;
+
+use core::ops::{Add, AddAssign, Mul, Sub};
+
+/// A complex sample, single precision: the IQ a radio gives.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[repr(C)]
+pub struct C32 {
+    pub re: f32,
+    pub im: f32,
+}
+
+impl C32 {
+    pub const fn new(re: f32, im: f32) -> Self {
+        Self { re, im }
+    }
+    /// The complex conjugate.
+    pub fn conj(self) -> Self {
+        Self::new(self.re, -self.im)
+    }
+    /// The squared magnitude.
+    pub fn norm_sqr(self) -> f32 {
+        self.re * self.re + self.im * self.im
+    }
+    /// The argument in (-pi, pi].
+    pub fn arg(self) -> f32 {
+        self.im.atan2(self.re)
+    }
+}
+
+impl Add for C32 {
+    type Output = Self;
+    fn add(self, o: Self) -> Self {
+        Self::new(self.re + o.re, self.im + o.im)
+    }
+}
+
+impl AddAssign for C32 {
+    fn add_assign(&mut self, o: Self) {
+        self.re += o.re;
+        self.im += o.im;
+    }
+}
+
+impl Sub for C32 {
+    type Output = Self;
+    fn sub(self, o: Self) -> Self {
+        Self::new(self.re - o.re, self.im - o.im)
+    }
+}
+
+impl Mul for C32 {
+    type Output = Self;
+    fn mul(self, o: Self) -> Self {
+        Self::new(
+            self.re * o.re - self.im * o.im,
+            self.re * o.im + self.im * o.re,
+        )
+    }
+}
+
+/// A sample a real FIR filter can weigh and sum: `f32` and [`C32`].
+pub trait Sample: Copy + Default + AddAssign {
+    /// The sample scaled by a real tap.
+    fn scale(self, k: f32) -> Self;
+}
+
+impl Sample for f32 {
+    #[inline]
+    fn scale(self, k: f32) -> Self {
+        self * k
+    }
+}
+
+impl Sample for C32 {
+    #[inline]
+    fn scale(self, k: f32) -> Self {
+        Self::new(self.re * k, self.im * k)
+    }
+}
