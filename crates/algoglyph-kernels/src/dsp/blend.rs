@@ -21,8 +21,13 @@ pub const AUDIO_BAND: (f64, f64) = (30.0, 15_000.0);
 pub const TARGET_SNR_DB: f64 = 38.0;
 /// The cutoff never goes below this, Hz.
 pub const MIN_CUTOFF: f64 = 3_000.0;
-/// Measurements average over this, seconds; the cutoff glides with the same time constant.
+/// Measurements average over this, seconds.
 pub const TIME_CONSTANT: f64 = 0.3;
+/// The cutoff falls with this time constant (hiss is cut soon) and rises with the slower one
+/// (the treble comes back gently): a programme's loud and quiet passages move the reading every
+/// second, and a cutoff that followed them at one speed would pump.
+pub const CUT_SECONDS: f64 = 0.5;
+pub const OPEN_SECONDS: f64 = 2.0;
 
 /// The integral of `f^2 / (1 + (2 pi tau f)^2)` from 0 to `f`: de-emphasised FM noise.
 pub fn deemphasised_noise(f: f64, tau: f64) -> f64 {
@@ -60,7 +65,11 @@ pub fn cutoff_for(snr_db: f64, tau: f64) -> f64 {
 }
 
 fn ema(rate: f64, n: usize) -> f64 {
-    1.0 - (-(n as f64) / (rate * TIME_CONSTANT)).exp()
+    ema_over(rate, n, TIME_CONSTANT)
+}
+
+fn ema_over(rate: f64, n: usize, seconds: f64) -> f64 {
+    1.0 - (-(n as f64) / (rate * seconds)).exp()
 }
 
 /// Reads the noise density of a multiplex (as the discriminator gives it, before de-emphasis).
@@ -229,7 +238,12 @@ impl HighBlend {
         let target = cutoff_for(self.snr_db as f64, self.tau);
         for chunk in audio.chunks_mut(UPDATE) {
             // glide in log frequency, so a fade is even to the ear
-            let g = ema(self.audio_rate, chunk.len());
+            let over = if target < self.cutoff {
+                CUT_SECONDS
+            } else {
+                OPEN_SECONDS
+            };
+            let g = ema_over(self.audio_rate, chunk.len(), over);
             self.cutoff = (self.cutoff.ln() + g * (target.ln() - self.cutoff.ln())).exp();
             self.filter.set(self.cutoff.min(0.45 * self.audio_rate));
             let pass = !self.enabled || self.cutoff >= AUDIO_BAND.1 * 0.999;
@@ -308,5 +322,22 @@ mod tests {
         assert_eq!(a, before);
         assert_eq!(b.cutoff_hz(), AUDIO_BAND.1 as f32);
         b.measure_audio(&[]);
+    }
+
+    #[test]
+    fn it_cuts_soon_and_opens_gently() {
+        let mut b = HighBlend::new(400_000.0, 80_000.0, 48_000.0, 50e-6);
+        b.enabled = true;
+        let mut audio = vec![0.0f32; 24_000]; // half a second
+        b.snr_db = 20.0;
+        b.process(&mut audio);
+        let cut = b.cutoff_hz() as f64;
+        assert!(cut < 6_500.0, "after 0.5 s of cutting: {cut}");
+        b.snr_db = 60.0;
+        b.process(&mut audio);
+        let opened = b.cutoff_hz() as f64;
+        // 0.5 s at a 2 s time constant covers about a fifth of the way back, in log frequency
+        let share = (opened.ln() - cut.ln()) / (15_000f64.ln() - cut.ln());
+        assert!((0.15..0.3).contains(&share), "{cut} -> {opened}: {share}");
     }
 }
