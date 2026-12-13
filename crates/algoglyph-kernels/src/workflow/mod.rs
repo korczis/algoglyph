@@ -32,8 +32,8 @@
 
 use serde::{Deserialize, Serialize};
 
-pub use crate::contract::{ErrorCode, MAX_REQUEST_BYTES};
 use crate::contract::{self, Refusal};
+pub use crate::contract::{ErrorCode, MAX_REQUEST_BYTES};
 
 #[cfg(target_arch = "wasm32")]
 pub mod abi;
@@ -49,7 +49,7 @@ mod tests;
 
 pub use catalogue::{catalogue, revision, Catalogue};
 pub use digraph::{Digraph, TypedGraph};
-pub use intent::{Interpretation, InterpretRequest, Mode};
+pub use intent::{InterpretRequest, Interpretation, Mode};
 pub use planner::{Plan, PlanRequest};
 pub use runner::{RunRequest, RunResult};
 
@@ -194,7 +194,11 @@ impl Refusal for Reason {
 /// A refusal of this contract.
 pub type ContractError = contract::ContractError<Reason>;
 
-pub(crate) fn refuse<T>(reason: Reason, field: &str, message: impl Into<String>) -> Result<T, ContractError> {
+pub(crate) fn refuse<T>(
+    reason: Reason,
+    field: &str,
+    message: impl Into<String>,
+) -> Result<T, ContractError> {
     Err(ContractError::new(reason, Some(field), message))
 }
 
@@ -260,14 +264,27 @@ pub struct SearchResult {
 pub fn search(req: &SearchRequest) -> Result<SearchResult, ContractError> {
     check_version(req.contract_version)?;
     let cat = catalogue();
-    let words: Vec<String> = intent::tokens(&req.query).into_iter().map(|t| t.norm).collect();
+    let words: Vec<String> = intent::tokens(&req.query)
+        .into_iter()
+        .map(|t| t.norm)
+        .collect();
     let mut hits: Vec<StepHit> = cat
         .steps
         .iter()
         .map(|s| {
-            let hay = intent::fold(&format!("{} {} {} {}", s.id, s.label, s.summary, s.tags.join(" ")));
+            let hay = intent::fold(&format!(
+                "{} {} {} {}",
+                s.id,
+                s.label,
+                s.summary,
+                s.tags.join(" ")
+            ));
             let score = words.iter().filter(|w| hay.contains(w.as_str())).count() as u32;
-            StepHit { id: s.id.clone(), label: s.label.clone(), score }
+            StepHit {
+                id: s.id.clone(),
+                label: s.label.clone(),
+                score,
+            }
         })
         .filter(|h| words.is_empty() || h.score > 0)
         .collect();
@@ -277,10 +294,19 @@ pub fn search(req: &SearchRequest) -> Result<SearchResult, ContractError> {
         contract_version: CONTRACT_VERSION,
         catalogue_revision: revision().into(),
         rules_version: RULES_VERSION,
-        rules: RULES.iter().map(|(k, v)| [k.to_string(), v.to_string()]).collect(),
+        rules: RULES
+            .iter()
+            .map(|(k, v)| [k.to_string(), v.to_string()])
+            .collect(),
         hits,
         catalogue: cat.clone(),
-        fixtures: catalogue::FIXTURES.iter().map(|(id, csv)| FixtureText { id: id.to_string(), csv: csv.to_string() }).collect(),
+        fixtures: catalogue::FIXTURES
+            .iter()
+            .map(|(id, csv)| FixtureText {
+                id: id.to_string(),
+                csv: csv.to_string(),
+            })
+            .collect(),
     })
 }
 

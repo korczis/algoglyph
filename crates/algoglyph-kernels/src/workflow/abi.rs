@@ -39,7 +39,35 @@ macro_rules! capability_abi {
     };
 }
 
-capability_abi!(SEARCH, ag_wfsearch_input, ag_wfsearch_run, ag_wfsearch_output, ag_wfsearch_contract, super::respond_search);
-capability_abi!(INTERP, ag_wfinterp_input, ag_wfinterp_run, ag_wfinterp_output, ag_wfinterp_contract, super::respond_interpret);
-capability_abi!(PLAN, ag_wfplan_input, ag_wfplan_run, ag_wfplan_output, ag_wfplan_contract, super::respond_plan);
-capability_abi!(RUN, ag_wfrun_input, ag_wfrun_run, ag_wfrun_output, ag_wfrun_contract, super::respond_run);
+capability_abi!(
+    SEARCH,
+    ag_wfsearch_input,
+    ag_wfsearch_run,
+    ag_wfsearch_output,
+    ag_wfsearch_contract,
+    super::respond_search
+);
+capability_abi!(
+    INTERP,
+    ag_wfinterp_input,
+    ag_wfinterp_run,
+    ag_wfinterp_output,
+    ag_wfinterp_contract,
+    super::respond_interpret
+);
+capability_abi!(
+    PLAN,
+    ag_wfplan_input,
+    ag_wfplan_run,
+    ag_wfplan_output,
+    ag_wfplan_contract,
+    super::respond_plan
+);
+capability_abi!(
+    RUN,
+    ag_wfrun_input,
+    ag_wfrun_run,
+    ag_wfrun_output,
+    ag_wfrun_contract,
+    super::respond_run
+);

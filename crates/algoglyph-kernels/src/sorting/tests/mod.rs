@@ -75,7 +75,11 @@ fn zero_option_words_reproduce_the_shared_fixture() {
         words[i] = 7;
         let o = engine::with_option_words(Options::default(), &words);
         for other in Options::TUNABLE {
-            assert_eq!(o.tunable(other), Some(if other == *name { 7 } else { 0 }), "{name} -> {other}");
+            assert_eq!(
+                o.tunable(other),
+                Some(if other == *name { 7 } else { 0 }),
+                "{name} -> {other}"
+            );
         }
     }
     assert!(!Options::default().clone().set_tunable("edges", 1));
@@ -88,10 +92,16 @@ fn every_kernels_options_are_the_tunable_fields_its_source_reads() {
     const FIELDS: [&str; 6] = ["seed", "base", "k", "memory", "edges", "max_steps"];
     for e in REGISTRY {
         for r in e.reads {
-            assert!(FIELDS.contains(r) || *r == "trace", "{}: reads unknown field {r}", e.meta.id);
+            assert!(
+                FIELDS.contains(r) || *r == "trace",
+                "{}: reads unknown field {r}",
+                e.meta.id
+            );
         }
         let opts = engine::options_of(e);
-        assert!(opts.iter().all(|o| e.reads.contains(o) && Options::TUNABLE.contains(o)));
+        assert!(opts
+            .iter()
+            .all(|o| e.reads.contains(o) && Options::TUNABLE.contains(o)));
     }
     let of = |id: &str| engine::options_of(engine::find(id).unwrap());
     assert_eq!(of("external-merge-sort"), ["k", "memory"]);

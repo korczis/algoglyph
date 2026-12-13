@@ -63,6 +63,28 @@ pub fn multiplex(
     m
 }
 
+/// An RDS subcarrier for a multiplex whose pilot is `sin(2 pi 19 kHz t)`: `bits` (repeated)
+/// differentially coded, each sent biphase (shaped) over 16 pilot cycles, as BPSK on `sin(3 t)` at
+/// `level` (a fraction of full deviation; stations use 2-5 %).
+pub fn rds(bits: &[u8], rate: f64, n: usize, level: f64) -> Vec<f64> {
+    let (mut k_last, mut e) = (u64::MAX, 0u8);
+    (0..n)
+        .map(|i| {
+            let c = 19_000.0 * i as f64 / rate;
+            let pos = c / 16.0;
+            let k = pos.floor() as u64;
+            if k != k_last {
+                e ^= bits[(k % bits.len() as u64) as usize];
+                k_last = k;
+            }
+            // biphase, shaped: one period of a sine per bit (positive half first for a 1), so
+            // the spectrum stays within a few kHz of 57 kHz as a station's shaping filter keeps it
+            let chip = if e == 1 { 1.0 } else { -1.0 } * (TAU * pos.fract()).sin();
+            level * chip * (TAU * 3.0 * c).sin()
+        })
+        .collect()
+}
+
 /// Frequency-modulate `mpx` (at most 1) onto a carrier `offset` Hz from the centre, with
 /// `deviation` Hz at full scale and an amplitude of `level_db` dBFS: complex baseband at `rate`.
 pub fn fm(mpx: &[f64], rate: f64, offset: f64, deviation: f64, level_db: f64) -> Vec<C32> {

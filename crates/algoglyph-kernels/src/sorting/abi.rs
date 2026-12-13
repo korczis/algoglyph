@@ -137,7 +137,9 @@ pub extern "C" fn ag_sort_option_name(i: u32) -> *const u8 {
 
 #[no_mangle]
 pub extern "C" fn ag_sort_option_name_len(i: u32) -> u32 {
-    Options::TUNABLE.get(i as usize).map_or(0, |s| s.len() as u32)
+    Options::TUNABLE
+        .get(i as usize)
+        .map_or(0, |s| s.len() as u32)
 }
 
 /// The options kernel `k` reads, bit i for option i; 0 for a kernel that reads none or no kernel.

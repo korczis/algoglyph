@@ -31,7 +31,14 @@ pub unsafe extern "C" fn ag_fluid_free(h: *mut Fluid) {
 /// # Safety
 /// `h` must be a live handle.
 #[no_mangle]
-pub unsafe extern "C" fn ag_fluid_add(h: *mut Fluid, i: usize, j: usize, dye: f32, du: f32, dv: f32) {
+pub unsafe extern "C" fn ag_fluid_add(
+    h: *mut Fluid,
+    i: usize,
+    j: usize,
+    dye: f32,
+    du: f32,
+    dv: f32,
+) {
     (*h).add(i, j, dye, du, dv);
 }
 

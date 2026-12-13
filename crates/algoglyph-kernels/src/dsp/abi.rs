@@ -13,6 +13,12 @@
 //!   ag_dsp_wfm_blend(h, on)                     a WFM receiver's high blend on or off; 0 if not WFM
 //!   ag_dsp_snr(h)                               a WFM receiver's audio SNR, dB; NaN if not WFM
 //!   ag_dsp_cutoff(h)                            its high blend's cutoff, Hz; NaN if not WFM
+//!   ag_dsp_wfm_stereo(h, on)                    a WFM receiver's output: left and right
+//!                                               interleaved (run then counts floats), or mono
+//!   ag_dsp_pilot(h)                             its stereo pilot's level when locked, else 0
+//!   ag_dsp_separation(h)                        how much of L-R it mixes in now, 0..1
+//!   ag_dsp_rds(h) -> *u8, ag_dsp_rds_len(h)     its RDS state as UTF-8 JSON, valid until the
+//!                                               next call on h
 //!   ag_dsp_input(h, n) -> *f32                  room for n complex samples (2n floats, I then Q)
 //!   ag_dsp_input_i16(h, n) -> *i16              the same as 16-bit integers (full scale 32768)
 //!   ag_dsp_run(h, n) / ag_dsp_run_i16(h, n) -> u32
@@ -46,6 +52,7 @@ struct Slot {
     input_i16: Vec<i16>,
     out_c: Vec<C32>,
     out_f: Vec<f32>,
+    text: Vec<u8>,
 }
 
 thread_local! {
@@ -61,6 +68,7 @@ fn add(block: Block) -> u32 {
             input_i16: Vec::new(),
             out_c: Vec::new(),
             out_f: Vec::new(),
+            text: Vec::new(),
         });
         match s.iter().position(Option::is_none) {
             Some(i) => {
@@ -174,6 +182,45 @@ pub extern "C" fn ag_dsp_cutoff(h: u32) -> f32 {
 }
 
 #[no_mangle]
+pub extern "C" fn ag_dsp_wfm_stereo(h: u32, on: u32) -> u32 {
+    wfm(h, |w| w.stereo_out = on != 0).map_or(0, |_| 1)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_pilot(h: u32) -> f32 {
+    wfm(h, |w| {
+        if w.pilot_locked() {
+            w.stereo.pll.level() as f32
+        } else {
+            0.0
+        }
+    })
+    .unwrap_or(f32::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_separation(h: u32) -> f32 {
+    wfm(h, |w| w.separation).unwrap_or(f32::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_rds(h: u32) -> *const u8 {
+    with(h, |s| {
+        s.text = match &s.block {
+            Block::Wfm(w) => w.rds.json().into_bytes(),
+            _ => Vec::new(),
+        };
+        s.text.as_ptr()
+    })
+    .unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_rds_len(h: u32) -> u32 {
+    with(h, |s| s.text.len() as u32).unwrap_or(0)
+}
+
+#[no_mangle]
 pub extern "C" fn ag_dsp_input(h: u32, n: usize) -> *mut f32 {
     with(h, |s| {
         s.input.resize(n, C32::default());
@@ -284,6 +331,47 @@ mod tests {
         assert!(
             ag_dsp_input(h, 10).is_null() && ag_dsp_output(h).is_null() && ag_dsp_level(h).is_nan()
         );
+    }
+
+    #[test]
+    fn stereo_and_rds_through_the_abi() {
+        let fs = 400_000.0;
+        let ps = *b"ABI TEST";
+        let bits: Vec<u8> = (0..4)
+            .flat_map(|s| {
+                crate::dsp::rds::group_bits(crate::dsp::rds::group_0a(0x1234, 3, &ps, s), false)
+            })
+            .collect();
+        let mut m = synth::multiplex(&[1_000.0], &[3_000.0], fs, 1.5, 50e-6, true);
+        let rds = synth::rds(&bits, fs, m.len(), 0.04);
+        for (v, r) in m.iter_mut().zip(rds) {
+            *v += r;
+        }
+        let iq = synth::fm(&m, fs, 0.0, 75_000.0, -20.0);
+        let h = ag_dsp_wfm_new(400_000, 0.0, 50.0, 110_000.0, 170_000.0);
+        assert_eq!(ag_dsp_wfm_stereo(h, 1), 1);
+        let mut floats = 0;
+        for c in iq.chunks(40_000) {
+            write_f32(h, c);
+            floats += ag_dsp_run(h, c.len()) as usize;
+        }
+        assert!((floats as i64 - 2 * 72_000).abs() < 100, "{floats}");
+        assert!(ag_dsp_pilot(h) > 0.05, "{}", ag_dsp_pilot(h));
+        assert!(ag_dsp_separation(h) > 0.9, "{}", ag_dsp_separation(h));
+        let p = ag_dsp_rds(h);
+        let json = unsafe { core::slice::from_raw_parts(p, ag_dsp_rds_len(h) as usize) };
+        let json = core::str::from_utf8(json).unwrap();
+        assert!(json.contains("\"ps\":\"ABI TEST\""), "{json}");
+        assert_eq!(ag_dsp_wfm_stereo(h, 0), 1);
+        ag_dsp_free(h);
+        let c = ag_dsp_chan_new(2_000_000, 0.0, 110_000.0, 170_000.0);
+        assert_eq!(ag_dsp_wfm_stereo(c, 1), 0);
+        assert!(ag_dsp_pilot(c).is_nan() && ag_dsp_separation(c).is_nan());
+        assert!(!ag_dsp_rds(c).is_null());
+        assert_eq!(ag_dsp_rds_len(c), 0);
+        ag_dsp_free(c);
+        assert!(ag_dsp_rds(9_999).is_null());
+        assert_eq!(ag_dsp_rds_len(9_999), 0);
     }
 
     #[test]

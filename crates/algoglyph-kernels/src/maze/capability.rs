@@ -130,7 +130,9 @@ impl Default for MazeRequest {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "format", rename_all = "kebab-case")]
 pub enum Output {
-    Ascii { text: String },
+    Ascii {
+        text: String,
+    },
     Cells {
         /// Per cell: 1 a passage right, 2 a passage down, 3 both.
         open: Vec<u8>,
@@ -141,8 +143,16 @@ pub enum Output {
         /// The cell indices from the start to the goal, both included.
         route: Vec<u32>,
     },
-    Links { x: u32, y: u32, links: Vec<[[u32; 2]; 2]> },
-    Png { width: u32, height: u32, base64: String },
+    Links {
+        x: u32,
+        y: u32,
+        links: Vec<[[u32; 2]; 2]>,
+    },
+    Png {
+        width: u32,
+        height: u32,
+        base64: String,
+    },
 }
 
 /// The output of `algoglyph.maze.generate`.
@@ -216,7 +226,9 @@ impl Refusal for Reason {
 
     fn code(self) -> ErrorCode {
         match self {
-            Reason::RequestTooLarge | Reason::MazeTooLarge | Reason::PictureTooLarge => ErrorCode::LimitExceeded,
+            Reason::RequestTooLarge | Reason::MazeTooLarge | Reason::PictureTooLarge => {
+                ErrorCode::LimitExceeded
+            }
             Reason::UnsupportedVersion => ErrorCode::UnsupportedVersion,
             _ => ErrorCode::InvalidInput,
         }
@@ -234,14 +246,25 @@ fn refuse<T>(reason: Reason, field: &str, message: String) -> Result<T, Contract
 /// a picture are read only when one is asked for; the style is returned then.
 fn validate(req: &MazeRequest, max_cells: u32) -> Result<Option<render::Style>, ContractError> {
     if req.contract_version != CONTRACT_VERSION {
-        return Err(ContractError::unsupported(req.contract_version, CONTRACT_VERSION));
+        return Err(ContractError::unsupported(
+            req.contract_version,
+            CONTRACT_VERSION,
+        ));
     }
     for (field, n) in [("width", req.width), ("height", req.height)] {
         if n == 0 {
-            return refuse(Reason::EmptyMaze, field, "a maze has at least one cell".into());
+            return refuse(
+                Reason::EmptyMaze,
+                field,
+                "a maze has at least one cell".into(),
+            );
         }
         if n > MAX_SIDE {
-            return refuse(Reason::MazeTooLarge, field, format!("{n} cells; at most {MAX_SIDE} on a side"));
+            return refuse(
+                Reason::MazeTooLarge,
+                field,
+                format!("{n} cells; at most {MAX_SIDE} on a side"),
+            );
         }
     }
     if req.width * req.height > max_cells {
@@ -249,11 +272,22 @@ fn validate(req: &MazeRequest, max_cells: u32) -> Result<Option<render::Style>, 
         return refuse(Reason::MazeTooLarge, "width", message);
     }
     if req.seed > MAX_SEED {
-        return refuse(Reason::InvalidSeed, "seed", format!("{} is larger than {MAX_SEED}", req.seed));
+        return refuse(
+            Reason::InvalidSeed,
+            "seed",
+            format!("{} is larger than {MAX_SEED}", req.seed),
+        );
     }
     for (field, at) in [("start", Some(req.start)), ("goal", req.goal)] {
         if let Some([x, y]) = at.filter(|[x, y]| *x >= req.width || *y >= req.height) {
-            return refuse(Reason::CellOutside, field, format!("[{x}, {y}] is outside {} by {} cells", req.width, req.height));
+            return refuse(
+                Reason::CellOutside,
+                field,
+                format!(
+                    "[{x}, {y}] is outside {} by {} cells",
+                    req.width, req.height
+                ),
+            );
         }
     }
     if req.format != Format::Png {
@@ -264,9 +298,18 @@ fn validate(req: &MazeRequest, max_cells: u32) -> Result<Option<render::Style>, 
             return refuse(Reason::InvalidSize, field, "at least one pixel".into());
         }
     }
-    let (w, h) = render::size(req.width as usize, req.height as usize, req.cell_size, req.wall_size);
+    let (w, h) = render::size(
+        req.width as usize,
+        req.height as usize,
+        req.cell_size,
+        req.wall_size,
+    );
     if w.saturating_mul(h) > MAX_PIXELS {
-        return refuse(Reason::PictureTooLarge, "cell_size", format!("{w} by {h} pixels; at most {MAX_PIXELS} in all"));
+        return refuse(
+            Reason::PictureTooLarge,
+            "cell_size",
+            format!("{w} by {h} pixels; at most {MAX_PIXELS} in all"),
+        );
     }
     let color = |field: &str, text: &str| match csscolorparser::parse(text) {
         Ok(c) => {
@@ -296,7 +339,8 @@ pub fn generate_within(req: &MazeRequest, max_cells: u32) -> Result<MazeResult, 
     let at = |[x, y]: [u32; 2]| y as usize * w + x as usize;
     let distance = m.distances(at(req.start));
     let route = m.route(&distance, req.goal.map_or(m.cells() - 1, at));
-    let (passages, dead_ends, walk_steps) = (m.carved.len() as u32, m.dead_ends() as u32, m.walk_steps);
+    let (passages, dead_ends, walk_steps) =
+        (m.carved.len() as u32, m.dead_ends() as u32, m.walk_steps);
     let solution_steps = route.len() as u32 - 1;
     let output = match (req.format, style) {
         (Format::Png, Some(style)) => {
@@ -307,14 +351,20 @@ pub fn generate_within(req: &MazeRequest, max_cells: u32) -> Result<MazeResult, 
                 base64: base64::engine::general_purpose::STANDARD.encode(render::png(&m, &style)),
             }
         }
-        (Format::Links, _) => Output::Links { x: req.width, y: req.height, links: render::links(&m) },
+        (Format::Links, _) => Output::Links {
+            x: req.width,
+            y: req.height,
+            links: render::links(&m),
+        },
         (Format::Cells, _) => Output::Cells {
             route: route.iter().map(|&c| c as u32).collect(),
             open: m.open,
             carved: m.carved,
             distance,
         },
-        _ => Output::Ascii { text: render::ascii(&m, if req.solution { &route } else { &[] }) },
+        _ => Output::Ascii {
+            text: render::ascii(&m, if req.solution { &route } else { &[] }),
+        },
     };
     Ok(MazeResult {
         capability: CAPABILITY_ID.to_owned(),

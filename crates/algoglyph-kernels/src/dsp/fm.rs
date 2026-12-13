@@ -9,13 +9,17 @@
 //! away into the channel at about -25 dB). Then the channel filter (pass +/- 110 kHz, stop from
 //! 170 kHz, 80 dB), the discriminator, de-emphasis, and the audio path to 48 kHz, which removes
 //! the 19 kHz pilot and the stereo subcarrier by at least 70 dB. A [`HighBlend`], off unless
-//! asked for, cuts the treble of a station too weak for it.
+//! asked for, cuts the treble of a station too weak for it. The pilot is always tracked: it
+//! clocks the RDS decoder, and with `stereo_out` the L-R channel comes down the same filters as
+//! the mono one and is mixed in as far as the station's SNR allows ([`stereo_share`]).
 
-use super::blend::HighBlend;
+use super::blend::{HighBlend, TARGET_SNR_DB};
 use super::decim::Decimator;
 use super::fir::lowpass;
 use super::nco::Nco;
+use super::rds::{RdsDecoder, RdsDemod};
 use super::resample::Resampler;
+use super::stereo::{stereo_share, StereoDecoder};
 use super::C32;
 
 /// The rate the channel is demodulated at: wide enough for the whole stereo multiplex and RDS.
@@ -225,7 +229,29 @@ pub struct WfmReceiver {
     pub level_db: f32,
     /// The high blend: its `snr_db` reads the audio SNR, `enabled` lets it cut the treble.
     pub blend: HighBlend,
+    /// The pilot's loop and the L-R channel.
+    pub stereo: StereoDecoder,
+    /// RDS: the bits, and what they said.
+    pub rds_demod: RdsDemod,
+    pub rds: RdsDecoder,
+    /// Interleaved left and right instead of mono.
+    pub stereo_out: bool,
+    /// How much of L-R is mixed in now, 0 (mono) .. 1.
+    pub separation: f32,
+    tau: f64,
+    side_deemph: Deemphasis,
+    side_audio: Decimator<f32>,
+    side_resampler: Resampler<f32>,
+    side: Vec<f32>,
+    side_mid: Vec<f32>,
+    side_out: Vec<f32>,
+    mono_out: Vec<f32>,
+    cycles: Vec<f64>,
+    bits: Vec<u8>,
 }
+
+/// The stereo share glides with this time constant, seconds.
+const SEPARATION_SECONDS: f64 = 0.3;
 
 impl WfmReceiver {
     /// Listen `offset` Hz from the centre of a band sampled at `rate`, de-emphasising with
@@ -250,6 +276,7 @@ impl WfmReceiver {
         // 400 kS/s -> 80 kS/s keeps 0-19 kHz clean; 80 -> 48 kHz cuts from 18.5 kHz (the pilot).
         let audio = Decimator::new(&lowpass(15_000.0 / comp, 61_000.0 / comp, 80.0), 5);
         let resampler = Resampler::new(80_000.0, 3, 5, 15_000.0, 18_500.0, 72.0);
+        let (side_audio, side_resampler) = (audio.clone(), resampler.clone());
         Ok(Self {
             front,
             channel,
@@ -263,6 +290,21 @@ impl WfmReceiver {
             mid: Vec::new(),
             level_db: -120.0,
             blend: HighBlend::new(comp, 80_000.0, AUDIO_RATE as f64, tau),
+            stereo: StereoDecoder::new(comp),
+            rds_demod: RdsDemod::new(comp),
+            rds: RdsDecoder::new(),
+            stereo_out: false,
+            separation: 0.0,
+            tau,
+            side_deemph: Deemphasis::new(comp, tau),
+            side_audio,
+            side_resampler,
+            side: Vec::new(),
+            side_mid: Vec::new(),
+            side_out: Vec::new(),
+            mono_out: Vec::new(),
+            cycles: Vec::new(),
+            bits: Vec::new(),
         })
     }
 
@@ -271,7 +313,13 @@ impl WfmReceiver {
         self.front.plan()
     }
 
-    /// Demodulate `iq` and append the audio (about -1..1) to `out`.
+    /// Whether a stereo pilot is present and tracked.
+    pub fn pilot_locked(&self) -> bool {
+        self.stereo.pll.locked()
+    }
+
+    /// Demodulate `iq` and append the audio (about -1..1) to `out`: mono samples, or with
+    /// `stereo_out` left and right interleaved.
     pub fn process(&mut self, iq: &[C32], out: &mut Vec<f32>) {
         self.comp.clear();
         self.front.process(iq, &mut self.comp);
@@ -285,19 +333,52 @@ impl WfmReceiver {
         self.mpx.clear();
         self.disc.process(&self.chan, &mut self.mpx);
         self.blend.measure_noise(&self.mpx);
+        self.side.clear();
+        self.cycles.clear();
+        self.stereo
+            .process(&self.mpx, &mut self.side, Some(&mut self.cycles));
+        self.bits.clear();
+        self.rds_demod
+            .process(&self.mpx, &self.cycles, &mut self.bits);
+        self.rds.push(&self.bits);
         self.deemph.process(&mut self.mpx);
         self.mid.clear();
         self.audio.process(&self.mpx, &mut self.mid);
         self.blend.measure_audio(&self.mid);
-        let start = out.len();
-        self.resampler.process(&self.mid, out);
-        self.blend.process(&mut out[start..]);
+        if !self.stereo_out {
+            let start = out.len();
+            self.resampler.process(&self.mid, out);
+            self.blend.process(&mut out[start..]);
+            return;
+        }
+        self.mono_out.clear();
+        self.resampler.process(&self.mid, &mut self.mono_out);
+        self.side_deemph.process(&mut self.side);
+        self.side_mid.clear();
+        self.side_audio.process(&self.side, &mut self.side_mid);
+        self.side_out.clear();
+        self.side_resampler
+            .process(&self.side_mid, &mut self.side_out);
+        self.blend
+            .process_pair(&mut self.mono_out, Some(&mut self.side_out));
+        let target = if self.pilot_locked() {
+            stereo_share(self.blend.snr_db as f64, TARGET_SNR_DB, self.tau) as f32
+        } else {
+            0.0
+        };
+        let k = (1.0 - (-1.0 / (AUDIO_RATE as f64 * SEPARATION_SECONDS)).exp()) as f32;
+        out.reserve(2 * self.mono_out.len());
+        for (&m, &s) in self.mono_out.iter().zip(&self.side_out) {
+            self.separation += k * (target - self.separation);
+            out.push(m + self.separation * s);
+            out.push(m - self.separation * s);
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::super::{measure, synth};
+    use super::super::{measure, rds, synth};
     use super::*;
 
     const LEFT: [f64; 4] = [100.0, 1_000.0, 5_000.0, 12_000.0];
@@ -616,5 +697,134 @@ mod tests {
         let (on, rx) = run(blend_rx(true), &iq);
         assert!(rx.blend.snr_db > 45.0, "{}", rx.blend.snr_db);
         assert_eq!(off, on);
+    }
+
+    /// Left `lf` and right `rf` tones as a stereo broadcast at the composite rate (no stages),
+    /// with RDS carrying `rds_bits` when given, and channel noise at `noise` dBFS.
+    fn stereo_scene(
+        lf: &[f64],
+        rf: &[f64],
+        seconds: f64,
+        rds_bits: Option<&[u8]>,
+        noise: Option<f64>,
+        stereo: bool,
+    ) -> Vec<C32> {
+        let fs = COMPOSITE_RATE as f64;
+        let mut m = synth::multiplex(lf, rf, fs, seconds, 50e-6, stereo);
+        if let Some(bits) = rds_bits {
+            for (v, r) in m
+                .iter_mut()
+                .zip(synth::rds(bits, fs, (seconds * fs) as usize, 0.04))
+            {
+                *v += r;
+            }
+        }
+        let mut iq = synth::fm(&m, fs, 0.0, WFM_DEVIATION, -30.0);
+        if let Some(db) = noise {
+            synth::add_noise(&mut iq, db, 5);
+        }
+        iq
+    }
+
+    fn stereo_rx() -> WfmReceiver {
+        let mut rx = WfmReceiver::new(COMPOSITE_RATE, 0.0, 50e-6).unwrap();
+        rx.stereo_out = true;
+        rx
+    }
+
+    fn split(lr: &[f32], from: usize) -> (Vec<f32>, Vec<f32>) {
+        let l = lr.iter().step_by(2).skip(from).copied().collect();
+        let r = lr.iter().skip(1).step_by(2).skip(from).copied().collect();
+        (l, r)
+    }
+
+    #[test]
+    fn stereo_separates_left_from_right() {
+        let iq = stereo_scene(&[1_000.0], &[3_000.0], 1.5, None, None, true);
+        let (lr, rx) = run(stereo_rx(), &iq);
+        assert!(rx.pilot_locked());
+        assert!(rx.separation > 0.95, "{}", rx.separation);
+        let (l, r) = split(&lr, 48_000);
+        let sl = measure::sinad(
+            &l,
+            48_000.0,
+            &[1_000.0, 3_000.0],
+            1_000.0,
+            (100.0, 15_000.0),
+            30.0,
+        );
+        let sr = measure::sinad(
+            &r,
+            48_000.0,
+            &[3_000.0, 1_000.0],
+            3_000.0,
+            (100.0, 15_000.0),
+            30.0,
+        );
+        // the other channel's tone, below this one's
+        assert!(sl.response_db[1].1 < -25.0, "left hears right: {sl:?}");
+        assert!(sr.response_db[1].1 < -25.0, "right hears left: {sr:?}");
+    }
+
+    #[test]
+    fn without_a_pilot_it_stays_mono() {
+        let iq = stereo_scene(&[1_000.0], &[3_000.0], 0.5, None, None, false);
+        let (lr, rx) = run(stereo_rx(), &iq);
+        assert!(!rx.pilot_locked());
+        assert_eq!(rx.separation, 0.0);
+        let (l, r) = split(&lr, 0);
+        assert_eq!(l, r);
+    }
+
+    #[test]
+    fn a_weak_stereo_station_is_mostly_mono() {
+        let iq = stereo_scene(&[1_000.0], &[3_000.0], 1.5, None, Some(-45.0), true);
+        let (_, rx) = run(stereo_rx(), &iq);
+        assert!(rx.pilot_locked());
+        assert!(
+            rx.separation < 0.5,
+            "snr {} separation {}",
+            rx.blend.snr_db,
+            rx.separation
+        );
+    }
+
+    #[test]
+    fn rds_on_a_mono_station_without_a_pilot() {
+        let ps = *b"WAVEGLAS";
+        let bits: Vec<u8> = (0..4)
+            .flat_map(|s| rds::group_bits(rds::group_0a(0x2201, 10, &ps, s), false))
+            .collect();
+        let iq = stereo_scene(&[1_000.0], &[], 2.0, Some(&bits), Some(-60.0), false);
+        let (_, rx) = run(WfmReceiver::new(COMPOSITE_RATE, 0.0, 50e-6).unwrap(), &iq);
+        assert!(!rx.pilot_locked());
+        assert_eq!(
+            rx.rds.state.ps.as_deref(),
+            Some("WAVEGLAS"),
+            "{}",
+            rx.rds.json()
+        );
+    }
+
+    #[test]
+    fn rds_names_the_station_through_the_receiver() {
+        let ps = *b"WAVEGLAS";
+        let mut rt = [b' '; 64];
+        rt[..18].copy_from_slice(b"tuned by algoglyph");
+        rt[18] = b'\r';
+        let mut groups: Vec<[u16; 4]> = (0..4).map(|s| rds::group_0a(0x2201, 10, &ps, s)).collect();
+        groups.extend((0..5).map(|s| rds::group_2a(0x2201, 10, &rt, s, false)));
+        let bits: Vec<u8> = groups
+            .iter()
+            .flat_map(|&g| rds::group_bits(g, false))
+            .collect();
+        let iq = stereo_scene(&[1_000.0], &[3_000.0], 2.5, Some(&bits), Some(-60.0), true);
+        let (_, rx) = run(WfmReceiver::new(COMPOSITE_RATE, 0.0, 50e-6).unwrap(), &iq);
+        let st = &rx.rds.state;
+        assert_eq!(st.pi, Some(0x2201), "{}", rx.rds.json());
+        assert_eq!(st.ps.as_deref(), Some("WAVEGLAS"), "{}", rx.rds.json());
+        assert_eq!(st.rt.as_deref(), Some("tuned by algoglyph"));
+        assert!(rx.rds_demod.quality > 0.5, "{}", rx.rds_demod.quality);
+        assert!(st.block_errors * 20 < st.blocks, "{}", rx.rds.json());
     }
 }

@@ -14,7 +14,10 @@ pub const CATALOGUE_JSON: &str = include_str!("catalogue.json");
 pub const CATALOGUE_SCHEMA: &str = "algoglyph.workflow-catalogue/v1";
 
 /// Every fixture's bytes by id: the catalogue declares each one with its digest.
-pub const FIXTURES: [(&str, &str); 1] = [("sample-map", include_str!("../../fixtures/workflow/sample-map.csv"))];
+pub const FIXTURES: [(&str, &str); 1] = [(
+    "sample-map",
+    include_str!("../../fixtures/workflow/sample-map.csv"),
+)];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -196,7 +199,10 @@ impl Catalogue {
     /// `executors` are the names this build registers (`runner::EXECUTORS`).
     pub fn check(&self, executors: &[&str], fixtures: &[(&str, &str)]) -> Result<(), String> {
         if self.schema != CATALOGUE_SCHEMA {
-            return Err(format!("catalogue schema '{}' is not {CATALOGUE_SCHEMA}", self.schema));
+            return Err(format!(
+                "catalogue schema '{}' is not {CATALOGUE_SCHEMA}",
+                self.schema
+            ));
         }
         let type_known = |t: &str| self.types.iter().any(|d| d.id == t);
         let mut ids = std::collections::BTreeSet::new();
@@ -205,35 +211,58 @@ impl Catalogue {
                 return Err(format!("step {} is declared twice", s.id));
             }
             if !executors.contains(&s.executor.as_str()) {
-                return Err(format!("step {} names executor {}, which this build does not register", s.id, s.executor));
+                return Err(format!(
+                    "step {} names executor {}, which this build does not register",
+                    s.id, s.executor
+                ));
             }
             if s.outputs.len() != 1 {
-                return Err(format!("step {} declares {} outputs; a step has exactly one", s.id, s.outputs.len()));
+                return Err(format!(
+                    "step {} declares {} outputs; a step has exactly one",
+                    s.id,
+                    s.outputs.len()
+                ));
             }
             for p in s.inputs.iter().chain(&s.outputs) {
                 if !type_known(&p.type_id) {
-                    return Err(format!("step {} port {} has the undeclared type {}", s.id, p.id, p.type_id));
+                    return Err(format!(
+                        "step {} port {} has the undeclared type {}",
+                        s.id, p.id, p.type_id
+                    ));
                 }
                 if p.min == 0 || (!p.many && p.min != 1) {
-                    return Err(format!("step {} port {}: min {} with many {}", s.id, p.id, p.min, p.many));
+                    return Err(format!(
+                        "step {} port {}: min {} with many {}",
+                        s.id, p.id, p.min, p.many
+                    ));
                 }
             }
             for p in &s.params {
                 match p.kind.as_str() {
                     "vertex" if p.options.is_empty() => {}
                     "heuristic" if p.options.iter().any(|o| !o.informed) => {}
-                    _ => return Err(format!("step {} param {}: kind {} with these options is not supported", s.id, p.id, p.kind)),
+                    _ => {
+                        return Err(format!(
+                            "step {} param {}: kind {} with these options is not supported",
+                            s.id, p.id, p.kind
+                        ))
+                    }
                 }
             }
         }
         for e in executors {
             if !self.steps.iter().any(|s| s.executor == *e) {
-                return Err(format!("executor {e} is registered but no step declares it"));
+                return Err(format!(
+                    "executor {e} is registered but no step declares it"
+                ));
             }
         }
         for g in &self.goals {
             if !type_known(&g.result) {
-                return Err(format!("goal {} answers with the undeclared type {}", g.id, g.result));
+                return Err(format!(
+                    "goal {} answers with the undeclared type {}",
+                    g.id, g.result
+                ));
             }
         }
         for f in &self.fixtures {
@@ -241,7 +270,10 @@ impl Catalogue {
                 return Err(format!("fixture {} has no bytes in this build", f.id));
             };
             if sha256::hex(text.as_bytes()) != f.sha256 {
-                return Err(format!("fixture {}: its bytes do not hash to the declared sha256", f.id));
+                return Err(format!(
+                    "fixture {}: its bytes do not hash to the declared sha256",
+                    f.id
+                ));
             }
         }
         for (id, _) in fixtures {
@@ -251,7 +283,10 @@ impl Catalogue {
         }
         for x in &self.examples {
             if self.fixture(&x.fixture).is_none() {
-                return Err(format!("example {} names the undeclared fixture {}", x.id, x.fixture));
+                return Err(format!(
+                    "example {} names the undeclared fixture {}",
+                    x.id, x.fixture
+                ));
             }
         }
         Ok(())
@@ -263,7 +298,8 @@ impl Catalogue {
 pub fn catalogue() -> &'static Catalogue {
     static CAT: OnceLock<Catalogue> = OnceLock::new();
     CAT.get_or_init(|| {
-        let c: Catalogue = serde_json::from_str(CATALOGUE_JSON).expect("catalogue.json reads as the catalogue");
+        let c: Catalogue =
+            serde_json::from_str(CATALOGUE_JSON).expect("catalogue.json reads as the catalogue");
         if let Err(e) = c.check(&super::runner::executor_names(), &FIXTURES) {
             panic!("catalogue.json: {e}");
         }

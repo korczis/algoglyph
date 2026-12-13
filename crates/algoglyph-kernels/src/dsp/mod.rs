@@ -12,6 +12,8 @@
 //! - [`fm`]: the polar discriminator, de-emphasis, and [`fm::WfmReceiver`], a broadcast FM
 //!   receiver from wideband IQ to 48 kHz audio, planned in stages for the input rate.
 //! - [`blend`]: high blend, the treble cut a weak FM station's noise asks for.
+//! - [`stereo`]: the pilot's phase-locked loop, the L-R channel and how much of it to mix in.
+//! - [`rds`]: the Radio Data System: biphase BPSK at 1187.5 bit/s, blocks, station name, text.
 //! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
 //! - [`measure`]: FFT, tone power and SINAD.
 //! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM.
@@ -26,7 +28,9 @@ pub mod fm;
 pub mod measure;
 pub mod narrow;
 pub mod nco;
+pub mod rds;
 pub mod resample;
+pub mod stereo;
 pub mod synth;
 pub mod window;
 

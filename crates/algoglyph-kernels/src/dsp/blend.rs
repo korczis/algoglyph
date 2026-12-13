@@ -173,6 +173,7 @@ pub struct HighBlend {
     total: f64,
     started: bool,
     filter: Lowpass2,
+    filter_side: Lowpass2,
     cutoff: f64,
     /// The audio SNR it reckons, dB.
     pub snr_db: f32,
@@ -195,6 +196,7 @@ impl HighBlend {
             total: 0.0,
             started: false,
             filter: Lowpass2::new(audio_rate, AUDIO_BAND.1),
+            filter_side: Lowpass2::new(audio_rate, AUDIO_BAND.1),
             cutoff: AUDIO_BAND.1,
             snr_db: 99.0,
             enabled: false,
@@ -235,24 +237,43 @@ impl HighBlend {
 
     /// Filter the output audio in place.
     pub fn process(&mut self, audio: &mut [f32]) {
+        self.process_pair(audio, None);
+    }
+
+    /// Filter the mono channel and, when given, the stereo difference channel (as long), with
+    /// the same moving cutoff.
+    pub fn process_pair(&mut self, mono: &mut [f32], mut side: Option<&mut [f32]>) {
         let target = cutoff_for(self.snr_db as f64, self.tau);
-        for chunk in audio.chunks_mut(UPDATE) {
+        let mut start = 0;
+        while start < mono.len() {
+            let end = (start + UPDATE).min(mono.len());
             // glide in log frequency, so a fade is even to the ear
             let over = if target < self.cutoff {
                 CUT_SECONDS
             } else {
                 OPEN_SECONDS
             };
-            let g = ema_over(self.audio_rate, chunk.len(), over);
+            let g = ema_over(self.audio_rate, end - start, over);
             self.cutoff = (self.cutoff.ln() + g * (target.ln() - self.cutoff.ln())).exp();
-            self.filter.set(self.cutoff.min(0.45 * self.audio_rate));
+            let fc = self.cutoff.min(0.45 * self.audio_rate);
+            self.filter.set(fc);
+            self.filter_side.set(fc);
             let pass = !self.enabled || self.cutoff >= AUDIO_BAND.1 * 0.999;
-            for v in chunk.iter_mut() {
+            for v in mono[start..end].iter_mut() {
                 let y = self.filter.process(*v);
                 if !pass {
                     *v = y;
                 }
             }
+            if let Some(side) = side.as_deref_mut() {
+                for v in side[start..end].iter_mut() {
+                    let y = self.filter_side.process(*v);
+                    if !pass {
+                        *v = y;
+                    }
+                }
+            }
+            start = end;
         }
     }
 }

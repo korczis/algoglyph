@@ -18,7 +18,12 @@ pub fn ascii(m: &Maze, route: &[usize]) -> String {
     for (open, marks) in m.open.chunks(m.width).zip(mark.chunks(m.width)) {
         out.push('|');
         for (o, k) in open.iter().zip(marks) {
-            let _ = write!(out, " {} {}", *k as char, if o & EAST != 0 { ' ' } else { '|' });
+            let _ = write!(
+                out,
+                " {} {}",
+                *k as char,
+                if o & EAST != 0 { ' ' } else { '|' }
+            );
         }
         out.push_str("\n+");
         for o in open {
@@ -36,7 +41,9 @@ pub fn xy(m: &Maze, c: usize) -> [u32; 2] {
 
 /// Every passage both ways, `[[x, y], [x, y]]`, cell by cell: maze-rs's `links`.
 pub fn links(m: &Maze) -> Vec<[[u32; 2]; 2]> {
-    (0..m.cells()).flat_map(|c| m.linked(c).map(move |b| [xy(m, c), xy(m, b)])).collect()
+    (0..m.cells())
+        .flat_map(|c| m.linked(c).map(move |b| [xy(m, c), xy(m, b)]))
+        .collect()
 }
 
 /// The sizes and colours of a picture.
@@ -98,7 +105,9 @@ pub fn png(m: &Maze, s: &Style) -> Vec<u8> {
     enc.set_depth(png::BitDepth::One);
     enc.set_palette([s.cell_rgb, s.wall_rgb].concat());
     let mut writer = enc.write_header().expect("a picture of at least one pixel");
-    writer.write_image_data(&data).expect("the rows fill the picture");
+    writer
+        .write_image_data(&data)
+        .expect("the rows fill the picture");
     writer.finish().expect("writing to memory does not fail");
     out
 }

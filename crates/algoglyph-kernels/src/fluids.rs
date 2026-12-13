@@ -59,13 +59,27 @@ impl Fluid {
         diffuse(n, 1, &mut self.u, &self.u0, visc, dt, iters);
         std::mem::swap(&mut self.v0, &mut self.v);
         diffuse(n, 2, &mut self.v, &self.v0, visc, dt, iters);
-        project(n, &mut self.u, &mut self.v, &mut self.u0, &mut self.v0, iters);
+        project(
+            n,
+            &mut self.u,
+            &mut self.v,
+            &mut self.u0,
+            &mut self.v0,
+            iters,
+        );
         std::mem::swap(&mut self.u0, &mut self.u);
         std::mem::swap(&mut self.v0, &mut self.v);
         advect(n, 1, &mut self.u, &self.u0, &self.u0, &self.v0, dt);
         advect(n, 2, &mut self.v, &self.v0, &self.u0, &self.v0, dt);
         let before = max_divergence(n, &self.u, &self.v);
-        project(n, &mut self.u, &mut self.v, &mut self.u0, &mut self.v0, iters);
+        project(
+            n,
+            &mut self.u,
+            &mut self.v,
+            &mut self.u0,
+            &mut self.v0,
+            iters,
+        );
         let after = max_divergence(n, &self.u, &self.v);
         // density
         add_source(&mut self.dens, &self.dens0, dt);
@@ -74,17 +88,31 @@ impl Fluid {
         std::mem::swap(&mut self.dens0, &mut self.dens);
         advect(n, 0, &mut self.dens, &self.dens0, &self.u, &self.v, dt);
         // the sources are consumed
-        for x in self.u0.iter_mut().chain(self.v0.iter_mut()).chain(self.dens0.iter_mut()) {
+        for x in self
+            .u0
+            .iter_mut()
+            .chain(self.v0.iter_mut())
+            .chain(self.dens0.iter_mut())
+        {
             *x = 0.0;
         }
         let total: f32 = self.dens.iter().sum();
-        let energy: f32 = self.u.iter().zip(&self.v).map(|(a, b)| 0.5 * (a * a + b * b)).sum();
+        let energy: f32 = self
+            .u
+            .iter()
+            .zip(&self.v)
+            .map(|(a, b)| 0.5 * (a * a + b * b))
+            .sum();
         self.stats = [total, before, after, energy];
     }
 
     /// A checksum of the dye field: what the native and the wasm build must agree on.
     pub fn checksum(&self) -> f64 {
-        self.dens.iter().enumerate().map(|(k, d)| (*d as f64) * ((k % 97) as f64 + 1.0)).sum()
+        self.dens
+            .iter()
+            .enumerate()
+            .map(|(k, d)| (*d as f64) * ((k % 97) as f64 + 1.0))
+            .sum()
     }
 }
 
@@ -152,7 +180,8 @@ fn project(n: usize, u: &mut [f32], v: &mut [f32], p: &mut [f32], div: &mut [f32
     let h = 1.0 / n as f32;
     for j in 1..=n {
         for i in 1..=n {
-            div[ix(i, j)] = -0.5 * h * (u[ix(i + 1, j)] - u[ix(i - 1, j)] + v[ix(i, j + 1)] - v[ix(i, j - 1)]);
+            div[ix(i, j)] =
+                -0.5 * h * (u[ix(i + 1, j)] - u[ix(i - 1, j)] + v[ix(i, j + 1)] - v[ix(i, j - 1)]);
             p[ix(i, j)] = 0.0;
         }
     }
@@ -249,7 +278,10 @@ mod tests {
         let steps: usize = field(text, "steps") as usize;
         let want = field(text, "checksum");
         let got = scenario(n, steps).checksum();
-        assert!((got - want).abs() <= want.abs() * 1e-9, "checksum {got} != fixture {want}");
+        assert!(
+            (got - want).abs() <= want.abs() * 1e-9,
+            "checksum {got} != fixture {want}"
+        );
     }
 
     fn field(text: &str, key: &str) -> f64 {

@@ -37,8 +37,12 @@ pub enum Algorithm {
 }
 
 impl Algorithm {
-    pub const ALL: [Algorithm; 4] =
-        [Algorithm::AldousBroder, Algorithm::Binary, Algorithm::Sidewinder, Algorithm::Wilson];
+    pub const ALL: [Algorithm; 4] = [
+        Algorithm::AldousBroder,
+        Algorithm::Binary,
+        Algorithm::Sidewinder,
+        Algorithm::Wilson,
+    ];
 }
 
 /// SplitMix64 (Steele, Lea and Flood, 2014), with an unbiased draw below a bound.
@@ -83,7 +87,13 @@ impl Maze {
     pub fn generate(width: usize, height: usize, algorithm: Algorithm, seed: u64) -> Maze {
         assert!(width > 0 && height > 0, "a maze has at least one cell");
         let n = width * height;
-        let mut m = Maze { width, height, open: vec![0; n], carved: Vec::with_capacity(n - 1), walk_steps: 0 };
+        let mut m = Maze {
+            width,
+            height,
+            open: vec![0; n],
+            carved: Vec::with_capacity(n - 1),
+            walk_steps: 0,
+        };
         let rng = &mut Rng(seed);
         match algorithm {
             Algorithm::AldousBroder => m.aldous_broder(rng),
@@ -99,7 +109,11 @@ impl Maze {
     }
 
     fn link(&mut self, a: usize, b: usize) {
-        self.open[a.min(b)] |= if a.abs_diff(b) == self.width { SOUTH } else { EAST };
+        self.open[a.min(b)] |= if a.abs_diff(b) == self.width {
+            SOUTH
+        } else {
+            EAST
+        };
         self.carved.push([a as u32, b as u32]);
     }
 
@@ -131,7 +145,9 @@ impl Maze {
     /// The cells one passage away.
     pub fn linked(&self, c: usize) -> impl Iterator<Item = usize> + '_ {
         let (near, n) = self.around(c);
-        near.into_iter().take(n).filter(move |&b| self.is_linked(c, b))
+        near.into_iter()
+            .take(n)
+            .filter(move |&b| self.is_linked(c, b))
     }
 
     /// Whether two neighbouring cells share a passage.
@@ -165,7 +181,11 @@ impl Maze {
             let down = c / self.width + 1 < self.height;
             match (right, down) {
                 (true, true) => {
-                    let to = if rng.below(2) == 0 { c + 1 } else { c + self.width };
+                    let to = if rng.below(2) == 0 {
+                        c + 1
+                    } else {
+                        c + self.width
+                    };
                     self.link(c, to);
                 }
                 (true, false) => self.link(c, c + 1),
@@ -264,7 +284,9 @@ impl Maze {
 
     /// Cells with exactly one passage.
     pub fn dead_ends(&self) -> usize {
-        (0..self.cells()).filter(|&c| self.linked(c).count() == 1).count()
+        (0..self.cells())
+            .filter(|&c| self.linked(c).count() == 1)
+            .count()
     }
 }
 
