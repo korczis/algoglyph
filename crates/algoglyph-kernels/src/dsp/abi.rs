@@ -10,6 +10,9 @@
 //!   ag_dsp_nfm_new(rate, offset, channel_pass, deviation, audio_cut)
 //!                                               an NfmReceiver to 48 kHz audio; 0 when refused
 //!   ag_dsp_am_new(rate, offset, bandwidth)      an AmReceiver to 48 kHz audio; 0 when refused
+//!   ag_dsp_wfm_blend(h, on)                     a WFM receiver's high blend on or off; 0 if not WFM
+//!   ag_dsp_snr(h)                               a WFM receiver's audio SNR, dB; NaN if not WFM
+//!   ag_dsp_cutoff(h)                            its high blend's cutoff, Hz; NaN if not WFM
 //!   ag_dsp_input(h, n) -> *f32                  room for n complex samples (2n floats, I then Q)
 //!   ag_dsp_input_i16(h, n) -> *i16              the same as 16-bit integers (full scale 32768)
 //!   ag_dsp_run(h, n) / ag_dsp_run_i16(h, n) -> u32
@@ -147,6 +150,29 @@ pub extern "C" fn ag_dsp_am_new(rate: u32, offset: f64, bandwidth: f64) -> u32 {
     AmReceiver::new(rate, offset, bandwidth).map_or(0, |r| add(Block::Am(Box::new(r))))
 }
 
+fn wfm<R>(h: u32, f: impl FnOnce(&mut WfmReceiver) -> R) -> Option<R> {
+    with(h, |s| match &mut s.block {
+        Block::Wfm(w) => Some(f(w)),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_wfm_blend(h: u32, on: u32) -> u32 {
+    wfm(h, |w| w.blend.enabled = on != 0).map_or(0, |_| 1)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_snr(h: u32) -> f32 {
+    wfm(h, |w| w.blend.snr_db).unwrap_or(f32::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_cutoff(h: u32) -> f32 {
+    wfm(h, |w| w.blend.cutoff_hz()).unwrap_or(f32::NAN)
+}
+
 #[no_mangle]
 pub extern "C" fn ag_dsp_input(h: u32, n: usize) -> *mut f32 {
     with(h, |s| {
@@ -258,6 +284,25 @@ mod tests {
         assert!(
             ag_dsp_input(h, 10).is_null() && ag_dsp_output(h).is_null() && ag_dsp_level(h).is_nan()
         );
+    }
+
+    #[test]
+    fn the_blend_through_the_abi() {
+        let h = ag_dsp_wfm_new(2_000_000, 0.0, 50.0, 110_000.0, 170_000.0);
+        assert_eq!(ag_dsp_wfm_blend(h, 1), 1);
+        let tone = synth::tones(&[1_000.0], 0.5, 2_000_000.0, 200_000);
+        let iq = synth::fm(&tone, 2_000_000.0, 0.0, 75_000.0, -20.0);
+        write_f32(h, &iq);
+        ag_dsp_run(h, iq.len());
+        assert!(ag_dsp_snr(h) > 45.0, "{}", ag_dsp_snr(h));
+        assert_eq!(ag_dsp_cutoff(h), 15_000.0);
+        assert_eq!(ag_dsp_wfm_blend(h, 0), 1);
+        ag_dsp_free(h);
+        let c = ag_dsp_chan_new(2_000_000, 0.0, 110_000.0, 170_000.0);
+        assert_eq!(ag_dsp_wfm_blend(c, 1), 0);
+        assert!(ag_dsp_snr(c).is_nan() && ag_dsp_cutoff(c).is_nan());
+        ag_dsp_free(c);
+        assert_eq!(ag_dsp_wfm_blend(9_999, 1), 0);
     }
 
     #[test]

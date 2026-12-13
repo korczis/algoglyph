@@ -11,6 +11,7 @@
 //! - [`nco`]: a phase-continuous numerically controlled oscillator and mixer.
 //! - [`fm`]: the polar discriminator, de-emphasis, and [`fm::WfmReceiver`], a broadcast FM
 //!   receiver from wideband IQ to 48 kHz audio, planned in stages for the input rate.
+//! - [`blend`]: high blend, the treble cut a weak FM station's noise asks for.
 //! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
 //! - [`measure`]: FFT, tone power and SINAD.
 //! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM.
@@ -18,6 +19,7 @@
 //!
 //! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
 
+pub mod blend;
 pub mod decim;
 pub mod fir;
 pub mod fm;

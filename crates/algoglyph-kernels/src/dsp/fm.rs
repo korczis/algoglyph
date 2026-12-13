@@ -8,8 +8,10 @@
 //! anywhere in the band stays out (a one-stage boxcar does not: it folds a neighbour 1.9 MHz
 //! away into the channel at about -25 dB). Then the channel filter (pass +/- 110 kHz, stop from
 //! 170 kHz, 80 dB), the discriminator, de-emphasis, and the audio path to 48 kHz, which removes
-//! the 19 kHz pilot and the stereo subcarrier by at least 70 dB.
+//! the 19 kHz pilot and the stereo subcarrier by at least 70 dB. A [`HighBlend`], off unless
+//! asked for, cuts the treble of a station too weak for it.
 
+use super::blend::HighBlend;
 use super::decim::Decimator;
 use super::fir::lowpass;
 use super::nco::Nco;
@@ -221,6 +223,8 @@ pub struct WfmReceiver {
     mid: Vec<f32>,
     /// The channel's power after the channel filter, dBFS (the S-meter).
     pub level_db: f32,
+    /// The high blend: its `snr_db` reads the audio SNR, `enabled` lets it cut the treble.
+    pub blend: HighBlend,
 }
 
 impl WfmReceiver {
@@ -258,6 +262,7 @@ impl WfmReceiver {
             mpx: Vec::new(),
             mid: Vec::new(),
             level_db: -120.0,
+            blend: HighBlend::new(comp, 80_000.0, AUDIO_RATE as f64, tau),
         })
     }
 
@@ -279,10 +284,14 @@ impl WfmReceiver {
         }
         self.mpx.clear();
         self.disc.process(&self.chan, &mut self.mpx);
+        self.blend.measure_noise(&self.mpx);
         self.deemph.process(&mut self.mpx);
         self.mid.clear();
         self.audio.process(&self.mpx, &mut self.mid);
+        self.blend.measure_audio(&self.mid);
+        let start = out.len();
         self.resampler.process(&self.mid, out);
+        self.blend.process(&mut out[start..]);
     }
 }
 
@@ -531,5 +540,81 @@ mod tests {
         rx.process(&iq, &mut Vec::new());
         assert!((rx.level_db + 30.0).abs() < 1.0, "{}", rx.level_db);
         assert_eq!(rx.plan().len(), 1);
+    }
+
+    /// A 1 kHz tone at 8 % of full deviation (a programme's average level, not its peak),
+    /// -30 dBFS, with channel noise at `noise` dBFS (-42: a CNR near the FM threshold, as a
+    /// weak station on a short antenna gives).
+    fn tone_scene(noise: Option<f64>) -> Vec<C32> {
+        let fs = 2_000_000.0;
+        let tone = synth::tones(&[1_000.0], 0.08, fs, (1.5 * fs) as usize);
+        let mut iq = synth::fm(&tone, fs, 300_000.0, WFM_DEVIATION, -30.0);
+        if let Some(db) = noise {
+            synth::add_noise(&mut iq, db, 23);
+        }
+        iq
+    }
+
+    fn blend_rx(on: bool) -> WfmReceiver {
+        let mut rx = WfmReceiver::new(2_000_000, 300_000.0, 50e-6).unwrap();
+        rx.blend.enabled = on;
+        rx
+    }
+
+    fn run(mut rx: WfmReceiver, iq: &[C32]) -> (Vec<f32>, WfmReceiver) {
+        let mut out = Vec::new();
+        for c in iq.chunks(50_000) {
+            rx.process(c, &mut out);
+        }
+        (out, rx)
+    }
+
+    #[test]
+    fn the_blend_reads_the_audio_snr() {
+        // truth: the same tone with and without noise, through the same receiver
+        let (clean, _) = run(blend_rx(false), &tone_scene(None));
+        let (noisy, rx) = run(blend_rx(false), &tone_scene(Some(-42.0)));
+        let tail = 48_000..clean.len().min(noisy.len());
+        let ps: f64 = clean[tail.clone()]
+            .iter()
+            .map(|v| (*v as f64).powi(2))
+            .sum();
+        let pn: f64 = tail
+            .clone()
+            .map(|i| ((noisy[i] - clean[i]) as f64).powi(2))
+            .sum();
+        let truth = 10.0 * (ps / pn).log10();
+        assert!((25.0..37.0).contains(&truth), "scene SNR {truth}");
+        assert!(
+            (rx.blend.snr_db as f64 - truth).abs() < 2.5,
+            "read {} truth {truth}",
+            rx.blend.snr_db
+        );
+        assert_eq!(rx.blend.cutoff_hz(), 15_000.0); // measured, not acting
+    }
+
+    #[test]
+    fn the_blend_cuts_hiss_and_keeps_the_tone() {
+        let iq = tone_scene(Some(-38.0));
+        let (off, _) = run(blend_rx(false), &iq);
+        let (on, rx) = run(blend_rx(true), &iq);
+        let band = (100.0, 15_000.0);
+        let s_off = measure::sinad(&off[48_000..], 48_000.0, &[1_000.0], 1_000.0, band, 30.0);
+        let s_on = measure::sinad(&on[48_000..], 48_000.0, &[1_000.0], 1_000.0, band, 30.0);
+        assert!(rx.blend.cutoff_hz() < 9_000.0, "{}", rx.blend.cutoff_hz());
+        assert!(
+            s_on.sinad_db > s_off.sinad_db + 3.0,
+            "{s_off:?} -> {s_on:?}"
+        );
+        assert!(s_on.response_db[0].1.abs() < 0.5, "{s_on:?}");
+    }
+
+    #[test]
+    fn the_blend_leaves_a_strong_station_alone() {
+        let iq = tone_scene(Some(-75.0));
+        let (off, _) = run(blend_rx(false), &iq);
+        let (on, rx) = run(blend_rx(true), &iq);
+        assert!(rx.blend.snr_db > 45.0, "{}", rx.blend.snr_db);
+        assert_eq!(off, on);
     }
 }
