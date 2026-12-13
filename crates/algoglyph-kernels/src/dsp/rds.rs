@@ -8,7 +8,12 @@
 //! follows the carrier's phase with a decision-directed loop (it also takes up a few hertz of
 //! offset when there is no pilot and the subcarrier comes from a free-running 57 kHz), and
 //! decodes the differential code.
-//! word A, B, C, C' or D added), then reads the groups: 0A/0B (programme service name), 2A/2B
+//!
+//! The decoder finds the block boundaries from the syndrome (each block's check word has an
+//! offset word A, B, C, C' or D added) and trusts them only when a second block confirms the
+//! first, 26 bits on or a few blocks later. Once in sync it corrects every burst of one or two
+//! bits: one wrong channel bit is two wrong data bits after the differential code, so that is
+//! the error a weak station makes most. Then it reads the groups: 0A/0B (programme service name), 2A/2B
 //! (RadioText) and 4A (clock time).
 
 use super::decim::Decimator;
@@ -186,8 +191,8 @@ impl RdsDemod {
                     self.bit[k] = bit;
                     self.acc[k] = C32::default();
                 }
-                let sign = if frac < 0.5 { 1.0 } else { -1.0 };
-                self.acc[k] += z.scale(sign);
+                // matched to the biphase symbol, a sine over the bit
+                self.acc[k] += z.scale((TAU * frac).sin() as f32);
             }
         }
         self.pending.drain(..n);
@@ -235,8 +240,28 @@ pub struct RdsState {
     pub clock: Option<(u32, u8, u8, i8)>,
     pub groups: u64,
     pub blocks: u64,
+    /// Blocks that failed their check word and could not be corrected.
     pub block_errors: u64,
+    /// Blocks read after correcting a burst of one or two bits.
+    pub corrected: u64,
 }
+
+/// The syndrome of every burst of one or two bits in a block, and the burst: 0 where none.
+fn burst_table() -> Vec<u32> {
+    let mut table = vec![0u32; 1024];
+    for pattern in [1u32, 3] {
+        for shift in 0..26 {
+            let e = (pattern << shift) & 0x3FF_FFFF;
+            if e.count_ones() == pattern.count_ones() {
+                table[syndrome(e) as usize] = e;
+            }
+        }
+    }
+    table
+}
+
+/// How far back a block boundary seen before sync is remembered, in blocks.
+const CONFIRM_BLOCKS: u64 = 6;
 
 /// Blocks and groups from bits.
 #[derive(Clone, Debug)]
@@ -247,6 +272,10 @@ pub struct RdsDecoder {
     countdown: u32,
     index: usize,
     recent_errors: u32,
+    /// Bits seen, and recent candidate block boundaries (bit, block) before sync.
+    seen: u64,
+    hits: Vec<(u64, usize)>,
+    fix: Vec<u32>,
     words: [Option<u16>; 4],
     ps: [u8; 8],
     ps_seen: u8,
@@ -270,6 +299,9 @@ impl RdsDecoder {
             countdown: 0,
             index: 0,
             recent_errors: 0,
+            seen: 0,
+            hits: Vec::new(),
+            fix: burst_table(),
             words: [None; 4],
             ps: [b' '; 8],
             ps_seen: 0,
@@ -287,13 +319,26 @@ impl RdsDecoder {
     pub fn push(&mut self, bits: &[u8]) {
         for &b in bits {
             self.reg = ((self.reg << 1) | b as u32) & 0x3FF_FFFF;
+            self.seen += 1;
             if !self.synced {
                 if let Some(i) = Self::which(syndrome(self.reg)) {
-                    self.synced = true;
-                    self.recent_errors = 0;
-                    self.words = [None; 4];
-                    self.accept(i, true);
-                    self.countdown = 26;
+                    // one chance syndrome in 200 bits; a second block where the first predicts
+                    // one is about a thousand times rarer
+                    let now = self.seen;
+                    self.hits.retain(|&(at, _)| now - at <= 26 * CONFIRM_BLOCKS);
+                    let confirmed = self.hits.iter().any(|&(at, j)| {
+                        let d = now - at;
+                        d % 26 == 0 && (j + (d / 26) as usize) % 4 == i
+                    });
+                    self.hits.push((now, i));
+                    if confirmed {
+                        self.synced = true;
+                        self.hits.clear();
+                        self.recent_errors = 0;
+                        self.words = [None; 4];
+                        self.accept(i, true);
+                        self.countdown = 26;
+                    }
                 }
                 continue;
             }
@@ -303,9 +348,22 @@ impl RdsDecoder {
             }
             self.countdown = 26;
             let s = syndrome(self.reg);
-            let ok = match self.index {
-                2 => s == OFFSET_C || s == OFFSET_C2,
-                i => Some(i) == Self::which(s),
+            let offsets: &[u16] = match self.index {
+                0 => &[OFFSET_A],
+                1 => &[OFFSET_B],
+                2 => &[OFFSET_C, OFFSET_C2],
+                _ => &[OFFSET_D],
+            };
+            let ok = offsets.contains(&s) || {
+                let burst = offsets
+                    .iter()
+                    .map(|&o| self.fix[(s ^ o) as usize])
+                    .find(|&e| e != 0);
+                if let Some(e) = burst {
+                    self.reg ^= e;
+                    self.state.corrected += 1;
+                }
+                burst.is_some()
             };
             self.accept(self.index, ok);
         }
@@ -438,7 +496,7 @@ impl RdsDecoder {
             }
         };
         format!(
-            "{{\"synced\":{},\"pi\":{},\"ps\":{},\"rt\":{},\"pty\":{},\"tp\":{},\"ta\":{},\"music\":{},\"clock\":{},\"groups\":{},\"blocks\":{},\"block_errors\":{}}}",
+            "{{\"synced\":{},\"pi\":{},\"ps\":{},\"rt\":{},\"pty\":{},\"tp\":{},\"ta\":{},\"music\":{},\"clock\":{},\"groups\":{},\"blocks\":{},\"block_errors\":{},\"corrected\":{}}}",
             self.synced,
             s.pi.map_or("null".to_string(), |p| format!("\"{p:04X}\"")),
             text(&s.ps),
@@ -450,7 +508,8 @@ impl RdsDecoder {
             clock,
             s.groups,
             s.blocks,
-            s.block_errors
+            s.block_errors,
+            s.corrected
         )
     }
 }
@@ -525,6 +584,81 @@ mod tests {
             j.contains("\"ps\":\"WAVEGLAS\"") && j.contains("\"pi\":\"2201\""),
             "{j}"
         );
+    }
+
+    #[test]
+    fn every_burst_of_one_or_two_bits_has_its_own_syndrome() {
+        let table = burst_table();
+        assert_eq!(table.iter().filter(|&&e| e != 0).count(), 26 + 25);
+        // none is a clean block's syndrome difference: no clean block is ever "corrected"
+        assert_eq!(table[0], 0);
+        for (s, &e) in table.iter().enumerate() {
+            if e != 0 {
+                assert_eq!(syndrome(e) as usize, s);
+            }
+        }
+    }
+
+    #[test]
+    fn the_decoder_corrects_short_bursts_and_counts_them() {
+        let ps = *b"BURSTFIX";
+        let groups: Vec<[u16; 4]> = (0..8).map(|s| group_0a(0x2201, 1, &ps, s % 4)).collect();
+        let mut bits = bits_for(&groups);
+        // a single bit and an adjacent pair in later blocks of the second half
+        for (block, at, n) in [
+            (17, 3, 1),
+            (20, 11, 2),
+            (22, 0, 2),
+            (25, 24, 2),
+            (29, 25, 1),
+        ] {
+            for k in 0..n {
+                bits[block * 26 + at + k] ^= 1;
+            }
+        }
+        let mut dec = RdsDecoder::new();
+        dec.push(&bits);
+        assert_eq!(dec.state.ps.as_deref(), Some("BURSTFIX"));
+        assert_eq!((dec.state.corrected, dec.state.block_errors), (5, 0));
+        assert!(dec.json().contains("\"corrected\":5"));
+        // three errors are no burst: a block with them is read wrong only when their syndrome
+        // happens to be a burst's, about 51 in 1024
+        let table = burst_table();
+        let (mut all, mut wrong) = (0u32, 0u32);
+        for a in 0..26 {
+            for b in a + 1..26 {
+                for c in b + 1..26 {
+                    all += 1;
+                    wrong += (table[syndrome((1 << a) | (1 << b) | (1 << c)) as usize] != 0) as u32;
+                }
+            }
+        }
+        let rate = wrong as f64 / all as f64;
+        assert!(rate < 0.07, "{wrong} of {all}");
+    }
+
+    #[test]
+    fn one_chance_syndrome_does_not_sync() {
+        // one clean block in bits that hold no other: the decoder waits for a second
+        let junk = |n: usize, seed: u32| -> Vec<u8> {
+            let mut x = seed;
+            (0..n)
+                .map(|_| {
+                    x ^= x << 13;
+                    x ^= x >> 17;
+                    x ^= x << 5;
+                    (x & 1) as u8
+                })
+                .collect()
+        };
+        let one = block(0x2201, OFFSET_A);
+        let mut bits = junk(500, 7);
+        bits.extend((0..26).rev().map(|i| ((one >> i) & 1) as u8));
+        bits.extend(junk(30, 11));
+        let mut dec = RdsDecoder::new();
+        dec.push(&bits);
+        assert!(!dec.synced());
+        assert_eq!(dec.state.blocks, 0);
     }
 
     #[test]
