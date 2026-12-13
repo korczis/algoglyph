@@ -7,6 +7,9 @@
 //!   ag_dsp_chan_new(rate, offset, pass, stop)   a Channelizer to 400 kS/s; 0 when refused
 //!   ag_dsp_wfm_new(rate, offset, tau_us, pass, stop)
 //!                                               a WfmReceiver to 48 kHz audio; 0 when refused
+//!   ag_dsp_nfm_new(rate, offset, channel_pass, deviation, audio_cut)
+//!                                               an NfmReceiver to 48 kHz audio; 0 when refused
+//!   ag_dsp_am_new(rate, offset, bandwidth)      an AmReceiver to 48 kHz audio; 0 when refused
 //!   ag_dsp_input(h, n) -> *f32                  room for n complex samples (2n floats, I then Q)
 //!   ag_dsp_input_i16(h, n) -> *i16              the same as 16-bit integers (full scale 32768)
 //!   ag_dsp_run(h, n) / ag_dsp_run_i16(h, n) -> u32
@@ -20,6 +23,7 @@
 //! Handles belong to the thread that made them (a worklet or a radio worker): another thread
 //! sees none of them.
 use super::fm::{Channelizer, WfmReceiver};
+use super::narrow::{AmReceiver, NfmReceiver};
 use super::C32;
 use std::cell::RefCell;
 
@@ -29,6 +33,8 @@ pub const ABI_VERSION: u32 = 1;
 enum Block {
     Chan(Box<Channelizer>),
     Wfm(Box<WfmReceiver>),
+    Nfm(Box<NfmReceiver>),
+    Am(Box<AmReceiver>),
 }
 
 struct Slot {
@@ -95,6 +101,16 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
             w.process(&input[..n], out_f);
             out_f.len() as u32
         }
+        Block::Nfm(r) => {
+            out_f.clear();
+            r.process(&input[..n], out_f);
+            out_f.len() as u32
+        }
+        Block::Am(r) => {
+            out_f.clear();
+            r.process(&input[..n], out_f);
+            out_f.len() as u32
+        }
     }
 }
 
@@ -112,6 +128,23 @@ pub extern "C" fn ag_dsp_chan_new(rate: u32, offset: f64, pass: f64, stop: f64) 
 pub extern "C" fn ag_dsp_wfm_new(rate: u32, offset: f64, tau_us: f64, pass: f64, stop: f64) -> u32 {
     WfmReceiver::with_channel(rate, offset, tau_us * 1e-6, pass, stop)
         .map_or(0, |w| add(Block::Wfm(Box::new(w))))
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_nfm_new(
+    rate: u32,
+    offset: f64,
+    channel_pass: f64,
+    deviation: f64,
+    audio_cut: f64,
+) -> u32 {
+    NfmReceiver::new(rate, offset, channel_pass, deviation, audio_cut)
+        .map_or(0, |r| add(Block::Nfm(Box::new(r))))
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_am_new(rate: u32, offset: f64, bandwidth: f64) -> u32 {
+    AmReceiver::new(rate, offset, bandwidth).map_or(0, |r| add(Block::Am(Box::new(r))))
 }
 
 #[no_mangle]
@@ -156,7 +189,7 @@ pub extern "C" fn ag_dsp_run_i16(h: u32, n: usize) -> u32 {
 pub extern "C" fn ag_dsp_output(h: u32) -> *const f32 {
     with(h, |s| match s.block {
         Block::Chan(_) => s.out_c.as_ptr() as *const f32,
-        Block::Wfm(_) => s.out_f.as_ptr(),
+        Block::Wfm(_) | Block::Nfm(_) | Block::Am(_) => s.out_f.as_ptr(),
     })
     .unwrap_or(core::ptr::null())
 }
@@ -165,6 +198,8 @@ pub extern "C" fn ag_dsp_output(h: u32) -> *const f32 {
 pub extern "C" fn ag_dsp_level(h: u32) -> f32 {
     with(h, |s| match &s.block {
         Block::Wfm(w) => w.level_db,
+        Block::Nfm(r) => r.level_db,
+        Block::Am(r) => r.level_db,
         Block::Chan(_) => f32::NAN,
     })
     .unwrap_or(f32::NAN)
@@ -223,6 +258,32 @@ mod tests {
         assert!(
             ag_dsp_input(h, 10).is_null() && ag_dsp_output(h).is_null() && ag_dsp_level(h).is_nan()
         );
+    }
+
+    #[test]
+    fn narrow_receivers_through_the_abi() {
+        let fs = 2_000_000.0;
+        let tone = synth::tones(&[1_000.0], 1.0, fs, 100_000);
+        for (h, iq) in [
+            (
+                ag_dsp_nfm_new(2_000_000, 100_000.0, 6_000.0, 2_500.0, 3_500.0),
+                synth::fm(&tone, fs, 100_000.0, 2_500.0, -20.0),
+            ),
+            (
+                ag_dsp_am_new(2_000_000, 100_000.0, 10_000.0),
+                synth::am(&tone, fs, 100_000.0, 0.5, -20.0),
+            ),
+        ] {
+            assert_ne!(h, 0);
+            write_f32(h, &iq);
+            let n = ag_dsp_run(h, iq.len()) as usize;
+            assert!((n as i64 - 2_400).abs() <= 2, "{n}");
+            assert!(!ag_dsp_output(h).is_null());
+            assert!((ag_dsp_level(h) + 20.0).abs() < 1.5, "{}", ag_dsp_level(h));
+            ag_dsp_free(h);
+        }
+        assert_eq!(ag_dsp_nfm_new(2_000_000, 0.0, 100.0, 2_500.0, 3_500.0), 0);
+        assert_eq!(ag_dsp_am_new(2_000_000, 0.0, 1.0), 0);
     }
 
     #[test]

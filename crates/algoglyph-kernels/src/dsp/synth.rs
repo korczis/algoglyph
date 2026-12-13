@@ -76,6 +76,21 @@ pub fn fm(mpx: &[f64], rate: f64, offset: f64, deviation: f64, level_db: f64) ->
         .collect()
 }
 
+/// Amplitude-modulate `audio` (at most 1) onto a carrier `offset` Hz from the centre with
+/// modulation index `depth`, the carrier at `level_db` dBFS: complex baseband at `rate`.
+pub fn am(audio: &[f64], rate: f64, offset: f64, depth: f64, level_db: f64) -> Vec<C32> {
+    let amp = 10f64.powf(level_db / 20.0);
+    audio
+        .iter()
+        .enumerate()
+        .map(|(i, &a)| {
+            let ph = TAU * offset * i as f64 / rate;
+            let e = amp * (1.0 + depth * a);
+            C32::new((e * ph.cos()) as f32, (e * ph.sin()) as f32)
+        })
+        .collect()
+}
+
 /// Add complex Gaussian noise of total power `level_db` dBFS, from a seeded generator.
 pub fn add_noise(x: &mut [C32], level_db: f64, seed: u64) {
     let sigma = 10f64.powf(level_db / 20.0) / 2f64.sqrt();

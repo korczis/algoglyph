@@ -11,8 +11,9 @@
 //! - [`nco`]: a phase-continuous numerically controlled oscillator and mixer.
 //! - [`fm`]: the polar discriminator, de-emphasis, and [`fm::WfmReceiver`], a broadcast FM
 //!   receiver from wideband IQ to 48 kHz audio, planned in stages for the input rate.
+//! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
 //! - [`measure`]: FFT, tone power and SINAD.
-//! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM modulation.
+//! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM.
 //! - [`abi`] (feature `dsp-abi`): the streaming C ABI, for wasm32 and for native hosts.
 //!
 //! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
@@ -21,6 +22,7 @@ pub mod decim;
 pub mod fir;
 pub mod fm;
 pub mod measure;
+pub mod narrow;
 pub mod nco;
 pub mod resample;
 pub mod synth;
