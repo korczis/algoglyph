@@ -59,12 +59,7 @@ impl Digraph {
 
     /// Outgoing edges of every vertex, as edge indices in input order.
     pub fn adjacency(&self) -> Vec<Vec<usize>> {
-        let ix: HashMap<&str, usize> = self
-            .vertices
-            .iter()
-            .enumerate()
-            .map(|(i, v)| (v.as_str(), i))
-            .collect();
+        let ix: HashMap<&str, usize> = self.vertices.iter().enumerate().map(|(i, v)| (v.as_str(), i)).collect();
         let mut adj = vec![Vec::new(); self.vertices.len()];
         for (k, e) in self.edges.iter().enumerate() {
             adj[ix[e.from.as_str()]].push(k);
@@ -78,10 +73,7 @@ impl Digraph {
             "nonnegative_weights" => match self.edges.iter().position(|e| e.cost < 0.0) {
                 Some(k) => {
                     let e = &self.edges[k];
-                    format!(
-                        "{} ({} → {}) costs {}",
-                        self.origin[k], e.from, e.to, e.cost
-                    )
+                    format!("{} ({} → {}) costs {}", self.origin[k], e.from, e.to, e.cost)
                 }
                 None => "every cost is non-negative".into(),
             },
@@ -98,12 +90,7 @@ impl Digraph {
         }
     }
 
-    fn build(
-        source: String,
-        edges: Vec<EdgeIn>,
-        origin: Vec<String>,
-        coords: &BTreeMap<String, [f64; 2]>,
-    ) -> Result<Self, ContractError> {
+    fn build(source: String, edges: Vec<EdgeIn>, origin: Vec<String>, coords: &BTreeMap<String, [f64; 2]>) -> Result<Self, ContractError> {
         let mut vertices: Vec<String> = Vec::new();
         let mut seen: HashMap<String, ()> = HashMap::new();
         for e in &edges {
@@ -115,20 +102,12 @@ impl Digraph {
         }
         for name in coords.keys() {
             if !seen.contains_key(name) {
-                return refuse(
-                    Reason::InvalidGraph,
-                    &format!("coordinates.{name}"),
-                    format!("'{name}' is not a vertex of any edge"),
-                );
+                return refuse(Reason::InvalidGraph, &format!("coordinates.{name}"), format!("'{name}' is not a vertex of any edge"));
             }
         }
         for (name, [x, y]) in coords {
             if !x.is_finite() || !y.is_finite() {
-                return refuse(
-                    Reason::InvalidGraph,
-                    &format!("coordinates.{name}"),
-                    "a coordinate is not a finite number",
-                );
+                return refuse(Reason::InvalidGraph, &format!("coordinates.{name}"), "a coordinate is not a finite number");
             }
         }
         let coordinates = (!vertices.is_empty() && vertices.iter().all(|v| coords.contains_key(v)))
@@ -142,11 +121,7 @@ impl Digraph {
         }
         if let Some(c) = &coordinates {
             facts.push("has_coordinates".into());
-            let ix: HashMap<&str, usize> = vertices
-                .iter()
-                .enumerate()
-                .map(|(i, v)| (v.as_str(), i))
-                .collect();
+            let ix: HashMap<&str, usize> = vertices.iter().enumerate().map(|(i, v)| (v.as_str(), i)).collect();
             let admissible = edges.iter().all(|e| {
                 let (a, b) = (c[ix[e.from.as_str()]], c[ix[e.to.as_str()]]);
                 e.cost >= (a[0] - b[0]).hypot(a[1] - b[1])
@@ -156,49 +131,26 @@ impl Digraph {
             }
         }
         facts.sort();
-        Ok(Digraph {
-            source,
-            vertices,
-            edges,
-            facts,
-            coordinates,
-            origin,
-        })
+        Ok(Digraph { source, vertices, edges, facts, coordinates, origin })
     }
 
     /// A typed graph: every edge's names and cost checked, its digest the SHA-256 of its JSON.
     pub fn from_typed(g: &TypedGraph) -> Result<Self, ContractError> {
         if g.edges.len() > MAX_EDGES {
-            return refuse(
-                Reason::TooManyEdges,
-                "graph.edges",
-                format!("{} edges; at most {MAX_EDGES}", g.edges.len()),
-            );
+            return refuse(Reason::TooManyEdges, "graph.edges", format!("{} edges; at most {MAX_EDGES}", g.edges.len()));
         }
         if g.edges.is_empty() {
-            return refuse(
-                Reason::InvalidGraph,
-                "graph.edges",
-                "a graph needs at least one edge",
-            );
+            return refuse(Reason::InvalidGraph, "graph.edges", "a graph needs at least one edge");
         }
         for (k, e) in g.edges.iter().enumerate() {
             let at = format!("graph.edges[{k}]");
             name(&e.from).map_err(|m| ContractError::new(Reason::InvalidGraph, Some(&at), m))?;
             name(&e.to).map_err(|m| ContractError::new(Reason::InvalidGraph, Some(&at), m))?;
             if !e.cost.is_finite() || e.cost.abs() > MAX_COST {
-                return refuse(
-                    Reason::InvalidGraph,
-                    &at,
-                    format!("the cost is not a finite number of at most {MAX_COST:e} in size"),
-                );
+                return refuse(Reason::InvalidGraph, &at, format!("the cost is not a finite number of at most {MAX_COST:e} in size"));
             }
         }
-        let source = sha256::hex(
-            serde_json::to_string(g)
-                .expect("a graph serialises")
-                .as_bytes(),
-        );
+        let source = sha256::hex(serde_json::to_string(g).expect("a graph serialises").as_bytes());
         let origin = (0..g.edges.len()).map(|k| format!("edges[{k}]")).collect();
         Digraph::build(source, g.edges.clone(), origin, &g.coordinates)
     }
@@ -206,9 +158,7 @@ impl Digraph {
     /// The text an edge table is read and named by: without a leading byte-order mark, with
     /// CRLF line ends as LF. The same file saved on any system has one digest.
     pub fn normalise(text: &str) -> String {
-        text.strip_prefix('\u{feff}')
-            .unwrap_or(text)
-            .replace("\r\n", "\n")
+        text.strip_prefix('\u{feff}').unwrap_or(text).replace("\r\n", "\n")
     }
 
     /// An edge table: the header `from,to,cost`, then one directed edge per row. Blank lines and
@@ -216,64 +166,33 @@ impl Digraph {
     /// of the normalised text (`normalise`).
     pub fn from_csv(text: &str) -> Result<Self, ContractError> {
         let text = &Self::normalise(text);
-        let mut lines = text
-            .split('\n')
-            .enumerate()
-            .map(|(i, l)| (i + 1, l.strip_suffix('\r').unwrap_or(l)));
-        let mut lines = lines
-            .by_ref()
-            .filter(|(_, l)| !l.trim().is_empty() && !l.trim_start().starts_with('#'));
+        let mut lines = text.split('\n').enumerate().map(|(i, l)| (i + 1, l.strip_suffix('\r').unwrap_or(l)));
+        let mut lines = lines.by_ref().filter(|(_, l)| !l.trim().is_empty() && !l.trim_start().starts_with('#'));
         let Some((hl, header)) = lines.next() else {
-            return refuse(
-                Reason::InvalidCsv,
-                "csv",
-                "the table is empty; it needs the header from,to,cost and at least one row",
-            );
+            return refuse(Reason::InvalidCsv, "csv", "the table is empty; it needs the header from,to,cost and at least one row");
         };
         let cols: Vec<String> = header.split(',').map(|c| c.trim().to_lowercase()).collect();
         if cols != ["from", "to", "cost"] {
-            return refuse(
-                Reason::InvalidCsv,
-                &format!("line {hl}"),
-                format!("the header is '{}'; it must be from,to,cost", header.trim()),
-            );
+            return refuse(Reason::InvalidCsv, &format!("line {hl}"), format!("the header is '{}'; it must be from,to,cost", header.trim()));
         }
         let (mut edges, mut origin) = (Vec::new(), Vec::new());
         for (n, line) in lines {
             if edges.len() == MAX_EDGES {
-                return refuse(
-                    Reason::TooManyEdges,
-                    &format!("line {n}"),
-                    format!("more than {MAX_EDGES} rows"),
-                );
+                return refuse(Reason::TooManyEdges, &format!("line {n}"), format!("more than {MAX_EDGES} rows"));
             }
             let at = format!("line {n}");
             if line.contains('"') {
-                return refuse(
-                    Reason::InvalidCsv,
-                    &at,
-                    "quoted fields are not supported; a name has no comma or quote",
-                );
+                return refuse(Reason::InvalidCsv, &at, "quoted fields are not supported; a name has no comma or quote");
             }
             let f: Vec<&str> = line.split(',').map(str::trim).collect();
             if f.len() != 3 {
-                return refuse(
-                    Reason::InvalidCsv,
-                    &at,
-                    format!("{} fields; a row is from,to,cost", f.len()),
-                );
+                return refuse(Reason::InvalidCsv, &at, format!("{} fields; a row is from,to,cost", f.len()));
             }
             for (col, v) in [("from", f[0]), ("to", f[1])] {
-                name(v).map_err(|m| {
-                    ContractError::new(Reason::InvalidCsv, Some(&format!("{at}, {col}")), m)
-                })?;
+                name(v).map_err(|m| ContractError::new(Reason::InvalidCsv, Some(&format!("{at}, {col}")), m))?;
             }
             let cost = decimal(f[2]).ok_or_else(|| {
-                ContractError::new(
-                    Reason::InvalidCsv,
-                    Some(&format!("{at}, cost")),
-                    format!("'{}' is not a finite plain decimal", f[2]),
-                )
+                ContractError::new(Reason::InvalidCsv, Some(&format!("{at}, cost")), format!("'{}' is not a finite plain decimal", f[2]))
             })?;
             if cost.abs() > MAX_COST {
                 return refuse(
@@ -282,26 +201,13 @@ impl Digraph {
                     format!("{at} ({} → {}) costs {}; a cost is at most {MAX_COST:e} in size, so that every path sum stays exact and finite", f[0], f[1], f[2]),
                 );
             }
-            edges.push(EdgeIn {
-                from: f[0].into(),
-                to: f[1].into(),
-                cost,
-            });
+            edges.push(EdgeIn { from: f[0].into(), to: f[1].into(), cost });
             origin.push(at);
         }
         if edges.is_empty() {
-            return refuse(
-                Reason::InvalidCsv,
-                "csv",
-                "the table has a header but no rows",
-            );
+            return refuse(Reason::InvalidCsv, "csv", "the table has a header but no rows");
         }
-        Digraph::build(
-            sha256::hex(text.as_bytes()),
-            edges,
-            origin,
-            &BTreeMap::new(),
-        )
+        Digraph::build(sha256::hex(text.as_bytes()), edges, origin, &BTreeMap::new())
     }
 }
 
@@ -310,9 +216,7 @@ fn name(v: &str) -> Result<(), String> {
         return Err("a vertex name is empty".into());
     }
     if v.chars().count() > MAX_NAME_CHARS {
-        return Err(format!(
-            "a vertex name is longer than {MAX_NAME_CHARS} characters"
-        ));
+        return Err(format!("a vertex name is longer than {MAX_NAME_CHARS} characters"));
     }
     if v.chars().any(char::is_control) {
         return Err("a vertex name holds a control character".into());
@@ -357,19 +261,10 @@ mod tests {
 
     #[test]
     fn plain_decimals_only() {
-        for (s, v) in [
-            ("3", 3.0),
-            ("-2.5", -2.5),
-            ("+.5", 0.5),
-            ("1e3", 1000.0),
-            ("7.", 7.0),
-            ("0", 0.0),
-        ] {
+        for (s, v) in [("3", 3.0), ("-2.5", -2.5), ("+.5", 0.5), ("1e3", 1000.0), ("7.", 7.0), ("0", 0.0)] {
             assert_eq!(decimal(s), Some(v), "{s}");
         }
-        for s in [
-            "", "-", ".", "1e", "inf", "NaN", "0x10", "1,0", "1 0", "1e999", "e5",
-        ] {
+        for s in ["", "-", ".", "1e", "inf", "NaN", "0x10", "1,0", "1 0", "1e999", "e5"] {
             assert_eq!(decimal(s), None, "{s}");
         }
     }
@@ -379,22 +274,10 @@ mod tests {
         let e = |t: &str| Digraph::from_csv(t).unwrap_err();
         assert_eq!(e("").reason, Reason::InvalidCsv);
         assert_eq!(e("a,b\n").field.as_deref(), Some("line 1"));
-        assert_eq!(
-            e("from,to,cost\n").message,
-            "the table has a header but no rows"
-        );
-        assert_eq!(
-            e("from,to,cost\nA,B,1\nA,B\n").field.as_deref(),
-            Some("line 3")
-        );
-        assert_eq!(
-            e("from,to,cost\nA,B,x\n").field.as_deref(),
-            Some("line 2, cost")
-        );
-        assert_eq!(
-            e("from,to,cost\n,B,1\n").field.as_deref(),
-            Some("line 2, from")
-        );
+        assert_eq!(e("from,to,cost\n").message, "the table has a header but no rows");
+        assert_eq!(e("from,to,cost\nA,B,1\nA,B\n").field.as_deref(), Some("line 3"));
+        assert_eq!(e("from,to,cost\nA,B,x\n").field.as_deref(), Some("line 2, cost"));
+        assert_eq!(e("from,to,cost\n,B,1\n").field.as_deref(), Some("line 2, from"));
         assert_eq!(e("from,to,cost\n\"A\",B,1\n").reason, Reason::InvalidCsv);
         let long = format!("from,to,cost\n{},B,1\n", "x".repeat(MAX_NAME_CHARS + 1));
         assert!(e(&long).message.contains("longer"));
@@ -408,23 +291,13 @@ mod tests {
         let g = Digraph::from_csv("# a comment\r\nFrom, To ,COST\r\n\r\nA,B,1\nB,A,-2\n").unwrap();
         assert_eq!(g.facts, ["directed", "finite_weights", "no_geometry"]);
         assert_eq!(g.evidence("nonnegative_weights"), "line 5 (B → A) costs -2");
-        assert_eq!(
-            g.evidence("euclidean_admissible"),
-            "the input carries no coordinates"
-        );
+        assert_eq!(g.evidence("euclidean_admissible"), "the input carries no coordinates");
         assert_eq!(g.evidence("other"), "the input does not show other");
         let ok = Digraph::from_csv("from,to,cost\nA,B,0\n").unwrap();
-        assert_eq!(
-            ok.evidence("nonnegative_weights"),
-            "every cost is non-negative"
-        );
+        assert_eq!(ok.evidence("nonnegative_weights"), "every cost is non-negative");
 
         let typed = |coords: &[(&str, [f64; 2])], cost: f64| TypedGraph {
-            edges: vec![EdgeIn {
-                from: "A".into(),
-                to: "B".into(),
-                cost,
-            }],
+            edges: vec![EdgeIn { from: "A".into(), to: "B".into(), cost }],
             coordinates: coords.iter().map(|(k, v)| (k.to_string(), *v)).collect(),
         };
         let both = [("A", [0.0, 0.0]), ("B", [3.0, 4.0])];
@@ -435,75 +308,17 @@ mod tests {
         assert!(g.evidence("euclidean_admissible").contains("straight-line"));
         let g = Digraph::from_typed(&typed(&both[..1], 9.0)).unwrap();
         assert!(!g.has("has_coordinates") && !g.has("no_geometry"));
-        assert_eq!(
-            g.evidence("has_coordinates"),
-            "some vertices have no coordinates"
-        );
+        assert_eq!(g.evidence("has_coordinates"), "some vertices have no coordinates");
         let bad = Digraph::from_typed(&typed(&[("Z", [0.0, 0.0])], 1.0)).unwrap_err();
-        assert_eq!(
-            (bad.reason, bad.field.as_deref()),
-            (Reason::InvalidGraph, Some("coordinates.Z"))
-        );
-        assert_eq!(
-            Digraph::from_typed(&typed(&[("A", [f64::NAN, 0.0])], 1.0))
-                .unwrap_err()
-                .reason,
-            Reason::InvalidGraph
-        );
-        assert_eq!(
-            Digraph::from_typed(&typed(&[], f64::INFINITY))
-                .unwrap_err()
-                .field
-                .as_deref(),
-            Some("graph.edges[0]")
-        );
-        assert_eq!(
-            Digraph::from_typed(&TypedGraph {
-                edges: vec![],
-                coordinates: BTreeMap::new()
-            })
-            .unwrap_err()
-            .reason,
-            Reason::InvalidGraph
-        );
-        let e = TypedGraph {
-            edges: vec![EdgeIn {
-                from: "".into(),
-                to: "B".into(),
-                cost: 1.0,
-            }],
-            coordinates: BTreeMap::new(),
-        };
-        assert_eq!(
-            Digraph::from_typed(&e).unwrap_err().reason,
-            Reason::InvalidGraph
-        );
-        let e = TypedGraph {
-            edges: vec![EdgeIn {
-                from: "A".into(),
-                to: "".into(),
-                cost: 1.0,
-            }],
-            coordinates: BTreeMap::new(),
-        };
-        assert_eq!(
-            Digraph::from_typed(&e).unwrap_err().reason,
-            Reason::InvalidGraph
-        );
-        let many = TypedGraph {
-            edges: vec![
-                EdgeIn {
-                    from: "A".into(),
-                    to: "B".into(),
-                    cost: 1.0
-                };
-                MAX_EDGES + 1
-            ],
-            coordinates: BTreeMap::new(),
-        };
-        assert_eq!(
-            Digraph::from_typed(&many).unwrap_err().reason,
-            Reason::TooManyEdges
-        );
+        assert_eq!((bad.reason, bad.field.as_deref()), (Reason::InvalidGraph, Some("coordinates.Z")));
+        assert_eq!(Digraph::from_typed(&typed(&[("A", [f64::NAN, 0.0])], 1.0)).unwrap_err().reason, Reason::InvalidGraph);
+        assert_eq!(Digraph::from_typed(&typed(&[], f64::INFINITY)).unwrap_err().field.as_deref(), Some("graph.edges[0]"));
+        assert_eq!(Digraph::from_typed(&TypedGraph { edges: vec![], coordinates: BTreeMap::new() }).unwrap_err().reason, Reason::InvalidGraph);
+        let e = TypedGraph { edges: vec![EdgeIn { from: "".into(), to: "B".into(), cost: 1.0 }], coordinates: BTreeMap::new() };
+        assert_eq!(Digraph::from_typed(&e).unwrap_err().reason, Reason::InvalidGraph);
+        let e = TypedGraph { edges: vec![EdgeIn { from: "A".into(), to: "".into(), cost: 1.0 }], coordinates: BTreeMap::new() };
+        assert_eq!(Digraph::from_typed(&e).unwrap_err().reason, Reason::InvalidGraph);
+        let many = TypedGraph { edges: vec![EdgeIn { from: "A".into(), to: "B".into(), cost: 1.0 }; MAX_EDGES + 1], coordinates: BTreeMap::new() };
+        assert_eq!(Digraph::from_typed(&many).unwrap_err().reason, Reason::TooManyEdges);
     }
 }

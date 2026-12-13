@@ -29,8 +29,8 @@ use std::collections::BinaryHeap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::contract::{self, Refusal};
 pub use crate::contract::{ErrorCode, MAX_REQUEST_BYTES};
+use crate::contract::{self, Refusal};
 
 #[cfg(target_arch = "wasm32")]
 pub mod abi;
@@ -323,36 +323,21 @@ fn inside(c: Cell, width: u32, height: u32) -> bool {
 /// passes here: a direct call from Rust as much as a request through any transport.
 pub fn validate(req: &CompareRequest) -> Result<Problem, ContractError> {
     if req.contract_version != CONTRACT_VERSION {
-        return Err(ContractError::unsupported(
-            req.contract_version,
-            CONTRACT_VERSION,
-        ));
+        return Err(ContractError::unsupported(req.contract_version, CONTRACT_VERSION));
     }
-    let GridSpec {
-        width,
-        height,
-        walls,
-    } = &req.grid;
+    let GridSpec { width, height, walls } = &req.grid;
     let (width, height) = (*width, *height);
     if width == 0 || height == 0 {
         return Err(ContractError::new(
             Reason::EmptyGrid,
-            Some(if width == 0 {
-                "grid.width"
-            } else {
-                "grid.height"
-            }),
+            Some(if width == 0 { "grid.width" } else { "grid.height" }),
             "a grid needs at least one row and one column",
         ));
     }
     if width > MAX_SIDE || height > MAX_SIDE {
         return Err(ContractError::new(
             Reason::GridTooLarge,
-            Some(if width > MAX_SIDE {
-                "grid.width"
-            } else {
-                "grid.height"
-            }),
+            Some(if width > MAX_SIDE { "grid.width" } else { "grid.height" }),
             format!("the grid is {width} x {height}; each side may be at most {MAX_SIDE}"),
         ));
     }
@@ -361,10 +346,7 @@ pub fn validate(req: &CompareRequest) -> Result<Problem, ContractError> {
             return Err(ContractError::new(
                 Reason::OutOfBounds,
                 Some(name),
-                format!(
-                    "[{}, {}] lies outside the {width} x {height} grid",
-                    c.0, c.1
-                ),
+                format!("[{}, {}] lies outside the {width} x {height} grid", c.0, c.1),
             ));
         }
     }
@@ -374,34 +356,17 @@ pub fn validate(req: &CompareRequest) -> Result<Problem, ContractError> {
             return Err(ContractError::new(
                 Reason::OutOfBounds,
                 Some(&format!("grid.walls[{k}]")),
-                format!(
-                    "[{}, {}] lies outside the {width} x {height} grid",
-                    c.0, c.1
-                ),
+                format!("[{}, {}] lies outside the {width} x {height} grid", c.0, c.1),
             ));
         }
         wall[(c.1 * width + c.0) as usize] = true;
     }
-    let p = Problem {
-        width,
-        height,
-        wall,
-        start: req.start,
-        goal: req.goal,
-    };
+    let p = Problem { width, height, wall, start: req.start, goal: req.goal };
     if p.is_wall(p.start) {
-        return Err(ContractError::new(
-            Reason::StartOnWall,
-            Some("start"),
-            "the start is a wall",
-        ));
+        return Err(ContractError::new(Reason::StartOnWall, Some("start"), "the start is a wall"));
     }
     if p.is_wall(p.goal) {
-        return Err(ContractError::new(
-            Reason::GoalOnWall,
-            Some("goal"),
-            "the goal is a wall",
-        ));
+        return Err(ContractError::new(Reason::GoalOnWall, Some("goal"), "the goal is a wall"));
     }
     Ok(p)
 }
@@ -421,19 +386,14 @@ pub fn search(p: &Problem, algorithm: Algorithm, heuristic: Heuristic, trace: bo
     let mut events = trace.then(Vec::new);
     let (start, goal) = (p.index(p.start), p.index(p.goal));
     let (mut pushed, mut processed, mut stale) = (0u32, 0u32, 0u32);
-    let mut push =
-        |heap: &mut BinaryHeap<_>, events: &mut Option<Vec<Event>>, i: usize, gi: u32| {
-            let priority = gi + h(i);
-            heap.push(Reverse((priority, pushed, i)));
-            pushed += 1;
-            if let Some(e) = events {
-                e.push(Event::Open {
-                    cell: p.cell(i),
-                    g: gi,
-                    priority,
-                });
-            }
-        };
+    let mut push = |heap: &mut BinaryHeap<_>, events: &mut Option<Vec<Event>>, i: usize, gi: u32| {
+        let priority = gi + h(i);
+        heap.push(Reverse((priority, pushed, i)));
+        pushed += 1;
+        if let Some(e) = events {
+            e.push(Event::Open { cell: p.cell(i), g: gi, priority });
+        }
+    };
     g[start] = 0;
     push(&mut heap, &mut events, start, 0);
     let mut found = false;
@@ -441,21 +401,14 @@ pub fn search(p: &Problem, algorithm: Algorithm, heuristic: Heuristic, trace: bo
         if done[i] {
             stale += 1;
             if let Some(e) = &mut events {
-                e.push(Event::Skip {
-                    cell: p.cell(i),
-                    priority,
-                });
+                e.push(Event::Skip { cell: p.cell(i), priority });
             }
             continue;
         }
         done[i] = true;
         processed += 1;
         if let Some(e) = &mut events {
-            e.push(Event::Process {
-                cell: p.cell(i),
-                g: g[i],
-                priority,
-            });
+            e.push(Event::Process { cell: p.cell(i), g: g[i], priority });
         }
         if i == goal {
             found = true;

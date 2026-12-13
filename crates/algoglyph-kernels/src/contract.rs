@@ -44,22 +44,13 @@ pub struct ContractError<R> {
 
 impl<R: Refusal> ContractError<R> {
     pub fn new(reason: R, field: Option<&str>, message: impl Into<String>) -> Self {
-        ContractError {
-            code: reason.code(),
-            reason,
-            field: field.map(str::to_owned),
-            message: message.into(),
-        }
+        ContractError { code: reason.code(), reason, field: field.map(str::to_owned), message: message.into() }
     }
 
     /// The refusal of a request of `len` bytes past [`MAX_REQUEST_BYTES`], whoever measured it:
     /// the kernel on a string, a transport on bytes it would not decode.
     pub fn too_large(len: usize) -> Self {
-        Self::new(
-            R::TOO_LARGE,
-            None,
-            format!("the request is {len} bytes; at most {MAX_REQUEST_BYTES} are read"),
-        )
+        Self::new(R::TOO_LARGE, None, format!("the request is {len} bytes; at most {MAX_REQUEST_BYTES} are read"))
     }
 
     /// The refusal of a contract version this build does not implement.
@@ -67,9 +58,7 @@ impl<R: Refusal> ContractError<R> {
         Self::new(
             R::UNSUPPORTED,
             Some("contract_version"),
-            format!(
-                "contract version {asked} is not implemented; this build implements {implemented}"
-            ),
+            format!("contract version {asked} is not implemented; this build implements {implemented}"),
         )
     }
 }
@@ -90,10 +79,7 @@ impl<R: std::fmt::Debug> std::error::Error for ContractError<R> {}
 /// A request's text as its type: the size, then JSON, then the version, then the shape. The
 /// version is read before the shape: a request of another version may carry fields this one does
 /// not know, and is refused as unsupported_version, not as malformed.
-pub fn parse<T: DeserializeOwned, R: Refusal>(
-    input: &str,
-    version: u32,
-) -> Result<T, ContractError<R>> {
+pub fn parse<T: DeserializeOwned, R: Refusal>(input: &str, version: u32) -> Result<T, ContractError<R>> {
     if input.len() > MAX_REQUEST_BYTES {
         return Err(ContractError::too_large(input.len()));
     }
@@ -137,11 +123,7 @@ pub fn respond_bytes<T: Serialize, R: Refusal + Serialize>(
     } else {
         match std::str::from_utf8(bytes) {
             Ok(text) => handle(text),
-            Err(e) => Err(ContractError::new(
-                R::MALFORMED,
-                None,
-                format!("the request is not UTF-8: {e}"),
-            )),
+            Err(e) => Err(ContractError::new(R::MALFORMED, None, format!("the request is not UTF-8: {e}"))),
         }
     })
 }
@@ -157,10 +139,7 @@ pub struct Buffers {
 #[cfg(target_arch = "wasm32")]
 impl Buffers {
     pub const fn new() -> Self {
-        Buffers {
-            input: std::cell::RefCell::new(Vec::new()),
-            output: std::cell::RefCell::new(String::new()),
-        }
+        Buffers { input: std::cell::RefCell::new(Vec::new()), output: std::cell::RefCell::new(String::new()) }
     }
 
     /// Room for `len` bytes; null past the cap, and [`Buffers::run`] then refuses the length.

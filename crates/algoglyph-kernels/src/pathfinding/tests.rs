@@ -22,11 +22,7 @@ fn drawn(rows: &[&str], heuristic: Heuristic, detail: Detail) -> CompareRequest 
     }
     CompareRequest {
         contract_version: 1,
-        grid: GridSpec {
-            width: rows[0].len() as u32,
-            height: rows.len() as u32,
-            walls,
-        },
+        grid: GridSpec { width: rows[0].len() as u32, height: rows.len() as u32, walls },
         start,
         goal,
         heuristic,
@@ -37,12 +33,7 @@ fn drawn(rows: &[&str], heuristic: Heuristic, detail: Detail) -> CompareRequest 
 /// BFS distances from the start, without a priority queue: the independent optimum.
 fn bfs(req: &CompareRequest) -> Vec<Option<u32>> {
     let (w, h) = (req.grid.width as i64, req.grid.height as i64);
-    let wall = |x: i64, y: i64| {
-        req.grid
-            .walls
-            .iter()
-            .any(|c| c.0 as i64 == x && c.1 as i64 == y)
-    };
+    let wall = |x: i64, y: i64| req.grid.walls.iter().any(|c| c.0 as i64 == x && c.1 as i64 == y);
     let mut d = vec![None; (w * h) as usize];
     let mut q = VecDeque::from([(req.start.0 as i64, req.start.1 as i64)]);
     d[(req.start.1 as i64 * w + req.start.0 as i64) as usize] = Some(0);
@@ -70,10 +61,7 @@ fn bfs_cost(req: &CompareRequest) -> Option<u32> {
 struct Maps(u64);
 impl Maps {
     fn next(&mut self) -> u32 {
-        self.0 = self
-            .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
         (self.0 >> 33) as u32
     }
     fn map(&mut self) -> CompareRequest {
@@ -92,11 +80,7 @@ impl Maps {
         walls.retain(|c| *c != start && *c != goal);
         CompareRequest {
             contract_version: 1,
-            grid: GridSpec {
-                width: w,
-                height: h,
-                walls,
-            },
+            grid: GridSpec { width: w, height: h, walls },
             start,
             goal,
             heuristic: Heuristic::Manhattan,
@@ -116,17 +100,10 @@ fn assert_legal(req: &CompareRequest, run: &Run) {
     assert_eq!(cost as usize, run.path.len() - 1);
     for pair in run.path.windows(2) {
         let (a, b) = (pair[0], pair[1]);
-        assert_eq!(
-            a.0.abs_diff(b.0) + a.1.abs_diff(b.1),
-            1,
-            "{a:?} -> {b:?} is not one move"
-        );
+        assert_eq!(a.0.abs_diff(b.0) + a.1.abs_diff(b.1), 1, "{a:?} -> {b:?} is not one move");
     }
     for c in &run.path {
-        assert!(
-            !req.grid.walls.contains(c),
-            "the path crosses the wall {c:?}"
-        );
+        assert!(!req.grid.walls.contains(c), "the path crosses the wall {c:?}");
     }
 }
 
@@ -169,10 +146,7 @@ fn both_searches_are_optimal_against_bfs_on_generated_maps() {
         }
         found += want.is_some() as u32;
     }
-    assert!(
-        found > 1000 && found < 3000,
-        "the maps mix reachable and unreachable goals: {found}"
-    );
+    assert!(found > 1000 && found < 3000, "the maps mix reachable and unreachable goals: {found}");
 }
 
 #[test]
@@ -185,8 +159,7 @@ fn processed_cells_lie_within_the_bound_bfs_gives() {
         let Some(c) = bfs_cost(&req) else { continue };
         let d = bfs(&req);
         let w = req.grid.width;
-        let man =
-            |k: usize| (k as u32 % w).abs_diff(req.goal.0) + (k as u32 / w).abs_diff(req.goal.1);
+        let man = |k: usize| (k as u32 % w).abs_diff(req.goal.0) + (k as u32 / w).abs_diff(req.goal.1);
         let (mut a_lo, mut a_hi, mut d_lo, mut d_hi) = (1, 0, 1, 0);
         for (k, g) in d.iter().enumerate() {
             let Some(g) = *g else { continue };
@@ -196,26 +169,14 @@ fn processed_cells_lie_within_the_bound_bfs_gives() {
             d_hi += (g <= c) as u32;
         }
         let r = compare(&req).unwrap();
-        assert!(
-            (a_lo..=a_hi).contains(&r.astar.processed),
-            "A* {} not in [{a_lo}, {a_hi}]",
-            r.astar.processed
-        );
-        assert!(
-            (d_lo..=d_hi).contains(&r.dijkstra.processed),
-            "Dijkstra {} not in [{d_lo}, {d_hi}]",
-            r.dijkstra.processed
-        );
+        assert!((a_lo..=a_hi).contains(&r.astar.processed), "A* {} not in [{a_lo}, {a_hi}]", r.astar.processed);
+        assert!((d_lo..=d_hi).contains(&r.dijkstra.processed), "Dijkstra {} not in [{d_lo}, {d_hi}]", r.dijkstra.processed);
     }
 }
 
 #[test]
 fn no_path_is_a_result_with_a_null_cost() {
-    let req = drawn(
-        &["S.#..", "..#.G", "..#.."],
-        Heuristic::Manhattan,
-        Detail::Summary,
-    );
+    let req = drawn(&["S.#..", "..#.G", "..#.."], Heuristic::Manhattan, Detail::Summary);
     let r = compare(&req).unwrap();
     for run in [&r.dijkstra, &r.astar] {
         assert_eq!(run.status, Status::NoPath);
@@ -228,10 +189,7 @@ fn no_path_is_a_result_with_a_null_cost() {
     assert_eq!(r.findings.same_cost, None);
     assert_eq!(r.findings.fewer_processed, Fewer::Equal);
     let json = serde_json::to_value(&r).unwrap();
-    assert!(
-        json["dijkstra"]["cost"].is_null(),
-        "no path is null, never 0"
-    );
+    assert!(json["dijkstra"]["cost"].is_null(), "no path is null, never 0");
 }
 
 #[test]
@@ -239,31 +197,17 @@ fn a_stale_entry_is_skipped_and_never_counted() {
     // Found by searching generated maps for a stale pop. The goal (0,0) is walled in, so the
     // search empties the queue: every reachable cell is processed exactly once, although one
     // cell is pushed twice (its g improved after its first push).
-    let req = drawn(
-        &["G#...", "##.#S", ".#..."],
-        Heuristic::Manhattan,
-        Detail::Trace,
-    );
+    let req = drawn(&["G#...", "##.#S", ".#..."], Heuristic::Manhattan, Detail::Trace);
     let r = compare(&req).unwrap();
     let a = &r.astar;
     let reachable = bfs(&req).iter().filter(|d| d.is_some()).count() as u32;
     assert_eq!(reachable, 8);
     assert_eq!(a.processed, 8, "processed counts accepted pops only");
     assert_eq!(a.stale_skipped, 1);
-    assert_eq!(
-        a.pushed,
-        a.processed + a.stale_skipped,
-        "every push popped exactly once"
-    );
+    assert_eq!(a.pushed, a.processed + a.stale_skipped, "every push popped exactly once");
     let trace = a.trace.as_ref().unwrap();
-    let processes = trace
-        .iter()
-        .filter(|e| matches!(e, Event::Process { .. }))
-        .count() as u32;
-    let skips = trace
-        .iter()
-        .filter(|e| matches!(e, Event::Skip { .. }))
-        .count() as u32;
+    let processes = trace.iter().filter(|e| matches!(e, Event::Process { .. })).count() as u32;
+    let skips = trace.iter().filter(|e| matches!(e, Event::Skip { .. })).count() as u32;
     assert_eq!((processes, skips), (a.processed, a.stale_skipped));
     let mut seen = std::collections::HashSet::new();
     for e in trace {
@@ -320,11 +264,7 @@ fn ties_pop_in_push_order_and_neighbours_go_north_east_south_west() {
 
 #[test]
 fn start_equal_to_goal_costs_nothing_and_processes_one_cell() {
-    let req = drawn(
-        &["...", ".*.", "..."],
-        Heuristic::Manhattan,
-        Detail::Summary,
-    );
+    let req = drawn(&["...", ".*.", "..."], Heuristic::Manhattan, Detail::Summary);
     let r = compare(&req).unwrap();
     for run in [&r.dijkstra, &r.astar] {
         assert_eq!(run.status, Status::Found);
@@ -345,39 +285,23 @@ fn refusals_carry_stable_codes_and_fields() {
     let e = case(&|r| r.grid.width = 65);
     assert_eq!(
         (e.code, e.reason, e.field.as_deref()),
-        (
-            ErrorCode::LimitExceeded,
-            Reason::GridTooLarge,
-            Some("grid.width")
-        )
+        (ErrorCode::LimitExceeded, Reason::GridTooLarge, Some("grid.width"))
     );
     let e = case(&|r| r.grid.height = 0);
-    assert_eq!(
-        (e.code, e.reason),
-        (ErrorCode::InvalidInput, Reason::EmptyGrid)
-    );
+    assert_eq!((e.code, e.reason), (ErrorCode::InvalidInput, Reason::EmptyGrid));
     let e = case(&|r| r.goal = Cell(3, 0));
     assert_eq!(
         (e.code, e.reason, e.field.as_deref()),
         (ErrorCode::InvalidInput, Reason::OutOfBounds, Some("goal"))
     );
     let e = case(&|r| r.grid.walls.push(Cell(0, 9)));
-    assert_eq!(
-        (e.reason, e.field.as_deref()),
-        (Reason::OutOfBounds, Some("grid.walls[0]"))
-    );
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::OutOfBounds, Some("grid.walls[0]")));
     let e = case(&|r| r.grid.walls.push(Cell(0, 0)));
-    assert_eq!(
-        (e.code, e.reason),
-        (ErrorCode::InvalidInput, Reason::StartOnWall)
-    );
+    assert_eq!((e.code, e.reason), (ErrorCode::InvalidInput, Reason::StartOnWall));
     let e = case(&|r| r.grid.walls.push(Cell(2, 1)));
     assert_eq!(e.reason, Reason::GoalOnWall);
     let e = case(&|r| r.contract_version = 2);
-    assert_eq!(
-        (e.code, e.reason),
-        (ErrorCode::UnsupportedVersion, Reason::UnsupportedVersion)
-    );
+    assert_eq!((e.code, e.reason), (ErrorCode::UnsupportedVersion, Reason::UnsupportedVersion));
     // the textual entry point refuses what the parser cannot read, and anything past the cap
     for bad in [
         "",
@@ -389,11 +313,7 @@ fn refusals_carry_stable_codes_and_fields() {
         r#"{"grid":{"width":3,"height":3},"start":[0,0],"goal":[0,0],"extra":1}"#,
     ] {
         let e = handle(bad).unwrap_err();
-        assert_eq!(
-            (e.code, e.reason),
-            (ErrorCode::InvalidInput, Reason::MalformedRequest),
-            "{bad}"
-        );
+        assert_eq!((e.code, e.reason), (ErrorCode::InvalidInput, Reason::MalformedRequest), "{bad}");
     }
     let huge = " ".repeat(MAX_REQUEST_BYTES + 1);
     assert_eq!(handle(&huge).unwrap_err().reason, Reason::RequestTooLarge);
@@ -404,10 +324,7 @@ fn refusals_carry_stable_codes_and_fields() {
 fn a_request_of_another_version_is_refused_as_unsupported_even_with_fields_this_one_lacks() {
     let v2 = r#"{"contract_version":2,"grid":{"width":3,"height":3,"walls":[]},"start":[0,0],"goal":[2,2],"diagonal":true}"#;
     let e = handle(v2).unwrap_err();
-    assert_eq!(
-        (e.reason, e.field.as_deref()),
-        (Reason::UnsupportedVersion, Some("contract_version"))
-    );
+    assert_eq!((e.reason, e.field.as_deref()), (Reason::UnsupportedVersion, Some("contract_version")));
     // the same unknown field under this version is a malformed request
     let v1 = v2.replace("\"contract_version\":2", "\"contract_version\":1");
     assert_eq!(handle(&v1).unwrap_err().reason, Reason::MalformedRequest);
@@ -418,22 +335,14 @@ fn a_request_of_another_version_is_refused_as_unsupported_even_with_fields_this_
 
 #[test]
 fn bytes_are_refused_by_length_before_they_are_decoded() {
-    let reason = |text: &str| {
-        serde_json::from_str::<serde_json::Value>(text).unwrap()["error"]["reason"].clone()
-    };
+    let reason = |text: &str| serde_json::from_str::<serde_json::Value>(text).unwrap()["error"]["reason"].clone();
     // a cut inside a character past the cap is still a request past the cap
     let mut cut = vec![b' '; MAX_REQUEST_BYTES];
     cut.push(0xC3);
     assert_eq!(reason(&respond_bytes(&cut, cut.len())), "request_too_large");
     // the wasm ABI gives no buffer past the cap and passes the length alone
-    assert_eq!(
-        reason(&respond_bytes(&[], MAX_REQUEST_BYTES + 1)),
-        "request_too_large"
-    );
-    assert_eq!(
-        reason(&respond_bytes(&[0xFF, b'{'], 2)),
-        "malformed_request"
-    );
+    assert_eq!(reason(&respond_bytes(&[], MAX_REQUEST_BYTES + 1)), "request_too_large");
+    assert_eq!(reason(&respond_bytes(&[0xFF, b'{'], 2)), "malformed_request");
     let ok = with_detail("summary");
     assert_eq!(respond_bytes(ok.as_bytes(), ok.len()), respond(&ok));
 }
@@ -443,11 +352,7 @@ fn the_largest_grid_runs_and_its_trace_stays_within_the_bound() {
     let side = MAX_SIDE;
     let req = CompareRequest {
         contract_version: 1,
-        grid: GridSpec {
-            width: side,
-            height: side,
-            walls: vec![],
-        },
+        grid: GridSpec { width: side, height: side, walls: vec![] },
         start: Cell(0, 0),
         goal: Cell(side - 1, side - 1),
         heuristic: Heuristic::Zero,
@@ -459,21 +364,14 @@ fn the_largest_grid_runs_and_its_trace_stays_within_the_bound() {
         assert_eq!(run.cost, Some(2 * (side - 1)));
         let n = run.trace.as_ref().unwrap().len() as u64;
         assert!(n <= bound, "{n} events exceed the bound {bound}");
-        assert_eq!(
-            n,
-            (run.pushed + run.processed + run.stale_skipped) as u64,
-            "complete"
-        );
+        assert_eq!(n, (run.pushed + run.processed + run.stale_skipped) as u64, "complete");
     }
 }
 
 #[test]
 fn defaults_fill_the_optional_fields() {
     let r = handle(r#"{"grid":{"width":2,"height":1},"start":[0,0],"goal":[1,0]}"#).unwrap();
-    assert_eq!(
-        (r.contract_version, r.heuristic, r.detail),
-        (1, Heuristic::Manhattan, Detail::Summary)
-    );
+    assert_eq!((r.contract_version, r.heuristic, r.detail), (1, Heuristic::Manhattan, Detail::Summary));
     assert!(r.dijkstra.trace.is_none(), "summary carries no trace");
 }
 
@@ -508,21 +406,14 @@ fn with_detail(detail: &str) -> String {
 fn the_reference_scenario_matches_its_committed_outputs() {
     for (detail, want) in [("summary", SUMMARY), ("trace", TRACE)] {
         let got = respond(&with_detail(detail));
-        assert_eq!(
-            got.trim(),
-            want.trim(),
-            "stale fixture for {detail}: run `just pathfinding-fixtures`"
-        );
+        assert_eq!(got.trim(), want.trim(), "stale fixture for {detail}: run `just pathfinding-fixtures`");
     }
     // and the outputs say what the experiment teaches on its default map, against BFS
     let req: CompareRequest = serde_json::from_str(REFERENCE).unwrap();
     let r = compare(&req).unwrap();
     assert_eq!(r.dijkstra.cost, bfs_cost(&req));
     assert_eq!(r.astar.cost, bfs_cost(&req));
-    assert_eq!(
-        (r.dijkstra.cost, r.dijkstra.processed, r.astar.processed),
-        (Some(24), 219, 125)
-    );
+    assert_eq!((r.dijkstra.cost, r.dijkstra.processed, r.astar.processed), (Some(24), 219, 125));
     assert_eq!(r.findings.fewer_processed, Fewer::Astar);
 }
 
@@ -530,14 +421,6 @@ fn the_reference_scenario_matches_its_committed_outputs() {
 #[ignore = "writes the fixtures; run with --ignored after changing the engine (just pathfinding-fixtures)"]
 fn write_fixtures() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/pathfinding");
-    std::fs::write(
-        format!("{dir}/reference.summary.json"),
-        respond(&with_detail("summary")) + "\n",
-    )
-    .unwrap();
-    std::fs::write(
-        format!("{dir}/reference.trace.json"),
-        respond(&with_detail("trace")) + "\n",
-    )
-    .unwrap();
+    std::fs::write(format!("{dir}/reference.summary.json"), respond(&with_detail("summary")) + "\n").unwrap();
+    std::fs::write(format!("{dir}/reference.trace.json"), respond(&with_detail("trace")) + "\n").unwrap();
 }

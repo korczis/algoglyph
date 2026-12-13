@@ -9,9 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::catalogue::{Catalogue, StepDecl};
 use super::digraph::{Digraph, TypedGraph};
 use super::intent::{HeuristicChoice, Intent};
-use super::{
-    check_version, refuse, revision, sha256, ContractError, Reason, PLAN_SCHEMA, RULES_VERSION,
-};
+use super::{check_version, refuse, revision, sha256, ContractError, Reason, PLAN_SCHEMA, RULES_VERSION};
 
 /// The node id a binding uses for the plan's input.
 pub const INPUT_NODE: &str = "input";
@@ -34,28 +32,16 @@ pub enum InputSource {
 /// The type of the value each input source provides, by its `kind`: a fixture and a CSV are an
 /// edge table's text, a typed graph is already a graph. `resolve` reads it, and a step's own
 /// capability offers only the kinds whose type its port reads (#60).
-pub const SOURCE_TYPES: [(&str, &str); 3] = [
-    ("fixture", "EdgeTable"),
-    ("csv", "EdgeTable"),
-    ("graph", "WeightedDigraph"),
-];
+pub const SOURCE_TYPES: [(&str, &str); 3] = [("fixture", "EdgeTable"), ("csv", "EdgeTable"), ("graph", "WeightedDigraph")];
 
 /// The type an input source of this kind provides.
 pub fn source_type(kind: &str) -> &'static str {
-    SOURCE_TYPES
-        .iter()
-        .find(|(k, _)| *k == kind)
-        .map(|(_, t)| *t)
-        .expect("a declared input kind")
+    SOURCE_TYPES.iter().find(|(k, _)| *k == kind).map(|(_, t)| *t).expect("a declared input kind")
 }
 
 /// The input kinds that provide a value of this type.
 pub fn source_kinds(type_id: &str) -> Vec<&'static str> {
-    SOURCE_TYPES
-        .iter()
-        .filter(|(_, t)| *t == type_id)
-        .map(|(k, _)| *k)
-        .collect()
+    SOURCE_TYPES.iter().filter(|(_, t)| *t == type_id).map(|(k, _)| *k).collect()
 }
 
 /// What the plan records of its input: enough to check it is the same data, never the data.
@@ -150,11 +136,7 @@ impl Plan {
     pub fn content_identity(&self) -> String {
         let mut bare = self.clone();
         bare.identity = String::new();
-        sha256::hex(
-            serde_json::to_string(&bare)
-                .expect("a plan serialises")
-                .as_bytes(),
-        )
+        sha256::hex(serde_json::to_string(&bare).expect("a plan serialises").as_bytes())
     }
 
     pub fn node(&self, id: &str) -> Option<&PlanNode> {
@@ -187,18 +169,9 @@ pub fn resolve(cat: &Catalogue, src: &InputSource) -> Result<Resolved, ContractE
         InputSource::Fixture { id } => {
             let Some(text) = cat.fixture(id).and(super::catalogue::fixture_text(id)) else {
                 let known: Vec<&str> = cat.fixtures.iter().map(|f| f.id.as_str()).collect();
-                return refuse(
-                    Reason::UnknownFixture,
-                    "input.id",
-                    format!("no fixture '{id}'; the catalogue has {}", known.join(", ")),
-                );
+                return refuse(Reason::UnknownFixture, "input.id", format!("no fixture '{id}'; the catalogue has {}", known.join(", ")));
             };
-            (
-                "fixture",
-                Some(id.clone()),
-                Some(text.to_string()),
-                Digraph::from_csv(text)?,
-            )
+            ("fixture", Some(id.clone()), Some(text.to_string()), Digraph::from_csv(text)?)
         }
         InputSource::Csv { text } => ("csv", None, Some(text.clone()), Digraph::from_csv(text)?),
         InputSource::Graph { graph } => ("graph", None, None, Digraph::from_typed(graph)?),
@@ -213,11 +186,7 @@ pub fn resolve(cat: &Catalogue, src: &InputSource) -> Result<Resolved, ContractE
         vertices: graph.vertices.len() as u32,
         edges: graph.edges.len() as u32,
     };
-    Ok(Resolved {
-        summary,
-        graph,
-        table: text,
-    })
+    Ok(Resolved { summary, graph, table: text })
 }
 
 fn node_id(step: &str, taken: &[PlanNode]) -> String {
@@ -235,10 +204,7 @@ fn node_id(step: &str, taken: &[PlanNode]) -> String {
 pub fn label(step: &StepDecl, params: &BTreeMap<String, String>) -> String {
     let mut l = step.label.clone();
     for p in step.params.iter().filter(|p| !p.options.is_empty()) {
-        if let Some(o) = params
-            .get(&p.id)
-            .and_then(|v| p.options.iter().find(|o| &o.id == v))
-        {
+        if let Some(o) = params.get(&p.id).and_then(|v| p.options.iter().find(|o| &o.id == v)) {
             l = format!("{l} · {}", o.label);
         }
     }
@@ -272,13 +238,7 @@ impl<'a> Builder<'a> {
 
     fn add(&mut self, step: &StepDecl, params: BTreeMap<String, String>) -> String {
         let id = node_id(&step.id, &self.nodes);
-        self.nodes.push(PlanNode {
-            id: id.clone(),
-            step: step.id.clone(),
-            version: step.version,
-            label: label(step, &params),
-            params,
-        });
+        self.nodes.push(PlanNode { id: id.clone(), step: step.id.clone(), version: step.version, label: label(step, &params), params });
         id
     }
 
@@ -286,10 +246,7 @@ impl<'a> Builder<'a> {
     /// adapters chosen by capability id), each adapter added once.
     fn provide(&mut self, ty: &str, depth: u32) -> Option<PortRef> {
         if ty == self.input_type {
-            return Some(PortRef {
-                node: INPUT_NODE.into(),
-                port: super::planner::INPUT_PORT.into(),
-            });
+            return Some(PortRef { node: INPUT_NODE.into(), port: super::planner::INPUT_PORT.into() });
         }
         if let Some(p) = self.provided.get(ty) {
             return Some(p.clone());
@@ -301,32 +258,19 @@ impl<'a> Builder<'a> {
         let mut adapters: Vec<&StepDecl> = cat
             .steps
             .iter()
-            .filter(|s| {
-                s.params.is_empty()
-                    && s.inputs.len() == 1
-                    && !s.inputs[0].many
-                    && s.outputs[0].type_id == ty
-            })
+            .filter(|s| s.params.is_empty() && s.inputs.len() == 1 && !s.inputs[0].many && s.outputs[0].type_id == ty)
             .filter(|s| s.preconditions.iter().all(|p| self.holds(p)))
             .collect();
         adapters.sort_by(|a, b| a.id.cmp(&b.id));
         for a in adapters {
-            let Some(from) = self.provide(&a.inputs[0].type_id, depth - 1) else {
-                continue;
-            };
+            let Some(from) = self.provide(&a.inputs[0].type_id, depth - 1) else { continue };
             let id = self.add(a, BTreeMap::new());
             self.edges.push(Binding {
                 from,
-                to: PortRef {
-                    node: id.clone(),
-                    port: a.inputs[0].id.clone(),
-                },
+                to: PortRef { node: id.clone(), port: a.inputs[0].id.clone() },
                 type_id: a.inputs[0].type_id.clone(),
             });
-            let out = PortRef {
-                node: id.clone(),
-                port: a.outputs[0].id.clone(),
-            };
+            let out = PortRef { node: id.clone(), port: a.outputs[0].id.clone() };
             self.decisions.push(Decision {
                 node: Some(id),
                 code: "adapter".into(),
@@ -345,33 +289,21 @@ impl<'a> Builder<'a> {
     }
 
     fn type_label(&self, ty: &str) -> String {
-        self.cat
-            .types
-            .iter()
-            .find(|t| t.id == ty)
-            .map_or(ty.to_string(), |t| t.label.clone())
+        self.cat.types.iter().find(|t| t.id == ty).map_or(ty.to_string(), |t| t.label.clone())
     }
 
     /// Every step that answers with `ty` from what can be provided, with its params chosen, or
     /// the reason it does not apply.
     fn candidates(&mut self, ty: &str, intent: &Intent) -> (Vec<Candidate<'a>>, Vec<String>) {
         let cat = self.cat;
-        let mut steps: Vec<&StepDecl> = cat
-            .steps
-            .iter()
-            .filter(|s| s.outputs[0].type_id == ty && !s.inputs.iter().any(|p| p.many))
-            .collect();
+        let mut steps: Vec<&StepDecl> = cat.steps.iter().filter(|s| s.outputs[0].type_id == ty && !s.inputs.iter().any(|p| p.many)).collect();
         steps.sort_by(|a, b| a.id.cmp(&b.id));
         let (mut ok, mut refused) = (Vec::new(), Vec::new());
         for s in steps {
             let would = node_id(&s.id, &self.nodes);
             let unmet: Vec<&String> = s.preconditions.iter().filter(|p| !self.holds(p)).collect();
             if let Some(p) = unmet.first() {
-                refused.push(format!(
-                    "{} (node {would}) needs {p}, but {}",
-                    s.label,
-                    self.evidence(p)
-                ));
+                refused.push(format!("{} (node {would}) needs {p}, but {}", s.label, self.evidence(p)));
                 continue;
             }
             let mut params = BTreeMap::new();
@@ -379,46 +311,28 @@ impl<'a> Builder<'a> {
             let mut reason = Decision {
                 node: None,
                 code: "preconditions_hold".into(),
-                text: format!(
-                    "{}: the input proves {}.",
-                    s.label,
-                    s.preconditions.join(" and ")
-                ),
+                text: format!("{}: the input proves {}.", s.label, s.preconditions.join(" and ")),
                 facts: s.preconditions.clone(),
             };
             let mut skip = None;
             for p in &s.params {
                 match p.kind.as_str() {
                     "vertex" => {
-                        let v = if p.id == "start" {
-                            &intent.start
-                        } else {
-                            &intent.target
-                        };
+                        let v = if p.id == "start" { &intent.start } else { &intent.target };
                         params.insert(p.id.clone(), v.clone());
                     }
                     _ => {
                         has_heuristic = true;
-                        let holds = |o: &&super::catalogue::OptionDecl| {
-                            o.requires.iter().all(|f| self.holds(f))
-                        };
+                        let holds = |o: &&super::catalogue::OptionDecl| o.requires.iter().all(|f| self.holds(f));
                         let first_informed = p.options.iter().find(|o| o.informed && holds(o));
-                        let uninformed = p
-                            .options
-                            .iter()
-                            .find(|o| !o.informed)
-                            .expect("the gate requires one");
+                        let uninformed = p.options.iter().find(|o| !o.informed).expect("the gate requires one");
                         let chosen = match intent.heuristic {
                             HeuristicChoice::Zero => uninformed,
                             HeuristicChoice::Auto => first_informed.unwrap_or(uninformed),
                             HeuristicChoice::Informed => match first_informed {
                                 Some(o) => o,
                                 None => {
-                                    let o = p
-                                        .options
-                                        .iter()
-                                        .find(|o| o.informed)
-                                        .expect("an informed option");
+                                    let o = p.options.iter().find(|o| o.informed).expect("an informed option");
                                     skip = Some(format!(
                                         "an informed heuristic for {} (node {would}) needs {}: {}; but {}",
                                         s.label,
@@ -451,10 +365,7 @@ impl<'a> Builder<'a> {
                             let why = if self.holds("no_geometry") {
                                 "The input carries no coordinates".to_string()
                             } else {
-                                format!(
-                                    "The input does not prove {}",
-                                    o.map_or("an estimate".into(), |o| o.requires.join(" and "))
-                                )
+                                format!("The input does not prove {}", o.map_or("an estimate".into(), |o| o.requires.join(" and ")))
                             };
                             Decision {
                                 node: None,
@@ -470,13 +381,7 @@ impl<'a> Builder<'a> {
                 refused.push(why);
                 continue;
             }
-            ok.push(Candidate {
-                step: s,
-                params,
-                has_heuristic,
-                informed,
-                reason,
-            });
+            ok.push(Candidate { step: s, params, has_heuristic, informed, reason });
         }
         (ok, refused)
     }
@@ -494,18 +399,10 @@ pub fn topo_order(ids: &[String], edges: &[Binding]) -> Result<Vec<String>, Vec<
         if e.from.node == INPUT_NODE || !indeg.contains_key(e.from.node.as_str()) {
             continue;
         }
-        *indeg
-            .get_mut(e.to.node.as_str())
-            .expect("bound nodes exist") += 1;
-        next.entry(e.from.node.as_str())
-            .or_default()
-            .push(e.to.node.as_str());
+        *indeg.get_mut(e.to.node.as_str()).expect("bound nodes exist") += 1;
+        next.entry(e.from.node.as_str()).or_default().push(e.to.node.as_str());
     }
-    let mut ready: std::collections::BTreeSet<&str> = indeg
-        .iter()
-        .filter(|(_, d)| **d == 0)
-        .map(|(k, _)| *k)
-        .collect();
+    let mut ready: std::collections::BTreeSet<&str> = indeg.iter().filter(|(_, d)| **d == 0).map(|(k, _)| *k).collect();
     let mut order = Vec::new();
     while let Some(id) = ready.pop_first() {
         order.push(id.to_string());
@@ -530,42 +427,16 @@ pub fn plan(cat: &Catalogue, req: &PlanRequest) -> Result<Plan, ContractError> {
     let input = resolve(cat, &req.input)?;
     let intent = &req.intent;
     if cat.goal(&intent.goal).is_none() || intent.goal == "compare_expansions" {
-        let known: Vec<&str> = cat
-            .goals
-            .iter()
-            .filter(|g| g.id != "compare_expansions")
-            .map(|g| g.id.as_str())
-            .collect();
-        return refuse(
-            Reason::UnsupportedGoal,
-            "intent.goal",
-            format!(
-                "'{}' is not a goal; the catalogue has {}",
-                intent.goal,
-                known.join(", ")
-            ),
-        );
+        let known: Vec<&str> = cat.goals.iter().filter(|g| g.id != "compare_expansions").map(|g| g.id.as_str()).collect();
+        return refuse(Reason::UnsupportedGoal, "intent.goal", format!("'{}' is not a goal; the catalogue has {}", intent.goal, known.join(", ")));
     }
-    for (field, v) in [
-        ("intent.start", &intent.start),
-        ("intent.target", &intent.target),
-    ] {
+    for (field, v) in [("intent.start", &intent.start), ("intent.target", &intent.target)] {
         if input.graph.index(v).is_none() {
-            let mut some: Vec<&str> = input
-                .graph
-                .vertices
-                .iter()
-                .map(String::as_str)
-                .take(12)
-                .collect();
+            let mut some: Vec<&str> = input.graph.vertices.iter().map(String::as_str).take(12).collect();
             if input.graph.vertices.len() > 12 {
                 some.push("…");
             }
-            return refuse(
-                Reason::UnknownVertex,
-                field,
-                format!("the input has no vertex '{v}'; it has {}", some.join(", ")),
-            );
+            return refuse(Reason::UnknownVertex, field, format!("the input has no vertex '{v}'; it has {}", some.join(", ")));
         }
     }
     let mut plan = build(cat, intent, &input)?;
@@ -585,11 +456,7 @@ fn build(cat: &Catalogue, intent: &Intent, input: &Resolved) -> Result<Plan, Con
         decisions: Vec::new(),
         provided: BTreeMap::new(),
     };
-    let directed = if input.table.is_some() {
-        "Every row of the table is a directed edge from → to. "
-    } else {
-        ""
-    };
+    let directed = if input.table.is_some() { "Every row of the table is a directed edge from → to. " } else { "" };
     b.decisions.push(Decision {
         node: None,
         code: "input_facts".into(),
@@ -599,44 +466,20 @@ fn build(cat: &Catalogue, intent: &Intent, input: &Resolved) -> Result<Plan, Con
     let path_type = cat.goal(&intent.goal).expect("checked").result.clone();
     let (cands, refused) = b.candidates(&path_type, intent);
     if intent.heuristic == HeuristicChoice::Informed && !cands.iter().any(|c| c.informed) {
-        let why: Vec<&String> = refused
-            .iter()
-            .filter(|r| r.starts_with("an informed"))
-            .collect();
-        let why = if why.is_empty() {
-            "no step offers one".to_string()
-        } else {
-            why.iter()
-                .map(|s| s.as_str())
-                .collect::<Vec<_>>()
-                .join("; ")
-        };
-        return refuse(
-            Reason::MissingPrecondition,
-            "intent.heuristic",
-            format!("An informed heuristic was asked for, but {why}. Nothing ran."),
-        );
+        let why: Vec<&String> = refused.iter().filter(|r| r.starts_with("an informed")).collect();
+        let why = if why.is_empty() { "no step offers one".to_string() } else { why.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("; ") };
+        return refuse(Reason::MissingPrecondition, "intent.heuristic", format!("An informed heuristic was asked for, but {why}. Nothing ran."));
     }
     let mut chosen: Vec<Candidate> = if intent.compare_expansions {
         let mut c = cands;
-        c.sort_by(|x, y| {
-            x.has_heuristic
-                .cmp(&y.has_heuristic)
-                .then(x.step.id.cmp(&y.step.id))
-        });
+        c.sort_by(|x, y| x.has_heuristic.cmp(&y.has_heuristic).then(x.step.id.cmp(&y.step.id)));
         c
     } else {
         let explicit = intent.heuristic != HeuristicChoice::Auto;
         let pick = cands
             .iter()
             .position(|c| c.informed)
-            .or_else(|| {
-                if explicit {
-                    cands.iter().position(|c| c.has_heuristic)
-                } else {
-                    None
-                }
-            })
+            .or_else(|| if explicit { cands.iter().position(|c| c.has_heuristic) } else { None })
             .or_else(|| cands.iter().position(|c| !c.has_heuristic))
             .or(if cands.is_empty() { None } else { Some(0) });
         let mut c = cands;
@@ -651,47 +494,20 @@ fn build(cat: &Catalogue, intent: &Intent, input: &Resolved) -> Result<Plan, Con
         if why.is_empty() {
             why.push(format!("only {} search applies", chosen.len()));
         }
-        let what = if intent.compare_expansions {
-            "Comparing needs two applicable searches"
-        } else {
-            "No search applies to this input"
-        };
-        return refuse(
-            Reason::MissingPrecondition,
-            "input",
-            format!("{what}: {}. Nothing ran.", why.join("; ")),
-        );
+        let what = if intent.compare_expansions { "Comparing needs two applicable searches" } else { "No search applies to this input" };
+        return refuse(Reason::MissingPrecondition, "input", format!("{what}: {}. Nothing ran.", why.join("; ")));
     }
     for r in &refused {
-        b.decisions.push(Decision {
-            node: None,
-            code: "precondition_unmet".into(),
-            text: format!("Not planned: {r}."),
-            facts: vec![],
-        });
+        b.decisions.push(Decision { node: None, code: "precondition_unmet".into(), text: format!("Not planned: {r}."), facts: vec![] });
     }
     let mut solvers = Vec::new();
     for c in chosen.iter_mut() {
         let port = c.step.inputs[0].clone();
         let from = b.provide(&port.type_id, 3).ok_or_else(|| {
-            ContractError::new(
-                Reason::MissingPrecondition,
-                Some("input"),
-                format!(
-                    "nothing turns the input into a {} for {}",
-                    port.type_id, c.step.label
-                ),
-            )
+            ContractError::new(Reason::MissingPrecondition, Some("input"), format!("nothing turns the input into a {} for {}", port.type_id, c.step.label))
         })?;
         let id = b.add(c.step, c.params.clone());
-        b.edges.push(Binding {
-            from,
-            to: PortRef {
-                node: id.clone(),
-                port: port.id.clone(),
-            },
-            type_id: port.type_id.clone(),
-        });
+        b.edges.push(Binding { from, to: PortRef { node: id.clone(), port: port.id.clone() }, type_id: port.type_id.clone() });
         c.reason.node = Some(id.clone());
         solvers.push((id, c.step.outputs[0].id.clone()));
     }
@@ -700,107 +516,51 @@ fn build(cat: &Catalogue, intent: &Intent, input: &Resolved) -> Result<Plan, Con
         b.decisions.push(c.reason);
     }
     let result = if intent.compare_expansions {
-        let compare_type = cat
-            .goal("compare_expansions")
-            .map(|g| g.result.clone())
-            .unwrap_or_default();
-        let mut joins: Vec<&StepDecl> = cat
-            .steps
-            .iter()
-            .filter(|s| s.outputs[0].type_id == compare_type)
-            .collect();
+        let compare_type = cat.goal("compare_expansions").map(|g| g.result.clone()).unwrap_or_default();
+        let mut joins: Vec<&StepDecl> = cat.steps.iter().filter(|s| s.outputs[0].type_id == compare_type).collect();
         joins.sort_by(|a, b| a.id.cmp(&b.id));
-        let Some(join) = joins
-            .into_iter()
-            .find(|s| s.preconditions.iter().all(|p| b.holds(p)))
-        else {
-            return refuse(
-                Reason::UnsupportedGoal,
-                "intent.compare_expansions",
-                "the catalogue declares no comparison that applies",
-            );
+        let Some(join) = joins.into_iter().find(|s| s.preconditions.iter().all(|p| b.holds(p))) else {
+            return refuse(Reason::UnsupportedGoal, "intent.compare_expansions", "the catalogue declares no comparison that applies");
         };
         let id = b.add(join, BTreeMap::new());
         for port in &join.inputs {
             if port.type_id == path_type {
                 for (s, out) in &solvers {
                     b.edges.push(Binding {
-                        from: PortRef {
-                            node: s.clone(),
-                            port: out.clone(),
-                        },
-                        to: PortRef {
-                            node: id.clone(),
-                            port: port.id.clone(),
-                        },
+                        from: PortRef { node: s.clone(), port: out.clone() },
+                        to: PortRef { node: id.clone(), port: port.id.clone() },
                         type_id: port.type_id.clone(),
                     });
                 }
             } else {
                 let from = b.provide(&port.type_id, 3).ok_or_else(|| {
-                    ContractError::new(
-                        Reason::MissingPrecondition,
-                        Some("input"),
-                        format!("nothing provides a {} for {}", port.type_id, join.label),
-                    )
+                    ContractError::new(Reason::MissingPrecondition, Some("input"), format!("nothing provides a {} for {}", port.type_id, join.label))
                 })?;
-                b.edges.push(Binding {
-                    from,
-                    to: PortRef {
-                        node: id.clone(),
-                        port: port.id.clone(),
-                    },
-                    type_id: port.type_id.clone(),
-                });
+                b.edges.push(Binding { from, to: PortRef { node: id.clone(), port: port.id.clone() }, type_id: port.type_id.clone() });
             }
         }
-        let labels: Vec<String> = solvers
-            .iter()
-            .filter_map(|(s, _)| b.nodes.iter().find(|n| &n.id == s).map(|n| n.label.clone()))
-            .collect();
+        let labels: Vec<String> = solvers.iter().filter_map(|(s, _)| b.nodes.iter().find(|n| &n.id == s).map(|n| n.label.clone())).collect();
         b.decisions.push(Decision {
             node: Some(id.clone()),
             code: "compare_all_applicable".into(),
-            text: format!(
-                "Compare asked: {} run on the same graph, start and target, joined by {}.",
-                labels.join(" and "),
-                join.label
-            ),
+            text: format!("Compare asked: {} run on the same graph, start and target, joined by {}.", labels.join(" and "), join.label),
             facts: vec![],
         });
-        PortRef {
-            node: id,
-            port: join.outputs[0].id.clone(),
-        }
+        PortRef { node: id, port: join.outputs[0].id.clone() }
     } else {
         let (id, port) = solvers[0].clone();
         let n = b.nodes.iter().find(|n| n.id == id).expect("added");
         let step = cat.step(&n.step).expect("declared");
-        let informed = step.params.iter().any(|p| {
-            p.options
-                .iter()
-                .any(|o| o.informed && n.params.get(&p.id) == Some(&o.id))
-        });
+        let informed = step.params.iter().any(|p| p.options.iter().any(|o| o.informed && n.params.get(&p.id) == Some(&o.id)));
         let (code, text) = if informed {
-            (
-                "informed_search",
-                format!("One search asked: {} uses an admissible estimate.", n.label),
-            )
+            ("informed_search", format!("One search asked: {} uses an admissible estimate.", n.label))
         } else if step.params.iter().any(|p| !p.options.is_empty()) {
-            (
-                "heuristic_requested",
-                format!("One search asked: {} as the intent requests.", n.label),
-            )
+            ("heuristic_requested", format!("One search asked: {} as the intent requests.", n.label))
         } else {
             ("baseline_search", format!("One search asked and no admissible estimate is known: {} alone answers it; A* with h = 0 would expand the same vertices.", n.label))
         };
         debug_assert!(single);
-        b.decisions.push(Decision {
-            node: Some(id.clone()),
-            code: code.into(),
-            text,
-            facts: vec![],
-        });
+        b.decisions.push(Decision { node: Some(id.clone()), code: code.into(), text, facts: vec![] });
         PortRef { node: id, port }
     };
     let ids: Vec<String> = b.nodes.iter().map(|n| n.id.clone()).collect();

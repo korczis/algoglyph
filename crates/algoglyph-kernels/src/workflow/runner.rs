@@ -10,20 +10,13 @@ use super::catalogue::{Catalogue, StepDecl};
 use super::digraph::{Digraph, EdgeIn};
 use super::planner::{self, Binding, InputSource, Plan, PlanNode, PortRef, INPUT_NODE, INPUT_PORT};
 use super::search::{euclidean, search};
-use super::{
-    check_version, refuse, revision, ContractError, Reason, CONTRACT_VERSION, COST_TOLERANCE,
-    PLAN_SCHEMA, RULES_VERSION, RUN_ID,
-};
+use super::{check_version, refuse, revision, ContractError, Reason, CONTRACT_VERSION, COST_TOLERANCE, PLAN_SCHEMA, RULES_VERSION, RUN_ID};
 
 /// A value on an edge of the plan.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Datum {
     /// An edge table: its text, kept only in memory, and its digest.
-    Table {
-        text: String,
-        sha256: String,
-        rows: u32,
-    },
+    Table { text: String, sha256: String, rows: u32 },
     Graph(Digraph),
     Path(PathResult),
     Comparison(Comparison),
@@ -44,9 +37,7 @@ impl Datum {
     /// data beyond the answer; a result in full.
     pub fn report(&self) -> Value {
         match self {
-            Datum::Graph(g) => {
-                json!({ "sha256": g.source, "vertices": g.vertices.len(), "edges": g.edges.len(), "facts": g.facts })
-            }
+            Datum::Graph(g) => json!({ "sha256": g.source, "vertices": g.vertices.len(), "edges": g.edges.len(), "facts": g.facts }),
             other => other.to_json(),
         }
     }
@@ -54,9 +45,7 @@ impl Datum {
     /// The value in full; a table's text is not repeated, its digest is.
     pub fn to_json(&self) -> Value {
         match self {
-            Datum::Table { sha256, rows, text } => {
-                json!({ "sha256": sha256, "rows": rows, "bytes": text.len() })
-            }
+            Datum::Table { sha256, rows, text } => json!({ "sha256": sha256, "rows": rows, "bytes": text.len() }),
             Datum::Graph(g) => serde_json::to_value(g).expect("serialises"),
             Datum::Path(p) => serde_json::to_value(p).expect("serialises"),
             Datum::Comparison(c) => serde_json::to_value(c).expect("serialises"),
@@ -190,11 +179,7 @@ pub fn executor_names() -> Vec<&'static str> {
 }
 
 fn executor(name: &str) -> Executor {
-    EXECUTORS
-        .iter()
-        .find(|(n, _)| *n == name)
-        .map(|(_, f)| *f)
-        .expect("the catalogue's gate checked every executor")
+    EXECUTORS.iter().find(|(n, _)| *n == name).map(|(_, f)| *f).expect("the catalogue's gate checked every executor")
 }
 
 fn one<'a>(inputs: &'a Inputs, port: &str) -> &'a Datum {
@@ -220,25 +205,13 @@ fn endpoints(g: &Digraph, node: &PlanNode) -> Result<(usize, usize), ContractErr
     for (k, p) in ["start", "target"].iter().enumerate() {
         let v = &node.params[*p];
         out[k] = g.index(v).ok_or_else(|| {
-            ContractError::new(
-                Reason::UnknownVertex,
-                Some(&format!("nodes.{}.params.{p}", node.id)),
-                format!("the graph has no vertex '{v}'"),
-            )
+            ContractError::new(Reason::UnknownVertex, Some(&format!("nodes.{}.params.{p}", node.id)), format!("the graph has no vertex '{v}'"))
         })?;
     }
     Ok((out[0], out[1]))
 }
 
-fn path_result(
-    step: &StepDecl,
-    node: &PlanNode,
-    g: &Digraph,
-    start: usize,
-    goal: usize,
-    h: &dyn Fn(usize) -> f64,
-    heuristic: Option<String>,
-) -> Datum {
+fn path_result(step: &StepDecl, node: &PlanNode, g: &Digraph, start: usize, goal: usize, h: &dyn Fn(usize) -> f64, heuristic: Option<String>) -> Datum {
     let r = search(g, start, goal, h);
     Datum::Path(PathResult {
         step: step.id.clone(),
@@ -256,21 +229,13 @@ fn path_result(
     })
 }
 
-fn exec_dijkstra(
-    step: &StepDecl,
-    node: &PlanNode,
-    inputs: &Inputs,
-) -> Result<Datum, ContractError> {
+fn exec_dijkstra(step: &StepDecl, node: &PlanNode, inputs: &Inputs) -> Result<Datum, ContractError> {
     let g = graph_of(inputs);
     let (s, t) = endpoints(g, node)?;
     Ok(path_result(step, node, g, s, t, &|_| 0.0, None))
 }
 
-pub(super) fn exec_astar(
-    step: &StepDecl,
-    node: &PlanNode,
-    inputs: &Inputs,
-) -> Result<Datum, ContractError> {
+pub(super) fn exec_astar(step: &StepDecl, node: &PlanNode, inputs: &Inputs) -> Result<Datum, ContractError> {
     let g = graph_of(inputs);
     let (s, t) = endpoints(g, node)?;
     let h = node.params["heuristic"].clone();
@@ -283,10 +248,7 @@ pub(super) fn exec_astar(
         other => refuse(
             Reason::InvalidParam,
             &format!("nodes.{}.params.heuristic", node.id),
-            format!(
-                "{} (node {}) has no estimate '{other}'; it did not run",
-                step.label, node.id
-            ),
+            format!("{} (node {}) has no estimate '{other}'; it did not run", step.label, node.id),
         ),
     }
 }
@@ -294,20 +256,13 @@ pub(super) fn exec_astar(
 /// Whether `path` walks edges of `g` whose costs sum to `cost`, taking the cheapest of
 /// parallel edges.
 pub fn path_is_valid(g: &Digraph, path: &[String], cost: Option<f64>) -> bool {
-    let Some(cost) = cost else {
-        return path.is_empty();
-    };
+    let Some(cost) = cost else { return path.is_empty() };
     if path.is_empty() {
         return false;
     }
     let mut sum = 0.0;
     for w in path.windows(2) {
-        let best = g
-            .edges
-            .iter()
-            .filter(|e| e.from == w[0] && e.to == w[1])
-            .map(|e| e.cost)
-            .fold(f64::INFINITY, f64::min);
+        let best = g.edges.iter().filter(|e| e.from == w[0] && e.to == w[1]).map(|e| e.cost).fold(f64::INFINITY, f64::min);
         if !best.is_finite() {
             return false;
         }
@@ -330,9 +285,7 @@ fn exec_compare(_: &StepDecl, _: &PlanNode, inputs: &Inputs) -> Result<Datum, Co
         })
         .collect();
     let first = &runs[0].1;
-    let same_input = runs
-        .iter()
-        .all(|(_, p)| p.start == first.start && p.target == first.target && p.graph == g.source);
+    let same_input = runs.iter().all(|(_, p)| p.start == first.start && p.target == first.target && p.graph == g.source);
     let compared: Vec<Compared> = runs
         .iter()
         .map(|(n, p)| Compared {
@@ -351,11 +304,7 @@ fn exec_compare(_: &StepDecl, _: &PlanNode, inputs: &Inputs) -> Result<Datum, Co
     let same_cost = if costs.iter().all(Option::is_none) {
         None
     } else {
-        Some(
-            costs
-                .iter()
-                .all(|c| matches!((c, costs[0]), (Some(a), Some(b)) if same(*a, b))),
-        )
+        Some(costs.iter().all(|c| matches!((c, costs[0]), (Some(a), Some(b)) if same(*a, b))))
     };
     let min = compared.iter().map(|c| c.expansions).min().unwrap_or(0);
     let max = compared.iter().map(|c| c.expansions).max().unwrap_or(0);
@@ -366,11 +315,7 @@ fn exec_compare(_: &StepDecl, _: &PlanNode, inputs: &Inputs) -> Result<Datum, Co
         all_valid: compared.iter().all(|c| c.valid),
         same_input,
         same_cost,
-        fewest_expansions: compared
-            .iter()
-            .filter(|c| c.expansions == min)
-            .map(|c| c.node.clone())
-            .collect(),
+        fewest_expansions: compared.iter().filter(|c| c.expansions == min).map(|c| c.node.clone()).collect(),
         expansion_spread: max - min,
         runs: compared,
     }))
@@ -386,98 +331,43 @@ pub struct Validated {
 /// none missing), no cycle, the result port, and the identity.
 pub fn validate(cat: &Catalogue, plan: &Plan) -> Result<Validated, ContractError> {
     if plan.schema != PLAN_SCHEMA {
-        return refuse(
-            Reason::UnsupportedVersion,
-            "plan.schema",
-            format!("'{}' is not {PLAN_SCHEMA}", plan.schema),
-        );
+        return refuse(Reason::UnsupportedVersion, "plan.schema", format!("'{}' is not {PLAN_SCHEMA}", plan.schema));
     }
     if plan.rules_version != RULES_VERSION {
-        return refuse(
-            Reason::UnsupportedVersion,
-            "plan.rules_version",
-            format!(
-                "rules version {} is not {RULES_VERSION}, this build's",
-                plan.rules_version
-            ),
-        );
+        return refuse(Reason::UnsupportedVersion, "plan.rules_version", format!("rules version {} is not {RULES_VERSION}, this build's", plan.rules_version));
     }
     if plan.catalogue_revision != revision() {
         return refuse(
             Reason::CatalogueRevision,
             "plan.catalogue_revision",
-            format!(
-                "the plan was made with catalogue {}; this build has {}: plan again",
-                short(&plan.catalogue_revision),
-                short(revision())
-            ),
+            format!("the plan was made with catalogue {}; this build has {}: plan again", short(&plan.catalogue_revision), short(revision())),
         );
     }
     let mut steps: BTreeMap<&str, &StepDecl> = BTreeMap::new();
     for (k, n) in plan.nodes.iter().enumerate() {
         let at = format!("plan.nodes[{k}]");
         if n.id == INPUT_NODE || steps.contains_key(n.id.as_str()) {
-            return refuse(
-                Reason::DuplicateNode,
-                &at,
-                format!(
-                    "two nodes are called '{}', or a node is called '{INPUT_NODE}'",
-                    n.id
-                ),
-            );
+            return refuse(Reason::DuplicateNode, &at, format!("two nodes are called '{}', or a node is called '{INPUT_NODE}'", n.id));
         }
         let Some(s) = cat.step(&n.step) else {
-            return refuse(
-                Reason::UnknownStep,
-                &at,
-                format!("node {}: the catalogue declares no step {}", n.id, n.step),
-            );
+            return refuse(Reason::UnknownStep, &at, format!("node {}: the catalogue declares no step {}", n.id, n.step));
         };
         if s.version != n.version {
-            return refuse(
-                Reason::StepVersion,
-                &at,
-                format!(
-                    "node {}: {} is version {} here, not {}",
-                    n.id, s.id, s.version, n.version
-                ),
-            );
+            return refuse(Reason::StepVersion, &at, format!("node {}: {} is version {} here, not {}", n.id, s.id, s.version, n.version));
         }
         for p in &s.params {
             let Some(v) = n.params.get(&p.id) else {
-                return refuse(
-                    Reason::InvalidParam,
-                    &at,
-                    format!("node {}: parameter {} is missing", n.id, p.id),
-                );
+                return refuse(Reason::InvalidParam, &at, format!("node {}: parameter {} is missing", n.id, p.id));
             };
-            if (p.options.is_empty() && v.is_empty())
-                || (!p.options.is_empty() && !p.options.iter().any(|o| &o.id == v))
-            {
-                return refuse(
-                    Reason::InvalidParam,
-                    &at,
-                    format!("node {}: '{v}' is not a value of {}", n.id, p.id),
-                );
+            if (p.options.is_empty() && v.is_empty()) || (!p.options.is_empty() && !p.options.iter().any(|o| &o.id == v)) {
+                return refuse(Reason::InvalidParam, &at, format!("node {}: '{v}' is not a value of {}", n.id, p.id));
             }
         }
-        if let Some(extra) = n
-            .params
-            .keys()
-            .find(|k| !s.params.iter().any(|p| &p.id == *k))
-        {
-            return refuse(
-                Reason::InvalidParam,
-                &at,
-                format!("node {}: {} has no parameter {extra}", n.id, s.label),
-            );
+        if let Some(extra) = n.params.keys().find(|k| !s.params.iter().any(|p| &p.id == *k)) {
+            return refuse(Reason::InvalidParam, &at, format!("node {}: {} has no parameter {extra}", n.id, s.label));
         }
         if n.label != planner::label(s, &n.params) {
-            return refuse(
-                Reason::InvalidParam,
-                &at,
-                format!("node {}: its label is not the catalogue's", n.id),
-            );
+            return refuse(Reason::InvalidParam, &at, format!("node {}: its label is not the catalogue's", n.id));
         }
         steps.insert(n.id.as_str(), s);
     }
@@ -487,140 +377,65 @@ pub fn validate(cat: &Catalogue, plan: &Plan) -> Result<Validated, ContractError
         }
         let s = steps.get(r.node.as_str())?;
         let ports = if output { &s.outputs } else { &s.inputs };
-        ports
-            .iter()
-            .find(|p| p.id == r.port)
-            .map(|p| p.type_id.clone())
+        ports.iter().find(|p| p.id == r.port).map(|p| p.type_id.clone())
     };
     let mut bound: BTreeMap<(String, String), u32> = BTreeMap::new();
     for (k, e) in plan.edges.iter().enumerate() {
         let at = format!("plan.edges[{k}]");
-        let edge = format!(
-            "{}.{} → {}.{}",
-            e.from.node, e.from.port, e.to.node, e.to.port
-        );
+        let edge = format!("{}.{} → {}.{}", e.from.node, e.from.port, e.to.node, e.to.port);
         let Some(from) = port_type(&e.from, true) else {
-            return refuse(
-                Reason::UnknownPort,
-                &at,
-                format!("{edge}: {}.{} is not an output", e.from.node, e.from.port),
-            );
+            return refuse(Reason::UnknownPort, &at, format!("{edge}: {}.{} is not an output", e.from.node, e.from.port));
         };
         let Some(to) = port_type(&e.to, false) else {
-            return refuse(
-                Reason::UnknownPort,
-                &at,
-                format!("{edge}: {}.{} is not an input", e.to.node, e.to.port),
-            );
+            return refuse(Reason::UnknownPort, &at, format!("{edge}: {}.{} is not an input", e.to.node, e.to.port));
         };
         if from != to || e.type_id != to {
             let s = steps[e.to.node.as_str()];
             return refuse(
                 Reason::PortTypeMismatch,
                 &at,
-                format!(
-                    "{edge}: {} (node {}) reads {} on {}, and {from} cannot feed it",
-                    s.label,
-                    e.to.node,
-                    article(&to),
-                    e.to.port
-                ),
+                format!("{edge}: {} (node {}) reads {} on {}, and {from} cannot feed it", s.label, e.to.node, article(&to), e.to.port),
             );
         }
-        let n = bound
-            .entry((e.to.node.clone(), e.to.port.clone()))
-            .or_default();
+        let n = bound.entry((e.to.node.clone(), e.to.port.clone())).or_default();
         *n += 1;
-        let many = steps[e.to.node.as_str()]
-            .inputs
-            .iter()
-            .any(|p| p.id == e.to.port && p.many);
+        let many = steps[e.to.node.as_str()].inputs.iter().any(|p| p.id == e.to.port && p.many);
         if *n > 1 && !many {
-            return refuse(
-                Reason::InputTaken,
-                &at,
-                format!(
-                    "{edge}: input {}.{} already has a binding",
-                    e.to.node, e.to.port
-                ),
-            );
+            return refuse(Reason::InputTaken, &at, format!("{edge}: input {}.{} already has a binding", e.to.node, e.to.port));
         }
     }
     for n in &plan.nodes {
         for p in &steps[n.id.as_str()].inputs {
-            let got = bound
-                .get(&(n.id.clone(), p.id.clone()))
-                .copied()
-                .unwrap_or(0);
+            let got = bound.get(&(n.id.clone(), p.id.clone())).copied().unwrap_or(0);
             if got < p.min {
-                return refuse(
-                    Reason::MissingBinding,
-                    &format!("nodes.{}", n.id),
-                    format!(
-                        "node {}: input {} has {got} binding(s); it needs {}",
-                        n.id, p.id, p.min
-                    ),
-                );
+                return refuse(Reason::MissingBinding, &format!("nodes.{}", n.id), format!("node {}: input {} has {got} binding(s); it needs {}", n.id, p.id, p.min));
             }
         }
     }
     let ids: Vec<String> = plan.nodes.iter().map(|n| n.id.clone()).collect();
     let order = match planner::topo_order(&ids, &plan.edges) {
         Ok(o) => o,
-        Err(rest) => {
-            return refuse(
-                Reason::Cycle,
-                "plan.edges",
-                cycle_sentence(&rest, &plan.edges),
-            )
-        }
+        Err(rest) => return refuse(Reason::Cycle, "plan.edges", cycle_sentence(&rest, &plan.edges)),
     };
-    let goal = if plan.intent.compare_expansions {
-        "compare_expansions"
-    } else {
-        plan.intent.goal.as_str()
-    };
+    let goal = if plan.intent.compare_expansions { "compare_expansions" } else { plan.intent.goal.as_str() };
     let want = cat.goal(goal).map(|g| g.result.clone()).unwrap_or_default();
-    if plan.result.node == INPUT_NODE
-        || port_type(&plan.result, true).as_deref() != Some(want.as_str())
-    {
-        return refuse(
-            Reason::UnknownPort,
-            "plan.result",
-            format!(
-                "{}.{} is not an output of type {want}",
-                plan.result.node, plan.result.port
-            ),
-        );
+    if plan.result.node == INPUT_NODE || port_type(&plan.result, true).as_deref() != Some(want.as_str()) {
+        return refuse(Reason::UnknownPort, "plan.result", format!("{}.{} is not an output of type {want}", plan.result.node, plan.result.port));
     }
     if plan.identity != plan.content_identity() {
         return refuse(Reason::IdentityMismatch, "plan.identity", "the identity is not the hash of the plan's content: the plan was changed after it was made");
     }
     // a plan whose identity was redone after an edit is still held to what it says it runs
     if order != plan.order {
-        return refuse(
-            Reason::InvalidPlan,
-            "plan.order",
-            format!(
-                "the order {} is not {}, the one its bindings give",
-                plan.order.join(", "),
-                order.join(", ")
-            ),
-        );
+        return refuse(Reason::InvalidPlan, "plan.order", format!("the order {} is not {}, the one its bindings give", plan.order.join(", "), order.join(", ")));
     }
     for n in &plan.nodes {
-        for (p, want) in [
-            ("start", &plan.intent.start),
-            ("target", &plan.intent.target),
-        ] {
+        for (p, want) in [("start", &plan.intent.start), ("target", &plan.intent.target)] {
             if n.params.get(p).is_some_and(|v| v != want) {
                 return refuse(
                     Reason::InvalidPlan,
                     &format!("nodes.{}.params.{p}", n.id),
-                    format!(
-                        "node {} searches with {p} '{}', but the intent's {p} is '{want}'",
-                        n.id, n.params[p]
-                    ),
+                    format!("node {} searches with {p} '{}', but the intent's {p} is '{want}'", n.id, n.params[p]),
                 );
             }
         }
@@ -635,11 +450,7 @@ fn short(s: &str) -> &str {
 /// A cycle among the nodes Kahn could not order, as a path that returns to its start.
 fn cycle_sentence(rest: &[String], edges: &[Binding]) -> String {
     let next = |n: &str| -> Option<String> {
-        let mut t: Vec<&String> = edges
-            .iter()
-            .filter(|e| e.from.node == n && rest.contains(&e.to.node))
-            .map(|e| &e.to.node)
-            .collect();
+        let mut t: Vec<&String> = edges.iter().filter(|e| e.from.node == n && rest.contains(&e.to.node)).map(|e| &e.to.node).collect();
         t.sort();
         t.first().map(|s| s.to_string())
     };
@@ -652,108 +463,50 @@ fn cycle_sentence(rest: &[String], edges: &[Binding]) -> String {
         }
         path.push(n);
     }
-    format!(
-        "a cycle {}: a step cannot depend on its own result",
-        path.join(" → ")
-    )
+    format!("a cycle {}: a step cannot depend on its own result", path.join(" → "))
 }
 
 /// Execute a validated plan on its input, node by node in order.
-pub fn execute(
-    cat: &Catalogue,
-    plan: &Plan,
-    order: &[String],
-    input: Datum,
-) -> Result<(Vec<NodeRun>, Datum), ContractError> {
+pub fn execute(cat: &Catalogue, plan: &Plan, order: &[String], input: Datum) -> Result<(Vec<NodeRun>, Datum), ContractError> {
     let mut values: BTreeMap<PortRef, Datum> = BTreeMap::new();
-    values.insert(
-        PortRef {
-            node: INPUT_NODE.into(),
-            port: INPUT_PORT.into(),
-        },
-        input,
-    );
+    values.insert(PortRef { node: INPUT_NODE.into(), port: INPUT_PORT.into() }, input);
     let mut runs = Vec::new();
     for id in order {
         let node = plan.node(id).expect("validated");
         let step = cat.step(&node.step).expect("validated");
         let mut inputs: Inputs = BTreeMap::new();
         for e in plan.edges.iter().filter(|e| &e.to.node == id) {
-            inputs
-                .entry(e.to.port.clone())
-                .or_default()
-                .push((e.from.node.clone(), values[&e.from].clone()));
+            inputs.entry(e.to.port.clone()).or_default().push((e.from.node.clone(), values[&e.from].clone()));
         }
         // right before the node: its preconditions, and the requirements of its chosen options,
         // against the facts of the graph it reads
-        let facts: Vec<String> = inputs
-            .values()
-            .flatten()
-            .filter_map(|(_, d)| {
-                if let Datum::Graph(g) = d {
-                    Some(g.facts.clone())
-                } else {
-                    None
-                }
-            })
-            .flatten()
-            .collect();
-        let graph = inputs.values().flatten().find_map(|(_, d)| {
-            if let Datum::Graph(g) = d {
-                Some(g)
-            } else {
-                None
-            }
-        });
+        let facts: Vec<String> = inputs.values().flatten().filter_map(|(_, d)| if let Datum::Graph(g) = d { Some(g.facts.clone()) } else { None }).flatten().collect();
+        let graph = inputs.values().flatten().find_map(|(_, d)| if let Datum::Graph(g) = d { Some(g) } else { None });
         let mut needs: Vec<&String> = step.preconditions.iter().collect();
         for p in &step.params {
-            if let Some(o) = node
-                .params
-                .get(&p.id)
-                .and_then(|v| p.options.iter().find(|o| &o.id == v))
-            {
+            if let Some(o) = node.params.get(&p.id).and_then(|v| p.options.iter().find(|o| &o.id == v)) {
                 needs.extend(&o.requires);
             }
         }
-        if let Some(missing) = needs
-            .into_iter()
-            .find(|f| graph.is_some() && !facts.contains(f))
-        {
+        if let Some(missing) = needs.into_iter().find(|f| graph.is_some() && !facts.contains(f)) {
             let why = graph.map_or(String::new(), |g| g.evidence(missing));
             return refuse(
                 Reason::MissingPrecondition,
                 &format!("nodes.{id}"),
-                format!(
-                    "{} (node {id}) needs {missing}, but {why}; it did not run",
-                    node.label
-                ),
+                format!("{} (node {id}) needs {missing}, but {why}; it did not run", node.label),
             );
         }
         #[cfg(test)]
         CALLS.with(|c| c.set(c.get() + 1));
         let out = executor(&step.executor)(step, node, &inputs)?;
-        assert_eq!(
-            out.type_id(),
-            step.outputs[0].type_id,
-            "executor {} answered a {}",
-            step.executor,
-            out.type_id()
-        );
+        assert_eq!(out.type_id(), step.outputs[0].type_id, "executor {} answered a {}", step.executor, out.type_id());
         runs.push(NodeRun {
             id: id.clone(),
             step: step.id.clone(),
             status: "done".into(),
-            outputs: [(step.outputs[0].id.clone(), out.report())]
-                .into_iter()
-                .collect(),
+            outputs: [(step.outputs[0].id.clone(), out.report())].into_iter().collect(),
         });
-        values.insert(
-            PortRef {
-                node: id.clone(),
-                port: step.outputs[0].id.clone(),
-            },
-            out,
-        );
+        values.insert(PortRef { node: id.clone(), port: step.outputs[0].id.clone() }, out);
     }
     let result = values.remove(&plan.result).expect("validated");
     Ok((runs, result))
@@ -761,11 +514,7 @@ pub fn execute(
 
 fn input_datum(r: &planner::Resolved) -> Datum {
     match &r.table {
-        Some(text) => Datum::Table {
-            text: text.clone(),
-            sha256: r.summary.sha256.clone(),
-            rows: r.summary.edges,
-        },
+        Some(text) => Datum::Table { text: text.clone(), sha256: r.summary.sha256.clone(), rows: r.summary.edges },
         None => Datum::Graph(r.graph.clone()),
     }
 }
@@ -777,9 +526,7 @@ pub fn run(cat: &Catalogue, req: &RunRequest) -> Result<RunResult, ContractError
     let v = validate(cat, &req.plan)?;
     let resolved = planner::resolve(cat, &req.input)?;
     let (have, said) = (&resolved.summary, &req.plan.input);
-    if (&have.sha256, &have.type_id) == (&said.sha256, &said.type_id)
-        && (&have.facts, have.vertices, have.edges) != (&said.facts, said.vertices, said.edges)
-    {
+    if (&have.sha256, &have.type_id) == (&said.sha256, &said.type_id) && (&have.facts, have.vertices, have.edges) != (&said.facts, said.vertices, said.edges) {
         return refuse(
             Reason::InvalidPlan,
             "plan.input",
@@ -794,9 +541,7 @@ pub fn run(cat: &Catalogue, req: &RunRequest) -> Result<RunResult, ContractError
             ),
         );
     }
-    if (&resolved.summary.sha256, &resolved.summary.type_id)
-        != (&req.plan.input.sha256, &req.plan.input.type_id)
-    {
+    if (&resolved.summary.sha256, &resolved.summary.type_id) != (&req.plan.input.sha256, &req.plan.input.type_id) {
         return refuse(
             Reason::InputMismatch,
             "input",
@@ -841,22 +586,10 @@ pub struct StepRequest {
 pub fn run_step(cat: &Catalogue, id: &str, req: &StepRequest) -> Result<Value, ContractError> {
     check_version(req.contract_version)?;
     let Some(step) = cat.step(id) else {
-        return refuse(
-            Reason::UnknownStep,
-            "step",
-            format!("the catalogue declares no step {id}"),
-        );
+        return refuse(Reason::UnknownStep, "step", format!("the catalogue declares no step {id}"));
     };
     if step.inputs.len() != 1 {
-        return refuse(
-            Reason::MissingBinding,
-            "input",
-            format!(
-                "{} reads {} inputs; run it inside a plan",
-                step.label,
-                step.inputs.len()
-            ),
-        );
+        return refuse(Reason::MissingBinding, "input", format!("{} reads {} inputs; run it inside a plan", step.label, step.inputs.len()));
     }
     let resolved = planner::resolve(cat, &req.input)?;
     let datum = input_datum(&resolved);
@@ -868,11 +601,7 @@ pub fn run_step(cat: &Catalogue, id: &str, req: &StepRequest) -> Result<Value, C
                 "{} reads {}, which input.kind {} provides; this input is {}",
                 step.label,
                 article(&step.inputs[0].type_id),
-                planner::source_kinds(&step.inputs[0].type_id)
-                    .iter()
-                    .map(|k| format!("\"{k}\""))
-                    .collect::<Vec<_>>()
-                    .join(" or "),
+                planner::source_kinds(&step.inputs[0].type_id).iter().map(|k| format!("\"{k}\"")).collect::<Vec<_>>().join(" or "),
                 article(datum.type_id())
             ),
         );
@@ -885,13 +614,7 @@ pub fn run_step(cat: &Catalogue, id: &str, req: &StepRequest) -> Result<Value, C
             }
         }
     }
-    let node = PlanNode {
-        id: "step".into(),
-        step: step.id.clone(),
-        version: step.version,
-        label: planner::label(step, &params),
-        params,
-    };
+    let node = PlanNode { id: "step".into(), step: step.id.clone(), version: step.version, label: planner::label(step, &params), params };
     let plan = Plan {
         schema: PLAN_SCHEMA.into(),
         rules_version: RULES_VERSION,
@@ -906,47 +629,24 @@ pub fn run_step(cat: &Catalogue, id: &str, req: &StepRequest) -> Result<Value, C
         input: resolved.summary.clone(),
         nodes: vec![node.clone()],
         edges: vec![Binding {
-            from: PortRef {
-                node: INPUT_NODE.into(),
-                port: INPUT_PORT.into(),
-            },
-            to: PortRef {
-                node: "step".into(),
-                port: step.inputs[0].id.clone(),
-            },
+            from: PortRef { node: INPUT_NODE.into(), port: INPUT_PORT.into() },
+            to: PortRef { node: "step".into(), port: step.inputs[0].id.clone() },
             type_id: step.inputs[0].type_id.clone(),
         }],
         order: vec!["step".into()],
-        result: PortRef {
-            node: "step".into(),
-            port: step.outputs[0].id.clone(),
-        },
+        result: PortRef { node: "step".into(), port: step.outputs[0].id.clone() },
         decisions: vec![],
         identity: String::new(),
     };
     // a step's own checks: its parameters as a plan node, then its preconditions and its run
     for p in &step.params {
         let v = &node.params.get(&p.id).cloned().unwrap_or_default();
-        if (p.options.is_empty() && v.is_empty())
-            || (!p.options.is_empty() && !p.options.iter().any(|o| &o.id == v))
-        {
-            return refuse(
-                Reason::InvalidParam,
-                &format!("params.{}", p.id),
-                format!("'{v}' is not a value of {}", p.id),
-            );
+        if (p.options.is_empty() && v.is_empty()) || (!p.options.is_empty() && !p.options.iter().any(|o| &o.id == v)) {
+            return refuse(Reason::InvalidParam, &format!("params.{}", p.id), format!("'{v}' is not a value of {}", p.id));
         }
     }
-    if let Some(extra) = node
-        .params
-        .keys()
-        .find(|k| !step.params.iter().any(|p| &p.id == *k))
-    {
-        return refuse(
-            Reason::InvalidParam,
-            &format!("params.{extra}"),
-            format!("{} has no parameter {extra}", step.label),
-        );
+    if let Some(extra) = node.params.keys().find(|k| !step.params.iter().any(|p| &p.id == *k)) {
+        return refuse(Reason::InvalidParam, &format!("params.{extra}"), format!("{} has no parameter {extra}", step.label));
     }
     let (_, out) = execute(cat, &plan, &plan.order, datum)?;
     Ok(out.to_json())
@@ -960,9 +660,5 @@ pub fn article(type_id: &str) -> String {
 
 /// An edge, for tests and callers that build typed graphs.
 pub fn edge(from: &str, to: &str, cost: f64) -> EdgeIn {
-    EdgeIn {
-        from: from.into(),
-        to: to.into(),
-        cost,
-    }
+    EdgeIn { from: from.into(), to: to.into(), cost }
 }

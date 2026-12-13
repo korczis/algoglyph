@@ -94,21 +94,12 @@ pub fn search(g: &Digraph, start: usize, goal: usize, h: &dyn Fn(usize) -> f64) 
     } else {
         (Vec::new(), None)
     };
-    Run {
-        path,
-        cost,
-        expansions,
-        stale_skipped: stale,
-        pushed,
-    }
+    Run { path, cost, expansions, stale_skipped: stale, pushed }
 }
 
 /// The Euclidean distance to `goal`, when every vertex has a position.
 pub fn euclidean(g: &Digraph, goal: usize) -> impl Fn(usize) -> f64 + '_ {
-    let c = g
-        .coordinates
-        .as_ref()
-        .expect("euclidean needs coordinates (fact has_coordinates)");
+    let c = g.coordinates.as_ref().expect("euclidean needs coordinates (fact has_coordinates)");
     move |v| (c[v][0] - c[goal][0]).hypot(c[v][1] - c[goal][1])
 }
 
@@ -125,10 +116,7 @@ mod tests {
     fn start_equals_goal_costs_nothing_and_expands_one() {
         let g = graph("A,B,1\n");
         let r = search(&g, 0, 0, &|_| 0.0);
-        assert_eq!(
-            (r.path, r.cost, r.expansions, r.pushed),
-            (vec![0], Some(0.0), 1, 1)
-        );
+        assert_eq!((r.path, r.cost, r.expansions, r.pushed), (vec![0], Some(0.0), 1, 1));
     }
 
     #[test]
@@ -156,29 +144,14 @@ mod tests {
     #[test]
     fn euclidean_expands_fewer_on_a_line_with_a_detour() {
         let t = TypedGraph {
-            edges: [
-                ("S", "M", 1.0),
-                ("M", "G", 1.0),
-                ("S", "X", 1.0),
-                ("X", "Y", 1.0),
-            ]
-            .iter()
-            .map(|(a, b, c)| EdgeIn {
-                from: a.to_string(),
-                to: b.to_string(),
-                cost: *c,
-            })
-            .collect(),
-            coordinates: [
-                ("S", [0.0, 0.0]),
-                ("M", [1.0, 0.0]),
-                ("G", [2.0, 0.0]),
-                ("X", [-1.0, 0.0]),
-                ("Y", [-1.0, 1.0]),
-            ]
-            .iter()
-            .map(|(k, v)| (k.to_string(), *v))
-            .collect(),
+            edges: [("S", "M", 1.0), ("M", "G", 1.0), ("S", "X", 1.0), ("X", "Y", 1.0)]
+                .iter()
+                .map(|(a, b, c)| EdgeIn { from: a.to_string(), to: b.to_string(), cost: *c })
+                .collect(),
+            coordinates: [("S", [0.0, 0.0]), ("M", [1.0, 0.0]), ("G", [2.0, 0.0]), ("X", [-1.0, 0.0]), ("Y", [-1.0, 1.0])]
+                .iter()
+                .map(|(k, v)| (k.to_string(), *v))
+                .collect(),
         };
         let g = Digraph::from_typed(&t).unwrap();
         let goal = g.index("G").unwrap();
@@ -186,11 +159,6 @@ mod tests {
         let h = euclidean(&g, goal);
         let informed = search(&g, 0, goal, &h);
         assert_eq!((zero.cost, informed.cost), (Some(2.0), Some(2.0)));
-        assert!(
-            informed.expansions < zero.expansions,
-            "{} < {}",
-            informed.expansions,
-            zero.expansions
-        );
+        assert!(informed.expansions < zero.expansions, "{} < {}", informed.expansions, zero.expansions);
     }
 }

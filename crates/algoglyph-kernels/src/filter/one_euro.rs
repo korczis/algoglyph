@@ -225,10 +225,6 @@ mod tests {
         let (a, b) = (pi2 * beta * v / dt, pi2 * (f + beta * v));
         let want = (-b + (b * b + 4.0 * a).sqrt()) / (2.0 * a);
         assert!((want - 0.01685).abs() < 1e-5, "{want}");
-        assert!(
-            (ramp_lag(f, beta, v, dt) - want).abs() < 1e-4,
-            "{}",
-            ramp_lag(f, beta, v, dt)
-        );
+        assert!((ramp_lag(f, beta, v, dt) - want).abs() < 1e-4, "{}", ramp_lag(f, beta, v, dt));
     }
 }
