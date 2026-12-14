@@ -282,6 +282,10 @@ pub struct RdsDecoder {
     rt: [u8; 64],
     rt_seen: u16,
     rt_ab: Option<bool>,
+    /// The PI and PTY of the last group: a value is taken when two groups in a row carry it, so
+    /// one block a burst correction got wrong does not rename the station or its programme type.
+    pi_last: Option<u16>,
+    pty_last: Option<u8>,
     pub state: RdsState,
 }
 
@@ -308,6 +312,8 @@ impl RdsDecoder {
             rt: [b' '; 64],
             rt_seen: 0,
             rt_ab: None,
+            pi_last: None,
+            pty_last: None,
             state: RdsState::default(),
         }
     }
@@ -401,14 +407,22 @@ impl RdsDecoder {
 
     fn group(&mut self) {
         let [a, b, c, d] = self.words;
-        if let Some(a) = a {
-            self.state.pi = Some(a);
+        if a.is_some() && a == self.pi_last {
+            self.state.pi = a;
         }
-        let Some(b) = b else { return };
+        self.pi_last = a;
+        let Some(b) = b else {
+            self.pty_last = None;
+            return;
+        };
         self.state.groups += 1;
         let (kind, version_b) = (b >> 12, b & 0x800 != 0);
         self.state.tp = b & 0x400 != 0;
-        self.state.pty = ((b >> 5) & 0x1F) as u8;
+        let pty = ((b >> 5) & 0x1F) as u8;
+        if self.pty_last == Some(pty) {
+            self.state.pty = pty;
+        }
+        self.pty_last = Some(pty);
         match (kind, version_b) {
             (0, _) => {
                 self.state.ta = b & 0x10 != 0;
@@ -584,6 +598,47 @@ mod tests {
             j.contains("\"ps\":\"WAVEGLAS\"") && j.contains("\"pi\":\"2201\""),
             "{j}"
         );
+    }
+
+    #[test]
+    fn pi_and_pty_are_taken_when_two_groups_in_a_row_agree() {
+        let ps = *b"CONFIRM ";
+        let g = |pi: u16, pty: u8, seg: usize| group_0a(pi, pty, &ps, seg);
+        let mut dec = RdsDecoder::new();
+        // enough clean groups to sync and settle on PI 2201, Pop music
+        let clean: Vec<[u16; 4]> = (0..8).map(|i| g(0x2201, 10, i % 4)).collect();
+        dec.push(&bits_for(&clean));
+        assert_eq!((dec.state.pi, dec.state.pty), (Some(0x2201), 10));
+        // one group whose PI and PTY a wrong correction changed: nothing moves
+        dec.push(&bits_for(&[g(0x2203, 11, 0), g(0x2201, 10, 1)]));
+        assert_eq!((dec.state.pi, dec.state.pty), (Some(0x2201), 10));
+        // two in a row: the station really changed
+        dec.push(&bits_for(&[g(0x2203, 11, 2), g(0x2203, 11, 3)]));
+        assert_eq!((dec.state.pi, dec.state.pty), (Some(0x2203), 11));
+        // a group without its block B forgets the last PTY: the next one alone does not count
+        let take = |dec: &mut RdsDecoder, words: [Option<u16>; 4]| {
+            dec.words = words;
+            dec.group();
+        };
+        let mut lone = RdsDecoder::new();
+        lone.push(&bits_for(&clean));
+        lone.pty_last = None;
+        take(
+            &mut lone,
+            [Some(0x2201), Some(g(0x2201, 4, 0)[1]), None, None],
+        );
+        assert_eq!(lone.state.pty, 10);
+        take(&mut lone, [Some(0x2201), None, None, None]);
+        take(
+            &mut lone,
+            [Some(0x2201), Some(g(0x2201, 4, 0)[1]), None, None],
+        );
+        assert_eq!(lone.state.pty, 10);
+        take(
+            &mut lone,
+            [Some(0x2201), Some(g(0x2201, 4, 0)[1]), None, None],
+        );
+        assert_eq!(lone.state.pty, 4);
     }
 
     #[test]
