@@ -44,6 +44,31 @@ fn power_db(x: &[C32]) -> Option<f32> {
     })
 }
 
+fn nfm_takes(channel_pass: f64) -> bool {
+    (1_000.0..=FRONT_PASS).contains(&channel_pass)
+}
+
+fn nfm_channel(channel_pass: f64) -> Decimator<C32> {
+    let nr = NARROW_RATE as f64;
+    Decimator::new(
+        &lowpass(channel_pass / nr, (channel_pass + 2_000.0) / nr, 70.0),
+        1,
+    )
+}
+
+fn am_takes(bandwidth: f64) -> bool {
+    (2_000.0..=2.0 * FRONT_PASS).contains(&bandwidth)
+}
+
+/// AM's channel filter and its audio resampler for a channel `bandwidth` Hz wide.
+fn am_channel(bandwidth: f64) -> (Decimator<C32>, Resampler<f32>) {
+    let (nr, half) = (NARROW_RATE as f64, bandwidth / 2.0);
+    (
+        Decimator::new(&lowpass(half / nr, (half + 3_000.0) / nr, 70.0), 1),
+        audio_resampler(half.min(4_500.0), half.min(4_500.0) + 1_500.0),
+    )
+}
+
 /// Narrowband FM: a channel `channel_pass` Hz either side, stopping 2 kHz further (5 kHz for the
 /// 12.5 kHz raster, so the next channel, from 7 kHz away, is in the stopband),
 /// `deviation` Hz at full scale (2.5 or 5 kHz), audio to `audio_cut` Hz.
@@ -70,22 +95,16 @@ impl NfmReceiver {
         deviation: f64,
         audio_cut: f64,
     ) -> Result<Self, PlanError> {
-        if !(1_000.0..=FRONT_PASS).contains(&channel_pass)
-            || deviation <= 0.0
-            || !(300.0..=15_000.0).contains(&audio_cut)
+        if !nfm_takes(channel_pass) || deviation <= 0.0 || !(300.0..=15_000.0).contains(&audio_cut)
         {
             return Err(PlanError::Offset);
         }
         let (front, narrow) = front(rate, offset)?;
         let nr = NARROW_RATE as f64;
-        let channel = Decimator::new(
-            &lowpass(channel_pass / nr, (channel_pass + 2_000.0) / nr, 70.0),
-            1,
-        );
         Ok(Self {
             front,
             narrow,
-            channel,
+            channel: nfm_channel(channel_pass),
             disc: Discriminator::new(nr, deviation),
             resampler: audio_resampler(audio_cut, audio_cut * 1.4),
             comp: Vec::new(),
@@ -94,6 +113,16 @@ impl NfmReceiver {
             base: Vec::new(),
             level_db: -120.0,
         })
+    }
+
+    /// A channel `width` Hz wide from now on (`width` / 2 either side), keeping the detector
+    /// and the audio path. Refused, and nothing changes, where [`NfmReceiver::new`] would refuse.
+    pub fn set_width(&mut self, width: f64) -> Result<(), PlanError> {
+        if !nfm_takes(width / 2.0) {
+            return Err(PlanError::Offset);
+        }
+        self.channel = nfm_channel(width / 2.0);
+        Ok(())
     }
 
     /// Demodulate `iq` and append the audio to `out`.
@@ -122,6 +151,7 @@ pub struct AmReceiver {
     narrow: Decimator<C32>,
     channel: Decimator<C32>,
     resampler: Resampler<f32>,
+    bandwidth: f64,
     /// The carrier level, tracked with a 50 ms time constant.
     carrier: f32,
     k: f32,
@@ -135,17 +165,18 @@ pub struct AmReceiver {
 
 impl AmReceiver {
     pub fn new(rate: u32, offset: f64, bandwidth: f64) -> Result<Self, PlanError> {
-        if !(2_000.0..=2.0 * FRONT_PASS).contains(&bandwidth) {
+        if !am_takes(bandwidth) {
             return Err(PlanError::Offset);
         }
         let (front, narrow) = front(rate, offset)?;
-        let (nr, half) = (NARROW_RATE as f64, bandwidth / 2.0);
-        let channel = Decimator::new(&lowpass(half / nr, (half + 3_000.0) / nr, 70.0), 1);
+        let nr = NARROW_RATE as f64;
+        let (channel, resampler) = am_channel(bandwidth);
         Ok(Self {
             front,
             narrow,
             channel,
-            resampler: audio_resampler(half.min(4_500.0), half.min(4_500.0) + 1_500.0),
+            resampler,
+            bandwidth,
             carrier: 0.0,
             k: (1.0 - (-1.0 / (nr * 0.05)).exp()) as f32,
             comp: Vec::new(),
@@ -154,6 +185,22 @@ impl AmReceiver {
             base: Vec::new(),
             level_db: -120.0,
         })
+    }
+
+    /// A channel `width` Hz wide from now on, keeping the carrier's level (the AGC); the audio
+    /// resampler changes only if the audio bandwidth does (it follows the channel to 4.5 kHz).
+    /// Refused, and nothing changes, where [`AmReceiver::new`] would refuse.
+    pub fn set_width(&mut self, width: f64) -> Result<(), PlanError> {
+        if !am_takes(width) {
+            return Err(PlanError::Offset);
+        }
+        let (channel, resampler) = am_channel(width);
+        self.channel = channel;
+        if (width / 2.0).min(4_500.0) != (self.bandwidth / 2.0).min(4_500.0) {
+            self.resampler = resampler;
+        }
+        self.bandwidth = width;
+        Ok(())
     }
 
     /// Demodulate `iq` and append the audio to `out`.

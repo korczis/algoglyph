@@ -10,6 +10,9 @@
 //!   ag_dsp_nfm_new(rate, offset, channel_pass, deviation, audio_cut)
 //!                                               an NfmReceiver to 48 kHz audio; 0 when refused
 //!   ag_dsp_am_new(rate, offset, bandwidth)      an AmReceiver to 48 kHz audio; 0 when refused
+//!   ag_dsp_set_width(h, width)                  a receiver's channel filter width Hz wide from now
+//!                                               on, the rest of its state kept; 0 if refused or
+//!                                               not a receiver
 //!   ag_dsp_wfm_blend(h, on)                     a WFM receiver's high blend on or off; 0 if not WFM
 //!   ag_dsp_snr(h)                               a WFM receiver's audio SNR, dB; NaN if not WFM
 //!   ag_dsp_cutoff(h)                            its high blend's cutoff, Hz; NaN if not WFM
@@ -173,6 +176,17 @@ pub extern "C" fn ag_dsp_nfm_new(
 #[no_mangle]
 pub extern "C" fn ag_dsp_am_new(rate: u32, offset: f64, bandwidth: f64) -> u32 {
     AmReceiver::new(rate, offset, bandwidth).map_or(0, |r| add(Block::Am(Box::new(r))))
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_set_width(h: u32, width: f64) -> u32 {
+    with(h, |s| match &mut s.block {
+        Block::Wfm(w) => w.set_width(width).is_ok(),
+        Block::Nfm(r) => r.set_width(width).is_ok(),
+        Block::Am(r) => r.set_width(width).is_ok(),
+        _ => false,
+    })
+    .map_or(0, u32::from)
 }
 
 fn wfm<R>(h: u32, f: impl FnOnce(&mut WfmReceiver) -> R) -> Option<R> {
@@ -513,6 +527,26 @@ mod tests {
         }
         assert_eq!(ag_dsp_nfm_new(2_000_000, 0.0, 100.0, 2_500.0, 3_500.0), 0);
         assert_eq!(ag_dsp_am_new(2_000_000, 0.0, 1.0), 0);
+    }
+
+    #[test]
+    fn a_width_through_the_abi() {
+        let wfm = ag_dsp_wfm_new(2_000_000, 0.0, 50.0, 110_000.0, 170_000.0);
+        let nfm = ag_dsp_nfm_new(2_000_000, 0.0, 6_000.0, 2_500.0, 3_500.0);
+        let am = ag_dsp_am_new(2_000_000, 0.0, 10_000.0);
+        let chan = ag_dsp_chan_new(2_000_000, 0.0, 110_000.0, 170_000.0);
+        for (h, ok, bad) in [
+            (wfm, 150_000.0, 400_000.0),
+            (nfm, 8_000.0, 40_000.0),
+            (am, 6_000.0, 1_000.0),
+        ] {
+            assert_eq!(ag_dsp_set_width(h, ok), 1);
+            assert_eq!(ag_dsp_set_width(h, bad), 0);
+            ag_dsp_free(h);
+        }
+        assert_eq!(ag_dsp_set_width(chan, 150_000.0), 0);
+        ag_dsp_free(chan);
+        assert_eq!(ag_dsp_set_width(9_999, 150_000.0), 0);
     }
 
     #[test]

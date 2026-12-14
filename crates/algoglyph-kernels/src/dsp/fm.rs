@@ -159,6 +159,8 @@ pub fn plan_for(rate: u32, pass: f64, stop: f64) -> Result<Vec<Stage>, PlanError
 /// [`COMPOSITE_RATE`] by the plan, so a server can send a listener 400 kS/s instead of the band.
 #[derive(Clone, Debug)]
 pub struct Channelizer {
+    rate: u32,
+    offset: f64,
     nco: Nco,
     plan: Vec<Stage>,
     stages: Vec<Decimator<C32>>,
@@ -184,12 +186,24 @@ impl Channelizer {
             })
             .collect();
         Ok(Self {
+            rate,
+            offset,
             nco: Nco::new(offset, rate as f64),
             plan,
             stages,
             a: Vec::new(),
             b: Vec::new(),
         })
+    }
+
+    /// Pass `pass` Hz and stop from `stop` Hz from now on, keeping the mixer's phase: the stages
+    /// take new filters (their history starts again, a transient of a few hundred samples).
+    /// Refused, and nothing changes, where [`Channelizer::new`] would refuse.
+    pub fn set_channel(&mut self, pass: f64, stop: f64) -> Result<(), PlanError> {
+        let fresh = Self::new(self.rate, self.offset, pass, stop)?;
+        self.plan = fresh.plan;
+        self.stages = fresh.stages;
+        Ok(())
     }
 
     /// The decimation stages.
@@ -311,6 +325,20 @@ impl WfmReceiver {
     /// The decimation stages this receiver runs.
     pub fn plan(&self) -> &[Stage] {
         self.front.plan()
+    }
+
+    /// A channel filter `width` Hz wide from now on (half of it either side of the carrier,
+    /// stopping [`CHANNEL_STOP`] - [`CHANNEL_PASS`] further, as [`WfmReceiver::with_channel`]
+    /// builds it), keeping everything after the filter: the pilot's lock, the stereo share, the
+    /// RDS decoder and what it has read, the high blend's estimate. Refused, and nothing
+    /// changes, where `with_channel` would refuse.
+    pub fn set_width(&mut self, width: f64) -> Result<(), PlanError> {
+        let pass = width / 2.0;
+        let stop = pass + (CHANNEL_STOP - CHANNEL_PASS);
+        self.front.set_channel(pass, stop)?;
+        let comp = COMPOSITE_RATE as f64;
+        self.channel = Decimator::new(&lowpass(pass / comp, stop / comp, CHANNEL_ATTEN_DB), 1);
+        Ok(())
     }
 
     /// Whether a stereo pilot is present and tracked.

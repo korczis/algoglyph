@@ -555,4 +555,120 @@ mod tests {
         let (l, r) = rms(false);
         assert!((l - r).abs() < 1e-9 && l > 0.02, "mono {l} {r}");
     }
+
+    #[test]
+    fn a_new_width_keeps_the_receivers_lock_its_stereo_and_its_rds() {
+        use crate::dsp::fm::WfmReceiver;
+        let mut tx = Transmitter::new(400_000.0, Modulation::Wfm, 0.0, -10.0, 880.0, 40_000.0)
+            .stereo(0.0)
+            .rds(rds_bits(0xC0DE, 10, "WIDTH", "kept across a new width"));
+        let mut rx = WfmReceiver::new(400_000, 0.0, PREEMPHASIS_TAU).unwrap();
+        rx.stereo_out = true;
+        let (mut iq, mut out) = (Vec::new(), Vec::new());
+        let mut second = |tx: &mut Transmitter, rx: &mut WfmReceiver| {
+            iq.clear();
+            tx.process(400_000, &mut iq);
+            rx.process(&iq, &mut out);
+        };
+        for _ in 0..3 {
+            second(&mut tx, &mut rx);
+        }
+        assert!(
+            rx.pilot_locked() && rx.separation > 0.9,
+            "{}",
+            rx.separation
+        );
+        let blocks = rx.rds.state.blocks;
+        assert_eq!(rx.rds.state.ps.as_deref(), Some("WIDTH   "));
+        rx.set_width(160_000.0).unwrap();
+        second(&mut tx, &mut rx);
+        // nothing after the filter started again: the lock held, the name stayed, blocks went on
+        assert!(
+            rx.pilot_locked() && rx.separation > 0.9,
+            "{}",
+            rx.separation
+        );
+        assert_eq!(rx.rds.state.ps.as_deref(), Some("WIDTH   "));
+        // RDS is 1187.5 bit/s, about 45.7 blocks a second; a rebuilt decoder would count from 0
+        assert!(
+            rx.rds.state.blocks >= blocks + 40,
+            "{} after {blocks}",
+            rx.rds.state.blocks
+        );
+        // refused, and nothing changes
+        assert!(rx.set_width(500_000.0).is_err());
+        assert!(rx.set_width(0.0).is_err());
+        second(&mut tx, &mut rx);
+        assert!(rx.pilot_locked());
+    }
+
+    #[test]
+    fn a_new_width_filters_as_a_receiver_built_with_it() {
+        use crate::dsp::fm::{WfmReceiver, CHANNEL_PASS, CHANNEL_STOP};
+        use crate::dsp::narrow::{AmReceiver, NfmReceiver};
+        // a carrier just inside the wide filter and past the narrow one, and one on the channel
+        fn carrier(at: f64) -> Vec<C32> {
+            (0..400_000)
+                .map(|i| {
+                    let ph = TAU * at * i as f64 / 2_000_000.0;
+                    C32::new((0.1 * ph.cos()) as f32, (0.1 * ph.sin()) as f32)
+                })
+                .collect()
+        }
+        let level_wfm = |at: f64, set: Option<f64>, built: f64| {
+            let (p, s) = (built / 2.0, built / 2.0 + CHANNEL_STOP - CHANNEL_PASS);
+            let mut rx = WfmReceiver::with_channel(2_000_000, 0.0, PREEMPHASIS_TAU, p, s).unwrap();
+            if let Some(w) = set {
+                rx.set_width(w).unwrap();
+            }
+            rx.process(&carrier(at), &mut Vec::new());
+            rx.level_db
+        };
+        let level_nfm = |at: f64, set: Option<f64>, built: f64| {
+            let mut rx = NfmReceiver::new(2_000_000, 0.0, built / 2.0, 5_000.0, 3_500.0).unwrap();
+            if let Some(w) = set {
+                rx.set_width(w).unwrap();
+            }
+            rx.process(&carrier(at), &mut Vec::new());
+            rx.level_db
+        };
+        let level_am = |at: f64, set: Option<f64>, built: f64| {
+            let mut rx = AmReceiver::new(2_000_000, 0.0, built).unwrap();
+            if let Some(w) = set {
+                rx.set_width(w).unwrap();
+            }
+            rx.process(&carrier(at), &mut Vec::new());
+            rx.level_db
+        };
+        type Level = dyn Fn(f64, Option<f64>, f64) -> f32;
+        let cases: [(&str, &Level, f64, f64, f64); 3] = [
+            ("wfm", &level_wfm, 120_000.0, 100_000.0, 260_000.0),
+            ("nfm", &level_nfm, 7_000.0, 4_000.0, 16_000.0),
+            ("am", &level_am, 7_000.0, 2_000.0, 16_000.0),
+        ];
+        for (mode, level, near, narrow, wide) in cases {
+            for at in [near, 0.0] {
+                let set = level(at, Some(narrow), wide);
+                let built = level(at, None, narrow);
+                assert!(
+                    (set - built).abs() < 0.5,
+                    "{mode} at {at}: set {set}, built {built}"
+                );
+                let set = level(at, Some(wide), narrow);
+                let built = level(at, None, wide);
+                assert!(
+                    (set - built).abs() < 0.5,
+                    "{mode} at {at}: set {set}, built {built}"
+                );
+            }
+            assert!(
+                level(near, Some(narrow), wide) < level(near, Some(wide), narrow) - 40.0,
+                "{mode}"
+            );
+        }
+        let mut nfm = NfmReceiver::new(2_000_000, 0.0, 6_000.0, 5_000.0, 3_500.0).unwrap();
+        assert!(nfm.set_width(40_000.0).is_err());
+        let mut am = AmReceiver::new(2_000_000, 0.0, 10_000.0).unwrap();
+        assert!(am.set_width(1_000.0).is_err());
+    }
 }
