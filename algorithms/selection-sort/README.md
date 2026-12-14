@@ -22,6 +22,58 @@ pedagogy:
   - 'See the Array writes stay at most 2(n − 1): at most one exchange per position, two writes each.'
   misconceptions:
   - 'Sorted input makes selection sort faster; it compares exactly as much, and only the writes drop to none.'
+  exercises:
+  - id: count-the-sorted-case
+    prompt: Before you run it, predict the comparisons, exchanges and writes on eight keys that are already in order; then run it and read every row of the trace.
+    input: { keys: [1, 2, 3, 4, 5, 6, 7, 8] }
+  - id: lose-the-key
+    prompt: Break the exchange so the displaced key is written back changed, then run it and read which property the independent oracle names.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[min] = t;', replace: 'a[min] = t + 1;' }
+    violates: [sorted-is-permutation]
+  - id: rightmost-minimum
+    prompt: Make the scan keep the last of tied minima by moving on equal keys too. The output is still sorted; run it and read which counts the independent oracle refuses.
+    input: { keys: [3, 1, 3, 2, 1, 3] }
+    mutations:
+    - { find: 'if a[j] < a[min] {', replace: 'if a[j] <= a[min] {' }
+    violates: [exchanges-equal-misplaced-positions, selection-rows-consistent]
+  - id: check-lies
+    prompt: The same broken exchange with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[min] = t;', replace: 'a[min] = t + 1;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: selection-keys-are-integers-256, statement: 'keys is a list of at most 256 integers, the package''s declared limit.' }
+  oracle: selection-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - comparisons-are-all-pairs
+  - exchanges-equal-misplaced-positions
+  - writes-are-two-per-exchange
+  - selection-rows-consistent
+  trace:
+    path: steps
+    adapter: selection-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of selection sort returns an ascending permutation of its input with the same count of every key; nothing proves that algorithm.rhai computes that model, nor its comparison, exchange and write counts.
+  cases: cases.json
+  walk:
+    edit: { find: 'a[min] = t;', replace: 'a[min] = t + 1;' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Pass
+    lieViolates: [sorted-is-permutation]
 algorithm:
   paradigm: incremental
   properties:
@@ -65,6 +117,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `exchanges` | 7 |
 | `n` | 12 |
 | `sorted` | [5, 7, 10, 10, … 12 items] |
+| `steps` | [{ 6 fields }, { 6 fields }, { 6 fields }, { 6 fields }, … 11 items] |
 | `writes` | 14 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
@@ -75,6 +128,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `comparisons`, `exchanges`, `n`, `writes`
 - a chart of `sorted`
+- a table of `steps` (["comparisons", "exchanged", "key", "min", "position", "step"])
 
 ## Run it
 

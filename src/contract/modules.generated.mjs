@@ -8,5 +8,6 @@ import * as m4 from './euclid-gcd.mjs';
 import * as m5 from './kepler-orbits.mjs';
 import * as m6 from './poisson-grid.mjs';
 import * as m7 from './quicksort.mjs';
+import * as m8 from './selection-sort.mjs';
 
-export const MODULES = { 'bayes-update.mjs': m0, 'bin-packing.mjs': m1, 'binary-search.mjs': m2, 'dynamic-time-warping.mjs': m3, 'euclid-gcd.mjs': m4, 'kepler-orbits.mjs': m5, 'poisson-grid.mjs': m6, 'quicksort.mjs': m7 };
+export const MODULES = { 'bayes-update.mjs': m0, 'bin-packing.mjs': m1, 'binary-search.mjs': m2, 'dynamic-time-warping.mjs': m3, 'euclid-gcd.mjs': m4, 'kepler-orbits.mjs': m5, 'poisson-grid.mjs': m6, 'quicksort.mjs': m7, 'selection-sort.mjs': m8 };

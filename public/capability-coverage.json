@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 161,
+     "n": 162,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 70,
+     "n": 72,
      "d": 1,
      "evidence": [
       "README.md",
@@ -237,7 +237,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 68,
+     "n": 69,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -247,7 +247,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 63,
+     "n": 65,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2692,7 +2692,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/kernels-array.test.ts",
@@ -2702,7 +2702,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 3,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2715,7 +2715,7 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/selection-sort.md"
+      "algorithms/selection-sort/README.md"
      ]
     },
     "ui": {
@@ -2750,7 +2750,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 2941,
+     "n": 5189,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3382,7 +3382,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 19,
+     "n": 21,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3445,7 +3445,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 136,
+     "n": 137,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3455,7 +3455,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 46,
+     "n": 47,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3518,7 +3518,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 595,
+     "n": 596,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3528,7 +3528,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 120,
+     "n": 123,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3893,7 +3893,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 179,
+     "n": 180,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3903,7 +3903,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 57,
+     "n": 59,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3966,7 +3966,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 313,
+     "n": 314,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
