@@ -188,13 +188,16 @@ fn the_published_manifest_holds_the_radio_kernels_as_the_registry_derives_them()
     let read = |path: PathBuf| -> Value { serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap() };
     let (derived, file) = (read(out), read(root().join("public/capabilities.json")));
     std::fs::remove_dir_all(dir).ok();
-    for id in ["algoglyph.dsp.fm-receive", "algoglyph.dsp.fir-design"] {
-        let find = |m: &Value| m["capabilities"].as_array().unwrap().iter().find(|c| c["id"] == id).cloned();
-        let ours = find(&derived).unwrap();
-        // the entry in full on a mismatch, as `just capabilities` writes it
-        let text = serde_json::to_string_pretty(&ours).unwrap();
-        assert!(find(&file) == Some(ours), "public/capabilities.json does not hold {id} as derived; run `just capabilities`:\n{text}");
-    }
+    // every entry that differs, each in full as `just capabilities` writes it
+    let stale: Vec<String> = ["algoglyph.dsp.fm-receive", "algoglyph.dsp.fir-design"]
+        .into_iter()
+        .filter_map(|id| {
+            let find = |m: &Value| m["capabilities"].as_array().unwrap().iter().find(|c| c["id"] == id).cloned();
+            let ours = find(&derived).unwrap();
+            (find(&file) != Some(ours.clone())).then(|| format!("{id}:\n{}", serde_json::to_string_pretty(&ours).unwrap()))
+        })
+        .collect();
+    assert!(stale.is_empty(), "public/capabilities.json does not hold these as derived; run `just capabilities`:\n{}", stale.join("\n"));
 }
 
 /// The maze capability's reference request and native result, in one form.
