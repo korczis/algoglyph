@@ -16,6 +16,7 @@ tags:
   - bin packing
   - next fit
   - first fit decreasing
+interaction: Choose the mix of items and how many to pack (and, for halves and crumbs, the largest crumb); watch next fit, first fit and first fit decreasing fill their bins side by side against the lower bound ⌈Σ size / capacity⌉.
 motivation: Warehouse logistics spend most of their time on exactly this.
 complexity: next fit O(n); first fit O(n · bins) as scanned here, O(n log n) with a tournament tree; first fit decreasing adds an O(n log n) sort
 relations:
@@ -27,6 +28,20 @@ pedagogy:
     - Pack the same items by next fit, which keeps only its newest bin open, first fit, which uses the earliest bin the item fits, and first fit decreasing, which sorts the items largest first and then runs first fit.
     - Explain why halves and crumbs cost next fit nearly twice the bins of first fit decreasing, since every half-full bin takes one crumb and then refuses the next half.
     - Judge a packing against the lower bound ⌈Σ size / capacity⌉ and against the proven bounds of first fit and first fit decreasing.
+  exercises:
+  - id: overfull-bin
+    prompt: Let the fit test accept one unit over the capacity, then run it and read which property the independent oracle names. Every item still has exactly one bin.
+    input: { capacity: 10, sizes: [6, 5, 5, 4, 3, 7, 2, 2, 5, 1] }
+    mutations:
+    - { find: 'if loads[b] + s <= cap {', replace: 'if loads[b] + s <= cap + 1 {' }
+    violates: [no-bin-over-capacity]
+  - id: check-lies
+    prompt: The same loose fit test with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { capacity: 10, sizes: [6, 5, 5, 4, 3, 7, 2, 2, 5, 1] }
+    mutations:
+    - { find: 'if loads[b] + s <= cap {', replace: 'if loads[b] + s <= cap + 1 {' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [no-bin-over-capacity]
 claims:
   - id: next-fit-tests-fewer-than-items
     statement: >-
@@ -112,6 +127,34 @@ claims:
     expect: { against: 'Lower bound ⌈Σ size / capacity⌉', above: -1 }
     setup:
       params: { shape: halves, crumb: 49 }
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: capacity-in-range, statement: 'capacity is an integer from 1 to 1,000,000, the package''s declared bound.' }
+  - { id: sizes-fit-a-bin, statement: 'sizes is a list of at most 512 integers, each from 1 to the capacity.' }
+  oracle: ffd-reference
+  properties:
+  - every-item-once
+  - no-bin-over-capacity
+  - bins-at-least-volume-bound
+  - matches-first-fit-decreasing
+  - fit-tests-follow
+  - any-two-bins-overflow
+  trace:
+    path: placements
+    adapter: placements
+  formal:
+    relation_to_rhai: none
+    scope: There is no Lean file for bin-packing (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against first fit decreasing re-run with the host's stable sort, and every MCP answer is certified by its re-added loads, the any-fit property and the volume bound.
+  cases: cases.json
+  walk:
+    edit: { find: 'if loads[b] + s <= cap {', replace: 'if loads[b] + s <= cap + 1 {' }
+    editViolates: no-bin-over-capacity
+    editLabel: the capacity of every bin
+    stepWord: Placement
+    lieViolates: [no-bin-over-capacity]
 ---
 
 Next fit, first fit and first fit decreasing filling the same bins, and how many each needs.
@@ -123,3 +166,52 @@ Next fit makes one fit test per item after the first, n − 1 for n items (the f
 Johnson, Demers, Ullman, Garey and Graham (1974) bounded first fit decreasing by 11/9 · OPT + 4 and gave lists on which first fit needs 17/10 · OPT bins. Dósa and Sgall (2013, §3) proved first fit never needs more than ⌊1.7 · OPT⌋ bins, and gave lists that need exactly that many for most values of OPT (§4); Dósa (2007) proved first fit decreasing never needs more than 11/9 · OPT + 6/9, a constant no smaller one can replace. This plate scans the bins in order, so its fit tests show the naive cost, which grows with the number of bins; a tournament tree over the free space finds the first bin that fits in logarithmic time.
 
 No packing uses fewer bins than ⌈Σ size / capacity⌉, the lower bound beside the measured counts in the chart. Finding the optimum is NP-hard, so the plate searches for it exactly, by branch and bound, only on small inputs.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `capacity` | integer | 10 | 1 to 1000000 |
+| `sizes` | json | [6, 5, 5, 4, … 10 items] | at most 512 items |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `assignment` | [1, 2, 2, 1, … 10 items] |
+| `bins` | 4 |
+| `compares` | 23 |
+| `loads` | [10, 10, 10, 10] |
+| `lower_bound` | 4 |
+| `placements` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 10 items] |
+| `tests` | 24 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `bins`, `compares`, `lower_bound`, `tests`
+- a chart of `assignment`
+- a chart of `loads`
+- a table of `placements` (["bin", "item", "opened", "size", "tests"])
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.bin-packing) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/bin-packing) |
+| CLI | `echo '{"capacity":10,"sizes":[6,5,5,4,3,7,2,2,5,1]}' \| just capabilities invoke algoglyph.bin-packing -` |
+| Rhai | `bin_packing(#{ … })` or `invoke("algoglyph.bin-packing", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.bin-packing/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_bin-packing` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

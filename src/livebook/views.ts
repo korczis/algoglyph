@@ -7,6 +7,7 @@
 import { fmt, h } from '../core/dom';
 import { INK, SERIES } from '../core/ink';
 import type { Chart, Theme } from '../core/plate';
+import { JsonView } from '../ui/json-view';
 import { codeBlock } from '../ui/shell';
 import { at, type Result, type View } from './session';
 
@@ -268,10 +269,8 @@ function heat(rows: number[][], key: string, theme: Theme): HTMLElement {
 }
 
 function value(v: unknown): HTMLElement {
-  const text = JSON.stringify(v, null, 2) ?? 'null';
-  // the value in the terminal shell's frame (src/ui/shell.ts, ADR 0024), highlighted as JSON
-  return codeBlock(text.length > 20000 ? `${text.slice(0, 20000)}\n… ${text.length - 20000} more characters` : text, 'json',
-    { label: 'value', attrs: { 'data-view': 'value', 'aria-label': 'The value' } });
+  // the value in the JSON view (src/ui/json-view.ts), whole however large: Compact, Pretty or Tree
+  return new JsonView({ value: v, title: 'The value', attrs: { 'data-view': 'value', 'aria-label': 'The value' } }).root;
 }
 
 /** The views of a result, in the order they were inferred. */

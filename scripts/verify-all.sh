@@ -29,6 +29,14 @@ node scripts/i18n.mjs --self-test
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 
+step "UI doctrine (no autoplay, no CSS 3D, no dead link, one UI kit; planted defects refused)"
+node scripts/check-doctrine.mjs
+node scripts/check-doctrine.mjs --negative-control
+
+step "capability coverage matrix (every cell derived; a column never gets more gaps; every algorithm folder has an MCP tool or a reason; files current)"
+node scripts/capability-matrix.mjs --check
+node scripts/capability-matrix.mjs --negative-control
+
 step "Lean 4 proofs (the pinned toolchain; no sorry, admit or axiom; a planted sorry refused)"
 node scripts/lean.mjs
 node scripts/lean.mjs --negative-control

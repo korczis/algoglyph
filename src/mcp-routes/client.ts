@@ -60,12 +60,3 @@ export async function controlled(
     container.addEventListener('controllerchange', changed);
   });
 }
-
-/** A body for display: JSON indented, anything else as it is. */
-export function pretty(text: string): string {
-  try {
-    return JSON.stringify(JSON.parse(text), null, 2);
-  } catch {
-    return text;
-  }
-}

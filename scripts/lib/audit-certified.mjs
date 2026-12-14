@@ -43,7 +43,9 @@ export async function auditCertified({ browser, context, base, label, page, fail
     const pub = await p.evaluate(async (u) => (await fetch(u)).json(), `${base}certified.json`);
     if (pub.schema !== 'algoglyph.certified/v1' || JSON.stringify(pub.evidence) !== JSON.stringify(evidence)) fail(where, 'certified.json is not the committed evidence');
     if (pub.tools.some((t) => !['certified', 'candidate', 'none'].includes(t.status))) fail(where, 'certified.json leaves a tool undecided');
-    if (pub.tools.filter((t) => t.status === 'certified').length !== labs.length) fail(where, 'certified.json and the spec disagree on the certified tools');
+    // a certified tool without a lab is published with lab null; every lab is one certified tool
+    const labbed = pub.tools.filter((t) => t.status === 'certified' && t.lab !== null).map((t) => t.lab).sort();
+    if (JSON.stringify(labbed) !== JSON.stringify(labs.map((l) => l.id).sort())) fail(where, 'certified.json and the spec disagree on the certified tools');
 
     for (const l of labs) {
       // 1. the call certifies, and the wire shows the call
@@ -52,7 +54,8 @@ export async function auditCertified({ browser, context, base, label, page, fail
       await ready(p, l.tool).catch(() => fail(where, `${l.id}: the lab did not answer`));
       if ((await verdict(p)) !== 'certified') fail(where, `${l.id}: the first answer is ${await verdict(p)}, not certified`);
       if ((await p.locator('[data-lab-verdict-word]').textContent()) !== 'CERTIFIED') fail(where, `${l.id}: the verdict does not say CERTIFIED`);
-      const req = await p.locator('[data-lab-request]').textContent(), res = await p.locator('[data-lab-response]').textContent();
+      // the wire is two JSON views (src/ui/json-view.ts): data-json is each value whole
+      const req = await p.locator('[data-lab-request]').getAttribute('data-json') ?? '', res = await p.locator('[data-lab-response]').getAttribute('data-json') ?? '';
       if (!req.includes('"tools/call"') || !req.includes(l.tool)) fail(where, `${l.id}: the wire's request is not a tools/call of ${l.tool}`);
       if (!res.includes('"jsonrpc"') || !res.includes('"result"')) fail(where, `${l.id}: the wire's response is not a JSON-RPC result`);
       const via = await p.locator('[data-labs-root]').getAttribute('data-via');

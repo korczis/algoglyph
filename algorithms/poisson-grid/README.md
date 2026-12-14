@@ -49,6 +49,20 @@ pedagogy:
     - Why does refining the grid four times reduce the error at a point far from the charge sixteen times, but the coaxial capacitance only a little?
     - Where on the ring does the induced charge collect, and why?
     - How does the field inside the cylinder change as ε grows without bound?
+  exercises:
+  - id: half-step
+    prompt: Move the potential only half way along each search direction while the residual recurrence still assumes the full step, then run it and read which property the independent oracle names. The solve still reports convergence.
+    input: { cells: 8, charges: [{ i: 3, j: 4, q: 1.5 }], electrodes: [{ i0: 6, j0: 2, i1: 6, j1: 6, v: 0.25 }], tol: 0.0000000001, max_iterations: 500 }
+    mutations:
+    - { find: 'phi[k] += alpha * d[k];', replace: 'phi[k] += 0.5 * alpha * d[k];' }
+    violates: [residual-recomputes]
+  - id: check-lies
+    prompt: The same half step with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { cells: 8, charges: [{ i: 3, j: 4, q: 1.5 }], electrodes: [{ i0: 6, j0: 2, i1: 6, j1: 6, v: 0.25 }], tol: 0.0000000001, max_iterations: 500 }
+    mutations:
+    - { find: 'phi[k] += alpha * d[k];', replace: 'phi[k] += 0.5 * alpha * d[k];' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [residual-recomputes, potential-matches-gauss-seidel]
 algorithm:
   paradigm: iterative-refinement
   properties:
@@ -151,6 +165,33 @@ data:
     ignores: [eps2]
     url_bytes: 1800
     note: Each row is a rectangular electrode from (x0, y0) to (x1, y1) in the unit box, held at v; the box's edge is grounded, later rows override earlier ones where they overlap, and each electrode's charge is measured by Gauss's law on the grid.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: grid-and-solver-in-range, statement: 'cells is an integer from 2 to 32, tol a number from 1e-10 to 0.01 and max_iterations an integer from 1 to 5000, the package''s declared bounds.' }
+  - { id: charges-inside-the-box, statement: 'At most 16 charges, each at an interior node (i and j from 1 to cells − 1) with q within ±1e6.' }
+  - { id: electrodes-in-range, statement: 'At most 8 electrodes, each with integer corners i0, j0, i1, j1 and a potential v within ±1e6.' }
+  oracle: poisson-gauss-seidel
+  properties:
+  - held-nodes-held
+  - residual-recomputes
+  - potential-matches-gauss-seidel
+  - solve-counts-follow
+  trace:
+    path: residuals
+    adapter: cg-residuals
+  formal:
+    relation_to_rhai: none
+    scope: There is no Lean file for poisson-grid (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a Gauss–Seidel solve written apart from it within the bound the operator's least eigenvalue gives, and every MCP answer is certified by its residual recomputed from the potential.
+  cases: cases.json
+  walk:
+    edit: { find: 'phi[k] += alpha * d[k];', replace: 'phi[k] += 0.5 * alpha * d[k];' }
+    editViolates: residual-recomputes
+    editLabel: the recomputed residual
+    stepWord: Iteration
+    lieViolates: [residual-recomputes, potential-matches-gauss-seidel]
 ---
 
 Poisson's equation solved on a grid inside a grounded box: a line charge, a coaxial cable, a charge outside a conducting ring, and a dielectric cylinder in a uniform field.
@@ -162,3 +203,54 @@ Poisson's equation solved on a grid inside a grounded box: a line charge, a coax
 **Against the few closed forms.** A line charge in a grounded square has an exact potential as a sine series in one direction with hyperbolic functions in the other; the grid matches it at second order in the spacing away from the charge. A coaxial pair has capacitance 2πε/ln(b/a), approached slowly because round conductors become staircases of nodes. A ring held at a potential leaves its inside at that potential, with no field at all, whatever stands outside: the cage. A dielectric cylinder in a uniform field has a uniform field inside, 2/(1 + ε/ε₀) of the applied one. The same field summed charge by charge in open space is #/p/charges-and-field-lines; the same operator is the pressure solve of #/p/stable-fluids.
 
 **Your electrodes.** A table of rectangles, each with a potential, is placed in the box and solved; the charge on each is measured by Gauss's law and the energy two ways. The table stays in the browser.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `cells` | integer | 8 | 2 to 32 |
+| `charges` | json | [{"i":3,"j":4,"q":1.5}] | at most 16 items |
+| `electrodes` | json | [{ 5 fields }] | at most 8 items |
+| `max_iterations` | integer | 500 | 1 to 5000 |
+| `tol` | number | 1e-10 | 1e-10 to 0.01 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `converged` | true |
+| `free` | 44 |
+| `iterations` | 22 |
+| `nodes` | 9 |
+| `phi` | [[0.0, 0.0, 0.0, 0.0, … 9 items], [0.0, 0.03806242612570549, 0.07319085758682436, 0.09832843722044048, … 9 items], [0.0, 0.07905884690707587, 0.15637256700567184, 0.21571420681090192, … 9 items], [0.0, 0.1218003944825145, 0.2575263567296209, 0.393067757287737, … 9 items], … 9 items] |
+| `residual` | 4.05749601522135e-11 |
+| `residuals` | [1.0, 0.5562381022963826, 0.4521670018314196, 0.35844211164731415, … 23 items] |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `converged`, `free`, `iterations`, `nodes`, `residual`
+- a grid of `phi`
+- a chart of `residuals`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.poisson-grid) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/poisson-grid) |
+| CLI | `echo '{"cells":8,"charges":[{"i":3,"j":4,"q":1.5}],"electrodes":[{"i0":6,"i1":6,"j0":2,"j1":6,"v":0.25}],"max_iterations":500,"tol":1e-10}' \| just capabilities invoke algoglyph.poisson-grid -` |
+| Rhai | `poisson_grid(#{ … })` or `invoke("algoglyph.poisson-grid", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.poisson-grid/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_poisson-grid` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

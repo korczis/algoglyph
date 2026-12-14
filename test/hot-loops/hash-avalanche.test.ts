@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/hash-avalanche/plate';
-import now from '../../src/plates/hash-avalanche/plate';
+import now from '../../algorithms/hash-avalanche/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [{}, { fn: 'fnv1a', trials: 1024, gain: 40 }, { trials: 1024, gain: 1 }];

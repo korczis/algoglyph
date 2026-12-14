@@ -25,6 +25,12 @@ A merge never cancels a running deploy: the `pages` concurrency group keeps the 
 holds only the newest pending one, so production trails `main` by at most one deploy however
 often merges land. `test/pages-concurrency.test.ts` refuses `cancel-in-progress: true`.
 
+A merged or closed pull request leaves no CI behind to hold runners in front of the deploy: CI
+also runs on `closed`, joins the branch's `ci-<branch>` group and cancels the branch's unfinished
+run, and every job skips on that event, so the cancelling run needs no runner itself. It cancels
+by its action, since a merged pull request's run carries `refs/heads/main` as its ref. The same
+test file refuses a missing `closed` type and any job without the skip.
+
 ## What it does not do
 
 It states no status of the live site: the plan's I003 and I004 hold the evidence of the first

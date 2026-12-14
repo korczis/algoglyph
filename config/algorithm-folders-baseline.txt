@@ -36,7 +36,6 @@ blocking-sorted-neighbourhood
 blockquicksort
 bogobogosort
 bogosort
-boids-3d
 bootstrap-ci
 boruvka-mst
 bottom-up-heapsort
@@ -148,7 +147,6 @@ gray-scott
 grid-method
 h3-hex-binning
 hamilton-path
-hash-avalanche
 haversine-hhi
 heapsort
 hegselmann-krause
@@ -184,7 +182,6 @@ kruskal-mst
 kuramoto
 label-propagation
 lamport-clocks
-langton-turmites
 learnedsort
 lease-fencing
 least-squares
@@ -205,7 +202,6 @@ mandelbrot-julia
 map-projections
 mapreduce-sort
 matrix-chain
-maze-flood
 maze-runner
 mc-verdict-stability
 mergesort-bottom-up
@@ -215,7 +211,6 @@ merkle-tree
 min-cost-flow
 minhash-lsh
 minkowski-diagram
-miracle-sort
 msd-radix-sort
 multi-pivot-quicksort
 multiway-trie
@@ -244,7 +239,6 @@ pareto-front
 particle-swarm
 path-compression
 pathfinding-compare
-pathfinding-terrain
 patience-sorting
 patricia-trie
 pca-svd
@@ -329,10 +323,8 @@ splay-tree
 splaysort
 spreading-activation
 spreadsort
-stable-fluids
 stalin-sort
 stft-spectrogram
-stooge-sort
 strand-sort
 strassen
 string-and-sound
@@ -359,7 +351,6 @@ tree-sort
 tree-traversal
 trigram-similarity
 two-phase-multiway-merge-sort
-two-slit-amplitudes
 two-slit-classical
 two-three-four-tree
 two-way-insertion-sort
@@ -369,7 +360,6 @@ var-cvar
 vector-clocks
 vigenere-cipher
 voronoi-diagram
-voronoi-relax
 water-waves-two-slit
 weak-heapsort
 weavesort

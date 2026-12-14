@@ -1,0 +1,202 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "poisson-grid",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "grid-and-solver-in-range",
+          "statement": "cells is an integer from 2 to 32, tol a number from 1e-10 to 0.01 and max_iterations an integer from 1 to 5000, the package's declared bounds."
+        },
+        {
+          "id": "charges-inside-the-box",
+          "statement": "At most 16 charges, each at an interior node (i and j from 1 to cells − 1) with q within ±1e6."
+        },
+        {
+          "id": "electrodes-in-range",
+          "statement": "At most 8 electrodes, each with integer corners i0, j0, i1, j1 and a potential v within ±1e6."
+        }
+      ],
+      "oracle": "poisson-gauss-seidel",
+      "properties": [
+        "held-nodes-held",
+        "residual-recomputes",
+        "potential-matches-gauss-seidel",
+        "solve-counts-follow"
+      ],
+      "trace": {
+        "path": "residuals",
+        "adapter": "cg-residuals"
+      },
+      "formal": {
+        "relation_to_rhai": "none",
+        "scope": "There is no Lean file for poisson-grid (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a Gauss–Seidel solve written apart from it within the bound the operator's least eigenvalue gives, and every MCP answer is certified by its residual recomputed from the potential."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "phi[k] += alpha * d[k];",
+          "replace": "phi[k] += 0.5 * alpha * d[k];"
+        },
+        "editViolates": "residual-recomputes",
+        "editLabel": "the recomputed residual",
+        "stepWord": "Iteration",
+        "lieViolates": [
+          "residual-recomputes",
+          "potential-matches-gauss-seidel"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Solve Poisson's equation on a grid and check it against an independent series solution, at the expected second order.",
+        "Measure a conductor's charge as the flux out of it, and a capacitance as charge over potential.",
+        "See that no field enters a closed conductor, whatever charges sit outside.",
+        "Watch a dielectric weaken the field inside it by 2/(1 + ε/ε₀)."
+      ],
+      "misconceptions": [
+        "A conductor's shielding does not need it to be grounded; held at any potential, its inside is at that potential throughout.",
+        "The grid's error is not uniform; it is largest near sources and curved surfaces drawn as staircases.",
+        "The iterations do not converge from the boundary inwards in order; conjugate gradients corrects every scale at once, the fine ones first."
+      ],
+      "exercises": [
+        {
+          "id": "half-step",
+          "prompt": "Move the potential only half way along each search direction while the residual recurrence still assumes the full step, then run it and read which property the independent oracle names. The solve still reports convergence.",
+          "input": {
+            "cells": 8,
+            "charges": [
+              {
+                "i": 3,
+                "j": 4,
+                "q": 1.5
+              }
+            ],
+            "electrodes": [
+              {
+                "i0": 6,
+                "j0": 2,
+                "i1": 6,
+                "j1": 6,
+                "v": 0.25
+              }
+            ],
+            "tol": 1e-10,
+            "max_iterations": 500
+          },
+          "mutations": [
+            {
+              "find": "phi[k] += alpha * d[k];",
+              "replace": "phi[k] += 0.5 * alpha * d[k];"
+            }
+          ],
+          "violates": [
+            "residual-recomputes"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same half step with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "cells": 8,
+            "charges": [
+              {
+                "i": 3,
+                "j": 4,
+                "q": 1.5
+              }
+            ],
+            "electrodes": [
+              {
+                "i0": 6,
+                "j0": 2,
+                "i1": 6,
+                "j1": 6,
+                "v": 0.25
+              }
+            ],
+            "tol": 1e-10,
+            "max_iterations": 500
+          },
+          "mutations": [
+            {
+              "find": "phi[k] += alpha * d[k];",
+              "replace": "phi[k] += 0.5 * alpha * d[k];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "residual-recomputes",
+            "potential-matches-gauss-seidel"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) conjugate-gradient iterations of O(n²) work each on an n × n grid"
+  },
+  "declarations_digest": "sha256:6a9d42e73feb7b7201acdc47582b117e9dd0b8caa7709fe238ed7e8b1aa7c580",
+  "sources": {
+    "entry": "sha256:8f9713f064f9acbf09a078a195749cfd597e47cdea9832add9adbbd29dbf35f3",
+    "rhai": "sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1",
+    "cases": "sha256:8a22c9e8ea14766275018517c58d0af47c0a92f824e9b96d361bc95d09603350",
+    "readme": "sha256:8f9713f064f9acbf09a078a195749cfd597e47cdea9832add9adbbd29dbf35f3",
+    "lean": null
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:51006b060c4f0f6601e2dd44f036ffeaff52e76ed3a27c0f47222fa87d55f952"
+    }
+  },
+  "registry": {
+    "validators": [
+      "grid-and-solver-in-range",
+      "charges-inside-the-box",
+      "electrodes-in-range"
+    ],
+    "oracle": "poisson-gauss-seidel",
+    "properties": [
+      "held-nodes-held",
+      "residual-recomputes",
+      "potential-matches-gauss-seidel",
+      "solve-counts-follow"
+    ],
+    "adapter": "cg-residuals"
+  },
+  "evidence": {
+    "lean": null,
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 1,
+      "name": "none",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "none",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:6a9d42e73feb7b7201acdc47582b117e9dd0b8caa7709fe238ed7e8b1aa7c580"
+    }
+  ],
+  "digest": "sha256:26ab7dbaea0cc06a9f9aa5c20f27ba7e32434514169fd7e7cd0fdbc8f4aceecc"
+}
