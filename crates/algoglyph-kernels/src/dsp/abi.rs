@@ -27,12 +27,22 @@
 //!   ag_dsp_output(h) -> *f32                    the output, valid until the next run on h
 //!   ag_dsp_level(h) -> f32                      the receiver's channel level, dBFS
 //!   ag_dsp_free(h)
+//!
+//!   ag_dsp_tx_new(rate, modulation, offset, level_db, tone_hz, deviation)
+//!                                               a Transmitter (0 WFM, 1 NFM, 2 AM): a station
+//!                                               as IQ; run(h, n) makes n complex samples
+//!   ag_dsp_tx_stereo(h, right_hz)               its pilot, a right tone and L-R; 0 if not WFM
+//!   ag_dsp_text(h, n) -> *u8                    room for n bytes of text for the next call
+//!   ag_dsp_tx_rds(h, pi, pty, ps_len, len)      RDS from the text written: the first ps_len
+//!                                               bytes name the station, the rest is RadioText
+//!   ag_dsp_tx_noise(h, level_db, seed)          the band's noise, dBFS, from a seeded generator
 //! ```
 //!
 //! Handles belong to the thread that made them (a worklet or a radio worker): another thread
 //! sees none of them.
 use super::fm::{Channelizer, WfmReceiver};
 use super::narrow::{AmReceiver, NfmReceiver};
+use super::synth::{rds_bits, Modulation, Transmitter};
 use super::C32;
 use std::cell::RefCell;
 
@@ -44,6 +54,7 @@ enum Block {
     Wfm(Box<WfmReceiver>),
     Nfm(Box<NfmReceiver>),
     Am(Box<AmReceiver>),
+    Tx(Box<Transmitter>),
 }
 
 struct Slot {
@@ -100,6 +111,11 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
         out_f,
         ..
     } = slot;
+    if let Block::Tx(t) = block {
+        out_c.clear();
+        t.process(n, out_c);
+        return out_c.len() as u32;
+    }
     let n = n.min(input.len());
     match block {
         Block::Chan(c) => {
@@ -122,6 +138,7 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
             r.process(&input[..n], out_f);
             out_f.len() as u32
         }
+        Block::Tx(_) => 0,
     }
 }
 
@@ -261,7 +278,7 @@ pub extern "C" fn ag_dsp_run_i16(h: u32, n: usize) -> u32 {
 #[no_mangle]
 pub extern "C" fn ag_dsp_output(h: u32) -> *const f32 {
     with(h, |s| match s.block {
-        Block::Chan(_) => s.out_c.as_ptr() as *const f32,
+        Block::Chan(_) | Block::Tx(_) => s.out_c.as_ptr() as *const f32,
         Block::Wfm(_) | Block::Nfm(_) | Block::Am(_) => s.out_f.as_ptr(),
     })
     .unwrap_or(core::ptr::null())
@@ -273,7 +290,7 @@ pub extern "C" fn ag_dsp_level(h: u32) -> f32 {
         Block::Wfm(w) => w.level_db,
         Block::Nfm(r) => r.level_db,
         Block::Am(r) => r.level_db,
-        Block::Chan(_) => f32::NAN,
+        Block::Chan(_) | Block::Tx(_) => f32::NAN,
     })
     .unwrap_or(f32::NAN)
 }
@@ -285,6 +302,85 @@ pub extern "C" fn ag_dsp_free(h: u32) {
             *slot = None;
         }
     });
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_tx_new(
+    rate: u32,
+    modulation: u32,
+    offset: f64,
+    level_db: f64,
+    tone_hz: f64,
+    deviation: f64,
+) -> u32 {
+    let m = match modulation {
+        0 => Modulation::Wfm,
+        1 => Modulation::Nfm,
+        2 => Modulation::Am,
+        _ => return 0,
+    };
+    if rate == 0 || offset.abs() >= rate as f64 / 2.0 {
+        return 0;
+    }
+    add(Block::Tx(Box::new(Transmitter::new(
+        rate as f64,
+        m,
+        offset,
+        level_db,
+        tone_hz,
+        deviation,
+    ))))
+}
+
+fn tx<R>(h: u32, f: impl FnOnce(&mut Transmitter, &[u8]) -> R) -> Option<R> {
+    with(h, |s| match &mut s.block {
+        Block::Tx(t) => Some(f(t, &s.text)),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_tx_stereo(h: u32, right_hz: f64) -> u32 {
+    tx(h, |t, _| {
+        t.set_stereo(right_hz);
+        1
+    })
+    .unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_text(h: u32, n: usize) -> *mut u8 {
+    with(h, |s| {
+        s.text.clear();
+        s.text.resize(n, 0);
+        s.text.as_mut_ptr()
+    })
+    .unwrap_or(core::ptr::null_mut())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_tx_rds(h: u32, pi: u32, pty: u32, ps_len: u32, len: u32) -> u32 {
+    tx(h, |t, text| {
+        let len = (len as usize).min(text.len());
+        let cut = (ps_len as usize).min(len);
+        let (ps, rt) = (
+            String::from_utf8_lossy(&text[..cut]),
+            String::from_utf8_lossy(&text[cut..len]),
+        );
+        t.set_rds(rds_bits(pi as u16, pty as u8, &ps, &rt));
+        1
+    })
+    .unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_tx_noise(h: u32, level_db: f64, seed: u32) -> u32 {
+    tx(h, |t, _| {
+        t.set_noise(level_db, seed as u64);
+        1
+    })
+    .unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -449,5 +545,51 @@ mod tests {
             ),
             0
         );
+    }
+
+    #[test]
+    fn a_transmitter_through_the_abi_is_heard_by_the_receiver() {
+        let t = ag_dsp_tx_new(400_000, 0, 0.0, -20.0, 880.0, 20_000.0);
+        assert_ne!(t, 0);
+        assert_eq!(ag_dsp_tx_stereo(t, 880.0), 1);
+        let text = b"SIM FM 3RDS by algoglyph";
+        let p = ag_dsp_text(t, text.len());
+        // SAFETY: ag_dsp_text made room for text.len() bytes at p.
+        unsafe { core::ptr::copy_nonoverlapping(text.as_ptr(), p, text.len()) };
+        assert_eq!(ag_dsp_tx_rds(t, 0xC0DE, 10, 8, text.len() as u32), 1);
+        assert_eq!(ag_dsp_tx_noise(t, -60.0, 5), 1);
+        let rx = ag_dsp_wfm_new(400_000, 0.0, 50.0, fm::CHANNEL_PASS, fm::CHANNEL_STOP);
+        ag_dsp_wfm_stereo(rx, 1);
+        let mut audio = 0;
+        for _ in 0..40 {
+            let n = ag_dsp_run(t, 40_000) as usize;
+            assert_eq!(n, 40_000);
+            // SAFETY: the transmitter's output holds n complex samples until its next run.
+            let iq =
+                unsafe { core::slice::from_raw_parts(ag_dsp_output(t) as *const C32, n) }.to_vec();
+            write_f32(rx, &iq);
+            audio += ag_dsp_run(rx, n) as usize;
+        }
+        // 4 s of stereo audio at 48 kHz, give or take the filters' delay
+        assert!((audio as i64 - 2 * 48_000 * 4).abs() < 2_000, "{audio}");
+        assert!((ag_dsp_level(rx) + 20.0).abs() < 1.0);
+        assert!(ag_dsp_pilot(rx) > 0.05);
+        let json = unsafe {
+            core::str::from_utf8(core::slice::from_raw_parts(
+                ag_dsp_rds(rx),
+                ag_dsp_rds_len(rx) as usize,
+            ))
+        }
+        .unwrap()
+        .to_string();
+        assert!(json.contains("\"ps\":\"SIM FM 3\""), "{json}");
+        assert!(json.contains("\"rt\":\"RDS by algoglyph\""), "{json}");
+        assert!(json.contains("\"pi\":\"C0DE\""), "{json}");
+        assert!(ag_dsp_snr(rx) > 30.0);
+        assert_eq!(ag_dsp_tx_new(400_000, 7, 0.0, 0.0, 1.0, 1.0), 0);
+        assert_eq!(ag_dsp_tx_stereo(rx, 1.0), 0);
+        assert!(ag_dsp_level(t).is_nan());
+        ag_dsp_free(t);
+        ag_dsp_free(rx);
     }
 }

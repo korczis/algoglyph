@@ -1,6 +1,8 @@
 //! Test signals with known parts, so a receiver's output can be judged against them: tones,
-//! broadcast pre-emphasis, the FM stereo multiplex, frequency modulation, noise, int8 quantising.
+//! broadcast pre-emphasis, the FM stereo multiplex, frequency modulation, noise, int8 quantising,
+//! and [`Transmitter`], a station that streams its IQ block by block for as long as it is asked.
 
+use super::rds::{group_0a, group_2a, group_bits};
 use super::C32;
 
 const TAU: f64 = 2.0 * core::f64::consts::PI;
@@ -139,6 +141,206 @@ pub fn quantise_int8(x: &mut [C32]) {
     }
 }
 
+/// How a [`Transmitter`] puts its tone on the carrier.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Modulation {
+    /// Broadcast FM: the tone at `deviation` Hz, and, when asked, the stereo pilot, L-R and RDS.
+    Wfm,
+    /// Narrowband FM: the tone at `deviation` Hz.
+    Nfm,
+    /// AM: the tone at modulation depth `deviation` (0..1).
+    Am,
+}
+
+/// The stereo pilot's deviation, a fraction of [`super::fm::WFM_DEVIATION`] (9 %, as stations send).
+pub const PILOT_LEVEL: f64 = 0.09;
+/// RDS's deviation, a fraction of full deviation (stations use 2-5 %).
+pub const RDS_LEVEL: f64 = 0.04;
+
+/// The RDS bit stream of a station: its name (group 0A, four segments) interleaved with its
+/// RadioText (group 2A, as many segments as the text needs, ended by a carriage return), sent
+/// round and round.
+pub fn rds_bits(pi: u16, pty: u8, ps: &str, rt: &str) -> Vec<u8> {
+    let mut name = [b' '; 8];
+    for (d, b) in name.iter_mut().zip(ps.bytes()) {
+        *d = b;
+    }
+    let mut text = [b' '; 64];
+    let used = rt.len().min(63);
+    text[..used].copy_from_slice(&rt.as_bytes()[..used]);
+    text[used] = b'\r';
+    let segments = (used + 1).div_ceil(4);
+    let rounds = segments.max(4);
+    let mut bits = Vec::with_capacity(rounds * 2 * 104);
+    for i in 0..rounds {
+        bits.extend(group_bits(group_0a(pi, pty, &name, i % 4), false));
+        if rt.is_empty() {
+            continue;
+        }
+        bits.extend(group_bits(
+            group_2a(pi, pty, &text, i % segments, false),
+            false,
+        ));
+    }
+    bits
+}
+
+/// A station on the air, as IQ: one tone (two in stereo) on a carrier `offset` Hz from the
+/// centre at `level_db` dBFS, plus the noise of the band. It keeps its phase, its pilot and its
+/// RDS bit clock between calls, so a stream cut into blocks of any size is the same stream: a
+/// receiver can listen to it for as long as it runs, which a block of [`fm`] cannot give.
+#[derive(Clone, Debug)]
+pub struct Transmitter {
+    rate: f64,
+    modulation: Modulation,
+    offset: f64,
+    amp: f64,
+    deviation: f64,
+    tone: [f64; 2],
+    stereo: bool,
+    rds: Vec<u8>,
+    noise: f64,
+    seed: u64,
+    t: [f64; 2],
+    pilot: f64,
+    phase: f64,
+    bit: u64,
+    level: u8,
+}
+
+impl Transmitter {
+    /// A station at `rate`: `tone_hz` modulated by `modulation`, at `deviation` Hz (FM) or depth
+    /// (AM), mono, without RDS and without noise until asked.
+    pub fn new(
+        rate: f64,
+        modulation: Modulation,
+        offset: f64,
+        level_db: f64,
+        tone_hz: f64,
+        deviation: f64,
+    ) -> Self {
+        Self {
+            rate,
+            modulation,
+            offset,
+            amp: 10f64.powf(level_db / 20.0),
+            deviation,
+            tone: [tone_hz, tone_hz],
+            stereo: false,
+            rds: Vec::new(),
+            noise: 0.0,
+            seed: 1,
+            t: [0.0, 1.0 / TAU],
+            pilot: 0.0,
+            phase: 0.0,
+            bit: u64::MAX,
+            level: 0,
+        }
+    }
+
+    /// Broadcast FM in stereo: the pilot, `right_hz` in the right channel, L-R on 38 kHz.
+    pub fn stereo(mut self, right_hz: f64) -> Self {
+        self.set_stereo(right_hz);
+        self
+    }
+
+    /// As [`Transmitter::stereo`], in place.
+    pub fn set_stereo(&mut self, right_hz: f64) {
+        self.stereo = true;
+        self.tone[1] = right_hz;
+    }
+
+    /// Broadcast FM with RDS: `bits` (see [`rds_bits`]) sent round and round, biphase BPSK on
+    /// 57 kHz, locked to the pilot's phase as the standard asks.
+    pub fn rds(mut self, bits: Vec<u8>) -> Self {
+        self.set_rds(bits);
+        self
+    }
+
+    /// As [`Transmitter::rds`], in place.
+    pub fn set_rds(&mut self, bits: Vec<u8>) {
+        self.rds = bits;
+    }
+
+    /// Complex Gaussian noise of total power `level_db` dBFS from the seeded generator `seed`.
+    pub fn noise(mut self, level_db: f64, seed: u64) -> Self {
+        self.set_noise(level_db, seed);
+        self
+    }
+
+    /// As [`Transmitter::noise`], in place.
+    pub fn set_noise(&mut self, level_db: f64, seed: u64) {
+        self.noise = 10f64.powf(level_db / 20.0) / 2f64.sqrt();
+        self.seed = seed.max(1);
+    }
+
+    fn uniform(&mut self) -> f64 {
+        let s = &mut self.seed;
+        *s ^= *s << 13;
+        *s ^= *s >> 7;
+        *s ^= *s << 17;
+        ((*s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+    }
+
+    /// Append the next `n` samples to `out`.
+    pub fn process(&mut self, n: usize, out: &mut Vec<C32>) {
+        out.reserve(n);
+        let full = super::fm::WFM_DEVIATION;
+        let step = [self.tone[0] / self.rate, self.tone[1] / self.rate];
+        let cycles = 19_000.0 / self.rate;
+        for _ in 0..n {
+            let l = (TAU * self.t[0]).sin();
+            let r = (TAU * self.t[1]).sin();
+            self.t[0] = (self.t[0] + step[0]).fract();
+            self.t[1] = (self.t[1] + step[1]).fract();
+            let (mut re, mut im) = match self.modulation {
+                Modulation::Am => {
+                    let e = self.amp * (1.0 + self.deviation * l);
+                    let ph = self.phase;
+                    self.phase = (self.phase + self.offset / self.rate).fract();
+                    (e * (TAU * ph).cos(), e * (TAU * ph).sin())
+                }
+                Modulation::Nfm | Modulation::Wfm => {
+                    let mut f = self.offset;
+                    if self.modulation == Modulation::Nfm || !self.stereo {
+                        f += self.deviation * l;
+                    } else {
+                        // the pilot's phase is the clock: L-R on twice it, RDS on three times it
+                        let (s1, c1) = (TAU * self.pilot.fract()).sin_cos();
+                        let s2 = 2.0 * s1 * c1;
+                        f += self.deviation * 0.5 * (l + r)
+                            + full * PILOT_LEVEL * s1
+                            + self.deviation * 0.5 * (l - r) * s2;
+                    }
+                    if self.modulation == Modulation::Wfm && !self.rds.is_empty() {
+                        let pos = self.pilot / super::rds::CYCLES_PER_BIT;
+                        let k = pos as u64;
+                        if k != self.bit {
+                            self.level ^= self.rds[(k % self.rds.len() as u64) as usize];
+                            self.bit = k;
+                        }
+                        let chip =
+                            if self.level == 1 { 1.0 } else { -1.0 } * (TAU * pos.fract()).sin();
+                        f += full * RDS_LEVEL * chip * (TAU * 3.0 * self.pilot.fract()).sin();
+                    }
+                    self.pilot += cycles;
+                    self.phase = (self.phase + f / self.rate).rem_euclid(1.0);
+                    let (s, c) = (TAU * self.phase).sin_cos();
+                    (self.amp * c, self.amp * s)
+                }
+            };
+            if self.noise > 0.0 {
+                let (u1, u2) = (self.uniform(), self.uniform());
+                let g = self.noise * (-2.0 * u1.ln()).sqrt();
+                let (s, c) = (TAU * u2).sin_cos();
+                re += g * c;
+                im += g * s;
+            }
+            out.push(C32::new(re as f32, im as f32));
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -176,5 +378,52 @@ mod tests {
         assert!(x
             .iter()
             .all(|v| ((v.re * 127.0).round() - v.re * 127.0).abs() < 1e-4));
+    }
+
+    #[test]
+    fn a_transmitter_cut_into_blocks_is_one_stream() {
+        let make = || {
+            Transmitter::new(400_000.0, Modulation::Wfm, 20_000.0, -20.0, 880.0, 20_000.0)
+                .stereo(440.0)
+                .rds(rds_bits(0xC0DE, 10, "WAVE", "hi"))
+                .noise(-50.0, 9)
+        };
+        let mut whole = Vec::new();
+        make().process(10_000, &mut whole);
+        let mut parts = Vec::new();
+        let mut t = make();
+        for n in [1, 999, 3_000, 6_000] {
+            t.process(n, &mut parts);
+        }
+        assert_eq!(whole, parts);
+        let p = whole.iter().map(|v| v.norm_sqr() as f64).sum::<f64>() / whole.len() as f64;
+        assert!((10.0 * p.log10() + 20.0).abs() < 0.05, "{p}");
+    }
+
+    #[test]
+    fn rds_bits_carry_the_name_and_the_text_in_whole_groups() {
+        let bits = rds_bits(0xC0DE, 10, "SIM FM 3", "RDS by algoglyph");
+        // 17 characters with the return: five text segments, so five rounds of a name and a text group
+        assert_eq!(bits.len(), 5 * 2 * 104);
+        assert!(bits.iter().all(|&b| b <= 1));
+        assert_eq!(rds_bits(1, 0, "A", "").len(), 4 * 104);
+    }
+
+    #[test]
+    fn am_and_nfm_transmitters_keep_their_carrier_level() {
+        for m in [Modulation::Am, Modulation::Nfm] {
+            let mut x = Vec::new();
+            Transmitter::new(
+                400_000.0,
+                m,
+                0.0,
+                -10.0,
+                1_000.0,
+                if m == Modulation::Am { 0.0 } else { 2_500.0 },
+            )
+            .process(40_000, &mut x);
+            let p = x.iter().map(|v| v.norm_sqr() as f64).sum::<f64>() / x.len() as f64;
+            assert!((10.0 * p.log10() + 10.0).abs() < 0.01, "{m:?} {p}");
+        }
     }
 }

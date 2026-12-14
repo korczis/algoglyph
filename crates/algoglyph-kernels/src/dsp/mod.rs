@@ -16,7 +16,8 @@
 //! - [`rds`]: the Radio Data System: biphase BPSK at 1187.5 bit/s, blocks, station name, text.
 //! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
 //! - [`measure`]: FFT, tone power and SINAD.
-//! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM.
+//! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM, and
+//!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise).
 //! - [`abi`] (feature `dsp-abi`): the streaming C ABI, for wasm32 and for native hosts.
 //!
 //! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
