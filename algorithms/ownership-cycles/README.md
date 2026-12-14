@@ -76,7 +76,7 @@ claims:
       seeds: [4242, 7]
   - id: the-dag-is-acyclic
     statement: >-
-      Kahn's peeling in test/ownership-cycles-claims.test.ts removes every vertex of the layered
+      Kahn's peeling in algorithms/ownership-cycles/tests/ownership-cycles-claims.test.ts removes every vertex of the layered
       DAG input at both seeds listed, so it has no cycle and no edge reaches a grey vertex: 0
       cycles closed, exactly.
     readout: Cycles closed

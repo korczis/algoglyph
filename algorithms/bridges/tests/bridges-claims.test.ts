@@ -1,4 +1,4 @@
-// Where bridges' claims get their figures (catalogue/entries/bridges.md, read on the plate by
+// Where bridges' claims get their figures (algorithms/bridges/README.md, read on the plate by
 // test/claims.test.ts and again here through the instrument). Every expectation is computed in
 // this file from the graph the claim's run draws, never by low points as the plate runs: bridges
 // by deleting each edge and counting the components by breadth-first search, the forest from the
@@ -6,13 +6,13 @@
 // the geometric one joins every vertex to its three nearest, the random one leaves vertices
 // hanging by one edge.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SEED } from '../src/core/claims';
-import { makeGraph, type Graph } from '../src/engines/graph/graph';
-import { kernel } from '../src/kernels/graph/bridges';
+import { DEFAULT_SEED } from '../../../src/core/claims';
+import { makeGraph, type Graph } from '../../../src/engines/graph/graph';
+import { kernel } from '../../../src/kernels/graph/bridges';
 import {
   bridgesByRemoval, claimsAgainstOracles, components, degrees, type Oracle,
-} from './support/connectivity-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+} from '../../../test/support/connectivity-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

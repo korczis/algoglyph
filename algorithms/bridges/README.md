@@ -49,7 +49,7 @@ claims:
   - id: bridges-by-removal-on-random
     statement: >-
       On the random sparse input 15 edges leave more components when deleted, counted by deleting
-      each edge in turn and searching breadth-first in test/bridges-claims.test.ts, and the low
+      each edge in turn and searching breadth-first in algorithms/bridges/tests/bridges-claims.test.ts, and the low
       points find 15 bridges, exactly.
     readout: Bridges
     expect: { value: 15 }

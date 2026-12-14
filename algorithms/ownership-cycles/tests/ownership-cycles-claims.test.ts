@@ -1,4 +1,4 @@
-// Where ownership-cycles' claims get their figures (catalogue/entries/ownership-cycles.md, read on
+// Where ownership-cycles' claims get their figures (algorithms/ownership-cycles/README.md, read on
 // the plate by test/claims.test.ts and again here through the instrument). Every expectation is
 // computed in this file from the graph the claim's run draws, never by DFS colouring: acyclicity
 // by Kahn's peeling, the strong components as the classes of mutual reachability, by a
@@ -16,11 +16,11 @@
 // components covering V vertices: k <= cycles closed <= Σ (m_C − |C| + 1), and every vertex on a
 // found cycle lies in one of them (3), at least two per component (2): 2k <= on a cycle <= V.
 import { expect } from 'vitest';
-import { kernel } from '../src/kernels/graph/ownership-cycles';
+import { kernel } from '../../../src/kernels/graph/ownership-cycles';
 import {
   between, claimsAgainstOracles, cyclicComponents, unpeeled, type Oracle,
-} from './support/connectivity-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+} from '../../../test/support/connectivity-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

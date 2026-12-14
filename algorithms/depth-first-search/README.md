@@ -85,7 +85,7 @@ claims:
       On an undirected input each restart begins a new tree exactly when it starts in a component
       not yet searched, so the trees in the forest are the components: 7 on the random input of 90
       vertices and 108 edges, counted by a union-find over the edge list in
-      test/depth-first-search-readouts.test.ts, exactly.
+      algorithms/depth-first-search/tests/depth-first-search-readouts.test.ts, exactly.
     readout: Trees in the forest
     expect: { value: 7 }
     setup:
@@ -110,7 +110,7 @@ claims:
     statement: >-
       A directed graph has a cycle exactly when a depth-first search of it finds a back edge,
       whatever the order of its starts. The digraph reciprocates about a third of its edges, and
-      Kahn's peeling in test/depth-first-search-readouts.test.ts leaves vertices behind, so it has
+      Kahn's peeling in algorithms/depth-first-search/tests/depth-first-search-readouts.test.ts leaves vertices behind, so it has
       a cycle and the back edges are above 0.
     readout: Back edges
     expect: { above: 0 }

@@ -1,4 +1,4 @@
-// Where depth-first-search's claims get their figures (catalogue/entries/depth-first-search.md,
+// Where depth-first-search's claims get their figures (algorithms/depth-first-search/README.md,
 // read by test/claims.test.ts). On an undirected input every edge the search does not take into
 // its tree joins a vertex to an ancestor or a descendant, and it is examined first from the
 // descendant, while the ancestor is still grey (one back edge), then from the ancestor, when the
@@ -9,12 +9,12 @@
 // Kahn's peeling, never a depth-first search.
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
-import type { Claim } from '../src/core/claims';
-import { DEFAULT_SEED } from '../src/core/claims';
-import { makeGraph, type Graph, type Shape } from '../src/engines/graph/graph';
-import { defaultParams, trace } from '../src/engines/graph/trace';
-import { kernel, type DfsResult } from '../src/kernels/graph/depth-first-search';
+import { loadCatalogue } from '../../../scripts/lib/catalogue.mjs';
+import type { Claim } from '../../../src/core/claims';
+import { DEFAULT_SEED } from '../../../src/core/claims';
+import { makeGraph, type Graph, type Shape } from '../../../src/engines/graph/graph';
+import { defaultParams, trace } from '../../../src/engines/graph/trace';
+import { kernel, type DfsResult } from '../../../src/kernels/graph/depth-first-search';
 
 const ID = 'depth-first-search';
 const ASPECT = 16 / 9;

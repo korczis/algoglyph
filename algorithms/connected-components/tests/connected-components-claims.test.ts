@@ -1,14 +1,14 @@
-// Where connected-components' claims get their figures (catalogue/entries/connected-components.md,
+// Where connected-components' claims get their figures (algorithms/connected-components/README.md,
 // read on the plate by test/claims.test.ts and again here through the instrument). Every
 // expectation is computed in this file from the graph the claim's run draws: the components by
 // breadth-first search (never the depth-first labelling the plate runs), the bound from the edge
 // count alone.
 import { expect } from 'vitest';
-import { kernel } from '../src/kernels/graph/connected-components';
+import { kernel } from '../../../src/kernels/graph/connected-components';
 import {
   claimsAgainstOracles, components, componentSizes, type Oracle,
-} from './support/connectivity-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+} from '../../../test/support/connectivity-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

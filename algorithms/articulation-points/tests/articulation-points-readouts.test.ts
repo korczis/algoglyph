@@ -9,10 +9,10 @@
 // leaves more components, and it lies on a cycle when one of its edges does, which is when
 // deleting that edge leaves its two ends connected.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SEED } from '../src/core/claims';
-import { makeGraph, type Graph, type Shape } from '../src/engines/graph/graph';
-import { repeatedLabels, settledRows } from './support/digraph-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+import { DEFAULT_SEED } from '../../../src/core/claims';
+import { makeGraph, type Graph, type Shape } from '../../../src/engines/graph/graph';
+import { repeatedLabels, settledRows } from '../../../test/support/digraph-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

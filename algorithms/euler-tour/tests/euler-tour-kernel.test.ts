@@ -6,9 +6,9 @@
 // still asks `includes`, written out here; and the kernel reads no stack entry to answer the
 // question, where the reference reads 1 + m(m - 1)/2 of them on a single cycle of m edges.
 import { describe, expect, it } from 'vitest';
-import { build, makeGraph, other, type Graph } from '../src/engines/graph/graph';
-import { E, trace, type GraphKernel } from '../src/engines/graph/trace';
-import { kernel, type EulerResult } from '../src/kernels/graph/euler-tour';
+import { build, makeGraph, other, type Graph } from '../../../src/engines/graph/graph';
+import { E, trace, type GraphKernel } from '../../../src/engines/graph/trace';
+import { kernel, type EulerResult } from '../../../src/kernels/graph/euler-tour';
 
 const W = 5;
 

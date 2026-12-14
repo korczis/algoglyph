@@ -51,7 +51,7 @@ claims:
   - id: every-edge-in-the-tour
     statement: >-
       The input is connected and every degree is even at both seeds listed (breadth-first search
-      and a degree count in test/euler-tour-claims.test.ts), so a closed Euler tour exists and the
+      and a degree count in algorithms/euler-tour/tests/euler-tour-claims.test.ts), so a closed Euler tour exists and the
       splicing emits every edge once: the Tour's first number, the edges emitted, minus its
       second, the graph's edges, is 0, with no tolerance.
     readout: Tour

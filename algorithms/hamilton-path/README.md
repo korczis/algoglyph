@@ -49,7 +49,7 @@ claims:
   - id: the-grid-has-a-snake
     statement: >-
       The default grid of 16 is 5 columns by 3 rows, 15 vertices, and its rows walked alternately
-      left and right form a Hamilton path, which test/hamilton-path-claims.test.ts builds and
+      left and right form a Hamilton path, which algorithms/hamilton-path/tests/hamilton-path-claims.test.ts builds and
       checks edge by edge (and the subset dynamic programme there agrees): the search ends with
       every vertex on the path, On the path minus the Graph readout's vertices 0 at both seeds
       listed, with no tolerance.

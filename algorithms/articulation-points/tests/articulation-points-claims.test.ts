@@ -1,17 +1,17 @@
-// Where articulation-points' claims get their figures (catalogue/entries/articulation-points.md,
+// Where articulation-points' claims get their figures (algorithms/articulation-points/README.md,
 // read on the plate by test/claims.test.ts and again here through the instrument). Every
 // expectation is computed in this file from the graph the claim's run draws, never by a
 // depth-first search with low points as the plate runs: cut vertices by deleting each vertex and
 // counting the components by breadth-first search, edges on a cycle by deleting each edge, the
 // blocks by the block-cut identity (test/support/connectivity-oracles.ts).
 import { expect } from 'vitest';
-import type { Graph } from '../src/engines/graph/graph';
-import { kernel } from '../src/kernels/graph/articulation-points';
+import type { Graph } from '../../../src/engines/graph/graph';
+import { kernel } from '../../../src/kernels/graph/articulation-points';
 import {
   blocksByIdentity, claimsAgainstOracles, components, cutVertices, cutVerticesOnCycles, degrees,
   type Oracle,
-} from './support/connectivity-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+} from '../../../test/support/connectivity-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

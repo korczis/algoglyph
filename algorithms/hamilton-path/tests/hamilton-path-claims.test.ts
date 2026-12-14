@@ -1,4 +1,4 @@
-// Where hamilton-path's claims get their figures (catalogue/entries/hamilton-path.md, read on the
+// Where hamilton-path's claims get their figures (algorithms/hamilton-path/README.md, read on the
 // plate by test/claims.test.ts and again here through the instrument). Whether a Hamilton path
 // exists is decided here without backtracking: by the subset dynamic programme over the vertex
 // sets a path can cover (test/support/connectivity-oracles.ts), and on a grid too large for it by
@@ -6,13 +6,13 @@
 // degree counts come from the edge list. And the notes' remark that pruning does not always save
 // work, read off the plate with the pruning on and off.
 import { describe, expect, it } from 'vitest';
-import type { Graph } from '../src/engines/graph/graph';
-import { kernel } from '../src/kernels/graph/hamilton-path';
-import { read } from './support/claims';
+import type { Graph } from '../../../src/engines/graph/graph';
+import { kernel } from '../../../src/kernels/graph/hamilton-path';
+import { read } from '../../../test/support/claims';
 import {
   claimsAgainstOracles, degrees, hamiltonPathExists, isHamiltonPath, type Oracle,
-} from './support/connectivity-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+} from '../../../test/support/connectivity-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

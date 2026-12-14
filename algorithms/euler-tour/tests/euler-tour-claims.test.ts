@@ -1,13 +1,13 @@
-// Where euler-tour's claims get their figures (catalogue/entries/euler-tour.md, read on the plate
+// Where euler-tour's claims get their figures (algorithms/euler-tour/README.md, read on the plate
 // by test/claims.test.ts and again here through the instrument). Every claim rests on the input
 // being connected with every degree even (Euler's condition for a closed tour), checked here by
 // breadth-first search and a degree count over the Graph's edge lists at each seed the claim
 // names, never by walking a tour; the scan counts are 2m from the edge count alone.
 import { expect } from 'vitest';
-import type { Graph } from '../src/engines/graph/graph';
-import { kernel } from '../src/kernels/graph/euler-tour';
-import { claimsAgainstOracles, components, degrees, type Oracle } from './support/connectivity-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+import type { Graph } from '../../../src/engines/graph/graph';
+import { kernel } from '../../../src/kernels/graph/euler-tour';
+import { claimsAgainstOracles, components, degrees, type Oracle } from '../../../test/support/connectivity-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

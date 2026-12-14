@@ -12,19 +12,19 @@ scope:
   - algorithms/breadth-first-search
   - algorithms/breadth-first-search/README.md
   - algorithms/depth-first-search
-  - catalogue/entries/depth-first-search.md
+  - algorithms/depth-first-search/README.md
   - algorithms/articulation-points
-  - catalogue/entries/articulation-points.md
+  - algorithms/articulation-points/README.md
   - algorithms/bridges
-  - catalogue/entries/bridges.md
+  - algorithms/bridges/README.md
   - algorithms/connected-components
-  - catalogue/entries/connected-components.md
+  - algorithms/connected-components/README.md
   - algorithms/euler-tour
-  - catalogue/entries/euler-tour.md
+  - algorithms/euler-tour/README.md
   - algorithms/hamilton-path
-  - catalogue/entries/hamilton-path.md
+  - algorithms/hamilton-path/README.md
   - algorithms/ownership-cycles
-  - catalogue/entries/ownership-cycles.md
+  - algorithms/ownership-cycles/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

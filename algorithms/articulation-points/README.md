@@ -55,7 +55,7 @@ claims:
     statement: >-
       Deleting any one vertex of the default 70-vertex geometric input leaves the rest connected,
       as deleting each in turn and counting the components by breadth-first search shows in
-      test/articulation-points-claims.test.ts at both seeds listed, so no articulation point,
+      algorithms/articulation-points/tests/articulation-points-claims.test.ts at both seeds listed, so no articulation point,
       exactly.
     readout: Articulation points
     expect: { value: 0 }

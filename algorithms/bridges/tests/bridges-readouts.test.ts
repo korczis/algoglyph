@@ -7,11 +7,11 @@
 // forest's true size. A forest on n vertices with c trees has n - c edges; c is computed here
 // independently, by a breadth-first search over the Graph's edge lists.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SEED } from '../src/core/claims';
-import { makeGraph, type Graph, type Shape } from '../src/engines/graph/graph';
-import { kernel } from '../src/kernels/graph/bridges';
-import { repeatedLabels, settledRows } from './support/digraph-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+import { DEFAULT_SEED } from '../../../src/core/claims';
+import { makeGraph, type Graph, type Shape } from '../../../src/engines/graph/graph';
+import { kernel } from '../../../src/kernels/graph/bridges';
+import { repeatedLabels, settledRows } from '../../../test/support/digraph-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

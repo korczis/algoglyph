@@ -48,7 +48,7 @@ claims:
     statement: >-
       The default Separate islands input of 110 vertices falls into 4 classes of vertices that
       reach each other, counted by breadth-first search from every vertex not yet reached in
-      test/connected-components-claims.test.ts, so 4 components, exactly.
+      algorithms/connected-components/tests/connected-components-claims.test.ts, so 4 components, exactly.
     readout: Components
     expect: { value: 4 }
   - id: largest-on-islands

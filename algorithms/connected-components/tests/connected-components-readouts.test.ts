@@ -4,9 +4,9 @@
 // plate's labels must be unique. The report's row stays, beside the largest component; the
 // labelling's progress stays live in the "Labelled" row.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SEED } from '../src/core/claims';
-import { repeatedLabels, settledRows } from './support/digraph-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+import { DEFAULT_SEED } from '../../../src/core/claims';
+import { repeatedLabels, settledRows } from '../../../test/support/digraph-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 
