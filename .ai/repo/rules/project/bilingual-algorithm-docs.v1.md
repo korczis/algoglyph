@@ -34,7 +34,8 @@ entry item with no id, so the two cannot drift.
 
 - **The model.** `scripts/lib/i18n.mjs` resolves one locale-neutral model per opted-in package:
   authored units keyed by semantic ids (`summary`, `motivation`, `objective.<id>`,
-  `exercise.<id>`, `precondition.<id>`, `property.<id>`, `param.<path>`, `formal.scope`, …) and a
+  `exercise.<id>`, `precondition.<id>`, `property.<id>`, `param.<path>` (a path may hold `_`, as
+  in `param.max_iterations`; the part before the dot never does), `formal.scope`, …) and a
   derived reference (parameters with types, defaults and ranges, output fields, the reference
   request, CLI, HTTP and MCP names, contract version and digest, evidence) from
   `public/capabilities.json`, `contract.json` and the derived README. Nobody translates a table:

@@ -90,6 +90,17 @@
       ]
     },
     {
+      "id": "bin-packing",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "lean",
+          "status": "missing",
+          "why": null
+        }
+      ]
+    },
+    {
       "id": "binary-insertion-sort",
       "state": "migrating",
       "blockers": [
@@ -439,6 +450,17 @@
       ]
     },
     {
+      "id": "dynamic-time-warping",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "lean",
+          "status": "missing",
+          "why": null
+        }
+      ]
+    },
+    {
       "id": "euclid-gcd",
       "state": "migrated",
       "blockers": []
@@ -630,6 +652,17 @@
           "dimension": "trace",
           "status": "missing",
           "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
+      "id": "kepler-orbits",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "lean",
+          "status": "missing",
+          "why": null
         }
       ]
     },
@@ -866,6 +899,17 @@
           "dimension": "trace",
           "status": "missing",
           "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
+      "id": "poisson-grid",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "lean",
+          "status": "missing",
+          "why": null
         }
       ]
     },
@@ -1221,7 +1265,7 @@
     }
   ],
   "legacyLive": {
-    "count": 411,
+    "count": 407,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "ach-matrix",
@@ -1248,7 +1292,6 @@
       "batcher-merge-exchange",
       "bead-sort",
       "beam",
-      "bin-packing",
       "binary-heap",
       "binary-quicksort",
       "binary-trie",
@@ -1330,7 +1373,6 @@
       "driven-oscillator",
       "dual-pivot-quicksort",
       "dynamic-hash-table",
-      "dynamic-time-warping",
       "edmonds-karp",
       "effective-ownership",
       "ego-network",
@@ -1405,7 +1447,6 @@
       "kahn-waves",
       "karatsuba",
       "kd-tree",
-      "kepler-orbits",
       "kinematics-graphs",
       "kinetic-chain",
       "kirkpatrick-reisch-sort",
@@ -1493,7 +1534,6 @@
       "pigeonhole-sort",
       "poincare-section",
       "point-in-polygon",
-      "poisson-grid",
       "polarization-bench",
       "polynomial-interpolation",
       "polyphase-merge-sort",

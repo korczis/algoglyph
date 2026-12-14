@@ -7,6 +7,9 @@ export interface CertifiedTool {
   certify(req: any, answer: any): Verdict;
   predict(req: any, answer: any): boolean;
   mutants(answer: any, req: any): Record<string, any>;
+  /** Fewer seeded requests than the default, for a tool whose own answer is slow; needs `seedsReason`. */
+  seeds?: number;
+  seedsReason?: string;
 }
 
 export const CERTIFIED: Record<string, CertifiedTool>;

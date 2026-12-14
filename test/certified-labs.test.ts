@@ -210,7 +210,12 @@ describe('the published data', () => {
     expect(pub.schema).toBe('algoglyph.certified/v1');
     expect(pub.evidence).toEqual(evidence);
     expect(pub.tools.length).toBe(capabilities.length);
-    expect(pub.tools.filter((t: { status: string }) => t.status === 'certified').map((t: { lab: string }) => t.lab).sort()).toEqual(labs.map((l) => l.id).sort());
+    // every lab is one certified tool; a certified tool the page shows no lab for carries lab null
+    const certified = pub.tools.filter((t: { status: string }) => t.status === 'certified');
+    expect(certified.map((t: { lab: string | null }) => t.lab).filter((l: string | null) => l !== null).sort()).toEqual(labs.map((l) => l.id).sort());
+    expect(certified.filter((t: { lab: string | null }) => t.lab === null).map((t: { tool: string }) => t.tool).sort())
+      .toEqual(['algoglyph_bin-packing', 'algoglyph_dynamic-time-warping', 'algoglyph_kepler-orbits', 'algoglyph_poisson-grid']);
+    expect(certified.filter((t: { lab: string | null; plate: string | null }) => t.lab === null).every((t: { plate: string | null }) => t.plate === null)).toBe(true);
     expect(pub.tools.every((t: { status: string }) => ['certified', 'candidate', 'none'].includes(t.status))).toBe(true);
   });
 });

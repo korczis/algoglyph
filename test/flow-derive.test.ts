@@ -91,8 +91,12 @@ describe('derivation from the catalogue', () => {
       engine, type: `probe-${engine}`, signature: 'a probe adapter', refuse: () => null,
       node: () => ({ type: `probe-${engine}`, title: 'Probe', category: 'provider', summary: 'probe', params: [], inputs: [], outputs: [], run: () => ({}) }),
     };
-    const after = coverage(DECLARED, [...ADAPTERS, probe]);
-    for (const r of after.filter((x) => x.engine === engine)) expect(r.level, r.id).toBe('derived');
+    // an entry a declared node names (a hand node or an algorithm package's block) stays declared;
+    // every other entry of the engine is promoted, and at least one is
+    const before = new Map(coverage(DECLARED, ADAPTERS).map((r) => [r.id, r.level]));
+    const after = coverage(DECLARED, [...ADAPTERS, probe]).filter((x) => x.engine === engine);
+    for (const r of after) expect(r.level, r.id).toBe(before.get(r.id) === 'declared' ? 'declared' : 'derived');
+    expect(after.filter((r) => before.get(r.id) === 'inferred').length).toBeGreaterThan(0);
     expect(library([...ADAPTERS, probe]).some((d) => d.type === `probe-${engine}`)).toBe(true);
   });
 

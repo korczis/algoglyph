@@ -1,0 +1,162 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "kepler-orbits",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "orbit-in-range",
+          "statement": "eccentricity is a number from 0 to 0.99, mean_anomaly from 0 to 2π and tol from 1e-12 to 0.001, the package's declared bounds."
+        }
+      ],
+      "oracle": "kepler-bisection",
+      "properties": [
+        "kepler-equation-holds",
+        "matches-bisection",
+        "true-anomaly-matches",
+        "radius-is-one-minus-e-cos-e",
+        "steps-are-newton"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "newton-iterates"
+      },
+      "formal": {
+        "relation_to_rhai": "none",
+        "scope": "There is no Lean file for kepler-orbits (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against bisection with the host's sine, and every MCP answer is certified by |E − e·sin E − M| ≤ tol, the root being unique because f′ ≥ 1 − e."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "big_e = big_e - f / fp;",
+          "replace": "big_e = big_e - f;"
+        },
+        "editViolates": "steps-are-newton",
+        "editLabel": "the Newton steps",
+        "stepWord": "Iterate",
+        "lieViolates": [
+          "steps-are-newton"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Measure a period and a semimajor axis from an integrated orbit and check that T² grows as a³.",
+        "See equal areas swept in equal times, and tie it to the angular momentum a central force keeps.",
+        "Find by experiment that only the inverse square and the linear spring give closed orbits for every launch.",
+        "Separate a real perihelion advance from the one an integrator makes up, by running both.",
+        "Read Rutherford's sin⁻⁴(θ/2) law off the counts of a simulated beam."
+      ],
+      "misconceptions": [
+        "The period does not depend on the eccentricity; two orbits of the same semimajor axis take the same time however stretched one is.",
+        "A symplectic integrator does not conserve energy exactly; its error stays bounded instead of growing, while the step-by-step error of an ordinary method accumulates.",
+        "A slowly turning ellipse is not a sign of a third body; any small departure from the inverse square does it.",
+        "Back-scattering is not a head-on collision only; a fraction (κ/v₀² b_max)² of a uniform beam is turned by more than 90°."
+      ],
+      "exercises": [
+        {
+          "id": "fixed-point",
+          "prompt": "Drop the derivative from the update, so each step is the fixed-point iteration E = M + e·sin E, then run it and read which property the independent oracle names. The answer still satisfies Kepler's equation.",
+          "input": {
+            "eccentricity": 0.5,
+            "mean_anomaly": 1.25,
+            "tol": 1e-12
+          },
+          "mutations": [
+            {
+              "find": "big_e = big_e - f / fp;",
+              "replace": "big_e = big_e - f;"
+            }
+          ],
+          "violates": [
+            "steps-are-newton"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same fixed-point update with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "eccentricity": 0.5,
+            "mean_anomaly": 1.25,
+            "tol": 1e-12
+          },
+          "mutations": [
+            {
+              "find": "big_e = big_e - f / fp;",
+              "replace": "big_e = big_e - f;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "steps-are-newton"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(steps) per orbit, ten perihelia at 2000 steps per time 2π; scattering O(particles × ~850 RK4 steps)"
+  },
+  "declarations_digest": "sha256:63ea023974184a9e3f75864ca4769cc820e9f2755f316a38c1bb10de7d29e120",
+  "sources": {
+    "entry": "sha256:8cc1078acf69d294c39f1f2b6cedf18c49ab4c555d7088bfa52aa6d74d4736b7",
+    "rhai": "sha256:c01605945ccd0ecbf6db24df444a95efe297dc2d7c9d31e0d5a9665b23a38309",
+    "cases": "sha256:33450b276f87ed91faec55bc762a74776d7bf00f3cb3a17dae5d3dd46abc275f",
+    "readme": "sha256:8cc1078acf69d294c39f1f2b6cedf18c49ab4c555d7088bfa52aa6d74d4736b7",
+    "lean": null
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:41d77ab475755550b8923c5b0a8d41236b62126a3879b544b5cfb310b03c4c8e"
+    }
+  },
+  "registry": {
+    "validators": [
+      "orbit-in-range"
+    ],
+    "oracle": "kepler-bisection",
+    "properties": [
+      "kepler-equation-holds",
+      "matches-bisection",
+      "true-anomaly-matches",
+      "radius-is-one-minus-e-cos-e",
+      "steps-are-newton"
+    ],
+    "adapter": "newton-iterates"
+  },
+  "evidence": {
+    "lean": null,
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 1,
+      "name": "none",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "none",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:63ea023974184a9e3f75864ca4769cc820e9f2755f316a38c1bb10de7d29e120"
+    }
+  ],
+  "digest": "sha256:fcc5a36acf750c00db30bcf8308f4252043b11dd591086b8af36b644279d9ba8"
+}

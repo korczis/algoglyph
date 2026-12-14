@@ -49,7 +49,8 @@ const METHODS = ['authored', 'machine-translated'];
 const REVIEWS = ['draft', 'reviewed'];
 /** A reviewer is a named person: a model, an agent or a bot reviewing its own text is not a review. */
 const NOT_A_PERSON = /\b(agent|claude|gpt|codex|gemini|llm|model|bot|machine|copilot|ai)\b/i;
-const KEY = /^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)?$/;
+// the second segment may carry `_`: a parameter's unit is named by its path (param.max_iterations)
+const KEY = /^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9_-]*)?$/;
 const FP = /^sha256:[0-9a-f]{16}$/;
 
 const read = (root, p) => readFileSync(join(root, p), 'utf8');
@@ -102,7 +103,7 @@ export function parseLocale(text, where, out) {
     const nl = part.indexOf('\n');
     const key = (nl < 0 ? part : part.slice(0, nl)).trim();
     const value = nl < 0 ? '' : part.slice(nl + 1).trim();
-    if (!KEY.test(key)) { err(out, 'malformed-body', where, `heading "${key}" is not a semantic id (lower-case words, one optional dot)`); continue; }
+    if (!KEY.test(key)) { err(out, 'malformed-body', where, `heading "${key}" is not a semantic id (lower-case words, one optional dot; the part after the dot may hold _)`); continue; }
     if (units.has(key)) { err(out, 'duplicate-key', where, `unit ${key} appears twice`); continue; }
     units.set(key, value);
   }
@@ -516,13 +517,29 @@ const setProv = (text, lines) => text.replace(/^provenance:\n(?: {2}.*\n)+/m, `p
 export function selfTest(root, id) {
   const cs = `algorithms/${id}/i18n/cs.md`;
   const en = `algorithms/${id}/i18n/en.md`;
+  // the package's own first exercise, never a literal id: any opted-in package can be the one planted in
+  const exercise = [...sources(root, id, []).units.keys()].find((k) => k.startsWith('exercise.')) ?? 'exercise.none';
   const plants = [
     ['clean copy', null, () => undefined],
     ['bad-frontmatter', 'bad-frontmatter', (r) => edit(r, cs, (t) => t.replace(/^locale: cs$/m, 'locale: de'))],
     ['malformed-body', 'malformed-body', (r) => edit(r, cs, (t) => t.replace(/^---\n\n/m, '---\n\nStray text that belongs to no unit.\n\n'))],
     ['missing-section', 'missing-section', (r) => edit(r, cs, (t) => cutUnit(t, 'motivation'))],
     ['missing-section (pivot prose)', 'missing-section', (r) => edit(r, en, (t) => cutUnit(t, 'accessibility'))],
-    ['missing-key', 'missing-key', (r) => edit(r, cs, (t) => cutUnit(t, 'exercise.skip-a-key'))],
+    ['missing-key', 'missing-key', (r) => edit(r, cs, (t) => cutUnit(t, exercise))],
+    // an underscored parameter path is a valid unit id: the plant adds one to the manifest and translates it
+    ['underscored param key (accepted)', null, (r) => {
+      const help = 'a planted parameter whose path has an underscore';
+      edit(r, MANIFEST, (t) => {
+        const m = JSON.parse(t);
+        const cap = m.capabilities.find((c) => c.cell?.origin?.package === id), first = cap.cell.params[0];
+        cap.cell.params.push({ ...first, path: 'planted_key', help });
+        cap.input_schema.properties.planted_key = cap.input_schema.properties[first.path];
+        return JSON.stringify(m, null, 2);
+      });
+      edit(r, cs, (t) => `${t.replace(/^translates:\n/m, `translates:\n  param.planted_key: "${fp(help)}"\n`).trimEnd()}\n\n## param.planted_key\n\nvložený parametr, jehož cesta má podtržítko\n`);
+      write(r);
+    }],
+    ['malformed-body (an underscore in the first segment)', 'malformed-body', (r) => edit(r, cs, (t) => `${t.trimEnd()}\n\n## param_x.planted\n\nŠpatný klíč.\n`)],
     ['orphan-key', 'orphan-key', (r) => edit(r, cs, (t) => `${t.trimEnd()}\n\n## exercise.no-such-exercise\n\nCvičení, které neexistuje.\n`)],
     ['duplicate-key', 'duplicate-key', (r) => edit(r, cs, (t) => `${t.trimEnd()}\n\n## motivation\n\nPodruhé.\n`)],
     ['untranslated', 'untranslated', (r) => {

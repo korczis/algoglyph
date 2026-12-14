@@ -18,28 +18,28 @@
   ],
   "summary": {
     "package": {
-      "total": 36,
+      "total": 40,
       "dimensions": {
         "catalogue": {
-          "real": 36,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 36,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 5,
+          "real": 9,
           "partial": 31,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 5,
+          "real": 9,
           "partial": 0,
           "missing": 31,
           "n/a": 0
@@ -47,59 +47,59 @@
         "lean": {
           "real": 21,
           "partial": 2,
-          "missing": 13,
+          "missing": 17,
           "n/a": 0
         },
         "tests": {
-          "real": 5,
+          "real": 9,
           "partial": 31,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 5,
+          "real": 9,
           "partial": 30,
           "missing": 1,
           "n/a": 0
         },
         "doc-en": {
-          "real": 36,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 5,
+          "real": 9,
           "partial": 0,
           "missing": 31,
           "n/a": 0
         },
         "trace": {
-          "real": 5,
+          "real": 9,
           "partial": 0,
           "missing": 31,
           "n/a": 0
         },
         "visualization": {
           "real": 1,
-          "partial": 35,
+          "partial": 39,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 36,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 36,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 36,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -107,10 +107,10 @@
       }
     },
     "legacy-live": {
-      "total": 411,
+      "total": 407,
       "dimensions": {
         "catalogue": {
-          "real": 411,
+          "real": 407,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -118,60 +118,60 @@
         "rhai": {
           "real": 0,
           "partial": 0,
-          "missing": 411,
+          "missing": 407,
           "n/a": 0
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 411
+          "n/a": 407
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 411
+          "n/a": 407
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 411
+          "n/a": 407
         },
         "tests": {
-          "real": 58,
+          "real": 50,
           "partial": 0,
-          "missing": 353,
+          "missing": 357,
           "n/a": 0
         },
         "pedagogy": {
           "real": 0,
-          "partial": 386,
+          "partial": 382,
           "missing": 25,
           "n/a": 0
         },
         "doc-en": {
           "real": 0,
-          "partial": 411,
+          "partial": 407,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 411,
+          "missing": 407,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 411
+          "n/a": 407
         },
         "visualization": {
-          "real": 53,
-          "partial": 358,
+          "real": 43,
+          "partial": 364,
           "missing": 0,
           "n/a": 0
         },
@@ -179,19 +179,19 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 411
+          "n/a": 407
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 411
+          "n/a": 407
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 411
+          "n/a": 407
         }
       }
     },
@@ -310,7 +310,6 @@
     "batcher-merge-exchange",
     "bead-sort",
     "beam",
-    "bin-packing",
     "binary-heap",
     "binary-quicksort",
     "binary-trie",
@@ -392,7 +391,6 @@
     "driven-oscillator",
     "dual-pivot-quicksort",
     "dynamic-hash-table",
-    "dynamic-time-warping",
     "edmonds-karp",
     "effective-ownership",
     "ego-network",
@@ -467,7 +465,6 @@
     "kahn-waves",
     "karatsuba",
     "kd-tree",
-    "kepler-orbits",
     "kinematics-graphs",
     "kinetic-chain",
     "kirkpatrick-reisch-sort",
@@ -555,7 +552,6 @@
     "pigeonhole-sort",
     "poincare-section",
     "point-in-polygon",
-    "poisson-grid",
     "polarization-bench",
     "polynomial-interpolation",
     "polyphase-merge-sort",
@@ -882,6 +878,67 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.bellman-ford (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "bin-packing",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "systems/scheduling",
+      "path": "algorithms/bin-packing",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/bin-packing/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.bin-packing (ADR 0015)"
         }
       }
     },
@@ -1575,6 +1632,67 @@
       }
     },
     {
+      "id": "dynamic-time-warping",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "motion/grading",
+      "path": "algorithms/dynamic-time-warping",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/dynamic-time-warping/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.dynamic-time-warping (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "euclid-gcd",
       "class": "package",
       "engine": "numeric",
@@ -1601,7 +1719,7 @@
         },
         "tests": {
           "status": "real",
-          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+          "why": "named test files: 1"
         },
         "pedagogy": {
           "status": "real",
@@ -1946,6 +2064,67 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.insertion-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "kepler-orbits",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "physics/gravitation",
+      "path": "algorithms/kepler-orbits",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/kepler-orbits/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.kepler-orbits (ADR 0015)"
         }
       }
     },
@@ -2321,6 +2500,67 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.pair-insertion-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "poisson-grid",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "physics/electrostatics",
+      "path": "algorithms/poisson-grid",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "missing"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/poisson-grid/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.poisson-grid (ADR 0015)"
         }
       }
     },

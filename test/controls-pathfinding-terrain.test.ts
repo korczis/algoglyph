@@ -14,8 +14,8 @@ import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import type { Chart, Params, PlateCode, PlateContext, RangeParam, Stat } from '../src/core/plate';
 import { parse, serialise } from '../src/core/share';
 import { mulberry32 } from '../src/core/random';
-import { terrain, type Terrain } from '../src/plates/pathfinding-terrain/search';
-import plateCode from '../src/plates/pathfinding-terrain/plate';
+import { terrain, type Terrain } from '../algorithms/pathfinding-terrain/plate/search';
+import plateCode from '../algorithms/pathfinding-terrain/plate/plate';
 import { read, type Claim } from './support/claims';
 import { drawRecorder } from './support/draw-recorder';
 import { installBrowserStubs } from './support/p5-stub';
@@ -40,7 +40,7 @@ installBrowserStubs();
 
 const ID = 'pathfinding-terrain';
 const KEY = 'wall';
-const SEARCH = '../src/plates/pathfinding-terrain/search';
+const SEARCH = '../algorithms/pathfinding-terrain/plate/search';
 /** The plate's default map: 800 × 500 px at 12 px cells (as test/support/claims.ts runs it). */
 const W = 66;
 const H = 41;
@@ -129,12 +129,12 @@ describe('pathfinding-terrain: wall height', () => {
     const now = calls(plateCode);
     vi.resetModules();
     vi.doMock(SEARCH, async (importOriginal) => {
-      const real = await importOriginal<typeof import('../src/plates/pathfinding-terrain/search')>();
+      const real = await importOriginal<typeof import('../algorithms/pathfinding-terrain/plate/search')>();
       // the plate before the control: the wall level 0.8 whatever it is given
       return { ...real, terrain: (w: number, h: number, rnd: () => number, rough: number) => real.terrain(w, h, rnd, rough, 0.8) };
     });
     try {
-      const before = (await import('../src/plates/pathfinding-terrain/plate')).default as PlateCode;
+      const before = (await import('../algorithms/pathfinding-terrain/plate/plate')).default as PlateCode;
       expect(before).not.toBe(plateCode);
       expect(now).toEqual(calls(before));
     } finally {

@@ -1,7 +1,11 @@
 # Facets: sections of the collection that cut across its wings (scripts/lib/catalogue.mjs,
-# loadFacets). A facet is every entry carrying its tag, shown at the route #/<id>, in the sidebar
-# and on the home page; its members are derived from the entries, never listed here. A facet
-# with `mode` (one or a list) refuses a plate drawn in such a mode without the tag, so no 3D plate is left out.
+# loadFacets), each shown at the route #/<id>, in the sidebar and on the home page; their members
+# are derived, never listed here. A facet is one of two kinds, and one that is neither is refused:
+#   tag:   every entry carrying the tag. With `mode` (one or a list) it refuses a plate drawn in
+#          such a mode without the tag, so no 3D plate is left out.
+#   from:  members computed from data the collection owns. `served-tools` is every live entry a
+#          served MCP tool belongs to (a Rhai package's cell.origin.path, a Rust kernel's
+#          catalogue: scripts/lib/algorithm-tools.mjs), each linked to its plate and its tool.
 version: 1
 
 facets:
@@ -10,3 +14,8 @@ facets:
     summary: "Every plate that draws a three-dimensional scene: flocks, cloth, spinning bodies and crystals, and pictures computed pixel by pixel by casting, tracing, sampling and marching rays."
     tag: 3D
     mode: [webgl, three]
+
+  - id: try-mcp
+    title: Try it over MCP
+    summary: "Every plate whose computation an AI agent can call as an MCP tool: the same kernel answers here, on the #/mcp page and in Claude Code. Each card opens the plate and its tool."
+    from: served-tools

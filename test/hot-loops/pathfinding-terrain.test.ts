@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/pathfinding-terrain/plate';
-import now from '../../src/plates/pathfinding-terrain/plate';
+import now from '../../algorithms/pathfinding-terrain/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [{}, { algorithm: 'dijkstra', cell: 4 }];

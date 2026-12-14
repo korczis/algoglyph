@@ -21,7 +21,8 @@ import { lockOf, Session, STATUS_WORDS, type CapabilityCard, type CellState, typ
 import { smartForm } from './smart';
 import { drafts, dropDraft, idbCache, loadDraft, saveDraft } from './store';
 import { renderResult } from './views';
-import { cellEditor, type CellEditor } from './editor';
+import { JsonView } from '../ui/json-view';
+import { cellEditor } from './editor';
 
 const HASH = import.meta.glob<string>('../wasm/algoglyph_lab.wasm.sha256', { query: '?raw', import: 'default', eager: true });
 /** The lab module's digest: the environment every result is computed in, part of its fingerprint. */
@@ -438,7 +439,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     // the cells
     const sectionsBox = h('div', { class: 'space-y-8' });
     const outline = h('nav', { class: 'hidden xl:block sticky top-20 self-start w-56 shrink-0 text-sm', 'aria-label': 'Sections' });
-    const live: CellEditor[] = [];
+    const live: { destroy(): void }[] = [];
     const visibleNames = (id: string) => {
       const me = s.g.nodes.get(id);
       const out: { label: string; detail: string }[] = [];
@@ -505,32 +506,34 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       const readonly = !s.trusted || c.kind === 'foreign' || !!doc().foreign;
       if (c.kind === 'smart' && card) {
         let t = 0;
-        const json = cellEditor({
-          doc: c.source, lang: 'json', label: `${c.id}: request as JSON`, readonly,
+        // the request is a JSON view: Compact, Pretty or Tree, still the cell's input when it is the reader's
+        const json = new JsonView({
+          text: c.source, editable: !readonly, title: `${c.id}: request as JSON`, attrs: { 'data-cell-source': c.id },
           onChange: (text) => { clearTimeout(t); t = window.setTimeout(() => setSource(c.id, text), 400); },
-          onRun: () => { clearTimeout(t); setSource(c.id, json.view.state.doc.toString()); void s.evaluate([c.id]); },
+          onRun: () => { clearTimeout(t); setSource(c.id, json.text()); void s.evaluate([c.id]); },
         });
-        json.el.dataset.cellSource = c.id;
         live.push(json);
-        const form = smartForm(c, card, (src) => { json.set(src); clearTimeout(t); setSource(c.id, src); }, readonly);
-        editors.push(form, json.el);
+        const form = smartForm(c, card, (src) => { json.setText(src); clearTimeout(t); setSource(c.id, src); }, readonly);
+        editors.push(form, json.root);
         parts.push(h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' }, card.summary), form,
-          h('details', { class: 'mt-3' }, h('summary', { class: 'mb-2 text-sm font-medium text-gray-900 cursor-pointer dark:text-white' }, 'Request as JSON'), json.el));
+          h('details', { class: 'mt-3' }, h('summary', { class: 'mb-2 text-sm font-medium text-gray-900 cursor-pointer dark:text-white' }, 'Request as JSON'), json.root));
       } else if (c.kind === 'notebook') {
         const b = book(c.source.trim());
         parts.push(h('p', { class: 'text-sm text-gray-700 dark:text-gray-300' }, 'Runs the livebook ', b ? h('a', { href: `#/book/${b.id}`, class: 'font-medium underline text-primary-700 dark:text-primary-400' }, b.doc.title) : c.source.trim(), ' whole, in a session of its own.'));
       } else {
         let t = 0;
-        const ed = cellEditor({
-          doc: c.source, lang: c.lang === 'json' || c.kind === 'input' ? 'json' : 'rhai', label: `${c.id}: ${KIND_WORDS[c.kind]} source`, readonly,
-          names: () => visibleNames(c.id),
-          onChange: (text) => { clearTimeout(t); t = window.setTimeout(() => setSource(c.id, text), 400); },
-          onRun: () => { clearTimeout(t); setSource(c.id, ed.view.state.doc.toString()); void s.evaluate([c.id]); },
-        });
-        ed.el.dataset.cellSource = c.id;
+        const onChange = (text: string) => { clearTimeout(t); t = window.setTimeout(() => setSource(c.id, text), 400); };
+        const onRun = () => { clearTimeout(t); setSource(c.id, ed.view.state.doc.toString()); void s.evaluate([c.id]); };
+        const label = `${c.id}: ${KIND_WORDS[c.kind]} source`;
+        // a JSON cell is a JSON view (Compact, Pretty, Tree); a Rhai cell the editor with completion
+        const ed = c.lang === 'json' || c.kind === 'input'
+          ? new JsonView({ text: c.source, editable: !readonly, title: label, attrs: { 'data-cell-source': c.id }, onChange, onRun })
+          : cellEditor({ doc: c.source, lang: 'rhai', label, readonly, names: () => visibleNames(c.id), onChange, onRun });
+        const el = ed instanceof JsonView ? ed.root : ed.el;
+        el.dataset.cellSource = c.id;
         live.push(ed);
-        editors.push(ed.el);
-        parts.push(ed.el, readonly ? null : h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, 'Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read.'));
+        editors.push(el);
+        parts.push(el, readonly ? null : h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, 'Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read.'));
       }
       parts.push(reason, out, prov);
       const el = h('article', { id: `cell-${c.id}`, class: `${CARD} p-4 sm:p-5`, 'data-cell': c.id, 'data-kind': c.kind }, ...parts);
