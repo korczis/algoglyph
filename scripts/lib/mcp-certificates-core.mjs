@@ -640,6 +640,8 @@ export const UNCERTIFIED = {
   'algoglyph_filter_one-euro': { status: 'none', reason: 'a signal filter: its output is defined by the recurrence itself, so a check would re-run it' },
   'algoglyph_graph_import-csv': { status: 'none', reason: 'a parser: its answer is checked by parsing back, which the kernel tests do' },
   algoglyph_maze_generate: { status: 'none', reason: 'a seeded generator: a maze is valid (a spanning tree of the grid) but there is no unique right answer' },
+  'algoglyph_dsp_fm-receive': { status: 'none', reason: 'a simulation: a station synthesised and received; its measures (SINAD, separation, what RDS decoded) are judged by the kernel tests against the station it sent, and a check would re-run the receiver' },
+  'algoglyph_dsp_fir-design': { status: 'none', reason: 'a design by formula: the taps are the Kaiser formulas themselves and the response a sum over them, so a check would re-run it; the kernel tests hold the design to its specification' },
   algoglyph_workflow_search: { status: 'none', reason: 'lists the registry; checked against public/capabilities.json in test/webmcp.test.ts' },
   algoglyph_workflow_interpret: { status: 'none', reason: 'reads a sentence into an intent: language understanding has no certificate' },
   algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },

@@ -19,6 +19,8 @@
 //! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM, and
 //!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise).
 //! - [`abi`] (feature `dsp-abi`): the streaming C ABI, for wasm32 and for native hosts.
+//! - [`capability`] (feature `dsp-capability`): the capabilities `algoglyph.dsp.fm-receive` and
+//!   `algoglyph.dsp.fir-design`, JSON in and out, served by the runtime's registry.
 //!
 //! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
 
@@ -37,6 +39,8 @@ pub mod window;
 
 #[cfg(feature = "dsp-abi")]
 pub mod abi;
+#[cfg(feature = "dsp-capability")]
+pub mod capability;
 
 use core::ops::{Add, AddAssign, Mul, Sub};
 

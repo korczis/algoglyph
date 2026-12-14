@@ -1,6 +1,7 @@
 //! Every public interface of every capability against its one committed reference: the native
 //! outputs in crates/algoglyph-kernels/fixtures/, which test/pathfinding-compare.test.ts and
-//! algorithms/one-euro-filter/tests/one-euro-filter.test.ts also hold the wasm build to, byte for byte. Here the real binary is run as a client would run
+//! algorithms/one-euro-filter/tests/one-euro-filter.test.ts (and test/capability-host.test.ts for the radio's
+//! dsp capabilities) also hold the wasm build to, byte for byte. Here the real binary is run as a client would run
 //! it: `invoke`, a Rhai script, the HTTP host over a raw socket and the MCP server over stdio. The
 //! transport envelopes differ; the results inside them must not.
 use std::io::{BufRead, BufReader, Read, Write};
@@ -134,6 +135,47 @@ fn the_one_euro_filter_answers_the_same_from_invoke_and_rhai() {
     assert_eq!(v["filtered"], want["channels"][0]);
     assert!(v["worst_error"]["beta_zero"].as_f64() > v["worst_error"]["beta"].as_f64(), "{v}");
     assert_eq!(v["beta_follows_closer"], true);
+}
+
+/// A dsp capability's reference request and the native result every interface must give.
+fn dsp(dir: &str) -> (Value, Value) {
+    let read = |name: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(root().join("crates/algoglyph-kernels/fixtures").join(dir).join(name)).unwrap()).unwrap()
+    };
+    (read("reference.json"), read("reference.result.json")["result"].clone())
+}
+
+#[test]
+fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
+    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design")];
+    let mut lines = String::new();
+    for (k, (id, dir)) in cases.iter().enumerate() {
+        let (request, want) = dsp(dir);
+        let (code, out) = algoglyph(&["capabilities", "invoke", id, "-"], &request.to_string());
+        assert_eq!((code, serde_json::from_str::<Value>(&out).unwrap()), (0, want), "{id}");
+        let call = json!({"jsonrpc":"2.0","id":k + 1,"method":"tools/call","params":{"name":id.replace('.', "_"),"arguments":request}});
+        lines.push_str(&format!("{call}\n"));
+    }
+    // a refusal names the field at fault, on every interface the same
+    let (code, out) = algoglyph(&["capabilities", "invoke", "algoglyph.dsp.fm-receive", "-"], r#"{"rate_hz":500000}"#);
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!((code, v["error"]["reason"].as_str(), v["error"]["field"].as_str()), (1, Some("unsupported_rate"), Some("rate_hz")));
+    let (code, out) = algoglyph(&["capabilities", "mcp"], &lines);
+    assert_eq!(code, 0);
+    for (line, (id, dir)) in out.lines().zip(cases) {
+        let r: Value = serde_json::from_str(line).unwrap();
+        assert_eq!((&r["result"]["isError"], &r["result"]["structuredContent"]), (&json!(false), &dsp(dir).1), "{id}");
+    }
+    let (code, out) = algoglyph(
+        &["capabilities", "rhai", "examples/dsp/noise-against-sinad.rhai", "--input", "crates/algoglyph-kernels/fixtures/dsp-fm-receive/reference.json"],
+        "",
+    );
+    assert_eq!(code, 0, "{out}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    let (_, station) = dsp("dsp-fm-receive");
+    assert_eq!(v["sinad_db"]["clean"], station["left"]["sinad_db"]);
+    assert_eq!((&v["noise_costs_sinad"], &v["station"]), (&json!(true), &station["rds"]["ps"]));
+    assert_eq!(v["audio_filter_taps"], dsp("dsp-fir-design").1["taps"]);
 }
 
 /// The maze capability's reference request and native result, in one form.

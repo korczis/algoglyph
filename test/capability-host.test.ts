@@ -51,6 +51,13 @@ describe('capability host', () => {
     // fractions too: the filter's output equals its native output value for value
     const euro = host.call('algoglyph_filter_one-euro', example('algoglyph.filter.one-euro'));
     expect(euro.structuredContent).toEqual(native('one-euro', 'reference.result').result);
+    // and the radio's: a station received and measured, a low-pass designed, rounded to the steps
+    // their contracts name, so the wasm build reads as the native one
+    for (const [id, dir] of [['algoglyph.dsp.fm-receive', 'dsp-fm-receive'], ['algoglyph.dsp.fir-design', 'dsp-fir-design']]) {
+      const r = host.call(id.replaceAll('.', '_'), example(id));
+      expect(r.isError).toBe(false);
+      expect(r.structuredContent).toEqual(native(dir, 'reference.result').result);
+    }
   });
 
   it('gives a refusal as the native server does: isError and the error object, keys in order', () => {

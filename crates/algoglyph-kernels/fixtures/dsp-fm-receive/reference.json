@@ -1,0 +1,15 @@
+{
+  "contract_version": 1,
+  "seconds": 2,
+  "rate_hz": 400000,
+  "offset_hz": 0,
+  "stereo": true,
+  "left_hz": 1000,
+  "right_hz": 3000,
+  "deviation_hz": 40000,
+  "level_dbfs": -10,
+  "noise_dbfs": -60,
+  "tau_us": 50,
+  "seed": 7,
+  "rds": { "pi": 49374, "pty": 10, "ps": "GLYPH FM", "rt": "" }
+}

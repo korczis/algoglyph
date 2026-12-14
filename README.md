@@ -5026,7 +5026,12 @@ tool (`just capabilities list|invoke|rhai|http|mcp`), all derived from one regis
 `#/p/one-euro-filter`, whose kernel another crate can also take alone, with no dependency, and
 `algoglyph.maze.generate`, the port of [maze-rs](https://github.com/korczis/maze-rs): its four
 generators, Dijkstra distances and ASCII, JSON and PNG output, with `just maze` taking the
-original's flags and `algoglyph maze -r` serving its REST host. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
+original's flags and `algoglyph maze -r` serving its REST host. The radio's kernels (the DSP
+[waveglass](https://github.com/korczis/waveglass) receives with) are capabilities too:
+`algoglyph.dsp.fm-receive` puts a broadcast FM station on the air (tones, the stereo pilot, RDS,
+the noise of the band), receives it and answers its SINAD, stereo separation, pilot and what RDS
+decoded, and `algoglyph.dsp.fir-design` designs a Kaiser-window low-pass and measures its
+response; both are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
 **An MCP server in the page.** In a browser that offers WebMCP, the site registers every tool
