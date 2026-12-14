@@ -265,7 +265,8 @@ impl Transmitter {
         };
     }
 
-    /// Broadcast FM in stereo: the pilot, `right_hz` in the right channel, L-R on 38 kHz.
+    /// Broadcast FM in stereo: the pilot, `right_hz` in the right channel, L-R on 38 kHz. A
+    /// `right_hz` of 0 leaves the right channel silent: the left-only tone of a stereo test.
     pub fn stereo(mut self, right_hz: f64) -> Self {
         self.set_stereo(right_hz);
         self
@@ -332,7 +333,12 @@ impl Transmitter {
         let step = [self.tone[0] / self.rate, self.tone[1] / self.rate];
         let cycles = 19_000.0 / self.rate;
         for _ in 0..n {
-            let (mut l, mut r) = ((TAU * self.t[0]).sin(), (TAU * self.t[1]).sin());
+            let mut l = (TAU * self.t[0]).sin();
+            let mut r = if self.tone[1] == 0.0 {
+                0.0
+            } else {
+                (TAU * self.t[1]).sin()
+            };
             self.t[0] = (self.t[0] + step[0]).fract();
             self.t[1] = (self.t[1] + step[1]).fract();
             if self.emph > 0.0 {
@@ -515,5 +521,38 @@ mod tests {
             .fold(0.0, f64::max);
         assert!(peak <= 75_000.0 * 1.02, "{peak:.0} Hz");
         assert!(peak > 60_000.0, "{peak:.0} Hz");
+    }
+
+    #[test]
+    fn a_left_only_station_is_heard_on_the_left_in_stereo_and_on_both_in_mono() {
+        let mut iq = Vec::new();
+        Transmitter::new(400_000.0, Modulation::Wfm, 0.0, -10.0, 880.0, 20_000.0)
+            .stereo(0.0)
+            .process(400_000, &mut iq);
+        let rms = |stereo: bool| {
+            let mut rx = crate::dsp::fm::WfmReceiver::new(400_000, 0.0, PREEMPHASIS_TAU).unwrap();
+            rx.stereo_out = true;
+            let mut out = Vec::new();
+            rx.process(&iq, &mut out);
+            if !stereo {
+                // the same signal, the stereo decoder off: what a mono set hears
+                let mut rx =
+                    crate::dsp::fm::WfmReceiver::new(400_000, 0.0, PREEMPHASIS_TAU).unwrap();
+                let mut mono = Vec::new();
+                rx.process(&iq, &mut mono);
+                out = mono.iter().flat_map(|v| [*v, *v]).collect();
+            }
+            let tail = &out[out.len() / 2..];
+            let ch = |c: usize| {
+                let v: Vec<f64> = tail.iter().skip(c).step_by(2).map(|v| *v as f64).collect();
+                (v.iter().map(|x| x * x).sum::<f64>() / v.len() as f64).sqrt()
+            };
+            (ch(0), ch(1))
+        };
+        let (l, r) = rms(true);
+        assert!(l > 0.05, "left {l}");
+        assert!(20.0 * (r / l).log10() < -20.0, "right {r} of left {l}");
+        let (l, r) = rms(false);
+        assert!((l - r).abs() < 1e-9 && l > 0.02, "mono {l} {r}");
     }
 }
