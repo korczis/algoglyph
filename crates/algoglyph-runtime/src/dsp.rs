@@ -154,18 +154,4 @@ mod tests {
         let e = FirDesign.invoke(r#"{"rate_hz":48000,"pass_hz":5000,"stop_hz":4000,"atten_db":60}"#).unwrap_err();
         assert_eq!((e.code.as_str(), e.reason.as_str(), e.field.as_deref()), ("invalid_input", "invalid_band", Some("stop_hz")));
     }
-
-    #[test]
-    fn the_published_manifest_holds_both_as_the_registry_derives_them() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../public/capabilities.json");
-        let file: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-        let derived = Registry::builtin().manifest();
-        for id in [fm::CAPABILITY_ID, fd::CAPABILITY_ID] {
-            let find = |m: &Value| m["capabilities"].as_array().unwrap().iter().find(|c| c["id"] == id).cloned();
-            let ours = find(&derived).unwrap();
-            // the entry in full on a mismatch, as `just capabilities` writes it
-            let text = serde_json::to_string_pretty(&ours).unwrap();
-            assert!(find(&file) == Some(ours), "public/capabilities.json does not hold {id} as derived; run `just capabilities`:\n{text}");
-        }
-    }
 }

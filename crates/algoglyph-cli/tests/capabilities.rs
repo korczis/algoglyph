@@ -178,6 +178,25 @@ fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
     assert_eq!(v["audio_filter_taps"], dsp("dsp-fir-design").1["taps"]);
 }
 
+#[test]
+fn the_published_manifest_holds_the_radio_kernels_as_the_registry_derives_them() {
+    let dir = std::env::temp_dir().join(format!("algoglyph-manifest-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let out = dir.join("capabilities.json");
+    let (code, _) = algoglyph(&["capabilities", "export", "--out", out.to_str().unwrap()], "");
+    assert_eq!(code, 0);
+    let read = |path: PathBuf| -> Value { serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap() };
+    let (derived, file) = (read(out), read(root().join("public/capabilities.json")));
+    std::fs::remove_dir_all(dir).ok();
+    for id in ["algoglyph.dsp.fm-receive", "algoglyph.dsp.fir-design"] {
+        let find = |m: &Value| m["capabilities"].as_array().unwrap().iter().find(|c| c["id"] == id).cloned();
+        let ours = find(&derived).unwrap();
+        // the entry in full on a mismatch, as `just capabilities` writes it
+        let text = serde_json::to_string_pretty(&ours).unwrap();
+        assert!(find(&file) == Some(ours), "public/capabilities.json does not hold {id} as derived; run `just capabilities`:\n{text}");
+    }
+}
+
 /// The maze capability's reference request and native result, in one form.
 fn maze(format: &str) -> (Value, Value) {
     let read = |name: String| -> Value {
