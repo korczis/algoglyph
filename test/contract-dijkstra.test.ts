@@ -368,8 +368,10 @@ describe('the graph view, drawn from the frames only', () => {
 });
 
 describe('the views by adapter, and the registry they come from', () => {
-  it('every adapter in the registry has a view', () => {
-    for (const id of idsOf('adapter')) expect(Object.hasOwn(VIEWS, id), id).toBe(true);
+  it('every view names an adapter in the registry, and graph-events has its own', () => {
+    // An adapter with no view of its own gets the generic trace table (src/contract/views.ts).
+    const adapters = new Set(idsOf('adapter'));
+    for (const id of Object.keys(VIEWS)) expect(adapters.has(id), id).toBe(true);
     expect(viewFor('graph-events')).toBe(VIEWS['graph-events']);
   });
   it('the graph view captions a step in Step mode and counts the operations otherwise', () => {
