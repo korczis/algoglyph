@@ -206,7 +206,12 @@ pub struct Transmitter {
     phase: f64,
     bit: u64,
     level: u8,
+    emph: f64,
+    pre: [f64; 2],
 }
+
+/// The broadcast pre-emphasis a WFM [`Transmitter`] applies unless told otherwise (Europe's 50 us).
+pub const PREEMPHASIS_TAU: f64 = 50e-6;
 
 impl Transmitter {
     /// A station at `rate`: `tone_hz` modulated by `modulation`, at `deviation` Hz (FM) or depth
@@ -235,7 +240,29 @@ impl Transmitter {
             phase: 0.0,
             bit: u64::MAX,
             level: 0,
+            emph: 0.0,
+            pre: [0.0; 2],
         }
+        .with_preemphasis(if modulation == Modulation::Wfm {
+            PREEMPHASIS_TAU
+        } else {
+            0.0
+        })
+    }
+
+    fn with_preemphasis(mut self, tau: f64) -> Self {
+        self.set_preemphasis(tau);
+        self
+    }
+
+    /// Pre-emphasis with time constant `tau` seconds (0 turns it off), the exact inverse of the
+    /// receiver's de-emphasis as [`preemphasis`] is: a WFM station sends 50 us unless told.
+    pub fn set_preemphasis(&mut self, tau: f64) {
+        self.emph = if tau > 0.0 {
+            (-1.0 / (self.rate * tau)).exp()
+        } else {
+            0.0
+        };
     }
 
     /// Broadcast FM in stereo: the pilot, `right_hz` in the right channel, L-R on 38 kHz.
@@ -282,6 +309,22 @@ impl Transmitter {
         ((*s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
     }
 
+    /// How much the pre-emphasis lifts the louder of the two tones (1 without it).
+    fn emphasis_gain(&self) -> f64 {
+        if self.emph == 0.0 {
+            return 1.0;
+        }
+        let a = self.emph;
+        let tones = if self.stereo { 2 } else { 1 };
+        self.tone[..tones]
+            .iter()
+            .map(|f| {
+                let w = TAU * f / self.rate;
+                ((1.0 - a * w.cos()).powi(2) + (a * w.sin()).powi(2)).sqrt() / (1.0 - a)
+            })
+            .fold(1.0, f64::max)
+    }
+
     /// Append the next `n` samples to `out`.
     pub fn process(&mut self, n: usize, out: &mut Vec<C32>) {
         out.reserve(n);
@@ -289,10 +332,16 @@ impl Transmitter {
         let step = [self.tone[0] / self.rate, self.tone[1] / self.rate];
         let cycles = 19_000.0 / self.rate;
         for _ in 0..n {
-            let l = (TAU * self.t[0]).sin();
-            let r = (TAU * self.t[1]).sin();
+            let (mut l, mut r) = ((TAU * self.t[0]).sin(), (TAU * self.t[1]).sin());
             self.t[0] = (self.t[0] + step[0]).fract();
             self.t[1] = (self.t[1] + step[1]).fract();
+            if self.emph > 0.0 {
+                let a = self.emph;
+                let raw = [l, r];
+                l = (l - a * self.pre[0]) / (1.0 - a);
+                r = (r - a * self.pre[1]) / (1.0 - a);
+                self.pre = raw;
+            }
             let (mut re, mut im) = match self.modulation {
                 Modulation::Am => {
                     let e = self.amp * (1.0 + self.deviation * l);
@@ -302,15 +351,23 @@ impl Transmitter {
                 }
                 Modulation::Nfm | Modulation::Wfm => {
                     let mut f = self.offset;
+                    // the pilot and RDS take their share of the 75 kHz, and the audio, pre-emphasised,
+                    // gets the rest: a station's limiter, exact for tones
+                    let mut dev = self.deviation;
+                    if self.modulation == Modulation::Wfm {
+                        let pilot = if self.stereo { PILOT_LEVEL } else { 0.0 };
+                        let rds = if self.rds.is_empty() { 0.0 } else { RDS_LEVEL };
+                        dev = dev.min(full * (1.0 - pilot - rds) / self.emphasis_gain());
+                    }
                     if self.modulation == Modulation::Nfm || !self.stereo {
-                        f += self.deviation * l;
+                        f += dev * l;
                     } else {
                         // the pilot's phase is the clock: L-R on twice it, RDS on three times it
                         let (s1, c1) = (TAU * self.pilot.fract()).sin_cos();
                         let s2 = 2.0 * s1 * c1;
-                        f += self.deviation * 0.5 * (l + r)
+                        f += dev * 0.5 * (l + r)
                             + full * PILOT_LEVEL * s1
-                            + self.deviation * 0.5 * (l - r) * s2;
+                            + dev * 0.5 * (l - r) * s2;
                     }
                     if self.modulation == Modulation::Wfm && !self.rds.is_empty() {
                         let pos = self.pilot / super::rds::CYCLES_PER_BIT;
@@ -425,5 +482,38 @@ mod tests {
             let p = x.iter().map(|v| v.norm_sqr() as f64).sum::<f64>() / x.len() as f64;
             assert!((10.0 * p.log10() + 10.0).abs() < 0.01, "{m:?} {p}");
         }
+    }
+
+    #[test]
+    fn a_wfm_transmitter_and_the_receiver_are_flat_from_1_to_10_khz() {
+        let level = |hz: f64| {
+            let mut iq = Vec::new();
+            Transmitter::new(400_000.0, Modulation::Wfm, 0.0, -10.0, hz, 15_000.0)
+                .process(200_000, &mut iq);
+            let mut out = Vec::new();
+            crate::dsp::fm::WfmReceiver::new(400_000, 0.0, PREEMPHASIS_TAU)
+                .unwrap()
+                .process(&iq, &mut out);
+            let tail = &out[out.len() / 2..];
+            (tail.iter().map(|v| (*v as f64).powi(2)).sum::<f64>() / tail.len() as f64).sqrt()
+        };
+        let db = 20.0 * (level(10_000.0) / level(1_000.0)).log10();
+        assert!(db.abs() < 1.0, "10 kHz is {db:.2} dB from 1 kHz");
+    }
+
+    #[test]
+    fn full_deviation_leaves_room_for_the_pilot_and_rds() {
+        let mut iq = Vec::new();
+        Transmitter::new(400_000.0, Modulation::Wfm, 0.0, 0.0, 1_000.0, 75_000.0)
+            .stereo(1_000.0)
+            .rds(rds_bits(1, 0, "A", ""))
+            .process(40_000, &mut iq);
+        // the instantaneous frequency of the carrier, from successive phases
+        let peak = iq
+            .windows(2)
+            .map(|w| (w[1] * w[0].conj()).arg().abs() as f64 * 400_000.0 / TAU)
+            .fold(0.0, f64::max);
+        assert!(peak <= 75_000.0 * 1.02, "{peak:.0} Hz");
+        assert!(peak > 60_000.0, "{peak:.0} Hz");
     }
 }
