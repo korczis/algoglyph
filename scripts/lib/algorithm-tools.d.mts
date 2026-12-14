@@ -10,3 +10,6 @@ export function judgeFolders(folders: readonly string[], tools: Map<string, Fold
   stale: { folder: string; why: string }[];
 };
 export function overCeilings(columns: readonly string[], gaps: Record<string, readonly string[]>, ceilings: Record<string, { max: number }>): string[];
+export function toolName(id: string): string;
+export function toolTargets(c: CapabilityLike): { id: string; via: 'origin.path' | 'catalogue'; evidence: string }[];
+export function entryTools(ids: readonly string[], capabilities: readonly CapabilityLike[]): Map<string, string[]>;

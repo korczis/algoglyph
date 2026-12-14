@@ -22,7 +22,7 @@ scope:
   - algorithms/lattice-boltzmann
   - algorithms/lattice-boltzmann/README.md
   - algorithms/stable-fluids
-  - catalogue/entries/stable-fluids.md
+  - algorithms/stable-fluids/README.md
   - algorithms/brownian-walkers
   - catalogue/entries/brownian-walkers.md
   - algorithms/crystal-lattices

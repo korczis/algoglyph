@@ -27,6 +27,13 @@ jobs:
   build:
     name: Build (no gates)
     runs-on: ubuntu-latest
+    # A newer push to main supersedes an older build that has not reached its deploy: only the
+    # newest commit deploys anyway (deploys-forward), and each superseded build held two hosted
+    # jobs while the account's hosted queue starved every repository (2026-12-10). The deploy
+    # job keeps its own group, which never cancels a running deploy.
+    concurrency:
+      group: pages-fast-build
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup

@@ -13,6 +13,7 @@ interface Finding { path: string; line: number; what: string; text: string }
 const SHELL = ['src/ui/shell.ts', 'src/ui/shell-model.ts'];
 const ALLOWED: Record<string, readonly string[]> = {
   pre: SHELL,
+  json: SHELL,
   highlight: [...SHELL, 'src/ide/languages.ts'],
   markdown: ['src/ui/shell.ts', 'src/ide/markdown.ts'],
   marked: ['src/ide/markdown.ts'],
@@ -22,6 +23,7 @@ const RULES: { what: keyof typeof ALLOWED | 'library'; re: RegExp; label: string
   { what: 'pre', re: /\bh\(\s*['"]pre['"]|createElement\(\s*['"]pre['"]|<pre[\s>]/, label: 'a <pre> outside the shell' },
   { what: 'highlight', re: /\b(highlightToHtml|highlightCode)\s*\(/, label: 'code highlighted outside the shell' },
   { what: 'markdown', re: /\brenderMarkdown\s*\(/, label: 'Markdown rendered outside the shell' },
+  { what: 'json', re: /\b(codeBlock|codeBlockHtml|codeLinesHtml)\([^;]*,\s*['"]json['"]/, label: 'JSON shown as a static block, not in the JSON view' },
   { what: 'marked', re: /from\s+['"]marked['"]/, label: 'the Markdown library imported outside its renderer' },
   { what: 'library', re: /from\s+['"](highlight\.js|prismjs|shiki|markdown-it|remark|micromark|showdown|@shikijs\/[\w-]+)['"]/, label: 'a second highlighter or Markdown library' },
 ];
@@ -36,8 +38,8 @@ export const EXEMPT: { path: string; what: string; count: number; because: strin
     because: 'the static tool index page (mcp/index.html) is written at build time by Node without the bundle and runs no script; its one <pre> is the install command as text',
   },
   {
-    path: 'index.html', what: 'pre', count: 3,
-    because: 'the landing\'s install card and live demo (src/landing, owned by a parallel branch on 2026-12-09); they move to the shell when that branch lands',
+    path: 'index.html', what: 'pre', count: 1,
+    because: 'the landing\'s install card (the command `claude mcp get algoglyph` as text, read before any script runs); the live demo\'s call and answer are JSON views (src/ui/json-view.ts)',
   },
 ];
 
@@ -97,21 +99,38 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     expect(files['src/ide/markdown.ts']).toMatch(/codeBlockHtml\(/);
   });
 
+  it('shows JSON in the one JSON view on every surface (src/ui/json-view.ts)', () => {
+    const files = page();
+    const users = Object.keys(files).filter((p) => p !== 'src/ui/json-view.ts' && /\b(new JsonView|mountJsonView)\s*\(|import\('\.\/ui\/json-view'\)/.test(files[p])).sort();
+    expect(users).toEqual([
+      'src/ide/page.ts', 'src/landing/labs/mount.ts', 'src/livebook/smart.ts', 'src/livebook/view.ts', 'src/livebook/views.ts',
+      'src/main.ts', 'src/mcp-routes/page.ts', 'src/ui/shell.ts', 'src/workflow/screen.ts',
+    ]);
+    // no JSON is cut short for display any more: the views render it whole, lazily
+    for (const p of users) expect(files[p]).not.toMatch(/more characters/);
+    // the navbar's switch and the landing's panels are in the page
+    expect(files['index.html']).toMatch(/id="json-mode"[^>]*data-json-global/);
+    expect(files['index.html']).toMatch(/jsonView\(\$refs\.callJson/);
+    expect(files['index.html']).toMatch(/jsonView\(\$refs\.resultJson/);
+  });
+
   it('refuses each kind of second implementation it is meant to (negative controls)', () => {
     const planted = {
       'src/x/a.ts': "const p = h('pre', {});\nconst q = document.createElement('pre');\nel.innerHTML = '<pre>x</pre>';",
       'src/x/b.ts': "import { marked } from 'marked';\nhighlightToHtml(code, 'rust');\nrenderMarkdown(md, {});",
       'src/x/c.ts': "import hljs from 'highlight.js';\n// a comment naming h('pre') is not one",
+      'src/x/d.ts': "box.append(codeBlock(JSON.stringify(v, null, 2), 'json', { label: 'value' }));\ncodeBlock(text, 'rust');",
       'src/ui/shell.ts': "const ok = h('pre', {});",
-      'index.html': '<pre>1</pre>\n<pre>2</pre>\n<pre>3</pre>\n<pre>4</pre>\n<!-- <pre> in a comment -->',
+      'index.html': '<pre>1</pre>\n<pre>2</pre>\n<!-- <pre> in a comment -->',
     };
     const bad = refused(scan(planted));
     expect(bad.map((f) => `${f.path}:${f.line}:${f.what}`)).toEqual([
       'src/x/a.ts:1:pre', 'src/x/a.ts:2:pre', 'src/x/a.ts:3:pre',
       'src/x/b.ts:1:marked', 'src/x/b.ts:2:highlight', 'src/x/b.ts:3:markdown',
       'src/x/c.ts:1:library',
-      // the exemption covers three; a fourth makes all four count
-      'index.html:1:pre', 'index.html:2:pre', 'index.html:3:pre', 'index.html:4:pre',
+      'src/x/d.ts:1:json',
+      // the exemption covers one; a second makes both count
+      'index.html:1:pre', 'index.html:2:pre',
     ]);
   });
 });

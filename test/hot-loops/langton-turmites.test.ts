@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/langton-turmites/plate';
-import now from '../../src/plates/langton-turmites/plate';
+import now from '../../algorithms/langton-turmites/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [{}, { ants: 8, cell: 2, speed: 4000, fade: 0.8 }];

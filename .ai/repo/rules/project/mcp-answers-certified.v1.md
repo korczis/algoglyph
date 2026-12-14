@@ -30,7 +30,9 @@ show the checker itself works. The owner asked that it be enforced in the reposi
   the ones the home page shows, and `certified.json` publishes the others with `lab: null`.
 - Each entry has `gen(seed)`, `certify(req, answer)`, `predict(req, answer)` and
   `mutants(answer, req)`. The checker cites its theorem in a comment and imports nothing from
-  algoglyph.
+  algoglyph. The test sends 300 seeded requests per tool; a tool whose own answer is slow may
+  declare `seeds` (at least 100, below 300) with its `seedsReason`, which the test refuses without
+  (`algoglyph_poisson-grid`: 100, a Rhai-served solve takes about 45 ms a call).
 - Every other served tool is in `UNCERTIFIED` with a decision. A `candidate` has a certificate a
   short checker can verify and names it; it joins `CERTIFIED` in the change that next touches its
   kernel, or sooner. A tool marked `none` says why its answers cannot be certified. A new tool is
