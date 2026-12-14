@@ -139,3 +139,49 @@ The same depth-first search with low points: thick edges are the tree, edges in 
 On the random sparse input many vertices hang by a single edge, and each such edge is a bridge; on the geometric input every vertex is joined to its three nearest, so none hangs by one edge, and a bridge there, in the runs that have one, is the only link between two clusters. On the small-world ring there are usually none, because every edge lies on some cycle around the ring.
 
 Each bridge is repainted from the tree to the bridge state when the search ends, so the tree row counts the tree edges that are not bridges; the DFS tree edges row is the whole forest, one edge fewer than vertices in each component.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `edges` | json | [[0, 1], [1, 2], [2, 0], [2, 3], … 9 items] | at most 600 items |
+| `start` | integer | 0 | 0 to 299 |
+| `vertices` | integer | 10 | 1 to 300 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `bridge` | [false, false, false, true, … 9 items] |
+| `bridges` | [3, 7, 8] |
+| `count` | 3 |
+| `roots` | 3 |
+| `scans` | 11 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `count`, `roots`, `scans`
+- a chart of `bridges`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.bridges) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/bridges) |
+| CLI | `echo '{"edges":[[0,1],[1,2],[2,0],[2,3],[3,4],[4,5],[5,3],[5,6],[7,8]],"start":0,"vertices":10}' \| just capabilities invoke algoglyph.bridges -` |
+| Rhai | `bridges(#{ … })` or `invoke("algoglyph.bridges", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.bridges/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_bridges` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

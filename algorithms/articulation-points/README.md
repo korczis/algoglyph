@@ -164,3 +164,52 @@ The vertices whose removal disconnects the graph, and the blocks they separate.
 Thick edges form the DFS tree and edges in the frontier colour are back edges. When the search ends, the articulation points are filled with the foreground colour and ringed. A vertex is one exactly when some child’s subtree has no back edge climbing above it, which is why the joints of a chain and the only link to a pendant cluster light up. Lying on a cycle does not spare a vertex: one where a cycle meets a branch or another cycle is still the only way between them, and lights up too.
 
 The readouts give the number of articulation points and of biconnected blocks: the pieces that stay connected when any single vertex is removed, which share at most one vertex with each other, always an articulation point.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `edges` | json | [[0, 1], [1, 2], [2, 0], [2, 3], … 9 items] | at most 600 items |
+| `start` | integer | 0 | 0 to 299 |
+| `vertices` | integer | 10 | 1 to 300 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `block` | [3, 3, 3, 2, … 9 items] |
+| `blocks` | 5 |
+| `count` | 3 |
+| `cut` | [false, false, true, true, … 10 items] |
+| `on_cycle` | 3 |
+| `points` | [2, 3, 5] |
+| `scans` | 11 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `blocks`, `count`, `on_cycle`, `scans`
+- a chart of `block`
+- a chart of `points`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.articulation-points) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/articulation-points) |
+| CLI | `echo '{"edges":[[0,1],[1,2],[2,0],[2,3],[3,4],[4,5],[5,3],[5,6],[7,8]],"start":0,"vertices":10}' \| just capabilities invoke algoglyph.articulation-points -` |
+| Rhai | `articulation_points(#{ … })` or `invoke("algoglyph.articulation-points", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.articulation-points/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_articulation-points` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

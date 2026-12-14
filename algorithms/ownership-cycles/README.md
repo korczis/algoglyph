@@ -12,6 +12,7 @@ tags:
   - dfs colouring
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(V + E)"
+interaction: "On the ownership input the Cross-holdings slider sets how many companies hold a stake in one of their owners (none at 0, an acyclic input); the input select changes the graph, or load your own holdings."
 related:
   - tarjan-scc
   - topological-sort
@@ -141,3 +142,51 @@ White, grey and black vertices: a grey vertex met again closes a cycle of compan
 Ringed vertices are grey (on the DFS stack), filled ones black (finished). When an edge reaches a grey vertex, the cycle it closes is read off the stack and drawn in the foreground colour, and at the end every vertex on a found cycle is marked. The ownership input plants cross-holdings, a company holding a stake in one of its own indirect owners, so cycles appear; the layered DAG input has none and the verdict reads acyclic, as does the ownership input with its cross-holdings control at 0.
 
 DFS reports one cycle per back edge, not every cycle of the graph: cycles that overlap can hide behind one report. The strong components group every company that lies on any cycle with all the others it is entangled with.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `edges` | json | [[0, 1], [1, 2], [2, 3], [3, 1], … 10 items] | at most 2400 items |
+| `vertices` | integer | 8 | 1 to 240 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `acyclic` | false |
+| `count` | 2 |
+| `cycles` | [[1, 2, 3], [4, 5, 6]] |
+| `edges` | [[1, 2, 3], [5, 6, 7]] |
+| `on_cycle` | [1, 2, 3, 4, 5, 6] |
+| `scans` | 10 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `acyclic`, `count`, `scans`
+- a grid of `cycles`
+- a grid of `edges`
+- a chart of `on_cycle`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.ownership-cycles) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/ownership-cycles) |
+| CLI | `echo '{"edges":[[0,1],[1,2],[2,3],[3,1],[2,4],[4,5],[5,6],[6,4],[6,7],[0,7]],"vertices":8}' \| just capabilities invoke algoglyph.ownership-cycles -` |
+| Rhai | `ownership_cycles(#{ … })` or `invoke("algoglyph.ownership-cycles", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.ownership-cycles/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_ownership-cycles` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

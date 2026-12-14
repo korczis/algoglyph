@@ -11,6 +11,7 @@ tags:
   - components
   - dfs
 complexity: "O(V + E)"
+interaction: "The Edges per vertex slider thins or thickens the graph, which splits or merges its pieces; the input select changes the graph, or load your own edges."
 related:
   - kosaraju-scc
 schema: algoglyph.entry/v2
@@ -143,3 +144,49 @@ claims:
 Label every vertex with the component a search from it reaches.
 
 Each search labels one component with a colour of its own; hollow vertices are not reached yet and ringed ones wait on the stack. The Separate islands input has several components by construction; the random sparse input usually has one large component and a few small ones; the geometric and grid inputs are connected. The Edges per vertex control sets how dense the random input is: at its low end most vertices touch no edge and stand alone, at its high end all but a few vertices join one component.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `edges` | json | [[0, 1], [1, 2], [2, 0], [2, 3], … 9 items] | at most 4000 items |
+| `vertices` | integer | 10 | 1 to 400 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `comp` | [0, 0, 0, 0, … 10 items] |
+| `count` | 3 |
+| `largest` | 7 |
+| `scans` | 18 |
+| `sizes` | [7, 2, 1] |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `count`, `largest`, `scans`
+- a chart of `comp`
+- a chart of `sizes`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.connected-components) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/connected-components) |
+| CLI | `echo '{"edges":[[0,1],[1,2],[2,0],[2,3],[3,4],[4,5],[5,3],[5,6],[7,8]],"vertices":10}' \| just capabilities invoke algoglyph.connected-components -` |
+| Rhai | `connected_components(#{ … })` or `invoke("algoglyph.connected-components", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.connected-components/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_connected-components` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

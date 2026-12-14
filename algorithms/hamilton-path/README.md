@@ -12,6 +12,7 @@ tags:
   - np-complete
   - paths
 complexity: "exponential in the worst case; the problem is NP-complete"
+interaction: "The Prune dead branches toggle switches the search between its pruned and its plain form; the input select changes the graph, or load your own edges."
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate
@@ -168,3 +169,50 @@ A path through every vertex once, found by exhaustive search with backtracking.
 Ringed vertices form the path being tried, joined by thick edges; every retreat clears the last vertex. Neighbours with the fewest free neighbours are tried first, a path is abandoned as soon as its end can no longer reach every remaining vertex, and the first complete path is drawn in the foreground colour.
 
 A rectangular grid always has one (row by row, like a snake). A vertex of degree one can only be an end, so three of them rule a path out at once. Switch the pruning off to watch the plain search try every start and every branch instead. Neither pruning cuts a branch that could succeed, so the answer is the same either way; only the work changes, and not always downwards: on the grid the plain search runs straight along the snake, while the pruned one runs a reachability search at every step. Raise the vertex count on the geometric input and watch the discoveries and events grow far faster than the graph; a run that reaches the event cap stops and says so.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `edges` | json | [[0, 1], [0, 4], [1, 2], [1, 5], … 24 items] | at most 700 items |
+| `max_steps` | integer | 200000 | 1 to 2000000 |
+| `prune` | boolean | true |  |
+| `vertices` | integer | 16 | 1 to 36 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `edges` | [0, 2, 4, 6, … 15 items] |
+| `path` | [0, 1, 2, 3, … 16 items] |
+| `status` | "found" |
+| `steps` | 15 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `status`, `steps`
+- a chart of `edges`
+- a chart of `path`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.hamilton-path) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/hamilton-path) |
+| CLI | `echo '{"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[13,14],[14,15]],"max_steps":200000,"prune":true,"vertices":16}' \| just capabilities invoke algoglyph.hamilton-path -` |
+| Rhai | `hamilton_path(#{ … })` or `invoke("algoglyph.hamilton-path", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.hamilton-path/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_hamilton-path` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

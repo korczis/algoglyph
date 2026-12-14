@@ -123,3 +123,53 @@ Go as deep as possible, back up only when stuck; the tree edges and back edges i
 Ringed vertices are on the stack (grey in the textbook colouring), filled ones are finished. Thick edges form the DFS tree; edges in the frontier colour are back edges, each from a vertex to an ancestor still on the stack, and every one of them closes a cycle.
 
 The search starts at the circled source and then restarts from the lowest-numbered vertex not yet visited, so a disconnected or directed input gives a forest; the readouts count its trees and back edges. Compare the chart with breadth-first search on the grid: here the stack grows into long snakes before it unwinds.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `directed` | boolean | true |  |
+| `edges` | json | [[0, 1], [0, 2], [1, 3], [3, 0], … 10 items] | at most 3000 items |
+| `start` | integer | 0 | 0 to 299 |
+| `vertices` | integer | 8 | 1 to 300 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `back` | 2 |
+| `parent` | [-1, 0, 0, 1, … 8 items] |
+| `post` | [6, 4, 5, 3, … 8 items] |
+| `pre` | [0, 1, 6, 2, … 8 items] |
+| `scans` | 10 |
+| `trees` | 2 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `back`, `scans`, `trees`
+- a chart of `parent`
+- a chart of `post`
+- a chart of `pre`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.depth-first-search) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/depth-first-search) |
+| CLI | `echo '{"directed":true,"edges":[[0,1],[0,2],[1,3],[3,0],[2,3],[3,4],[4,5],[5,6],[6,4],[7,5]],"start":0,"vertices":8}' \| just capabilities invoke algoglyph.depth-first-search -` |
+| Rhai | `depth_first_search(#{ … })` or `invoke("algoglyph.depth-first-search", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.depth-first-search/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_depth-first-search` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

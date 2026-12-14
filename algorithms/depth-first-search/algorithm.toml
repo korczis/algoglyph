@@ -11,8 +11,8 @@ taxonomy = "graphs/search"
 [parts]
 readme = true
 manifest = true
-rhai = false
-lean = false
+rhai = true
+lean = true
 cases = false
 contract = false
 case_theorems = false
@@ -24,4 +24,62 @@ benches = false
 
 [flow]
 block = false
-reason = "no capability computes it"
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.depth-first-search"
+tool = "algoglyph_depth-first-search"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/depth-first-search/algorithm.rhai"
+digest = "sha256:4d6a9f91b5dbaf180bacf2f5995656743e627dfe1775e5035b56a185bf06bbdb"
+contract_digest = "sha256:87bd40412a23198f8262c57f6d1f52d7795eeca55eb8b5518ffabd3229c49088"
+check = true
+
+[[capability.params]]
+default = true
+label = "Directed"
+path = "directed"
+type = "boolean"
+
+[[capability.params]]
+default = [[0, 1], [0, 2], [1, 3], [3, 0], [2, 3], [3, 4], [4, 5], [5, 6], [6, 4], [7, 5]]
+help = "edges [from, to]; both ways when not directed"
+label = "Edges"
+max_items = 3000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "the vertex the first tree grows from"
+label = "Start"
+max = 299
+min = 0
+path = "start"
+type = "integer"
+
+[[capability.params]]
+default = 8
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 300
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["back", "scans", "trees"]
+kind = "readouts"
+
+[[capability.views]]
+key = "parent"
+kind = "chart"
+
+[[capability.views]]
+key = "post"
+kind = "chart"
+
+[[capability.views]]
+key = "pre"
+kind = "chart"

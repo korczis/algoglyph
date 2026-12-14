@@ -247,7 +247,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 63,
+     "n": 70,
      "d": 1,
      "evidence": [
       "README.md",
@@ -296,6 +296,84 @@
      "n": 0,
      "d": 65536,
      "evidence": []
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.articulation-points",
+   "kind": "capability",
+   "title": "Articulation points",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "test/controls-edges-per-vertex.test.ts",
+      "test/rhai-graphs-batch-01.test.ts",
+      "test/support/connectivity-oracles.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/articulation-points/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/articulation-points/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/articulation-points/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 10053,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
     },
     "mcp-tool": {
      "ok": null,
@@ -783,7 +861,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "README.md",
@@ -833,7 +911,86 @@
     },
     "perf": {
      "ok": true,
-     "n": 5679,
+     "n": 5678,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.bridges",
+   "kind": "capability",
+   "title": "Bridges",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 11,
+     "d": 1,
+     "evidence": [
+      "test/controls-edges-per-vertex.test.ts",
+      "test/flow-cli.test.ts",
+      "test/kernels-graph.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/articulation-points/README.md",
+      "algorithms/bridges/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/bridges/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/bridges/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7371,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -1151,6 +1308,84 @@
    }
   },
   {
+   "id": "algoglyph.connected-components",
+   "kind": "capability",
+   "title": "Connected components",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "test/controls-edges-per-vertex.test.ts",
+      "test/relations.test.ts",
+      "test/rhai-graphs-batch-01.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/connected-components/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/connected-components/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/connected-components/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5628,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.counting-sort",
    "kind": "capability",
    "title": "Key-indexed counting",
@@ -1295,6 +1530,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.depth-first-search",
+   "kind": "capability",
+   "title": "Depth-first search",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/rhai-graphs-batch-01.test.ts",
+      "test/u-graph/depth-first-search.test.ts",
+      "algorithms/depth-first-search/tests/depth-first-search-readouts.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 10,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/articulation-points/README.md",
+      "algorithms/breadth-first-search/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/depth-first-search/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/depth-first-search/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8130,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
      ]
     },
     "mcp-tool": {
@@ -1536,6 +1850,84 @@
    }
   },
   {
+   "id": "algoglyph.euler-tour",
+   "kind": "capability",
+   "title": "Euler tour",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "test/controls-critical-path.test.ts",
+      "test/rhai-graphs-batch-01.test.ts",
+      "test/support/connectivity-oracles.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/euler-tour/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/euler-tour/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/euler-tour/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7738,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.exchange-sort",
    "kind": "capability",
    "title": "Exchange sort",
@@ -1756,6 +2148,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.hamilton-path",
+   "kind": "capability",
+   "title": "Hamilton path",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "test/controls-critical-path.test.ts",
+      "test/controls-hamilton-path.test.ts",
+      "test/rhai-graphs-batch-01.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/euler-tour/README.md",
+      "algorithms/hamilton-path/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/hamilton-path/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/hamilton-path/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 10301,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
      ]
     },
     "mcp-tool": {
@@ -2369,6 +2840,84 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.ownership-cycles",
+   "kind": "capability",
+   "title": "Ownership cycles",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/controls-cross-holdings.test.ts",
+      "test/rhai-graphs-batch-01.test.ts",
+      "test/support/connectivity-oracles.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/ownership-cycles/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/ownership-cycles/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/ownership-cycles/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7408,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
      ]
     },
     "mcp-tool": {
@@ -3156,12 +3705,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 3,
+     "n": 5,
      "d": 1,
      "evidence": [
       "README.md",
       "algorithms/action-plan/README.md",
-      "algorithms/topological-sort/README.md"
+      "algorithms/depth-first-search/README.md"
      ]
     },
     "route": {
@@ -3299,17 +3848,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 164,
+     "n": 165,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
-      "test/articulation-points-claims.test.ts",
-      "test/articulation-points-readouts.test.ts"
+      "test/brandes-betweenness-claims.test.ts",
+      "test/brandes-betweenness-readouts.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 37,
+     "n": 44,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3445,7 +3994,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 136,
+     "n": 137,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3455,7 +4004,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 46,
+     "n": 47,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3518,7 +4067,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 595,
+     "n": 596,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3528,7 +4077,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 120,
+     "n": 127,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3814,7 +4363,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 36,
+     "n": 37,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
@@ -3893,17 +4442,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 179,
+     "n": 180,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
       "test/algo-nullable-flow.test.ts",
-      "test/articulation-points-readouts.test.ts"
+      "test/brandes-betweenness-claims.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 57,
+     "n": 64,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3969,14 +4518,14 @@
      "n": 313,
      "d": 1,
      "evidence": [
-      "test/articulation-points-claims.test.ts",
       "test/barneshut.test.ts",
-      "test/brandes-betweenness-claims.test.ts"
+      "test/brandes-betweenness-claims.test.ts",
+      "test/budget-isolation.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 82,
+     "n": 84,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5586,6 +6135,54 @@
    }
   },
   {
+   "id": "algorithms/articulation-points",
+   "kind": "algorithm",
+   "title": "Articulation points and biconnected components",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/articulation-points/algorithm.rhai"
+     ],
+     "note": "algoglyph.articulation-points"
+    }
+   }
+  },
+  {
    "id": "algorithms/atmospheric-electricity",
    "kind": "algorithm",
    "title": "The Fair-Weather Field and the Global Circuit",
@@ -6114,6 +6711,54 @@
    }
   },
   {
+   "id": "algorithms/bridges",
+   "kind": "algorithm",
+   "title": "Bridges",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/bridges/algorithm.rhai"
+     ],
+     "note": "algoglyph.bridges"
+    }
+   }
+  },
+  {
    "id": "algorithms/bubble-sort",
    "kind": "algorithm",
    "title": "Bubble sort",
@@ -6546,6 +7191,54 @@
    }
   },
   {
+   "id": "algorithms/connected-components",
+   "kind": "algorithm",
+   "title": "Connected components",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/connected-components/algorithm.rhai"
+     ],
+     "note": "algoglyph.connected-components"
+    }
+   }
+  },
+  {
    "id": "algorithms/constrained-motion",
    "kind": "algorithm",
    "title": "Constrained Motion",
@@ -6834,6 +7527,54 @@
    }
   },
   {
+   "id": "algorithms/depth-first-search",
+   "kind": "algorithm",
+   "title": "Depth-first search",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/depth-first-search/algorithm.rhai"
+     ],
+     "note": "algoglyph.depth-first-search"
+    }
+   }
+  },
+  {
    "id": "algorithms/double-selection-sort",
    "kind": "algorithm",
    "title": "Double selection sort",
@@ -7022,6 +7763,54 @@
       "algorithms/euclid-gcd/algorithm.rhai"
      ],
      "note": "algoglyph.euclid-gcd"
+    }
+   }
+  },
+  {
+   "id": "algorithms/euler-tour",
+   "kind": "algorithm",
+   "title": "Euler tour",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/euler-tour/algorithm.rhai"
+     ],
+     "note": "algoglyph.euler-tour"
     }
    }
   },
@@ -7310,6 +8099,54 @@
       "algorithms/gnome-sort/algorithm.rhai"
      ],
      "note": "algoglyph.gnome-sort"
+    }
+   }
+  },
+  {
+   "id": "algorithms/hamilton-path",
+   "kind": "algorithm",
+   "title": "Hamilton path by backtracking",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/hamilton-path/algorithm.rhai"
+     ],
+     "note": "algoglyph.hamilton-path"
     }
    }
   },
@@ -8510,6 +9347,54 @@
       "algorithms/one-euro-filter/README.md"
      ],
      "note": "algoglyph.filter.one-euro"
+    }
+   }
+  },
+  {
+   "id": "algorithms/ownership-cycles",
+   "kind": "algorithm",
+   "title": "Circular ownership by DFS colouring",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/ownership-cycles/algorithm.rhai"
+     ],
+     "note": "algoglyph.ownership-cycles"
     }
    }
   },
@@ -10686,14 +11571,14 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 73,
-  "docs": 73,
-  "route": 73,
-  "ui": 73,
-  "mcp": 73,
-  "api": 73,
-  "landing": 73,
-  "perf": 73,
-  "mcp-tool": 109
+  "tests": 80,
+  "docs": 80,
+  "route": 80,
+  "ui": 80,
+  "mcp": 80,
+  "api": 80,
+  "landing": 80,
+  "perf": 80,
+  "mcp-tool": 116
  }
 }

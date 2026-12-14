@@ -106,3 +106,52 @@ A walk that uses every edge exactly once, built by splicing cycles.
 The input is a connected graph whose degrees are all even (the odd vertices of a nearest-neighbour graph are paired by an extra edge, or through a new midpoint vertex when they are already neighbours), which is exactly when a closed Euler tour exists. The midpoints are why the Graph readout can show more vertices than the control asks for.
 
 Thick edges in the tree colour have been walked but not yet emitted; edges in the foreground colour are in the tour. The walk can only get stuck where its current cycle began; it then backs up, emitting vertices, and wherever a vertex still has unused edges a new cycle is walked and spliced in.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `edges` | json | [[0, 1], [1, 2], [2, 0], [2, 3], … 9 items] | at most 2000 items |
+| `start` | integer | 0 | 0 to 199 |
+| `vertices` | integer | 7 | 1 to 200 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `closed` | true |
+| `covers` | true |
+| `edges` | [0, 1, 3, 4, … 9 items] |
+| `odd` | 0 |
+| `scans` | 18 |
+| `tour` | [0, 1, 2, 3, … 10 items] |
+| `trail` | true |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `closed`, `covers`, `odd`, `scans`, `trail`
+- a chart of `edges`
+- a chart of `tour`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.euler-tour) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/euler-tour) |
+| CLI | `echo '{"edges":[[0,1],[1,2],[2,0],[2,3],[3,4],[4,2],[4,5],[5,6],[6,4]],"start":0,"vertices":7}' \| just capabilities invoke algoglyph.euler-tour -` |
+| Rhai | `euler_tour(#{ … })` or `invoke("algoglyph.euler-tour", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.euler-tour/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_euler-tour` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->
