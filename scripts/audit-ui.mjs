@@ -61,7 +61,8 @@
 // built from, never from a list kept here.
 //
 //   node scripts/audit-ui.mjs [--dist dist | --url <site>] [--screenshots <dir>] [--previews <dir>]
-//                             [--only data,plates,...] [--shard k/n] [--ide-sample id,id]
+//                             [--only data,plates,... | --skip doctrine,...] [--shard k/n]
+//                             [--ide-sample id,id]
 //
 // --url judges a deployed site instead of --dist (e.g. --url https://korczis.github.io/algoglyph/
 // --only flow after a deploy); the offline section needs --dist, since it stops its own server.
@@ -108,14 +109,20 @@ const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
 // --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,json: run those
-// sections alone (each still in both themes and both widths). The default runs every section; CI and
-// verify never pass it.
+// sections alone (each still in both themes and both widths). The default runs every section; verify
+// never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
 const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'json'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
-for (const s of ONLY) {
-  if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
+// --skip doctrine,...: every section but those. CI runs the doctrine pass as its own sharded job, so
+// the browser job skips it (together the two judge what one run judges).
+const SKIP = opt('--skip', '').split(',').filter(Boolean);
+for (const [flag, list] of [['--only', ONLY], ['--skip', SKIP]]) {
+  for (const s of list) {
+    if (!SECTIONS.includes(s)) { console.error(`audit-ui: ${flag} ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
+  }
 }
-const section = (s) => ONLY.length === 0 || ONLY.includes(s);
+if (ONLY.length && SKIP.length) { console.error('audit-ui: --only and --skip together: pass one'); process.exit(2); }
+const section = (s) => (ONLY.length === 0 || ONLY.includes(s)) && !SKIP.includes(s);
 // --shard k/n: the k-th of n parts, so CI can run the gate as n jobs side by side. Plates, wings,
 // data pages and labs are dealt round-robin (each part gets every n-th), the wing pages by their
 // cards (the thumbnails each proves), heaviest first to the lightest part; the collection, the planned page and the figure pages run in part 1 alone. The n parts

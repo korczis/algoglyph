@@ -164,14 +164,26 @@ async function judgeRoute({ context, base, label, page, fail, axe, route, exempt
   }
 }
 
-/** The doctrine pass over every derived route, in the context's theme and width. */
+/** One route, bounded: a route that never settles is a finding with its name, not a job cut at its
+ *  timeout with nothing said (run 49331155662: shards 2-4 sat silent in this pass for 88 min). */
+const judgeBounded = (o) => Promise.race([
+  judgeRoute(o),
+  new Promise((done) => setTimeout(() => done(`no verdict within ${config.route_timeout_ms} ms`), config.route_timeout_ms).unref?.()),
+]);
+
+/** The doctrine pass over every derived route, in the context's theme and width. Each route's time is
+ *  logged, so a slow route is named in the job log. */
 export async function auditDoctrine({ context, base, label, page, fail, axe, log, routes, share }) {
   const exempted = new Map();
-  for (const route of share(routes)) {
-    let got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
+  const mine = share(routes);
+  log(`${label}: doctrine pass over ${mine.length} of ${routes.length} route(s)`);
+  for (const route of mine) {
+    const t0 = Date.now();
+    let got = await judgeBounded({ context, base, label, page, fail, axe, route, exempted });
     // a crashed or closed page is the browser's, not the site's: once more, then it is a finding
-    if (got !== true && /crash|closed|Target/i.test(got)) got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
+    if (got !== true && /crash|closed|Target/i.test(got)) got = await judgeBounded({ context, base, label, page, fail, axe, route, exempted });
     if (got !== true) fail(`${label} ${route}`, `doctrine pass did not finish: ${got.split('\n')[0]}`);
+    log(`${label} doctrine ${route}: ${Date.now() - t0} ms`);
   }
   for (const [k, because] of exempted) log(`${label}: doctrine exemption ${k} (${because})`);
 }
