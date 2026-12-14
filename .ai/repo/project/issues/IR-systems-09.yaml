@@ -14,7 +14,7 @@ scope:
   - algorithms/bin-packing
   - algorithms/bin-packing/README.md
   - algorithms/hash-avalanche
-  - catalogue/entries/hash-avalanche.md
+  - algorithms/hash-avalanche/README.md
   - algorithms/critical-path
   - catalogue/entries/critical-path.md
   - algorithms/kahn-waves

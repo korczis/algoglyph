@@ -9,8 +9,9 @@ import { h } from '../../core/dom';
 import { entry } from '../../core/catalogue';
 import type { Theme } from '../../core/plate';
 import { siteBase } from '../../mcp/card';
-import { controlled, post, pretty, ranLocally } from '../../mcp-routes/client';
+import { controlled, post, ranLocally } from '../../mcp-routes/client';
 import { toolFile } from '../../mcp-routes/routes';
+import { JsonView } from '../../ui/json-view';
 import { mountShell, type Shell } from '../../ui/shell';
 import { workerHost } from '../../webmcp/index';
 import { RESTS_ON, SEEDS, toolEvidence } from '../../../scripts/lib/certified-labs.mjs';
@@ -284,8 +285,8 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
       r.result.structuredContent = e.answer;
       response = JSON.stringify(r);
     }
-    shell.setFile('request', pretty(last.request));
-    shell.setFile('response', pretty(response));
+    shell.setFile('request', last.request);
+    shell.setFile('response', response);
   }
 
   function draw(e: Evaluation): void {
@@ -303,8 +304,10 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
           : e.verdict!.ok ? `${l.tool}'s answer passes its certificate${e.forged ? '' : ', and the kernel\'s own strategy predicts it'}`
             : `the certificate refuses the forged answer (${e.forged?.name ?? 'an answer that is not the kernel\'s'}): ${e.verdict!.reasons.join('; ')}`));
     // the graph and the tables
-    facts.replaceChildren(...(view?.facts ?? [['request', JSON.stringify(e.request).slice(0, 160)]] as [string, string][]).flatMap(([k, v]) => [
-      h('div', { class: 'min-w-0' }, h('dt', { class: 'text-xs font-medium text-gray-500 dark:text-gray-400' }, k), h('dd', { class: 'font-mono text-sm break-all text-gray-900 dark:text-white', 'data-lab-fact': k }, v))]));
+    const fact = (k: string, v: Node | string, wide = false) => h('div', { class: `min-w-0 ${wide ? 'col-span-full' : ''}` },
+      h('dt', { class: 'text-xs font-medium text-gray-500 dark:text-gray-400' }, k), h('dd', { class: 'font-mono text-sm break-all text-gray-900 dark:text-white', 'data-lab-fact': k }, v));
+    // a refused input has no facts: the request itself, whole, in the JSON view
+    facts.replaceChildren(...(view ? view.facts.map(([k, v]) => fact(k, v)) : [fact('request', new JsonView({ value: e.request, title: 'The refused request', maxHeight: '12rem' }).root, true)]));
     tables.replaceChildren(...(view?.tables ?? []).map((t) => h('div', { class: 'overflow-x-auto', 'data-lab-table': '' },
       h('table', { class: 'w-full text-sm text-left text-gray-700 dark:text-gray-300' },
         h('caption', { class: 'mb-1 text-left text-xs text-gray-600 dark:text-gray-300' }, t.caption),
@@ -334,7 +337,8 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
       if (mine !== token) return;
     }
     const e = await evaluate(lab(), state, call);
-    if (mine !== token) return;
+    // a reader who left while the call ran: nothing is drawn into the unmounted lab
+    if (mine !== token || alive.signal.aborted) return;
     current = e;
     paint();
     wire(e);

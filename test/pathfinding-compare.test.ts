@@ -16,7 +16,7 @@ import { outcome, QUESTIONS } from '../src/plates/pathfinding-compare/explain';
 import plate, { contrast, headerScale, legible, STACK_BELOW } from '../src/plates/pathfinding-compare/plate';
 import { FRONTIER, PROCESSED, Replay } from '../src/plates/pathfinding-compare/replay';
 import { HEIGHT, request, START, WIDTH, type Cell, type CompareRequest } from '../src/plates/pathfinding-compare/scenario';
-import { Search } from '../src/plates/pathfinding-terrain/search';
+import { Search } from '../algorithms/pathfinding-terrain/plate/search';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { CAPABILITIES_SCHEMA, checkCapabilities, loadCatalogue, readCapabilities } from '../scripts/lib/catalogue.mjs';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';

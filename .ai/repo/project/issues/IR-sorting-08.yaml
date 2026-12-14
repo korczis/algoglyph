@@ -20,13 +20,13 @@ scope:
   - algorithms/bozosort
   - catalogue/entries/bozosort.md
   - algorithms/miracle-sort
-  - catalogue/entries/miracle-sort.md
+  - algorithms/miracle-sort/README.md
   - algorithms/slowsort
   - catalogue/entries/slowsort.md
   - algorithms/stalin-sort
   - catalogue/entries/stalin-sort.md
   - algorithms/stooge-sort
-  - catalogue/entries/stooge-sort.md
+  - algorithms/stooge-sort/README.md
   - algorithms/worstsort
   - catalogue/entries/worstsort.md
 depends_on: []
