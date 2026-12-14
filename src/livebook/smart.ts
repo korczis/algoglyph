@@ -4,6 +4,8 @@
 // not as a control. Every change rewrites the cell's request (its JSON source) canonically, so
 // the document stays the one truth and the form only a view of it.
 import { h, INPUT, LABEL } from '../core/dom';
+import { parseJson } from '../ui/json-model';
+import { JsonView } from '../ui/json-view';
 import { pretty, type Cell } from './format';
 import { at, setAt, type CapabilityCard, type Param } from './session';
 
@@ -13,7 +15,7 @@ export const boundBy = (cell: Cell, path: string): string | undefined => {
   return undefined;
 };
 
-function control(p: Param, value: unknown, id: string, write: (v: unknown) => void, fail: (m: string) => void): HTMLElement {
+function control(p: Param, value: unknown, id: string, write: (v: unknown) => void, fail: (m: string) => void, readonly = false): HTMLElement {
   const common = { id, 'data-param': p.path };
   if (p.type === 'boolean') {
     const c = h('input', { ...common, type: 'checkbox', class: 'w-4 h-4 rounded text-primary-600 border-gray-300 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600', checked: value === true }) as HTMLInputElement;
@@ -46,11 +48,14 @@ function control(p: Param, value: unknown, id: string, write: (v: unknown) => vo
     return h('div', { id, class: 'grid grid-cols-2 gap-2', role: 'group' }, ...xs);
   }
   if (p.type === 'json') {
-    const t = h('textarea', { ...common, rows: 3, spellcheck: 'false', class: `${INPUT} font-mono` }, value === undefined ? '' : JSON.stringify(value)) as HTMLTextAreaElement;
-    t.addEventListener('change', () => {
-      try { write(JSON.parse(t.value)); } catch { fail('valid JSON'); }
+    // a JSON view as the input: written when the focus leaves it, as a text field's change is
+    const v = new JsonView({ text: value === undefined ? '' : JSON.stringify(value), editable: !readonly, title: p.label, maxHeight: '12rem', contentAttrs: common, attrs: { 'data-param-json': p.path } });
+    v.root.addEventListener('focusout', (e) => {
+      if (v.root.contains(e.relatedTarget as Node | null) || !v.o.editable) return;
+      const r = parseJson(v.text());
+      if (r.ok) write(r.value); else fail('valid JSON');
     });
-    return t;
+    return v.root;
   }
   const s = h('input', { ...common, type: 'text', class: INPUT, value: typeof value === 'string' ? value : '', placeholder: String(p.default ?? '') }) as HTMLInputElement;
   s.addEventListener('change', () => write(s.value));
@@ -82,7 +87,7 @@ export function smartForm(cell: Cell, card: CapabilityCard, onSource: (source: s
     }, (what) => {
       error.textContent = `${p.label} must be ${what}.`;
       error.classList.remove('hidden');
-    });
+    }, readonly);
     if (readonly) for (const el of [c, ...c.querySelectorAll('input,select,textarea')]) el.setAttribute('disabled', '');
     return h('div', { class: p.type === 'json' ? 'sm:col-span-2' : '' }, label, c,
       p.help ? h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, p.help) : null);

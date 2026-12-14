@@ -46,7 +46,8 @@ stage, puts one out of order or omits the WebMCP link.
 catalogue/                         authored: the only description of the collection
   taxonomy.yaml                    the classification tree, any depth, display order
   labs.yaml                        comparison labs: id, title, summary, engine
-  facets.yaml                      sections across the wings: id, title, summary, tag, mode
+  facets.yaml                      sections across the wings: id, title, summary, and a tag (with
+                                   a mode) or a `from` that derives the members (served-tools)
   sources.yaml                     cited works and practice areas
   sources/<id>.yaml                a cited work's algorithms by chapter and section, one entry per row
                                    (ADR 0028); its citations and the Sources page (#/sources) derive from it
@@ -111,6 +112,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a comparison | a `labs.yaml` entry; entries opt in with `labs: [<id>]` | the entries that name it |
 | a cited work's algorithms by chapter and section | `catalogue/sources/<source-id>.yaml`: chapters and rows of section, name and the one entry that holds it; a missing algorithm is a planned entry | each entry's citation (`Ch. N, §S name`) derived from the rows; the Sources page `#/sources[/<id>?chapter=&status=]` with per-chapter live and planned counts, labs and links; `api/sources.json` and the MCP tools `algoglyph.sources.list`/`.get` from the same derivation (`crates/algoglyph-runtime/src/sources.rs`); `test/sources.test.ts`, the runtime tests, the browser gate's `sources` section (ADR 0028) |
 | a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
+| a derived section across the wings | a `facets.yaml` facet with `from:` instead of a tag (`served-tools`; a facet with neither, or both, is refused) | `served-tools`: every live entry a served MCP tool belongs to, by the link of the capability matrix's `mcp-tool` column (`scripts/lib/algorithm-tools.mjs` `entryTools`: a Rhai package's `cell.origin.path`, a Rust kernel's `catalogue`), shown as **Try it over MCP** at `#/try-mcp`, in the sidebar and on the landing page, each card linking its plate and its tool at `#/mcp?tool=<name>`; it holds the matrix's `landing` cell of every capability with a live entry; `test/facets.test.ts`, the browser gate's `facets` section (every member's plate and tool link) |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
@@ -353,6 +355,11 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 - **Delivery chain** (`src/landing/chain.ts`, [Delivery chain](#delivery-chain)). Rust →
   WebAssembly → Derived Pages (MCP) → GitHub Pages, each stage with the facts the build read
   (`__ALGOGLYPH_CHAIN__`), and the link to Chrome's WebMCP documentation.
+- **Facets** (`catalogue/facets.yaml`, the [Extension points](#extension-points) table). One section per facet with
+  every member's picture: the tagged **3D and ray tracing**, and the derived **Try it over MCP**,
+  whose members are computed from the registry (each live entry a served MCP tool belongs to) and
+  whose cards each link the plate and its tool on `#/mcp`. Adding a tool to an algorithm puts its
+  plate here with no edit to the facet.
 - **WebMCP**, the ways in, the collection, who it is for, an FAQ (what `install.sh` does, that no
   data leaves the machine, updating and removing, cost, offline) and a closing call to action.
 
@@ -360,7 +367,9 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
 browser gate's `landing` section (`scripts/lib/audit-landing.mjs`) clicks through the page in both
 themes at both widths: the hero's copy, the wing gallery (`scripts/lib/audit-wing-gallery.mjs`: the
 cards equal the catalogue's derivation and link where they say, nothing runs before an action,
-focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), reduced
+focus, arrows, Space, the pointer, Run, Expand, the address, Escape, axe and overflow), the hero's plate
+(`auditHero`: the fullest wings offered, its picture before an action, Run and Pause, one plate on
+the page, another wing picked), reduced
 motion, the demo's answer, the delivery chain's stages and values, and the demo plate. `test/landing.test.ts` holds the cards' derivation
 and the arrow-key maths; `test/ui-doctrine.test.ts` refuses a carousel, a repeating timer or a CSS
 perspective on page UI (rule `project.nothing-moves-unprompted`).
@@ -728,11 +737,53 @@ is one component, `src/ui/shell.ts` (DOM) over `src/ui/shell-model.ts` (pure):
   through it); the plate page's "Try it" (`src/ide/try.ts`) on every live plate a Rhai package
   computes (`virtual:code-docs` `rhai`): the package's source and docs as tabs and a prompt; the
   MCP page (`src/mcp-routes/page.ts`): request and response as tabs, the prompt calls the tool.
-  The static `codeBlock` frames the livebooks' values, prints and fences and the workflow screen.
+  The static `codeBlock` frames the livebooks' prints and fences and the workflow screen's sample.
 - **Enforced.** `test/ui-shell-boundary.test.ts` refuses a `<pre>`, a highlighter or renderer
   call, `marked` or another highlighting or Markdown library outside the shell, by file and line,
   with each exemption printed; the `ide` section of the browser gate drives the shell in all
   three places at 390 and 1440 px in both themes.
+
+### JSON views
+
+Every place the site shows JSON mounts one component, `src/ui/json-view.ts` (DOM, CodeMirror)
+over `src/ui/json-model.ts` (pure: formatting, JSON inside strings, paths, search, the remembered
+mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Lezer JSON tree):
+
+- **Three modes.** Compact (one line; a text given byte for byte, such as the server's own print
+  of the landing demo's answer, stays those bytes), Pretty (a container stays on one line when it
+  fits in 72 characters, the rest breaks and folds in CodeMirror's gutter; Fold all, Unfold all)
+  and Tree (an ARIA `tree`: rendered lazily, a hundred children of a node at a time with the next
+  page on a button; ArrowUp, ArrowDown, Home, End move, ArrowRight and ArrowLeft open and close
+  or step in and out, Enter or Space shows the node in Pretty with its value selected; a depth
+  of 1, 2, 3 or all; search over keys and values opens the matches' ancestors and counts them).
+- **Paths.** The status line shows the JSON path of the caret or the selected node
+  (`$.result.content[0].text⟨JSON⟩.gcd`); a string that holds an object or an array as JSON (MCP's
+  `result.content[0].text`) opens as a subtree behind the ⟨JSON⟩ step. Copy path and Copy JSON
+  copy the selected node's path and value.
+- **Maximize.** A `<dialog>` over the whole viewport with the value as a tree at the selected
+  path; Escape or Close returns the focus to Maximize, and a maximized shell or the IDE around it
+  keeps its state.
+- **One switch for all.** The navbar's JSON select (`#json-mode`) sets every view's mode and is
+  remembered in `localStorage` (`algoglyph-json-mode`); a view whose own switch the reader used
+  keeps its choice. Views not on the page any more free themselves on the next switch.
+- **Inputs stay inputs.** An editable view (the `#/mcp` arguments, the IDE's Run input, a
+  livebook's JSON input and Smart Cell request, a Smart Cell's JSON parameter) is reformatted by
+  Compact and Pretty; JSON that does not parse is named in the status line and the mode stays;
+  Ctrl/Cmd-Enter runs where the host runs.
+- **Where.** The shell's JSON file tabs (the `#/mcp` and certified labs' request and response,
+  as received) and its run output; the landing demo's call and answer (mounted when their panel
+  opens); a refused lab input; the workflow inspector; a livebook's value view, JSON cells and
+  JSON parameters; the IDE's JSON files (JSON view or Source, the bytes) and Run input. Nothing is
+  cut for display any more: a large value is shown whole, CodeMirror and the tree render lazily.
+- **The palette** is the shell's (`.ag-json` shares `.ag-shell`'s variables), so a view follows
+  the theme of the shell or page around it.
+- **Enforced.** `test/ui-shell-boundary.test.ts` refuses JSON shown as a static block
+  (`codeBlock`, `codeLinesHtml` with `json`) and lists every mount; `test/ui-json-model.test.ts`
+  tests the pure helpers with negative cases; the `json` section of the browser gate
+  (`scripts/lib/audit-json.mjs`) switches modes on the landing, `#/mcp`, the workflow inspector,
+  a livebook and the IDE, walks the tree by keyboard, searches, follows a path through ⟨JSON⟩,
+  maximizes with Escape, reloads to prove the global switch is remembered, and checks axe and
+  overflow at 390 and 1440 px in both themes.
 
 ## Pacing
 
@@ -764,10 +815,10 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 
 | Route | View |
 |-------|------|
-| `#/` | the home page: the hero, the wing gallery and the sections (the sidebar's first link, Home) |
+| `#/` | the home page: the hero with its live plate (the fullest wings' own, run by the reader), the wing gallery and the sections (the sidebar's first link, Home) |
 | `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
-| `#/<facet>` | a section across the wings, e.g. `#/3d` (`catalogue/facets.yaml`) |
+| `#/<facet>` | a section across the wings, e.g. `#/3d` (tagged) or `#/try-mcp` (derived from the served tools, each card also linking `#/mcp?tool=<name>`) (`catalogue/facets.yaml`) |
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
 | `#/lab/<id>?seed=<n>&<key>=<value>` | a lab, with the same query |
@@ -1068,7 +1119,7 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
-| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
+| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |

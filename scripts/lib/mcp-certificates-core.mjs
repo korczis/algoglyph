@@ -583,6 +583,11 @@ export const CERTIFIED = {
     },
   },
   'algoglyph_poisson-grid': {
+    // the tool's own answer is the cost: a Rhai-served conjugate-gradient solve takes about 45 ms
+    // a call (300 calls 13.4 s at load 20, past the 120 s test limit on a loaded runner, Pages run
+    // 48657159642); 100 grids still cover every family of randomPoisson, every check runs on each
+    seeds: 100,
+    seedsReason: 'a Rhai-served conjugate-gradient solve takes about 45 ms a call',
     gen: randomPoisson,
     certify: certifyPoisson,
     predict: (req, a) => { const p = predictPoisson(req); return p.iterations === a.iterations && p.residual === a.residual; },

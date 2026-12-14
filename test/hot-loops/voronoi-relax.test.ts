@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/voronoi-relax/plate';
-import now from '../../src/plates/voronoi-relax/plate';
+import now from '../../algorithms/voronoi-relax/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [{}, { sites: 400, res: 1, relax: 1 }, { sites: 400, res: 1, leading: false }];

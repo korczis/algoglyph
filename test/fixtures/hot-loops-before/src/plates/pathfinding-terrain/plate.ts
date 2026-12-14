@@ -1,10 +1,10 @@
-// Frozen for test/hot-loops: src/plates/pathfinding-terrain/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/pathfinding-terrain/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { mix, paletteParam, ramp, scale, type RGB } from '../../../../../../src/core/palette';
 import { bool, num, str, type PlateCode } from '../../../../../../src/core/plate';
 import { Raster } from '../../../../../../src/core/raster';
 import { mulberry32 } from '../../../../../../src/core/random';
-import { Search, terrain, type Kind, type Terrain } from '../../../../../../src/plates/pathfinding-terrain/search';
+import { Search, terrain, type Kind, type Terrain } from '../../../../../../algorithms/pathfinding-terrain/plate/search';
 import { HOLD_FRAMES, Pacer, paceParam } from '../../../../../../src/core/pace';
 
 /**

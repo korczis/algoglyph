@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOVES, parseTurmite, Turmite } from '../src/plates/langton-turmites/ant';
+import { MOVES, parseTurmite, Turmite } from '../algorithms/langton-turmites/plate/ant';
 
 describe('Langton\'s ant', () => {
   it('parses turmite strings', () => {

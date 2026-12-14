@@ -8,9 +8,10 @@
 // The request and the response are the terminal shell's tabs (src/ui/shell.ts, ADR 0024), and its
 // prompt calls the chosen tool with the JSON typed there, its history on the arrow keys.
 import { siteBase } from '../mcp/card';
+import { mountJsonView } from '../ui/json-view';
 import { mountShell, type Shell } from '../ui/shell';
 import { SHELL_PARAM, type RunOutcome } from '../ui/shell-model';
-import { controlled, endpoint, post, pretty, ranLocally, type Exchange } from './client';
+import { controlled, endpoint, post, ranLocally, type Exchange } from './client';
 import { CARD_FILE, INDEX_FILE, PROTOCOL, TOOLS_FILE, toolFile } from './routes';
 
 type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
@@ -69,7 +70,9 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   const routeLink = (file: string, label: string) => h('a', { href: `${base}${file}`, class: LINK, 'data-mcp-route': file }, label);
   const select = h('select', { id: 'mcp-tool', class: INPUT, 'data-mcp-tool': '', disabled: true, onchange: () => void choose(select.value, 0) });
   const exampleBar = h('div', { class: 'flex flex-wrap gap-2 mb-3', 'data-mcp-examples': '' });
-  const args = h('textarea', { id: 'mcp-args', rows: 10, spellcheck: 'false', class: `${INPUT} font-mono`, 'data-mcp-args': '' });
+  // the arguments are an editable JSON view: Compact and Pretty reformat them, Ctrl/Cmd-Enter calls
+  const argsHost = h('div', { class: 'min-w-0', 'data-mcp-args-view': '' });
+  const args = mountJsonView(argsHost, { text: '{}', editable: true, title: 'Arguments', contentAttrs: { 'data-mcp-args': '' }, onRun: () => void call() });
   const describe = h('p', { class: `${MUTED} mb-3`, 'data-mcp-description': '' });
   const callBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-mcp-call': '', disabled: true, onclick: () => void call() }, 'Call through POST /mcp');
   const notice = h('div', { class: 'hidden p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-mcp-error': '' });
@@ -106,8 +109,8 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
         describe,
         h('p', { class: `${MUTED} mb-2` }, 'Examples of its capability:'),
         exampleBar,
-        h('label', { for: 'mcp-args', class: LABEL }, 'Arguments (JSON)'),
-        args,
+        h('span', { class: LABEL }, 'Arguments (JSON)'),
+        argsHost,
         h('div', { class: 'mt-3' }, callBtn)),
       h('section', { class: CARD, 'aria-labelledby': 'mcp-exchange-title' },
         h('h2', { id: 'mcp-exchange-title', class: H2 }, 'Request and response'),
@@ -133,7 +136,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
       run: async (input) => {
         const started = performance.now();
         if (select.disabled) return { ok: false, error: { reason: 'no_server', message: 'no service worker answers the route yet' }, ms: 0 };
-        args.value = JSON.stringify(input, null, 2);
+        args.set(input);
         const x = (await rpc('tools/call', { name: select.value, arguments: input })).x;
         show(x);
         return outcomeOf(x, performance.now() - started);
@@ -145,8 +148,9 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   });
 
   const show = (x: Exchange) => {
-    shell.setFile('request', pretty(x.request));
-    shell.setFile('response', x.response ? pretty(x.response) : `(${x.status}: no body)`);
+    // the bytes as sent and received: Compact shows them as they are, Pretty and Tree read them
+    shell.setFile('request', x.request);
+    shell.setFile('response', x.response || `(${x.status}: no body)`);
     let isError = false;
     try {
       const r = JSON.parse(x.response);
@@ -192,17 +196,17 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
       examples = [];
     }
     exampleBar.replaceChildren(...examples.map((ex) => h('button', {
-      type: 'button', class: BTN, 'data-mcp-example': ex.name, onclick: () => { args.value = JSON.stringify(ex.request.params.arguments, null, 2); },
+      type: 'button', class: BTN, 'data-mcp-example': ex.name, onclick: () => args.set(ex.request.params.arguments),
     }, ex.name)));
     if (!examples.length) exampleBar.append(h('span', { class: MUTED }, 'none'));
-    args.value = JSON.stringify(examples[example]?.request.params.arguments ?? {}, null, 2);
+    args.set(examples[example]?.request.params.arguments ?? {});
   }
 
   async function call(): Promise<void> {
     notice.classList.add('hidden');
     let input: unknown;
     try {
-      input = JSON.parse(args.value);
+      input = JSON.parse(args.text());
     } catch (e) {
       fail(`The arguments are not JSON: ${e instanceof Error ? e.message : String(e)}`);
       return;
@@ -257,6 +261,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   return {
     unmount() {
       alive.abort();
+      args.destroy();
       shell.destroy();
       host.replaceChildren();
     },

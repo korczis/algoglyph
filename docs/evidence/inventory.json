@@ -140,9 +140,9 @@
           "n/a": 408
         },
         "tests": {
-          "real": 59,
+          "real": 51,
           "partial": 0,
-          "missing": 349,
+          "missing": 357,
           "n/a": 0
         },
         "pedagogy": {
@@ -170,8 +170,8 @@
           "n/a": 408
         },
         "visualization": {
-          "real": 53,
-          "partial": 355,
+          "real": 43,
+          "partial": 365,
           "missing": 0,
           "n/a": 0
         },

@@ -16,6 +16,46 @@
 
 const RHAI_PATH = /^algorithms\/([^/]+)\/algorithm\.rhai$/;
 
+/** The name a served capability has as an MCP tool: its id with every dot an underscore. */
+export const toolName = (id) => id.replaceAll('.', '_');
+
+/**
+ * The catalogue ids one capability belongs to, read from the registry's own data: a Rhai package's
+ * folder (its `cell.origin.path`), a Rust kernel's `catalogue`. A Rhai origin.path of another shape
+ * belongs to nothing (`folderTools` refuses it).
+ * @param {object} c a capability of the registry
+ * @returns {{ id: string, via: 'origin.path' | 'catalogue', evidence: string }[]}
+ */
+export function toolTargets(c) {
+  const o = c.cell?.origin ?? {};
+  if (o.kind === 'rhai') {
+    const m = RHAI_PATH.exec(o.path ?? '');
+    return m ? [{ id: m[1], via: 'origin.path', evidence: o.path }] : [];
+  }
+  return (c.catalogue ?? []).map((id) => ({ id, via: 'catalogue', evidence: `algorithms/${id}/README.md` }));
+}
+
+/**
+ * The served tools of each catalogue entry named in `ids`, by the same link as the folders': the
+ * members of the derived facet `served-tools` (catalogue/facets.yaml, scripts/lib/catalogue.mjs).
+ * @param {string[]} ids the entries that may hold a tool (the live ones)
+ * @param {object[]} capabilities the registry
+ * @returns {Map<string, string[]>} entry id -> its tool names, only for entries with one
+ */
+export function entryTools(ids, capabilities) {
+  const known = new Set(ids);
+  const out = new Map();
+  for (const c of capabilities) {
+    for (const t of toolTargets(c)) {
+      if (!known.has(t.id)) continue;
+      const list = out.get(t.id) ?? [];
+      if (!list.includes(toolName(c.id))) list.push(toolName(c.id));
+      out.set(t.id, list);
+    }
+  }
+  return out;
+}
+
 /**
  * The tools of every folder, and the errors of the links.
  * @param {string[]} folders the directories under algorithms/
@@ -28,15 +68,13 @@ export function folderTools(folders, capabilities, declared = new Map()) {
   const errors = [];
   for (const c of capabilities) {
     const o = c.cell?.origin ?? {};
-    if (o.kind === 'rhai') {
-      const m = RHAI_PATH.exec(o.path ?? '');
-      if (!m) errors.push(`${c.id}: its Rhai origin.path ${JSON.stringify(o.path)} is not algorithms/<folder>/algorithm.rhai`);
-      else if (!known.has(m[1])) errors.push(`${c.id}: its origin.path names ${o.path}, and algorithms/${m[1]}/ does not exist`);
-      else tools.get(m[1]).push({ id: c.id, via: 'origin.path', evidence: o.path });
-    } else {
-      for (const id of c.catalogue ?? []) {
-        if (known.has(id)) tools.get(id).push({ id: c.id, via: 'catalogue', evidence: `algorithms/${id}/README.md` });
-      }
+    const targets = toolTargets(c);
+    if (o.kind === 'rhai' && !targets.length) {
+      errors.push(`${c.id}: its Rhai origin.path ${JSON.stringify(o.path)} is not algorithms/<folder>/algorithm.rhai`);
+    }
+    for (const t of targets) {
+      if (known.has(t.id)) tools.get(t.id).push({ id: c.id, via: t.via, evidence: t.evidence });
+      else if (t.via === 'origin.path') errors.push(`${c.id}: its origin.path names ${o.path}, and algorithms/${t.id}/ does not exist`);
     }
   }
   for (const [folder, capId] of declared) {
