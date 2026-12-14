@@ -127,7 +127,9 @@ function facetsRegion(model) {
     const members = model.entries.filter((e) => f.entries.includes(e.id));
     out.push('', `**[${html(f.title)}](${SITE}#/${f.id})**: ${html(f.summary)} `
       + `${plural(members.length, 'plate')}:`, '');
-    out.push(members.map((e) => `[${e.no} · ${html(e.title)}](${link(e)})`).join(' · '));
+    // a served-tools facet links each member's MCP tool beside its plate
+    const tools = (e) => (f.tools?.[e.id] ?? []).map((t) => ` ([MCP \`${t}\`](${SITE}#/mcp?tool=${encodeURIComponent(t)}))`).join('');
+    out.push(members.map((e) => `[${e.no} · ${html(e.title)}](${link(e)})${tools(e)}`).join(' · '));
   }
   return out.join('\n');
 }

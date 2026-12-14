@@ -110,7 +110,8 @@ export async function auditWorkflow({ context, base, label, desktop, theme, page
 
   // a node inspected shows its real output
   await p.click('[data-wf-node="compare-expansions"]');
-  const outputs = await p.textContent('[data-wf-inspect="outputs"]');
+  // the output is a JSON view: its data-json is the value whole, never cut (src/ui/json-view.ts)
+  const outputs = await p.getAttribute('[data-wf-inspect="outputs"]', 'data-json') ?? '';
   if (!outputs.includes('"fewest_expansions"')) fail(where, 'the inspector does not show the node\'s output');
 
   // an edit makes the result stale: it is cleared, never left beside a new plan

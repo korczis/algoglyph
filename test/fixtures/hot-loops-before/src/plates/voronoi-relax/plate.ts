@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/voronoi-relax/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/voronoi-relax/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { paletteParam, ramp, scale } from '../../../../../../src/core/palette';
 import { bool, num, type PlateCode } from '../../../../../../src/core/plate';

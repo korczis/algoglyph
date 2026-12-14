@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
-import { moveCard, share, wingCards, wingHref, type WingEntry } from '../src/landing/wings';
+import { heroCards, moveCard, share, wingCards, wingHref, type WingEntry } from '../src/landing/wings';
 import { columnsOf } from '../src/ui/wing-gallery';
 import { DEMO_TOOL, demo, serde } from '../src/landing/demo';
 import { built, CERTIFIED_RULE, proofCards, REPO } from '../src/landing/proof';
@@ -33,6 +33,15 @@ describe('the wing gallery', () => {
   it('keeps a wing with nothing live, without a plate', () => {
     const c = wingCards([e('c1', 'c', 'planned')], wings)[2];
     expect([c.featured, c.percent, c.total]).toEqual([null, 0, 1]);
+  });
+
+  it('offers the hero the fullest wings that have a plate, most live first, the wings\' order breaking a tie', () => {
+    const card = (key: string, live: number, plate = true) => ({ key, title: key, summary: '', live, planned: 0, total: live,
+      percent: 100, featured: plate ? { id: `${key}1`, title: key, capability: null, tools: [] } : null });
+    const cards = [card('a', 2), card('b', 9, false), card('c', 5), card('d', 5), card('e', 7), card('f', 1)];
+    expect(heroCards(cards).map((c) => c.key)).toEqual(['e', 'c', 'd', 'a']);
+    expect(heroCards(cards, 2).map((c) => c.key)).toEqual(['e', 'c']);
+    expect(heroCards([card('x', 3, false)])).toEqual([]);
   });
 
   it('derives the progress bar\'s share, never dividing by zero', () => {

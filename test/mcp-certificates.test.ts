@@ -42,11 +42,23 @@ describe('the certified tools', () => {
     }
   });
 
+  it('run the default seeds, or a declared smaller budget with its reason and at least a third of them', () => {
+    const budget = (t: { seeds?: number; seedsReason?: string }) => (t.seeds === undefined ? []
+      : [!Number.isInteger(t.seeds) || t.seeds < SEEDS / 3 || t.seeds >= SEEDS ? `seeds ${t.seeds} outside [${SEEDS / 3}, ${SEEDS})` : '',
+        (t.seedsReason ?? '').trim() ? '' : 'seeds without a seedsReason'].filter(Boolean));
+    expect(Object.entries(CERTIFIED).flatMap(([n, t]) => budget(t).map((m) => `${n}: ${m}`))).toEqual([]);
+    // negative controls: a budget with no reason, a budget below a third, one not below the default
+    expect(budget({ seeds: 100 })).toEqual(['seeds without a seedsReason']);
+    expect(budget({ seeds: 99, seedsReason: 'slow' })).toEqual([`seeds 99 outside [${SEEDS / 3}, ${SEEDS})`]);
+    expect(budget({ seeds: SEEDS, seedsReason: 'slow' })).toEqual([`seeds ${SEEDS} outside [${SEEDS / 3}, ${SEEDS})`]);
+  });
+
   for (const [name, tool] of Object.entries(CERTIFIED)) {
-    it(`${name}: ${SEEDS} seeded answers certified, predicted exactly, and every lie rejected`, () => {
+    const seeds = tool.seeds ?? SEEDS;
+    it(`${name}: ${seeds} seeded answers certified, predicted exactly, and every lie rejected`, () => {
       let answered = 0, certified = 0, predicted = 0, tried = 0, caught = 0;
       const failures: string[] = [];
-      for (let seed = 1; seed <= SEEDS; seed++) {
+      for (let seed = 1; seed <= seeds; seed++) {
         const req = tool.gen(seed);
         const r = lab.call(name, req);
         expect(r.isError, `seed ${seed}: ${r.text}`).toBe(false);

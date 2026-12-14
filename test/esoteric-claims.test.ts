@@ -13,7 +13,7 @@ import { bbsRun, shufflesVariance as bbsVariance } from '../src/plates/bogobogos
 import { bogoRun, shufflesVariance as bogoVariance } from '../src/plates/bogosort/bogosort';
 import { bozoRun, swapsVariance } from '../src/plates/bozosort/bozosort';
 import { slowComparisons } from '../src/plates/slowsort/slowsort';
-import { stoogeComparisons } from '../src/plates/stooge-sort/stooge';
+import { stoogeComparisons } from '../algorithms/stooge-sort/plate/stooge';
 
 interface Entry { id: string; claims: Claim[] }
 const { model } = loadCatalogue(process.cwd()) as { model: { entries: Entry[] } };

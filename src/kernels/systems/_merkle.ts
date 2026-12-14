@@ -1,8 +1,8 @@
 // Merkle trees and hash chains on SHA-256 of one 32-byte block (the tested compression in
-// src/plates/hash-avalanche/hash.ts). A leaf hashes a tagged 32-byte record; a parent hashes the
+// algorithms/hash-avalanche/plate/hash.ts). A leaf hashes a tagged 32-byte record; a parent hashes the
 // first 128 bits of each child's digest, side by side, so that it too fits one block. A chain
 // link hashes the first 128 bits of the previous link with 128 bits of payload.
-import { sha256Words } from '../../plates/hash-avalanche/hash';
+import { sha256Words } from '../../../algorithms/hash-avalanche/plate/hash';
 
 export type Digest = Uint32Array;
 

@@ -4,7 +4,7 @@ version: 1
 kind: rule
 title: Every capability is tested, documented, routed, explained, an MCP tool, a JSON API, on the landing and budgeted, and every algorithm folder can be tried over MCP
 description: A derived matrix has one row per capability, lab and algorithm folder and a column per item of the done list; a column never gets more gaps than its ceiling, and a column that does not apply to a row kind says why.
-statement: Keep `node scripts/capability-matrix.mjs --check` green: every capability of public/capabilities.json and every lab of catalogue/labs.yaml has a cell for tests, docs, route, ui, mcp, api, landing and perf, every folder under algorithms/ has an mcp-tool cell that holds when a served capability names it (a Rhai cell.origin.path, a Rust catalogue; never a similar name) or carries its one-line reason in config/algorithm-mcp-reasons.txt (a missing or stale reason fails), a column that does not apply to a row kind is a not-applicable cell whose reason the config holds, each proving one epistemic state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED) as a numerator and denominator linked to its evidence, never a percentage; a new gap past a column's ceiling in config/capability-coverage.yaml fails, a ceiling is lowered in the change that closes a gap, and docs/CAPABILITY-COVERAGE.md and public/capability-coverage.json are regenerated, never edited.
+statement: Keep `node scripts/capability-matrix.mjs --check` green (the landing cell of a tool with a live entry is held by the derived facet try-mcp, from: served-tools, never by a tag): every capability of public/capabilities.json and every lab of catalogue/labs.yaml has a cell for tests, docs, route, ui, mcp, api, landing and perf, every folder under algorithms/ has an mcp-tool cell that holds when a served capability names it (a Rhai cell.origin.path, a Rust catalogue; never a similar name) or carries its one-line reason in config/algorithm-mcp-reasons.txt (a missing or stale reason fails), a column that does not apply to a row kind is a not-applicable cell whose reason the config holds, each proving one epistemic state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED) as a numerator and denominator linked to its evidence, never a percentage; a new gap past a column's ceiling in config/capability-coverage.yaml fails, a ceiling is lowered in the change that closes a gap, and docs/CAPABILITY-COVERAGE.md and public/capability-coverage.json are regenerated, never edited.
 status: active
 class: blocking
 depends_on: [project.derived-facts@1]
@@ -33,12 +33,21 @@ cell missing and nobody could say how many (review 2026-12-10).
   A folder without a tool has one line in `config/algorithm-mcp-reasons.txt` (`<folder>: <reason>`),
   printed on every run; a folder with neither, and a reason for a folder that has a tool or no
   longer exists, fail. The ceiling is the count of those lines and only falls (issue #92).
+- **The landing column is held by a derived facet, never by tags.** A capability reaches the
+  landing page through the facet **Try it over MCP** (`try-mcp` in `catalogue/facets.yaml`,
+  `from: served-tools`, issue #98): its members are computed by `loadFacets`
+  (`scripts/lib/catalogue.mjs`) from the same link as the `mcp-tool` column (`entryTools` in
+  `scripts/lib/algorithm-tools.mjs`: a Rhai `cell.origin.path`, a Rust `catalogue`), restricted to
+  live entries, and each card links its plate (`#/p/<id>`) and its tool (`#/mcp?tool=<name>`).
+  A new tool with a live entry therefore holds its landing cell with no edit; the `landing`
+  ceiling counts only the capabilities that link no live entry, and falls when one gains a plate.
 - **Not applicable is a reason.** `not_applicable` in the config pairs row kinds with the columns
   that do not judge them and says why; such a cell is neither a hold nor a gap, and every run
   prints the reasons.
 - `--negative-control` proves a new gap in each column is refused, and that a folder with no tool
   and no reason, a stale reason (a folder with a tool, a folder gone) and a README naming a
-  capability that does not name its folder are refused.
+  capability that does not name its folder are refused; and that without the derived facets the
+  `landing` column exceeds its ceiling, so the facet is what holds those cells.
 
 # Failure behaviour
 
@@ -48,4 +57,6 @@ The gate exits non-zero; the failing columns and rows are printed. It is fixed b
 
 `node scripts/capability-matrix.mjs --check` and `node scripts/capability-matrix.mjs --negative-control`;
 `test/capability-matrix-algorithms.test.ts` proves the folder links and each refusal on fixtures, and
-runs both on the repository.
+runs both on the repository; `test/facets.test.ts` proves the derived facet's members and each
+refusal of `loadFacets`, and the browser gate's `facets` section opens the facet on the landing
+page, in the sidebar and at `#/try-mcp`, and every member's plate and `#/mcp` link.

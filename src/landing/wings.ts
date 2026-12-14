@@ -68,6 +68,15 @@ export function wingCards(entries: WingEntry[], wings: WingNode[], tools: Record
 }
 
 /**
+ * The hero's plates: the `n` wings with the most live plates that have a plate, most first (the
+ * wings' order breaks a tie), so the picture the reader meets first is the fullest wing's own.
+ */
+export function heroCards(cards: WingCard[], n = 4): WingCard[] {
+  return cards.map((c, i) => ({ c, i })).filter(({ c }) => c.featured)
+    .sort((a, b) => b.c.live - a.c.live || a.i - b.i).slice(0, n).map(({ c }) => c);
+}
+
+/**
  * The card an arrow key moves to, in a grid `cols` wide of `n` cards: left and right step by one,
  * up and down by a row, and nothing wraps past an end (the reader stays where they are).
  */

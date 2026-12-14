@@ -34,7 +34,7 @@ scope:
   - algorithms/tight-binding-chain
   - algorithms/tight-binding-chain/README.md
   - algorithms/two-slit-amplitudes
-  - catalogue/entries/two-slit-amplitudes.md
+  - algorithms/two-slit-amplitudes/README.md
   - algorithms/two-slit-classical
   - catalogue/entries/two-slit-classical.md
   - algorithms/curved-spacetime
