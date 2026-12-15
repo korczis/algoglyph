@@ -881,7 +881,7 @@ Alpine.data('app', () => ({
       this.figureKey = '';
       this.nodeKey = '';
       this.currentId = '';
-      document.title = 'MCP routes · algoglyph';
+      document.title = 'MCP connection · algoglyph';
       // a link the page wrote itself is its own state; any other one is opened afresh
       if (!mcpPage || r.query !== mcpQuery) {
         window.scrollTo({ top: 0 });

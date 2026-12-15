@@ -7,12 +7,17 @@
 // Flowbite Pro cards, form controls and badges, as the workflow screen (src/workflow/screen.ts).
 // The request and the response are the terminal shell's tabs (src/ui/shell.ts, ADR 0024), and its
 // prompt calls the chosen tool with the JSON typed there, its history on the arrow keys.
-import { siteBase } from '../mcp/card';
+// Above them, the connection options (./connection.ts, issue #57): every transport the server card
+// publishes, each with its live state here; no Connect control, since the site runs no session.
+import { copyText, installCard, siteBase } from '../mcp/card';
+import { MANIFEST_FILE, MCP_DIR } from '../mcp/manifest';
+import { modelContext, registered } from '../webmcp';
 import { mountJsonView } from '../ui/json-view';
 import { mountShell, type Shell } from '../ui/shell';
 import { SHELL_PARAM, type RunOutcome } from '../ui/shell-model';
 import { controlled, endpoint, post, ranLocally, type Exchange } from './client';
-import { CARD_FILE, INDEX_FILE, PROTOCOL, TOOLS_FILE, toolFile } from './routes';
+import { connectionOptions, type Live, type Tone, type WorkerState } from './connection';
+import { CARD_FILE, INDEX_FILE, PROTOCOL, SERVER_FILE, TOOLS_FILE, toolFile } from './routes';
 
 type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
 
@@ -41,6 +46,7 @@ const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
 const WAIT = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
 const PLAIN = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
 const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
+const TONE: Record<Tone, string> = { ok: OK, bad: BAD, wait: WAIT, plain: PLAIN };
 
 /** How long the page waits for the service worker to take it over on a first visit. */
 export const CONTROL_MS = 60_000;
@@ -81,6 +87,47 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   let shellState = new URLSearchParams(opts.query).get(SHELL_PARAM) ?? '';
   const toolRoute = h('span', { 'data-mcp-tool-route': '' });
 
+  // the connection options: the server card's transports, each with what this browser shows of it
+  const install = installCard(base);
+  const live: Live = {
+    base, install, manifest: null, worker: { state: 'waiting' },
+    webmcp: { present: modelContext() !== undefined, registered: registered?.length ?? null },
+  };
+  // the server card's transports; null until it loads, and if it does not
+  let transports: Record<string, unknown> | null = null;
+  const options = h('div', { class: 'grid gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0', 'data-conn-options': '' });
+  const lineInput = h('input', { id: 'mcp-install-line', type: 'text', readonly: true, value: install.line, 'aria-label': 'Install line', class: `${INPUT} font-mono pe-24`, 'data-conn-line': '' });
+  const lineCopy = h('button', { type: 'button', class: `${BTN} absolute end-1.5 top-1/2 -translate-y-1/2 py-1`, 'data-conn-copy': '',
+    onclick: async () => {
+      const ok = await copyText(install.line);
+      if (!ok) lineInput.select();
+      lineCopy.textContent = ok ? 'Copied' : 'Select and copy';
+    } }, 'Copy');
+  const lineBox = h('div', { class: 'relative mb-3' }, lineInput, lineCopy);
+  const renderOptions = () => transports && options.replaceChildren(...connectionOptions(transports, live).map((o) => h('article', {
+    class: `${CARD} flex flex-col`, 'aria-labelledby': `mcp-conn-${o.id}`, 'data-conn': o.id, 'data-conn-state': o.state, 'data-conn-tools': o.tools ?? '',
+  },
+  h('div', { class: 'flex flex-wrap items-center justify-between gap-2 mb-1' },
+    h('h3', { id: `mcp-conn-${o.id}`, class: 'text-base font-semibold text-gray-900 dark:text-white' }, o.title),
+    h('span', { class: `${BADGE} ${TONE[o.tone]}`, 'data-conn-badge': '' }, o.badge)),
+  h('p', { class: `${MUTED} mb-3` }, o.client),
+  h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300', 'data-conn-how': '' }, o.how),
+  o.line ? lineBox : null,
+  h('dl', { class: 'grid gap-2 mt-auto text-sm' }, ...o.facts.map((f) => h('div', {},
+    h('dt', { class: 'font-medium text-gray-900 dark:text-white' }, f.term),
+    h('dd', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-300', 'data-conn-fact': f.key }, f.value)))))));
+  const setWorker = (w: WorkerState) => { live.worker = w; renderOptions(); };
+  window.addEventListener('webmcp', (e) => { live.webmcp.registered = (e as CustomEvent<number>).detail; renderOptions(); }, { signal: alive.signal });
+  void (async () => {
+    const get = (file: string) => fetch(`${base}${file}`, { signal: alive.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const [card, manifest] = await Promise.all([get(SERVER_FILE), get(`${MCP_DIR}/${MANIFEST_FILE}`)]);
+    if (alive.signal.aborted) return;
+    transports = card?.transports ?? null;
+    live.manifest = manifest ? { revision: manifest.revision, tools: manifest.tools } : 'missing';
+    if (!card) options.replaceChildren(h('p', { class: `${BADGE} ${BAD}`, role: 'alert', 'data-conn-error': '' }, `The server card (${SERVER_FILE}) did not load, so the connection options are unknown.`));
+    else renderOptions();
+  })();
+
   const fail = (text: string) => {
     notice.textContent = text;
     notice.classList.remove('hidden');
@@ -93,6 +140,10 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
 
   host.replaceChildren(
     h('div', { class: 'grid min-w-0 gap-4 [&>*]:min-w-0' },
+      h('section', { 'aria-labelledby': 'mcp-conn-title', 'data-conn-section': '' },
+        h('h2', { id: 'mcp-conn-title', class: H2 }, 'Connection options'),
+        h('p', { class: `${MUTED} mb-4 max-w-3xl` }, 'Every transport the server card publishes, each with what this browser shows of it now. The site runs no MCP server of its own to hold a session, so there is nothing to connect to here and no Connect button: a terminal client starts the server from the install line, this tab calls the route, and a browser agent finds the tools on the page. A tool\'s contract opens at #/mcp?tool=<name>.'),
+        options),
       h('section', { class: CARD, 'aria-labelledby': 'mcp-server-title' },
         h('div', { class: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
           h('h2', { id: 'mcp-server-title', class: 'min-w-0 text-lg font-semibold text-gray-900 break-words dark:text-white' }, 'The server, at ', h('code', { class: 'font-mono text-base break-all' }, `POST ${endpoint(base)}`)),
@@ -226,6 +277,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     if (alive.signal.aborted) return;
     if (control !== 'controlled') {
       setStatus('No service worker', BAD, control);
+      setWorker({ state: control });
       fail(control === 'unsupported'
         ? 'This browser offers no service worker, so nothing answers the route here. The routes\' files still describe every tool.'
         : 'No service worker controls this page yet (a development server has none, and a forced reload bypasses it). Reload the page to let it answer the route.');
@@ -240,6 +292,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
       tools = (list.body.result as { tools: Tool[] }).tools;
       if (alive.signal.aborted) return;
       setStatus('Answered by the service worker', OK, 'ready');
+      setWorker({ state: 'ready', tools: tools.length });
       fact('Server', `${info.serverInfo.name} ${info.serverInfo.version}`, 'server');
       fact('Protocol', info.protocolVersion, 'protocol');
       fact('Tools', String(tools.length), 'tools');
@@ -254,6 +307,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     } catch (e) {
       if (alive.signal.aborted) return;
       setStatus('The route did not answer', BAD, 'failed');
+      setWorker({ state: 'failed' });
       fail(`The route did not answer: ${e instanceof Error ? e.message : String(e)}`);
     }
   })();
