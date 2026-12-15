@@ -30,13 +30,13 @@ describe('camera: states', () => {
   });
 
   it('the card says each state, and says the frame is gone once taken', () => {
-    const states: CameraState[] = ['idle', 'asking', 'taken', 'denied', 'none', 'unsupported', 'failed'];
+    const states: Exclude<CameraState, 'idle'>[] = ['asking', 'taken', 'denied', 'none', 'unsupported', 'failed'];
     const notes = states.map((s) => cameraNote(s, 'detail'));
-    expect(notes[0]).toBe('');
+    expect(notes.every(Boolean)).toBe(true);
     expect(new Set(notes).size).toBe(states.length);
     expect(cameraNote('taken', 'a frame')).toMatch(/camera is off again and the frame is gone/);
     expect(cameraNote('failed', 'busy')).toMatch(/busy/);
-    for (const s of ['denied', 'none', 'unsupported', 'failed'] as CameraState[]) expect(cameraNote(s)).toMatch(/keeps its current input/);
+    for (const s of ['denied', 'none', 'unsupported', 'failed'] as const) expect(cameraNote(s)).toMatch(/keeps its current input/);
   });
 });
 

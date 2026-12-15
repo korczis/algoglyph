@@ -15,7 +15,7 @@ export type Frame =
 export const FRAME_MS = 8000;
 
 /** What the card says in each state; `detail` is the frame's summary or the failure's reason. */
-export function cameraNote(state: CameraState, detail = ''): string {
+export function cameraNote(state: Exclude<CameraState, 'idle'>, detail = ''): string {
   switch (state) {
     case 'asking': return 'Asking for the camera: allow it in the browser\'s prompt.';
     case 'taken': return `Taken: ${detail}. The camera is off again and the frame is gone; only its colour remains.`;
@@ -23,7 +23,6 @@ export function cameraNote(state: CameraState, detail = ''): string {
     case 'none': return 'No camera was found. The plate keeps its current input; attach or paste a spectrum instead.';
     case 'unsupported': return 'This browser offers no camera to this page. The plate keeps its current input.';
     case 'failed': return `No frame was taken: ${detail}. The plate keeps its current input.`;
-    default: return '';
   }
 }
 

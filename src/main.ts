@@ -1237,7 +1237,7 @@ Alpine.data('app', () => ({
     const s = store?.get(id);
     const cam = plateCode?.camera;
     if (!s || !cam || cam.data !== id || this.cameraState === 'asking') return;
-    const say = (state: CameraState, detail = '') => { this.cameraState = state; this.cameraText = cameraNote(state, detail); };
+    const say = (state: Exclude<CameraState, 'idle'>, detail = '') => { this.cameraState = state; this.cameraText = cameraNote(state, detail); };
     say('asking');
     const f = await grabFrame();
     if (store?.get(id) !== s) return; // the plate changed while the camera was asked

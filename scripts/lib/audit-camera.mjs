@@ -90,11 +90,14 @@ export async function auditCamera({ chromium, channel, base, label, page, fail, 
       if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) away.push(`${r.method()} ${u}`);
     });
     await p.goto(`${base}#/p/${id}?seed=4242`, { waitUntil: 'load' });
-    await p.waitForFunction(() => document.querySelectorAll('#main dl dd.font-mono').length > 0, null, { timeout: readoutMs, polling: 200 }).catch(() => {});
+    // the plate's own input, read once its readouts are published: what a refused camera must keep
+    await p.waitForFunction(() => [...document.querySelectorAll('#main dl > div')]
+      .some((r) => r.querySelector('dt')?.textContent === 'Input' && r.querySelector('dd')?.textContent), null, { timeout: readoutMs, polling: 200 }).catch(() => {});
     const button = p.locator('[data-camera-take]');
     if (!(await button.isVisible().catch(() => false))) { fail(where, 'no camera button on the plate\'s data card'); return { p, away, ok: false }; }
     if ((await p.evaluate(() => window.__camera.calls)) !== 0) fail(where, 'the camera was asked for before the reader clicked');
     const before = await input(p);
+    if (!before) fail(where, 'the plate published no Input readout before the click');
     await button.click();
     const shown = await p.waitForSelector(`[data-camera-state="${state}"]`, { state: 'visible', timeout: STATE_MS }).then(() => true, () => false);
     if (!shown) {
@@ -149,7 +152,7 @@ export async function auditCamera({ chromium, channel, base, label, page, fail, 
         if (r.ok) {
           const text = await r.p.locator('[data-camera-state]').textContent();
           if (!why.test(text ?? '')) fail(w, `the card says "${text}", not ${why}`);
-          if ((await input(r.p)) !== r.before) fail(w, 'the plate left its input after a camera that gave no frame');
+          if ((await input(r.p)) !== r.before) fail(w, `the plate left its input after a camera that gave no frame: ${JSON.stringify([r.before, await input(r.p)])}`);
           if ((await r.p.locator('[data-camera-state]').getAttribute('role')) !== 'alert') fail(w, 'a camera that gave no frame is not announced as an alert');
           await settled(r.p, r.away, w);
         }
@@ -170,7 +173,7 @@ export async function auditCamera({ chromium, channel, base, label, page, fail, 
       const context = await contextOf(real);
       const r = await take(context, where, id, 'denied');
       if (r.ok) {
-        if ((await input(r.p)) !== r.before) fail(where, 'the plate left its input after the camera was refused');
+        if ((await input(r.p)) !== r.before) fail(where, `the plate left its input after the camera was refused: ${JSON.stringify([r.before, await input(r.p)])}`);
         await settled(r.p, r.away, where);
         await axe(r.p, where);
       }
