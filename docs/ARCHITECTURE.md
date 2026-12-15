@@ -237,8 +237,12 @@ sine, cosine, arctangent and logarithm, which may differ in the last bit between
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
 fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `just dsp-fixtures`) are
-compared as JSON values. Each links a planned catalogue entry (`fm-quadrature-demodulation`,
-`window-method-fir`) until a plate drives it.
+compared as JSON values. Each drives a live plate (`#/p/fm-quadrature-demodulation`,
+`#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
+run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
+the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one
+request at a time with only the latest waiting, and draws the last answer meanwhile; a gallery
+thumbnail asks for none.
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
   `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the

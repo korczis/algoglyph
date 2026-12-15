@@ -2740,6 +2740,20 @@
    "chapters": []
   },
   {
+   "id": "harris-1978-windows",
+   "title": "On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform (Proceedings of the IEEE 66(1), 51–83)",
+   "author": "Fredric J. Harris",
+   "publisher": null,
+   "year": 1978,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/PROC.1978.10837",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "aumuller-2015",
    "title": "Optimal Partitioning for Dual-Pivot Quicksort",
    "author": "M. Aumüller and M. Dietzfelbinger",
@@ -4686,6 +4700,20 @@
    "chapters": []
   },
   {
+   "id": "kaiser-1974",
+   "title": "Nonrecursive Digital Filter Design Using the I0-sinh Window Function (Proceedings of the 1974 IEEE International Symposium on Circuits and Systems, 20–23)",
+   "author": "James F. Kaiser",
+   "publisher": null,
+   "year": 1974,
+   "kind": "paper",
+   "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "yee-1966",
    "title": "Numerical Solution of Initial Boundary Value Problems Involving Maxwell's Equations in Isotropic Media (IEEE Transactions on Antennas and Propagation 14, 302)",
    "author": "Kane S. Yee",
@@ -4777,20 +4805,6 @@
    "year": 1952,
    "kind": "paper",
    "url": "https://doi.org/10.1080/17470215208416600",
-   "inventoried": false,
-   "cited": 1,
-   "live": 1,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "harris-1978-windows",
-   "title": "On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform (Proceedings of the IEEE 66(1), 51–83)",
-   "author": "Fredric J. Harris",
-   "publisher": null,
-   "year": 1978,
-   "kind": "paper",
-   "url": "https://doi.org/10.1109/PROC.1978.10837",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5953,6 +5967,20 @@
    "year": 1873,
    "kind": "paper",
    "url": "https://doi.org/10.1007/BF01442866",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "lyons-udsp-2010",
+   "title": "Understanding Digital Signal Processing (third edition)",
+   "author": "Richard G. Lyons",
+   "publisher": "Prentice Hall",
+   "year": 2010,
+   "kind": "book",
+   "url": null,
    "inventoried": false,
    "cited": 1,
    "live": 1,

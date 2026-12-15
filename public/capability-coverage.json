@@ -237,7 +237,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 72,
+     "n": 74,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -247,7 +247,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 70,
+     "n": 72,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4067,7 +4067,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 606,
+     "n": 608,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4077,7 +4077,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 127,
+     "n": 129,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4442,7 +4442,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 10,
+     "n": 11,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -4452,24 +4452,29 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 4,
      "d": 1,
      "evidence": [
       "README.md",
-      "docs/ARCHITECTURE.md"
+      "docs/ARCHITECTURE.md",
+      "algorithms/fm-quadrature-demodulation/README.md"
      ]
     },
     "route": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -4488,8 +4493,8 @@
      ]
     },
     "landing": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
       "catalogue/facets.yaml"
@@ -4497,7 +4502,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 0,
+     "n": 20410,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -4516,7 +4521,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 7,
+     "n": 8,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -4526,24 +4531,29 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 4,
      "d": 1,
      "evidence": [
       "README.md",
-      "docs/ARCHITECTURE.md"
+      "docs/ARCHITECTURE.md",
+      "algorithms/fm-quadrature-demodulation/README.md"
      ]
     },
     "route": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -4562,8 +4572,8 @@
      ]
     },
     "landing": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
       "catalogue/facets.yaml"
@@ -4571,7 +4581,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 0,
+     "n": 15704,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -4673,7 +4683,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 84,
+     "n": 85,
      "d": 1,
      "evidence": [
       "README.md",
@@ -8103,6 +8113,54 @@
       "algorithms/floyd-warshall/algorithm.rhai"
      ],
      "note": "algoglyph.floyd-warshall"
+    }
+   }
+  },
+  {
+   "id": "algorithms/fm-quadrature-demodulation",
+   "kind": "algorithm",
+   "title": "FM quadrature demodulation",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ],
+     "note": "algoglyph.dsp.fm-receive"
     }
    }
   },
@@ -11705,16 +11763,64 @@
      "note": "no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas)"
     }
    }
+  },
+  {
+   "id": "algorithms/window-method-fir",
+   "kind": "algorithm",
+   "title": "Window-method FIR design",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ],
+     "note": "algoglyph.dsp.fir-design"
+    }
+   }
   }
  ],
  "gaps": {
   "tests": 20,
   "docs": 21,
-  "route": 11,
-  "ui": 45,
+  "route": 9,
+  "ui": 43,
   "mcp": 21,
   "api": 21,
-  "landing": 12,
+  "landing": 10,
   "perf": 9,
   "mcp-tool": 69
  },
@@ -11727,6 +11833,6 @@
   "api": 82,
   "landing": 82,
   "perf": 82,
-  "mcp-tool": 116
+  "mcp-tool": 118
  }
 }
