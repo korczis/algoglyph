@@ -69,6 +69,7 @@ browser:
   min_target_px: 24            # WCAG 2.2 SC 2.5.8; also checked by axe target-size
   settle_ms: 2500              # the page is left alone this long before motion is watched
   watch_ms: 4000               # and watched this long: nothing outside a canvas may change
+  route_timeout_ms: 180000     # one route's whole judgement (load, settle, watch, axe); past it, a finding
   # attributes whose change is a picture arriving, not content moving
   quiet_attributes: [src, srcset, data-loaded, data-thumb-state, width, height]
   # selectors whose own subtree is a simulator or a live readout: motion inside is the product

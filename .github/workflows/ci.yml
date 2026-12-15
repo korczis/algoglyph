@@ -328,7 +328,7 @@ jobs:
           else
             export AUDIT_CHANNEL=chrome
           fi
-          node scripts/audit-ui.mjs --shard "$SHARD" --screenshots "$RUNNER_TEMP/screenshots"
+          node scripts/audit-ui.mjs --skip doctrine --shard "$SHARD" --screenshots "$RUNNER_TEMP/screenshots"
       - name: Reference cases of every contracted package, certified in a real browser (ADR 0032)
         if: matrix.shard == 1
         env:
@@ -351,6 +351,49 @@ jobs:
           path: ${{ runner.temp }}/v8
           if-no-files-found: error
 
+  # The doctrine pass (scripts/lib/audit-doctrine.mjs: every route the site's links reach, in both
+  # themes at both widths, each with axe) is its own job in its own parts. Inside the browser job
+  # it outgrew the 90 min bound on every part: the last green browser gate (run 48356167900, before
+  # the pass landed) took 14 to 41 min a part; in run 49331155662 part 1 spent 52 min on the pass
+  # in one theme and width, and parts 2-4 were cut in it after 88 min. Measured per route in this
+  # job's log ("doctrine <route>: <ms> ms"); the self-hosted runner runs it whole, as before.
+  doctrine:
+    name: Doctrine gate ${{ matrix.shard }}/${{ strategy.job-total }}
+    if: github.event.action != 'closed'
+    needs: validate
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]' || '[1]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Download the site validate built
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - name: Doctrine pass (no CSS 3D, no motion by itself, 24 px targets, labels, no dead link, axe)
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          AUDIT_COVERAGE: ${{ runner.temp }}/v8
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
+            npx playwright-core install --with-deps chromium
+            export AUDIT_CHANNEL=''
+          else
+            export AUDIT_CHANNEL=chrome
+          fi
+          node scripts/audit-ui.mjs --only doctrine --shard "$SHARD"
+      - name: Upload the doctrine pass's V8 coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-doctrine-${{ matrix.shard }}
+          path: ${{ runner.temp }}/v8
+          if-no-files-found: error
+
   # The owner's rule: every change ships tests that run every line it adds or modifies. Every
   # line of src/ the change adds or modifies, mapped from the browser gate's V8 coverage through
   # the build's source maps, must have run; a file no chunk holds must be exempted in
@@ -360,7 +403,7 @@ jobs:
   coverage:
     name: Every changed line ran (scripts/coverage.mjs)
     if: github.event.action != 'closed'
-    needs: [validate, browser]
+    needs: [validate, browser, doctrine]
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:

@@ -85,7 +85,7 @@ function crumbs(...parts: [string, string?][]): HTMLElement {
 
 function list(): HTMLElement {
   const views = sourceViews();
-  return h('div', { 'data-sources-list': '' },
+  return h('div', { class: 'min-w-0 wrap-anywhere', 'data-sources-list': '' },
     crumbs(['Sources']),
     h('h1', { class: 'mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white' }, 'Sources'),
     h('p', { class: 'mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300' },
@@ -105,7 +105,7 @@ function detail(id: string, f: Filter): HTMLElement {
   const chip = (text: string, next: Filter, on: boolean, attr: string) =>
     h('a', { href: sourcesHref(id, filterQuery(next)), class: on ? CHIP_ON : CHIP, 'aria-current': on ? 'true' : undefined, [attr]: '' }, text);
   const chapters = v.chapters.filter((c) => !f.chapter || c.n === f.chapter);
-  return h('div', { class: 'min-w-0', 'data-source-page': id },
+  return h('div', { class: 'min-w-0 wrap-anywhere', 'data-source-page': id },
     crumbs(['Sources', '#/sources'], [s.title]),
     h('h1', { class: 'mb-1 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white' }, s.title),
     h('p', { class: 'mb-2 text-sm text-gray-700 dark:text-gray-300' },
