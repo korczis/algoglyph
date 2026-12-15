@@ -223,6 +223,23 @@ maze-rs's flags (`-v`, `-V` and a green solution included), goes to 1,000,000 na
 on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the generators. It grew the wasm module from 0.92 to 1.14 MB
 (304 to 398 KB gzipped).
 
+The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
+wasm) is served as two capabilities behind the `dsp-capability` feature
+(`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
+broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
+RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
+out: the stages planned for the rate, the S-meter, the pilot's lock and level, the stereo share,
+the receiver's audio SNR estimate, SINAD per channel and stereo separation over the last 16384
+samples, and what RDS decoded. `algoglyph.dsp.fir-design` (`contract_version: 1`) designs a
+Kaiser-window low-pass (`fir::lowpass`) from a rate, two edges and an attenuation and answers its
+taps, beta, ripple, worst stopband and magnitude response. Both kernels call the platform's
+sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
+and wasm32 or between machines; every number they report is rounded to a step its contract's
+`precision` rule names, so the page's WebMCP tools answer as the native server does, and their
+fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `just dsp-fixtures`) are
+compared as JSON values. Each links a planned catalogue entry (`fm-quadrature-demodulation`,
+`window-method-fir`) until a plate drives it.
+
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
   `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the
   computation, `handle` and `respond`. What they share (the request cap, the refusal classes, the

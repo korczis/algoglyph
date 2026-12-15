@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 161,
+     "n": 163,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -237,7 +237,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 68,
+     "n": 72,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3994,7 +3994,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 137,
+     "n": 139,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4067,7 +4067,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 596,
+     "n": 606,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4436,13 +4436,161 @@
    }
   },
   {
+   "id": "algoglyph.dsp.fm-receive",
+   "kind": "capability",
+   "title": "A broadcast FM station, received and measured",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 10,
+     "d": 1,
+     "evidence": [
+      "test/capability-host.test.ts",
+      "test/webmcp.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.dsp.fir-design",
+   "kind": "capability",
+   "title": "A Kaiser-window low-pass FIR filter, designed and measured",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "test/capability-host.test.ts",
+      "test/webmcp.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "ui": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": []
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.sources.list",
    "kind": "capability",
    "title": "The works the catalogue cites",
    "cells": {
     "tests": {
      "ok": true,
-     "n": 180,
+     "n": 184,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4515,7 +4663,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 313,
+     "n": 321,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -11562,23 +11710,23 @@
  "gaps": {
   "tests": 20,
   "docs": 21,
-  "route": 9,
-  "ui": 43,
+  "route": 11,
+  "ui": 45,
   "mcp": 21,
   "api": 21,
-  "landing": 10,
+  "landing": 12,
   "perf": 9,
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 80,
-  "docs": 80,
-  "route": 80,
-  "ui": 80,
-  "mcp": 80,
-  "api": 80,
-  "landing": 80,
-  "perf": 80,
+  "tests": 82,
+  "docs": 82,
+  "route": 82,
+  "ui": 82,
+  "mcp": 82,
+  "api": 82,
+  "landing": 82,
+  "perf": 82,
   "mcp-tool": 116
  }
 }

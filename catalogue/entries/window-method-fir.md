@@ -4,6 +4,7 @@ title: Window-method FIR design
 taxonomy: signals/filters
 status: planned
 engine: signal
+capability: algoglyph.dsp.fir-design
 schema: algoglyph.entry/v2
 tags:
   - fir
