@@ -8,8 +8,9 @@ import { optionId } from '../../../src/core/data';
 import { paletteParam, ramp } from '../../../src/core/palette';
 import { num, str, type PlateCode, type Stat } from '../../../src/core/plate';
 import {
-  at, chromaticity, cmf, N, observer, primaryMatrix, solve3, STEP, tristimulus, type XYZ,
+  at, chromaticity, cmf, fromRows, N, observer, primaryMatrix, solve3, STEP, tristimulus, type XYZ,
 } from './cmf';
+import { frameTable } from './camera';
 import { cramer, gaussianXYZ, insideTriangle, lobeAreas, xyOf } from './closed';
 
 /** The readouts the entry's claims name. */
@@ -122,6 +123,8 @@ export const colourMatching: PlateCode = {
     { kind: 'range', key: 'k3', label: 'Red weight', min: -1, max: 3, step: 0.001, value: 0.6, when: { key: 'match', values: ['manual'] } },
     paletteParam('spectral'),
   ],
+  // a camera frame fills the measured-spectrum input: its mean colour as a spectrum of three bands
+  camera: { data: 'spectrum', frame: frameTable },
   pace: { kind: 'still', why: 'a diagram of the controls: both spectra, their XYZ and the weights are computed once when a control changes, and nothing in it moves' },
   create(p, ctx) {
     const params = ctx.params;
@@ -142,16 +145,7 @@ export const colourMatching: PlateCode = {
         const order = Array.from({ length: table.rows }, (_, i) => i).sort((i, j) => table.values[0][i] - table.values[0][j]);
         const xs = order.map((i) => table.values[0][i]);
         const ps = order.map((i) => table.values[1][i]);
-        const s = new Float64Array(N);
-        let j = 0;
-        for (let i = 0; i < N; i++) {
-          const l = 300 + i * STEP;
-          if (l < xs[0] || l > xs[xs.length - 1]) continue;
-          while (j + 1 < xs.length - 1 && xs[j + 1] < l) j++;
-          const span = xs[j + 1] - xs[j];
-          const t = span > 0 ? (l - xs[j]) / span : 0;
-          s[i] = ps[j] + Math.min(1, Math.max(0, t)) * (ps[j + 1] - ps[j]);
-        }
+        const s = fromRows(xs, ps);
         const ok = xs.length >= 2 && xs[xs.length - 1] > xs[0];
         return { parts: [s], text: ok ? `your data, a spectrum through ${table.rows} points from ${xs[0]} to ${xs[xs.length - 1]} nm, zero outside` : 'your data: every wavelength is the same', lights: false, ok };
       }

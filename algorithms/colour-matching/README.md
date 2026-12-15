@@ -29,7 +29,7 @@ tags:
   - chromaticity
   - linear algebra
 complexity: O(6001) per spectrum for its XYZ, O(27) for the 3×3 solve; per change, nothing per frame
-interaction: Build a target spectrum from two lights, two boxes, a lit surface or equal energy, or attach a measured one; place three primaries; let the plate find the weights that match the target, or set them by hand.
+interaction: Build a target spectrum from two lights, two boxes, a lit surface or equal energy, attach a measured one, or take one camera frame of a surface and match its mean colour; place three primaries; let the plate find the weights that match the target, or set them by hand.
 motivation: Two lights can look exactly alike and share almost nothing in their spectra; seeing why takes three integrals and one linear solve, and it is the whole reason three primaries can paint a screen.
 relations:
   - type: uses
@@ -209,3 +209,5 @@ Two spectra the eye cannot tell apart. The reader builds a target from lights, b
 **A still.** Nothing moves: both spectra, their XYZ and the weights are computed when a control changes, on 6001 wavelengths from 300 to 900 nm, 0.1 nm apart, so that every lobe's centre is a node and the trapezoid rule never straddles a kink. The state travels in the URL.
 
 **Your spectrum.** A measured spectrum, a table of wavelength and power, replaces the target; it is taken as straight between its rows and zero outside them. Its XYZ, chromaticity and a metamer from the primaries are computed as for any target. The table stays in the browser.
+
+**Your camera.** Take a camera frame, in the same card, and the plate matches the colour of what the camera sees. A camera reports three numbers per pixel, not a spectrum, so the plate builds one spectrum of that colour: each pixel's sRGB values decoded to linear light by the sRGB transfer function (IEC 61966-2-1), averaged over the frame, turned into XYZ by the standard's matrix, and then three broad bands of light at 460, 530 and 615 nm, written at rows 5 nm apart, weighed by a 3×3 solve so that the spectrum has exactly those XYZ. The bands' triangle holds sRGB's, so no frame needs a negative band. That spectrum is one metamer among many, and the primaries then find another. The camera is asked for only when the button is pressed, one frame is taken and the camera is switched off at once; the frame never leaves the tab and is not kept, only the 81 rows derived from its colour, which run, and travel in a link, like an attached file. A refused permission, a missing camera, a page without one, a black frame or a camera that sends nothing each say so, and the plate keeps its input.
