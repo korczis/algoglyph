@@ -4,6 +4,7 @@
 // butterfly or frame a kernel performs goes through a Meter, so the counts the plate shows are
 // the counts of the run itself. Nothing here draws.
 import type { DataTable } from '../../core/data';
+import type { Live } from './microphone';
 import type { Chart, ParamDef, Params, Stat } from '../../core/plate';
 import { count } from '../../core/format';
 
@@ -148,8 +149,11 @@ export interface SignalKernel {
    * stretch of work that takes longer than a millisecond or two. `data` returns a reader's
    * table by its declared id (ADR 0010) when the page has one attached: a kernel whose entry
    * declares `data` reads its series through readerSeries (./input.ts) when its select picks it.
+   * `live` is the microphone (./microphone.ts) while `listens` says the parameters pick it.
    */
-  run(params: Params, seed: number, meter: Meter, data?: (id: string) => DataTable | null): Run;
+  run(params: Params, seed: number, meter: Meter, data?: (id: string) => DataTable | null, live?: Live): Run;
+  /** True while the parameters pick the live microphone: the engine then opens it for `run`. */
+  listens?(params: Params): boolean;
   /** The kernel applied to the lab's shared input: its result as one panel, its work metered. */
   lab?(x: Float64Array, fs: number, meter: Meter): Panel;
 }
