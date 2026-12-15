@@ -64,7 +64,10 @@ could only be learned by reading the repository.
    the same script. Its file, theme, view and maximised editor live in the URL; Escape leaves.
 5. **One Markdown renderer** (`marked`, `src/ide/markdown.ts`): code blocks highlighted by the
    same grammars, heading anchors, raw HTML shown as text, and every plate, tool, capability,
-   ADR and rule a document names linked to its page.
+   ADR and rule a document names linked to its page. Mermaid fences are diagrams, drawn by Mermaid
+   (`src/ide/diagrams.ts`, loaded only when a document has one, `securityLevel: 'strict'`), and
+   the docs show the plate's relations as a derived Mermaid figure whose nodes link to their
+   plates (2026-12-15, #55).
 6. **Served lazily.** The sources stay out of the service worker's precache (`LAZY` in
    `src/core/offline.ts`): a reader's first visit does not download every plate's code.
 
@@ -82,3 +85,9 @@ could only be learned by reading the repository.
   rendered documents' code blocks included, one reused terminal shell (`src/ui/shell.ts`), with a
   "Try it" shell on every Rhai plate's page and on `#/mcp`; rule
   `project.code-surfaces-use-the-shell`.
+- 2026-12-15 (#55): the browser gate judges every document the IDE opens
+  (`scripts/lib/audit-docs.mjs`): raw Markdown, an undrawn Mermaid figure or a plate, ADR or rule
+  named without its link fails it, and its negative control proves each check refuses a planted
+  page. Mermaid is the one diagram library; it is not a second Markdown library (ADR 0024).
+  Its chunks, megabytes, are written under `assets/diagrams/` and kept out of the offline
+  precache like `sources/` (`scripts/lib/vite-diagrams.mjs`, `LAZY`).
