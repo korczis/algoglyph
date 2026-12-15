@@ -288,12 +288,12 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   // ---------- the terminal ----------
   const log = h('div', { class: 'ag-shell-log flex-1 min-h-0 overflow-auto px-3 py-2 font-mono text-xs space-y-1', role: 'log', 'aria-live': 'polite', 'aria-label': 'Terminal output', tabindex: 0, 'data-shell-log': '' });
   const input = h('input', {
-    type: 'text', id: `${uid}-input`, class: 'ag-shell-input flex-1 min-w-0 p-0 font-mono text-xs bg-transparent border-0 focus:ring-0 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400',
+    type: 'text', id: `${uid}-input`, class: 'ag-shell-input flex-1 min-w-24 p-0 font-mono text-xs bg-transparent border-0 focus:ring-0 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400',
     autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', 'data-shell-input': '',
     placeholder: 'JSON input, example, or help',
   });
   const runBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-shell-run': '' }, 'Run');
-  const promptText = h('span', { class: 'ag-shell-prompt shrink-0 font-mono text-xs font-semibold', 'aria-hidden': 'true', 'data-shell-prompt': '' });
+  const promptText = h('span', { class: 'ag-shell-prompt min-w-0 truncate font-mono text-xs font-semibold', 'aria-hidden': 'true', 'data-shell-prompt': '' });
   const promptLine = h('div', { class: 'ag-shell-promptline flex items-center gap-2 px-3 py-2 border-t border-gray-200 dark:border-gray-700' },
     h('label', { for: input.id, class: 'sr-only' }, 'Command'), promptText, input, runBtn);
   const promptOf = () => `${opts.runner?.prompt() ?? 'shell'} ❯`;
