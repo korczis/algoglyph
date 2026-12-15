@@ -3953,7 +3953,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 20428,
+     "n": 20410,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
