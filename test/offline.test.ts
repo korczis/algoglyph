@@ -255,6 +255,11 @@ describe('a new build takes over at page start (issue #108)', () => {
     expect(installing.postMessage).toHaveBeenCalledWith(SKIP_WAITING);
   });
 
+  it('reports a registration a blocking browser resolved with nothing, without throwing', async () => {
+    const nav = { serviceWorker: { register: async () => undefined } };
+    expect(await registerOffline(nav as unknown as Pick<Navigator, 'serviceWorker'>, './', SCOPE)).toBe(true);
+  });
+
   it('registers, then adopts the update', async () => {
     const waiting = worker('installed');
     const nav = { serviceWorker: { register: async () => ({ waiting, installing: null, update: async () => undefined }) } };

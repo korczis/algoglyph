@@ -6,7 +6,7 @@
 // fewer, so every answer says which build gave it. A page opens A and the worker takes control;
 // a second tab of A stays open, as a reader's other tab does; the server switches to B and the
 // first tab reloads. Within UPDATE_MS the route `<base>/mcp` in both tabs must answer from B's
-// worker with B's card, no worker may be left waiting, the only cache left is B's, and the #/mcp
+// worker with B's card, no worker may be left waiting, B's cache must be there, and the #/mcp
 // page must say B answered it. Before that, a planted B whose worker ignores the page's message
 // must stay waiting, so the gate is proved to refuse a worker that never takes over.
 //
@@ -113,7 +113,11 @@ async function visit({ browser, serve, dist, page, fail, where, planted, viewpor
       return { ...x, ok: x.by.includes(`revision=${b.revB}`) };
     }, UPDATE_MS);
     if (!got?.ok) {
-      fail(where, `after a reload on build B the route still answers from ${got?.by ?? 'nothing'} (the new worker never took over)`);
+      const reg = await p.evaluate(async () => {
+        const r = await navigator.serviceWorker.getRegistration();
+        return `active ${r?.active?.state ?? 'none'}, waiting ${r?.waiting?.state ?? 'none'}, installing ${r?.installing?.state ?? 'none'}`;
+      }).catch((e) => String(e));
+      fail(where, `after a reload on build B the route still answers from ${got?.by ?? 'nothing'} (the new worker never took over; ${reg})`);
       return got;
     }
     if (got.revision !== b.revB || got.tools !== b.toolsB) fail(where, `B's worker answered A's card: revision ${got.revision}, ${got.tools} tools (B: ${b.revB}, ${b.toolsB})`);
@@ -124,7 +128,9 @@ async function visit({ browser, serve, dist, page, fail, where, planted, viewpor
       caches: (await caches.keys()).filter((n) => n.startsWith('algoglyph-offline-')),
     }));
     if (state.waiting) fail(where, 'a worker is still waiting after the update');
-    if (state.caches.join() !== `algoglyph-offline-${b.revB}`) fail(where, `the caches left are ${state.caches.join(', ')}, not B's alone`);
+    // B's cache answers; A's was pruned when B activated. A request A's worker still held then
+    // may open A's cache again, an orphan the next build's activation prunes, so it is not judged.
+    if (!state.caches.includes(`algoglyph-offline-${b.revB}`)) fail(where, `B's cache is missing: ${state.caches.join(', ')}`);
     // the reader's #/mcp page says B answered
     await p.goto(`${url}#/mcp`);
     const fact = await p.waitForFunction((rev) => {

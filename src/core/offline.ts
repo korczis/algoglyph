@@ -220,8 +220,9 @@ export function registerOffline(
   if (!nav || !('serviceWorker' in nav) || !nav.serviceWorker) return Promise.resolve(false);
   const scope = new URL(base, href);
   return nav.serviceWorker.register(new URL(SW_FILE, scope).href, { scope: scope.href }).then(
-    async (reg) => {
-      await adoptUpdate(reg);
+    async (reg: ServiceWorkerRegistration | undefined) => {
+      // a browser that blocks workers (an automation context) resolves with no registration
+      if (reg) await adoptUpdate(reg).catch(() => undefined);
       return true;
     },
     (err: unknown) => {

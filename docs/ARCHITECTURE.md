@@ -1079,7 +1079,7 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   error. Its `update` section serves the build, then the same build under another revision
   (`scripts/lib/audit-update.mjs`): one reload of a reader's tab, with a second tab of the old
   build open, puts the new worker in control of both, the route answering with the new
-  revision and card, the old cache gone; a planted new worker that ignores the page must stay
+  revision and card from the new build's cache; a planted new worker that ignores the page must stay
   waiting; and a page whose lazy chunks fail reloads exactly once.
 - **The MCP route.** Before the offline policy sees a request, the worker answers `<base>/mcp`
   with the lab module ([MCP routes](#mcp-routes)); the policy itself is unchanged, and a POST
