@@ -899,6 +899,26 @@ parser as a file. Claims, pacing and labs run on seeded input only. The budget g
 measures every declaring plate on a synthetic table of `rows.max` rows, and the browser gate
 attaches data to every declaring plate and refuses any request that leaves the page. That section runs with the page's CPU slowed eight times, so a fast machine meets a slow runner's timing, and it can be run alone: `node scripts/audit-ui.mjs --only data` (`--only` takes any of collection, wings, planned, plates, data, labs, figures).
 
+**Input made on the canvas** (#73). A plate may make the reader's input itself and hand it to
+the page as the text of a declared input: `ctx.offer(id, text)`. The page validates it with the
+same parser, picks `data:<id>` in its select, shows the text in the data card (editable, and used
+again with "Use pasted data") and writes the link, without remounting the plate; `offer(id, null)`
+withdraws it and returns the select to its default. `fourier-epicycles` declares `path` this way:
+a stroke drawn with a pointer or a finger, thinned to at most 64 points so its link carries it,
+or a path entered with the keys while its canvas has focus (role `application`, named with its
+keys; the arrows move a pen, Enter or Space adds a point, Backspace takes one back, Delete or
+Escape withdraws it). The canvas stops the page's shortcuts only for the keys it takes.
+
+**The microphone** is a signal kernel's live input, not a reader's table: a kernel that defines
+`listens(params)` gets `src/engines/signal/microphone.ts` as `run`'s `live` while its select picks
+`mic`. The engine opens it on the plate's own page only, records a new run whenever it changes
+state (asking, waiting for a press, live, refused, absent) and stops its tracks when the option is
+left or the plate unmounts. Samples are read from an `AnalyserNode` that is never connected to the
+speakers, averaged down to about 8 kHz, and never stored or sent. `fft-butterfly` adopts it. The
+browser gate's draw section (`node scripts/audit-ui.mjs --only draw`) draws on `fourier-epicycles`
+with a mouse, a finger and the keys, and plays a known tone into `fft-butterfly` through
+Chromium's fake audio device.
+
 A plate may also offer `reset()` on its `Sim`. The stage then shows "Reset view" (key V), which
 returns to the starting view without a rebuild. On a paused plate the stage runs a short burst
 of frames (`src/core/loop.ts`), so a progressive render finishes before the pause holds again.
