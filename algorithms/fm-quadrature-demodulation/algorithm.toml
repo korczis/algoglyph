@@ -1,0 +1,167 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "fm-quadrature-demodulation"
+title = "FM quadrature demodulation"
+status = "live"
+engine = "custom"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["audio_peak", "audio_samples", "audio_snr_db", "contract_version", "iq_samples", "level_dbfs", "pilot_level", "separation_db", "stereo_share"]
+
+[[flow.params]]
+key = "stereo"
+label = "Stereo"
+kind = "toggle"
+value = true
+
+[capability]
+id = "algoglyph.dsp.fm-receive"
+tool = "algoglyph_dsp_fm-receive"
+contract_version = 1
+kind = "rust"
+contract_digest = "sha256:733de828797500574bcabaf053bff0d155dae33c6a0b4a249bd3a74ab9b49178"
+
+[[capability.params]]
+default = 40000
+help = "The audio's peak deviation, in Hz, from 1000 to 75000; 40000 when absent."
+label = "Deviation hz"
+path = "deviation_hz"
+type = "number"
+
+[[capability.params]]
+default = 1000
+help = "The left channel's tone (mono: the tone), in Hz, from 100 to 15000; 1000 when absent."
+label = "Left hz"
+path = "left_hz"
+type = "number"
+
+[[capability.params]]
+default = -10
+help = "The carrier's level, in dBFS, from -100 to 0; -10 when absent."
+label = "Level dbfs"
+path = "level_dbfs"
+type = "number"
+
+[[capability.params]]
+default = -60
+help = "The noise's total power over the IQ band, in dBFS, from -140 to 0; no noise when absent."
+label = "Noise dbfs"
+path = "noise_dbfs"
+type = "integer"
+
+[[capability.params]]
+default = 0
+help = "The carrier's distance from the centre of the band, in Hz; the channel (170 kHz either\nside) must fit within half the rate. 0 when absent."
+label = "Offset hz"
+path = "offset_hz"
+type = "number"
+
+[[capability.params]]
+default = 400000
+help = "The IQ sample rate, in Hz: a whole multiple of 400000 up to 2400000; 400000 when absent."
+label = "Rate hz"
+min = 0
+path = "rate_hz"
+type = "integer"
+
+[[capability.params]]
+default = 49374
+help = "The programme identification code, 0 to 65535."
+label = "Pi"
+max = 65535
+min = 0
+path = "rds.pi"
+type = "integer"
+
+[[capability.params]]
+default = "GLYPH FM"
+help = "The station's name, 1 to 8 printable ASCII characters (padded with spaces to 8)."
+label = "Ps"
+path = "rds.ps"
+type = "string"
+
+[[capability.params]]
+default = 10
+help = "The programme type, 0 to 31; 0 when absent."
+label = "Pty"
+max = 255
+min = 0
+path = "rds.pty"
+type = "integer"
+
+[[capability.params]]
+default = ""
+help = "The RadioText, up to 63 printable ASCII characters; none when absent."
+label = "Rt"
+path = "rds.rt"
+type = "string"
+
+[[capability.params]]
+default = 3000
+help = "The right channel's tone, in Hz, from 100 to 15000, at least 200 Hz from left_hz; 0 (the\nright channel silent) when absent, and always 0 in mono."
+label = "Right hz"
+path = "right_hz"
+type = "number"
+
+[[capability.params]]
+default = 2
+help = "How long the station is received, in seconds, from 0.5 to 3; 1 when absent."
+label = "Seconds"
+path = "seconds"
+type = "number"
+
+[[capability.params]]
+default = 7
+help = "The noise generator's seed, 1 to 4294967295; 1 when absent."
+label = "Seed"
+min = 0
+path = "seed"
+type = "integer"
+
+[[capability.params]]
+default = true
+help = "Stereo (pilot and L-R) or mono; stereo when absent."
+label = "Stereo"
+path = "stereo"
+type = "boolean"
+
+[[capability.params]]
+default = 50
+help = "The pre-emphasis and de-emphasis time constant, in microseconds: 50 or 75; 50 when absent."
+label = "Tau us"
+min = 0
+path = "tau_us"
+type = "integer"
+
+[[capability.views]]
+fields = ["sinad_db", "tone_hz"]
+kind = "compare"
+of = ["left", "right"]
+
+[[capability.views]]
+keys = ["audio_peak", "audio_samples", "audio_snr_db", "capability", "contract_version", "iq_samples", "level_dbfs", "pilot_level", "pilot_locked", "rds.block_errors", "rds.blocks", "rds.corrected", "rds.groups", "rds.pi", "rds.ps", "rds.pty", "rds.quality", "rds.rt", "rds.synced", "separation_db", "stereo_share"]
+kind = "readouts"

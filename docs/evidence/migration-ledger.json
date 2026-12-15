@@ -1229,7 +1229,7 @@
     }
   ],
   "legacyLive": {
-    "count": 408,
+    "count": 410,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "ach-matrix",
@@ -1360,6 +1360,7 @@
       "finite-differences",
       "flashsort",
       "fluxsort",
+      "fm-quadrature-demodulation",
       "fm-synthesis",
       "force-atlas2",
       "ford-fulkerson",
@@ -1634,6 +1635,7 @@
       "whitted-ray-tracing",
       "wikisort",
       "window-leakage",
+      "window-method-fir",
       "wolfsort",
       "worstsort",
       "xcorr-alignment",
@@ -1642,5 +1644,5 @@
       "zig-zag-sort"
     ]
   },
-  "plannedCount": 1773
+  "plannedCount": 1771
 }

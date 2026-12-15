@@ -6,9 +6,12 @@ title: "Signals and sound: batch 4, the signal plates"
 slug: signals-and-sound-batch-4-signal-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: karplus-strong, mcaulay-quatieri, modal-synthesis, polyblep, waveshaping-synthesis, allpass-filter, bilinear-transform, butterworth-filter, chebyshev-filter, comb-filter, elliptic-filter, moog-ladder-filter, running-median-filter, savitzky-golay, state-variable-filter, window-method-fir, zero-phase-filtfilt."
+objective: "Make live, each with its Rhai package: formant-synthesis, karplus-strong, mcaulay-quatieri, modal-synthesis, polyblep, waveshaping-synthesis, allpass-filter, bilinear-transform, butterworth-filter, chebyshev-filter, comb-filter, elliptic-filter, moog-ladder-filter, running-median-filter, savitzky-golay, state-variable-filter, zero-phase-filtfilt."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/signal/formant-synthesis.ts
+  - algorithms/formant-synthesis
+  - catalogue/entries/formant-synthesis.md
   - src/kernels/signal/karplus-strong.ts
   - algorithms/karplus-strong
   - catalogue/entries/karplus-strong.md
@@ -54,9 +57,6 @@ scope:
   - src/kernels/signal/state-variable-filter.ts
   - algorithms/state-variable-filter
   - catalogue/entries/state-variable-filter.md
-  - src/kernels/signal/window-method-fir.ts
-  - algorithms/window-method-fir
-  - catalogue/entries/window-method-fir.md
   - src/kernels/signal/zero-phase-filtfilt.ts
   - algorithms/zero-phase-filtfilt
   - catalogue/entries/zero-phase-filtfilt.md
