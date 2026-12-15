@@ -29,15 +29,17 @@ pub const MAX_CALLS: u32 = 256;
 /// would refuse a valid trace with an error outside the contract. Each run of a largest grid
 /// has at most `max_trace_events(MAX_SIDE²)` events and a path of at most MAX_SIDE² cells; a
 /// filtered recording has at most MAX_VALUES values in MAX_CHANNELS lists; a maze's links, its largest answer, are two
-/// a passage, each a list of two coordinate pairs (7 items with its own place).
+/// a passage, each a list of two coordinate pairs (7 items with its own place); a FIR design has at
+/// most MAX_TAPS coefficients and POINTS.1 response points.
 pub fn result_items() -> usize {
+    use algoglyph_kernels::dsp::capability::fir_design::{MAX_TAPS, POINTS};
     use algoglyph_kernels::filter::capability::{MAX_CHANNELS, MAX_VALUES};
     use algoglyph_kernels::maze::capability::MAX_CELLS;
     use algoglyph_kernels::pathfinding::{max_trace_events, MAX_SIDE};
     let cells = MAX_SIDE * MAX_SIDE;
     let paths = 2 * (max_trace_events(cells) as usize + cells as usize);
     let links = 2 * 7 * MAX_CELLS as usize;
-    paths.max(MAX_VALUES + MAX_CHANNELS).max(links) + 64
+    paths.max(MAX_VALUES + MAX_CHANNELS).max(links).max(MAX_TAPS).max(POINTS.1 as usize) + 64
 }
 
 fn run(reg: &Registry, calls: &AtomicU32, id: &str, input: Dynamic) -> Result<Dynamic, Box<EvalAltResult>> {

@@ -223,6 +223,27 @@ maze-rs's flags (`-v`, `-V` and a green solution included), goes to 1,000,000 na
 on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the generators. It grew the wasm module from 0.92 to 1.14 MB
 (304 to 398 KB gzipped).
 
+The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
+wasm) is served as two capabilities behind the `dsp-capability` feature
+(`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
+broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
+RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
+out: the stages planned for the rate, the S-meter, the pilot's lock and level, the stereo share,
+the receiver's audio SNR estimate, SINAD per channel and stereo separation over the last 16384
+samples, and what RDS decoded. `algoglyph.dsp.fir-design` (`contract_version: 1`) designs a
+Kaiser-window low-pass (`fir::lowpass`) from a rate, two edges and an attenuation and answers its
+taps, beta, ripple, worst stopband and magnitude response. Both kernels call the platform's
+sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
+and wasm32 or between machines; every number they report is rounded to a step its contract's
+`precision` rule names, so the page's WebMCP tools answer as the native server does, and their
+fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `just dsp-fixtures`) are
+compared as JSON values. Each drives a live plate (`#/p/fm-quadrature-demodulation`,
+`#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
+run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
+the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one
+request at a time with only the latest waiting, and draws the last answer meanwhile; a gallery
+thumbnail asks for none.
+
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
   `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the
   computation, `handle` and `respond`. What they share (the request cap, the refusal classes, the
@@ -533,7 +554,16 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   in-page MCP client, devtools. A client outside the browser (Claude Code) cannot reach a service
   worker; it uses the install line ([Install channel](#install-channel)), which runs the same
   module in Node and answers the same bytes. Browser agents also get WebMCP (above).
-- **The page.** `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
+- **The connection screen.** `#/mcp` opens with the connection options
+  (`src/mcp-routes/connection.ts`, issue #57, design reference `docs/design/flow/ref-04.jpg`): one card
+  per transport the server card publishes, in its order, each with its state from its own source.
+  stdio shows this site's install line (`installCard`, a copy button that selects the line when the
+  clipboard refuses) and the install manifest's tools; streamable HTTP shows `POST <base>/mcp`,
+  the card's methods and reach, and whether the service worker answered with `tools/list`; WebMCP
+  shows whether `document.modelContext` exists and how many tools `src/webmcp` registered on it.
+  The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
+  every option against its source in Chromium with WebMCP and without it, locally and on production.
+- **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's

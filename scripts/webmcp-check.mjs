@@ -20,7 +20,15 @@
 //   - the reference requests give the kernels' committed fixtures; an invalid request gives the
 //     kernel's refusal; a refusal carries no structured content, as natively;
 //   - the page carries the origin-trial tag exactly when config/webmcp.yaml has a token.
-// Without the feature the page offers no tools and says so. Exit 1 on any finding, 2 on bad use.
+// Without the feature the page offers no tools and says so.
+// The MCP Connection screen (#/mcp, issue #57), in both browsers: one option per transport of the
+// server card, each checked against its source: streamable HTTP ready with the routes' tools/list
+// while a service worker controls the page, WebMCP registered with the tools page.webmcp lists
+// where document.modelContext exists and absent where it does not, stdio with this site's install
+// line (copied, or selected when the clipboard refuses) and its manifest's tools; no Connect.
+// In a browser without service workers, POST /mcp says so and counts no tools.
+// AUDIT_COVERAGE=<dir> records those pages' V8 coverage for scripts/coverage.mjs.
+// Exit 1 on any finding, 2 on bad use.
 // AUDIT_CHANNEL names a browser channel as for scripts/audit-ui.mjs (the lundra runner: chrome).
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -29,6 +37,8 @@ import { createInterface } from 'node:readline';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { loadWebmcp, trialText } from './lib/vite-webmcp.mjs';
+import { cover } from './lib/v8-coverage.mjs';
+import { installLine } from '../src/mcp/manifest.ts';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -133,6 +143,87 @@ const { token, trial } = loadWebmcp(process.cwd());
 const tag = /<meta http-equiv="origin-trial" content="([^"]*)"/.exec(html)?.[1] ?? '';
 check(tag === token, `the page's origin-trial tag is '${tag}', config/webmcp.yaml says '${token}'`);
 
+/**
+ * The #/mcp connection screen in `b`, each option against its source (issue #57). `webmcp` says
+ * whether the browser offers document.modelContext; with it, `listed` is page.webmcp.tools().
+ */
+async function connectionScreen(b, webmcp) {
+  const where = `#/mcp ${webmcp ? 'with' : 'without'} WebMCP`;
+  const ctx = await b.newContext();
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
+  const page = await ctx.newPage();
+  await cover(page);
+  page.setDefaultTimeout(90_000);
+  page.on('console', (m) => { if (m.type() === 'error') fail(`${where}: console error: ${m.text()}`); });
+  page.on('pageerror', (e) => fail(`${where}: page error: ${e.message}`));
+  try {
+    await page.goto(base);
+    await page.waitForFunction(() => navigator.serviceWorker?.ready.then(() => true));
+    await page.goto(`${base}#/mcp`);
+    await page.reload();
+    const card = JSON.parse(await get('mcp/server.json'));
+    const installed = JSON.parse(await get('mcp/manifest.json'));
+    await page.locator('[data-conn="streamable-http"][data-conn-state="ready"]').waitFor();
+    await page.locator('[data-conn="stdio"][data-conn-state="served"]').waitFor();
+    await page.locator(`[data-conn="webmcp"][data-conn-state="${webmcp ? 'registered' : 'absent'}"]`).waitFor();
+    const shown = Object.fromEntries(await page.locator('[data-conn]').evaluateAll((els) => els.map((e) => [e.dataset.conn, e.dataset.connTools])));
+    check(same(Object.keys(shown), Object.keys(card.transports)), `${where}: the options are ${Object.keys(shown).join(' ')}, the card's transports ${Object.keys(card.transports).join(' ')}`);
+    // streamable HTTP: the routes' tools/list, answered while the worker controls the page
+    check(shown['streamable-http'] === String(tools.length), `${where}: POST /mcp shows ${shown['streamable-http']} tools, tools/list has ${tools.length}`);
+    check(await page.evaluate(() => navigator.serviceWorker.controller !== null), `${where}: POST /mcp is ready, but no service worker controls the page`);
+    // WebMCP: present exactly when the browser offers it, with the tools it registered
+    check((await page.evaluate(() => 'modelContext' in document)) === webmcp, `${where}: document.modelContext presence is not ${webmcp}`);
+    const presence = await page.textContent('[data-conn="webmcp"] [data-conn-fact="model-context"]');
+    check(presence === (webmcp ? 'present' : 'absent'), `${where}: the screen says document.modelContext is ${presence}`);
+    const inPage = webmcp ? String((await page.webmcp.tools()).length) : '';
+    check(shown.webmcp === inPage, `${where}: WebMCP shows '${shown.webmcp}' tools, the browser lists '${inPage}'`);
+    // stdio: this site's install line and its manifest's tools
+    check((await page.inputValue('[data-conn-line]')) === installLine(base), `${where}: the install line is not ${installLine(base)}`);
+    check(shown.stdio === String(installed.tools.length), `${where}: stdio shows ${shown.stdio} tools, the manifest ${installed.tools.length}`);
+    await page.click('[data-conn-copy]');
+    await page.locator('[data-conn-copy]').getByText('Copied').waitFor();
+    check((await page.evaluate(() => navigator.clipboard.readText())) === installLine(base), `${where}: Copy did not copy the install line`);
+    await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); });
+    await page.click('[data-conn-copy]');
+    await page.locator('[data-conn-copy]').getByText('Select and copy').waitFor();
+    check(await page.evaluate(() => {
+      const i = document.querySelector('[data-conn-line]');
+      return document.activeElement === i && i.selectionStart === 0 && i.selectionEnd === i.value.length;
+    }), `${where}: a refused copy does not select the line`);
+    // no fake Connect: the site holds no session to connect to
+    const connect = await page.locator('[data-mcp-page] button, [data-mcp-page] a, [data-mcp-page] [role="button"]').filter({ hasText: /\bconnect\b/i }).count();
+    check(connect === 0, `${where}: ${connect} Connect control(s) drawn`);
+    log(`${where}: ${Object.keys(shown).join(', ')} checked against the card, tools/list, the manifest and the browser`);
+  } catch (e) {
+    fail(`${where}: stopped: ${e.message.split('\n')[0]}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/** The screen where the browser offers no service worker: POST /mcp says so, with no tools. */
+async function connectionNoWorker(b) {
+  const where = '#/mcp without a service worker';
+  const ctx = await b.newContext();
+  await ctx.addInitScript(() => { delete Navigator.prototype.serviceWorker; });
+  const page = await ctx.newPage();
+  await cover(page);
+  page.on('pageerror', (e) => fail(`${where}: page error: ${e.message}`));
+  try {
+    await page.goto(`${base}#/mcp`);
+    const http = page.locator('[data-conn="streamable-http"][data-conn-state="unsupported"]');
+    await http.waitFor({ timeout: 90_000 });
+    check(!(await page.evaluate(() => 'serviceWorker' in navigator)), `${where}: the browser still offers a service worker`);
+    check((await http.getAttribute('data-conn-tools')) === '', `${where}: POST /mcp counts tools no worker answered`);
+    check((await http.locator('[data-conn-badge]').textContent()) === 'No service worker', `${where}: the badge does not say so`);
+    log(`${where}: POST /mcp says no service worker answers it`);
+  } catch (e) {
+    fail(`${where}: stopped: ${e.message.split('\n')[0]}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
 const channel = process.env.AUDIT_CHANNEL ?? '';
 const launch = (features) => chromium.launch({ ...(channel ? { channel } : {}), headless: true, args: features ? [`--enable-features=${features}`] : [] });
 
@@ -205,6 +296,8 @@ try {
     ['algoglyph_pathfinding_compare', { ...fixture('pathfinding/reference.json'), detail: 'trace' }, fixture('pathfinding/reference.trace.json')],
     ['algoglyph_filter_one-euro', fixture('one-euro/reference.json'), fixture('one-euro/reference.result.json')],
     ['algoglyph_maze_generate', fixture('maze/reference.json'), fixture('maze/reference.ascii.json')],
+    ['algoglyph_dsp_fm-receive', fixture('dsp-fm-receive/reference.json'), fixture('dsp-fm-receive/reference.result.json')],
+    ['algoglyph_dsp_fir-design', fixture('dsp-fir-design/reference.json'), fixture('dsp-fir-design/reference.result.json')],
   ];
   for (const [name, request, envelope] of reference) {
     const got = await call(name, request, `${name} reference`);
@@ -217,6 +310,7 @@ try {
     `an invalid request: not refused as invalid_input/malformed_request (${refused.content?.[0]?.text})`);
   check(!('structuredContent' in refused), 'an invalid request: a refusal carries structured content');
   log(`${listed.length} tools listed, ${calls + 1} calls answered as the server answers them`);
+  await connectionScreen(browser, true);
 } finally {
   await browser.close();
   native?.close();
@@ -232,6 +326,8 @@ try {
   // the trial's browsers come from config/webmcp.yaml, never typed into the page
   await page.locator('[data-webmcp-status]').getByText(`an origin trial in ${trialText(trial)};`).waitFor();
   check(!(await page.evaluate(() => 'modelContext' in document)), 'without the feature, document.modelContext exists');
+  await connectionScreen(plain, false);
+  await connectionNoWorker(plain);
 } finally {
   await plain.close();
 }

@@ -80,6 +80,14 @@ describe('the tools the page registers', () => {
     expect(euro.isError).toBe(false);
     expect(euro.structuredContent).toEqual(fixture('one-euro/reference.result.json').result);
     expect(euro.content[0].text).toBe(lab.call('algoglyph_filter_one-euro', fixture('one-euro/reference.json')).text);
+    // the radio's kernels: a station received and measured, a filter designed, as the native fixtures say
+    for (const dir of ['dsp-fm-receive', 'dsp-fir-design']) {
+      const name = `algoglyph_dsp_${dir.slice(4)}`;
+      const r = await tools.get(name)!.execute(fixture(`${dir}/reference.json`));
+      expect(r.isError).toBe(false);
+      expect(r.structuredContent).toEqual(fixture(`${dir}/reference.result.json`).result);
+      expect(r.content[0].text).toBe(lab.call(name, fixture(`${dir}/reference.json`)).text);
+    }
   });
 
   it('refuse an invalid request with the kernel refusal, as the native server does', async () => {
