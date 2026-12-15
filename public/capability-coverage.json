@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 161,
+     "n": 163,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -237,7 +237,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 69,
+     "n": 75,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -247,7 +247,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 66,
+     "n": 68,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3525,7 +3525,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 137,
+     "n": 139,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3598,7 +3598,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 596,
+     "n": 608,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3608,7 +3608,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 124,
+     "n": 126,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3968,13 +3968,171 @@
    }
   },
   {
+   "id": "algoglyph.dsp.fm-receive",
+   "kind": "capability",
+   "title": "A broadcast FM station, received and measured",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 11,
+     "d": 1,
+     "evidence": [
+      "test/capability-host.test.ts",
+      "test/webmcp.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 20410,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.dsp.fir-design",
+   "kind": "capability",
+   "title": "A Kaiser-window low-pass FIR filter, designed and measured",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "test/capability-host.test.ts",
+      "test/webmcp.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 15704,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.sources.list",
    "kind": "capability",
    "title": "The works the catalogue cites",
    "cells": {
     "tests": {
      "ok": true,
-     "n": 181,
+     "n": 185,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4047,7 +4205,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 315,
+     "n": 323,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -4057,7 +4215,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 87,
+     "n": 88,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7295,6 +7453,54 @@
       "algorithms/floyd-warshall/algorithm.rhai"
      ],
      "note": "algoglyph.floyd-warshall"
+    }
+   }
+  },
+  {
+   "id": "algorithms/fm-quadrature-demodulation",
+   "kind": "algorithm",
+   "title": "FM quadrature demodulation",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ],
+     "note": "algoglyph.dsp.fm-receive"
     }
    }
   },
@@ -10801,6 +11007,54 @@
      "note": "no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas)"
     }
    }
+  },
+  {
+   "id": "algorithms/window-method-fir",
+   "kind": "algorithm",
+   "title": "Window-method FIR design",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ],
+     "note": "algoglyph.dsp.fir-design"
+    }
+   }
   }
  ],
  "gaps": {
@@ -10815,14 +11069,14 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 74,
-  "docs": 74,
-  "route": 74,
-  "ui": 74,
-  "mcp": 74,
-  "api": 74,
-  "landing": 74,
-  "perf": 74,
-  "mcp-tool": 110
+  "tests": 76,
+  "docs": 76,
+  "route": 76,
+  "ui": 76,
+  "mcp": 76,
+  "api": 76,
+  "landing": 76,
+  "perf": 76,
+  "mcp-tool": 112
  }
 }

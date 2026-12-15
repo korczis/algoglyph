@@ -125,12 +125,16 @@ export function workerHost(): ToolHost {
   };
 }
 
+/** The tools this page registered, for the MCP Connection screen (src/mcp-routes/page.ts); null until done. */
+export let registered: string[] | null = null;
+
 /** The page's registration: every tool, when the browser offers WebMCP; nothing otherwise. */
 export async function register(doc: Document = document): Promise<string[]> {
   const context = modelContext(doc);
   if (!context) return [];
   const names = await registerTools(context, workerHost(), new AbortController().signal);
-  // the landing page's WebMCP card shows how many registered (index.html, data-webmcp-section)
+  registered = names;
+  // the landing page's WebMCP card and the MCP Connection screen show how many registered
   doc.defaultView?.dispatchEvent(new CustomEvent('webmcp', { detail: names.length }));
   return names;
 }

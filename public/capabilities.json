@@ -20318,6 +20318,1122 @@
       "title": "A perfect maze and its solution"
     },
     {
+      "catalogue": [
+        "fm-quadrature-demodulation"
+      ],
+      "cell": {
+        "contract_digest": "sha256:733de828797500574bcabaf053bff0d155dae33c6a0b4a249bd3a74ab9b49178",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": 40000,
+            "help": "The audio's peak deviation, in Hz, from 1000 to 75000; 40000 when absent.",
+            "label": "Deviation hz",
+            "path": "deviation_hz",
+            "type": "number"
+          },
+          {
+            "default": 1000,
+            "help": "The left channel's tone (mono: the tone), in Hz, from 100 to 15000; 1000 when absent.",
+            "label": "Left hz",
+            "path": "left_hz",
+            "type": "number"
+          },
+          {
+            "default": -10,
+            "help": "The carrier's level, in dBFS, from -100 to 0; -10 when absent.",
+            "label": "Level dbfs",
+            "path": "level_dbfs",
+            "type": "number"
+          },
+          {
+            "default": -60,
+            "help": "The noise's total power over the IQ band, in dBFS, from -140 to 0; no noise when absent.",
+            "label": "Noise dbfs",
+            "path": "noise_dbfs",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "help": "The carrier's distance from the centre of the band, in Hz; the channel (170 kHz either\nside) must fit within half the rate. 0 when absent.",
+            "label": "Offset hz",
+            "path": "offset_hz",
+            "type": "number"
+          },
+          {
+            "default": 400000,
+            "help": "The IQ sample rate, in Hz: a whole multiple of 400000 up to 2400000; 400000 when absent.",
+            "label": "Rate hz",
+            "min": 0,
+            "path": "rate_hz",
+            "type": "integer"
+          },
+          {
+            "default": 49374,
+            "help": "The programme identification code, 0 to 65535.",
+            "label": "Pi",
+            "max": 65535,
+            "min": 0,
+            "path": "rds.pi",
+            "type": "integer"
+          },
+          {
+            "default": "GLYPH FM",
+            "help": "The station's name, 1 to 8 printable ASCII characters (padded with spaces to 8).",
+            "label": "Ps",
+            "path": "rds.ps",
+            "type": "string"
+          },
+          {
+            "default": 10,
+            "help": "The programme type, 0 to 31; 0 when absent.",
+            "label": "Pty",
+            "max": 255,
+            "min": 0,
+            "path": "rds.pty",
+            "type": "integer"
+          },
+          {
+            "default": "",
+            "help": "The RadioText, up to 63 printable ASCII characters; none when absent.",
+            "label": "Rt",
+            "path": "rds.rt",
+            "type": "string"
+          },
+          {
+            "default": 3000,
+            "help": "The right channel's tone, in Hz, from 100 to 15000, at least 200 Hz from left_hz; 0 (the\nright channel silent) when absent, and always 0 in mono.",
+            "label": "Right hz",
+            "path": "right_hz",
+            "type": "number"
+          },
+          {
+            "default": 2,
+            "help": "How long the station is received, in seconds, from 0.5 to 3; 1 when absent.",
+            "label": "Seconds",
+            "path": "seconds",
+            "type": "number"
+          },
+          {
+            "default": 7,
+            "help": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": true,
+            "help": "Stereo (pilot and L-R) or mono; stereo when absent.",
+            "label": "Stereo",
+            "path": "stereo",
+            "type": "boolean"
+          },
+          {
+            "default": 50,
+            "help": "The pre-emphasis and de-emphasis time constant, in microseconds: 50 or 75; 50 when absent.",
+            "label": "Tau us",
+            "min": 0,
+            "path": "tau_us",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "fields": [
+              "sinad_db",
+              "tone_hz"
+            ],
+            "kind": "compare",
+            "of": [
+              "left",
+              "right"
+            ]
+          },
+          {
+            "keys": [
+              "audio_peak",
+              "audio_samples",
+              "audio_snr_db",
+              "capability",
+              "contract_version",
+              "iq_samples",
+              "level_dbfs",
+              "pilot_level",
+              "pilot_locked",
+              "rds.block_errors",
+              "rds.blocks",
+              "rds.corrected",
+              "rds.groups",
+              "rds.pi",
+              "rds.ps",
+              "rds.pty",
+              "rds.quality",
+              "rds.rt",
+              "rds.synced",
+              "separation_db",
+              "stereo_share"
+            ],
+            "kind": "readouts"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range, or the tones do not fit the mode.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_rate",
+                "description": "The rate is not a whole multiple of 400000 Hz up to `MAX_RATE_HZ`.",
+                "type": "string"
+              },
+              {
+                "const": "offset_out_of_band",
+                "description": "The channel does not fit within half the rate at this offset.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_samples",
+                "description": "Longer than `SECONDS.1`, or more than `MAX_IQ_SAMPLES` samples.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_rds",
+                "description": "A PTY above 31, or a name or RadioText that is not printable ASCII of its length.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unsupported_rate"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "offset_out_of_band"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_samples"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_rds"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "contract_version": 1,
+            "deviation_hz": 40000,
+            "left_hz": 1000,
+            "level_dbfs": -10,
+            "noise_dbfs": -60,
+            "offset_hz": 0,
+            "rate_hz": 400000,
+            "rds": {
+              "pi": 49374,
+              "ps": "GLYPH FM",
+              "pty": 10,
+              "rt": ""
+            },
+            "right_hz": 3000,
+            "seconds": 2,
+            "seed": 7,
+            "stereo": true,
+            "tau_us": 50
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "left_hz": 440,
+            "seconds": 0.5,
+            "stereo": false
+          },
+          "name": "mono"
+        }
+      ],
+      "id": "algoglyph.dsp.fm-receive",
+      "input_schema": {
+        "$defs": {
+          "RdsStation": {
+            "additionalProperties": false,
+            "description": "The station's Radio Data System.",
+            "properties": {
+              "pi": {
+                "description": "The programme identification code, 0 to 65535.",
+                "maximum": 65535,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "ps": {
+                "description": "The station's name, 1 to 8 printable ASCII characters (padded with spaces to 8).",
+                "type": "string"
+              },
+              "pty": {
+                "default": 0,
+                "description": "The programme type, 0 to 31; 0 when absent.",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rt": {
+                "default": "",
+                "description": "The RadioText, up to 63 printable ASCII characters; none when absent.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "pi",
+              "ps"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.fm-receive`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "deviation_hz": {
+            "default": 40000.0,
+            "description": "The audio's peak deviation, in Hz, from 1000 to 75000; 40000 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "left_hz": {
+            "default": 1000.0,
+            "description": "The left channel's tone (mono: the tone), in Hz, from 100 to 15000; 1000 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "level_dbfs": {
+            "default": -10.0,
+            "description": "The carrier's level, in dBFS, from -100 to 0; -10 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "noise_dbfs": {
+            "default": null,
+            "description": "The noise's total power over the IQ band, in dBFS, from -140 to 0; no noise when absent.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "offset_hz": {
+            "default": 0.0,
+            "description": "The carrier's distance from the centre of the band, in Hz; the channel (170 kHz either\nside) must fit within half the rate. 0 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "rate_hz": {
+            "default": 400000,
+            "description": "The IQ sample rate, in Hz: a whole multiple of 400000 up to 2400000; 400000 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rds": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RdsStation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The station's RDS; none when absent."
+          },
+          "right_hz": {
+            "default": 0.0,
+            "description": "The right channel's tone, in Hz, from 100 to 15000, at least 200 Hz from left_hz; 0 (the\nright channel silent) when absent, and always 0 in mono.",
+            "format": "double",
+            "type": "number"
+          },
+          "seconds": {
+            "default": 1.0,
+            "description": "How long the station is received, in seconds, from 0.5 to 3; 1 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "seed": {
+            "default": 1,
+            "description": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stereo": {
+            "default": true,
+            "description": "Stereo (pilot and L-R) or mono; stereo when absent.",
+            "type": "boolean"
+          },
+          "tau_us": {
+            "default": 50,
+            "description": "The pre-emphasis and de-emphasis time constant, in microseconds: 50 or 75; 50 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "title": "FmReceiveRequest",
+        "type": "object"
+      },
+      "limits": {
+        "analysis_samples": 16384,
+        "deviation_hz": [
+          1000.0,
+          75000.0
+        ],
+        "level_dbfs": [
+          -100.0,
+          0.0
+        ],
+        "max_iq_samples": 2400000,
+        "max_ps_chars": 8,
+        "max_pty": 31,
+        "max_rate_hz": 2400000,
+        "max_request_bytes": 1048576,
+        "max_rt_chars": 63,
+        "min_tone_spacing_hz": 200.0,
+        "noise_dbfs": [
+          -140.0,
+          0.0
+        ],
+        "seconds": [
+          0.5,
+          3.0
+        ],
+        "tau_us": [
+          50,
+          75
+        ],
+        "tone_hz": [
+          100.0,
+          15000.0
+        ]
+      },
+      "output_schema": {
+        "$defs": {
+          "RdsReading": {
+            "description": "What the receiver's RDS decoder read.",
+            "properties": {
+              "block_errors": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "blocks": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "corrected": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "groups": {
+                "description": "Groups and blocks read, blocks that failed their check, blocks read after correcting a\nburst of one or two bits.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pi": {
+                "description": "The programme identification, once two groups in a row agreed on it.",
+                "maximum": 65535,
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "ps": {
+                "description": "The station's name, once its four segments came.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pty": {
+                "description": "The programme type (0 until two groups in a row agreed on it).",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "quality": {
+                "description": "The symbols' eye opening, 0 to 1.",
+                "format": "double",
+                "type": "number"
+              },
+              "rt": {
+                "description": "The RadioText, once it came whole.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "synced": {
+                "description": "Whether the decoder holds block sync.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "synced",
+              "pty",
+              "groups",
+              "blocks",
+              "block_errors",
+              "corrected",
+              "quality"
+            ],
+            "type": "object"
+          },
+          "Stage": {
+            "description": "One decimation stage of the receiver's plan.",
+            "properties": {
+              "down": {
+                "description": "Its decimation factor.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rate_in_hz": {
+                "description": "The stage's input rate, in Hz.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "taps": {
+                "description": "Its filter's length.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rate_in_hz",
+              "down",
+              "taps"
+            ],
+            "type": "object"
+          },
+          "ToneMeasure": {
+            "description": "A tone measured in its channel.",
+            "properties": {
+              "sinad_db": {
+                "description": "The tone's power over everything else in the audio band, in dB.",
+                "format": "double",
+                "type": "number"
+              },
+              "tone_hz": {
+                "description": "The tone, in Hz.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "tone_hz",
+              "sinad_db"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.fm-receive`.",
+        "properties": {
+          "audio_peak": {
+            "description": "The largest |sample| of the audio.",
+            "format": "double",
+            "type": "number"
+          },
+          "audio_samples": {
+            "description": "The audio samples of each channel, at 48 kHz.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "audio_snr_db": {
+            "description": "The audio's signal-to-noise ratio as the receiver estimates it, in dB.",
+            "format": "double",
+            "type": "number"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "iq_samples": {
+            "description": "The IQ samples the station sent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "left": {
+            "$ref": "#/$defs/ToneMeasure",
+            "description": "The left tone in the left channel."
+          },
+          "level_dbfs": {
+            "description": "The channel's power after the channel filter, in dBFS (the S-meter).",
+            "format": "double",
+            "type": "number"
+          },
+          "pilot_level": {
+            "description": "The pilot's amplitude as the loop reads it, a fraction of 75 kHz (a station sends 0.09).",
+            "format": "double",
+            "type": "number"
+          },
+          "pilot_locked": {
+            "description": "Whether the pilot's loop sits on a pilot.",
+            "type": "boolean"
+          },
+          "rds": {
+            "$ref": "#/$defs/RdsReading",
+            "description": "What RDS told."
+          },
+          "right": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToneMeasure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The right tone in the right channel; null in mono or when the right channel is silent."
+          },
+          "separation_db": {
+            "description": "How far below its own channel a tone is heard in the other, in dB; null in mono.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stages": {
+            "description": "The receiver's decimation stages down to 400 kS/s (none at 400 kS/s).",
+            "items": {
+              "$ref": "#/$defs/Stage"
+            },
+            "type": "array"
+          },
+          "stereo_share": {
+            "description": "How much of L-R the receiver mixes in, 0 (mono) to 1.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "iq_samples",
+          "audio_samples",
+          "stages",
+          "level_dbfs",
+          "pilot_locked",
+          "pilot_level",
+          "stereo_share",
+          "audio_snr_db",
+          "audio_peak",
+          "left",
+          "rds"
+        ],
+        "title": "FmReceiveResult",
+        "type": "object"
+      },
+      "rules": {
+        "measures": "over the last 16384 samples of each channel: sinad_db, a tone's power within 30 Hz of it over everything else from 50 Hz to 15 kHz (Blackman-Harris window); separation_db, a tone's level in its own channel over its level in the other, the worse of the two tones when both are sent",
+        "mono": "without stereo the station sends left_hz alone and no pilot; right_hz must then be 0",
+        "noise": "with noise_dbfs, complex Gaussian noise of that total power over the IQ band, from the seeded xorshift generator `seed` (Box-Muller)",
+        "precision": "every dB to 0.01 dB, every fraction and amplitude to 1e-4: the platform's sine, cosine, arctangent and logarithm may differ in the last bit between machines, the rounded values do not",
+        "rds": "what the receiver decoded: a PI or a PTY is taken once two groups in a row agree, a name once its four segments came, a RadioText once it came whole; null until then",
+        "readings": "level_dbfs, pilot_locked, pilot_level, stereo_share, audio_snr_db and rds are the receiver's own readings when the recording ends; audio_peak is the largest |sample| of the whole audio",
+        "receiver": "the receiver tuned to offset_hz with the same tau_us, stereo output on: decimation to 400 kS/s in the planned stages, the channel filter (pass 110 kHz, stop 170 kHz), the discriminator, the pilot's loop, RDS and the audio path to 48 kHz",
+        "station": "broadcast FM at rate_hz, offset_hz from the centre, level_dbfs: left_hz in the left channel, right_hz in the right (0: silent), pre-emphasised by tau_us; in stereo the 19 kHz pilot at 9 % and L-R on 38 kHz; with rds the station's name (group 0A) and RadioText (group 2A) on 57 kHz at 4 %; the audio's deviation is deviation_hz less what the pilot, RDS and pre-emphasis need of 75 kHz"
+      },
+      "summary": "Put an FM station on the air (a tone in each channel, the stereo pilot, RDS with its name and RadioText, the noise of the band), receive up to 3 s of it with the broadcast FM receiver and measure the audio: SINAD, stereo separation, the pilot, and what RDS decoded.",
+      "title": "A broadcast FM station, received and measured"
+    },
+    {
+      "catalogue": [
+        "window-method-fir"
+      ],
+      "cell": {
+        "contract_digest": "sha256:9e3986ae88e5cba03a5270d1b7242daa0a8da7ec7439f912b7dd0f859a70ab9f",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": 80,
+            "help": "The stopband's attenuation, in dB, from 20 to 150.",
+            "label": "Atten db",
+            "path": "atten_db",
+            "type": "number"
+          },
+          {
+            "default": 15000,
+            "help": "Where the passband ends, in Hz: above 0 and below `stop_hz`.",
+            "label": "Pass hz",
+            "path": "pass_hz",
+            "type": "number"
+          },
+          {
+            "default": 65,
+            "help": "How many frequencies, from 0 to half the sample rate, the response is measured at, from\n2 to 1024; 64 when absent.",
+            "label": "Points",
+            "min": 0,
+            "path": "points",
+            "type": "integer"
+          },
+          {
+            "default": 400000,
+            "help": "The sample rate, in Hz, from 1 to 1e9.",
+            "label": "Rate hz",
+            "path": "rate_hz",
+            "type": "number"
+          },
+          {
+            "default": 61000,
+            "help": "Where the stopband starts, in Hz: at most half the sample rate.",
+            "label": "Stop hz",
+            "path": "stop_hz",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "beta",
+              "capability",
+              "contract_version",
+              "cutoff_hz",
+              "delay_samples",
+              "passband_ripple_db",
+              "taps",
+              "worst_stopband_db"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "coefficients",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "db",
+              "f_hz"
+            ],
+            "key": "response",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range (`RATE_HZ`, `ATTEN_DB`).",
+                "type": "string"
+              },
+              {
+                "const": "invalid_band",
+                "description": "The edges are not 0 < pass_hz < stop_hz <= rate_hz / 2.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_taps",
+                "description": "The design needs more than `MAX_TAPS` taps.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_points",
+                "description": "More than `POINTS.1` points (fewer than `POINTS.0` is an invalid parameter).",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_band"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_taps"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_points"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "atten_db": 80,
+            "contract_version": 1,
+            "pass_hz": 15000,
+            "points": 65,
+            "rate_hz": 400000,
+            "stop_hz": 61000
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "atten_db": 50,
+            "pass_hz": 3000,
+            "points": 129,
+            "rate_hz": 8000,
+            "stop_hz": 3400
+          },
+          "name": "telephone"
+        }
+      ],
+      "id": "algoglyph.dsp.fir-design",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.fir-design`.",
+        "properties": {
+          "atten_db": {
+            "description": "The stopband's attenuation, in dB, from 20 to 150.",
+            "format": "double",
+            "type": "number"
+          },
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pass_hz": {
+            "description": "Where the passband ends, in Hz: above 0 and below `stop_hz`.",
+            "format": "double",
+            "type": "number"
+          },
+          "points": {
+            "default": 64,
+            "description": "How many frequencies, from 0 to half the sample rate, the response is measured at, from\n2 to 1024; 64 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rate_hz": {
+            "description": "The sample rate, in Hz, from 1 to 1e9.",
+            "format": "double",
+            "type": "number"
+          },
+          "stop_hz": {
+            "description": "Where the stopband starts, in Hz: at most half the sample rate.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rate_hz",
+          "pass_hz",
+          "stop_hz",
+          "atten_db"
+        ],
+        "title": "FirDesignRequest",
+        "type": "object"
+      },
+      "limits": {
+        "atten_db": [
+          20.0,
+          150.0
+        ],
+        "max_request_bytes": 1048576,
+        "max_taps": 1025,
+        "points": [
+          2,
+          1024
+        ],
+        "rate_hz": [
+          1.0,
+          1000000000.0
+        ]
+      },
+      "output_schema": {
+        "$defs": {
+          "ResponsePoint": {
+            "description": "The magnitude response at one frequency.",
+            "properties": {
+              "db": {
+                "description": "|H(f)| in dB, to 1e-4 dB, at least -300.",
+                "format": "double",
+                "type": "number"
+              },
+              "f_hz": {
+                "description": "The frequency, in Hz.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "f_hz",
+              "db"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.fir-design`.",
+        "properties": {
+          "beta": {
+            "description": "The Kaiser window's beta, to 1e-9.",
+            "format": "double",
+            "type": "number"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "coefficients": {
+            "description": "The taps, 32-bit floats, symmetric, summing to 1.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cutoff_hz": {
+            "description": "The ideal filter's cutoff, midway between the pass and the stop edge, in Hz.",
+            "format": "double",
+            "type": "number"
+          },
+          "delay_samples": {
+            "description": "The filter's delay, (taps - 1) / 2 samples.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "passband_ripple_db": {
+            "description": "The largest deviation from 0 dB in the passband, in dB.",
+            "format": "double",
+            "type": "number"
+          },
+          "response": {
+            "description": "The magnitude response from 0 to half the sample rate.",
+            "items": {
+              "$ref": "#/$defs/ResponsePoint"
+            },
+            "type": "array"
+          },
+          "taps": {
+            "description": "The number of taps, odd.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "worst_stopband_db": {
+            "description": "The highest level in the stopband, in dB.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "taps",
+          "beta",
+          "cutoff_hz",
+          "delay_samples",
+          "coefficients",
+          "passband_ripple_db",
+          "worst_stopband_db",
+          "response"
+        ],
+        "title": "FirDesignResult",
+        "type": "object"
+      },
+      "rules": {
+        "beta": "0.1102 (A - 8.7) above 50 dB, 0.5842 (A - 21)^0.4 + 0.07886 (A - 21) from 21 to 50 dB, 0 below",
+        "limits": "N at most 1025 taps; a transition too narrow for it is refused, never truncated",
+        "measures": "passband_ripple_db: the largest |H| in dB from 0 to pass_hz; worst_stopband_db: the highest |H| in dB from stop_hz to rate_hz/2; both sampled at 4·max(N, 64) + 1 points",
+        "precision": "beta to 1e-9 and every level to 1e-4 dB, none below -300 dB: the platform's sine and logarithm may differ in the last bit between machines, the rounded values do not",
+        "response": "|H(f)| in dB at `points` frequencies from 0 to rate_hz/2 inclusive, evenly spaced, H(f) = Σ h[n] e^(-2πi f n / rate_hz)",
+        "taps": "N = ceil((A - 7.95) / (14.36 · Δf)) + 1, made odd, where A is atten_db and Δf = (stop_hz - pass_hz) / rate_hz (Kaiser 1974)",
+        "taps-values": "the ideal low-pass sin(2π fc t)/(π t), fc midway between pass_hz and stop_hz, times the Kaiser window, scaled so the taps sum to 1 (unity gain at 0 Hz), rounded to 32-bit floats"
+      },
+      "summary": "Design a linear-phase low-pass by the Kaiser window method from a sample rate, a pass edge, a stop edge and an attenuation (up to 1025 taps), and answer its taps, the window's beta, its passband ripple, its worst stopband level and its magnitude response.",
+      "title": "A Kaiser-window low-pass FIR filter, designed and measured"
+    },
+    {
       "catalogue": [],
       "cell": {
         "contract_digest": "sha256:7c8fbe577fe4cc71ec7b0cb4ea8c179c9059512b7161600c856950274ced2846",

@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "rate_hz": 400000,
+  "pass_hz": 15000,
+  "stop_hz": 61000,
+  "atten_db": 80,
+  "points": 65
+}

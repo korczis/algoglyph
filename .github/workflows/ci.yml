@@ -188,7 +188,8 @@ jobs:
       # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
       # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the
       # official MCP SDK, a client that is not ours, runs the reference map through the server.
-      # kernel-alone.sh holds what another crate takes: the One Euro filter with nothing else in it.
+      # kernel-alone.sh holds what another crate takes alone: the One Euro filter, the radio DSP
+      # (dsp) and its streaming ABI (dsp-abi), each with nothing else in it.
       - name: Rust kernels (native tests, wasm32 build; the .wasm is never committed), the runtime and the CLI
         run: |
           scripts/wasm.sh
@@ -236,7 +237,11 @@ jobs:
       # `algoglyph capabilities mcp` (the binary built above), byte for byte. Playwright's own
       # Chromium on every runner: Google Chrome offers WebMCP only to an origin-trial page.
       # Nothing is installed system-wide on the self-hosted runner (ADR 0003).
+      # it also judges the #/mcp connection screen with and without WebMCP, and records the V8
+      # coverage of those pages for the line-coverage gate (artifact v8-webmcp)
       - name: WebMCP in the page (scripts/webmcp-check.mjs)
+        env:
+          AUDIT_COVERAGE: ${{ runner.temp }}/v8-webmcp
         run: |
           if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
             npx playwright-core install --with-deps chromium
@@ -244,6 +249,12 @@ jobs:
             npx playwright-core install chromium
           fi
           AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph
+      - name: Upload the WebMCP check's V8 coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-webmcp
+          path: ${{ runner.temp }}/v8-webmcp
+          if-no-files-found: error
       # ADR 0018: the site's MCP routes. The static files (server card, tools.json, one file per
       # tool) reproduce from the build's lab module and carry `algoglyph capabilities mcp`'s bytes;
       # in Chromium, POST <base>/mcp is answered by the service worker with the lab module, every
