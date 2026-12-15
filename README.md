@@ -149,7 +149,8 @@ and one file per tool under `mcp/tools/`, each with an example call and the serv
 all derived from the registry when the site is built. In a page of the site, the service worker
 answers a JSON-RPC `initialize`, `tools/list` or `tools/call` POSTed there with the lab module, the
 native server compiled to wasm, so nothing leaves the browser. GitHub Pages runs no server: a client
-outside the browser uses the line above. [Call a tool live](https://korczis.github.io/algoglyph/#/mcp).
+outside the browser uses the line above. [The connection screen](https://korczis.github.io/algoglyph/#/mcp) shows each way in
+(stdio, `POST mcp`, WebMCP) with its state in your browser, and calls a tool live.
 <!-- algoglyph:derived:end install -->
 
 ## Plates
