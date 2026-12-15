@@ -57,6 +57,10 @@
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
+//   - update (scripts/lib/audit-update.mjs, issue #108): build A, then build B on the same server;
+//     one reload of a reader's tab puts B's worker in control of every tab, its MCP route answering
+//     with B's revision and card, A's cache gone (a planted B that ignores the page must stay
+//     waiting); a lost lazy chunk reloads a page once and never in a loop
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.
 //
@@ -95,6 +99,7 @@ import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 import { auditJson } from './lib/audit-json.mjs';
+import { auditUpdate } from './lib/audit-update.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
@@ -107,10 +112,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,json: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,json: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'json'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'json'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -1574,6 +1579,11 @@ try {
         }
         await oc.close();
         if (srv.listening) srv.close();
+      }
+      // update (issue #108): a returning reader's reload of a new build is answered by the new
+      // build's worker; once per run, its own contexts and server (scripts/lib/audit-update.mjs)
+      if (section('update') && first && theme === 'dark' && !desktop) {
+        await auditUpdate({ browser, serve: serveDist, dist: DIST, label, page, fail, log, width: w, height: h, theme });
       }
       if (section('workflow') && first) {
         await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });

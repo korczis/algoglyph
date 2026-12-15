@@ -46,6 +46,12 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   then stops the server and sets the context offline, and a cold reload of the landing page, a
   plate and `#/book` (the Pathfinding Laboratory evaluating on the lab module) renders with
   readouts and no console error.
+- A returning reader gets the new build (issue #108): the `update` section
+  (`scripts/lib/audit-update.mjs`) serves the built site and then the same site under another
+  revision; one reload of a reader's tab, with another tab of the old build open, puts the new
+  worker in control of both, the MCP route answering with the new revision and card and only the
+  new cache left; a planted new worker that ignores the page's message is refused (it must stay
+  waiting); a page whose lazy chunks are gone reloads once and never in a loop.
 
 # Failure behaviour
 
