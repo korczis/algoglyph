@@ -13,7 +13,7 @@ import {
 } from './core/plate';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
-import { parseRoute } from './core/route';
+import { ownsFlowLink, parseRoute } from './core/route';
 import { citationHref, sourcesHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
@@ -91,6 +91,7 @@ async function openStudio(query: string, toggleTheme: () => void): Promise<void>
     query,
     theme: currentTheme,
     writeLink: (q) => {
+      if (token !== studioToken || !ownsFlowLink(location.hash, studioQuery)) return;
       studioQuery = q;
       history.replaceState(null, '', `#/flow?${q}`);
     },
