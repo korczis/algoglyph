@@ -65,8 +65,10 @@ export async function grabFrame(media: MediaDevices | undefined = navigator.medi
     video.muted = true;
     video.playsInline = true;
     video.srcObject = stream;
-    await video.play();
-    await firstFrame(video, ms);
+    // the wait is bounded from the start: play() of a stream that never sends a frame may never settle
+    const ready = firstFrame(video, ms);
+    video.play().catch(() => undefined);
+    await ready;
     const width = video.videoWidth;
     const height = video.videoHeight;
     const canvas = document.createElement('canvas');
