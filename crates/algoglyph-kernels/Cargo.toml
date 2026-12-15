@@ -16,7 +16,7 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "workflow", "maze"]
+default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "workflow", "maze", "dsp"]
 # Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
 fluids = []
 # The sorting kernels (src/sorting/), ported from the sorting atlas.
@@ -24,6 +24,13 @@ sorting = []
 # The One Euro filter (src/filter/one_euro.rs) and nothing else: no dependency, no C ABI. What
 # another crate takes with default-features = false.
 one-euro = []
+# Signal processing for software-defined radio (src/dsp/): FIR design, polyphase decimation and
+# resampling, NCO, FM discriminator and de-emphasis, the broadcast FM receiver, measures and test
+# signals. No dependency and no export: what waveglass takes with default-features = false.
+dsp = []
+# The receiver's streaming C ABI (src/dsp/abi.rs): a page demodulating in wasm32, or a native host
+# (a cdylib through ctypes).
+dsp-abi = ["dsp"]
 # What the capabilities share (src/contract.rs): the request cap, refusals and the envelope.
 # JSON in and out, so the browser and every native client share one entry point.
 contract = ["dep:serde", "dep:serde_json"]
