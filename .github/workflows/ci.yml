@@ -237,7 +237,11 @@ jobs:
       # `algoglyph capabilities mcp` (the binary built above), byte for byte. Playwright's own
       # Chromium on every runner: Google Chrome offers WebMCP only to an origin-trial page.
       # Nothing is installed system-wide on the self-hosted runner (ADR 0003).
+      # it also judges the #/mcp connection screen with and without WebMCP, and records the V8
+      # coverage of those pages for the line-coverage gate (artifact v8-webmcp)
       - name: WebMCP in the page (scripts/webmcp-check.mjs)
+        env:
+          AUDIT_COVERAGE: ${{ runner.temp }}/v8-webmcp
         run: |
           if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
             npx playwright-core install --with-deps chromium
@@ -245,6 +249,12 @@ jobs:
             npx playwright-core install chromium
           fi
           AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph
+      - name: Upload the WebMCP check's V8 coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-webmcp
+          path: ${{ runner.temp }}/v8-webmcp
+          if-no-files-found: error
       # ADR 0018: the site's MCP routes. The static files (server card, tools.json, one file per
       # tool) reproduce from the build's lab module and carry `algoglyph capabilities mcp`'s bytes;
       # in Chromium, POST <base>/mcp is answered by the service worker with the lab module, every
