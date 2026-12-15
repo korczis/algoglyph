@@ -134,6 +134,19 @@ claims:
     expect: { value: 12.036, tolerance: 0.005 }
     setup:
       params: { shape: square, terms: 1 }
+data:
+  - id: path
+    title: Your drawing
+    kind: table
+    accepts: [csv, json]
+    columns:
+      - { key: x, unit: 'units of the drawing, rightwards (1)', min: -2.5, max: 2.5 }
+      - { key: y, unit: 'units of the drawing, downwards (1)', min: -2.5, max: 2.5 }
+    rows: { min: 3, max: 512 }
+    bytes: 16384
+    replaces: shape
+    url_bytes: 1800
+    note: Draw on the canvas with a pointer or a finger, or focus it and draw with the keys (the arrows move the pen, Enter adds a point, Backspace removes the last, Delete returns to the chosen curve); each point is a corner of a closed curve, in units of the largest circle the plate draws (1 is 36 % of the canvas's shorter side, from its centre). The curve is resampled to the chosen number of samples along its length and transformed. A drawn stroke keeps at most 64 points, so its link carries it.
 ---
 
 A chain of rotating circles, one per Fourier coefficient, redraws a closed curve. Take terms away and the corners are the first thing to melt.
@@ -146,4 +159,4 @@ Corners are where the direction of travel jumps, and only high frequencies can t
 
 **Known series.** Three curves fix their circles in closed form, and the claims read them against the plate. The heart is a trigonometric polynomial of degree 4, eight circles in 34ths. The trefoil is three. The square, traced at constant speed, has a velocity that jumps only at its four corners: the second difference of its samples vanishes elsewhere, so its transform is a single pattern, a circle on every fourth frequency from 1 with radius ∝ 1/sin²(πk/N). That is the sampled form of the familiar 1/k² series of a polygon, and the second circle's ratio shows the difference: 0.111156 at 256 samples, 0.111828 at 64, against 1/9 for the continuous curve. The readout *second circle / largest* gives that ratio and the second circle's frequency.
 
-**Data.** The plate takes no data of a reader's: a closed curve would be a two-column `table` of points (ADR 0010), but this plate has not adopted it; that waits on the per-engine upload slices.
+**Your own curve.** Draw one on the canvas: drag with a pointer or a finger, or focus the canvas (Tab) and draw with the keys, the arrows moving a pen (Shift: five times farther), Enter or Space adding its point, Backspace taking the last one back, Home centring the pen and Delete or Escape returning to the chosen curve. The page's shortcuts wait while the canvas has the keys, and on a phone a finger on the canvas draws rather than scrolls the page. The drawing is the plate's declared input `path` (ADR 0010): a two-column table of points, shown in its data card as text that can be edited and used again, picked as *Your drawing* in the Curve control, and carried by a copied link. It is resampled at equal steps along its length, so the readouts measure the reader's curve as they measure the known ones.

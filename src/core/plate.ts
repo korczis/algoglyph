@@ -126,6 +126,14 @@ export interface PlateContext {
    * it. Absent where nobody guesses (thumbnails, claims, pacing).
    */
   outcome?(o: Outcome | null): void;
+  /**
+   * Hand the page an input the reader made on the canvas itself (a curve drawn with a pointer or
+   * the keys) as the text of the declared input `id` (ADR 0010): the page validates it with the
+   * shared parser, picks it in its select, shows it in the data card and writes the link, without
+   * remounting the plate. Null withdraws it and returns the select to its default. Absent where
+   * nothing is kept (thumbnails, the cards of a wall, claims, pacing).
+   */
+  offer?(id: string, text: string | null): void;
 }
 
 /** What a plate hands the stage: one frame of work and optional pointer handlers. */
