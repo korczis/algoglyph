@@ -554,7 +554,16 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   in-page MCP client, devtools. A client outside the browser (Claude Code) cannot reach a service
   worker; it uses the install line ([Install channel](#install-channel)), which runs the same
   module in Node and answers the same bytes. Browser agents also get WebMCP (above).
-- **The page.** `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
+- **The connection screen.** `#/mcp` opens with the connection options
+  (`src/mcp-routes/connection.ts`, issue #57, design reference `docs/design/flow/ref-04.jpg`): one card
+  per transport the server card publishes, in its order, each with its state from its own source.
+  stdio shows this site's install line (`installCard`, a copy button that selects the line when the
+  clipboard refuses) and the install manifest's tools; streamable HTTP shows `POST <base>/mcp`,
+  the card's methods and reach, and whether the service worker answered with `tools/list`; WebMCP
+  shows whether `document.modelContext` exists and how many tools `src/webmcp` registered on it.
+  The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
+  every option against its source in Chromium with WebMCP and without it, locally and on production.
+- **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
