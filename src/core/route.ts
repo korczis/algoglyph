@@ -106,3 +106,14 @@ export function parseRoute(hash: string,
   const wing = w && CATALOGUE.roots.includes(w) ? w : '';
   return status || wing ? { ...HOME, ...(status ? { status } : {}), ...(wing ? { wing } : {}) } : HOME;
 }
+
+/**
+ * Whether the flow editor may still write its link over `hash`: only while the address shows the
+ * studio's own link (`query`). The editor holds a link write back 300 ms after a change; a reader
+ * who navigates meanwhile, even to another flow link, owns the address, and the late write would
+ * otherwise put the old graph back before the hashchange is read (Browser gate, issue #112).
+ */
+export function ownsFlowLink(hash: string, query: string): boolean {
+  const r = parseRoute(hash);
+  return r.view === 'flow' && r.query === query;
+}
