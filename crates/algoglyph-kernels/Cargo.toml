@@ -16,7 +16,7 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "workflow", "maze", "dsp"]
+default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "workflow", "maze", "dsp", "dsp-capability"]
 # Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
 fluids = []
 # The sorting kernels (src/sorting/), ported from the sorting atlas.
@@ -31,6 +31,9 @@ dsp = []
 # The receiver's streaming C ABI (src/dsp/abi.rs): a page demodulating in wasm32, or a native host
 # (a cdylib through ctypes).
 dsp-abi = ["dsp"]
+# The radio's kernels as the capabilities algoglyph.dsp.fm-receive and algoglyph.dsp.fir-design
+# (src/dsp/capability/): a station received and measured, a Kaiser low-pass designed and measured.
+dsp-capability = ["dsp", "contract", "serde_json?/float_roundtrip"]
 # What the capabilities share (src/contract.rs): the request cap, refusals and the envelope.
 # JSON in and out, so the browser and every native client share one entry point.
 contract = ["dep:serde", "dep:serde_json"]
@@ -48,7 +51,7 @@ workflow = ["contract"]
 maze = ["contract", "dep:base64", "dep:csscolorparser", "dep:png"]
 # JSON Schemas derived from the contracts' types, for the native tooling (algoglyph-runtime);
 # never in the wasm build.
-schema = ["pathfinding", "one-euro-capability", "workflow", "maze", "dep:schemars"]
+schema = ["pathfinding", "one-euro-capability", "workflow", "maze", "dsp-capability", "dep:schemars"]
 
 [dependencies]
 base64 = { version = "0.23", optional = true }

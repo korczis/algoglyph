@@ -205,6 +205,8 @@ try {
     ['algoglyph_pathfinding_compare', { ...fixture('pathfinding/reference.json'), detail: 'trace' }, fixture('pathfinding/reference.trace.json')],
     ['algoglyph_filter_one-euro', fixture('one-euro/reference.json'), fixture('one-euro/reference.result.json')],
     ['algoglyph_maze_generate', fixture('maze/reference.json'), fixture('maze/reference.ascii.json')],
+    ['algoglyph_dsp_fm-receive', fixture('dsp-fm-receive/reference.json'), fixture('dsp-fm-receive/reference.result.json')],
+    ['algoglyph_dsp_fir-design', fixture('dsp-fir-design/reference.json'), fixture('dsp-fir-design/reference.result.json')],
   ];
   for (const [name, request, envelope] of reference) {
     const got = await call(name, request, `${name} reference`);

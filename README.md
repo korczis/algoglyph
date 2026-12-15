@@ -77,7 +77,7 @@ README is written:
 flowchart LR
   rust["1. Rust<br/>4 crates"]
   wasm["2. WebAssembly<br/>2 modules"]
-  pages["3. Derived Pages (MCP)<br/>52 tools"]
+  pages["3. Derived Pages (MCP)<br/>54 tools"]
   github["4. GitHub Pages<br/>2 workflows"]
   rust --> wasm
   wasm --> pages
@@ -86,9 +86,9 @@ flowchart LR
   pages -.-> webmcp
 ```
 
-1. **[Rust](https://github.com/korczis/algoglyph/tree/main/crates)**: 4 crates. 13 kernels in Rust and 39 Rhai packages its runtime runs, each one typed contract validated in one place (algoglyph-cli, algoglyph-kernels, algoglyph-lab and algoglyph-runtime).
+1. **[Rust](https://github.com/korczis/algoglyph/tree/main/crates)**: 4 crates. 15 kernels in Rust and 39 Rhai packages its runtime runs, each one typed contract validated in one place (algoglyph-cli, algoglyph-kernels, algoglyph-lab and algoglyph-runtime).
 2. **[WebAssembly](https://github.com/korczis/algoglyph/blob/main/scripts/wasm.sh)**: 2 modules. algoglyph_kernels.wasm and algoglyph_lab.wasm, compiled for wasm32-unknown-unknown; the lab module is the native MCP server, answering in the browser byte for byte.
-3. **[Derived Pages (MCP)](https://korczis.github.io/algoglyph/.well-known/mcp.json)**: 52 tools. capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/, WebMCP tools on document.modelContext and POST mcp from the service worker, all written by the build from the registry.
+3. **[Derived Pages (MCP)](https://korczis.github.io/algoglyph/.well-known/mcp.json)**: 54 tools. capabilities.json, .well-known/mcp.json, mcp/tools.json and mcp/tools/, WebMCP tools on document.modelContext and POST mcp from the service worker, all written by the build from the registry.
 4. **[GitHub Pages](https://github.com/korczis/algoglyph/deployments/github-pages)**: 2 workflows. pages-fast.yml and pages.yml deploy to GitHub Pages, gated by only a commit newer than production deploys (.github/actions/deploys-forward); production serves revision.txt and is verified in a real browser after every deploy.
 
 A browser agent finds the tools through [WebMCP](https://developer.chrome.com/docs/ai/webmcp), Chrome's proposed web standard
@@ -138,7 +138,7 @@ configuration to add by hand. To remove it:
 curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh -s -- --uninstall
 ```
 
-The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_contract`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_bin-packing`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_dynamic-time-warping`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_kepler-orbits`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_poisson-grid`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`, `algoglyph_sources_list`, `algoglyph_sources_get`.
+The tools: `algoglyph_pathfinding_compare`, `algoglyph_filter_one-euro`, `algoglyph_contract`, `algoglyph_avl-tree-sort`, `algoglyph_bayes-update`, `algoglyph_bellman-ford`, `algoglyph_bin-packing`, `algoglyph_binary-insertion-sort`, `algoglyph_binary-search`, `algoglyph_breadth-first-search`, `algoglyph_bubble-sort`, `algoglyph_cartesian-tree-sort`, `algoglyph_circle-sort`, `algoglyph_comb-sort`, `algoglyph_counting-sort`, `algoglyph_cycle-sort`, `algoglyph_double-selection-sort`, `algoglyph_dynamic-time-warping`, `algoglyph_euclid-gcd`, `algoglyph_exchange-sort`, `algoglyph_floyd-warshall`, `algoglyph_gnome-sort`, `algoglyph_heapsort`, `algoglyph_insertion-sort`, `algoglyph_kepler-orbits`, `algoglyph_knuth-morris-pratt`, `algoglyph_library-sort`, `algoglyph_longest-common-subsequence`, `algoglyph_n-queens`, `algoglyph_odd-even-sort`, `algoglyph_pair-insertion-sort`, `algoglyph_poisson-grid`, `algoglyph_quicksort`, `algoglyph_rabin-karp`, `algoglyph_selection-sort`, `algoglyph_shaker-sort`, `algoglyph_shellsort-knuth`, `algoglyph_shellsort-sedgewick`, `algoglyph_sieve-of-eratosthenes`, `algoglyph_sort-tapestry`, `algoglyph_topological-sort`, `algoglyph_two-way-insertion-sort`, `algoglyph_workflow_search`, `algoglyph_workflow_interpret`, `algoglyph_workflow_plan`, `algoglyph_workflow_run`, `algoglyph_graph_import-csv`, `algoglyph_graph_dijkstra`, `algoglyph_graph_astar`, `algoglyph_maze_generate`, `algoglyph_dsp_fm-receive`, `algoglyph_dsp_fir-design`, `algoglyph_sources_list`, `algoglyph_sources_get`.
 
 ### Use it from a browser: the MCP routes
 
@@ -5026,7 +5026,12 @@ tool (`just capabilities list|invoke|rhai|http|mcp`), all derived from one regis
 `#/p/one-euro-filter`, whose kernel another crate can also take alone, with no dependency, and
 `algoglyph.maze.generate`, the port of [maze-rs](https://github.com/korczis/maze-rs): its four
 generators, Dijkstra distances and ASCII, JSON and PNG output, with `just maze` taking the
-original's flags and `algoglyph maze -r` serving its REST host. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
+original's flags and `algoglyph maze -r` serving its REST host. The radio's kernels (the DSP
+[waveglass](https://github.com/korczis/waveglass) receives with) are capabilities too:
+`algoglyph.dsp.fm-receive` puts a broadcast FM station on the air (tones, the stereo pilot, RDS,
+the noise of the band), receives it and answers its SINAD, stereo separation, pilot and what RDS
+decoded, and `algoglyph.dsp.fir-design` designs a Kaiser-window low-pass and measures its
+response; both are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
 **An MCP server in the page.** In a browser that offers WebMCP, the site registers every tool

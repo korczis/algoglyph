@@ -4,6 +4,7 @@ title: FM quadrature demodulation
 taxonomy: signals/radio
 status: planned
 engine: signal
+capability: algoglyph.dsp.fm-receive
 schema: algoglyph.entry/v2
 tags:
   - fm
