@@ -36,7 +36,8 @@ function chip(text: string, s: CoverageState, on: boolean, attr: string): HTMLEl
 function columns(c: Coverage, s: CoverageState): HTMLElement {
   return h('section', { class: `${CARD} p-4 mb-4 sm:p-6`, 'aria-labelledby': 'coverage-columns-title', 'data-coverage-columns': '' },
     h('h2', { id: 'coverage-columns-title', class: 'mb-3 text-lg font-semibold text-gray-900 dark:text-white' }, 'Columns'),
-    h('div', { class: 'overflow-x-auto' },
+    // a region that scrolls sideways on a phone is focusable, so a keyboard can scroll it (WCAG 2.1.1)
+    h('div', { class: 'overflow-x-auto', tabindex: 0, role: 'region', 'aria-label': 'Columns' },
       h('table', { class: 'w-full text-left' },
         h('caption', { class: 'sr-only' }, 'Each column: the state it proves, how many rows it holds for, its gaps and their ceiling'),
         h('thead', { class: 'text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300' },
@@ -67,7 +68,7 @@ function table(c: Coverage, kind: Kind, rows: Row[], s: CoverageState): HTMLElem
   return h('section', { class: `${CARD} min-w-0 p-4 mb-4 sm:p-6`, 'aria-labelledby': `coverage-${kind}-title`, 'data-coverage-kind': kind },
     h('h2', { id: `coverage-${kind}-title`, class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, `${HEADINGS[kind]} (${rows.length})`),
     ...na.map((n) => h('p', { class: `mb-2 ${MUTED}` }, `Not applicable here: ${n.columns.join(', ')}, because ${n.reason}.`)),
-    h('div', { class: 'overflow-x-auto' },
+    h('div', { class: 'overflow-x-auto', tabindex: 0, role: 'region', 'aria-label': HEADINGS[kind] },
       h('table', { class: 'w-full text-left' },
         h('caption', { class: 'sr-only' }, `${HEADINGS[kind]}: one row each, one cell per column`),
         h('thead', { class: 'text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300' },
