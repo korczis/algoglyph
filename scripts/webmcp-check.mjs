@@ -26,6 +26,7 @@
 // while a service worker controls the page, WebMCP registered with the tools page.webmcp lists
 // where document.modelContext exists and absent where it does not, stdio with this site's install
 // line (copied, or selected when the clipboard refuses) and its manifest's tools; no Connect.
+// In a browser without service workers, POST /mcp says so and counts no tools.
 // AUDIT_COVERAGE=<dir> records those pages' V8 coverage for scripts/coverage.mjs.
 // Exit 1 on any finding, 2 on bad use.
 // AUDIT_CHANNEL names a browser channel as for scripts/audit-ui.mjs (the lundra runner: chrome).
@@ -200,6 +201,29 @@ async function connectionScreen(b, webmcp) {
   }
 }
 
+/** The screen where the browser offers no service worker: POST /mcp says so, with no tools. */
+async function connectionNoWorker(b) {
+  const where = '#/mcp without a service worker';
+  const ctx = await b.newContext();
+  await ctx.addInitScript(() => { delete Navigator.prototype.serviceWorker; });
+  const page = await ctx.newPage();
+  await cover(page);
+  page.on('pageerror', (e) => fail(`${where}: page error: ${e.message}`));
+  try {
+    await page.goto(`${base}#/mcp`);
+    const http = page.locator('[data-conn="streamable-http"][data-conn-state="unsupported"]');
+    await http.waitFor({ timeout: 90_000 });
+    check(!(await page.evaluate(() => 'serviceWorker' in navigator)), `${where}: the browser still offers a service worker`);
+    check((await http.getAttribute('data-conn-tools')) === '', `${where}: POST /mcp counts tools no worker answered`);
+    check((await http.locator('[data-conn-badge]').textContent()) === 'No service worker', `${where}: the badge does not say so`);
+    log(`${where}: POST /mcp says no service worker answers it`);
+  } catch (e) {
+    fail(`${where}: stopped: ${e.message.split('\n')[0]}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
 const channel = process.env.AUDIT_CHANNEL ?? '';
 const launch = (features) => chromium.launch({ ...(channel ? { channel } : {}), headless: true, args: features ? [`--enable-features=${features}`] : [] });
 
@@ -303,6 +327,7 @@ try {
   await page.locator('[data-webmcp-status]').getByText(`an origin trial in ${trialText(trial)};`).waitFor();
   check(!(await page.evaluate(() => 'modelContext' in document)), 'without the feature, document.modelContext exists');
   await connectionScreen(plain, false);
+  await connectionNoWorker(plain);
 } finally {
   await plain.close();
 }

@@ -116,7 +116,6 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   h('dl', { class: 'grid gap-2 mt-auto text-sm' }, ...o.facts.map((f) => h('div', {},
     h('dt', { class: 'font-medium text-gray-900 dark:text-white' }, f.term),
     h('dd', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-300', 'data-conn-fact': f.key }, f.value)))))));
-  const setWorker = (w: WorkerState) => { live.worker = w; renderOptions(); };
   window.addEventListener('webmcp', (e) => { live.webmcp.registered = (e as CustomEvent<number>).detail; renderOptions(); }, { signal: alive.signal });
   void (async () => {
     const get = (file: string) => fetch(`${base}${file}`, { signal: alive.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -136,6 +135,9 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     status.className = `${BADGE} ${tone}`;
     status.textContent = text;
     status.dataset.mcpStatus = key;
+    // the streamable HTTP option carries the same state (./connection.ts)
+    live.worker = key === 'ready' ? { state: 'ready', tools: tools.length } : { state: key as Exclude<WorkerState['state'], 'ready'> };
+    renderOptions();
   };
 
   host.replaceChildren(
@@ -277,7 +279,6 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     if (alive.signal.aborted) return;
     if (control !== 'controlled') {
       setStatus('No service worker', BAD, control);
-      setWorker({ state: control });
       fail(control === 'unsupported'
         ? 'This browser offers no service worker, so nothing answers the route here. The routes\' files still describe every tool.'
         : 'No service worker controls this page yet (a development server has none, and a forced reload bypasses it). Reload the page to let it answer the route.');
@@ -292,7 +293,6 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
       tools = (list.body.result as { tools: Tool[] }).tools;
       if (alive.signal.aborted) return;
       setStatus('Answered by the service worker', OK, 'ready');
-      setWorker({ state: 'ready', tools: tools.length });
       fact('Server', `${info.serverInfo.name} ${info.serverInfo.version}`, 'server');
       fact('Protocol', info.protocolVersion, 'protocol');
       fact('Tools', String(tools.length), 'tools');
@@ -307,7 +307,6 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     } catch (e) {
       if (alive.signal.aborted) return;
       setStatus('The route did not answer', BAD, 'failed');
-      setWorker({ state: 'failed' });
       fail(`The route did not answer: ${e instanceof Error ? e.message : String(e)}`);
     }
   })();
