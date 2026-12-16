@@ -57,3 +57,29 @@ browser:
   # code gave long tasks of 0.1-5.7 s on the x86 runner while its host swapped 13 GB).
   readout_retries: 1
   max_retries: 6          # more retries than this in one run fail it: too slow a machine to judge
+  # The sections that run once per pass, each section's seconds per pass on a hosted runner, in pass
+  # order [dark 390, dark 1440, light 390, light 1440]. With --shard k/n each (section, pass) runs in
+  # the part with the fewest seconds placed so far, heaviest first, so no part carries them all: part 1
+  # used to, and with them it outran the job's 90 min (run 49513347253 part 1/4: flow 403-430 s a
+  # pass, ide 580 s in dark 1440). Every run logs each section's time ("took"), so these are
+  # re-measured from any run's log. A section missing here is refused.
+  solo_s:
+    collection: [35, 30, 24, 30]
+    facets: [76, 205, 74, 120]
+    planned: [3, 3, 3, 3]
+    figures: [1, 1, 1, 1]
+    book: [7, 7, 7, 7]
+    flow: [403, 430, 403, 430]
+    layout: [19, 81, 19, 81]
+    offline: [15, 15, 15, 15]
+    camera: [5, 30, 5, 5]
+    workflow: [12, 16, 12, 16]
+    install: [11, 13, 11, 13]
+    landing: [30, 30, 30, 30]
+    certified: [67, 77, 67, 67]
+    ide: [110, 580, 110, 110]
+    sources: [5, 6, 5, 6]
+    coverage: [5, 5, 5, 5]
+    contract: [10, 79, 10, 10]
+    i18n: [8, 45, 8, 8]
+    json: [11, 19, 11, 11]

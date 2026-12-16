@@ -1,0 +1,62 @@
+// The browser gate's parts (scripts/audit-ui.mjs --shard k/n, scripts/lib/shard-plan.mjs): every
+// section that runs once per pass is placed in exactly one part, the parts carry about the same
+// measured seconds, and every such section audit-ui gates is measured in config/budgets.yaml, so
+// none runs in no part at all.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { placeSolo, unmeasured } from '../scripts/lib/shard-plan.mjs';
+
+const passes = ['dark 390px', 'dark 1440px', 'light 390px', 'light 1440px'];
+const source = readFileSync('scripts/audit-ui.mjs', 'utf8');
+const solo = JSON.parse((/^const SOLO = (\[[^\]]*\]);/m.exec(source)?.[1] ?? '[]').replaceAll("'", '"')) as string[];
+const seconds = parse(readFileSync('config/budgets.yaml', 'utf8')).browser.solo_s as Record<string, number[]>;
+
+describe('placeSolo', () => {
+  it('places every (section, pass) in exactly one part, for every part count', () => {
+    for (let n = 1; n <= 12; n++) {
+      const { part, load } = placeSolo({ passes, sections: solo, seconds, n });
+      expect(part.size).toBe(passes.length * solo.length);
+      for (const j of part.values()) expect(j >= 0 && j < n).toBe(true);
+      const total = passes.reduce((t, _, i) => t + solo.reduce((u, s) => u + seconds[s][i], 0), 0);
+      expect(load.reduce((a, b) => a + b, 0)).toBeCloseTo(total);
+    }
+  });
+
+  it('keeps the parts within one unit of each other (heaviest first to the lightest part)', () => {
+    const heaviest = Math.max(...solo.flatMap((s) => seconds[s]));
+    for (const n of [2, 4, 8]) {
+      const { load } = placeSolo({ passes, sections: solo, seconds, n });
+      expect(Math.max(...load) - Math.min(...load)).toBeLessThanOrEqual(heaviest);
+    }
+  });
+
+  it('places the same unit in the same part on every call (each part derives it alone)', () => {
+    const a = placeSolo({ passes, sections: solo, seconds, n: 8 }).part;
+    const b = placeSolo({ passes, sections: solo, seconds, n: 8 }).part;
+    expect([...a]).toEqual([...b]);
+  });
+
+  it('puts everything in the one part of an unsharded run', () => {
+    const { part } = placeSolo({ passes, sections: solo, seconds, n: 1 });
+    expect(new Set(part.values())).toEqual(new Set([0]));
+  });
+});
+
+describe('the once-per-pass sections', () => {
+  it('are exactly the sections audit-ui gates with alone()', () => {
+    const gated = new Set([...source.matchAll(/alone\('(\w+)', label\)/g)].map((m) => m[1]));
+    expect(solo.length).toBeGreaterThan(0);
+    expect([...gated].sort()).toEqual([...solo].sort());
+  });
+
+  it('are each measured, one number of seconds per pass', () => {
+    expect(unmeasured({ passes, sections: solo, seconds })).toEqual([]);
+    expect(Object.keys(seconds).sort()).toEqual([...solo].sort());
+  });
+
+  it('refuses a section with a missing or malformed measurement', () => {
+    expect(unmeasured({ passes, sections: ['a', 'b', 'c', 'd'], seconds: { a: [1, 2, 3, 4], b: [1, 2, 3], c: [1, 2, 3, -1] } }))
+      .toEqual(['b', 'c', 'd']);
+  });
+});
