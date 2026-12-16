@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
-tests = false
-benches = false
+tests = true
+benches = true
 
 [flow]
 block = true
@@ -53,8 +53,8 @@ tool = "algoglyph_shaker-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/shaker-sort/algorithm.rhai"
-digest = "sha256:0f0fd63bcfc86d5109f297cbd18ede3fa28a2be8c3565408f905dfd4a5739b81"
-contract_digest = "sha256:6645fa6ccb876dffbf09e0915e4f6a4e3e143a4bbdfef27458c887f0d5633ddd"
+digest = "sha256:198f91a84895a52a4635acff80243d23f2acef218b8585b5a8f4e29ed3c7b0dd"
+contract_digest = "sha256:b54d8b74da8da533ec5747b40ec14294d043cbe605b9025a1ccd463e3d95dc26"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["bound", "comparisons", "direction", "exchanges", "from", "pass", "step", "to"]
+key = "steps"
+kind = "table"
