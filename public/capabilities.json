@@ -9811,10 +9811,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:ca81327bd2dac0dbc51c8fe1598dcbd88870a4a6ef85083735eeedd9ad9fcf81",
+        "contract_digest": "sha256:f3f43163b17170b70493eeff5048f12b9a10169894d1a445077338660d322a81",
         "origin": {
           "check": true,
-          "digest": "sha256:d89bbea5b1a7ee4125d6ead646bc4095e75fd0907e9edc7e78ad5402c0db92a0",
+          "digest": "sha256:f24535a3e65ba3121f76d07a27e7b09817175681b1c11d7e08c399f05ab5825e",
           "entry": "pair-insertion-sort",
           "kind": "rhai",
           "package": "pair-insertion-sort",
@@ -9856,6 +9856,19 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "at",
+              "big",
+              "comparisons",
+              "single",
+              "small",
+              "step",
+              "writes"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -10014,6 +10027,65 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "at": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "big": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "single": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "small": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "writes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "at",
+                "big",
+                "comparisons",
+                "single",
+                "small",
+                "step",
+                "writes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -10026,6 +10098,7 @@
           "n",
           "pairs",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Pair insertion sort result",
