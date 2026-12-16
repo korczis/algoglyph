@@ -1,0 +1,98 @@
+// The browser gate's judge of a rendered document (ADR 0019; korczis/algoglyph#55), used by the ide
+// section (scripts/lib/audit-ide.mjs) on every docs file it opens. In the page it reads the
+// document's prose (its text outside links, code, blocks and diagrams) and refuses:
+//   - raw-markdown: a heading, a fence, a link or a strong span left as Markdown text;
+//   - diagram: a Mermaid figure not drawn (still its source, or one that does not parse);
+//   - unlinked-name: a name that has a page (a plate by its title, an ADR, a project rule) in the
+//     prose with no link to that page anywhere in the document.
+// The names are the IDE's own (src/ide/links.ts nameIndex: test/ide-links.test.ts proves docNames
+// gives the same plates, ADRs and rules). negativeControl proves each check refuses a planted page
+// and passes a clean one, so a judge that stopped seeing would fail the gate.
+
+const REPO = 'https://github.com/korczis/algoglyph/blob/main/';
+
+/**
+ * The names a document must link, as the IDE derives them: each plate by its title, each ADR by
+ * "ADR <n>", each project rule by its id. Tools are left out: the IDE links only the tools that
+ * cover a plate, which a page of the build alone does not list.
+ */
+export function docNames({ entries, adrs, rules }) {
+  return [
+    ...entries.map((e) => ({ text: e.title, href: `#/p/${e.id}` })),
+    ...adrs.map((a) => ({ text: `ADR ${a.n}`, href: `${REPO}${a.path}` })),
+    ...rules.map((r) => ({ text: r.id, href: `${REPO}${r.path}` })),
+  ].filter((n) => n.text.length > 1);
+}
+
+/** In the page: the findings on the document at `sel` (see the header). */
+export function judgeDoc({ sel, names, self }) {
+  const root = document.querySelector(sel);
+  if (!root) return [{ check: 'missing', what: `no ${sel}` }];
+  const out = [];
+  const SKIP = 'a, code, pre, svg, figure, figcaption, script, style, button, details > summary';
+  const blocks = new Map();
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (!el || el.closest(SKIP)) continue;
+    const block = el.closest('p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote') ?? el;
+    blocks.set(block, (blocks.get(block) ?? '') + n.data);
+  }
+  const prose = [...blocks.values()].join('\n');
+  const raw = [[/^\s*#{1,6}\s+\S/m, 'a heading'], [/^\s*(```|~~~)/m, 'a fence'], [/\[[^\]\n]+\]\([^)\s]+\)/, 'a link'], [/\*\*[^*\n]+\*\*/, 'a strong span']];
+  for (const [re, what] of raw) {
+    const m = re.exec(prose);
+    if (m) out.push({ check: 'raw-markdown', what: `${what} left as Markdown: ${JSON.stringify(m[0].trim().slice(0, 60))}` });
+  }
+  for (const fig of root.querySelectorAll('[data-mermaid]')) {
+    if (fig.dataset.mermaid !== 'drawn' || !fig.querySelector('svg')) out.push({ check: 'diagram', what: `a Mermaid figure is ${fig.dataset.mermaid}, not drawn` });
+  }
+  const hrefs = new Set([...root.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')));
+  // matched as the IDE's linker matches (src/ide/links.ts linker): the page itself left out, the
+  // longest name first, whole words only, case kept
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const byText = new Map(names.filter((n) => n.href !== self).map((n) => [n.text, n]));
+  const sorted = [...byText.keys()].sort((a, b) => b.length - a.length);
+  const re = sorted.length ? new RegExp(`(?<![\\w.-])(${sorted.map(esc).join('|')})(?![\\w-]|\\.\\w)`, 'g') : null;
+  const told = new Set();
+  for (const m of re ? prose.matchAll(re) : []) {
+    const n = byText.get(m[1]);
+    if (hrefs.has(n.href) || told.has(n.href)) continue;
+    told.add(n.href);
+    out.push({ check: 'unlinked-name', what: `${JSON.stringify(n.text)} is named without a link to ${n.href}` });
+  }
+  return out;
+}
+
+/** Wait until no Mermaid figure under `sel` is still waiting or being drawn. */
+export async function settled(p, sel) {
+  await p.waitForFunction((s) => !document.querySelector(`${s} [data-mermaid="pending"], ${s} [data-mermaid="drawing"]`), sel, { timeout: 30000 }).catch(() => {});
+}
+
+const PAGE = (body) => `<!doctype html><html lang="en"><body><main><article data-doc>${body}</article></main></body></html>`;
+const NAMES = [{ text: 'Heapsort', href: '#/p/heapsort' }, { text: 'ADR 0019', href: `${REPO}.ai/repo/adrs/0019.md` }];
+/** Planted pages, each with the one check it must fail; the clean page must pass every check. */
+export const PLANTED = [
+  { check: 'raw-markdown', body: '# Quicksort\n\nSorts by **partition**, see [the plate](#/p/quicksort).' },
+  { check: 'diagram', body: '<figure data-mermaid="unparsed"><pre><code>flowchart LR\n  a --&gt;</code></pre></figure>' },
+  { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>Faster than Heapsort on average.</p>' },
+];
+const CLEAN = '<h1>Quicksort</h1><p>Faster than <a href="#/p/heapsort">Heapsort</a>, as <a href="https://github.com/korczis/algoglyph/blob/main/.ai/repo/adrs/0019.md">ADR 0019</a> asks; <code>**x**</code>.</p>'
+  + '<figure data-mermaid="drawn"><svg></svg></figure>';
+
+/** Each planted defect is refused by its check, and the clean page by none. */
+export async function negativeControl(context, fail, where = 'docs negative control') {
+  const p = await context.newPage();
+  try {
+    for (const t of PLANTED) {
+      await p.setContent(PAGE(t.body));
+      const found = await p.evaluate(judgeDoc, { sel: '[data-doc]', names: NAMES, self: '#/p/quicksort' });
+      if (!found.some((f) => f.check === t.check)) fail(where, `a page with the ${t.check} defect was not refused: ${JSON.stringify(found)}`);
+    }
+    await p.setContent(PAGE(CLEAN));
+    const good = await p.evaluate(judgeDoc, { sel: '[data-doc]', names: NAMES, self: '#/p/quicksort' });
+    if (good.length) fail(where, `a clean document was refused: ${JSON.stringify(good)}`);
+  } finally {
+    await p.close();
+  }
+}

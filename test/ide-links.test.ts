@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   anchor, codeDocsBar, docsFile, ideHref, linker, nameIndex, NO_TOOL, REPO, resolveDocLink, SITE, toolHref,
 } from '../src/ide/links';
-import { renderMarkdown, slugger, splitFront } from '../src/ide/markdown';
+import { diagramHtml, relationsDiagram, renderMarkdown, slugger, splitFront } from '../src/ide/markdown';
+import { docNames, PLANTED } from '../scripts/lib/audit-docs.mjs';
 
 const facts = { tools: { quicksort: ['algoglyph_quicksort'], dijkstra: ['algoglyph_graph_dijkstra', 'algoglyph_dijkstra'] }, docs: { quicksort: 'algorithms/quicksort/README.md' } };
 
@@ -142,5 +143,51 @@ describe('Markdown, rendered', () => {
     expect([s('Héllo, World!'), s('Héllo, World!'), s('!!!')]).toEqual(['hello-world', 'hello-world-1', 'section']);
     expect(splitFront('---\r\na: 1\r\n---\r\nbody')).toEqual({ front: 'a: 1', body: 'body' });
     expect(splitFront('no front')).toEqual({ front: null, body: 'no front' });
+  });
+});
+
+describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
+  it('turns a mermaid fence into a figure waiting to be drawn, its source kept as the shell\'s block', () => {
+    const r = renderMarkdown('# A\n\n```mermaid\nflowchart LR\n  a["x & <y>"] --> b\n```\n', { path: 'x.md' });
+    expect(r.html).toContain('<figure class="ag-mermaid" data-mermaid="pending" data-mermaid-source="flowchart LR\n  a[&quot;x &amp; &lt;y&gt;&quot;] --&gt; b">');
+    expect(r.html).toContain('<span class="ag-shell-label">Mermaid</span>');
+    expect(r.html).not.toContain('data-code-lang="text" data-shell-numbers><code><span class="ag-shell-line">flowchart LR</span>\n</code>');
+    // any other fence is still a highlighted block
+    expect(renderMarkdown('```Mermaid-js\nx\n```', { path: 'x.md' }).html).toContain('data-mermaid="pending"');
+    expect(renderMarkdown('```mermaids\nx\n```', { path: 'x.md' }).html).not.toContain('data-mermaid');
+  });
+
+  it('writes a figure\'s links and caption, escaped', () => {
+    const html = diagramHtml('flowchart LR\n  n0', { label: 'Derived', links: { n0: '#/p/heapsort' }, caption: 'A & "B"' });
+    expect(html).toContain('data-mermaid-links="{&quot;n0&quot;:&quot;#/p/heapsort&quot;}"');
+    expect(html).toContain('<span class="ag-shell-label">Derived</span>');
+    expect(html).toContain('<figcaption class="ag-mermaid-caption">A &amp; &quot;B&quot;</figcaption></figure>');
+    expect(diagramHtml('x')).not.toContain('data-mermaid-links');
+  });
+
+  it('derives a plate\'s relations as a flowchart, each related plate a node linked to its page', () => {
+    const d = relationsDiagram({ id: 'quicksort', title: 'Quick "sort" #1' }, [
+      { to: 'heapsort', relation: 'compared with', title: 'Heapsort' },
+      { to: 'mergesort-top-down', relation: 'variant of', title: 'Merge sort' },
+    ]);
+    expect(d.src).toBe([
+      'flowchart LR', '  p0["Quick #34;sort#34; #35;1"]',
+      '  p0 -->|"compared with"| n0["Heapsort"]', '  p0 -->|"variant of"| n1["Merge sort"]',
+    ].join('\n'));
+    expect(d.links).toEqual({ n0: '#/p/heapsort', n1: '#/p/mergesort-top-down' });
+    expect(relationsDiagram({ id: 'a', title: 'A' }, [])).toEqual({ src: 'flowchart LR\n  p0["A"]', links: {} });
+  });
+
+  it('gives the browser gate\'s document judge the IDE\'s own plates, ADRs and rules', () => {
+    const src = {
+      entries: [{ id: 'quicksort', title: 'Quicksort' }, { id: 'x', title: 'X' }],
+      tools: ['algoglyph_quicksort'],
+      adrs: [{ n: '0019', title: 'Code and docs', path: '.ai/repo/adrs/0019-x.md' }],
+      rules: [{ id: 'project.plate-code-and-docs', title: 'Bar', path: '.ai/repo/rules/project/plate-code-and-docs.v1.md' }],
+    };
+    const ide = nameIndex(src).filter((n) => n.kind !== 'tool' && n.text.length > 1).map((n) => ({ text: n.text, href: n.href }));
+    expect(docNames(src)).toEqual(ide);
+    // every check of the judge has its planted page, so none goes unproven
+    expect(PLANTED.map((t) => t.check).sort()).toEqual(['diagram', 'raw-markdown', 'unlinked-name']);
   });
 });
