@@ -19,6 +19,7 @@ import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
 import { DataStore, readFile } from './core/upload';
+import { cameraNote, grabFrame, type CameraState } from './core/camera';
 import { ThumbQueue } from './core/thumbs';
 import type { Stage } from './core/stage';
 import type { Wall } from './core/wall';
@@ -570,6 +571,11 @@ Alpine.data('app', () => ({
   /** True when a copied link of this plate carries a reader's data (said beside Copy link). */
   dataTravels: false,
   pasted: {} as Record<string, string>,
+  /** The declared input the plate shown takes a camera frame into (#70), or '' for none. */
+  cameraFor: '',
+  cameraState: 'idle' as CameraState,
+  /** What the data card says of the camera now (src/core/camera.ts cameraNote). */
+  cameraText: '',
   keys: [
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
     ['S', 'Save PNG'], ['F', 'Full screen'], ['← →', 'Previous / next live plate'], ['G', 'Collection'],
@@ -1068,6 +1074,9 @@ Alpine.data('app', () => ({
         this.defs = p.params;
         this.predictQs = p.predict ?? [];
         store = view === 'plate' ? new DataStore(entry(id)?.data ?? []) : null;
+        this.cameraFor = view === 'plate' ? p.camera?.data ?? '' : '';
+        this.cameraState = 'idle';
+        this.cameraText = '';
         store?.fromLink(dataTokens(pendingQuery));
         this.params = { ...defaults(p), ...this.base(), ...parseShared(p.params, pendingQuery).params };
         this.settleData();
@@ -1178,7 +1187,7 @@ Alpine.data('app', () => ({
         accepts: d.accepts.map((f) => f.toUpperCase()).join(' or '),
         formats: [...d.accepts.flatMap((f) => (f === 'csv' ? ['.csv', '.tsv', '.txt', 'text/csv'] : ['.json', 'application/json']))].join(','),
         selected,
-        loaded: s.table ? { rows: s.table.rows, from: s.from === 'file' ? `the file ${s.name}` : s.from === 'paste' ? 'the pasted text' : 'the link', digest: s.table.digest.slice(0, 12) } : null,
+        loaded: s.table ? { rows: s.table.rows, from: s.from === 'file' ? `the file ${s.name}` : s.from === 'paste' ? 'the pasted text' : s.from === 'camera' ? s.name : 'the link', digest: s.table.digest.slice(0, 12) } : null,
         travels: !!s.table && selected && store!.carries({ [d.replaces]: optionValue(d.id) }),
         errors: s.errors.map((e) => ({ where: where(e), reason: e.reason })),
         marker: s.marker ? { rows: s.marker.rows, digest: s.marker.digest.slice(0, 12) } : null,
@@ -1224,6 +1233,25 @@ Alpine.data('app', () => ({
     if (!s) return;
     if (store!.set(id, parseData(s.decl, this.pasted[id] ?? ''), 'paste')) this.useData(id);
     else this.syncData();
+  },
+  /**
+   * On the reader's click only: ask for the camera, take one frame, let the plate turn it into its
+   * table, and run on that table as on a file (#70). The camera is off again before this returns.
+   */
+  async takeFrame(id: string) {
+    const s = store?.get(id);
+    const cam = plateCode?.camera;
+    if (!s || !cam || cam.data !== id || this.cameraState === 'asking') return;
+    const say = (state: Exclude<CameraState, 'idle'>, detail = '') => { this.cameraState = state; this.cameraText = cameraNote(state, detail); };
+    say('asking');
+    const f = await grabFrame();
+    if (store?.get(id) !== s) return; // the plate changed while the camera was asked
+    if (!f.ok) { say(f.state, f.reason); return; }
+    const t = cam.frame(f.rgba, f.width, f.height);
+    if (!t.ok) { say('failed', t.reason); return; }
+    say('taken', t.summary);
+    // a table the parser refuses (it never should: the plate writes it) shows its errors as a file's would
+    if (store.set(id, parseData(s.decl, t.csv, 'csv'), 'camera', t.summary)) this.useData(id); else this.syncData();
   },
   clearData(id: string) {
     const s = store?.get(id);

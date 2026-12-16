@@ -904,6 +904,19 @@ parser as a file. Claims, pacing and labs run on seeded input only. The budget g
 measures every declaring plate on a synthetic table of `rows.max` rows, and the browser gate
 attaches data to every declaring plate and refuses any request that leaves the page. That section runs with the page's CPU slowed eight times, so a fast machine meets a slow runner's timing, and it can be run alone: `node scripts/audit-ui.mjs --only data` (`--only` takes any of collection, wings, planned, plates, data, labs, figures).
 
+A plate's code may also let a camera fill one of its declared inputs (`camera: { data, frame }`,
+`src/core/plate.ts` CameraInput; korczis/algoglyph#70). The data card then shows "Take a camera
+frame". Only that click asks for the camera (`src/core/camera.ts`): one frame is drawn into a canvas
+that is never shown, its pixels are read and every track is stopped at once, in a `finally`. The
+plate's `frame` turns the pixels into the text of its table, which passes the same parser as a
+file and then runs, and travels in a link, like one; the frame itself is not kept, recorded or
+sent. The card names each state: asking, taken (with the frame's size and mean colour), denied, no
+camera, no camera API, and a frame the plate cannot use. `colour-matching` is the first: a frame's
+mean colour as a spectrum of three bands with that colour. The browser gate's camera section
+(`scripts/lib/audit-camera.mjs`, `--only camera`) derives the plates from their code and takes a
+frame from Chromium's fake device, then checks a denied prompt, a missing camera, a page without
+the API, a black frame and a camera that sends nothing.
+
 A plate may also offer `reset()` on its `Sim`. The stage then shows "Reset view" (key V), which
 returns to the starting view without a rebuild. On a paused plate the stage runs a short burst
 of frames (`src/core/loop.ts`), so a progressive render finishes before the pause holds again.
