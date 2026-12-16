@@ -502,6 +502,27 @@ export function randomOrbit(seed) {
 // ---------------------------------------------------------------- the certified tools ---------
 
 /**
+ * The one shortest-path request normaliser: the graph tool's shape ({ input: { graph }, params }),
+ * from either served shape, that one or a package's flat { edges, start, target }
+ * (algoglyph_dijkstra). The shape is chosen once, never read field by field; a request that is
+ * neither is refused with the reason.
+ */
+export function asGraphRequest(req) {
+  if (req?.input?.graph) {
+    if (!Array.isArray(req.input.graph.edges)) throw new Error('a graph request needs input.graph.edges, a list');
+    if (!req.params || typeof req.params !== 'object') throw new Error('a graph request needs params { start, target }');
+    return req;
+  }
+  if (Array.isArray(req?.edges)) return { input: { kind: 'graph', graph: { edges: req.edges } }, params: { start: req.start, target: req.target } };
+  throw new Error('not a shortest-path request: neither { input: { graph }, params } nor { edges, start, target }');
+}
+
+/** asGraphRequest without the throw: the graph request, or the reason it is not one. */
+const graphOrReason = (req) => {
+  try { return { req: asGraphRequest(req) }; } catch (e) { return { reason: e instanceof Error ? e.message : String(e) }; }
+};
+
+/**
  * Every tool whose answers are certified: its name, a seeded generator, the certificate, the
  * exact prediction of its documented strategy, and the lies each checker must reject.
  */
@@ -514,6 +535,14 @@ export const CERTIFIED = {
       ? { 'fake path': { ...a, status: 'found', cost: 0, path: [req.params.start, req.params.target] } }
       : { 'cost + 1/4': { ...a, cost: a.cost + 0.25 }, 'cost − 1/4': { ...a, cost: a.cost - 0.25 }, 'fake no_path': { ...a, status: 'no_path', cost: null, path: [] },
         ...(a.path.length > 2 ? { 'drop a vertex': { ...a, path: [a.path[0], ...a.path.slice(2)] } } : {}) }),
+  },
+  algoglyph_dijkstra: {
+    gen: (seed) => { const r = randomShortestPath(seed); return { edges: r.input.graph.edges, start: r.params.start, target: r.params.target }; },
+    // a malformed request is a failed verdict with the normaliser's reason, never a throw: every
+    // caller (the evidence loop, the labs, mcp-proof) reads { ok, reasons } and does not catch
+    certify: (req, a) => { const g = graphOrReason(req); return g.reason ? { ok: false, reasons: [g.reason] } : certifyShortestPath(g.req, a); },
+    predict: (req, a) => { const g = graphOrReason(req); if (g.reason) return false; const p = predictDijkstra(g.req); return p.expansions === a.expansions && p.pushed === a.pushed && p.stale_skipped === a.stale_skipped; },
+    mutants: (a, req) => { const g = graphOrReason(req); return g.reason ? {} : CERTIFIED.algoglyph_graph_dijkstra.mutants(a, g.req); },
   },
   'algoglyph_topological-sort': {
     gen: randomDigraph,
@@ -640,6 +669,8 @@ export const UNCERTIFIED = {
   'algoglyph_filter_one-euro': { status: 'none', reason: 'a signal filter: its output is defined by the recurrence itself, so a check would re-run it' },
   'algoglyph_graph_import-csv': { status: 'none', reason: 'a parser: its answer is checked by parsing back, which the kernel tests do' },
   algoglyph_maze_generate: { status: 'none', reason: 'a seeded generator: a maze is valid (a spanning tree of the grid) but there is no unique right answer' },
+  'algoglyph_dsp_fm-receive': { status: 'none', reason: 'a simulation: a station synthesised and received; its measures (SINAD, separation, what RDS decoded) are judged by the kernel tests against the station it sent, and a check would re-run the receiver' },
+  'algoglyph_dsp_fir-design': { status: 'none', reason: 'a design by formula: the taps are the Kaiser formulas themselves and the response a sum over them, so a check would re-run it; the kernel tests hold the design to its specification' },
   algoglyph_workflow_search: { status: 'none', reason: 'lists the registry; checked against public/capabilities.json in test/webmcp.test.ts' },
   algoglyph_workflow_interpret: { status: 'none', reason: 'reads a sentence into an intent: language understanding has no certificate' },
   algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },

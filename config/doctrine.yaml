@@ -73,9 +73,6 @@ browser:
   quiet_attributes: [src, srcset, data-loaded, data-thumb-state, width, height]
   # selectors whose own subtree is a simulator or a live readout: motion inside is the product
   live_regions: ['canvas', '[aria-live]', '[data-readout]', '[data-live]', '[data-chart]', '[data-thumb]', '[data-stage]']
-  # Known violations being removed by a branch in flight (printed on every run).
-  exemptions:
-    - selector: '[data-i]'
-      checks: [small-target]
-      because: the flow studio's draggable scatter points are 11 px circles
-      fix: issue #91
+  # Known violations being removed by a branch in flight (printed on every run). None today: the
+  # flow studio's scatter points take the pointer on a 25 px hit circle (issue #91).
+  exemptions: []

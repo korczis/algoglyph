@@ -142,7 +142,10 @@ describe('stft-spectrogram: a planted slip fails the claims it should', () => {
   for (const { name, path, plant, fails } of PLANTED) {
     it(`${name}: each of its claims reads outside its band`, async () => {
       vi.resetModules();
-      vi.doMock(path, async (orig) => plant(await orig<never>()));
+      // the original is read whole before the mock exists: a factory that imported it while the
+      // planted graph loaded met it half evaluated (an empty namespace) when the import timing shifted
+      const actual = await vi.importActual<never>(path);
+      vi.doMock(path, () => plant(actual));
       const planted = await import('./support/claims');
       const held: string[] = [];
       for (const c of claims.filter(fails)) {
