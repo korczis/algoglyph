@@ -34,6 +34,65 @@ pedagogy:
   - 'Count exactly n array writes on every input: every shift is an auxiliary write, and the array is written only by the final copy.'
   misconceptions:
   - 'Library sort is n log n on every input; the published bound holds with high probability, not deterministically.'
+  exercises:
+  - id: count-the-sorted-case
+    prompt: Before you run it, predict the rebalances and the array writes on eight keys that are already in order; then run it and read every row of the trace, the probes and the cells included.
+    input: { keys: [1, 2, 3, 4, 5, 6, 7, 8] }
+  - id: lose-the-key
+    prompt: Break the copy back so a key is written to the array changed, then run it and read which property the independent oracle names.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[k] = key[c];', replace: 'a[k] = key[c] + 1;' }
+    violates: [sorted-is-permutation]
+  - id: never-spread
+    prompt: Stop the shelf from ever being rebalanced. The output is still sorted, since a gap is always left on the right; run it and read which properties the independent oracle refuses.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'let spread = count == next;', replace: 'let spread = false;' }
+    violates: [library-rebalances-are-powers-of-two, library-shelf-replayed, library-rows-consistent]
+  - id: check-lies
+    prompt: The same broken copy back with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[k] = key[c];', replace: 'a[k] = key[c] + 1;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: library-keys-are-integers-256, statement: 'keys is a list of at most 256 integers, the package''s declared limit.' }
+  oracle: library-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - library-rebalances-are-powers-of-two
+  - library-writes-are-the-copy-back
+  - library-shelf-replayed
+  - library-rows-consistent
+  trace:
+    path: steps
+    adapter: library-shelf-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of library sort (insertion at the upper bound, the shelf's gaps abstracted away) returns an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its gaps, probes, rebalances or write counts.
+    case_theorems:
+      file: cases.lean
+      namespace: LibrarySort
+      title: Library sort, the reference cases stated to Lean
+      statement: librarySort [{keys}] = [{sorted}]
+      proof: by apply librarySort_eq_of <;> decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'a[k] = key[c];', replace: 'a[k] = key[c] + 1;' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Insertion
+    lieViolates: [sorted-is-permutation]
+interaction: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe, Already sorted) and how many Keys; the bars replay the sort at the chosen Pace with the shelf as an auxiliary strip, beside the Comparisons, Array writes, Auxiliary writes and Phase readouts, and New input when done draws a fresh list.
 algorithm:
   paradigm: incremental
   properties:
@@ -79,6 +138,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `n` | 12 |
 | `rebalances` | 4 |
 | `sorted` | [5, 7, 10, 10, … 12 items] |
+| `steps` | [{ 6 fields }, { 6 fields }, { 6 fields }, { 6 fields }, … 12 items] |
 | `writes` | 12 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
@@ -89,6 +149,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `aux_writes`, `comparisons`, `n`, `rebalances`, `writes`
 - a chart of `sorted`
+- a table of `steps` (["cell", "comparisons", "key", "moved", "rebalanced", "step"])
 
 ## Run it
 
