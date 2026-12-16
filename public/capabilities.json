@@ -3355,10 +3355,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:019fa535049133d0ac52b64d6caa84ef039d4847e22ae6a21220c139f49e65c8",
+        "contract_digest": "sha256:6f42b97aaa3fb68f1312159570e65a64c9dc8db26e3eb4f7488f35438a323563",
         "origin": {
           "check": true,
-          "digest": "sha256:b0d32c217162079367acd72a0d2b2005378f64143e750f9f9307f2d619e2b902",
+          "digest": "sha256:820d97dc32d6094674c796b6acf9fd5d137491e364cff247ea8c1d0950b64ba0",
           "entry": "binary-insertion-sort",
           "kind": "rhai",
           "package": "binary-insertion-sort",
@@ -3400,6 +3400,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "key",
+              "shifts",
+              "slot",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -3558,6 +3569,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "shifts": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "slot": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "key",
+                "shifts",
+                "slot",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -3570,6 +3626,7 @@
           "n",
           "shifts",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Binary insertion sort result",
