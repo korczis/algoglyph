@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
-tests = false
-benches = false
+tests = true
+benches = true
 
 [flow]
 block = true
@@ -53,8 +53,8 @@ tool = "algoglyph_gnome-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/gnome-sort/algorithm.rhai"
-digest = "sha256:7962471a1dbdf4374d4fe14aa00c8cdec81b2f6efc78cfac956861479c342908"
-contract_digest = "sha256:1fbd424eb884963f48a2aed55d12836d0ac74bc8dcc729417f7905829d6d9d63"
+digest = "sha256:2c9400cf1b8a1896f4d1c22930c761165566a9a8b8d4c5df5bbcdbfbcab91618"
+contract_digest = "sha256:f4b1b74e20aa43faeb4e2136cab586e17e1b8e5258acee8e05facde84a044614"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "exchanges", "from", "key", "step", "to"]
+key = "steps"
+kind = "table"
