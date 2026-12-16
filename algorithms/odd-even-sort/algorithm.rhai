@@ -9,6 +9,9 @@
 //! `writes` is twice the inversions. n rounds always suffice (Habermann 1972); this one stops at
 //! most 2⌈n/2⌉ + 2 rounds in, after the two quiet rounds that prove the order. Only a strictly
 //! larger left key moves: the sort is stable.
+//!
+//! Each row of `steps` is one round: the first index of its pairs (1 for odd, 0 for even), its
+//! comparisons, one per pair, and its exchanges. The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -30,6 +33,7 @@ fn run(input) {
     let exchanges = 0;
     let rounds = 0;
     let last_exchange_round = 0;
+    let steps = [];
     if n >= 2 {
         let sorted = false;
         let quiet = 0;
@@ -38,18 +42,23 @@ fn run(input) {
             for start in [1, 0] {
                 rounds += 1;
                 let swapped = false;
+                let c = 0;
+                let x = 0;
                 let i = start;
                 while i + 1 < n {
-                    comparisons += 1;
+                    c += 1;
                     if a[i] > a[i + 1] {
                         let t = a[i];
                         a[i] = a[i + 1];
                         a[i + 1] = t;
-                        exchanges += 1;
+                        x += 1;
                         swapped = true;
                     }
                     i += 2;
                 }
+                comparisons += c;
+                exchanges += x;
+                steps.push(#{ step: rounds, start: start, comparisons: c, exchanges: x });
                 if swapped {
                     sorted = false;
                     quiet = 0;
@@ -71,6 +80,7 @@ fn run(input) {
         exchanges: exchanges,
         writes: 2 * exchanges,
         sorted: a,
+        steps: steps,
     }
 }
 

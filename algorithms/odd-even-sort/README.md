@@ -20,6 +20,7 @@ tags:
   - parallel
   - brick sort
 complexity: n best, n² average and worst; extra space 1
+interaction: 'Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch odd and even rounds order their disjoint pairs of neighbours until an odd and an even round both exchange nothing; the readouts count the comparisons, the array writes and the inversions left.'
 related:
   - bubble-sort
   - shaker-sort
@@ -34,6 +35,59 @@ pedagogy:
   - 'See Already sorted end after two rounds and n − 1 comparisons.'
   misconceptions:
   - 'Parallel rounds make the total work smaller; on one processor it stays quadratic, and only the rounds are few.'
+  exercises:
+  - id: predict-the-rounds
+    prompt: 'Before you run it on eight keys in reverse order, predict the comparisons of an odd and an even round together and the total exchanges. Then run it and read every round of the trace.'
+    input: { keys: [8, 7, 6, 5, 4, 3, 2, 1] }
+  - id: lose-the-key
+    prompt: 'Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.'
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[i + 1] = t;', replace: 'a[i + 1] = a[i];' }
+    violates: [sorted-is-permutation]
+  - id: even-round-first
+    prompt: 'Make every pair of rounds start with the even pairs. The output is still sorted; run it and read which property the independent oracle names.'
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'for start in [1, 0] {', replace: 'for start in [0, 1] {' }
+    violates: [odd-even-rows-consistent]
+  - id: check-lies
+    prompt: 'The same broken variant with check() rewritten to return true. The package''s own check passes; the independent oracle, outside the editable script, still refuses it.'
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[i + 1] = t;', replace: 'a[i + 1] = a[i];' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: odd-even-keys-are-integers-256, statement: 'keys is a list of at most 256 integers, the package''s declared limit.' }
+  oracle: odd-even-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - odd-even-exchanges-are-inversions
+  - odd-even-writes-are-two-per-exchange
+  - odd-even-comparisons-per-round-pair
+  - odd-even-rounds-replay
+  - odd-even-last-exchange-within-n
+  - odd-even-rows-consistent
+  trace:
+    path: steps
+    adapter: odd-even-rounds
+  formal:
+    relation_to_rhai: none
+    scope: 'algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (OddEvenSort.oddEvenSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only.'
+  cases: cases.json
+  walk:
+    edit: { find: 'a[i + 1] = t;', replace: 'a[i + 1] = a[i];' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Round
+    lieViolates: [sorted-is-permutation]
 algorithm:
   paradigm: iterative-refinement
   properties:
@@ -83,6 +137,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `n` | 12 |
 | `rounds` | 14 |
 | `sorted` | [5, 7, 10, 10, … 12 items] |
+| `steps` | [{"comparisons":5,"exchanges":3,"start":1,"step":1}, {"comparisons":6,"exchanges":6,"start":0,"step":2}, {"comparisons":5,"exchanges":5,"start":1,"step":3}, {"comparisons":6,"exchanges":4,"start":0,"step":4}, … 14 items] |
 | `writes` | 72 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
@@ -93,6 +148,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `comparisons`, `exchanges`, `last_exchange_round`, `n`, `rounds`, `writes`
 - a chart of `sorted`
+- a table of `steps` (["comparisons", "exchanges", "start", "step"])
 
 ## Run it
 
