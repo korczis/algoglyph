@@ -16,6 +16,7 @@ complexity: "O(nh) orientation tests for h hull vertices; O(n²) when every poin
 related:
   - graham-scan
   - quickhull
+interaction: The Input menu picks a uniform, clustered, circular, disk or lattice set, and the slider sets how many points; attach your own points as a table. Each step scans every point for the smallest turn, and on a circle every point becomes a corner.
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory
@@ -59,3 +60,46 @@ Walk around the set, each step taking the point that makes the smallest turn: O(
 Starting from the lowest point, each step scans every point and keeps the candidate that has all the others on its left: one orientation test per point, no angles and no division. Among candidates on one line the farthest wins, so points in the middle of a hull edge are never taken as corners.
 
 The work is n − 2 orientation tests for every hull vertex, one for each point but the current vertex and its first candidate. On a uniform set the hull is small and the march is quick; choose On a circle and every point is a corner, and the measured growth exponent of the chart climbs to 2.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `points` | json | [[3, 1], [0, 0], [4, 0], [8, 0], … 13 items] | at most 1000 items |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `hull` | [[0, 0], [8, 0], [10, 4], [8, 8], [0, 8]] |
+| `indices` | [1, 3, 4, 6, 8] |
+| `orientation_tests` | 55 |
+| `vertices` | 5 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `vertices`, `orientation_tests`
+- a points of `hull`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.gift-wrapping) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/gift-wrapping) |
+| CLI | `echo '{"points":[[3,1],[0,0],[4,0],[8,0],[10,4],[8,4],[8,8],[4,8],[0,8],[0,4],[4,4],[2,6],[6,2]]}' \| just capabilities invoke algoglyph.gift-wrapping -` |
+| Rhai | `gift_wrapping(#{ … })` or `invoke("algoglyph.gift-wrapping", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.gift-wrapping/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_gift-wrapping` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

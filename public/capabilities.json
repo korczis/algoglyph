@@ -4785,6 +4785,282 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:eb27d647800d6cbea5be0a3175779fe6a58843c1c51b7a8b669f67be47d2be4f",
+        "origin": {
+          "check": true,
+          "digest": "sha256:d09cd04bd9e40d1aa7a246e5a829640134e9f9e532c5136b0433d70b0a8b67b1",
+          "entry": "ccw-intersection",
+          "kind": "rhai",
+          "package": "ccw-intersection",
+          "path": "algorithms/ccw-intersection/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                0,
+                4,
+                4
+              ],
+              [
+                0,
+                4,
+                4,
+                0
+              ],
+              [
+                4,
+                4,
+                6,
+                2
+              ],
+              [
+                2,
+                2,
+                3,
+                3
+              ],
+              [
+                5,
+                5,
+                7,
+                7
+              ],
+              [
+                1,
+                -1,
+                1,
+                5
+              ]
+            ],
+            "help": "segments [x1, y1, x2, y2] on integers of at most 100 000 000 in size",
+            "label": "Segments",
+            "max_items": 300,
+            "path": "segments",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "count",
+              "pairs_tested",
+              "orientation_tests"
+            ],
+            "kind": "readouts"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "segments": [
+              [
+                0,
+                0,
+                4,
+                4
+              ],
+              [
+                0,
+                4,
+                4,
+                0
+              ],
+              [
+                4,
+                4,
+                6,
+                2
+              ],
+              [
+                2,
+                2,
+                3,
+                3
+              ],
+              [
+                5,
+                5,
+                7,
+                7
+              ],
+              [
+                1,
+                -1,
+                1,
+                5
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.ccw-intersection",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "segments": {
+            "description": "segments [x1, y1, x2, y2] on integers of at most 100 000 000 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 300,
+            "type": "array"
+          }
+        },
+        "required": [
+          "segments"
+        ],
+        "title": "Orientation and segment intersection request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "orientation_tests": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "pairs": {
+            "items": {
+              "items": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "pairs_tested": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "orientation_tests",
+          "pairs",
+          "pairs_tested"
+        ],
+        "title": "Orientation and segment intersection result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Whether three points turn left, and from that, which pairs of segments share a point: every pair is tested with four orientation tests, each the sign of one cross product, with no slope and no division.",
+      "title": "Orientation and segment intersection"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:36836ccf34a3de44312c10c128b73aea2159d008f9869066b0398a67a2cca4e2",
         "origin": {
           "check": true,
@@ -7843,6 +8119,320 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:f7e8f2757e5e9dca90fac442cb7da28b7d5d90f4ccdc951d98d0ab39a7003f8a",
+        "origin": {
+          "check": true,
+          "digest": "sha256:441e44eb0b25f35ebdb142b11b3725bb2f1fb016fec0fbe8b61ac1b29627b0bc",
+          "entry": "gift-wrapping",
+          "kind": "rhai",
+          "package": "gift-wrapping",
+          "path": "algorithms/gift-wrapping/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                8,
+                4
+              ],
+              [
+                8,
+                8
+              ],
+              [
+                4,
+                8
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                6,
+                2
+              ]
+            ],
+            "help": "distinct points [x, y], integers of at most 100 000 000 in size",
+            "label": "Points",
+            "max_items": 1000,
+            "path": "points",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "vertices",
+              "orientation_tests"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "hull",
+            "kind": "points"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "points": [
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                8,
+                4
+              ],
+              [
+                8,
+                8
+              ],
+              [
+                4,
+                8
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                6,
+                2
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.gift-wrapping",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "description": "distinct points [x, y], integers of at most 100 000 000 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "title": "Gift wrapping request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "hull": {
+            "items": {
+              "items": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "indices": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "orientation_tests": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "vertices": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "hull",
+          "indices",
+          "orientation_tests",
+          "vertices"
+        ],
+        "title": "Gift wrapping result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The convex hull of a set of points by walking around it (Jarvis's march): from the lowest point, each step takes as the next corner the point that has every other point on its left.",
+      "title": "Gift wrapping"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:1fbd424eb884963f48a2aed55d12836d0ac74bc8dcc729417f7905829d6d9d63",
         "origin": {
           "check": true,
@@ -8072,6 +8662,328 @@
       },
       "summary": "Sort a list of integer keys with a single position that steps forward while its two neighbours are in order and, after exchanging a pair out of order, steps back: insertion sort by adjacent exchanges, without a nested loop.",
       "title": "Gnome sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:f690df2fab628d7df6a2778ca251e571745b7d7264b1895896e8c5c65fe7494d",
+        "origin": {
+          "check": true,
+          "digest": "sha256:60f4b4196c4666ada52760e44e7d4f02626813b637f4a6998bc3260222905bc3",
+          "entry": "graham-scan",
+          "kind": "rhai",
+          "package": "graham-scan",
+          "path": "algorithms/graham-scan/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                8,
+                4
+              ],
+              [
+                8,
+                8
+              ],
+              [
+                4,
+                8
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                6,
+                2
+              ]
+            ],
+            "help": "distinct points [x, y], integers of at most 100 000 000 in size",
+            "label": "Points",
+            "max_items": 1000,
+            "path": "points",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "vertices",
+              "pops",
+              "scan_tests"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "hull",
+            "kind": "points"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "points": [
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                8,
+                4
+              ],
+              [
+                8,
+                8
+              ],
+              [
+                4,
+                8
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                6,
+                2
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.graham-scan",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "description": "distinct points [x, y], integers of at most 100 000 000 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "title": "Graham scan request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "hull": {
+            "items": {
+              "items": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "indices": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "pops": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "scan_tests": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "vertices": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "hull",
+          "indices",
+          "pops",
+          "scan_tests",
+          "vertices"
+        ],
+        "title": "Graham scan result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The convex hull of a set of points: sort them by angle around the lowest point, then walk them with a stack, popping every point that would make a right turn or no turn at all.",
+      "title": "Graham scan"
     },
     {
       "catalogue": [],
@@ -10469,6 +11381,365 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:729d91d67587d6c7b44201f3292a7b3f34e3a14382449ffdb5d3e194e024ab4f",
+        "origin": {
+          "check": true,
+          "digest": "sha256:7ab062ef01e6dfe020f3723714085d27f893ed2e2b82f5d2c817b3c8dbfabe85",
+          "entry": "point-in-polygon",
+          "kind": "rhai",
+          "package": "point-in-polygon",
+          "path": "algorithms/point-in-polygon/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                1,
+                3
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                9,
+                2
+              ],
+              [
+                -1,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "help": "the query points [x, y], integers of at most 100 000 000 in size",
+            "label": "Points",
+            "max_items": 1000,
+            "path": "points",
+            "type": "json"
+          },
+          {
+            "default": [
+              [
+                0,
+                0
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                8,
+                6
+              ],
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                0,
+                6
+              ]
+            ],
+            "help": "the vertices [x, y] in order, integers of at most 100 000 000 in size",
+            "label": "Polygon",
+            "max_items": 400,
+            "path": "polygon",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "count_inside",
+              "edges_examined",
+              "orientation_tests"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "crossings",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "points": [
+              [
+                1,
+                3
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                9,
+                2
+              ],
+              [
+                -1,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                8,
+                6
+              ],
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                0,
+                6
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.point-in-polygon",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "description": "the query points [x, y], integers of at most 100 000 000 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "polygon": {
+            "description": "the vertices [x, y] in order, integers of at most 100 000 000 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 400,
+            "type": "array"
+          }
+        },
+        "required": [
+          "points",
+          "polygon"
+        ],
+        "title": "Point in polygon request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "count_inside": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "crossings": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "edges_examined": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "inside": {
+            "items": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "orientation_tests": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "count_inside",
+          "crossings",
+          "edges_examined",
+          "inside",
+          "orientation_tests"
+        ],
+        "title": "Point in polygon result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Whether each query point lies inside a polygon, by the parity of the crossings of a horizontal ray from the point to the right: odd is inside.",
+      "title": "Point in polygon"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:51006b060c4f0f6601e2dd44f036ffeaff52e76ed3a27c0f47222fa87d55f952",
         "origin": {
           "check": true,
@@ -12727,6 +13998,288 @@
       },
       "summary": "Every prime up to n: walk the numbers from 2, and for each one not yet crossed out, cross out its multiples from its square on. What is left standing is prime.",
       "title": "Sieve of Eratosthenes"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:0557288c3e4f55f108f46c271fbc86b0d43c2f0a61932cc9a3830f17f51f631a",
+        "origin": {
+          "check": true,
+          "digest": "sha256:ddb25efefd8c9975c590f8a44ba35d059a9faa81a081b0c8bfe66cc314074dbd",
+          "entry": "simple-closed-path",
+          "kind": "rhai",
+          "package": "simple-closed-path",
+          "path": "algorithms/simple-closed-path/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                6,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                7,
+                0
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                -1,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                1,
+                3
+              ]
+            ],
+            "help": "distinct points [x, y], integers of at most 100 000 000 in size",
+            "label": "Points",
+            "max_items": 400,
+            "path": "points",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "vertices",
+              "anchor"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "path",
+            "kind": "points"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "points": [
+              [
+                6,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                7,
+                0
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                -1,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.simple-closed-path",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "description": "distinct points [x, y], integers of at most 100 000 000 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 400,
+            "type": "array"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "title": "Simple closed path request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "anchor": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "order": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "path": {
+            "items": {
+              "items": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "vertices": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "anchor",
+          "order",
+          "path",
+          "vertices"
+        ],
+        "title": "Simple closed path result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Join a set of points into a polygon that never crosses itself: sort them by angle around the lowest point and connect them in that order.",
+      "title": "Simple closed path"
     },
     {
       "catalogue": [],

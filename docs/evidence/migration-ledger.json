@@ -255,6 +255,42 @@
       ]
     },
     {
+      "id": "ccw-intersection",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
       "id": "circle-sort",
       "state": "migrating",
       "blockers": [
@@ -543,7 +579,79 @@
       ]
     },
     {
+      "id": "gift-wrapping",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
       "id": "gnome-sort",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
+      "id": "graham-scan",
       "state": "migrating",
       "blockers": [
         {
@@ -903,6 +1011,42 @@
       ]
     },
     {
+      "id": "point-in-polygon",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
       "id": "poisson-grid",
       "state": "migrating",
       "blockers": [
@@ -1145,6 +1289,42 @@
       ]
     },
     {
+      "id": "simple-closed-path",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
       "id": "sort-tapestry",
       "state": "migrating",
       "blockers": [
@@ -1259,7 +1439,7 @@
     }
   ],
   "legacyLive": {
-    "count": 409,
+    "count": 404,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "ach-matrix",
@@ -1323,7 +1503,6 @@
       "burnt-pancake-sort",
       "burstsort",
       "cascade-merge-sort",
-      "ccw-intersection",
       "centrality-comparison",
       "charged-particles",
       "charges-and-field-lines",
@@ -1402,12 +1581,10 @@
       "gaussian-elimination",
       "general-sweep",
       "geo-graph",
-      "gift-wrapping",
       "glidesort",
       "gpu-bitonic-sort",
       "gpu-merge-sort",
       "gpu-radix-sort",
-      "graham-scan",
       "grailsort",
       "gray-scott",
       "grid-method",
@@ -1528,7 +1705,6 @@
       "pick-path-routing",
       "pigeonhole-sort",
       "poincare-section",
-      "point-in-polygon",
       "polarization-bench",
       "polynomial-interpolation",
       "polyphase-merge-sort",
@@ -1585,7 +1761,6 @@
       "shiverssort",
       "simd-sorting-network",
       "simhash",
-      "simple-closed-path",
       "simplex-method",
       "simpson-quadrature",
       "simulated-annealing",
