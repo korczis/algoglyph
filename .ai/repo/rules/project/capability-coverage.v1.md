@@ -41,6 +41,12 @@ cell missing and nobody could say how many (review 2026-12-10).
   live entries, and each card links its plate (`#/p/<id>`) and its tool (`#/mcp?tool=<name>`).
   A new tool with a live entry therefore holds its landing cell with no edit; the `landing`
   ceiling counts only the capabilities that link no live entry, and falls when one gains a plate.
+- **The matrix is read where it is shown.** `public/capability-coverage.json` (with each column's
+  ceiling and its reason) is the one source of the site's `#/coverage` page (`src/capability-coverage/`,
+  issue #75: a table per row kind, the gaps of a column as a filter, each cell's evidence in a modal
+  that Escape closes, all in the URL; linked from the sidebar and the landing's WebMCP section) and of
+  the README's `capability-coverage` region (`scripts/build-readme.mjs`: `docs/capability-coverage.svg`
+  and one line per column, refused when stale by `--check`). Neither types a count.
 - **Not applicable is a reason.** `not_applicable` in the config pairs row kinds with the columns
   that do not judge them and says why; such a cell is neither a hold nor a gap, and every run
   prints the reasons.
@@ -56,7 +62,7 @@ The gate exits non-zero; the failing columns and rows are printed. It is fixed b
 # Verification
 
 `node scripts/capability-matrix.mjs --check` and `node scripts/capability-matrix.mjs --negative-control`;
-`test/capability-matrix-algorithms.test.ts` proves the folder links and each refusal on fixtures, and
+`test/capability-coverage-page.test.ts` proves the page's route, state and counts and the README region, the browser gate's `coverage` section (`scripts/lib/audit-capability-coverage.mjs`) drives the page; `test/capability-matrix-algorithms.test.ts` proves the folder links and each refusal on fixtures, and
 runs both on the repository; `test/facets.test.ts` proves the derived facet's members and each
 refusal of `loadFacets`, and the browser gate's `facets` section opens the facet on the landing
 page, in the sidebar and at `#/try-mcp`, and every member's plate and `#/mcp` link.

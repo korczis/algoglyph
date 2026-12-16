@@ -308,7 +308,7 @@ export function plateMode(e, source, errors) {
 }
 
 /** First segments of the site's routes (src/core/route.ts): no facet may take one. */
-export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'graph', 'sources', 'collection'];
+export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mcp', 'ide', 'graph', 'sources', 'coverage', 'collection'];
 
 /**
  * The derived facets (`from:` in catalogue/facets.yaml): a facet whose members are computed from
