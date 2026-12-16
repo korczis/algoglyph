@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 70,
+     "n": 72,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 75,
+     "n": 76,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 65,
+     "n": 68,
      "d": 1,
      "evidence": [
       "README.md",
@@ -470,16 +470,17 @@
      "evidence": [
       "test/controls-bellman-ford.test.ts",
       "test/controls-grid-weights.test.ts",
-      "test/dijkstra-readouts.test.ts"
+      "test/kernels-graph.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 3,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/bellman-ford/README.md"
+      "algorithms/bellman-ford/README.md",
+      "algorithms/dijkstra/README.md"
      ]
     },
     "route": {
@@ -785,7 +786,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1297,6 +1298,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.dijkstra",
+   "kind": "capability",
+   "title": "Dijkstra's algorithm",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 32,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/contract-cases-view.test.ts",
+      "test/contract-dijkstra.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 12,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/bellman-ford/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dijkstra/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dijkstra/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 12802,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
      ]
     },
     "mcp-tool": {
@@ -3148,7 +3228,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 12,
+     "n": 13,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
@@ -3301,7 +3381,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 164,
+     "n": 165,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3311,7 +3391,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 37,
+     "n": 40,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3384,7 +3464,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 19,
+     "n": 21,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3447,7 +3527,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 140,
+     "n": 141,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3457,7 +3537,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 46,
+     "n": 49,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3520,7 +3600,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 611,
+     "n": 612,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3530,7 +3610,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 123,
+     "n": 127,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3665,17 +3745,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 30,
+     "n": 32,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
       "test/contract-cases-view.test.ts",
-      "test/controls-grid-weights.test.ts"
+      "test/contract-dijkstra.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 7,
+     "n": 12,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3688,7 +3768,7 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/dijkstra.md"
+      "algorithms/dijkstra/README.md"
      ]
     },
     "ui": {
@@ -3696,7 +3776,7 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/dijkstra.md"
+      "algorithms/dijkstra/README.md"
      ]
     },
     "mcp": {
@@ -3716,8 +3796,8 @@
      ]
     },
     "landing": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
       "catalogue/facets.yaml"
@@ -3754,11 +3834,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 4,
      "d": 1,
      "evidence": [
       "README.md",
-      "docs/ARCHITECTURE.md"
+      "docs/ARCHITECTURE.md",
+      "algorithms/dijkstra/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -4053,7 +4134,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 186,
+     "n": 188,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4063,7 +4144,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 57,
+     "n": 60,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4126,7 +4207,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 326,
+     "n": 328,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -4136,7 +4217,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 83,
+     "n": 88,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6990,6 +7071,54 @@
       "algorithms/cycle-sort/algorithm.rhai"
      ],
      "note": "algoglyph.cycle-sort"
+    }
+   }
+  },
+  {
+   "id": "algorithms/dijkstra",
+   "kind": "algorithm",
+   "title": "Dijkstra's algorithm",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dijkstra/algorithm.rhai"
+     ],
+     "note": "algoglyph.dijkstra"
     }
    }
   },
@@ -10937,20 +11066,20 @@
   "ui": 42,
   "mcp": 21,
   "api": 21,
-  "landing": 10,
+  "landing": 9,
   "perf": 9,
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 75,
-  "docs": 75,
-  "route": 75,
-  "ui": 75,
-  "mcp": 75,
-  "api": 75,
-  "landing": 75,
-  "perf": 75,
-  "mcp-tool": 111
+  "tests": 76,
+  "docs": 76,
+  "route": 76,
+  "ui": 76,
+  "mcp": 76,
+  "api": 76,
+  "landing": 76,
+  "perf": 76,
+  "mcp-tool": 112
  },
  "ceilings": {
   "tests": {
