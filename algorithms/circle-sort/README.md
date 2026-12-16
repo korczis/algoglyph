@@ -17,6 +17,7 @@ tags:
   - exchange
   - recursion
 complexity: n log n best, unknown average and worst; extra space log n
+interaction: 'Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch each sweep compare keys in mirrored pairs round the circle, then in both halves, until a sweep exchanges nothing; the readouts count the comparisons, the array writes and the inversions left.'
 related:
   - bubble-sort
   - mergesort-top-down
@@ -30,6 +31,58 @@ pedagogy:
   - 'Watch Reversed turned round by the very first circle: two sweeps and 2⌊n/2⌋ array writes.'
   misconceptions:
   - 'The number of sweeps is known to be logarithmic; the author claims it without a proof, and no analysis bounds it.'
+  exercises:
+  - id: predict-the-sweep
+    prompt: 'Before you run it on seven keys, count the comparisons of one sweep: ⌈len/2⌉ for the whole circle, then for each half down to single keys. Then run it and read the comparisons of every row of the trace.'
+    input: { keys: [7, 3, 6, 1, 5, 2, 4] }
+  - id: lose-the-key
+    prompt: 'Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.'
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'this[h] = t;', replace: 'this[h] = this[l];' }
+    violates: [sorted-is-permutation]
+  - id: one-sweep-too-many
+    prompt: 'Make the sort always run a second sweep before it stops. The output is still sorted; run it on keys already in order and read which counts the independent oracle refuses.'
+    input: { keys: [1, 2, 3, 4, 5, 6, 7, 8] }
+    mutations:
+    - { find: 'if r[1] == 0 {', replace: 'if r[1] == 0 && sweeps > 1 {' }
+    violates: [circle-sweeps-until-quiet, circle-comparisons-per-sweep-from-n, circle-rows-consistent]
+  - id: check-lies
+    prompt: 'The same broken variant with check() rewritten to return true. The package''s own check passes; the independent oracle, outside the editable script, still refuses it.'
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'this[h] = t;', replace: 'this[h] = this[l];' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: circle-keys-are-integers-512, statement: 'keys is a list of at most 512 integers, the package''s declared limit.' }
+  oracle: circle-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - circle-comparisons-per-sweep-from-n
+  - circle-exchanges-replay
+  - circle-sweeps-until-quiet
+  - circle-writes-are-two-per-exchange
+  - circle-rows-consistent
+  trace:
+    path: steps
+    adapter: circle-sweeps
+  formal:
+    relation_to_rhai: none
+    scope: 'algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (CircleSort.circleSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only.'
+  cases: cases.json
+  walk:
+    edit: { find: 'this[h] = t;', replace: 'this[h] = this[l];' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Sweep
+    lieViolates: [sorted-is-permutation]
 algorithm:
   paradigm: iterative-refinement
   properties:
@@ -77,6 +130,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `exchanges` | 14 |
 | `n` | 12 |
 | `sorted` | [5, 7, 10, 10, … 12 items] |
+| `steps` | [{"comparisons":24,"exchanges":10,"step":1}, {"comparisons":24,"exchanges":4,"step":2}, {"comparisons":24,"exchanges":0,"step":3}] |
 | `sweeps` | 3 |
 | `writes` | 28 |
 
@@ -88,6 +142,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `comparisons`, `exchanges`, `n`, `sweeps`, `writes`
 - a chart of `sorted`
+- a table of `steps` (["comparisons", "exchanges", "step"])
 
 ## Run it
 

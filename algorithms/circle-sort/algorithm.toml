@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
+cases = true
+contract = true
 case_theorems = false
-i18n = false
+i18n = true
 plate = false
 rust = false
-tests = false
-benches = false
+tests = true
+benches = true
 
 [flow]
 block = true
@@ -53,8 +53,8 @@ tool = "algoglyph_circle-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/circle-sort/algorithm.rhai"
-digest = "sha256:ae9ab2118f67d1153389f6b157dc19fc64319a0612f56e1700f0f546ca0abcee"
-contract_digest = "sha256:36836ccf34a3de44312c10c128b73aea2159d008f9869066b0398a67a2cca4e2"
+digest = "sha256:5b0045f79e0b89bff8b1988fd9c38bc68daaaca7c703bc4038ec52a9c9bc8b5a"
+contract_digest = "sha256:46e209cf78ae57863adf753bc4ccc7f99730712f26dd2ceb515969efea79ad46"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "exchanges", "step"]
+key = "steps"
+kind = "table"
