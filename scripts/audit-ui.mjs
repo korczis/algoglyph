@@ -1428,6 +1428,14 @@ try {
         }
       }
 
+      // The flow section is the last to use the pass's page. Closed here, it stops computing whatever
+      // the sections before it left open (in a part, often a plate still running a reader's data),
+      // so every section from here on starts in a browser as idle as it found it in one whole run,
+      // where the page waited on the flow studio. Left open, it starved them on a hosted runner: the
+      // workflow's first phase and the offline book missed their 30 s waits, and the install status
+      // was gone before it was read (run 49795624218); four routes at a time, doctrine routes of
+      // 7.7 s alone took 15-80 s (run 49732536804).
+      await p.close();
       lap(label, 'layout');
       // where the charts sit (src/core/layout.ts): in every layout the page passes axe without
       // overflow; beside and over show the canvas and its first chart at once, in full screen too;
@@ -1701,11 +1709,6 @@ try {
         await guarded(`${label} landing`, () => auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model }));
       }
       lap(label, 'doctrine');
-      // No section from here on uses the pass's page, which still holds whatever the sections above
-      // left open (a running plate, the workflow): closed, it stops taking the CPU the doctrine
-      // routes and the sections below need (run 49732536804: the same 353 routes took 444-2754 s a
-      // pass, routes of 7.7 s alone took 15-80 s).
-      await p.close();
       // the doctrine section (rule project.doctrine-gate): every route the site's links reach, judged
       // for motion, 3D, target size, labels, dead links and axe; a planted page proves it refuses
       if (section('doctrine')) {

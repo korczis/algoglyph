@@ -22,11 +22,16 @@ export async function auditInstall({ context, base, label, page, fail, axe, over
     if ((await p.inputValue('#install-line')) !== want) fail(where, `the card shows "${await p.inputValue('#install-line')}", not "${want}"`);
     if ((await p.inputValue('#install-uninstall')) !== uninstallLine(base)) fail(where, 'the card shows another uninstall line');
     await p.click('[data-install-copy="line"]');
-    await p.waitForFunction(() => document.querySelector('[data-install-copy="line"]')?.getAttribute('aria-label') === 'Copied', null, { timeout: 10000 })
-      .catch(() => fail(where, 'the copy button does not say Copied'));
+    // the button and the status say Copied together, for COPIED_MS (2 s): both are read in the same
+    // moment, before the clipboard, so a slow machine does not read a status already cleared
+    // (run 49795624218 read "" after the button had said Copied)
+    const said = await p.waitForFunction(() => {
+      const label = document.querySelector('[data-install-copy="line"]')?.getAttribute('aria-label');
+      return label === 'Copied' ? { status: document.querySelector('[data-install] [role="status"]')?.textContent?.trim() ?? '' } : null;
+    }, null, { timeout: 10000 }).then((h) => h.jsonValue()).catch(() => null);
+    if (!said) fail(where, 'the copy button does not say Copied');
+    else if (said.status !== 'Copied to the clipboard') fail(where, `the status says "${said.status}"`);
     if ((await clipboard(p)) !== want) fail(where, `the clipboard holds "${await clipboard(p)}", not the line`);
-    const status = await p.textContent('[data-install] [role="status"]');
-    if (status?.trim() !== 'Copied to the clipboard') fail(where, `the status says "${status}"`);
     await axe(p, where);
     await overflow(p, where);
     await p.click('[data-install-copy="uninstall"]');
