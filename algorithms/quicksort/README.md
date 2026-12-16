@@ -109,6 +109,15 @@ The shaded band is the subfile being partitioned; the smaller side is sorted fir
 
 Already sorted and Reversed input make the rightmost key a terrible pivot: the bands shrink by one and the comparisons go quadratic. Median-of-three cures exactly this.
 
+```mermaid
+flowchart LR
+  pick["Take the rightmost key of the subfile as the pivot"] --> scan["Partition: keys not larger go left, keys not smaller go right"]
+  scan --> place["Swap the pivot into the place its rank gives"]
+  place --> push["Push the larger side, sort the smaller side first"]
+  push -->|"a side of two or more keys"| pick
+  push -->|"every side of one key"| done(["Sorted"])
+```
+
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters

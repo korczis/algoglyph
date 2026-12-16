@@ -25,7 +25,9 @@ import { loadContract } from '../contract/load';
 import { workerClient, type LabClient } from '../livebook/client';
 import { siteBase } from '../mcp/card';
 import { mountContractPanel, type ContractPanel } from './contract-panel';
+import { renderDiagrams } from './diagrams';
 import { languageOf } from './languages';
+import { diagramHtml, relationsDiagram } from './markdown';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
 import { docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
@@ -88,7 +90,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const treeBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'tree', 'aria-expanded': 'false', 'aria-controls': 'ide-tree', onclick: () => toggleSide('tree') }, 'Files');
   const inspBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'inspector', 'aria-expanded': 'false', 'aria-controls': 'ide-inspector', onclick: () => toggleSide('inspector') }, 'Inspect');
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-ide-max': '', 'aria-pressed': 'false', onclick: () => { st.max = !st.max; applyMax(); write(); } }, 'Maximise');
-  const themeBtn = h('button', { type: 'button', class: BTN, 'data-ide-theme-toggle': '', onclick: () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; applyTheme(); write(); } });
+  const themeBtn = h('button', { type: 'button', class: BTN, 'data-ide-theme-toggle': '', onclick: () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; applyTheme(); write(); void renderDiagrams(preview); } });
   const fullBtn = h('button', { type: 'button', class: BTN.replace('inline-flex', 'hidden sm:inline-flex'), 'data-ide-fullscreen': '', onclick: () => void fullscreen() }, 'Full screen');
   // the documents' language (rule project.bilingual-algorithm-docs): shown when the package has its
   // documents in more than one language; switching opens the other document and leaves the run,
@@ -436,8 +438,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const self = `#/p/${opts.id}`;
     const link = linker(names, { self, ids: CATALOGUE.entries.map((x) => x.id) });
     preview.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
-    enhanceBlocks(preview);
     if (t.path === data?.plate.docs) preview.append(citedSection());
+    enhanceBlocks(preview);
     preview.querySelectorAll<HTMLAnchorElement>('[data-heading-link]').forEach((a) => a.addEventListener('click', (ev) => {
       ev.preventDefault();
       st.h = a.dataset.headingLink ?? '';
@@ -468,7 +470,11 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
         li.innerHTML = `${anchor({ href: `#/p/${l.to}`, title: l.reason || l.title, kind: 'plate' }, entry(l.to)!.title.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`))} <span class="${MUTED}">${l.title.toLowerCase()}</span>`;
         ul.append(li);
       }
-      out.append(h('h3', {}, 'Related plates'), ul);
+      // the relations as a derived figure, each related plate a node that leads to its page
+      const fig = relationsDiagram({ id: opts.id, title: e.title }, rel.map((l) => ({ to: l.to, relation: l.title.toLowerCase(), title: entry(l.to)!.title })));
+      const drawn = h('div', { 'data-ide-relations': '' });
+      drawn.innerHTML = diagramHtml(fig.src, { label: 'Mermaid · derived from the catalogue', links: fig.links, caption: `${e.title} and its related plates, derived from its catalogue entry` });
+      out.append(h('h3', {}, 'Related plates'), drawn, ul);
     }
     return out;
   }

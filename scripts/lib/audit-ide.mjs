@@ -28,6 +28,8 @@
 // leaving the page, and axe passes with the shell in either theme.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { docNames, judgeDoc, negativeControl as docsControl, settled } from './audit-docs.mjs';
+import { loadCatalogue } from './catalogue.mjs';
 
 export const NO_TOOL = 'Not callable via MCP yet';
 const enc = encodeURIComponent;
@@ -468,15 +470,12 @@ async function plate(p, ctx, id, whole) {
   await p.click('[data-code-docs] [data-code-docs-link="docs"]');
   await ready(p, rec.plate.docs);
   await openFile(p, base, id, rec.plate.docs, theme);
-  const doc = await p.evaluate(() => {
-    const pv = document.querySelector('[data-ide-preview]');
-    return {
-      headings: pv?.querySelectorAll('h1, h2').length ?? 0,
-      raw: [...(pv?.querySelectorAll('p, li') ?? [])].some((e) => /^#{1,6}\s/.test(e.textContent ?? '')),
-    };
-  });
+  const doc = await p.evaluate(() => ({ headings: document.querySelectorAll('[data-ide-preview] :is(h1, h2)').length }));
   if (!doc.headings) fail(where, `${rec.plate.docs} is not rendered (no heading)`);
-  if (doc.raw) fail(where, `${rec.plate.docs} shows raw Markdown headings`);
+  // no raw Markdown, every Mermaid figure drawn (the plate's relations among them), every name linked
+  await settled(p, '[data-ide-preview]');
+  for (const f of await p.evaluate(judgeDoc, { sel: '[data-ide-preview]', names: await ctx.names(), self: `#/p/${id}` })) fail(where, `${rec.plate.docs}: ${f.check}: ${f.what}`);
+  if (whole && !ctx.diagramsChecked) { ctx.diagramsChecked = true; await diagrams(p, where, fail); }
   if (whole) {
     // every file of the record is in the tree with the provenance the build derived
     const listed = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-ide-tree] [data-ide-file]')].map((b) => [b.dataset.ideFile, b.dataset.provenance])));
@@ -530,9 +529,15 @@ async function plate(p, ctx, id, whole) {
 export async function auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots, theme, width, sample, rev }) {
   const whole = theme === 'dark' && width >= 1024;
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
+  // the document judge refuses each planted defect before it judges the served documents
+  if (whole) await docsControl(context, fail, `${label} ide docs negative control`);
   const p = await page(context, `${label} ide`);
   const list = whole ? sample : spread(sample);
-  const ctx = { browser, page, base, label, fail, axe, overflow, log, shots, rev, theme, width, mcpChecked: false };
+  let names = null;
+  const ctx = {
+    browser, page, base, label, fail, axe, overflow, log, shots, rev, theme, width, mcpChecked: false, diagramsChecked: false,
+    names: async () => (names ??= docNames({ entries: loadCatalogue(process.cwd()).model.entries, ...(await json(`${base}sources/names.json`)) })),
+  };
   for (const id of list) {
     try {
       await plate(p, ctx, id, whole);
@@ -549,6 +554,42 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
       if (rhai) { await mcpShell(ctx, `algoglyph_${rhai.split('/').at(-2)}`); break; }
     }
   }
+}
+
+/**
+ * The drawn diagrams, driven: the plate's relations figure is drawn with each related plate a
+ * link to its page; a planted diagram that does not parse stays its source and says so; the IDE's
+ * theme toggle draws the figures again in the other theme (and back).
+ */
+async function diagrams(p, where, fail) {
+  const rel = await p.evaluate(() => {
+    const f = document.querySelector('[data-ide-relations] [data-mermaid]');
+    return f && { state: f.dataset.mermaid, links: Object.values(JSON.parse(f.dataset.mermaidLinks ?? '{}')), drawn: [...f.querySelectorAll('svg a[href]')].map((a) => a.getAttribute('href')) };
+  });
+  if (!rel) fail(where, 'the docs have no relations figure');
+  else if (rel.state !== 'drawn' || JSON.stringify(rel.drawn.sort()) !== JSON.stringify(rel.links.sort())) fail(where, `the relations figure is ${rel.state}, its nodes link ${JSON.stringify(rel.drawn)}, not ${JSON.stringify(rel.links)}`);
+  await p.evaluate(() => {
+    const f = document.createElement('figure');
+    f.dataset.mermaid = 'pending';
+    f.dataset.mermaidSource = 'flowchart LR\n  a -->';
+    f.dataset.planted = '';
+    document.querySelector('[data-ide-preview]').append(f);
+  });
+  const themed = async () => {
+    await p.click('[data-ide-theme-toggle]');
+    await settled(p, '[data-ide-preview]');
+    return p.evaluate(() => [...document.querySelectorAll('[data-ide-preview] [data-mermaid]:not([data-planted])')].map((f) => f.dataset.mermaidTheme));
+  };
+  const light = await themed();
+  const planted = await p.evaluate(() => {
+    const f = document.querySelector('[data-planted]');
+    return { state: f.dataset.mermaid, note: f.querySelector('[role="note"]')?.textContent ?? '' };
+  });
+  if (planted.state !== 'unparsed' || !/does not parse/.test(planted.note)) fail(where, `a diagram that does not parse is ${planted.state} (${planted.note || 'no note'})`);
+  if (!light.length || light.some((t) => t !== 'default')) fail(where, `the light theme left the figures in ${JSON.stringify(light)}`);
+  const dark = await themed();
+  if (dark.some((t) => t !== 'dark')) fail(where, `the dark theme left the figures in ${JSON.stringify(dark)}`);
+  await p.evaluate(() => document.querySelector('[data-planted]')?.remove());
 }
 
 /** The spread of the sample: its first plate (a Rhai one), its middle one and its last. */
