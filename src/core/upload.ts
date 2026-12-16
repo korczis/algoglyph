@@ -23,7 +23,7 @@ export interface Slot {
   decl: DataDecl;
   table: DataTable | null;
   /** Where the table came from, for the reader. */
-  from: 'file' | 'paste' | 'link' | 'camera' | null;
+  from: 'file' | 'paste' | 'link' | 'drawing' | 'camera' | null;
   name: string;
   errors: DataError[];
   /** A link opened elsewhere named data it does not carry: its rows and digest. */
@@ -49,7 +49,7 @@ export class DataStore {
   table(id: string): DataTable | null { return this.slots.get(id)?.table ?? null; }
 
   /** Apply a parse result; a refused text leaves the previous table in place. */
-  set(id: string, r: ParseResult, from: 'file' | 'paste' | 'link' | 'camera', name = ''): boolean {
+  set(id: string, r: ParseResult, from: 'file' | 'paste' | 'link' | 'drawing' | 'camera', name = ''): boolean {
     const s = this.slots.get(id);
     if (!s) return false;
     if (!r.ok) { s.errors = r.errors; return false; }

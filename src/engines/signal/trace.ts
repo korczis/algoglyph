@@ -138,6 +138,14 @@ export interface View {
  */
 export type Run = Iterable<View | null>;
 
+/** A kernel's live input (the microphone, ./microphone.ts): what `run` reads while `listens` holds. */
+export interface Live {
+  /** The newest n samples and their rate, or null while there are none (asking, refused, off). */
+  take(n: number): { x: Float64Array; fs: number } | null;
+  /** What the input is doing now, for a readout. */
+  status(): string;
+}
+
 export interface SignalKernel {
   /** Parameters of this kernel; the engine re-runs it when any of them changes. */
   params?: ParamDef[];
@@ -148,8 +156,11 @@ export interface SignalKernel {
    * stretch of work that takes longer than a millisecond or two. `data` returns a reader's
    * table by its declared id (ADR 0010) when the page has one attached: a kernel whose entry
    * declares `data` reads its series through readerSeries (./input.ts) when its select picks it.
+   * `live` is the microphone (./microphone.ts) while `listens` says the parameters pick it.
    */
-  run(params: Params, seed: number, meter: Meter, data?: (id: string) => DataTable | null): Run;
+  run(params: Params, seed: number, meter: Meter, data?: (id: string) => DataTable | null, live?: Live): Run;
+  /** True while the parameters pick the live microphone: the engine then opens it for `run`. */
+  listens?(params: Params): boolean;
   /** The kernel applied to the lab's shared input: its result as one panel, its work metered. */
   lab?(x: Float64Array, fs: number, meter: Meter): Panel;
 }

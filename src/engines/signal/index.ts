@@ -8,6 +8,7 @@ import { exponentOf } from './fit';
 import type { Engine, KernelInfo } from '../types';
 import { layout, Painter } from './draw';
 import { labSignal } from './input';
+import { Microphone } from './microphone';
 import { fmtInt, Meter, MUL, Recording, type Panel, type SignalKernel, type View } from './trace';
 import { HOLD_FRAMES, Pacer, paceParam } from '../../core/pace';
 
@@ -60,8 +61,11 @@ function plate(info: KernelInfo, kernel: SignalKernel): PlateCode {
       // replayed as it is recorded: at the ceiling until the recording ends, then derived from
       // its length
       const pacer = new Pacer('views', 'views', MAX_VIEWS_PER_FRAME);
-      let sig = signature(ctx.params, keys);
-      const record = () => new Recording(kernel.run({ ...ctx.params }, ctx.seed + generation * 7919, new Meter(), ctx.data));
+      // the microphone, on the plate's own page only, opened while the parameters pick it
+      const mic = kernel.listens && !ctx.thumbnail && ctx.interactive !== false ? new Microphone() : null;
+      const heard = () => (mic ? `|${mic.phase}` : '');
+      let sig = signature(ctx.params, keys) + heard();
+      const record = () => new Recording(kernel.run({ ...ctx.params }, ctx.seed + generation * 7919, new Meter(), ctx.data, mic ?? undefined));
       /** The run on screen, and a re-record for new parameters finishing in the background. */
       let live = record();
       let next: Recording | null = null;
@@ -78,7 +82,9 @@ function plate(info: KernelInfo, kernel: SignalKernel): PlateCode {
           const slice = ctx.thumbnail ? THUMB_SLICE_MS : SLICE_MS;
           const steps = ctx.thumbnail ? Infinity : STEPS_PER_FRAME;
           if (!ctx.thumbnail) {
-            const now = signature(ctx.params, keys);
+            mic?.want(kernel.listens!(ctx.params));
+            // a microphone that starts, waits or is refused records the run again, like a new setting
+            const now = signature(ctx.params, keys) + heard();
             if (now !== sig) { sig = now; next = null; settle = SETTLE_FRAMES; }
             else if (settle > 0 && --settle === 0) next = record();
           }
@@ -125,6 +131,7 @@ function plate(info: KernelInfo, kernel: SignalKernel): PlateCode {
           if (v.chart) ctx.chart(v.chart);
         },
         pace: () => pacer.report(live.done && !next && at >= Math.max(0, live.views.length - 1), ctx.params),
+        dispose: () => mic?.stop(),
       };
     },
   };
