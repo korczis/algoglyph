@@ -4076,7 +4076,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 142,
+     "n": 143,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4149,7 +4149,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 613,
+     "n": 614,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4683,7 +4683,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 189,
+     "n": 190,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
