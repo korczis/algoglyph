@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 171,
+     "n": 174,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 92,
+     "n": 107,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 86,
+     "n": 94,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 89,
+     "n": 107,
      "d": 1,
      "evidence": [
       "README.md",
@@ -312,7 +312,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -322,11 +322,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/avl-tree-sort/README.md"
+      "algorithms/avl-tree-sort/README.md",
+      "algorithms/avl-tree-sort/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -334,14 +335,16 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/avl-tree-sort.md"
+      "algorithms/avl-tree-sort/README.md"
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/avl-tree-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -369,7 +372,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5963,
+     "n": 8304,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -623,7 +626,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -633,11 +636,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 9,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/binary-insertion-sort/README.md"
+      "algorithms/binary-insertion-sort/README.md",
+      "algorithms/library-sort/README.md"
      ]
     },
     "route": {
@@ -645,14 +649,16 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/binary-insertion-sort.md"
+      "algorithms/binary-insertion-sort/README.md"
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/binary-insertion-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -680,7 +686,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 4206,
+     "n": 6302,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -709,12 +715,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 7,
+     "n": 8,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/binary-search/README.md",
-      "algorithms/magnetism-of-matter/README.md"
+      "algorithms/binary-insertion-sort/README.md",
+      "algorithms/binary-search/README.md"
      ]
     },
     "route": {
@@ -934,7 +940,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -944,11 +950,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/cartesian-tree-sort/README.md"
+      "algorithms/cartesian-tree-sort/README.md",
+      "algorithms/cartesian-tree-sort/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -956,14 +963,16 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/cartesian-tree-sort.md"
+      "algorithms/cartesian-tree-sort/README.md"
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/cartesian-tree-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -991,7 +1000,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6016,
+     "n": 8306,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1883,12 +1892,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/double-selection-sort/README.md",
-      "algorithms/heapsort/README.md"
+      "algorithms/avl-tree-sort/README.md",
+      "algorithms/cartesian-tree-sort/README.md"
      ]
     },
     "route": {
@@ -1950,7 +1959,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 9,
      "d": 1,
      "evidence": [
       "test/kernels-array.test.ts",
@@ -1960,7 +1969,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 8,
+     "n": 24,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2182,7 +2191,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/budget-isolation.test.ts",
@@ -2192,11 +2201,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/library-sort/README.md"
+      "algorithms/library-sort/README.md",
+      "algorithms/library-sort/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2204,14 +2214,16 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/library-sort.md"
+      "algorithms/library-sort/README.md"
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/library-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2239,7 +2251,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6609,
+     "n": 9007,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2489,7 +2501,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -2499,11 +2511,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/pair-insertion-sort/README.md"
+      "algorithms/pair-insertion-sort/README.md",
+      "algorithms/pair-insertion-sort/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2511,14 +2524,16 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/pair-insertion-sort.md"
+      "algorithms/pair-insertion-sort/README.md"
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/pair-insertion-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2546,7 +2561,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 4595,
+     "n": 7043,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2654,7 +2669,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 12,
+     "n": 16,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2953,16 +2968,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 2,
+     "n": 4,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
-      "test/sorting-bounds-elementary.test.ts"
+      "test/sorting-bounds-elementary.test.ts",
+      "algorithms/shellsort-knuth/tests/shellsort-knuth.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 3,
+     "n": 12,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2975,14 +2991,16 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/shellsort-knuth.md"
+      "algorithms/shellsort-knuth/README.md"
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/shellsort-knuth/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -3010,7 +3028,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 3741,
+     "n": 6016,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3029,20 +3047,22 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 2,
+     "n": 3,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
-      "test/sorting-bounds-elementary.test.ts"
+      "test/sorting-bounds-elementary.test.ts",
+      "algorithms/shellsort-sedgewick/tests/shellsort-sedgewick.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/shellsort-sedgewick/README.md"
+      "algorithms/shellsort-sedgewick/README.md",
+      "algorithms/shellsort-sedgewick/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -3050,14 +3070,16 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/shellsort-sedgewick.md"
+      "algorithms/shellsort-sedgewick/README.md"
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/shellsort-sedgewick/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -3085,7 +3107,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 3777,
+     "n": 6071,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3332,7 +3354,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -3342,10 +3364,11 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
+      "algorithms/library-sort/README.md",
       "algorithms/two-way-insertion-sort/README.md"
      ]
     },
@@ -3354,14 +3377,16 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/two-way-insertion-sort.md"
+      "algorithms/two-way-insertion-sort/README.md"
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/two-way-insertion-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -3389,7 +3414,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5327,
+     "n": 7687,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3408,7 +3433,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 165,
+     "n": 167,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3418,7 +3443,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 40,
+     "n": 53,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3491,7 +3516,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 39,
+     "n": 55,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3554,7 +3579,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 151,
+     "n": 159,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3564,7 +3589,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 58,
+     "n": 66,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3627,7 +3652,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 622,
+     "n": 630,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3637,7 +3662,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 155,
+     "n": 179,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3934,7 +3959,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4161,7 +4186,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 189,
+     "n": 197,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4171,7 +4196,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 78,
+     "n": 96,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4244,7 +4269,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 95,
+     "n": 97,
      "d": 1,
      "evidence": [
       "README.md",
@@ -11090,7 +11115,7 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 33,
+  "ui": 25,
   "mcp": 21,
   "api": 21,
   "landing": 9,
@@ -11122,7 +11147,7 @@
    "reason": "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate"
   },
   "ui": {
-   "max": 33,
+   "max": 25,
    "reason": "live entries declare no `interaction`: the owner asks every plate to say how it is driven"
   },
   "mcp": {

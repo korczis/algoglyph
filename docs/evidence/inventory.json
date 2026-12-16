@@ -33,15 +33,15 @@
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 18,
-          "partial": 22,
+          "real": 26,
+          "partial": 14,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 18,
+          "real": 26,
           "partial": 0,
-          "missing": 22,
+          "missing": 14,
           "n/a": 0
         },
         "lean": {
@@ -51,14 +51,14 @@
           "n/a": 0
         },
         "tests": {
-          "real": 18,
-          "partial": 22,
+          "real": 26,
+          "partial": 14,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 18,
-          "partial": 21,
+          "real": 26,
+          "partial": 13,
           "missing": 1,
           "n/a": 0
         },
@@ -69,15 +69,15 @@
           "n/a": 0
         },
         "doc-cs": {
-          "real": 18,
+          "real": 26,
           "partial": 0,
-          "missing": 22,
+          "missing": 14,
           "n/a": 0
         },
         "trace": {
-          "real": 18,
+          "real": 26,
           "partial": 0,
-          "missing": 22,
+          "missing": 14,
           "n/a": 0
         },
         "visualization": {
@@ -712,35 +712,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 15 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 16 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/avl-tree-sort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -959,35 +958,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/binary-insertion-sort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -1208,35 +1206,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 10 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/cartesian-tree-sort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2200,35 +2197,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/library-sort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2449,35 +2445,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 9 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/pair-insertion-sort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2822,35 +2817,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 13 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 14 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/shellsort-knuth/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2885,35 +2879,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 13 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 14 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/shellsort-sedgewick/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -3134,35 +3127,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/two-way-insertion-sort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",

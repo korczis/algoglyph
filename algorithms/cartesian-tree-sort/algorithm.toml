@@ -1,0 +1,79 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "cartesian-tree-sort"
+title = "Cartesian tree sort"
+status = "live"
+engine = "array"
+taxonomy = "sorting/trees"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["aux_writes", "comparisons", "n", "widest_queue", "writes"]
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.cartesian-tree-sort"
+tool = "algoglyph_cartesian-tree-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/cartesian-tree-sort/algorithm.rhai"
+digest = "sha256:70c1647f4ed1d66aee1975e42b6ba64d512d41362dc3eb4675a270f799e0177f"
+contract_digest = "sha256:a329f459b8bc4cdacf075bbda0f6e8450e55d3a27f518ae39f180e753eae63e0"
+check = true
+
+[[capability.params]]
+default = [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 512
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["aux_writes", "comparisons", "n", "widest_queue", "writes"]
+kind = "readouts"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "key", "node", "queue", "step"]
+key = "steps"
+kind = "table"

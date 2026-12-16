@@ -10,6 +10,10 @@
 //! probe of the search; the shelf's cells are auxiliary writes, counted as the cells whose key
 //! changes from one insertion to the next; the copy back is n array writes, and there are
 //! ⌊lg(n − 1)⌋ + 1 rebalances.
+//!
+//! Each row of `steps` is one insertion: the key, the cell it landed in, the probes of its search,
+//! the keys it shifted towards the nearest gap and whether the shelf was rebalanced just before it.
+//! The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -31,6 +35,7 @@ fn run(input) {
     let writes = 0;
     let aux_writes = 0;
     let rebalances = 0;
+    let steps = [];
     if n >= 2 {
         let cap = 2 * n + 2;
         // the shelf: the key of each cell, and the input position it came from (-1 for a gap)
@@ -44,7 +49,8 @@ fn run(input) {
         let count = 0;
         let next = 1;
         for i in 0..n {
-            if count == next {
+            let spread = count == next;
+            if spread {
                 let ks = [];
                 let fs = [];
                 for c in 0..cap {
@@ -69,6 +75,9 @@ fn run(input) {
                 shown = from.extract(0, end);
             }
             let x = a[i];
+            let probes = 0;
+            let moved = 0;
+            let cell = 0;
             let lo = 0;
             let hi = end;
             while lo < hi {
@@ -81,7 +90,7 @@ fn run(input) {
                     hi = mid;
                     continue;
                 }
-                comparisons += 1;
+                probes += 1;
                 if x < key[p] {
                     hi = mid;
                 } else {
@@ -92,6 +101,7 @@ fn run(input) {
             if pos < cap && from[pos] < 0 {
                 key[pos] = x;
                 from[pos] = i;
+                cell = pos;
                 if pos + 1 > end {
                     end = pos + 1;
                 }
@@ -109,6 +119,8 @@ fn run(input) {
                     }
                     key[pos] = x;
                     from[pos] = i;
+                    cell = pos;
+                    moved = r - pos;
                     if r + 1 > end {
                         end = r + 1;
                     }
@@ -123,9 +135,13 @@ fn run(input) {
                     }
                     key[pos - 1] = x;
                     from[pos - 1] = i;
+                    cell = pos - 1;
+                    moved = pos - 1 - l;
                 }
             }
             count += 1;
+            comparisons += probes;
+            steps.push(#{ step: i + 1, key: x, cell: cell, comparisons: probes, moved: moved, rebalanced: spread });
             for c in 0..end {
                 if from[c] >= 0 && (c >= shown.len() || shown[c] != from[c]) {
                     aux_writes += 1;
@@ -149,6 +165,7 @@ fn run(input) {
         writes: writes,
         aux_writes: aux_writes,
         sorted: a,
+        steps: steps,
     }
 }
 

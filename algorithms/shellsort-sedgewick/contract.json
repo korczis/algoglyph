@@ -1,0 +1,236 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "shellsort-sedgewick",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "shellsort-sedgewick-keys-are-integers-1024",
+          "statement": "keys is a list of at most 1024 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "shellsort-sedgewick-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "shellsort-sedgewick-gaps-are-sequence",
+        "shellsort-sedgewick-shifts-equal-chain-inversions",
+        "shellsort-sedgewick-comparisons-predicted",
+        "shellsort-sedgewick-writes-are-shifts-plus-moved",
+        "shellsort-sedgewick-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "shellsort-sedgewick-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of Shellsort with Sedgewick's increments returns an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its increments, comparison, shift and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "ShellsortSedgewick",
+          "title": "Shellsort with Sedgewick's increments, the reference cases stated to Lean",
+          "statement": "shellsortSedgewick [{keys}] = [{sorted}]",
+          "proof": "by apply shellsortSedgewick_eq_of <;> decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[j] = v;",
+          "replace": "a[j] = v + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Pass",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Run the insertion passes of Sedgewick's increments 1, 8, 23, 77, 281, … and compare the counters with those of the 3h + 1 sequence on one input in the lab.",
+        "Count Σ(n − h) comparisons over its increments h < n and no writes on Already sorted."
+      ],
+      "misconceptions": [],
+      "exercises": [
+        {
+          "id": "count-the-sorted-case",
+          "prompt": "Before you run it, predict the increments, the comparisons and the writes on eight keys that are already in order; then run it and read every pass of the trace.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the drop so a moved key is written back changed, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[j] = v;",
+              "replace": "a[j] = v + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "equal-keys-pass",
+          "prompt": "Make each h-sort move a key past an equal one too, by stopping only at a strictly smaller key. The output is still sorted; run it and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              3,
+              1,
+              3,
+              2,
+              1,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if !(v < u) {",
+              "replace": "if !(v <= u) {"
+            }
+          ],
+          "violates": [
+            "shellsort-sedgewick-shifts-equal-chain-inversions",
+            "shellsort-sedgewick-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken drop with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[j] = v;",
+              "replace": "a[j] = v + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n^(4/3)) worst case"
+  },
+  "declarations_digest": "sha256:f01a76015fc4c5e314443bbe4c3d76cfec77bf49314b448318a6c3ec6ed05053",
+  "sources": {
+    "entry": "sha256:5d7c362a20f2b9dd4e2afeb7d5cd9b09bd1e3c8e9636177e86f6eceb60236e2b",
+    "rhai": "sha256:f993388104072802fcb293557ae898230e74b65357d4c32b94fbfa4a6a7bcf55",
+    "cases": "sha256:843cf381e23b8d36fc0a187b6f69df44435721370b932e5d7b1d782ba4cb871b",
+    "readme": "sha256:5d7c362a20f2b9dd4e2afeb7d5cd9b09bd1e3c8e9636177e86f6eceb60236e2b",
+    "lean": "sha256:3dd59334dddb4f674e063f5af6d90c8cff748b02ab6ae95f60dedfe8f7c6dc3e"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:174c5bc35634d09adfd0743ea20d8a3827e24a1f3e786eb27b8674319b48a3dd"
+    }
+  },
+  "registry": {
+    "validators": [
+      "shellsort-sedgewick-keys-are-integers-1024"
+    ],
+    "oracle": "shellsort-sedgewick-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "shellsort-sedgewick-gaps-are-sequence",
+      "shellsort-sedgewick-shifts-equal-chain-inversions",
+      "shellsort-sedgewick-comparisons-predicted",
+      "shellsort-sedgewick-writes-are-shifts-plus-moved",
+      "shellsort-sedgewick-rows-consistent"
+    ],
+    "adapter": "shellsort-sedgewick-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/shellsort-sedgewick/algorithm.lean",
+      "digest": "sha256:3dd59334dddb4f674e063f5af6d90c8cff748b02ab6ae95f60dedfe8f7c6dc3e",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 13 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:f01a76015fc4c5e314443bbe4c3d76cfec77bf49314b448318a6c3ec6ed05053"
+    }
+  ],
+  "digest": "sha256:4cfd3c4bc33bdf23577fffe123e26982df42bf6d7fcd4df611faf1fae9ed5490"
+}
