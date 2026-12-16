@@ -1,6 +1,7 @@
 import { mulberry32, readerInput, readerSeries, tones } from '../../engines/signal/input';
 import { BUTTERFLY, fmtHz, MUL, type Meter, type Panel, type SignalKernel,
   type View } from '../../engines/signal/trace';
+import { MIC_OPTION } from '../../engines/signal/microphone';
 import { str } from '../../core/plate';
 import { amplitude, argmax, bitReverse, fft, nextPow2, toDb, windowOf } from './_fft';
 
@@ -51,15 +52,23 @@ export const kernel: SignalKernel = {
     { kind: 'select', key: 'n', label: 'Transform size N', value: '32', rebuild: true, options: ['8', '16', '32', '64'].map((v) => ({ value: v, label: v })) },
     { kind: 'select', key: 'signal', label: 'Signal', value: 'tones', options: [
       { value: 'tones', label: 'Two tones on bins' }, { value: 'square', label: 'Square wave' },
-      { value: 'chirp', label: 'Chirp' }, { value: 'impulse', label: 'Impulse' }] },
+      { value: 'chirp', label: 'Chirp' }, { value: 'impulse', label: 'Impulse' },
+      { value: MIC_OPTION, label: 'Microphone (live)' }] },
   ],
-  run(params, seed, meter: Meter, data): View[] {
+  listens: (params) => str(params, 'signal') === MIC_OPTION,
+  run(params, seed, meter: Meter, data, live): View[] {
     const n = Number(str(params, 'n'));
     // a reader's series (ADR 0010): its first N samples at FS, zero-padded when it is shorter
     const yours = readerSeries(params, 'signal', data);
+    // the microphone (#73): its newest N samples at its own rate, silence until it answers
+    const listening = str(params, 'signal') === MIC_OPTION;
+    const heard = listening ? live?.take(n) ?? null : null;
+    const fs = heard ? heard.fs : FS;
     const { x, truth } = yours
       ? { x: Float64Array.from({ length: n }, (_, i) => yours[i] ?? 0), truth: `your data, the first ${Math.min(n, yours.length)} samples` }
-      : input(str(params, 'signal'), n, seed);
+      : listening
+        ? { x: heard?.x ?? new Float64Array(n), truth: heard ? `the microphone, its newest ${n} samples at ${fmtHz(fs)}` : 'the microphone, silent until it answers' }
+        : input(str(params, 'signal'), n, seed);
     const re = Float64Array.from(x);
     const im = new Float64Array(n);
     const br = Float64Array.from(x); const bi = new Float64Array(n);
@@ -78,10 +87,11 @@ export const kernel: SignalKernel = {
         { kind: 'butterfly', title: `Butterflies, stage ${s} of ${stages}`, n, done: s, mags: mags.slice() },
       ];
       const stats = [{ label: 'Stage', value: `${s} of ${stages}${s === 0 ? ' (bit-reversed input)' : ''}` },
-        ...(yours ? [readerInput(yours, FS, Math.min(n, yours.length))] : [])];
+        ...(yours ? [readerInput(yours, FS, Math.min(n, yours.length))] : []),
+        ...(listening ? [{ label: 'Microphone', value: live?.status() ?? 'not available here' }] : [])];
       if (done) {
         const half = Float64Array.from({ length: n / 2 + 1 }, (_, k) => Math.hypot(re[k], im[k]) / n);
-        panels.push({ kind: 'spectrum', title: '|X[k]| / N', fmax: FS / 2, floor: -80, ceil: 10,
+        panels.push({ kind: 'spectrum', title: '|X[k]| / N', fmax: fs / 2, floor: -80, ceil: 10,
           series: [{ name: '|X|', y: toDb(half, -80), stems: true }] });
         const peak = argmax(half, 1);
         let freqEnergy = 0; let worst = 0;
@@ -91,7 +101,7 @@ export const kernel: SignalKernel = {
         }
         freqEnergy /= n;
         stats.push(
-          { label: 'Peak frequency (measured)', value: fmtHz((peak * FS) / n) },
+          { label: 'Peak frequency (measured)', value: fmtHz((peak * fs) / n) },
           { label: 'Parseval: Σ|x|² vs Σ|X|²/N', value: `${timeEnergy.toFixed(4)} vs ${freqEnergy.toFixed(4)}` },
           { label: 'Largest difference from the direct DFT', value: worst.toExponential(2) },
         );

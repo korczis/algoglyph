@@ -16,11 +16,13 @@ tags:
   - smoothing
   - jitter
   - lag
+  - live-input
 complexity: 'O(1) per sample: two first-order low-passes'
 related:
   - biquad-filters
   - human-pointing
 schema: algoglyph.entry/v2
+interaction: Input picks the recording or your own pointer. Live, the picture follows the pointer (a mouse, a pen or a finger) and the filter runs on it every frame; click the picture or Tab to it, then Up and Down nudge min_cutoff and Left and Right nudge beta, and the whole trail is filtered again at the new values.
 pedagogy:
   difficulty: introductory
   objectives:
@@ -49,6 +51,10 @@ experiments:
     title: A slow move
     params: { speed: 50, noise: 0 }
     observe: A twelfth of the speed, with the noise off so that one run can tell. The cutoff still opens, only less. Is the lag nearer the default move's or the plain low-pass's?
+  - id: your-pointer
+    title: Your own pointer
+    params: { input: pointer }
+    observe: Move fast, then hold still. Click the picture and press Down a few times. Which readout falls, and which rises?
 claims:
   - id: plain-low-pass-lags-one-time-constant
     statement: >-
@@ -115,5 +121,7 @@ The recording is synthetic: the truth stands still, moves at one constant speed 
 Lag is how far the output trails the truth divided by the speed, over the last quarter second of each move. Jitter is the RMS change from one sample to the next over the last half second of each rest; with a very low cutoff it also counts the line still creeping towards its target.
 
 Two limits of the lag readout. Noise moves it by a distance, and a distance is more time at a lower speed: at the defaults one run reads within about 4 ms of the mean, but at 50 px/s with 8 px of noise it can be off by 40 ms and more, so compare slow moves with the noise off. And a move lasts about a second: with beta = 0 and a cutoff below 1 Hz the line does not settle before the move ends, and the readout is less than the time constant, about 580 ms at 0.1 Hz where the time constant is 1592.
+
+With Input set to your pointer, the plate reads the pointer once a frame, as a sensor polls, adds the same seeded noise, and filters the last 6 seconds in the kernel every frame; the trail shows the last 1.5. A mouse at rest does not move at all, so the noise slider stands in for a sensor's. Lag is the filtered point's distance behind the pointer along the pointer's velocity, over its speed, on every sample moving faster than 100 px/s; jitter is measured per axis on samples where the pointer has rested a full second. The window's first second is the filter settling on its first sample and is not measured. Nothing of the pointer is stored or sent: the samples stay in the page, and leave with it. A camera's landmarks, as a second live input, wait for a pose model.
 
 The filter runs in the Rust kernel of the capability algoglyph.filter.one-euro, the same code the command line, scripts, the local HTTP host and the MCP server call. It takes the speed from the last output, as the paper's algorithm does, so a line that trails far behind reads as fast and opens the cutoff further.

@@ -113,6 +113,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a cited work's algorithms by chapter and section | `catalogue/sources/<source-id>.yaml`: chapters and rows of section, name and the one entry that holds it; a missing algorithm is a planned entry | each entry's citation (`Ch. N, §S name`) derived from the rows; the Sources page `#/sources[/<id>?chapter=&status=]` with per-chapter live and planned counts, labs and links; `api/sources.json` and the MCP tools `algoglyph.sources.list`/`.get` from the same derivation (`crates/algoglyph-runtime/src/sources.rs`); `test/sources.test.ts`, the runtime tests, the browser gate's `sources` section (ADR 0028) |
 | a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
 | a derived section across the wings | a `facets.yaml` facet with `from:` instead of a tag (`served-tools`; a facet with neither, or both, is refused) | `served-tools`: every live entry a served MCP tool belongs to, by the link of the capability matrix's `mcp-tool` column (`scripts/lib/algorithm-tools.mjs` `entryTools`: a Rhai package's `cell.origin.path`, a Rust kernel's `catalogue`), shown as **Try it over MCP** at `#/try-mcp`, in the sidebar and on the landing page, each card linking its plate and its tool at `#/mcp?tool=<name>`; it holds the matrix's `landing` cell of every capability with a live entry; `test/facets.test.ts`, the browser gate's `facets` section (every member's plate and tool link) |
+| a live input | a select param `input` whose option the plate reads with its own listeners on its canvas (`algorithms/one-euro-filter/plate/live.ts`: the pointer polled once a frame, the arrows while the canvas has focus, every attribute put back in `dispose`); thumbnails and wall cards replay the recording | the entry's tag `live-input`; the browser gate's `live` section drives it with real pointer moves and keys and refuses any request the input makes |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
@@ -222,6 +223,27 @@ maze-rs's flags (`-v`, `-V` and a green solution included), goes to 1,000,000 na
 `algoglyph maze -r -p 5000` is maze-rs's REST host (`GET /?count&width&height`, text, `x-time-sec`),
 on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the generators. It grew the wasm module from 0.92 to 1.14 MB
 (304 to 398 KB gzipped).
+
+The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
+wasm) is served as two capabilities behind the `dsp-capability` feature
+(`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
+broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
+RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
+out: the stages planned for the rate, the S-meter, the pilot's lock and level, the stereo share,
+the receiver's audio SNR estimate, SINAD per channel and stereo separation over the last 16384
+samples, and what RDS decoded. `algoglyph.dsp.fir-design` (`contract_version: 1`) designs a
+Kaiser-window low-pass (`fir::lowpass`) from a rate, two edges and an attenuation and answers its
+taps, beta, ripple, worst stopband and magnitude response. Both kernels call the platform's
+sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
+and wasm32 or between machines; every number they report is rounded to a step its contract's
+`precision` rule names, so the page's WebMCP tools answer as the native server does, and their
+fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `just dsp-fixtures`) are
+compared as JSON values. Each drives a live plate (`#/p/fm-quadrature-demodulation`,
+`#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
+run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
+the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one
+request at a time with only the latest waiting, and draws the last answer meanwhile; a gallery
+thumbnail asks for none.
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
   `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the
@@ -533,7 +555,16 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   in-page MCP client, devtools. A client outside the browser (Claude Code) cannot reach a service
   worker; it uses the install line ([Install channel](#install-channel)), which runs the same
   module in Node and answers the same bytes. Browser agents also get WebMCP (above).
-- **The page.** `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
+- **The connection screen.** `#/mcp` opens with the connection options
+  (`src/mcp-routes/connection.ts`, issue #57, design reference `docs/design/flow/ref-04.jpg`): one card
+  per transport the server card publishes, in its order, each with its state from its own source.
+  stdio shows this site's install line (`installCard`, a copy button that selects the line when the
+  clipboard refuses) and the install manifest's tools; streamable HTTP shows `POST <base>/mcp`,
+  the card's methods and reach, and whether the service worker answered with `tools/list`; WebMCP
+  shows whether `document.modelContext` exists and how many tools `src/webmcp` registered on it.
+  The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
+  every option against its source in Chromium with WebMCP and without it, locally and on production.
+- **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
@@ -653,10 +684,15 @@ and its sources, and every link and badge on the way is derived when the site is
 - **Rendered Markdown.** `src/ide/markdown.ts` (marked): code blocks highlighted by the same
   grammars, headings with anchors into the IDE's link, raw HTML shown as text, relative links to
   GitHub, and every plate, tool, capability id, ADR and rule a document names linked
-  (`nameIndex`, `linker`).
+  (`nameIndex`, `linker`). A Mermaid fence is a diagram (`diagramHtml`), drawn by Mermaid in
+  `src/ide/diagrams.ts` (imported only when a document has one, `securityLevel: 'strict'`, in
+  the page's theme); the docs show the plate's relations as a derived figure (`relationsDiagram`)
+  whose nodes link to the related plates.
 - **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
-  and runs against production with `--url`.
+  and runs against production with `--url`. Each document it opens is judged by
+  `scripts/lib/audit-docs.mjs` (no raw Markdown, every diagram drawn, every plate, ADR and rule
+  named linked), whose negative control refuses a planted page for each check.
 
 ### Proofs
 
@@ -868,6 +904,39 @@ parser as a file. Claims, pacing and labs run on seeded input only. The budget g
 measures every declaring plate on a synthetic table of `rows.max` rows, and the browser gate
 attaches data to every declaring plate and refuses any request that leaves the page. That section runs with the page's CPU slowed eight times, so a fast machine meets a slow runner's timing, and it can be run alone: `node scripts/audit-ui.mjs --only data` (`--only` takes any of collection, wings, planned, plates, data, labs, figures).
 
+**Input made on the canvas** (#73). A plate may make the reader's input itself and hand it to
+the page as the text of a declared input: `ctx.offer(id, text)`. The page validates it with the
+same parser, picks `data:<id>` in its select, shows the text in the data card (editable, and used
+again with "Use pasted data") and writes the link, without remounting the plate; `offer(id, null)`
+withdraws it and returns the select to its default. `fourier-epicycles` declares `path` this way:
+a stroke drawn with a pointer or a finger, thinned to at most 64 points so its link carries it,
+or a path entered with the keys while its canvas has focus (role `application`, named with its
+keys; the arrows move a pen, Enter or Space adds a point, Backspace takes one back, Delete or
+Escape withdraws it). The canvas stops the page's shortcuts only for the keys it takes.
+
+**The microphone** is a signal kernel's live input, not a reader's table: a kernel that defines
+`listens(params)` gets `src/engines/signal/microphone.ts` as `run`'s `live` while its select picks
+`mic`. The engine opens it on the plate's own page only, records a new run whenever it changes
+state (asking, waiting for a press, live, refused, absent) and stops its tracks when the option is
+left or the plate unmounts. Samples are read from an `AnalyserNode` that is never connected to the
+speakers, averaged down to about 8 kHz, and never stored or sent. `fft-butterfly` adopts it. The
+browser gate's draw section (`node scripts/audit-ui.mjs --only draw`) draws on `fourier-epicycles`
+with a mouse, a finger and the keys, and plays a known tone into `fft-butterfly` through
+Chromium's fake audio device.
+
+A plate's code may also let a camera fill one of its declared inputs (`camera: { data, frame }`,
+`src/core/plate.ts` CameraInput; korczis/algoglyph#70). The data card then shows "Take a camera
+frame". Only that click asks for the camera (`src/core/camera.ts`): one frame is drawn into a canvas
+that is never shown, its pixels are read and every track is stopped at once, in a `finally`. The
+plate's `frame` turns the pixels into the text of its table, which passes the same parser as a
+file and then runs, and travels in a link, like one; the frame itself is not kept, recorded or
+sent. The card names each state: asking, taken (with the frame's size and mean colour), denied, no
+camera, no camera API, and a frame the plate cannot use. `colour-matching` is the first: a frame's
+mean colour as a spectrum of three bands with that colour. The browser gate's camera section
+(`scripts/lib/audit-camera.mjs`, `--only camera`) derives the plates from their code and takes a
+frame from Chromium's fake device, then checks a denied prompt, a missing camera, a page without
+the API, a black frame and a camera that sends nothing.
+
 A plate may also offer `reset()` on its `Sim`. The stage then shows "Reset view" (key V), which
 returns to the starting view without a rebuild. On a paused plate the stage runs a short burst
 of frames (`src/core/loop.ts`), so a progressive render finishes before the pause holds again.
@@ -1022,6 +1091,10 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   written it, derives the precache list (every file but `sw.js`, source maps and dot files; a
   build without `index.html` is refused) and builds `dist/sw.js` with the list and the revision
   inlined. Nothing is typed by hand; a new plate or chunk is cached because it is in `dist/`.
+  The `LAZY` folders are cached when first read instead: the plates' `sources/` and Mermaid's
+  chunks, which `scripts/lib/vite-diagrams.mjs` writes under `assets/diagrams/` (every chunk made
+  only of Mermaid's dependency closure, resolved from the installed tree; a package the site
+  itself depends on is refused, since its chunks must stay precached).
 - **One cache per build.** The cache is `algoglyph-offline-<revision>`, the commit
   `revision.txt` names. Install fetches every listed file past the HTTP cache; activation
   deletes every other `algoglyph-offline-*` cache and claims the open pages.

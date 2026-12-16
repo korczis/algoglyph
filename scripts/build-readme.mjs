@@ -172,7 +172,8 @@ function installRegion() {
     'all derived from the registry when the site is built. In a page of the site, the service worker',
     'answers a JSON-RPC `initialize`, `tools/list` or `tools/call` POSTed there with the lab module, the',
     'native server compiled to wasm, so nothing leaves the browser. GitHub Pages runs no server: a client',
-    `outside the browser uses the line above. [Call a tool live](${SITE}${PAGE_ROUTE}).`,
+    `outside the browser uses the line above. [The connection screen](${SITE}${PAGE_ROUTE}) shows each way in`,
+    '(stdio, `POST mcp`, WebMCP) with its state in your browser, and calls a tool live.',
   ].join('\n');
 }
 
@@ -241,6 +242,34 @@ function labsRegion() {
   };
 }
 
+// The capability coverage matrix (rule project.capability-coverage, issue #75): its figure and one
+// line per column, read from public/capability-coverage.json, the file the #/coverage page renders;
+// scripts/capability-matrix.mjs writes both and refuses either when stale.
+const COVERAGE_JSON = 'public/capability-coverage.json';
+const COVERAGE_FIGURE = 'docs/capability-coverage.svg';
+function coverageRegion(c, site = SITE) {
+  const cols = Object.entries(c.columns).map(([col, { state, holds }]) => {
+    const judged = c.rows.filter((r) => r.cells[col].ok !== null);
+    const gaps = judged.filter((r) => r.cells[col].ok === false).length;
+    const cell = gaps ? `[${gaps}](${site}#/coverage?gaps=${encodeURIComponent(col)})` : '0';
+    return `| \`${col}\` | ${state} | ${judged.length - gaps} of ${judged.length} | ${cell} | ${c.ceilings[col].max} | ${html(holds).replaceAll('|', '\\|')} |`;
+  });
+  const kinds = [...new Set(c.rows.map((r) => r.kind))].map((k) => `${c.rows.filter((r) => r.kind === k).length} of kind ${k}`);
+  return [
+    NOTICE.replace('%s', '').replace('catalogue/. ', `${COVERAGE_JSON} (scripts/capability-matrix.mjs). `),
+    `Every capability, lab and algorithm folder (${c.rows.length} rows: ${kinds.join(', ')}) against what each owes: one column`,
+    `per state (${c.states.join(', ')}), every cell derived from the repository, a green cell holds and a red one is a gap.`,
+    `[Open the matrix on the site](${site}#/coverage), where every cell opens its evidence, or read it as`,
+    `[Markdown](docs/CAPABILITY-COVERAGE.md).`,
+    '',
+    `[![The capability coverage matrix: green cells hold, red cells are gaps](${COVERAGE_FIGURE})](${site}#/coverage)`,
+    '',
+    '| Column | State | Holds for | Gaps | Ceiling | A cell holds when |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...cols,
+  ].join('\n');
+}
+
 /** The Lean 4 proofs (scripts/lib/lean.mjs, the reading `node scripts/lean.mjs` gates). */
 function proofsRegion(model) {
   const all = proofs(ROOT);
@@ -288,6 +317,7 @@ next = splice(next, 'install', installRegion());
 next = splice(next, 'chain', chainRegion());
 const labsFigure = labsRegion();
 next = splice(next, 'certified-labs', labsFigure.body);
+next = splice(next, 'capability-coverage', coverageRegion(JSON.parse(readFileSync(resolve(ROOT, COVERAGE_JSON), 'utf8'))));
 next = splice(next, 'proofs', proofsRegion(model));
 
 const where = relative(process.cwd(), README) || 'README.md';

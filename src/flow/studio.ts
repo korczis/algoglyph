@@ -1206,7 +1206,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   // The scatter view: a renderer adapter that owns nothing. A drag sends move intents to the
   // node that owns the points (PointsValue.owner); the store validates them; the runtime
   // recomputes the fit; this view redraws from the new values. Arrow keys do the same.
-  const SC = { w: 208, h: 180, pad: 10 };
+  // hit: the radius of a point's hit circle, in screen px (12.5 makes it 25 px across)
+  const SC = { w: 208, h: 180, pad: 10, hit: 12.5 };
   function drawScatter(n: NodeInstance, pv: HTMLElement) {
     const p = inputValue(n.id, 'points') as PointsValue | undefined;
     const curve = inputValue(n.id, 'curve') as PointsValue | undefined;
@@ -1233,13 +1234,22 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const d = Array.from(curve.xs, (x, i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(Math.max(POINT_BOX.y[0] * 2, Math.min(POINT_BOX.y[1] * 2, curve.ys[i]))).toFixed(1)}`).join('');
       kids.push(s('path', { d, fill: 'none', stroke: rgb(g.fg), 'stroke-width': 1.5 }));
     }
+    // Each point is drawn as a 5-unit dot, and the element that takes the pointer and focus is a
+    // transparent circle around it, at least 24 px across on screen (WCAG 2.5.8, issue #91). The
+    // dot ignores the pointer, so a press anywhere on the hit circle reaches the point.
+    const shown = svg.getBoundingClientRect().width;
+    const hitR = Math.max(SC.hit, shown > 0 ? (SC.hit * SC.w) / shown : 0);
     for (let i = 0; i < p.xs.length; i++) {
-      const c = s('circle', {
-        cx: sx(p.xs[i]), cy: sy(p.ys[i]), r: 5, fill: rgb(ramp(pal, 0.35 + (0.5 * i) / Math.max(1, p.xs.length - 1))),
-        stroke: rgb(g.fg), 'stroke-width': 1, 'data-i': i,
+      const cx = sx(p.xs[i]);
+      const cy = sy(p.ys[i]);
+      kids.push(s('circle', {
+        cx, cy, r: 5, fill: rgb(ramp(pal, 0.35 + (0.5 * i) / Math.max(1, p.xs.length - 1))),
+        stroke: rgb(g.fg), 'stroke-width': 1, 'pointer-events': 'none', 'aria-hidden': 'true',
+      }));
+      kids.push(s('circle', {
+        cx, cy, r: hitR, fill: 'transparent', 'data-i': i,
         ...(p.owner ? { tabindex: 0, role: 'button', 'aria-label': `Point ${i + 1} at x ${fmt(p.xs[i])}, y ${fmt(p.ys[i])}; arrow keys move it`, class: 'cursor-grab focus:outline-none' } : {}),
-      });
-      kids.push(c);
+      }));
     }
     const act = document.activeElement;
     const focused = act && svg.contains(act) ? (act as SVGElement).dataset.i : undefined;

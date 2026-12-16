@@ -11,6 +11,9 @@
 //     on the landing, and (dark desktop) every member's plate opens, every tool link opens #/mcp
 //     and every tool's file is served; a tag facet links no tool, and a tool not served is refused
 //   - every live entry's thumbnail renders on its wing page (dark, desktop; one wait per card)
+//   - a reader's input made on the canvas (scripts/lib/audit-draw.mjs, #73): fourier-epicycles drawn
+//     by mouse, finger and keys (focus ring, 24 px, the page's shortcuts waiting, Delete and Remove
+//     your data back to the default, the link restoring it), fft-butterfly hearing a fake device's tone
 //   - every live plate and every runnable lab mounts a canvas of non-zero size and publishes a
 //     readout
 //   - every routed figure page (ADR 0009) mounts its plate with its setup, opens on its canonical
@@ -88,13 +91,17 @@ import { auditContract } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
+import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
 import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineControl } from './lib/audit-doctrine.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
+import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
+import { auditLiveInput } from './lib/audit-live-input.mjs';
+import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
@@ -107,10 +114,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,json: run those
+// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'json'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -327,6 +334,9 @@ const IDE_SAMPLE = IDE_ONLY.length ? IDE_ONLY : IDE_DERIVED;
 const experiments = live.filter((e) => e.tags.includes('experiment'));
 // the games: live plates their entry tags `game`, played with real keys and taps
 const games = live.filter((e) => e.tags.includes('game'));
+// the live inputs: live plates their entry tags `live-input`, driven by a real pointer and keys
+const liveInputs = live.filter((e) => e.tags.includes('live-input'));
+if (section('live') && !liveInputs.length) fail('live', 'no live entry is tagged live-input: the section would judge nothing');
 const planned = model.entries.filter((e) => e.status === 'planned');
 const labs = model.labs.filter((l) => l.entries.filter((id) => live.some((e) => e.id === id)).length >= 2);
 // figure pages exist only once their chapter is reviewed and their plate is live and tested
@@ -989,6 +999,13 @@ try {
       await throttle(1);
       await slow?.detach();
 
+      // a reader's input made on the canvas (#73): a drawn curve by pointer, finger and keys, and
+      // the microphone on the dark desktop pass (scripts/lib/audit-draw.mjs)
+      if (section('draw') && first) {
+        await auditDraw({ context, base, label, page, fail, axe, overflow, log, desktop, theme, readoutMs: READOUT_MS });
+        if (theme === 'dark' && desktop) await auditMic({ chromium, channel, base, label, page, fail, log, readoutMs: READOUT_MS });
+      }
+
       // the labs: each runs its kernels side by side and reports per kernel
       for (const [i, l] of (section('labs') ? share(labs) : []).entries()) {
         const where = `${label} lab ${l.id}`;
@@ -1227,6 +1244,35 @@ try {
           .find((tr) => tr.querySelector('th')?.textContent === 'R²')?.querySelector('td')?.dataset.value === b, before, { timeout: 10000 })
           .then(() => true, () => false);
         if (!back) fail(where, 'Undo did not restore the fit');
+        // every point is a 24 px target (WCAG 2.5.8, issue #91): its hit circle, not its 5-unit
+        // dot, takes the pointer, so a press beside the dot, inside the hit circle, drags the point.
+        // Left of the dot: a later point's hit circle, drawn over this one, lies to its right.
+        const targets = await p.evaluate(() => [...document.querySelectorAll('[data-flow-scatter] circle[data-i]')].map((c) => {
+          const b = c.getBoundingClientRect();
+          const dot = c.previousElementSibling?.getBoundingClientRect();
+          return { w: b.width, h: b.height, x: b.x + b.width / 2, y: b.y + b.height / 2, dot: dot ? dot.width : 0 };
+        }));
+        if (!targets.length) fail(where, 'the fit drew no scatter point');
+        const small = targets.filter((t) => t.w < 24 || t.h < 24);
+        if (small.length) fail(where, `${small.length} scatter point(s) under 24 px: ${small.map((t) => `${t.w.toFixed(1)}x${t.h.toFixed(1)}`).join(', ')}`);
+        if (targets.some((t) => t.dot >= t.w)) fail(where, 'a scatter point\'s dot is as large as its hit circle');
+        const t3 = targets[3];
+        if (t3) {
+          const off = (t3.dot / 2 + t3.w / 2) / 2;
+          const hit = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute('data-i'), [t3.x - off, t3.y]);
+          if (hit !== '3') fail(where, `a press ${off.toFixed(1)} px left of point 3's dot hits ${hit ?? 'nothing'}, not point 3`);
+          await p.mouse.move(t3.x - off, t3.y);
+          await p.mouse.down();
+          await p.mouse.move(t3.x - off, t3.y - 30, { steps: 4 });
+          await p.mouse.up();
+          const dragged = await p.waitForFunction((b) => {
+            const v = [...document.querySelectorAll('[data-flow-readout] tr')]
+              .find((tr) => tr.querySelector('th')?.textContent === 'R²')?.querySelector('td')?.dataset.value;
+            return v && v !== b;
+          }, before, { timeout: 10000 }).then(() => true, () => false);
+          if (!dragged) fail(where, 'dragging a point by its hit circle did not change the fit\'s R²');
+          await p.click('[data-flow-undo]');
+        }
         // a refused connection: a spectrum in Hz into a chart of a signal in seconds
         // A goto that changes only the hash keeps the fit's document: its settled badges and its R²
         // cell answered the waits below before the spectrum rendered (PR #37 shard 1/4, light
@@ -1546,6 +1592,15 @@ try {
         await oc.close();
         if (srv.listening) srv.close();
       }
+      // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
+      if (section('live') && theme === 'dark') {
+        await auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop });
+      }
+      // a camera frame for a plate's declared input (#70): Chromium's fake device in every pass,
+      // the denied, missing, unsupported, dark and silent cameras in the dark desktop one
+      if (section('camera') && first) {
+        await auditCamera({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS });
+      }
       if (section('workflow') && first) {
         await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });
       }
@@ -1570,6 +1625,10 @@ try {
       }
       if (section('sources') && first) {
         await auditSources({ context, base, label, page, fail, axe, overflow, log, model, desktop });
+      }
+      // the capability coverage page (scripts/lib/audit-capability-coverage.mjs, issue #75)
+      if (section('coverage') && first) {
+        await auditCapabilityCoverage({ context, base, label, page, fail, axe, overflow, log, model, desktop });
       }
       if (section('contract') && first) {
         await auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });

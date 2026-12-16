@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 161,
+     "n": 164,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 70,
+     "n": 72,
      "d": 1,
      "evidence": [
       "README.md",
@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 12,
+     "n": 13,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -187,10 +187,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/one-euro-filter/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -218,7 +220,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 12800,
+     "n": 25911,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -237,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 68,
+     "n": 76,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -247,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 63,
+     "n": 68,
      "d": 1,
      "evidence": [
       "README.md",
@@ -468,16 +470,17 @@
      "evidence": [
       "test/controls-bellman-ford.test.ts",
       "test/controls-grid-weights.test.ts",
-      "test/dijkstra-readouts.test.ts"
+      "test/kernels-graph.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 3,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/bellman-ford/README.md"
+      "algorithms/bellman-ford/README.md",
+      "algorithms/dijkstra/README.md"
      ]
     },
     "route": {
@@ -783,7 +786,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1295,6 +1298,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.dijkstra",
+   "kind": "capability",
+   "title": "Dijkstra's algorithm",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 32,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/contract-cases-view.test.ts",
+      "test/contract-dijkstra.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 12,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/bellman-ford/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dijkstra/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dijkstra/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 12802,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
      ]
     },
     "mcp-tool": {
@@ -3146,7 +3228,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 12,
+     "n": 13,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
@@ -3299,7 +3381,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 164,
+     "n": 165,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3309,7 +3391,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 37,
+     "n": 40,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3382,7 +3464,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 19,
+     "n": 21,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3445,17 +3527,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 136,
+     "n": 141,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
       "test/biquad-filters.test.ts",
-      "test/capability-matrix-algorithms.test.ts"
+      "test/capability-coverage-page.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 46,
+     "n": 49,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3518,7 +3600,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 595,
+     "n": 612,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3528,7 +3610,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 120,
+     "n": 127,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3663,17 +3745,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 30,
+     "n": 32,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
       "test/contract-cases-view.test.ts",
-      "test/controls-grid-weights.test.ts"
+      "test/contract-dijkstra.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 7,
+     "n": 12,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3686,7 +3768,7 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/dijkstra.md"
+      "algorithms/dijkstra/README.md"
      ]
     },
     "ui": {
@@ -3694,7 +3776,7 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/dijkstra.md"
+      "algorithms/dijkstra/README.md"
      ]
     },
     "mcp": {
@@ -3714,8 +3796,8 @@
      ]
     },
     "landing": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
       "catalogue/facets.yaml"
@@ -3752,11 +3834,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 4,
      "d": 1,
      "evidence": [
       "README.md",
-      "docs/ARCHITECTURE.md"
+      "docs/ARCHITECTURE.md",
+      "algorithms/dijkstra/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -3887,13 +3970,171 @@
    }
   },
   {
+   "id": "algoglyph.dsp.fm-receive",
+   "kind": "capability",
+   "title": "A broadcast FM station, received and measured",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 11,
+     "d": 1,
+     "evidence": [
+      "test/capability-host.test.ts",
+      "test/webmcp.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 20410,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.dsp.fir-design",
+   "kind": "capability",
+   "title": "A Kaiser-window low-pass FIR filter, designed and measured",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "test/capability-host.test.ts",
+      "test/webmcp.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 15704,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.sources.list",
    "kind": "capability",
    "title": "The works the catalogue cites",
    "cells": {
     "tests": {
      "ok": true,
-     "n": 179,
+     "n": 188,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3903,7 +4144,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 57,
+     "n": 60,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3966,7 +4207,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 313,
+     "n": 328,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -3976,7 +4217,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 82,
+     "n": 88,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6834,6 +7075,54 @@
    }
   },
   {
+   "id": "algorithms/dijkstra",
+   "kind": "algorithm",
+   "title": "Dijkstra's algorithm",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dijkstra/algorithm.rhai"
+     ],
+     "note": "algoglyph.dijkstra"
+    }
+   }
+  },
+  {
    "id": "algorithms/double-selection-sort",
    "kind": "algorithm",
    "title": "Double selection sort",
@@ -7166,6 +7455,54 @@
       "algorithms/floyd-warshall/algorithm.rhai"
      ],
      "note": "algoglyph.floyd-warshall"
+    }
+   }
+  },
+  {
+   "id": "algorithms/fm-quadrature-demodulation",
+   "kind": "algorithm",
+   "title": "FM quadrature demodulation",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fm-quadrature-demodulation/README.md"
+     ],
+     "note": "algoglyph.dsp.fm-receive"
     }
    }
   },
@@ -10672,28 +11009,114 @@
      "note": "no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas)"
     }
    }
+  },
+  {
+   "id": "algorithms/window-method-fir",
+   "kind": "algorithm",
+   "title": "Window-method FIR design",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/window-method-fir/README.md"
+     ],
+     "note": "algoglyph.dsp.fir-design"
+    }
+   }
   }
  ],
  "gaps": {
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 43,
+  "ui": 42,
   "mcp": 21,
   "api": 21,
-  "landing": 10,
+  "landing": 9,
   "perf": 9,
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 73,
-  "docs": 73,
-  "route": 73,
-  "ui": 73,
-  "mcp": 73,
-  "api": 73,
-  "landing": 73,
-  "perf": 73,
-  "mcp-tool": 109
+  "tests": 76,
+  "docs": 76,
+  "route": 76,
+  "ui": 76,
+  "mcp": 76,
+  "api": 76,
+  "landing": 76,
+  "perf": 76,
+  "mcp-tool": 112
+ },
+ "ceilings": {
+  "tests": {
+   "max": 20,
+   "reason": "no lab names a per-lab test file yet; the matrix counts each until it has one"
+  },
+  "docs": {
+   "max": 21,
+   "reason": "labs are documented by their summary only; a Markdown page per lab closes this"
+  },
+  "route": {
+   "max": 9,
+   "reason": "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate"
+  },
+  "ui": {
+   "max": 42,
+   "reason": "live entries declare no `interaction`: the owner asks every plate to say how it is driven"
+  },
+  "mcp": {
+   "max": 21,
+   "reason": "labs are browser-only: no lab is a registry capability yet (issue filed)"
+  },
+  "api": {
+   "max": 21,
+   "reason": "labs have no JSON API: same cause as mcp"
+  },
+  "perf": {
+   "max": 9,
+   "reason": "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite"
+  },
+  "landing": {
+   "max": 10,
+   "reason": "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate, and graph Dijkstra names no entry in its catalogue (its plate is linked only by a similar name, which the facet never reads)"
+  },
+  "mcp-tool": {
+   "max": 69,
+   "reason": "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel; batch 1 of the folder migration adds ten existing algorithms as rows, 59 to 69, whose gap was there before the move and only now is measured); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)"
+  }
  }
 }
