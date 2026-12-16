@@ -1,26 +1,56 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:1ce3b0f42476413f09f19b14416664843d2b4f096bb4fe7fdd3dedbbfc5e7b23
-contract_version: 1
-digest: sha256:dd78b2a381e90d366426d9cf30809f3012514593c25b016c253e6b7425f069b9
-entry: bubble-sort
-id: algoglyph.bubble-sort
-params:
-- keys
-source: algorithm.rhai
-summary: 'Sort a list of integer keys by passes over the unsorted prefix, exchanging every adjacent pair out of order: each pass carries the largest key of the prefix to its end, the prefix shrinks by one, and the sort stops after a pass without an exchange.'
+id: bubble-sort
 title: Bubble sort
-views:
-- readouts
-- chart
+taxonomy: sorting/elementary
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: sedgewick-aic
+    ref: "Part 3: Sorting"
+tags:
+  - sorting
+  - quadratic
+  - stable
+  - in-place
+complexity: n²/2 compares worst case
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: introductory
+  objectives:
+  - 'Count n − 1 comparisons and no writes on Already sorted, where the first pass makes no exchange and the run stops.'
+  - 'Read the Array writes as twice the inversions of the input: each exchange of neighbours removes exactly one.'
+  - 'Watch a small key near the right end, a turtle, move only one place per pass.'
+  misconceptions:
+  - 'The early exit makes bubble sort competitive; it helps only on nearly sorted input, and elsewhere insertion sort is faster.'
+algorithm:
+  paradigm: iterative-refinement
+  properties:
+    stable: true
+    in_place: true
+bounds:
+  model: 'comparisons and array writes (an exchange is two writes)'
+  best: 'n − 1 comparisons and no writes (Already sorted)'
+  average: 'on every input, array writes = 2 × inversions'
+  worst: 'n(n − 1)/2 comparisons and n(n − 1) array writes (Reversed)'
+claims:
+  - id: reversed-writes-twice-the-inversions
+    statement: >-
+      On Reversed at 128 keys bubble sort makes 2 × inversions = n(n − 1) = 16,256 array writes: each of the 8,128 inversions is removed by one exchange of two writes.
+    readout: Array writes
+    expect: { value: 16256 }
+    setup:
+      params: { shape: reversed, n: 128 }
 ---
 
-# Bubble sort
+Exchange neighbours that are out of order, pass after pass, until a pass changes nothing.
 
-Sort a list of integer keys by passes over the unsorted prefix, exchanging every adjacent pair out of order: each pass carries the largest key of the prefix to its end, the prefix shrinks by one, and the sort stops after a pass without an exchange.
+Each pass carries the largest remaining key to the end of the band; small keys near the end ("turtles") move only one place per pass.
 
-An exchange is two array writes and removes exactly one inversion, so `writes` is twice the inversions whatever the order of passes. Sorted input takes one pass of n − 1 comparisons; reversed input takes n(n − 1)/2. Only a strictly smaller right key moves: the sort is stable.
+The early exit makes it linear on sorted input, and it is still slower than insertion sort on everything else.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -62,3 +92,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `bubble_sort(#{ … })` or `invoke("algoglyph.bubble-sort", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.bubble-sort/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_bubble-sort` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

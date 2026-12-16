@@ -1,26 +1,71 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:1fbd424eb884963f48a2aed55d12836d0ac74bc8dcc729417f7905829d6d9d63
-contract_version: 1
-digest: sha256:7962471a1dbdf4374d4fe14aa00c8cdec81b2f6efc78cfac956861479c342908
-entry: gnome-sort
-id: algoglyph.gnome-sort
-params:
-- keys
-source: algorithm.rhai
-summary: 'Sort a list of integer keys with a single position that steps forward while its two neighbours are in order and, after exchanging a pair out of order, steps back: insertion sort by adjacent exchanges, without a nested loop.'
+id: gnome-sort
 title: Gnome sort
-views:
-- readouts
-- chart
+taxonomy: sorting/elementary
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: grune-gnomesort
+    ref: the name and the garden-gnome description
+  - id: knuth-taocp-3
+    ref: "5.2.1 Sorting by insertion"
+  - id: cormen-2022
+    ref: "Chapter 2: insertion sort"
+tags:
+  - sorting
+  - quadratic
+  - stable
+  - in-place
+  - adaptive
+  - inversions
+complexity: n best, n² average and worst; extra space 1
+related:
+  - bubble-sort
+  - insertion-sort
+  - shaker-sort
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: introductory
+  prerequisites:
+  - insertion-sort
+  objectives:
+  - 'Read the Array writes as twice the inversions: each exchange of neighbours removes exactly one.'
+  - 'Count the comparisons between twice the inversions and twice the inversions plus n − 1, the extra ones from the walk forward over keys already seen.'
+  - 'Compare with insertion sort on Nearly sorted to see the price of exchanges instead of shifts.'
+  misconceptions:
+  - 'Gnome sort is a method of its own; it removes the same inversions as insertion sort, one exchange each.'
+algorithm:
+  paradigm: incremental
+  properties:
+    stable: true
+    in_place: true
+    comparison_based: true
+bounds:
+  model: 'comparisons and array writes (an exchange is two writes)'
+  best: 'n − 1 comparisons and no writes (Already sorted)'
+  average: 'on every input, array writes = 2 × inversions, and 2 × inversions ≤ comparisons ≤ 2 × inversions + n − 1'
+  worst: 'n(n − 1) comparisons and n(n − 1) array writes (Reversed)'
+claims:
+  - id: reversed-twice-the-inversions
+    statement: >-
+      On Reversed at 128 keys gnome sort makes 2 × inversions = n(n − 1) = 16,256 comparisons, exactly as many as its array writes.
+    readout: Comparisons
+    expect: { value: 16256 }
+    setup:
+      params: { shape: reversed, n: 128 }
 ---
 
-# Gnome sort
+One index and one rule: if the key before it is not larger, step forward; otherwise exchange the pair and step back. The sort is done when the index walks off the end.
 
-Sort a list of integer keys with a single position that steps forward while its two neighbours are in order and, after exchanging a pair out of order, steps back: insertion sort by adjacent exchanges, without a nested loop.
+It is insertion sort written without an inner loop. A key that is out of place is exchanged leftwards until it finds its slot, and the index then walks forward again over keys it has already seen. Every exchange of neighbours removes exactly one inversion, so the exchange count equals the number of inversions of the input, and the comparisons are about twice that plus n.
 
-Each exchange removes one inversion and costs two array writes, so `writes` is twice the inversions; every exchange also costs a step back that the walk repays with a comparison, so the comparisons lie between twice the inversions and twice the inversions plus n − 1. Only a strictly larger left key moves: the sort is stable.
+Start with Nearly sorted at n = 64: the index runs straight ahead and dips back only where a key is misplaced, which is where its adaptivity shows. Reversed at the same size is the worst case, with every pair inverted and the index stepping back as far as it can each time.
+
+Equal neighbours count as in order, so equal keys are never exchanged and the sort is stable. Beside insertion sort it loses on writes: a full exchange per inversion instead of a single shift, and a walk back over sorted keys that insertion sort skips. Remembering where the backward walk started and jumping there afterwards turns it into insertion sort exactly.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -61,3 +106,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `gnome_sort(#{ … })` or `invoke("algoglyph.gnome-sort", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.gnome-sort/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_gnome-sort` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

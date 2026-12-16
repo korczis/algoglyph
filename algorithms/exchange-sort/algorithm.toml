@@ -1,0 +1,74 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "exchange-sort"
+title = "Exchange sort"
+status = "live"
+engine = "array"
+taxonomy = "sorting/elementary"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = false
+benches = false
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["comparisons", "exchanges", "n", "writes"]
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.exchange-sort"
+tool = "algoglyph_exchange-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/exchange-sort/algorithm.rhai"
+digest = "sha256:5927cd98305c50098ee05b1d972c01e030ffb34f63c5b0f7fba52c96b8210bff"
+contract_digest = "sha256:be3c1d0edc642fb51eb9ee598d7f0915007b8b2c9e56d660ba2b4e18d1fd662a"
+check = true
+
+[[capability.params]]
+default = [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 256
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["comparisons", "exchanges", "n", "writes"]
+kind = "readouts"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"

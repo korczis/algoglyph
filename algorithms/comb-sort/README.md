@@ -1,27 +1,69 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:685713447a57417ae1eacb8bff08b1c3ccf59982146e653392911d8eba538efe
-contract_version: 1
-digest: sha256:21bf109325e91a14a53f4331b18e7d7cf76efa5ba4428f9b4d5c8b38eb24200f
-entry: comb-sort
-id: algoglyph.comb-sort
-params:
-- keys
-source: algorithm.rhai
-summary: 'Sort a list of integer keys by bubble passes over keys a gap apart: the gap starts at n and shrinks to ⌊10g/13⌋ (the shrink factor 1.3) before every pass, and once it is 1 the passes go on until one exchanges nothing.'
+id: comb-sort
 title: Comb sort
-views:
-- readouts
-- chart
-- chart
+taxonomy: sorting/elementary
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: dobosiewicz-1980
+    ref: the original proposal
+  - id: knuth-taocp-3
+    ref: "5.2.2 Sorting by exchanging"
+  - id: sedgewick-1996
+    ref: h-bubble variants among Shellsort's relatives
+tags:
+  - sorting
+  - exchange
+  - gaps
+  - in-place
+complexity: n log n best, average unknown, n² worst; extra space 1
+related:
+  - bubble-sort
+  - shaker-sort
+  - shellsort-knuth
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  prerequisites:
+  - bubble-sort
+  objectives:
+  - 'Watch long exchanges across a wide gap give way to short ones as the gap shrinks by the factor 1.3.'
+  - 'Count on Already sorted one pass of n − g comparisons per gap g and no writes at all.'
+  - 'Count the passes in the Phase readout, one per gap, and the extra passes at gap 1 that the final bubble phase needs.'
+  misconceptions:
+  - 'The shrink factor 1.3 is an analysed optimum; it is a common empirical choice.'
+algorithm:
+  paradigm: iterative-refinement
+  properties:
+    stable: false
+    in_place: true
+    comparison_based: true
+bounds:
+  model: 'comparisons, array writes (an exchange is two writes) and passes (the Phase readout)'
+  best: 'no writes on Already sorted, and n − g comparisons for each gap g = ⌊10g/13⌋ from g = n down to 1'
+  average: 'unknown (no analysis)'
+  worst: 'O(n²), from the passes with gap 1'
+claims:
+  - id: sorted-one-pass-per-gap
+    statement: >-
+      On Already sorted at 128 keys comb sort writes nothing and makes Σ (n − g) = 1,400 comparisons, one pass for each of the 14 gaps g = ⌊10g/13⌋ from 128 down to 1.
+    readout: Comparisons
+    expect: { value: 1400 }
+    setup:
+      params: { shape: sorted, n: 128 }
 ---
 
-# Comb sort
+Bubble sort over keys a gap apart: compare and exchange pairs h positions away, shrink h by a constant factor after each pass, and finish with ordinary bubble passes once h reaches 1.
 
-Sort a list of integer keys by bubble passes over keys a gap apart: the gap starts at n and shrinks to ⌊10g/13⌋ (the shrink factor 1.3) before every pass, and once it is 1 the passes go on until one exchanges nothing.
+The gap exists for the turtles. Bubble sort moves a small key near the right end one place per pass; one exchange across a gap of h removes many inversions at once, the same idea Shellsort applies with full insertion sorts at each gap. Start with Random permutation at n = 64 and watch the long early exchanges give way to short ones.
 
-`gaps` lists the gap of every pass in order. Each pass with gap g makes n − g comparisons; an exchange is two array writes. The early large gaps move small keys near the end ("turtles") forward quickly, which plain bubble sort does one place per pass. Long exchanges make the sort unstable.
+The shrink factor 1.3 that most implementations use is a common choice, not an analysed result. Passes with a gap above 1 are logarithmic in number, so Already sorted costs on the order of n log n comparisons and no exchanges; the quadratic upper bound comes only from the final bubble phase.
+
+There is no known average-case analysis: Sedgewick's survey lists variants that replace each h-sort with a single bubble-type pass among the relatives of Shellsort whose average behaviour is known only from experiments. Exchanges across a gap can jump over an equal key, so comb sort is not stable; compare it in the lab against both bubble sort and Shellsort to place it between them.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -65,3 +107,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `comb_sort(#{ … })` or `invoke("algoglyph.comb-sort", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.comb-sort/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_comb-sort` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

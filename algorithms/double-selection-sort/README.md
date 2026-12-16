@@ -1,26 +1,68 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:d02411c1348dbddb8c3e1c8106eee02d255a9e5a8378d552f5433f19e8d73529
-contract_version: 1
-digest: sha256:bcc978f2118bd9e97c7e636b86d7c883adbf53895ac99082ff9e3669eb99a7db
-entry: double-selection-sort
-id: algoglyph.double-selection-sort
-params:
-- keys
-source: algorithm.rhai
-summary: Sort a list of integer keys by passes over the unsorted middle that find its minimum and its maximum together and exchange them to the two ends, so the middle shrinks by two keys a pass and there are ⌊n/2⌋ passes.
+id: double-selection-sort
 title: Double selection sort
-views:
-- readouts
-- chart
+taxonomy: sorting/elementary
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: knuth-taocp-3
+    ref: "5.2.3 Sorting by selection"
+  - id: cormen-2022
+    ref: simultaneous minimum and maximum
+  - id: sedgewick-2011
+    ref: "Chapter 2: Sorting"
+tags:
+  - sorting
+  - selection
+  - quadratic
+  - in-place
+complexity: n² in every case; extra space 1
+related:
+  - heapsort
+  - selection-sort
+  - shaker-sort
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: introductory
+  prerequisites:
+  - selection-sort
+  objectives:
+  - 'Watch the two sorted bands close in from both ends, two keys placed per pass.'
+  - 'Count between ⌊n²/4⌋ comparisons on Reversed, every key a new minimum, and 2⌊n²/4⌋ on Already sorted, every key also checked against the maximum.'
+  - 'See the Array writes stay at most 4⌊n/2⌋, two exchanges per pass.'
+  misconceptions:
+  - 'Finding both extremes in one pass halves the comparisons; it halves the passes, and the comparisons stay of order n².'
+algorithm:
+  paradigm: incremental
+  properties:
+    stable: false
+    in_place: true
+    comparison_based: true
+bounds:
+  model: 'comparisons and array writes (an exchange is two writes)'
+  best: '⌊n²/4⌋ comparisons (Reversed)'
+  worst: '2⌊n²/4⌋ comparisons (Already sorted), and at most 4⌊n/2⌋ array writes on any input'
+claims:
+  - id: reversed-at-the-lower-bound
+    statement: >-
+      On Reversed at 128 keys double selection sort makes ⌊n²/4⌋ = 4,096 comparisons, its lower bound and half of the 8,192 it makes on Already sorted.
+    readout: Comparisons
+    expect: { value: 4096 }
+    setup:
+      params: { shape: reversed, n: 128 }
 ---
 
-# Double selection sort
+Selection sort from both ends: each pass finds the smallest and the largest key of the unsorted middle, puts the minimum at its left edge and the maximum at its right edge, and the middle shrinks by two.
 
-Sort a list of integer keys by passes over the unsorted middle that find its minimum and its maximum together and exchange them to the two ends, so the middle shrinks by two keys a pass and there are ⌊n/2⌋ passes.
+The sorted parts grow from both sides towards each other, so there are about half as many passes as in plain selection sort, but each pass still scans the whole middle. Finding both extremes together can be done with fewer comparisons than two separate scans by taking keys in pairs, which changes the constant and never the quadratic order.
 
-Each key of a pass is compared with the minimum so far and, when it is not smaller, with the maximum so far: between ⌊n²/4⌋ comparisons (reversed input) and 2⌊n²/4⌋ (sorted). A pass makes at most two exchanges, two array writes each. Long exchanges make the sort unstable.
+One trap hides in the exchanges: if the maximum sat exactly at the left edge, moving the minimum there displaces it, and its index has to follow it before the second exchange. Start with Random permutation at n = 64 and watch the two bands close in; then try Already sorted, which costs the most comparisons of all: a key that is not a new minimum is also compared with the maximum, and on sorted keys none is.
+
+No publication names this variant: the textbooks describe straight selection and, separately, the simultaneous minimum-and-maximum problem, so it is best read as a variant of selection sort rather than a discovery of its own. Like selection sort it is not stable, since a long exchange can carry a key past an equal one. The real speed-up of selection comes from remembering comparisons, as heapsort and tournament sort do.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -62,3 +104,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `double_selection_sort(#{ … })` or `invoke("algoglyph.double-selection-sort", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.double-selection-sort/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_double-selection-sort` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

@@ -1,26 +1,69 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:059eea4ec4faf725aa088d3805c448873ad061b15960f1e834eba90711549678
-contract_version: 1
-digest: sha256:b8a30e6f4eeee7877beb84eaeba631e623b50466efe8137ca3136438f655af6f
-entry: cycle-sort
-id: algoglyph.cycle-sort
-params:
-- keys
-source: algorithm.rhai
-summary: 'Sort a list of integer keys with the fewest array writes: for each start position count the keys after it that are smaller than the key held there, which is that key''s final place (moved past equal keys already placed); write it there, pick up the key it displaces and follow the cycle until it closes at the start.'
+id: cycle-sort
 title: Cycle sort
-views:
-- readouts
-- chart
+taxonomy: sorting/elementary
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: haddon-1990
+    ref: the original description
+  - id: knuth-taocp-3
+    ref: "5.2 Internal sorting"
+  - id: sedgewick-2011
+    ref: "Chapter 2: Sorting"
+tags:
+  - sorting
+  - quadratic
+  - in-place
+  - minimal writes
+  - permutation cycles
+complexity: n² in every case; extra space 1
+related:
+  - counting-sort
+  - selection-sort
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  prerequisites:
+  - selection-sort
+  objectives:
+  - 'Read the Array writes as the number of keys out of place: each is written once, straight to its final position, and never more than n.'
+  - 'Count at least n(n − 1)/2 comparisons on every input, and exactly that with no write on Already sorted.'
+  - 'See Reversed break into cycles of two, each key trading places with its mirror, while Random permutation forms long cycles.'
+  misconceptions:
+  - 'Few writes mean little work; the comparisons stay quadratic on every input, Already sorted included.'
+algorithm:
+  paradigm: incremental
+  properties:
+    stable: false
+    in_place: true
+    comparison_based: true
+bounds:
+  model: 'comparisons and array writes (a write puts one key in its final place)'
+  best: 'n(n − 1)/2 comparisons and no writes (Already sorted)'
+  average: 'on every input, array writes = keys not at their sorted position, and comparisons ≥ n(n − 1)/2'
+  worst: 'at most n array writes'
+claims:
+  - id: reversed-writes-every-key-once
+    statement: >-
+      On Reversed at 128 keys every key is out of place, and cycle sort writes each of them exactly once: n = 128 array writes, the most it makes on any input of that size.
+    readout: Array writes
+    expect: { value: 128 }
+    setup:
+      params: { shape: reversed, n: 128 }
 ---
 
-# Cycle sort
+Follow the cycles of the permutation: take a key, count how many keys are smaller to find its final position, write it there, pick up the key it displaces, and continue until the cycle returns to its start.
 
-Sort a list of integer keys with the fewest array writes: for each start position count the keys after it that are smaller than the key held there, which is that key's final place (moved past equal keys already placed); write it there, pick up the key it displaces and follow the cycle until it closes at the start.
+Every key that is out of place is written exactly once, straight to its final position, and a key already in place is never written at all. That is the minimum possible: each misplaced key must be written at least once. Equal keys need care: before writing, the kernel skips past copies of the held key that already sit at the target, otherwise the cycle would never close.
 
-Every key is written at most once, straight to its final place, so `writes` is the number of keys out of place and never more than n. Finding the places costs at least n(n − 1)/2 comparisons, exactly that on sorted input. Equal keys may change order: the sort is unstable.
+Finding a final position costs a linear scan, and every start position is scanned, so the comparison version is quadratic on every input, Already sorted included. Start with Random permutation at n = 64 and watch the writes counter stay below n while the comparisons climb; Reversed at the same size breaks into cycles of two, each key trading places with its mirror, and Already sorted shows a full scan with no writes.
+
+Selection sort also keeps exchanges low, at most n − 1, but it can move a key more than once; cycle sort writes each key at most once. The method makes sense where a write is far dearer than a read, for instance on memory that wears out with rewriting or when each record is large. With cheap writes any n log n method is faster. It sorts in place and is not stable.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -61,3 +104,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `cycle_sort(#{ … })` or `invoke("algoglyph.cycle-sort", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.cycle-sort/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_cycle-sort` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->
