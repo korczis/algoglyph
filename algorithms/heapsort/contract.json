@@ -1,0 +1,254 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "heapsort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "heapsort-keys-integers-512",
+          "statement": "keys is a list of at most 512 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "heapsort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "heap-is-max-heap",
+        "heap-removals-replay",
+        "heap-work-matches-reference",
+        "heap-within-bounds",
+        "heap-writes-twice-exchanges"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "heap-removals"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of heapsort's removal phase, which takes the largest key left and places it after the rest, returns an ascending permutation of its input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its heap, its sink or its counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Heapsort",
+          "title": "Heapsort, the reference cases stated to Lean",
+          "statement": "hsort [{keys}] = [{sorted}]",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if this[j - 1] < this[j] {",
+          "replace": "if this[j - 1] > this[j] {"
+        },
+        "editViolates": "heap-is-max-heap",
+        "editLabel": "the heap property",
+        "stepWord": "Removal",
+        "lieViolates": [
+          "heap-is-max-heap",
+          "sorted-is-ascending"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Run Reversed: the input is already a max-heap, so the construction makes n − 1 comparisons and no write before the first exchange.",
+        "Read the Comparisons at 512 keys: 7,604 on Random permutation, 7,958 on Already sorted, and never more than 2n⌊lg n⌋ = 9,216 on any input.",
+        "Explain why building the heap bottom-up costs fewer than 2n comparisons, while each of the n − 1 removals costs up to two per level."
+      ],
+      "misconceptions": [
+        "Sorted input makes heapsort faster; at 512 keys Already sorted costs 7,958 comparisons, more than the 7,604 of Random permutation."
+      ],
+      "exercises": [
+        {
+          "id": "reversed-is-a-heap",
+          "prompt": "Before you run it, predict the construction's comparisons and exchanges on twelve keys in descending order; then run it and read the build counts and every removal row.",
+          "input": {
+            "keys": [
+              12,
+              11,
+              10,
+              9,
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "id": "sink-to-the-smaller-child",
+          "prompt": "Break the sink so a parent moves towards its smaller child, then run it and read which properties the independent oracle names.",
+          "input": {
+            "keys": [
+              19,
+              7,
+              42,
+              3,
+              25,
+              11,
+              36,
+              8,
+              30,
+              14,
+              2,
+              27
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if this[j - 1] < this[j] {",
+              "replace": "if this[j - 1] > this[j] {"
+            }
+          ],
+          "violates": [
+            "heap-is-max-heap",
+            "sorted-is-ascending",
+            "agrees-with-reference-sort"
+          ]
+        },
+        {
+          "id": "forget-the-root-exchange",
+          "prompt": "Leave the exchange of the root with the last key out of the running total, as if only the sink's exchanges cost writes. The list is still sorted; run it and read which counts the oracle refuses.",
+          "input": {
+            "keys": [
+              19,
+              7,
+              42,
+              3,
+              25,
+              11,
+              36,
+              8,
+              30,
+              14,
+              2,
+              27
+            ]
+          },
+          "mutations": [
+            {
+              "find": "x += 1 + r[1];",
+              "replace": "x += r[1];"
+            }
+          ],
+          "violates": [
+            "heap-removals-replay",
+            "heap-work-matches-reference"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken sink with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              19,
+              7,
+              42,
+              3,
+              25,
+              11,
+              36,
+              8,
+              30,
+              14,
+              2,
+              27
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if this[j - 1] < this[j] {",
+              "replace": "if this[j - 1] > this[j] {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "heap-is-max-heap",
+            "sorted-is-ascending",
+            "agrees-with-reference-sort"
+          ]
+        }
+      ]
+    },
+    "complexity": "2 n lg n compares worst case, in place"
+  },
+  "declarations_digest": "sha256:c9f09be21e61dce6923830592c6cffcd34d5247cc035e6d5e07b788e1cf4b66a",
+  "sources": {
+    "entry": "sha256:70ad98fdbc2292b17d2c5337e1d98d61071a2750fd47d5cabe573bf716a3ad43",
+    "rhai": "sha256:178ad1e1354f39c50de7fc0c97a54edb6ad652132247742c25191e3c8a88d6a1",
+    "cases": "sha256:763b50677d43a233ee028b97ac109c8b5d873ffe570dede2c7521fdc4be0c6b0",
+    "readme": "sha256:70ad98fdbc2292b17d2c5337e1d98d61071a2750fd47d5cabe573bf716a3ad43",
+    "lean": "sha256:7a9f2ea800f5de7e8632b334e523365142a22ee4b0c54c59c8e74d7c4b250ca8"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:4bd8cd70972233345fac3867cb9e12958422b082c13307b6782742f7bd5391a6"
+    }
+  },
+  "registry": {
+    "validators": [
+      "heapsort-keys-integers-512"
+    ],
+    "oracle": "heapsort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "heap-is-max-heap",
+      "heap-removals-replay",
+      "heap-work-matches-reference",
+      "heap-within-bounds",
+      "heap-writes-twice-exchanges"
+    ],
+    "adapter": "heap-removals"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/heapsort/algorithm.lean",
+      "digest": "sha256:7a9f2ea800f5de7e8632b334e523365142a22ee4b0c54c59c8e74d7c4b250ca8",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:c9f09be21e61dce6923830592c6cffcd34d5247cc035e6d5e07b788e1cf4b66a"
+    }
+  ],
+  "digest": "sha256:4711e495d695c34514c17142d569591cc58ce559aa70497d65580b8651f0c380"
+}

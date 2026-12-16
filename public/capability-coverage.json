@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 70,
+     "n": 72,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 75,
+     "n": 76,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 65,
+     "n": 67,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1783,7 +1783,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 4,
+     "n": 8,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1800,10 +1800,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/heapsort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -1831,7 +1833,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6117,
+     "n": 6112,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3384,7 +3386,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 19,
+     "n": 21,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3447,7 +3449,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 140,
+     "n": 141,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3457,7 +3459,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 46,
+     "n": 47,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3530,7 +3532,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 123,
+     "n": 126,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4053,7 +4055,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 186,
+     "n": 187,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4063,7 +4065,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 57,
+     "n": 62,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4136,7 +4138,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 83,
+     "n": 87,
      "d": 1,
      "evidence": [
       "README.md",
@@ -10934,7 +10936,7 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 42,
+  "ui": 41,
   "mcp": 21,
   "api": 21,
   "landing": 10,
