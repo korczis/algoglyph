@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 68,
+     "n": 73,
      "d": 1,
      "evidence": [
       "README.md",
@@ -993,6 +993,84 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.ccw-intersection",
+   "kind": "capability",
+   "title": "Orientation and segment intersection",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/geometry-bounds.test.ts",
+      "algorithms/ccw-intersection/tests/ccw-intersection-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/ccw-intersection/README.md",
+      "algorithms/point-in-polygon/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/ccw-intersection/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/ccw-intersection/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6922,
+     "d": 65536,
+     "evidence": [
+      "test/budget/geometry.test.ts"
      ]
     },
     "mcp-tool": {
@@ -1771,6 +1849,84 @@
    }
   },
   {
+   "id": "algoglyph.gift-wrapping",
+   "kind": "capability",
+   "title": "Gift wrapping",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/geometry-bounds.test.ts",
+      "test/geometry-circle-input.test.ts",
+      "test/support/hull-oracle.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/gift-wrapping/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/gift-wrapping/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/gift-wrapping/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6630,
+     "d": 65536,
+     "evidence": [
+      "test/budget/geometry.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.gnome-sort",
    "kind": "capability",
    "title": "Gnome sort",
@@ -1838,6 +1994,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.graham-scan",
+   "kind": "capability",
+   "title": "Graham scan",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/geometry-bounds.test.ts",
+      "test/geometry-circle-input.test.ts",
+      "test/support/hull-oracle.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/gift-wrapping/README.md",
+      "algorithms/graham-scan/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/graham-scan/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/graham-scan/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7690,
+     "d": 65536,
+     "evidence": [
+      "test/budget/geometry.test.ts"
      ]
     },
     "mcp-tool": {
@@ -2536,6 +2771,84 @@
    }
   },
   {
+   "id": "algoglyph.point-in-polygon",
+   "kind": "capability",
+   "title": "Point in polygon",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/geometry-bounds.test.ts",
+      "algorithms/point-in-polygon/tests/point-in-polygon-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/colour-matching/README.md",
+      "algorithms/point-in-polygon/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/point-in-polygon/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/point-in-polygon/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6863,
+     "d": 65536,
+     "evidence": [
+      "test/budget/geometry.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.poisson-grid",
    "kind": "capability",
    "title": "Poisson's equation on a grid by conjugate gradients",
@@ -3146,6 +3459,83 @@
    }
   },
   {
+   "id": "algoglyph.simple-closed-path",
+   "kind": "capability",
+   "title": "Simple closed path",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/simple-closed-path/tests/simple-closed-path-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/graham-scan/README.md",
+      "algorithms/point-in-polygon/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/simple-closed-path/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/simple-closed-path/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7711,
+     "d": 65536,
+     "evidence": [
+      "test/budget/geometry.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.sort-tapestry",
    "kind": "capability",
    "title": "Sort Tapestry",
@@ -3527,7 +3917,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 141,
+     "n": 142,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3600,7 +3990,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 612,
+     "n": 617,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3610,7 +4000,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 127,
+     "n": 132,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4134,7 +4524,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 188,
+     "n": 189,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6451,6 +6841,54 @@
    }
   },
   {
+   "id": "algorithms/ccw-intersection",
+   "kind": "algorithm",
+   "title": "Orientation and segment intersection",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/ccw-intersection/algorithm.rhai"
+     ],
+     "note": "algoglyph.ccw-intersection"
+    }
+   }
+  },
+  {
    "id": "algorithms/charged-particles",
    "kind": "algorithm",
    "title": "Charged Particles in Electric and Magnetic Fields",
@@ -7603,6 +8041,54 @@
    }
   },
   {
+   "id": "algorithms/gift-wrapping",
+   "kind": "algorithm",
+   "title": "Gift wrapping",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/gift-wrapping/algorithm.rhai"
+     ],
+     "note": "algoglyph.gift-wrapping"
+    }
+   }
+  },
+  {
    "id": "algorithms/gnome-sort",
    "kind": "algorithm",
    "title": "Gnome sort",
@@ -7647,6 +8133,54 @@
       "algorithms/gnome-sort/algorithm.rhai"
      ],
      "note": "algoglyph.gnome-sort"
+    }
+   }
+  },
+  {
+   "id": "algorithms/graham-scan",
+   "kind": "algorithm",
+   "title": "Graham scan",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/graham-scan/algorithm.rhai"
+     ],
+     "note": "algoglyph.graham-scan"
     }
    }
   },
@@ -8995,6 +9529,54 @@
    }
   },
   {
+   "id": "algorithms/point-in-polygon",
+   "kind": "algorithm",
+   "title": "Point in polygon",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/point-in-polygon/algorithm.rhai"
+     ],
+     "note": "algoglyph.point-in-polygon"
+    }
+   }
+  },
+  {
    "id": "algorithms/poisson-grid",
    "kind": "algorithm",
    "title": "Electrostatics on a Grid",
@@ -9999,6 +10581,54 @@
       "algorithms/sieve-of-eratosthenes/algorithm.rhai"
      ],
      "note": "algoglyph.sieve-of-eratosthenes"
+    }
+   }
+  },
+  {
+   "id": "algorithms/simple-closed-path",
+   "kind": "algorithm",
+   "title": "Simple closed path",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/simple-closed-path/algorithm.rhai"
+     ],
+     "note": "algoglyph.simple-closed-path"
     }
    }
   },
@@ -11071,15 +11701,15 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 76,
-  "docs": 76,
-  "route": 76,
-  "ui": 76,
-  "mcp": 76,
-  "api": 76,
-  "landing": 76,
-  "perf": 76,
-  "mcp-tool": 112
+  "tests": 81,
+  "docs": 81,
+  "route": 81,
+  "ui": 81,
+  "mcp": 81,
+  "api": 81,
+  "landing": 81,
+  "perf": 81,
+  "mcp-tool": 117
  },
  "ceilings": {
   "tests": {
