@@ -3600,7 +3600,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 609,
+     "n": 610,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3610,7 +3610,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 126,
+     "n": 127,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4207,7 +4207,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 324,
+     "n": 326,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
