@@ -19,6 +19,7 @@ tags:
   - quadratic
   - in-place
 complexity: n² in every case; extra space 1
+interaction: 'Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch each pass find the minimum and the maximum of the unsorted middle together and exchange them to its two ends; the readouts count the comparisons, the array writes and the inversions left.'
 related:
   - heapsort
   - selection-sort
@@ -34,6 +35,65 @@ pedagogy:
   - 'See the Array writes stay at most 4⌊n/2⌋, two exchanges per pass.'
   misconceptions:
   - 'Finding both extremes in one pass halves the comparisons; it halves the passes, and the comparisons stay of order n².'
+  exercises:
+  - id: predict-the-comparisons
+    prompt: 'Before you run it on seven keys in reverse order, predict the comparisons: every key of a pass after the first is a new minimum, so each costs one comparison. Then run it and read every row of the trace.'
+    input: { keys: [7, 6, 5, 4, 3, 2, 1] }
+  - id: lose-the-key
+    prompt: 'Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.'
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[mn] = t;', replace: 'a[mn] = a[lo];' }
+    violates: [sorted-is-permutation]
+  - id: forget-the-moved-maximum
+    prompt: 'Remove the fix for a maximum that started where the minimum goes. Run it and read which properties the independent oracle names.'
+    input: { keys: [9, 1, 5, 3, 7] }
+    mutations:
+    - { find: 'if mx == lo {', replace: 'if false {' }
+    violates: [sorted-is-ascending, agrees-with-reference-sort]
+  - id: check-lies
+    prompt: 'The same broken variant with check() rewritten to return true. The package''s own check passes; the independent oracle, outside the editable script, still refuses it.'
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[mn] = t;', replace: 'a[mn] = a[lo];' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: double-selection-keys-are-integers-256, statement: 'keys is a list of at most 256 integers, the package''s declared limit.' }
+  oracle: double-selection-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - double-selection-passes-are-half-n
+  - double-selection-comparisons-from-records
+  - double-selection-exchanges-replay
+  - double-selection-writes-are-two-per-exchange
+  - double-selection-rows-consistent
+  trace:
+    path: steps
+    adapter: double-selection-passes
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: 'Lean proves that its own list model of double selection sort, the minimum and maximum of the middle taken to its ends, returns an ascending permutation of its input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its pass, comparison, exchange and write counts.'
+    case_theorems:
+      file: cases.lean
+      namespace: DoubleSelectionSort
+      title: 'Double selection sort, the reference cases stated to Lean'
+      statement: 'doubleSelectionSort [{keys}] = [{sorted}]'
+      proof: 'by apply doubleSelectionSort_eq <;> decide'
+  cases: cases.json
+  walk:
+    edit: { find: 'a[mn] = t;', replace: 'a[mn] = a[lo];' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Pass
+    lieViolates: [sorted-is-permutation]
 algorithm:
   paradigm: incremental
   properties:
@@ -81,6 +141,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `n` | 12 |
 | `passes` | 6 |
 | `sorted` | [5, 7, 10, 10, … 12 items] |
+| `steps` | [{ 7 fields }, { 7 fields }, { 7 fields }, { 7 fields }, { 7 fields }, { 7 fields }] |
 | `writes` | 16 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
@@ -91,6 +152,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `comparisons`, `exchanges`, `n`, `passes`, `writes`
 - a chart of `sorted`
+- a table of `steps` (["comparisons", "exchanges", "hi", "lo", … 7 items])
 
 ## Run it
 
