@@ -1875,10 +1875,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:03d17cb88ef6765ec9f2cebfbaf47d3ee1fe683bb893a75f9ee4a93502f04628",
+        "contract_digest": "sha256:835f144a3e271af90a2396868c9a2390733600501305667893cc749576c1a822",
         "origin": {
           "check": true,
-          "digest": "sha256:3b19dff0112b10c2e1fa7174a518e2e8d89668d1d285837a8e723c686247137a",
+          "digest": "sha256:1825335045e36da275fd03ac7072ae68acca7a9e266d61395419183e5f261bb4",
           "entry": "avl-tree-sort",
           "kind": "rhai",
           "package": "avl-tree-sort",
@@ -1922,6 +1922,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "height",
+              "key",
+              "rotations",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -2092,6 +2103,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "rotations": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "height",
+                "key",
+                "rotations",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -2106,6 +2162,7 @@
           "n",
           "rotations",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "AVL tree sort result",
@@ -3355,10 +3412,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:019fa535049133d0ac52b64d6caa84ef039d4847e22ae6a21220c139f49e65c8",
+        "contract_digest": "sha256:6f42b97aaa3fb68f1312159570e65a64c9dc8db26e3eb4f7488f35438a323563",
         "origin": {
           "check": true,
-          "digest": "sha256:b0d32c217162079367acd72a0d2b2005378f64143e750f9f9307f2d619e2b902",
+          "digest": "sha256:820d97dc32d6094674c796b6acf9fd5d137491e364cff247ea8c1d0950b64ba0",
           "entry": "binary-insertion-sort",
           "kind": "rhai",
           "package": "binary-insertion-sort",
@@ -3400,6 +3457,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "key",
+              "shifts",
+              "slot",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -3558,6 +3626,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "shifts": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "slot": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "key",
+                "shifts",
+                "slot",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -3570,6 +3683,7 @@
           "n",
           "shifts",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Binary insertion sort result",
@@ -4303,10 +4417,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:1ce3b0f42476413f09f19b14416664843d2b4f096bb4fe7fdd3dedbbfc5e7b23",
+        "contract_digest": "sha256:8578c82eaf691e57ea8b3ea2ef89e6fdaa6db711fedf25de6fcf06c2f5c8d48f",
         "origin": {
           "check": true,
-          "digest": "sha256:dd78b2a381e90d366426d9cf30809f3012514593c25b016c253e6b7425f069b9",
+          "digest": "sha256:5adb16141ea441e2fd42e0c3304a8cf3cf19823520be592cd074cc3fb0a13406",
           "entry": "bubble-sort",
           "kind": "rhai",
           "package": "bubble-sort",
@@ -4349,6 +4463,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "exchanges",
+              "hi",
+              "settled",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -4513,6 +4638,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "exchanges": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "hi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "settled": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "exchanges",
+                "hi",
+                "settled",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -4526,6 +4696,7 @@
           "n",
           "passes",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Bubble sort result",
@@ -4544,10 +4715,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:a019e650208d0f2e5ee0dd8f4c5d7562c0ff4666c18efcbae9413fb240edf729",
+        "contract_digest": "sha256:a329f459b8bc4cdacf075bbda0f6e8450e55d3a27f518ae39f180e753eae63e0",
         "origin": {
           "check": true,
-          "digest": "sha256:dffda72158b201fa7cdde92494080e7f4d19946d131b26b68edac073cad09c71",
+          "digest": "sha256:70c1647f4ed1d66aee1975e42b6ba64d512d41362dc3eb4675a270f799e0177f",
           "entry": "cartesian-tree-sort",
           "kind": "rhai",
           "package": "cartesian-tree-sort",
@@ -4590,6 +4761,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "key",
+              "node",
+              "queue",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -4748,6 +4930,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "node": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "queue": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "key",
+                "node",
+                "queue",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "widest_queue": {
             "type": [
               "integer",
@@ -4766,6 +4993,7 @@
           "comparisons",
           "n",
           "sorted",
+          "steps",
           "widest_queue",
           "writes"
         ],
@@ -4785,10 +5013,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:36836ccf34a3de44312c10c128b73aea2159d008f9869066b0398a67a2cca4e2",
+        "contract_digest": "sha256:46e209cf78ae57863adf753bc4ccc7f99730712f26dd2ceb515969efea79ad46",
         "origin": {
           "check": true,
-          "digest": "sha256:ae9ab2118f67d1153389f6b157dc19fc64319a0612f56e1700f0f546ca0abcee",
+          "digest": "sha256:5b0045f79e0b89bff8b1988fd9c38bc68daaaca7c703bc4038ec52a9c9bc8b5a",
           "entry": "circle-sort",
           "kind": "rhai",
           "package": "circle-sort",
@@ -4831,6 +5059,15 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "exchanges",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -4989,6 +5226,37 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "exchanges": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "exchanges",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "sweeps": {
             "type": [
               "integer",
@@ -5007,6 +5275,7 @@
           "exchanges",
           "n",
           "sorted",
+          "steps",
           "sweeps",
           "writes"
         ],
@@ -5026,10 +5295,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:685713447a57417ae1eacb8bff08b1c3ccf59982146e653392911d8eba538efe",
+        "contract_digest": "sha256:b781cd5e52aac0cf117ba489f3e9628b484c311c023b2e7a72e61cba0280663b",
         "origin": {
           "check": true,
-          "digest": "sha256:21bf109325e91a14a53f4331b18e7d7cf76efa5ba4428f9b4d5c8b38eb24200f",
+          "digest": "sha256:1d35320f62208f533704068ca00987fc72b533153c5e6fff1d3fb3f91bcc6b07",
           "entry": "comb-sort",
           "kind": "rhai",
           "package": "comb-sort",
@@ -5076,6 +5345,16 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "exchanges",
+              "gap",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -5249,6 +5528,44 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "exchanges": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "gap": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "exchanges",
+                "gap",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -5263,6 +5580,7 @@
           "n",
           "passes",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Comb sort result",
@@ -5604,10 +5922,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:059eea4ec4faf725aa088d3805c448873ad061b15960f1e834eba90711549678",
+        "contract_digest": "sha256:ca47b1444a30c4bf85a2ac0ecbe1163390a664fabc657afacb64052ecd859cb7",
         "origin": {
           "check": true,
-          "digest": "sha256:b8a30e6f4eeee7877beb84eaeba631e623b50466efe8137ca3136438f655af6f",
+          "digest": "sha256:099a8a114b81eb195af4a12393c49ced64e369f298d26257a9a67dca9332e89c",
           "entry": "cycle-sort",
           "kind": "rhai",
           "package": "cycle-sort",
@@ -5649,6 +5967,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "key",
+              "start",
+              "step",
+              "writes"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -5807,6 +6136,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "start": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "writes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "key",
+                "start",
+                "step",
+                "writes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -5819,6 +6193,7 @@
           "cycles",
           "n",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Cycle sort result",
@@ -6384,10 +6759,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:d02411c1348dbddb8c3e1c8106eee02d255a9e5a8378d552f5433f19e8d73529",
+        "contract_digest": "sha256:73ad78dc232e92b2939ad74e01e699b3e23d0c065a508f99b1758b826af6cdf1",
         "origin": {
           "check": true,
-          "digest": "sha256:bcc978f2118bd9e97c7e636b86d7c883adbf53895ac99082ff9e3669eb99a7db",
+          "digest": "sha256:5404d50ef7f2ba8aded10bdadb1f98715c831291ccba24c8e8b4c96af9696439",
           "entry": "double-selection-sort",
           "kind": "rhai",
           "package": "double-selection-sort",
@@ -6430,6 +6805,19 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "exchanges",
+              "hi",
+              "lo",
+              "max",
+              "min",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -6594,6 +6982,65 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "exchanges": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "hi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lo": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "exchanges",
+                "hi",
+                "lo",
+                "max",
+                "min",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -6607,6 +7054,7 @@
           "n",
           "passes",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Double selection sort result",
@@ -7232,10 +7680,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:be3c1d0edc642fb51eb9ee598d7f0915007b8b2c9e56d660ba2b4e18d1fd662a",
+        "contract_digest": "sha256:a98b88c7139a02e906aa75a4e1ded0bd28010b11e9c91c3c206fadd7b8004414",
         "origin": {
           "check": true,
-          "digest": "sha256:5927cd98305c50098ee05b1d972c01e030ffb34f63c5b0f7fba52c96b8210bff",
+          "digest": "sha256:caf410d9d93933bb93b5c9f4a5fe2ef3a35789838b8c281639483d46bf628e75",
           "entry": "exchange-sort",
           "kind": "rhai",
           "package": "exchange-sort",
@@ -7277,6 +7725,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "exchanges",
+              "key",
+              "position",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -7435,6 +7894,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "exchanges": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "position": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "exchanges",
+                "key",
+                "position",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -7447,6 +7951,7 @@
           "exchanges",
           "n",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Exchange sort result",
@@ -7843,10 +8348,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:1fbd424eb884963f48a2aed55d12836d0ac74bc8dcc729417f7905829d6d9d63",
+        "contract_digest": "sha256:f4b1b74e20aa43faeb4e2136cab586e17e1b8e5258acee8e05facde84a044614",
         "origin": {
           "check": true,
-          "digest": "sha256:7962471a1dbdf4374d4fe14aa00c8cdec81b2f6efc78cfac956861479c342908",
+          "digest": "sha256:2c9400cf1b8a1896f4d1c22930c761165566a9a8b8d4c5df5bbcdbfbcab91618",
           "entry": "gnome-sort",
           "kind": "rhai",
           "package": "gnome-sort",
@@ -7888,6 +8393,18 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "exchanges",
+              "from",
+              "key",
+              "step",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -8046,6 +8563,58 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "exchanges": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "from": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "to": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "exchanges",
+                "from",
+                "key",
+                "step",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -8058,6 +8627,7 @@
           "exchanges",
           "n",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Gnome sort result",
@@ -9251,10 +9821,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f2cf779d4748d5f4e0de2765f56b9877f5ee66b57f500b3bf7acf0e28c63dc9a",
+        "contract_digest": "sha256:30338b79515ed546017d1c1c47ecfca2b638aa2daa98bb7c369fe4809f14ebec",
         "origin": {
           "check": true,
-          "digest": "sha256:cf657de741e11489311670f7303301a4f03968ab15ff2c6ecae4af5837c60371",
+          "digest": "sha256:2b4df3ce3cbe9973c4720726bfefa87fd99d92d7bfb48f17468a021609a23d2d",
           "entry": "library-sort",
           "kind": "rhai",
           "package": "library-sort",
@@ -9297,6 +9867,18 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "cell",
+              "comparisons",
+              "key",
+              "moved",
+              "rebalanced",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -9461,6 +10043,58 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "cell": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "rebalanced": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "cell",
+                "comparisons",
+                "key",
+                "moved",
+                "rebalanced",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -9474,6 +10108,7 @@
           "n",
           "rebalances",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Library sort result",
@@ -9987,10 +10622,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:181a5d7c5ed7d27771d39dc8634caa68323299f34be5b90167a47710dd3d3e48",
+        "contract_digest": "sha256:99324ada98ead4afd401b41cf5771127edc52fdf85fbdb6f1cb1a7b240dc5f72",
         "origin": {
           "check": true,
-          "digest": "sha256:f4354f02d828f73b778e1b3d05cc2efbeca48a5bd146e08d982c72bae6f6b76d",
+          "digest": "sha256:197ee318de748e2d227749092051dbe721f07577461387f5076ef5b8e7d2f9d5",
           "entry": "odd-even-sort",
           "kind": "rhai",
           "package": "odd-even-sort",
@@ -10034,6 +10669,16 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "exchanges",
+              "start",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -10204,6 +10849,44 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "exchanges": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "start": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "exchanges",
+                "start",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -10218,6 +10901,7 @@
           "n",
           "rounds",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Odd-even transposition sort result",
@@ -10236,10 +10920,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:ca81327bd2dac0dbc51c8fe1598dcbd88870a4a6ef85083735eeedd9ad9fcf81",
+        "contract_digest": "sha256:f3f43163b17170b70493eeff5048f12b9a10169894d1a445077338660d322a81",
         "origin": {
           "check": true,
-          "digest": "sha256:d89bbea5b1a7ee4125d6ead646bc4095e75fd0907e9edc7e78ad5402c0db92a0",
+          "digest": "sha256:f24535a3e65ba3121f76d07a27e7b09817175681b1c11d7e08c399f05ab5825e",
           "entry": "pair-insertion-sort",
           "kind": "rhai",
           "package": "pair-insertion-sort",
@@ -10281,6 +10965,19 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "at",
+              "big",
+              "comparisons",
+              "single",
+              "small",
+              "step",
+              "writes"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -10439,6 +11136,65 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "at": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "big": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "single": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "small": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "writes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "at",
+                "big",
+                "comparisons",
+                "single",
+                "small",
+                "step",
+                "writes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -10451,6 +11207,7 @@
           "n",
           "pairs",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Pair insertion sort result",
@@ -11761,10 +12518,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:6645fa6ccb876dffbf09e0915e4f6a4e3e143a4bbdfef27458c887f0d5633ddd",
+        "contract_digest": "sha256:b54d8b74da8da533ec5747b40ec14294d043cbe605b9025a1ccd463e3d95dc26",
         "origin": {
           "check": true,
-          "digest": "sha256:0f0fd63bcfc86d5109f297cbd18ede3fa28a2be8c3565408f905dfd4a5739b81",
+          "digest": "sha256:198f91a84895a52a4635acff80243d23f2acef218b8585b5a8f4e29ed3c7b0dd",
           "entry": "shaker-sort",
           "kind": "rhai",
           "package": "shaker-sort",
@@ -11807,6 +12564,20 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "bound",
+              "comparisons",
+              "direction",
+              "exchanges",
+              "from",
+              "pass",
+              "step",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -11971,6 +12742,72 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "bound": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "direction": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exchanges": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "from": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "pass": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "to": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "bound",
+                "comparisons",
+                "direction",
+                "exchanges",
+                "from",
+                "pass",
+                "step",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -11984,6 +12821,7 @@
           "n",
           "passes",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Cocktail shaker sort result",
@@ -12002,10 +12840,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f40796bb62ec4cc44cddf3a0e68f217396c176984c865e883adf5f3f09ecf005",
+        "contract_digest": "sha256:99888f36062d9a9376b120c11de195a849bd58da0f85c955413124d5f13a550a",
         "origin": {
           "check": true,
-          "digest": "sha256:2ca17f67e48699b502026f405044b90564f08a283dad7151b41afa05a88775f0",
+          "digest": "sha256:9d9b2b6bf19b5c3fffb8abc9e351b12ff111c52a8ff28b7be771fe7d2cac128f",
           "entry": "shellsort-knuth",
           "kind": "rhai",
           "package": "shellsort-knuth",
@@ -12051,6 +12889,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "gap",
+              "shifts",
+              "step",
+              "writes"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -12218,6 +13067,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "gap": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "shifts": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "writes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "gap",
+                "shifts",
+                "step",
+                "writes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -12231,6 +13125,7 @@
           "n",
           "shifts",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Shellsort, 3h + 1 increments result",
@@ -12249,10 +13144,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:7189c9814839f16ec512a6fe03c9d9816b958512b1347b918bb6f638b0c93b58",
+        "contract_digest": "sha256:174c5bc35634d09adfd0743ea20d8a3827e24a1f3e786eb27b8674319b48a3dd",
         "origin": {
           "check": true,
-          "digest": "sha256:810381efa62fdba22bb5df7a5200b65b758d50e59d5539213001b86118f96041",
+          "digest": "sha256:f993388104072802fcb293557ae898230e74b65357d4c32b94fbfa4a6a7bcf55",
           "entry": "shellsort-sedgewick",
           "kind": "rhai",
           "package": "shellsort-sedgewick",
@@ -12298,6 +13193,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "gap",
+              "shifts",
+              "step",
+              "writes"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -12465,6 +13371,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "gap": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "shifts": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "writes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "gap",
+                "shifts",
+                "step",
+                "writes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -12478,6 +13429,7 @@
           "n",
           "shifts",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Shellsort, Sedgewick increments result",
@@ -12985,6 +13937,308 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:c0651de839fde8e002f7ee92c6f7676083cf650bffa9850e2f76ddcb1e573b18",
+        "origin": {
+          "check": true,
+          "digest": "sha256:ab4efebf8b31996f7af2ae33f9394bddcf90a22b34fabd912eaf519da42cc625",
+          "entry": "stooge-sort",
+          "kind": "rhai",
+          "package": "stooge-sort",
+          "path": "algorithms/stooge-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              9,
+              3,
+              7,
+              1,
+              8,
+              2,
+              6,
+              4,
+              5,
+              0
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 32,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "max_depth",
+              "n",
+              "swaps",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "call_no",
+              "depth",
+              "hi",
+              "high",
+              "lo",
+              "low"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              9,
+              3,
+              7,
+              1,
+              8,
+              2,
+              6,
+              4,
+              5,
+              0
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.stooge-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 32,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Stooge sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_depth": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sorted": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "call_no": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "depth": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "hi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "high": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lo": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "low": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "call_no",
+                "depth",
+                "hi",
+                "high",
+                "lo",
+                "low"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "swaps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "writes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "comparisons",
+          "max_depth",
+          "n",
+          "sorted",
+          "steps",
+          "swaps",
+          "writes"
+        ],
+        "title": "Stooge sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys in place by stooge sort: exchange the first and last keys of the range if they are out of order; then, for three or more keys, sort the first two thirds, the last two thirds and the first two thirds again, the thirds rounded down.",
+      "title": "Stooge sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:aec99f1edf60fc43b5e8a4a7888320195d17ea226b6af75ed0656a047411830d",
         "origin": {
           "check": true,
@@ -13419,10 +14673,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:0c56a0d5501564d3d8fe95de34cce07e54bac9dece6379f82a4d4d8fa240ee10",
+        "contract_digest": "sha256:8968ce46d0496464032328064ef3936472b9467e9d67c1639321e9708d663252",
         "origin": {
           "check": true,
-          "digest": "sha256:c89695552b9a43f2376d5a45dc84d71583e917ba33a822326c33b5a2d1b210a3",
+          "digest": "sha256:a4c21d03a0aa5831a1bb70f2d856867bcf23675c9206e10d3dde1130d0a885d0",
           "entry": "two-way-insertion-sort",
           "kind": "rhai",
           "package": "two-way-insertion-sort",
@@ -13466,6 +14720,18 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "key",
+              "shifted",
+              "side",
+              "slot",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -13636,6 +14902,58 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "shifted": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "side": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "slot": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "key",
+                "shifted",
+                "side",
+                "slot",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -13650,6 +14968,7 @@
           "n",
           "right_shifts",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Two-way insertion sort result",

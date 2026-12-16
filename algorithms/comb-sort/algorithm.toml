@@ -1,0 +1,90 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "comb-sort"
+title = "Comb sort"
+status = "live"
+engine = "array"
+taxonomy = "sorting/elementary"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["comparisons", "exchanges", "n", "passes", "writes"]
+
+[[flow.outputs]]
+id = "gaps"
+label = "Gaps"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.comb-sort"
+tool = "algoglyph_comb-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/comb-sort/algorithm.rhai"
+digest = "sha256:1d35320f62208f533704068ca00987fc72b533153c5e6fff1d3fb3f91bcc6b07"
+contract_digest = "sha256:b781cd5e52aac0cf117ba489f3e9628b484c311c023b2e7a72e61cba0280663b"
+check = true
+
+[[capability.params]]
+default = [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 512
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["comparisons", "exchanges", "n", "passes", "writes"]
+kind = "readouts"
+
+[[capability.views]]
+key = "gaps"
+kind = "chart"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "exchanges", "gap", "step"]
+key = "steps"
+kind = "table"

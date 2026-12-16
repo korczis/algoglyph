@@ -1,0 +1,79 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "two-way-insertion-sort"
+title = "Two-way insertion sort"
+status = "live"
+engine = "array"
+taxonomy = "sorting/elementary"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["aux_writes", "comparisons", "left_shifts", "n", "right_shifts", "writes"]
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.two-way-insertion-sort"
+tool = "algoglyph_two-way-insertion-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/two-way-insertion-sort/algorithm.rhai"
+digest = "sha256:a4c21d03a0aa5831a1bb70f2d856867bcf23675c9206e10d3dde1130d0a885d0"
+contract_digest = "sha256:8968ce46d0496464032328064ef3936472b9467e9d67c1639321e9708d663252"
+check = true
+
+[[capability.params]]
+default = [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 256
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["aux_writes", "comparisons", "left_shifts", "n", "right_shifts", "writes"]
+kind = "readouts"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "key", "shifted", "side", "slot", "step"]
+key = "steps"
+kind = "table"

@@ -11,6 +11,78 @@ tags:
   - primes
   - sieve
 complexity: "Θ(N log log N) crossings"
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: introductory
+  objectives:
+  - 'Read Primes found and Crossings at N = 200: 46 primes and 232 crossings, more than the 153 composites, because a composite is crossed once by each prime factor whose square it reaches.'
+  - 'Explain why each prime p starts crossing at p², and why the sieve can stop once p² passes N.'
+  - 'Count the crossings of one prime as ⌊N/p⌋ − p + 1 and add them up over the primes up to √N.'
+  misconceptions:
+  - 'The sieve crosses every composite exactly once; a composite with several small prime factors is crossed once by each of them, which is the repeated work a linear sieve avoids.'
+  exercises:
+  - id: count-the-crossings
+    prompt: Before you run it, list the primes up to √100 and count the multiples each one crosses from its square to 100; then run it and read every crossing row against your counts.
+    input: { n: 100 }
+  - id: start-at-twice-p
+    prompt: Start each prime's crossing at 2p instead of p². The primes do not change; run it and read which counts the independent oracle refuses, and why the package's own check does not notice.
+    input: { n: 100 }
+    mutations:
+    - { find: 'let m = p * p;', replace: 'let m = 2 * p;' }
+    violates: [sieve-crossings-closed-form, sieve-crossing-rows]
+  - id: stop-before-n
+    prompt: Stop each prime's crossing one short, before it reaches n itself. Run it on n = 100 and read which number survives as a false prime.
+    input: { n: 100 }
+    mutations:
+    - { find: 'while m <= n {', replace: 'while m < n {' }
+    violates: [sieve-primes-by-trial-division, sieve-count-is-pi, sieve-pi-table, sieve-crossings-closed-form]
+  - id: count-one-as-prime
+    prompt: Let the running count of primes take 1 in as well. The list of primes is right; run it and read which table the oracle refuses.
+    input: { n: 30 }
+    mutations:
+    - { find: 'if x >= 2 && !composite[x] {', replace: 'if x >= 1 && !composite[x] {' }
+    violates: [sieve-pi-table]
+  - id: check-lies
+    prompt: Start the sieve at 3, so 2 never crosses anything, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { n: 100 }
+    mutations:
+    - { find: 'for p in 2..=n {', replace: 'for p in 3..=n {' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sieve-primes-by-trial-division, sieve-count-is-pi, sieve-pi-table]
+interaction: The slider sets N, the last number laid out; each prime still standing crosses out its multiples from its square on, the crossings and the primes found are counted live, and the survivors are filled in when the crossing ends.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: sieve-n-in-range, statement: 'n is an integer from 2 to 200000, the package''s declared bounds.' }
+  oracle: sieve-reference
+  properties:
+  - sieve-primes-by-trial-division
+  - sieve-count-is-pi
+  - sieve-pi-table
+  - sieve-crossings-closed-form
+  - sieve-crossing-rows
+  trace:
+    path: by_prime
+    adapter: sieve-crossings
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of the sieve, which takes the first number left as a prime and strikes out its multiples, lists exactly the primes up to n by trial division, in strictly ascending order, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its crossings from p², their count or the table pi.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.Sieve
+      title: Sieve of Eratosthenes, the reference cases stated to Lean
+      statement: (primesUpTo {n}).length = {count}
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'let m = p * p;', replace: 'let m = 2 * p;' }
+    editViolates: sieve-crossings-closed-form
+    editLabel: the crossings from p²
+    stepWord: Prime
+    lieViolates: [sieve-primes-by-trial-division, sieve-count-is-pi]
 claims:
   - id: primes-found-pi-200
     statement: >-

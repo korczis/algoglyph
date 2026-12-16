@@ -60,7 +60,6 @@ sphere-tracing: no Rhai or Rust kernel: plate-only renderer (TypeScript, draws t
 spinning-bodies: no Rhai or Rust kernel: plate-only simulation (TypeScript)
 stable-fluids: no Rhai or Rust kernel: plate-only simulation (TypeScript)
 stern-gerlach-analyzers: no Rhai or Rust kernel: plate-only simulation (TypeScript)
-stooge-sort: its Rust sorting kernel (crates/algoglyph-kernels) drives the plate but is no registry capability; ADR 0034 moves it into the folder
 superconductivity: no Rhai or Rust kernel: plate-only simulation (TypeScript)
 symmetry-mirror: no Rhai or Rust kernel: plate-only simulation (TypeScript)
 thermo-diagrams: no Rhai or Rust kernel: plate-only simulation (TypeScript)

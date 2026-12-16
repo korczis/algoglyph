@@ -8,6 +8,9 @@
 //! exchange is two array writes. The early large gaps move small keys near the end ("turtles")
 //! forward quickly, which plain bubble sort does one place per pass. Long exchanges make the sort
 //! unstable.
+//!
+//! Each row of `steps` is one pass: its gap, its comparisons, n − gap of them, and its exchanges.
+//! The rows sum to the totals and the last is the first pass at gap 1 that exchanges nothing.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -28,6 +31,7 @@ fn run(input) {
     let comparisons = 0;
     let exchanges = 0;
     let gaps = [];
+    let steps = [];
     let gap = n;
     let sorted = false;
     while !sorted {
@@ -38,16 +42,21 @@ fn run(input) {
         sorted = gap == 1;
         gaps.push(gap);
         let last = if n > gap { n - gap } else { 0 };
+        let c = 0;
+        let x = 0;
         for i in 0..last {
-            comparisons += 1;
+            c += 1;
             if a[i] > a[i + gap] {
                 let t = a[i];
                 a[i] = a[i + gap];
                 a[i + gap] = t;
-                exchanges += 1;
+                x += 1;
                 sorted = false;
             }
         }
+        comparisons += c;
+        exchanges += x;
+        steps.push(#{ step: gaps.len(), gap: gap, comparisons: c, exchanges: x });
     }
     #{
         n: n,
@@ -57,6 +66,7 @@ fn run(input) {
         writes: 2 * exchanges,
         gaps: gaps,
         sorted: a,
+        steps: steps,
     }
 }
 

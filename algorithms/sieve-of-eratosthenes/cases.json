@@ -1,0 +1,135 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "sieve-of-eratosthenes",
+  "note": "Reference cases written apart from algorithm.rhai: each count and prime list comes from trial division, each crossing count from the closed form, the sum of floor(n/p) - p + 1 over the primes p with p squared at most n, never by sieving or by running the script; pi(10^k) agrees with the known sequence (OEIS A006880) and the counts at 200 and 600 with the entry's claims. The contract gate checks them against the oracle; the tests, the Lean case theorems and the MCP proof use them.",
+  "cases": [
+    {
+      "id": "smallest",
+      "why": "the smallest n the package takes: 2 is the only prime and no square fits",
+      "input": {
+        "n": 2
+      },
+      "expect": {
+        "count": 1,
+        "crossings": 0,
+        "primes": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "three",
+      "why": "two primes and still no square at most n: no crossing",
+      "input": {
+        "n": 3
+      },
+      "expect": {
+        "count": 2,
+        "crossings": 0,
+        "primes": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "first-square",
+      "why": "4 = 2² is the first number crossed: one crossing",
+      "input": {
+        "n": 4
+      },
+      "expect": {
+        "count": 2,
+        "crossings": 1,
+        "primes": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "ten",
+      "why": "π(10) = 4; 2 crosses 4, 6, 8, 10 and 3 crosses 9: 5 crossings",
+      "input": {
+        "n": 10
+      },
+      "expect": {
+        "count": 4,
+        "crossings": 5,
+        "primes": [
+          2,
+          3,
+          5,
+          7
+        ]
+      }
+    },
+    {
+      "id": "thirty",
+      "why": "π(30) = 10; 2, 3 and 5 cross 14 + 8 + 2 = 24 multiples",
+      "input": {
+        "n": 30
+      },
+      "expect": {
+        "count": 10,
+        "crossings": 24,
+        "primes": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29
+        ]
+      }
+    },
+    {
+      "id": "reference-request",
+      "why": "the package's own example request: π(100) = 25",
+      "input": {
+        "n": 100
+      },
+      "expect": {
+        "count": 25,
+        "crossings": 104
+      }
+    },
+    {
+      "id": "two-hundred",
+      "why": "π(200) = 46 and 99 + 64 + 36 + 22 + 8 + 3 = 232 crossings, the entry's claim",
+      "input": {
+        "n": 200
+      },
+      "expect": {
+        "count": 46,
+        "crossings": 232
+      }
+    },
+    {
+      "id": "six-hundred",
+      "why": "π(600) = 109 and 806 crossings, the entry's claim at the plate's top",
+      "input": {
+        "n": 600
+      },
+      "expect": {
+        "count": 109,
+        "crossings": 806
+      }
+    },
+    {
+      "id": "thousand",
+      "why": "π(1000) = 168",
+      "input": {
+        "n": 1000
+      },
+      "expect": {
+        "count": 168,
+        "crossings": 1411
+      }
+    }
+  ]
+}
