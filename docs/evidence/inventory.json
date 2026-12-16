@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 39,
+      "total": 40,
       "dimensions": {
         "catalogue": {
-          "real": 39,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 39,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 9,
+          "real": 10,
           "partial": 30,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 9,
+          "real": 10,
           "partial": 0,
           "missing": 30,
           "n/a": 0
         },
         "lean": {
-          "real": 20,
+          "real": 22,
           "partial": 2,
-          "missing": 17,
+          "missing": 16,
           "n/a": 0
         },
         "tests": {
-          "real": 9,
+          "real": 10,
           "partial": 30,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 9,
+          "real": 10,
           "partial": 29,
           "missing": 1,
           "n/a": 0
         },
         "doc-en": {
-          "real": 39,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 9,
+          "real": 10,
           "partial": 0,
           "missing": 30,
           "n/a": 0
         },
         "trace": {
-          "real": 9,
+          "real": 10,
           "partial": 0,
           "missing": 30,
           "n/a": 0
         },
         "visualization": {
           "real": 1,
-          "partial": 38,
+          "partial": 39,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 39,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 39,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 39,
+          "real": 40,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -107,10 +107,10 @@
       }
     },
     "legacy-live": {
-      "total": 410,
+      "total": 409,
       "dimensions": {
         "catalogue": {
-          "real": 410,
+          "real": 409,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -118,60 +118,60 @@
         "rhai": {
           "real": 0,
           "partial": 0,
-          "missing": 410,
+          "missing": 409,
           "n/a": 0
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 410
+          "n/a": 409
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 410
+          "n/a": 409
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 410
+          "n/a": 409
         },
         "tests": {
-          "real": 51,
+          "real": 50,
           "partial": 0,
           "missing": 359,
           "n/a": 0
         },
         "pedagogy": {
           "real": 0,
-          "partial": 385,
+          "partial": 384,
           "missing": 25,
           "n/a": 0
         },
         "doc-en": {
           "real": 0,
-          "partial": 410,
+          "partial": 409,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 410,
+          "missing": 409,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 410
+          "n/a": 409
         },
         "visualization": {
           "real": 43,
-          "partial": 367,
+          "partial": 366,
           "missing": 0,
           "n/a": 0
         },
@@ -179,19 +179,19 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 410
+          "n/a": 409
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 410
+          "n/a": 409
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 410
+          "n/a": 409
         }
       }
     },
@@ -382,7 +382,6 @@
     "depth-first-search",
     "diff3-merge",
     "digital-search-tree",
-    "dijkstra",
     "dispersive-waves",
     "double-hashing",
     "double-metaphone",
@@ -1510,6 +1509,68 @@
       }
     },
     {
+      "id": "dijkstra",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/shortest-paths",
+      "path": "algorithms/dijkstra",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/dijkstra/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.dijkstra (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "double-selection-sort",
       "class": "package",
       "engine": "array",
@@ -2526,7 +2587,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",

@@ -206,7 +206,10 @@ async function hear({ context, base, label, page, fail, log, readoutMs }) {
     };
   });
   await p.goto(link, { waitUntil: 'load' });
-  if (!(await p.locator('#param-signal option[value="mic"]').count())) fail(where, 'the Signal control offers no microphone');
+  // the controls render once the plate has loaded: wait for the option, never read it at load
+  const offered = await p.waitForSelector('#param-signal option[value="mic"]', { state: 'attached', timeout: readoutMs })
+    .then(() => true, () => false);
+  if (!offered) fail(where, 'the Signal control offers no microphone');
   await p.locator('#stage').scrollIntoViewIfNeeded();
   if (!(await statIs(p, 'Microphone', /^asking the browser/, readoutMs))) fail(where, `the plate did not say it is asking for the microphone (Microphone: ${await stat(p, 'Microphone')})`);
   if (!(await statIs(p, 'Microphone', /^waiting for a press or a key/, readoutMs))) fail(where, `held sound: the plate did not ask for a key (Microphone: ${await stat(p, 'Microphone')})`);

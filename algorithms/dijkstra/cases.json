@@ -1,0 +1,406 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "dijkstra",
+  "note": "Reference cases written apart from algorithm.rhai: each expectation is a hand computation, checked by the contract gate against the LP-dual potentials certificate (Bellman-Ford) and the documented strategy re-implemented in scripts/lib/mcp-certificates-core.mjs; the tests run the package on them.",
+  "cases": [
+    {
+      "id": "reference-graph",
+      "why": "the reference request (the graph algoglyph.graph.dijkstra serves by default): the cheap way A → C → D → E → B beats the direct edge of 13; one entry of B goes stale",
+      "input": {
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "cost": 13
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "cost": 2
+          },
+          {
+            "from": "A",
+            "to": "D",
+            "cost": 8
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "cost": 3
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "cost": 9
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "cost": 6
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "cost": 1
+          },
+          {
+            "from": "E",
+            "to": "B",
+            "cost": 4
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "cost": 5
+          },
+          {
+            "from": "F",
+            "to": "B",
+            "cost": 12
+          },
+          {
+            "from": "B",
+            "to": "F",
+            "cost": 11
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "cost": 7
+          },
+          {
+            "from": "G",
+            "to": "B",
+            "cost": 10
+          }
+        ],
+        "start": "A",
+        "target": "B"
+      },
+      "expect": {
+        "status": "found",
+        "cost": 10,
+        "path": [
+          "A",
+          "C",
+          "D",
+          "E",
+          "B"
+        ],
+        "expansions": 5,
+        "pushed": 10,
+        "stale_skipped": 1
+      }
+    },
+    {
+      "id": "start-is-target",
+      "why": "the start is the target: cost 0, one vertex settled, nothing relaxed",
+      "input": {
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "cost": 13
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "cost": 2
+          },
+          {
+            "from": "A",
+            "to": "D",
+            "cost": 8
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "cost": 3
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "cost": 9
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "cost": 6
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "cost": 1
+          },
+          {
+            "from": "E",
+            "to": "B",
+            "cost": 4
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "cost": 5
+          },
+          {
+            "from": "F",
+            "to": "B",
+            "cost": 12
+          },
+          {
+            "from": "B",
+            "to": "F",
+            "cost": 11
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "cost": 7
+          },
+          {
+            "from": "G",
+            "to": "B",
+            "cost": 10
+          }
+        ],
+        "start": "C",
+        "target": "C"
+      },
+      "expect": {
+        "status": "found",
+        "cost": 0,
+        "path": [
+          "C"
+        ],
+        "expansions": 1,
+        "pushed": 1,
+        "stale_skipped": 0
+      }
+    },
+    {
+      "id": "unreachable-target",
+      "why": "D has an edge out to A but none in: no path, the cost is null, never 0, and every reachable vertex is settled first",
+      "input": {
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "cost": 1
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "cost": 2
+          },
+          {
+            "from": "D",
+            "to": "A",
+            "cost": 1
+          }
+        ],
+        "start": "A",
+        "target": "D"
+      },
+      "expect": {
+        "status": "no_path",
+        "expansions": 3,
+        "pushed": 3,
+        "stale_skipped": 0
+      }
+    },
+    {
+      "id": "source-reaches-nothing",
+      "why": "the start has no edge out: the frontier empties after one settlement",
+      "input": {
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "cost": 1
+          }
+        ],
+        "start": "B",
+        "target": "A"
+      },
+      "expect": {
+        "status": "no_path",
+        "expansions": 1,
+        "pushed": 1,
+        "stale_skipped": 0
+      }
+    },
+    {
+      "id": "ties-settle-in-push-order",
+      "why": "two paths of cost 2: A and B tie at 1, A was pushed first so it settles first and the path goes through it; B → T does not improve 2, so T is pushed once",
+      "input": {
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "cost": 1
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "cost": 1
+          },
+          {
+            "from": "A",
+            "to": "T",
+            "cost": 1
+          },
+          {
+            "from": "B",
+            "to": "T",
+            "cost": 1
+          }
+        ],
+        "start": "S",
+        "target": "T"
+      },
+      "expect": {
+        "status": "found",
+        "cost": 2,
+        "path": [
+          "S",
+          "A",
+          "T"
+        ],
+        "expansions": 4,
+        "pushed": 4,
+        "stale_skipped": 0
+      }
+    },
+    {
+      "id": "zero-costs-loop-and-parallel-edges",
+      "why": "a self-loop never improves; a zero cost is allowed; of two parallel edges the cheaper one wins; quarters sum exactly",
+      "input": {
+        "edges": [
+          {
+            "from": "S",
+            "to": "S",
+            "cost": 0
+          },
+          {
+            "from": "S",
+            "to": "A",
+            "cost": 0
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "cost": 0.25
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "cost": 0.5
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "cost": 0.25
+          }
+        ],
+        "start": "S",
+        "target": "B"
+      },
+      "expect": {
+        "status": "found",
+        "cost": 0.25,
+        "path": [
+          "S",
+          "B"
+        ],
+        "expansions": 3,
+        "pushed": 4,
+        "stale_skipped": 0
+      }
+    },
+    {
+      "id": "a-stale-entry-is-skipped",
+      "why": "B is pushed at 5, then improved to 2 through C; its entry at 5 is popped after B is settled, skipped as stale, before D at 12",
+      "input": {
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "cost": 5
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "cost": 1
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "cost": 1
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "cost": 10
+          }
+        ],
+        "start": "A",
+        "target": "D"
+      },
+      "expect": {
+        "status": "found",
+        "cost": 12,
+        "path": [
+          "A",
+          "C",
+          "B",
+          "D"
+        ],
+        "expansions": 4,
+        "pushed": 5,
+        "stale_skipped": 1
+      }
+    },
+    {
+      "id": "unicode-names-and-a-cycle",
+      "why": "vertex names are any non-empty text; a cycle back to the start never improves it",
+      "input": {
+        "edges": [
+          {
+            "from": "uzel-č",
+            "to": "v1",
+            "cost": 2
+          },
+          {
+            "from": "v1",
+            "to": "uzel-č",
+            "cost": 1
+          },
+          {
+            "from": "v1",
+            "to": "cíl",
+            "cost": 3
+          },
+          {
+            "from": "uzel-č",
+            "to": "cíl",
+            "cost": 6
+          }
+        ],
+        "start": "uzel-č",
+        "target": "cíl"
+      },
+      "expect": {
+        "status": "found",
+        "cost": 5,
+        "path": [
+          "uzel-č",
+          "v1",
+          "cíl"
+        ],
+        "expansions": 3,
+        "pushed": 4,
+        "stale_skipped": 0
+      }
+    }
+  ]
+}
