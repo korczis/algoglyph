@@ -113,6 +113,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a cited work's algorithms by chapter and section | `catalogue/sources/<source-id>.yaml`: chapters and rows of section, name and the one entry that holds it; a missing algorithm is a planned entry | each entry's citation (`Ch. N, §S name`) derived from the rows; the Sources page `#/sources[/<id>?chapter=&status=]` with per-chapter live and planned counts, labs and links; `api/sources.json` and the MCP tools `algoglyph.sources.list`/`.get` from the same derivation (`crates/algoglyph-runtime/src/sources.rs`); `test/sources.test.ts`, the runtime tests, the browser gate's `sources` section (ADR 0028) |
 | a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
 | a derived section across the wings | a `facets.yaml` facet with `from:` instead of a tag (`served-tools`; a facet with neither, or both, is refused) | `served-tools`: every live entry a served MCP tool belongs to, by the link of the capability matrix's `mcp-tool` column (`scripts/lib/algorithm-tools.mjs` `entryTools`: a Rhai package's `cell.origin.path`, a Rust kernel's `catalogue`), shown as **Try it over MCP** at `#/try-mcp`, in the sidebar and on the landing page, each card linking its plate and its tool at `#/mcp?tool=<name>`; it holds the matrix's `landing` cell of every capability with a live entry; `test/facets.test.ts`, the browser gate's `facets` section (every member's plate and tool link) |
+| a live input | a select param `input` whose option the plate reads with its own listeners on its canvas (`algorithms/one-euro-filter/plate/live.ts`: the pointer polled once a frame, the arrows while the canvas has focus, every attribute put back in `dispose`); thumbnails and wall cards replay the recording | the entry's tag `live-input`; the browser gate's `live` section drives it with real pointer moves and keys and refuses any request the input makes |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
@@ -554,7 +555,16 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   in-page MCP client, devtools. A client outside the browser (Claude Code) cannot reach a service
   worker; it uses the install line ([Install channel](#install-channel)), which runs the same
   module in Node and answers the same bytes. Browser agents also get WebMCP (above).
-- **The page.** `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
+- **The connection screen.** `#/mcp` opens with the connection options
+  (`src/mcp-routes/connection.ts`, issue #57, design reference `docs/design/flow/ref-04.jpg`): one card
+  per transport the server card publishes, in its order, each with its state from its own source.
+  stdio shows this site's install line (`installCard`, a copy button that selects the line when the
+  clipboard refuses) and the install manifest's tools; streamable HTTP shows `POST <base>/mcp`,
+  the card's methods and reach, and whether the service worker answered with `tools/list`; WebMCP
+  shows whether `document.modelContext` exists and how many tools `src/webmcp` registered on it.
+  The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
+  every option against its source in Chromium with WebMCP and without it, locally and on production.
+- **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
