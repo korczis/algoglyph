@@ -2964,7 +2964,8 @@ Moving poles and zeros on the z-plane and watching the frequency response follow
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/one-euro-filter">1111 · The One Euro filter</a></b><br>
 A noisy pointer smoothed by a low-pass whose cutoff rises with its speed: steady while it rests, quick when it moves.<br>
-<sub>Filters · O(1) per sample: two first-order low-passes · filters, low-pass, smoothing, jitter, lag</sub>
+<sub>Filters · O(1) per sample: two first-order low-passes · filters, low-pass, smoothing, jitter, lag, live-input</sub>
+<br><sub>Pointer: Input picks the recording or your own pointer. Live, the picture follows the pointer (a mouse, a pen or a finger) and the filter runs on it every frame; click the picture or Tab to it, then Up and Down nudge min_cutoff and Left and Right nudge beta, and the whole trail is filtered again at the new values.</sub>
 </td>
 </tr>
 <tr>
@@ -5105,6 +5106,14 @@ mazes the Rust kernel carves, in a garden drawn by three.js with shadows and blo
 has a camera of their own in a split screen, and a rival keeps its right hand on the wall or
 walks the shortest route. The stage's `three` mode renders a scene into a 2D canvas
 (`src/core/three-view.ts`), and the browser gate wins a race by keys alone.
+
+**Your own pointer, live.** The One Euro filter (`#/p/one-euro-filter?input=pointer`) filters the
+reader's pointer, a mouse, a pen or a finger, every frame in the Rust kernel: the pointer dashed,
+the raw samples with the noise slider's seeded noise as dots, the filtered line solid, and the lag
+and jitter measured from the reader's own moves. Click the picture, then Up and Down nudge
+min_cutoff and Left and Right nudge beta; the same trail is filtered again at once. The samples
+stay in the page. The browser gate's `live` section drives every entry tagged `live-input` with
+real pointer moves and keys.
 
 **Delivery.** Every push to `main` runs `.github/workflows/pages.yml` on the self-hosted runner
 `lundra-algoglyph` (ADR 0003): the full CI (`ci.yml`), then the deploy to GitHub Pages, then
