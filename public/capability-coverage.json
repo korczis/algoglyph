@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 12,
+     "n": 13,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -187,10 +187,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/one-euro-filter/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -218,7 +220,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 12800,
+     "n": 25911,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -237,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 75,
+     "n": 76,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3518,7 +3520,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 607,
+     "n": 608,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4051,7 +4053,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 184,
+     "n": 185,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4124,7 +4126,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 321,
+     "n": 322,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -10932,7 +10934,7 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 43,
+  "ui": 42,
   "mcp": 21,
   "api": 21,
   "landing": 10,

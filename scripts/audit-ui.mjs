@@ -95,6 +95,7 @@ import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 import { auditJson } from './lib/audit-json.mjs';
+import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
@@ -107,10 +108,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,json: run those
+// --only collection,wings,planned,plates,data,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'json'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -327,6 +328,9 @@ const IDE_SAMPLE = IDE_ONLY.length ? IDE_ONLY : IDE_DERIVED;
 const experiments = live.filter((e) => e.tags.includes('experiment'));
 // the games: live plates their entry tags `game`, played with real keys and taps
 const games = live.filter((e) => e.tags.includes('game'));
+// the live inputs: live plates their entry tags `live-input`, driven by a real pointer and keys
+const liveInputs = live.filter((e) => e.tags.includes('live-input'));
+if (section('live') && !liveInputs.length) fail('live', 'no live entry is tagged live-input: the section would judge nothing');
 const planned = model.entries.filter((e) => e.status === 'planned');
 const labs = model.labs.filter((l) => l.entries.filter((id) => live.some((e) => e.id === id)).length >= 2);
 // figure pages exist only once their chapter is reviewed and their plate is live and tested
@@ -1227,6 +1231,35 @@ try {
           .find((tr) => tr.querySelector('th')?.textContent === 'R²')?.querySelector('td')?.dataset.value === b, before, { timeout: 10000 })
           .then(() => true, () => false);
         if (!back) fail(where, 'Undo did not restore the fit');
+        // every point is a 24 px target (WCAG 2.5.8, issue #91): its hit circle, not its 5-unit
+        // dot, takes the pointer, so a press beside the dot, inside the hit circle, drags the point.
+        // Left of the dot: a later point's hit circle, drawn over this one, lies to its right.
+        const targets = await p.evaluate(() => [...document.querySelectorAll('[data-flow-scatter] circle[data-i]')].map((c) => {
+          const b = c.getBoundingClientRect();
+          const dot = c.previousElementSibling?.getBoundingClientRect();
+          return { w: b.width, h: b.height, x: b.x + b.width / 2, y: b.y + b.height / 2, dot: dot ? dot.width : 0 };
+        }));
+        if (!targets.length) fail(where, 'the fit drew no scatter point');
+        const small = targets.filter((t) => t.w < 24 || t.h < 24);
+        if (small.length) fail(where, `${small.length} scatter point(s) under 24 px: ${small.map((t) => `${t.w.toFixed(1)}x${t.h.toFixed(1)}`).join(', ')}`);
+        if (targets.some((t) => t.dot >= t.w)) fail(where, 'a scatter point\'s dot is as large as its hit circle');
+        const t3 = targets[3];
+        if (t3) {
+          const off = (t3.dot / 2 + t3.w / 2) / 2;
+          const hit = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute('data-i'), [t3.x - off, t3.y]);
+          if (hit !== '3') fail(where, `a press ${off.toFixed(1)} px left of point 3's dot hits ${hit ?? 'nothing'}, not point 3`);
+          await p.mouse.move(t3.x - off, t3.y);
+          await p.mouse.down();
+          await p.mouse.move(t3.x - off, t3.y - 30, { steps: 4 });
+          await p.mouse.up();
+          const dragged = await p.waitForFunction((b) => {
+            const v = [...document.querySelectorAll('[data-flow-readout] tr')]
+              .find((tr) => tr.querySelector('th')?.textContent === 'R²')?.querySelector('td')?.dataset.value;
+            return v && v !== b;
+          }, before, { timeout: 10000 }).then(() => true, () => false);
+          if (!dragged) fail(where, 'dragging a point by its hit circle did not change the fit\'s R²');
+          await p.click('[data-flow-undo]');
+        }
         // a refused connection: a spectrum in Hz into a chart of a signal in seconds
         // A goto that changes only the hash keeps the fit's document: its settled badges and its R²
         // cell answered the waits below before the spectrum rendered (PR #37 shard 1/4, light
@@ -1545,6 +1578,10 @@ try {
         }
         await oc.close();
         if (srv.listening) srv.close();
+      }
+      // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
+      if (section('live') && theme === 'dark') {
+        await auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop });
       }
       if (section('workflow') && first) {
         await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });
