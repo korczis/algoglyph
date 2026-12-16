@@ -44,6 +44,25 @@ export function lobeSum(lobes: readonly Lobe[], lambda: number): number {
   return s;
 }
 
+/**
+ * A spectrum given at rows of wavelength (nm, ascending) and power, onto the grid: a straight line
+ * between neighbouring rows and zero outside the first and the last. A measured file and a camera
+ * frame's spectrum reach the plate through this one function.
+ */
+export function fromRows(xs: ArrayLike<number>, ps: ArrayLike<number>): Float64Array {
+  const s = new Float64Array(N);
+  let j = 0;
+  for (let i = 0; i < N; i++) {
+    const l = at(i);
+    if (l < xs[0] || l > xs[xs.length - 1]) continue;
+    while (j + 1 < xs.length - 1 && xs[j + 1] < l) j++;
+    const span = xs[j + 1] - xs[j];
+    const t = span > 0 ? (l - xs[j]) / span : 0;
+    s[i] = ps[j] + Math.min(1, Math.max(0, t)) * (ps[j + 1] - ps[j]);
+  }
+  return s;
+}
+
 /** x̄, ȳ and z̄ at one wavelength. */
 export function cmf(lambda: number): [number, number, number] {
   return [lobeSum(LOBES.x, lambda), lobeSum(LOBES.y, lambda), lobeSum(LOBES.z, lambda)];
