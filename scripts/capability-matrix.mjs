@@ -321,7 +321,7 @@ function negativeControl(m) {
 function main() {
   const m = build();
   const outs = {
-    'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), not_applicable: cfg.not_applicable ?? [], rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])), applicable: m.applicable }, null, 1)}\n`,
+    'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), not_applicable: cfg.not_applicable ?? [], rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])), applicable: m.applicable, ceilings: cfg.ceilings }, null, 1)}\n`,
     'docs/CAPABILITY-COVERAGE.md': markdown(m),
     'docs/capability-coverage.svg': svg(m),
   };
