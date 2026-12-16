@@ -1147,6 +1147,7 @@ Alpine.data('app', () => ({
         if (o) requestAnimationFrame(() => this.bring('[data-outcome]'));
       },
       data: (id) => store?.table(id) ?? null,
+      onOffer: (id, text) => this.offerData(id, text),
     });
     this.canReset = stage.canReset();
   },
@@ -1182,7 +1183,7 @@ Alpine.data('app', () => ({
         accepts: d.accepts.map((f) => f.toUpperCase()).join(' or '),
         formats: [...d.accepts.flatMap((f) => (f === 'csv' ? ['.csv', '.tsv', '.txt', 'text/csv'] : ['.json', 'application/json']))].join(','),
         selected,
-        loaded: s.table ? { rows: s.table.rows, from: s.from === 'file' ? `the file ${s.name}` : s.from === 'paste' ? 'the pasted text' : s.from === 'camera' ? s.name : 'the link', digest: s.table.digest.slice(0, 12) } : null,
+        loaded: s.table ? { rows: s.table.rows, from: s.from === 'file' ? `the file ${s.name}` : s.from === 'paste' ? 'the pasted text' : s.from === 'camera' ? s.name : s.from === 'drawing' ? 'your drawing' : 'the link', digest: s.table.digest.slice(0, 12) } : null,
         travels: !!s.table && selected && store!.carries({ [d.replaces]: optionValue(d.id) }),
         errors: s.errors.map((e) => ({ where: where(e), reason: e.reason })),
         marker: s.marker ? { rows: s.marker.rows, digest: s.marker.digest.slice(0, 12) } : null,
@@ -1249,14 +1250,34 @@ Alpine.data('app', () => ({
     if (store.set(id, parseData(s.decl, t.csv, 'csv'), 'camera', t.summary)) this.useData(id); else this.syncData();
   },
   clearData(id: string) {
+    if (this.dropData(id)) void this.mount();
+  },
+  /** Forget a declared input's table and return its select to the default; false when there is none. */
+  dropData(id: string): boolean {
     const s = store?.get(id);
-    if (!s || !plateCode) return;
+    if (!s || !plateCode) return false;
     store!.clear(id);
     const def = plateCode.params.find((d) => d.key === s.decl.replaces);
     if (def && this.params[def.key] === optionValue(id)) this.params[def.key] = def.value;
     this.syncData();
     this.writeHash();
-    void this.mount();
+    return true;
+  },
+  /**
+   * An input the reader made on the canvas (a drawn curve): validated like a pasted one, picked,
+   * shown in the data card's text for editing and written into the link. The plate runs it
+   * already, so nothing remounts; null withdraws it.
+   */
+  offerData(id: string, text: string | null) {
+    const s = store?.get(id);
+    if (!s) return;
+    if (text === null) { this.dropData(id); return; }
+    if (store!.set(id, parseData(s.decl, text, 'csv'), 'drawing')) {
+      this.params[s.decl.replaces] = optionValue(id);
+      this.pasted[id] = text;
+    }
+    this.syncData();
+    this.writeHash();
   },
   togglePause() {
     this.paused = !this.paused;
