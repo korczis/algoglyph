@@ -1,0 +1,170 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "linear-congruential"
+title = "Linear congruential generator"
+status = "live"
+engine = "numeric"
+taxonomy = "numerics/random"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["chi_square", "nu2_squared", "nu3_squared", "serial_correlation", "start", "test_modulus"]
+
+[[flow.outputs]]
+id = "normal"
+label = "Normal"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "pairvector"
+from = "pair_vector"
+label = "Pair vector"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "values"
+label = "Values"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "a"
+label = "A"
+kind = "range"
+min = 1
+max = 2147483647
+step = 1
+value = 65539
+
+[[flow.params]]
+key = "c"
+label = "C"
+kind = "range"
+min = 0
+max = 2147483647
+step = 1
+value = 0
+
+[[flow.params]]
+key = "count"
+label = "Count"
+kind = "range"
+min = 2
+max = 65536
+step = 1
+value = 4096
+
+[[flow.params]]
+key = "m"
+label = "M"
+kind = "range"
+min = 2
+max = 2147483648
+step = 1
+value = 2147483648
+
+[[flow.params]]
+key = "seed"
+label = "Seed"
+kind = "range"
+min = 0
+max = 2147483647
+step = 1
+value = 4242
+
+[capability]
+id = "algoglyph.linear-congruential"
+tool = "algoglyph_linear-congruential"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/linear-congruential/algorithm.rhai"
+digest = "sha256:86ef74d322a7543fdd7d94930e5ddf359d4baad48866028c2e3b701e4d9ddd6d"
+contract_digest = "sha256:386736262b93763981c671a9bf08860acdce99c254ae0df0b85a4fefa4aa3cb4"
+check = true
+
+[[capability.params]]
+default = 65539
+help = "the multiplier, prime to m"
+label = "A"
+max = 2147483647
+min = 1
+path = "a"
+type = "integer"
+
+[[capability.params]]
+default = 0
+help = "the increment, below m"
+label = "C"
+max = 2147483647
+min = 0
+path = "c"
+type = "integer"
+
+[[capability.params]]
+default = 4096
+help = "numbers drawn"
+label = "Count"
+max = 65536
+min = 2
+path = "count"
+type = "integer"
+
+[[capability.params]]
+default = 2147483648
+help = "the modulus, at most 2^31"
+label = "M"
+max = 2147483648
+min = 2
+path = "m"
+type = "integer"
+
+[[capability.params]]
+default = 4242
+label = "Seed"
+max = 2147483647
+min = 0
+path = "seed"
+type = "integer"
+
+[[capability.views]]
+keys = ["chi_square", "nu2_squared", "nu3_squared", "period", "serial_correlation", "start", "test_modulus"]
+kind = "readouts"
+
+[[capability.views]]
+key = "normal"
+kind = "chart"
+
+[[capability.views]]
+key = "pair_vector"
+kind = "chart"
+
+[[capability.views]]
+key = "values"
+kind = "chart"
