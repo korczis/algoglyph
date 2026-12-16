@@ -25,6 +25,66 @@ pedagogy:
   - 'Explain why building the heap bottom-up costs fewer than 2n comparisons, while each of the n − 1 removals costs up to two per level.'
   misconceptions:
   - 'Sorted input makes heapsort faster; at 512 keys Already sorted costs 7,958 comparisons, more than the 7,604 of Random permutation.'
+  exercises:
+  - id: reversed-is-a-heap
+    prompt: Before you run it, predict the construction's comparisons and exchanges on twelve keys in descending order; then run it and read the build counts and every removal row.
+    input: { keys: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] }
+  - id: sink-to-the-smaller-child
+    prompt: Break the sink so a parent moves towards its smaller child, then run it and read which properties the independent oracle names.
+    input: { keys: [19, 7, 42, 3, 25, 11, 36, 8, 30, 14, 2, 27] }
+    mutations:
+    - { find: 'if this[j - 1] < this[j] {', replace: 'if this[j - 1] > this[j] {' }
+    violates: [heap-is-max-heap, sorted-is-ascending, agrees-with-reference-sort]
+  - id: forget-the-root-exchange
+    prompt: Leave the exchange of the root with the last key out of the running total, as if only the sink's exchanges cost writes. The list is still sorted; run it and read which counts the oracle refuses.
+    input: { keys: [19, 7, 42, 3, 25, 11, 36, 8, 30, 14, 2, 27] }
+    mutations:
+    - { find: 'x += 1 + r[1];', replace: 'x += r[1];' }
+    violates: [heap-removals-replay, heap-work-matches-reference]
+  - id: check-lies
+    prompt: The same broken sink with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [19, 7, 42, 3, 25, 11, 36, 8, 30, 14, 2, 27] }
+    mutations:
+    - { find: 'if this[j - 1] < this[j] {', replace: 'if this[j - 1] > this[j] {' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [heap-is-max-heap, sorted-is-ascending, agrees-with-reference-sort]
+interaction: Choose the input shape and how many keys; the bars show the construction sinking every parent into a max-heap, then each removal exchanging the root with the last key of the heap and sinking the key that replaced it, with the comparisons and writes counted live.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: heapsort-keys-integers-512, statement: 'keys is a list of at most 512 integers, the package''s declared limit.' }
+  oracle: heapsort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - heap-is-max-heap
+  - heap-removals-replay
+  - heap-work-matches-reference
+  - heap-within-bounds
+  - heap-writes-twice-exchanges
+  trace:
+    path: steps
+    adapter: heap-removals
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of heapsort's removal phase, which takes the largest key left and places it after the rest, returns an ascending permutation of its input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its heap, its sink or its counts.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.Heapsort
+      title: Heapsort, the reference cases stated to Lean
+      statement: hsort [{keys}] = [{sorted}]
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'if this[j - 1] < this[j] {', replace: 'if this[j - 1] > this[j] {' }
+    editViolates: heap-is-max-heap
+    editLabel: the heap property
+    stepWord: Removal
+    lieViolates: [heap-is-max-heap, sorted-is-ascending]
 algorithm:
   paradigm: incremental
   properties:
