@@ -10981,10 +10981,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:d72137f014825cad5cbb5fddacbc549314387b1b45cb3485a652c9424c6c2995",
+        "contract_digest": "sha256:e916f151a826ee56e76cd89d2785ded0dbb7e93d3dbdb7d0484545f47291c068",
         "origin": {
           "check": true,
-          "digest": "sha256:af15419cac5bcc15b3fc5739bb39b9db6239448953f32770eec0a376b27010e7",
+          "digest": "sha256:74c3cc7d3647386bf6321db984a55a7f6c3e4bb39269327b68dd2102f6728e46",
           "entry": "selection-sort",
           "kind": "rhai",
           "package": "selection-sort",
@@ -11026,6 +11026,18 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "exchanged",
+              "key",
+              "min",
+              "position",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -11184,6 +11196,58 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "exchanged": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "position": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "exchanged",
+                "key",
+                "min",
+                "position",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -11196,6 +11260,7 @@
           "exchanges",
           "n",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Selection sort result",
