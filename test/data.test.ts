@@ -193,7 +193,7 @@ describe('links', () => {
 describe('network silence', () => {
   it('the data path names no network, storage or code-loading API', () => {
     const banned = /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|localStorage|sessionStorage|indexedDB|importScripts|eval)\b|import\(/;
-    for (const file of ['src/core/data.ts', 'src/core/upload.ts']) {
+    for (const file of ['src/core/data.ts', 'src/core/upload.ts', 'src/core/camera.ts', 'algorithms/colour-matching/plate/camera.ts']) {
       const code = readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
       expect(code, file).not.toMatch(banned);
     }

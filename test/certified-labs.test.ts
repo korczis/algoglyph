@@ -19,7 +19,7 @@ const { spec, capabilities, labs, evidence, live } = loadLabs();
 
 describe('the spec', () => {
   it('resolves against the served tools, and every lab is a certified tool with a live plate', () => {
-    expect(labs.map((l) => l.id)).toEqual(['dijkstra', 'topo', 'euclid']);
+    expect(labs.map((l) => l.id)).toEqual(['dijkstra', 'topo', 'euclid', 'dijkstra-package']);
     for (const l of labs) {
       expect(CERTIFIED[l.tool], l.id).toBeDefined();
       expect(live.has(l.plate), l.id).toBe(true);

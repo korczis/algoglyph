@@ -1,0 +1,83 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "window-method-fir"
+title = "Window-method FIR design"
+status = "live"
+engine = "custom"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field atten_db (number) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.dsp.fir-design"
+tool = "algoglyph_dsp_fir-design"
+contract_version = 1
+kind = "rust"
+contract_digest = "sha256:9e3986ae88e5cba03a5270d1b7242daa0a8da7ec7439f912b7dd0f859a70ab9f"
+
+[[capability.params]]
+default = 80
+help = "The stopband's attenuation, in dB, from 20 to 150."
+label = "Atten db"
+path = "atten_db"
+type = "number"
+
+[[capability.params]]
+default = 15000
+help = "Where the passband ends, in Hz: above 0 and below `stop_hz`."
+label = "Pass hz"
+path = "pass_hz"
+type = "number"
+
+[[capability.params]]
+default = 65
+help = "How many frequencies, from 0 to half the sample rate, the response is measured at, from\n2 to 1024; 64 when absent."
+label = "Points"
+min = 0
+path = "points"
+type = "integer"
+
+[[capability.params]]
+default = 400000
+help = "The sample rate, in Hz, from 1 to 1e9."
+label = "Rate hz"
+path = "rate_hz"
+type = "number"
+
+[[capability.params]]
+default = 61000
+help = "Where the stopband starts, in Hz: at most half the sample rate."
+label = "Stop hz"
+path = "stop_hz"
+type = "number"
+
+[[capability.views]]
+keys = ["beta", "capability", "contract_version", "cutoff_hz", "delay_samples", "passband_ripple_db", "taps", "worst_stopband_db"]
+kind = "readouts"
+
+[[capability.views]]
+key = "coefficients"
+kind = "chart"
+
+[[capability.views]]
+columns = ["db", "f_hz"]
+key = "response"
+kind = "table"
