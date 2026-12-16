@@ -141,7 +141,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:dd089266fc89b62636ee8923a8e5d61532cd8d901fc3feb0ee178ced9c81c41b` |
+| Kontrakt | verze 2, `sha256:b5c48845d6ff5f3a2c2f56b91ec3d092bf674f682f302bb75e4548d747dc0f61` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
