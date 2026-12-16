@@ -12438,6 +12438,308 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:c0651de839fde8e002f7ee92c6f7676083cf650bffa9850e2f76ddcb1e573b18",
+        "origin": {
+          "check": true,
+          "digest": "sha256:ab4efebf8b31996f7af2ae33f9394bddcf90a22b34fabd912eaf519da42cc625",
+          "entry": "stooge-sort",
+          "kind": "rhai",
+          "package": "stooge-sort",
+          "path": "algorithms/stooge-sort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              9,
+              3,
+              7,
+              1,
+              8,
+              2,
+              6,
+              4,
+              5,
+              0
+            ],
+            "help": "the integer keys to sort, in their input order",
+            "label": "Keys",
+            "max_items": 32,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "comparisons",
+              "max_depth",
+              "n",
+              "swaps",
+              "writes"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "sorted",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "call_no",
+              "depth",
+              "hi",
+              "high",
+              "lo",
+              "low"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "keys": [
+              9,
+              3,
+              7,
+              1,
+              8,
+              2,
+              6,
+              4,
+              5,
+              0
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.stooge-sort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "description": "the integer keys to sort, in their input order",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 32,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Stooge sort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "comparisons": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_depth": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sorted": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "call_no": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "depth": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "hi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "high": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lo": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "low": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "call_no",
+                "depth",
+                "hi",
+                "high",
+                "lo",
+                "low"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "swaps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "writes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "comparisons",
+          "max_depth",
+          "n",
+          "sorted",
+          "steps",
+          "swaps",
+          "writes"
+        ],
+        "title": "Stooge sort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Sort a list of integer keys in place by stooge sort: exchange the first and last keys of the range if they are out of order; then, for three or more keys, sort the first two thirds, the last two thirds and the first two thirds again, the thirds rounded down.",
+      "title": "Stooge sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:aec99f1edf60fc43b5e8a4a7888320195d17ea226b6af75ed0656a047411830d",
         "origin": {
           "check": true,
