@@ -3588,7 +3588,7 @@ Light through polarisers and wave plates, described by Jones vectors and matrice
 <b><a href="https://korczis.github.io/algoglyph/#/p/colour-matching">1410 · Colour Matching and Metamers</a></b><br>
 Two spectra the eye cannot tell apart. The reader builds a target from lights, boxes, a lit surface or a measured file; three primaries are mixed to match it; the plate integrates both through the CIE 1931 observer and says whether they make a metamer pair, different spectra with the same three numbers.<br>
 <sub>Optics · O(6001) per spectrum for its XYZ, O(27) for the 3×3 solve; per change, nothing per frame · colour, vision, metamer, XYZ, chromaticity, linear algebra</sub>
-<br><sub>Pointer: Build a target spectrum from two lights, two boxes, a lit surface or equal energy, or attach a measured one; place three primaries; let the plate find the weights that match the target, or set them by hand.</sub>
+<br><sub>Pointer: Build a target spectrum from two lights, two boxes, a lit surface or equal energy, attach a measured one, or take one camera frame of a surface and match its mean colour; place three primaries; let the plate find the weights that match the target, or set them by hand.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/crystal-diffraction">1411 · Crystal Diffraction</a></b><br>
