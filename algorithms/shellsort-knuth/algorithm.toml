@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
-tests = false
-benches = false
+tests = true
+benches = true
 
 [flow]
 block = true
@@ -60,8 +60,8 @@ tool = "algoglyph_shellsort-knuth"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/shellsort-knuth/algorithm.rhai"
-digest = "sha256:2ca17f67e48699b502026f405044b90564f08a283dad7151b41afa05a88775f0"
-contract_digest = "sha256:f40796bb62ec4cc44cddf3a0e68f217396c176984c865e883adf5f3f09ecf005"
+digest = "sha256:9d9b2b6bf19b5c3fffb8abc9e351b12ff111c52a8ff28b7be771fe7d2cac128f"
+contract_digest = "sha256:99888f36062d9a9376b120c11de195a849bd58da0f85c955413124d5f13a550a"
 check = true
 
 [[capability.params]]
@@ -83,3 +83,8 @@ kind = "chart"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "gap", "shifts", "step", "writes"]
+key = "steps"
+kind = "table"

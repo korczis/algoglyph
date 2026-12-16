@@ -11577,10 +11577,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f40796bb62ec4cc44cddf3a0e68f217396c176984c865e883adf5f3f09ecf005",
+        "contract_digest": "sha256:99888f36062d9a9376b120c11de195a849bd58da0f85c955413124d5f13a550a",
         "origin": {
           "check": true,
-          "digest": "sha256:2ca17f67e48699b502026f405044b90564f08a283dad7151b41afa05a88775f0",
+          "digest": "sha256:9d9b2b6bf19b5c3fffb8abc9e351b12ff111c52a8ff28b7be771fe7d2cac128f",
           "entry": "shellsort-knuth",
           "kind": "rhai",
           "package": "shellsort-knuth",
@@ -11626,6 +11626,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "gap",
+              "shifts",
+              "step",
+              "writes"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -11793,6 +11804,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "gap": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "shifts": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "writes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "gap",
+                "shifts",
+                "step",
+                "writes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -11806,6 +11862,7 @@
           "n",
           "shifts",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Shellsort, 3h + 1 increments result",
