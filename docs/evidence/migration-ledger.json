@@ -910,14 +910,8 @@
     },
     {
       "id": "quicksort",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "rabin-karp",
