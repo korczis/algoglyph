@@ -69,10 +69,11 @@ browser:
   min_target_px: 24            # WCAG 2.2 SC 2.5.8; also checked by axe target-size
   settle_ms: 2500              # the page is left alone this long before motion is watched
   watch_ms: 4000               # and watched this long: nothing outside a canvas may change
-  # Routes judged at once, each in a page of its own: a route spends most of its time in the two
-  # waits above, so they overlap. One at a time, the pass took 2.5-7.7 s a route (2818 routes, four
-  # passes, about 11 h of a hosted runner; run 49513347253) and no browser gate part finished.
-  workers: 4
+  # Routes judged at once, each in a page of its own, so the settle and watch waits overlap. One at
+  # a time a route took 2.5-7.7 s (run 49513347253); four at a time on a hosted runner, beside a
+  # busy page, the same routes took 15-80 s and a part's pass 444-2754 s (run 49732536804), about
+  # 1.3 times the throughput of one: the runner's CPU, not the waits, bounds the pass. Two.
+  workers: 2
   route_timeout_ms: 180000     # one route's whole judgement (load, settle, watch, axe); past it, a finding
   # attributes whose change is a picture arriving, not content moving
   quiet_attributes: [src, srcset, data-loaded, data-thumb-state, width, height]

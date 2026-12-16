@@ -64,7 +64,8 @@
 // built from, never from a list kept here.
 //
 //   node scripts/audit-ui.mjs [--dist dist | --url <site>] [--screenshots <dir>] [--previews <dir>]
-//                             [--only data,plates,...] [--shard k/n] [--ide-sample id,id]
+//                             [--only data,plates,... | --skip doctrine,...] [--shard k/n]
+//                             [--ide-sample id,id]
 //
 // --url judges a deployed site instead of --dist (e.g. --url https://korczis.github.io/algoglyph/
 // --only flow after a deploy); the offline section needs --dist, since it stops its own server.
@@ -116,14 +117,20 @@ const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
 // --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
-// sections alone (each still in both themes and both widths). The default runs every section; CI and
-// verify never pass it.
+// sections alone (each still in both themes and both widths). The default runs every section; verify
+// never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
 const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
-for (const s of ONLY) {
-  if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
+// --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
+// parts of its own, so the browser job skips it; together the two judge what one run judges.
+const SKIP = opt('--skip', '').split(',').filter(Boolean);
+for (const [flag, list] of [['--only', ONLY], ['--skip', SKIP]]) {
+  for (const s of list) {
+    if (!SECTIONS.includes(s)) { console.error(`audit-ui: ${flag} ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
+  }
 }
-const section = (s) => ONLY.length === 0 || ONLY.includes(s);
+if (ONLY.length && SKIP.length) { console.error('audit-ui: --only and --skip together: pass one'); process.exit(2); }
+const section = (s) => (ONLY.length === 0 || ONLY.includes(s)) && !SKIP.includes(s);
 // --shard k/n: the k-th of n parts, so CI can run the gate as n jobs side by side. Plates, wings,
 // data pages, labs and the doctrine pass's routes are dealt round-robin (each part gets every n-th),
 // the wing pages by their cards (the thumbnails each proves), heaviest first to the lightest part.
@@ -1682,11 +1689,21 @@ try {
         await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
       }
       lap(label, 'doctrine');
+      // No section from here on uses the pass's page, which still holds whatever the sections above
+      // left open (a running plate, the workflow): closed, it stops taking the CPU the doctrine
+      // routes and the sections below need (run 49732536804: the same 353 routes took 444-2754 s a
+      // pass, routes of 7.7 s alone took 15-80 s).
+      await p.close();
       // the doctrine section (rule project.doctrine-gate): every route the site's links reach, judged
       // for motion, 3D, target size, labels, dead links and axe; a planted page proves it refuses
       if (section('doctrine')) {
         if (first) await doctrineControl(context, fail);
-        doctrineRoutes ??= await deriveRoutes(await page(context, `${label} derive`), base, model);
+        if (!doctrineRoutes) {
+          const d = await page(context, `${label} derive`);
+          doctrineRoutes = await deriveRoutes(d, base, model);
+          // left open, it sat on the last route it read for the rest of the run
+          await d.close();
+        }
         await auditDoctrine({ context, base, label, page, fail, axe, log, routes: doctrineRoutes, share });
       }
       lap(label, 'certified');
