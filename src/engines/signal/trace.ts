@@ -4,7 +4,6 @@
 // butterfly or frame a kernel performs goes through a Meter, so the counts the plate shows are
 // the counts of the run itself. Nothing here draws.
 import type { DataTable } from '../../core/data';
-import type { Live } from './microphone';
 import type { Chart, ParamDef, Params, Stat } from '../../core/plate';
 import { count } from '../../core/format';
 
@@ -138,6 +137,14 @@ export interface View {
  * recorded in one piece.
  */
 export type Run = Iterable<View | null>;
+
+/** A kernel's live input (the microphone, ./microphone.ts): what `run` reads while `listens` holds. */
+export interface Live {
+  /** The newest n samples and their rate, or null while there are none (asking, refused, off). */
+  take(n: number): { x: Float64Array; fs: number } | null;
+  /** What the input is doing now, for a readout. */
+  status(): string;
+}
 
 export interface SignalKernel {
   /** Parameters of this kernel; the engine re-runs it when any of them changes. */

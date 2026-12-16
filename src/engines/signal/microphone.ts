@@ -11,13 +11,9 @@ export const TARGET_RATE = 8000;
 /** Samples the analyser keeps: the most a kernel can ask for, times the averaging factor. */
 const WINDOW = 4096;
 
-/** What a kernel reads of a live input. */
-export interface Live {
-  /** The newest n samples and their rate, or null while there are none (asking, refused, off). */
-  take(n: number): { x: Float64Array; fs: number } | null;
-  /** What the input is doing now, for a readout. */
-  status(): string;
-}
+import type { Live } from './trace';
+
+export type { Live };
 
 export type MicPhase = 'off' | 'asking' | 'waiting' | 'live' | 'refused' | 'absent';
 
