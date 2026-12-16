@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 164,
+     "n": 163,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 72,
+     "n": 88,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 76,
+     "n": 83,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 67,
+     "n": 82,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1169,7 +1169,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 10,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1186,10 +1186,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/counting-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -1217,7 +1219,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5465,
+     "n": 5460,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2018,11 +2020,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/knuth-morris-pratt/README.md"
+      "algorithms/knuth-morris-pratt/README.md",
+      "algorithms/knuth-morris-pratt/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2034,10 +2037,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/knuth-morris-pratt/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2065,7 +2070,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5455,
+     "n": 5450,
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
@@ -2170,11 +2175,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/longest-common-subsequence/README.md"
+      "algorithms/longest-common-subsequence/README.md",
+      "algorithms/longest-common-subsequence/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2186,10 +2192,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/longest-common-subsequence/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2217,7 +2225,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5822,
+     "n": 5817,
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
@@ -2246,11 +2254,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/n-queens/README.md"
+      "algorithms/n-queens/README.md",
+      "algorithms/n-queens/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2262,10 +2271,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/n-queens/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2293,7 +2304,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5946,
+     "n": 5941,
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
@@ -2630,11 +2641,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/rabin-karp/README.md"
+      "algorithms/rabin-karp/README.md",
+      "algorithms/rabin-karp/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2646,10 +2658,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/rabin-karp/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2677,7 +2691,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 7114,
+     "n": 7109,
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
@@ -3008,11 +3022,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/sieve-of-eratosthenes/README.md"
+      "algorithms/sieve-of-eratosthenes/README.md",
+      "algorithms/sieve-of-eratosthenes/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -3024,10 +3039,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/sieve-of-eratosthenes/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -3055,7 +3072,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 3632,
+     "n": 3627,
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
@@ -3132,6 +3149,85 @@
     "perf": {
      "ok": true,
      "n": 10148,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.stooge-sort",
+   "kind": "capability",
+   "title": "Stooge sort",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "test/esoteric-claims.test.ts",
+      "test/esoteric-settle.test.ts",
+      "test/sorting-bounds-esoteric.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/stooge-sort/README.md",
+      "algorithms/stooge-sort/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/stooge-sort/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/stooge-sort/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8806,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3303,7 +3399,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 164,
+     "n": 166,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3313,7 +3409,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 37,
+     "n": 44,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3386,7 +3482,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 21,
+     "n": 35,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3449,7 +3545,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 141,
+     "n": 148,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3459,7 +3555,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 47,
+     "n": 54,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3522,7 +3618,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 611,
+     "n": 612,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3532,7 +3628,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 126,
+     "n": 147,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4055,7 +4151,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 187,
+     "n": 194,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4065,7 +4161,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 62,
+     "n": 78,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4138,7 +4234,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 87,
+     "n": 102,
      "d": 1,
      "evidence": [
       "README.md",
@@ -10201,13 +10297,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/stooge-sort/algorithm.rhai"
      ],
-     "note": "its Rust sorting kernel (crates/algoglyph-kernels) drives the plate but is no registry capability; ADR 0034 moves it into the folder"
+     "note": "algoglyph.stooge-sort"
     }
    }
   },
@@ -10936,22 +11032,22 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 41,
+  "ui": 35,
   "mcp": 21,
   "api": 21,
   "landing": 10,
   "perf": 9,
-  "mcp-tool": 69
+  "mcp-tool": 68
  },
  "applicable": {
-  "tests": 75,
-  "docs": 75,
-  "route": 75,
-  "ui": 75,
-  "mcp": 75,
-  "api": 75,
-  "landing": 75,
-  "perf": 75,
+  "tests": 76,
+  "docs": 76,
+  "route": 76,
+  "ui": 76,
+  "mcp": 76,
+  "api": 76,
+  "landing": 76,
+  "perf": 76,
   "mcp-tool": 111
  },
  "ceilings": {
@@ -10968,7 +11064,7 @@
    "reason": "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate"
   },
   "ui": {
-   "max": 42,
+   "max": 35,
    "reason": "live entries declare no `interaction`: the owner asks every plate to say how it is driven"
   },
   "mcp": {
@@ -10988,7 +11084,7 @@
    "reason": "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate, and graph Dijkstra names no entry in its catalogue (its plate is linked only by a similar name, which the facet never reads)"
   },
   "mcp-tool": {
-   "max": 69,
+   "max": 68,
    "reason": "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel; batch 1 of the folder migration adds ten existing algorithms as rows, 59 to 69, whose gap was there before the move and only now is measured); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)"
   }
  }
