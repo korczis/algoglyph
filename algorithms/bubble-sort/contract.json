@@ -1,0 +1,239 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "bubble-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "bubble-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "bubble-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "bubble-exchanges-are-inversions",
+        "bubble-writes-are-two-per-exchange",
+        "bubble-passes-from-inversion-table",
+        "bubble-comparisons-shrink-per-pass",
+        "bubble-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "bubble-passes"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of bubble sort, passes that carry the largest key to the end until one exchanges nothing, returns an ascending permutation of its input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its comparison, exchange, pass and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "BubbleSort",
+          "title": "Bubble sort, the reference cases stated to Lean",
+          "statement": "bubbleSort [{keys}] = [{sorted}]",
+          "proof": "by apply bubbleSort_eq <;> decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[j + 1] = t;",
+          "replace": "a[j + 1] = a[j];"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Pass",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Count n − 1 comparisons and no writes on Already sorted, where the first pass makes no exchange and the run stops.",
+        "Read the Array writes as twice the inversions of the input: each exchange of neighbours removes exactly one.",
+        "Watch a small key near the right end, a turtle, move only one place per pass."
+      ],
+      "misconceptions": [
+        "The early exit makes bubble sort competitive; it helps only on nearly sorted input, and elsewhere insertion sort is faster."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-passes",
+          "prompt": "Before you run it, count for every key how many larger keys stand before it; predict the passes as one more than the largest count, and the exchanges as their sum. Then run it and read every row of the trace.",
+          "input": {
+            "keys": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              1
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[j + 1] = t;",
+              "replace": "a[j + 1] = a[j];"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "exchange-equal-keys",
+          "prompt": "Make each pass exchange equal neighbours too. The output is still sorted; run it on keys with repeats and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              3,
+              1,
+              3,
+              2,
+              1,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if a[j + 1] < a[j] {",
+              "replace": "if a[j + 1] <= a[j] {"
+            }
+          ],
+          "violates": [
+            "bubble-exchanges-are-inversions",
+            "bubble-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken variant with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[j + 1] = t;",
+              "replace": "a[j + 1] = a[j];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n²/2 compares worst case"
+  },
+  "declarations_digest": "sha256:75ceb7f865badb119ac851004142e6404e67fd29bedfcb1a94e5bf675a62876d",
+  "sources": {
+    "entry": "sha256:2698b0cda9cca91130d2d45ecb4867d4a907541e4f007a3006f5ad19026e3a0b",
+    "rhai": "sha256:5adb16141ea441e2fd42e0c3304a8cf3cf19823520be592cd074cc3fb0a13406",
+    "cases": "sha256:dc158a7034025256e8f8df570f3597fa4b62e7b49b56b28ab87e9926b42b485d",
+    "readme": "sha256:2698b0cda9cca91130d2d45ecb4867d4a907541e4f007a3006f5ad19026e3a0b",
+    "lean": "sha256:fe966c789b67a2f282ea8e60bcee2395808c7a25e9bc0a1466abd5ad23f334b5"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:8578c82eaf691e57ea8b3ea2ef89e6fdaa6db711fedf25de6fcf06c2f5c8d48f"
+    }
+  },
+  "registry": {
+    "validators": [
+      "bubble-keys-are-integers-256"
+    ],
+    "oracle": "bubble-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "bubble-exchanges-are-inversions",
+      "bubble-writes-are-two-per-exchange",
+      "bubble-passes-from-inversion-table",
+      "bubble-comparisons-shrink-per-pass",
+      "bubble-rows-consistent"
+    ],
+    "adapter": "bubble-passes"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/bubble-sort/algorithm.lean",
+      "digest": "sha256:fe966c789b67a2f282ea8e60bcee2395808c7a25e9bc0a1466abd5ad23f334b5",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:75ceb7f865badb119ac851004142e6404e67fd29bedfcb1a94e5bf675a62876d"
+    }
+  ],
+  "digest": "sha256:f8da27137030e0b5851114b6d222712430e0fb13fb3b80cb8905766a9ec5aaa4"
+}
