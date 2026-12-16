@@ -152,7 +152,78 @@ async function serve(o: Offline, s: Strategy, req: Request): Promise<Response> {
   return res;
 }
 
-/** Registers the worker for the site's base (Vite's `base`); production builds only call it. */
+/** The message a page posts to a waiting worker of its own build: take over now (src/sw.ts). */
+export const SKIP_WAITING = 'skip-waiting';
+
+/** The part of a registration the page reads at start (a test passes a stand-in). */
+export interface Registration {
+  readonly waiting: Pick<ServiceWorker, 'postMessage'> | null;
+  readonly installing: Pick<ServiceWorker, 'postMessage' | 'state' | 'addEventListener'> | null;
+  update(): Promise<unknown>;
+}
+
+/** The part of the page's worker container adoptUpdate reads (a test passes a stand-in). */
+export type Container = Pick<ServiceWorkerContainer, 'controller' | 'addEventListener'>;
+
+/**
+ * At page start, a worker that is waiting or installing is the build this page was just loaded
+ * from (the documents and scripts come from the network), so it is told to take over now rather
+ * than when the last tab of the old build closes (issue #108): its activation prunes the old
+ * build's cache and claims every open page, and the MCP route is answered by this build's lab.
+ * The update check this load starts is awaited first, so a new worker the check finds counts.
+ * Only here: a worker found later in the session (`updatefound`) is a build newer than the page,
+ * and it keeps waiting, so a running page never loses its own build's cache under it.
+ * A page the old build's worker controlled reloads once the new worker takes over, so nothing it
+ * showed meanwhile (an MCP answer of the old lab, or its failure) outlives the switch.
+ */
+export async function adoptUpdate(
+  reg: Registration,
+  container?: Container,
+  reload: () => void = () => globalThis.location.reload(),
+): Promise<void> {
+  const controlled = Boolean(container?.controller);
+  await reg.update().catch(() => undefined);
+  const waiting = reg.waiting;
+  const next = reg.installing;
+  if (!waiting && !next) return;
+  if (controlled) container?.addEventListener('controllerchange', () => reload(), { once: true });
+  if (waiting) waiting.postMessage(SKIP_WAITING);
+  next?.addEventListener('statechange', () => {
+    if (next.state === 'installed') next.postMessage(SKIP_WAITING);
+  });
+}
+
+/** When the page last reloaded for a chunk it could not load (sessionStorage, per tab). */
+export const STALE_CHUNK_KEY = 'algoglyph-stale-chunk-reload';
+/** A second lost chunk within this long of the reload is an error, not another reload. */
+export const STALE_CHUNK_GUARD_MS = 60_000;
+
+/**
+ * A tab of an older build asks for a lazily loaded chunk that is gone: the new build's worker
+ * pruned the old cache and the server serves the new build only. Vite reports it as
+ * `vite:preloadError`; the tab reloads once into the new build. A second failure within
+ * STALE_CHUNK_GUARD_MS (the chunk is missing from the new build too) is left to surface as the
+ * error it is, so a broken build never reloads in a loop; without sessionStorage nothing reloads.
+ */
+export function reloadOnStaleChunk(
+  win: Pick<Window, 'addEventListener' | 'location' | 'sessionStorage'> = window,
+  now: () => number = Date.now,
+): void {
+  // without sessionStorage (it throws) the listener throws before preventDefault: no reload,
+  // and Vite rethrows the chunk's error
+  win.addEventListener('vite:preloadError', (e: Event) => {
+    const last = Number(win.sessionStorage.getItem(STALE_CHUNK_KEY)) || 0;
+    if (now() - last < STALE_CHUNK_GUARD_MS) return;
+    win.sessionStorage.setItem(STALE_CHUNK_KEY, String(now()));
+    e.preventDefault();
+    win.location.reload();
+  });
+}
+
+/**
+ * Registers the worker for the site's base (Vite's `base`); production builds only call it. Then
+ * adopts a new build's worker found at page start (adoptUpdate).
+ */
 export function registerOffline(
   nav: Pick<Navigator, 'serviceWorker'> | undefined = globalThis.navigator,
   base: string = import.meta.env.BASE_URL,
@@ -161,7 +232,11 @@ export function registerOffline(
   if (!nav || !('serviceWorker' in nav) || !nav.serviceWorker) return Promise.resolve(false);
   const scope = new URL(base, href);
   return nav.serviceWorker.register(new URL(SW_FILE, scope).href, { scope: scope.href }).then(
-    () => true,
+    async (reg: ServiceWorkerRegistration | undefined) => {
+      // a browser that blocks workers (an automation context) resolves with no registration
+      if (reg) await adoptUpdate(reg, nav.serviceWorker).catch(() => undefined);
+      return true;
+    },
     (err: unknown) => {
       console.warn(`offline: no service worker (${String(err)}); the site needs the network`);
       return false;
