@@ -684,10 +684,15 @@ and its sources, and every link and badge on the way is derived when the site is
 - **Rendered Markdown.** `src/ide/markdown.ts` (marked): code blocks highlighted by the same
   grammars, headings with anchors into the IDE's link, raw HTML shown as text, relative links to
   GitHub, and every plate, tool, capability id, ADR and rule a document names linked
-  (`nameIndex`, `linker`).
+  (`nameIndex`, `linker`). A Mermaid fence is a diagram (`diagramHtml`), drawn by Mermaid in
+  `src/ide/diagrams.ts` (imported only when a document has one, `securityLevel: 'strict'`, in
+  the page's theme); the docs show the plate's relations as a derived figure (`relationsDiagram`)
+  whose nodes link to the related plates.
 - **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
-  and runs against production with `--url`.
+  and runs against production with `--url`. Each document it opens is judged by
+  `scripts/lib/audit-docs.mjs` (no raw Markdown, every diagram drawn, every plate, ADR and rule
+  named linked), whose negative control refuses a planted page for each check.
 
 ### Proofs
 
@@ -1053,6 +1058,10 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   written it, derives the precache list (every file but `sw.js`, source maps and dot files; a
   build without `index.html` is refused) and builds `dist/sw.js` with the list and the revision
   inlined. Nothing is typed by hand; a new plate or chunk is cached because it is in `dist/`.
+  The `LAZY` folders are cached when first read instead: the plates' `sources/` and Mermaid's
+  chunks, which `scripts/lib/vite-diagrams.mjs` writes under `assets/diagrams/` (every chunk made
+  only of Mermaid's dependency closure, resolved from the installed tree; a package the site
+  itself depends on is refused, since its chunks must stay precached).
 - **One cache per build.** The cache is `algoglyph-offline-<revision>`, the commit
   `revision.txt` names. Install fetches every listed file past the HTTP cache; activation
   deletes every other `algoglyph-offline-*` cache and claims the open pages.

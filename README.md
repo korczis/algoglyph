@@ -4980,7 +4980,9 @@ frames.
 **Every plate shows its code and docs.** A live plate's page carries a bar derived by the build
 (ADR 0019, rule `project.plate-code-and-docs`, [Code and docs](docs/ARCHITECTURE.md#code-and-docs)):
 a link to each MCP tool that computes the plate, or the plain statement "Not callable via MCP
-yet"; its docs, rendered; and `#/ide/<plate>`, an IDE over the plate's real sources (its module,
+yet"; its docs, rendered, their Mermaid diagrams drawn (the plate's relations among them, each
+related plate a link) and every plate, ADR and rule they name linked; and `#/ide/<plate>`, an IDE
+over the plate's real sources (its module,
 what it imports, its engine, the Rust behind its wasm, the module's exports read from its bytes,
 its Rhai package and its README), each file badged hand-written, derived, generic, WASM, dynamic
 or Lean 4 ("no proof yet") by the derivation, never by hand. A Rhai package is editable there

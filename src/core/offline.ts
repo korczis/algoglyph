@@ -11,10 +11,12 @@ export const CACHE_PREFIX = 'algoglyph-offline-';
 export const FALLBACK = 'index.html';
 /**
  * Folders the worker caches when they are first read, not when it installs: the sources of every
- * plate (ADR 0019, scripts/lib/vite-sources.mjs) are megabytes that only the IDE reads, so a
- * visit pays for the files it opens and a file once opened works offline (cache-first).
+ * plate (ADR 0019, scripts/lib/vite-sources.mjs) are megabytes that only the IDE reads, and so are
+ * Mermaid's chunks (scripts/lib/vite-diagrams.mjs DIAGRAMS_DIR), which only a document with a
+ * diagram reads; a visit pays for the files it opens and a file once opened works offline
+ * (cache-first).
  */
-export const LAZY: readonly string[] = ['sources/'];
+export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
 export const NETWORK_FIRST: readonly string[] = ['revision.txt', 'capabilities.json'];
 
