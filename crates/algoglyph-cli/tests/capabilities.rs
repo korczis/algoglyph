@@ -180,7 +180,7 @@ fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
 
 #[test]
 fn the_published_manifest_holds_the_radio_kernels_as_the_registry_derives_them() {
-    let dir = std::env::temp_dir().join(format!("algoglyph-manifest-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("algoglyph-radio-manifest-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let out = dir.join("capabilities.json");
     let (code, _) = algoglyph(&["capabilities", "export", "--out", out.to_str().unwrap()], "");
