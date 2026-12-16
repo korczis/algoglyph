@@ -1,6 +1,9 @@
 import { mix, paletteParam, ramp } from '../../../src/core/palette';
+import { optionId } from '../../../src/core/data';
 import { bool, num, str, type PlateCode } from '../../../src/core/plate';
 import { dft, evaluate, resample, rmsError, type Term } from './dft';
+import { drawable, frame, fromTable, keyEdit, MIN_POINTS, PATH_ID, simplify, toCsv, toUnits,
+  type Point } from './drawing';
 
 /** The path's default number of samples, and the frames one turn takes at speed 1. */
 export const SAMPLES = 256;
@@ -61,6 +64,11 @@ export function secondCircle(terms: Term[]): string {
   return `${(terms[1].amp / terms[0].amp).toFixed(6)} at f = ${terms[1].freq}`;
 }
 
+/** What the canvas says to a screen reader and to a keyboard: how to draw on it. */
+export const DRAW_LABEL = 'Draw a closed curve for the epicycles: drag with a pointer or a finger, '
+  + 'or with the keys, the arrows move the pen (Shift: farther), Enter or Space adds a point, '
+  + 'Backspace removes the last, Home centres the pen, Delete or Escape returns to the chosen curve.';
+
 export const fourierEpicycles: PlateCode = {
   id: 'fourier-epicycles',
   mode: '2d',
@@ -100,18 +108,111 @@ export const fourierEpicycles: PlateCode = {
     let error = 0;
     let size = 1;
     let second = '';
+    /** The reader's curve the plate runs on (the declared input `path`), or null for the chosen one. */
+    let mine: Point[] | null = null;
+    /** Points entered with the keys that do not make a curve yet. */
+    let draft: Point[] | null = null;
+    /** The stroke a pointer is drawing now. */
+    let stroke: Point[] | null = null;
+    let pen: Point = [0, 0];
+    let canvas: HTMLCanvasElement | null = null;
+    const off = new AbortController();
+
+    /** The samples of the curve shown (the reader's or the chosen one) and their transform. */
+    function transform(): void {
+      [xs, ys] = mine ? resample(mine, num(params, 'samples')) : shape(str(params, 'shape'), ctx.rnd, num(params, 'samples'));
+      terms = dft(xs, ys);
+      let sum = 0;
+      for (let j = 0; j < xs.length; j++) sum += xs[j] ** 2 + ys[j] ** 2;
+      size = Math.sqrt(sum / xs.length);
+      second = secondCircle(terms);
+      t = 0;
+      trail = [];
+      lastCount = -1;
+    }
+
+    /** Draw again now when the stage is paused, so an edit shows at once. */
+    function poke(): void {
+      if (!p.isLooping()) p.redraw();
+    }
+
+    /** Run on the reader's points and hand them to the page (the link and the data card), or keep a draft. */
+    function take(points: Point[]): void {
+      if (!drawable(points)) { draft = points; return; }
+      mine = points;
+      draft = null;
+      transform();
+      ctx.offer?.(PATH_ID, toCsv(points));
+    }
+
+    /** Withdraw the reader's curve: the page returns the select to its default, which runs again. */
+    function withdraw(): void {
+      mine = null;
+      draft = null;
+      ctx.offer?.(PATH_ID, null);
+      transform();
+    }
+
+    /** The canvas takes a pointer, a finger and the keys: only on the plate's own page. */
+    function listen(c: HTMLCanvasElement): void {
+      const signal = off.signal;
+      c.tabIndex = 0;
+      c.setAttribute('role', 'application');
+      c.setAttribute('aria-label', DRAW_LABEL);
+      const at = (e: PointerEvent): Point => {
+        const r = c.getBoundingClientRect();
+        return toUnits(frame(ctx.width, ctx.height), ((e.clientX - r.left) * ctx.width) / r.width,
+          ((e.clientY - r.top) * ctx.height) / r.height);
+      };
+      c.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        c.setPointerCapture(e.pointerId);
+        stroke = [at(e)];
+      }, { signal });
+      c.addEventListener('pointermove', (e) => {
+        if (!stroke) return;
+        const q = at(e);
+        const last = stroke[stroke.length - 1];
+        if (Math.hypot(q[0] - last[0], q[1] - last[1]) >= 0.01) stroke.push(q);
+        poke();
+      }, { signal });
+      c.addEventListener('pointerup', (e) => {
+        if (!stroke) return;
+        const done = simplify([...stroke, at(e)]);
+        stroke = null;
+        if (done) { pen = done[done.length - 1]; take(done); }
+        poke();
+      }, { signal });
+      c.addEventListener('pointercancel', () => { stroke = null; poke(); }, { signal });
+      c.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const from = draft ?? mine ?? [];
+        const r = keyEdit(pen, from, e.key, e.shiftKey);
+        if (!r) return;
+        // the page's shortcuts (Space pauses, the arrows change the plate) wait while the pen has the keys
+        e.preventDefault();
+        e.stopPropagation();
+        pen = r.pen;
+        if (r.withdraw) withdraw();
+        else if (r.points !== from) take(r.points);
+        poke();
+      }, { signal });
+      for (const ev of ['focus', 'blur'] as const) c.addEventListener(ev, poke, { signal });
+    }
 
     return {
       setup() {
-        [xs, ys] = shape(str(params, 'shape'), ctx.rnd, num(params, 'samples'));
-        terms = dft(xs, ys);
-        let sum = 0;
-        for (let j = 0; j < xs.length; j++) sum += xs[j] ** 2 + ys[j] ** 2;
-        size = Math.sqrt(sum / xs.length);
-        second = secondCircle(terms);
-        t = 0;
-        trail = [];
-        lastCount = -1;
+        const id = optionId(params.shape);
+        const table = id === PATH_ID ? ctx.data?.(PATH_ID) ?? null : null;
+        mine = table ? fromTable(table) : null;
+        if (mine?.length) pen = mine[mine.length - 1];
+        transform();
+        if (ctx.thumbnail || ctx.interactive === false) return;
+        const c = (p.drawingContext as CanvasRenderingContext2D | undefined)?.canvas;
+        if (c && typeof c.addEventListener === 'function') { canvas = c; listen(c); }
+      },
+      dispose() {
+        off.abort();
       },
       draw() {
         const count = Math.max(1, Math.min(terms.length, Math.round(num(params, 'terms'))));
@@ -125,6 +226,8 @@ export const fourierEpicycles: PlateCode = {
         const cx = ctx.width * 0.5;
         const cy = ctx.height * 0.5;
         p.background(...ctx.bg);
+        // a finger on the canvas draws instead of scrolling the page
+        if (canvas && canvas.style.touchAction !== 'none') canvas.style.touchAction = 'none';
 
         if (bool(params, 'target')) {
           p.noFill();
@@ -172,14 +275,42 @@ export const fourierEpicycles: PlateCode = {
         p.fill(...ctx.fg);
         p.circle(x, y, 6);
 
+        // the reader's hand: the stroke being drawn, and the pen with its points while the keys draw
+        const focused = !!canvas && canvas.ownerDocument?.activeElement === canvas;
+        if (stroke) {
+          p.noFill();
+          p.stroke(...ctx.fg);
+          p.strokeWeight(2);
+          p.beginShape();
+          for (const [u, v] of stroke) p.vertex(cx + u * scale, cy + v * scale);
+          p.endShape();
+        }
+        if (focused) {
+          p.noStroke();
+          p.fill(...ramp(pal, 0.85));
+          for (const [u, v] of draft ?? mine ?? []) p.circle(cx + u * scale, cy + v * scale, 7);
+          const [u, v] = pen;
+          p.stroke(...ctx.fg);
+          p.strokeWeight(2);
+          p.noFill();
+          p.circle(cx + u * scale, cy + v * scale, 14);
+          p.line(cx + u * scale - 11, cy + v * scale, cx + u * scale + 11, cy + v * scale);
+          p.line(cx + u * scale, cy + v * scale - 11, cx + u * scale, cy + v * scale + 11);
+        }
+
         t += (num(params, 'speed') / SAMPLES) * (ctx.thumbnail ? 2 : 1);
         if (t >= 1) t -= 1;
 
         const [ex, ey] = evaluate(terms, count, 0);
+        // a curve of no size (every point at the centre) reads 0 rather than 0 / 0
+        const rel = (v: number) => (size > 0 ? v / size : 0);
         ctx.stats([
+          ...(draft ? [{ label: 'Input', value: `your points, ${draft.length}: add ${MIN_POINTS - draft.length} more for a curve` }]
+            : mine ? [{ label: 'Input', value: `your data, ${mine.length} points` }] : []),
+          ...(focused ? [{ label: 'Pen', value: `(${pen[0].toFixed(2)}, ${pen[1].toFixed(2)})` }] : []),
           { label: 'terms', value: `${count} of ${terms.length}` },
-          { label: 'RMS error / size', value: `${((100 * error) / size).toFixed(2)} %` },
-          { label: 'largest circle', value: `f = ${terms[0].freq}, r = ${(terms[0].amp / size).toFixed(3)}` },
+          { label: 'RMS error / size', value: `${(size > 0 ? (100 * error) / size : 0).toFixed(2)} %` },
+          { label: 'largest circle', value: `f = ${terms[0].freq}, r = ${rel(terms[0].amp).toFixed(3)}` },
           { label: 'start point', value: `(${ex.toFixed(3)}, ${ey.toFixed(3)})` },
           { label: 'second circle / largest', value: second },
         ]);

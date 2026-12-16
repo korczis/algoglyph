@@ -11,6 +11,9 @@
 //     on the landing, and (dark desktop) every member's plate opens, every tool link opens #/mcp
 //     and every tool's file is served; a tag facet links no tool, and a tool not served is refused
 //   - every live entry's thumbnail renders on its wing page (dark, desktop; one wait per card)
+//   - a reader's input made on the canvas (scripts/lib/audit-draw.mjs, #73): fourier-epicycles drawn
+//     by mouse, finger and keys (focus ring, 24 px, the page's shortcuts waiting, Delete and Remove
+//     your data back to the default, the link restoring it), fft-butterfly hearing a fake device's tone
 //   - every live plate and every runnable lab mounts a canvas of non-zero size and publishes a
 //     readout
 //   - every routed figure page (ADR 0009) mounts its plate with its setup, opens on its canonical
@@ -98,6 +101,7 @@ import { auditWorkflow } from './lib/audit-workflow.mjs';
 import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
+import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
@@ -110,10 +114,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -994,6 +998,13 @@ try {
       }
       await throttle(1);
       await slow?.detach();
+
+      // a reader's input made on the canvas (#73): a drawn curve by pointer, finger and keys, and
+      // the microphone on the dark desktop pass (scripts/lib/audit-draw.mjs)
+      if (section('draw') && first) {
+        await auditDraw({ context, base, label, page, fail, axe, overflow, log, desktop, theme, readoutMs: READOUT_MS });
+        if (theme === 'dark' && desktop) await auditMic({ chromium, channel, base, label, page, fail, log, readoutMs: READOUT_MS });
+      }
 
       // the labs: each runs its kernels side by side and reports per kernel
       for (const [i, l] of (section('labs') ? share(labs) : []).entries()) {
