@@ -263,7 +263,14 @@ async function openPlateShell(id: string, writeHash: () => void): Promise<void> 
   try {
     const { mountTryShell } = await import('./ide/try');
     if (ctl.signal.aborted) return;
-    const sh = await mountTryShell(host, { id, state: plateShellState, signal: ctl.signal, onState: (v) => { plateShellState = v; writeHash(); } });
+    // a shell closed by a navigation (its signal aborted) never writes its plate's link over the
+    // address the reader went to: the certified labs' round trip came back to #/p/<plate>?seed=...
+    // instead of the lab it clicked (Browser gate, run 49760828709)
+    const sh = await mountTryShell(host, { id, state: plateShellState, signal: ctl.signal, onState: (v) => {
+      if (ctl.signal.aborted) return;
+      plateShellState = v;
+      writeHash();
+    } });
     if (ctl.signal.aborted) { sh?.destroy(); return; }
     plateShell = sh;
   } catch (err) {
@@ -1092,6 +1099,9 @@ Alpine.data('app', () => ({
   },
 
   writeHash() {
+    // only a plate, lab or figure owns the address: a write that lands after the reader left one
+    // (a shell's or a knob's late write) leaves the new address alone
+    if (!plateCode || this.view === 'browse') return;
     const query = plateCode
       ? serialise(plateCode.params, this.params, this.seed, this.base(), store?.tokens(this.params) ?? {})
       : `seed=${this.seed}`;
