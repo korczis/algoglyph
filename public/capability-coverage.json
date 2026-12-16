@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 166,
+     "n": 167,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 83,
+     "n": 85,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 81,
+     "n": 82,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 77,
+     "n": 80,
      "d": 1,
      "evidence": [
       "README.md",
@@ -312,7 +312,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -322,11 +322,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/avl-tree-sort/README.md"
+      "algorithms/avl-tree-sort/README.md",
+      "algorithms/avl-tree-sort/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -338,10 +339,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/avl-tree-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -369,7 +372,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 7548,
+     "n": 8304,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3331,7 +3334,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 48,
+     "n": 50,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3404,7 +3407,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 31,
+     "n": 33,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3467,7 +3470,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 146,
+     "n": 147,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3477,7 +3480,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 52,
+     "n": 53,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3540,7 +3543,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 617,
+     "n": 618,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3550,7 +3553,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 141,
+     "n": 144,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4073,7 +4076,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 192,
+     "n": 193,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4083,7 +4086,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 68,
+     "n": 72,
      "d": 1,
      "evidence": [
       "README.md",
@@ -10954,7 +10957,7 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 36,
+  "ui": 35,
   "mcp": 21,
   "api": 21,
   "landing": 10,

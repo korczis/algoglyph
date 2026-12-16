@@ -1875,10 +1875,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:03d17cb88ef6765ec9f2cebfbaf47d3ee1fe683bb893a75f9ee4a93502f04628",
+        "contract_digest": "sha256:835f144a3e271af90a2396868c9a2390733600501305667893cc749576c1a822",
         "origin": {
           "check": true,
-          "digest": "sha256:3b19dff0112b10c2e1fa7174a518e2e8d89668d1d285837a8e723c686247137a",
+          "digest": "sha256:1825335045e36da275fd03ac7072ae68acca7a9e266d61395419183e5f261bb4",
           "entry": "avl-tree-sort",
           "kind": "rhai",
           "package": "avl-tree-sort",
@@ -1922,6 +1922,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "height",
+              "key",
+              "rotations",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -2092,6 +2103,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "height": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "rotations": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "height",
+                "key",
+                "rotations",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -2106,6 +2162,7 @@
           "n",
           "rotations",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "AVL tree sort result",

@@ -1,0 +1,239 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "avl-tree-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "avl-keys-are-integers-512",
+          "statement": "keys is a list of at most 512 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "avl-tree-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "avl-counts-replayed",
+        "avl-height-within-bound",
+        "avl-writes-are-walk-and-nodes",
+        "avl-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "avl-insertion-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own AVL tree model sorts, that its rotations keep the in-order sequence, that its result is an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its comparison, rotation, height and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "AvlTreeSort",
+          "title": "AVL tree sort, the reference cases stated to Lean",
+          "statement": "avlTreeSort [{keys}] = [{sorted}]",
+          "proof": "by apply avlTreeSort_eq_of <;> decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[k] = tree.key[node];",
+          "replace": "a[k] = tree.key[node] + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Insertion",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Run Already sorted at 64 keys: 321 comparisons, where plain tree sort needs 2,016; at 512 keys 4,097 against 130,816.",
+        "Count the comparisons of Already sorted as Σ (⌊lg m⌋ + 1) over m = 1..n − 1: each new key walks the right spine of a tree the rotations keep balanced.",
+        "Read Array writes and Auxiliary writes: n each on every input; the rotations relink nodes and write no key."
+      ],
+      "misconceptions": [
+        "Already sorted is the worst input, as it is for plain tree sort; at eight keys it costs 17 comparisons and the worst permutation 18, the AVL height bound."
+      ],
+      "exercises": [
+        {
+          "id": "count-the-sorted-case",
+          "prompt": "Before you run it, predict the comparisons, rotations and the final height on eight keys that are already in order; then run it and read every row of the trace.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the in-order walk so a key is written back changed, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[k] = tree.key[node];",
+              "replace": "a[k] = tree.key[node] + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "loosen-the-balance",
+          "prompt": "Let a left subtree grow two levels taller than its sibling before a rotation. The output is still sorted; run it and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if b > 1 {",
+              "replace": "if b > 2 {"
+            }
+          ],
+          "violates": [
+            "avl-counts-replayed",
+            "avl-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken walk with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[k] = tree.key[node];",
+              "replace": "a[k] = tree.key[node] + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n log n in every case; extra space n"
+  },
+  "declarations_digest": "sha256:bd7c8b4943d0a5c6cddbda03a005d89acdcb33d9de55817d712c91dc42bbb8ec",
+  "sources": {
+    "entry": "sha256:685bdabd9db64aa4c5d391060c3290363b1235eca848614e56a4fcbd8debee98",
+    "rhai": "sha256:1825335045e36da275fd03ac7072ae68acca7a9e266d61395419183e5f261bb4",
+    "cases": "sha256:60a7f40bf698eaaaa2dfd3406a9c47cefd0f9f7877c509555cd793a1eab22d8d",
+    "readme": "sha256:685bdabd9db64aa4c5d391060c3290363b1235eca848614e56a4fcbd8debee98",
+    "lean": "sha256:0e17cdf3b11c3f32dfae0cee0112baad34ce3a76ff20b8c93f45facacbd1cba1"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:835f144a3e271af90a2396868c9a2390733600501305667893cc749576c1a822"
+    }
+  },
+  "registry": {
+    "validators": [
+      "avl-keys-are-integers-512"
+    ],
+    "oracle": "avl-tree-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "avl-counts-replayed",
+      "avl-height-within-bound",
+      "avl-writes-are-walk-and-nodes",
+      "avl-rows-consistent"
+    ],
+    "adapter": "avl-insertion-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/avl-tree-sort/algorithm.lean",
+      "digest": "sha256:0e17cdf3b11c3f32dfae0cee0112baad34ce3a76ff20b8c93f45facacbd1cba1",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 13 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:bd7c8b4943d0a5c6cddbda03a005d89acdcb33d9de55817d712c91dc42bbb8ec"
+    }
+  ],
+  "digest": "sha256:ca83abdd62bdd8d0411476ed17d86fe9c15ed935e5dd17937d0b802eaeadbe11"
+}
