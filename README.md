@@ -55,6 +55,13 @@ both.
 Keyboard: Space play/pause, `.` step, `R` reseed, `D` defaults, `S` PNG, `F` full screen,
 `C` charts beside, over or below, arrows previous/next, `G` collection, `T` theme, `/` search.
 
+Some plates take input made on them: draw your own curve on the
+[Epicycle Engine](https://korczis.github.io/algoglyph/#/p/fourier-epicycles) with a pointer, a
+finger or the keys (Tab to the canvas; arrows move the pen, Enter adds a point), and its link
+carries the drawing; pick Microphone (live) on the
+[Fast Fourier transform](https://korczis.github.io/algoglyph/#/p/fft-butterfly) to transform what
+your microphone hears, in the tab only.
+
 The [home page](https://korczis.github.io/algoglyph/) says it in one screen: a hero whose
 button copies the install line for Claude Code, a card for every wing (its derived live count and progress, its plate's picture
 running its own code in your browser when you point at it, focus it or press Run, and an Expand
