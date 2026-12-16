@@ -79,8 +79,7 @@
 // One launch per run on purpose: each headless Chrome launch on macOS leaves a large
 // code-signing clone behind, so the gate opens many pages in one browser.
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -99,9 +98,10 @@ import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineContr
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
+import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
-import { auditDraw, auditMic, toneWav } from './lib/audit-draw.mjs';
+import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
@@ -114,10 +114,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,draw,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -275,13 +275,10 @@ if (PREVIEWS) mkdirSync(PREVIEWS, { recursive: true });
 // on macOS every headless Google Chrome launch left a ~1.4 GB code_sign_clone in the user temp
 // folder, and 25 of them (36 GB) filled the shared disk on 2026-11-12.
 const channel = process.env.AUDIT_CHANNEL ?? '';
-// the draw section's microphone (scripts/lib/audit-draw.mjs): a fake device playing a known tone
-const TONE_DIR = mkdtempSync(join(tmpdir(), 'audit-tone-'));
 const browser = await chromium.launch({
   ...(channel ? { channel } : {}),
   headless: true,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream',
-    '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${toneWav(TONE_DIR)}`],
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 
 const log = (msg) => console.log(`audit-ui: ${msg}`);
@@ -1006,7 +1003,7 @@ try {
       // the microphone on the dark desktop pass (scripts/lib/audit-draw.mjs)
       if (section('draw') && first) {
         await auditDraw({ context, base, label, page, fail, axe, overflow, log, desktop, theme, readoutMs: READOUT_MS });
-        if (theme === 'dark' && desktop) await auditMic({ context, base, label, page, fail, log, readoutMs: READOUT_MS });
+        if (theme === 'dark' && desktop) await auditMic({ chromium, channel, base, label, page, fail, log, readoutMs: READOUT_MS });
       }
 
       // the labs: each runs its kernels side by side and reports per kernel
@@ -1599,6 +1596,11 @@ try {
       if (section('live') && theme === 'dark') {
         await auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop });
       }
+      // a camera frame for a plate's declared input (#70): Chromium's fake device in every pass,
+      // the denied, missing, unsupported, dark and silent cameras in the dark desktop one
+      if (section('camera') && first) {
+        await auditCamera({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS });
+      }
       if (section('workflow') && first) {
         await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });
       }
@@ -1645,7 +1647,6 @@ try {
 } finally {
   await browser.close();
   server.close();
-  rmSync(TONE_DIR, { recursive: true, force: true });
 }
 
 if (retried.length) {

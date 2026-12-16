@@ -9,11 +9,12 @@
 //     card and used again runs; the link, opened in a new document, restores the drawing; Remove
 //     your data returns to the default curve. axe and no overflow while the canvas has the keys.
 //   - fft-butterfly (the dark desktop pass): Chromium's fake audio device plays a known tone
-//     (the launch's --use-file-for-fake-audio-capture, written by toneWav below); a link that picks
+//     (its own Chromium's --use-file-for-fake-audio-capture, written by toneWav); a link that picks
 //     the microphone waits for a key, as the browser's autoplay rule asks, then listens, and the
 //     measured peak is the tone to within one bin; leaving the option stops it.
 // Each check is a failure by name; on a build without the feature every one of them fails.
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /** The fake microphone's tone, Hz, and its file's rate. */
@@ -163,7 +164,28 @@ export async function auditDraw({ context, base, label, page, fail, axe, overflo
 /** Run `fn` in every new document of page `p` before the site's own scripts. */
 const before = (p, fn) => p.addInitScript(fn);
 
-export async function auditMic({ context, base, label, page, fail, log, readoutMs }) {
+/**
+ * The microphone in its own Chromium, whose fake device plays toneWav's file, so the gate's other
+ * sections keep a browser without fake media.
+ */
+export async function auditMic({ chromium, channel, base, label, page, fail, log, readoutMs }) {
+  const dir = mkdtempSync(join(tmpdir(), 'audit-tone-'));
+  const own = await chromium.launch({
+    ...(channel ? { channel } : {}),
+    headless: true,
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream',
+      '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${toneWav(dir)}`],
+  });
+  try {
+    const context = await own.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark', serviceWorkers: 'block' });
+    await hear({ context, base, label, page, fail, log, readoutMs });
+  } finally {
+    await own.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+async function hear({ context, base, label, page, fail, log, readoutMs }) {
   const where = `${label} microphone fft-butterfly`;
   log(where);
   await context.grantPermissions(['microphone'], { origin: new URL(base).origin });
