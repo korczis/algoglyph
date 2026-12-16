@@ -32,6 +32,66 @@ pedagogy:
   - 'Count exactly n array writes on every input, the copy back from the output area.'
   misconceptions:
   - 'Growing in both directions changes the growth of the shifts; it saves a constant factor, and they stay quadratic.'
+  exercises:
+  - id: count-the-sorted-case
+    prompt: Before you run it, predict the comparisons, shifts and auxiliary writes on eight keys that are already in order; then run it and read every row of the trace.
+    input: { keys: [1, 2, 3, 4, 5, 6, 7, 8] }
+  - id: lose-the-key
+    prompt: Break the drop on the right side so a key is written into the block changed, then run it and read which property the independent oracle names.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'key[pos] = x;', replace: 'key[pos] = x + 1;' }
+    violates: [sorted-is-permutation]
+  - id: shift-the-longer-side
+    prompt: Make every insertion open the longer side of the block instead of the shorter one. The output is still sorted; run it and read which counts the independent oracle refuses.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'if pos - lo < hi - pos {', replace: 'if pos - lo > hi - pos {' }
+    violates: [two-way-shifts-take-the-shorter-side, two-way-rows-consistent]
+  - id: check-lies
+    prompt: The same broken drop with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'key[pos] = x;', replace: 'key[pos] = x + 1;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: two-way-keys-are-integers-256, statement: 'keys is a list of at most 256 integers, the package''s declared limit.' }
+  oracle: two-way-insertion-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - two-way-comparisons-are-probes
+  - two-way-shifts-take-the-shorter-side
+  - two-way-aux-writes-are-changed-cells
+  - two-way-writes-are-the-copy-back
+  - two-way-rows-consistent
+  trace:
+    path: steps
+    adapter: two-way-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of two-way insertion sort returns an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its comparison, shift and write counts.
+    case_theorems:
+      file: cases.lean
+      namespace: TwoWayInsertionSort
+      title: Two-way insertion sort, the reference cases stated to Lean
+      statement: twoWayInsertionSort [{keys}] = [{sorted}]
+      proof: by apply twoWayInsertionSort_eq_of <;> decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'key[pos] = x;', replace: 'key[pos] = x + 1;' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Insertion
+    lieViolates: [sorted-is-permutation]
+interaction: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe, Already sorted) and how many Keys; the bars replay the sort at the chosen Pace beside the Comparisons, Array writes and Auxiliary writes readouts, and New input when done draws a fresh list.
 algorithm:
   paradigm: incremental
   properties:
@@ -80,6 +140,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `n` | 12 |
 | `right_shifts` | 11 |
 | `sorted` | [5, 7, 10, 10, … 12 items] |
+| `steps` | [{ 6 fields }, { 6 fields }, { 6 fields }, { 6 fields }, … 11 items] |
 | `writes` | 12 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
@@ -90,6 +151,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `aux_writes`, `comparisons`, `left_shifts`, `n`, `right_shifts`, `writes`
 - a chart of `sorted`
+- a table of `steps` (["comparisons", "key", "shifted", "side", "slot", "step"])
 
 ## Run it
 

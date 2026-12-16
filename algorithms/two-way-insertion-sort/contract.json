@@ -1,0 +1,245 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "two-way-insertion-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "two-way-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "two-way-insertion-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "two-way-comparisons-are-probes",
+        "two-way-shifts-take-the-shorter-side",
+        "two-way-aux-writes-are-changed-cells",
+        "two-way-writes-are-the-copy-back",
+        "two-way-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "two-way-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of two-way insertion sort returns an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its comparison, shift and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "TwoWayInsertionSort",
+          "title": "Two-way insertion sort, the reference cases stated to Lean",
+          "statement": "twoWayInsertionSort [{keys}] = [{sorted}]",
+          "proof": "by apply twoWayInsertionSort_eq_of <;> decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "key[pos] = x;",
+          "replace": "key[pos] = x + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Insertion",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Watch the run spread from the middle of the auxiliary strip in both directions, each key shifting the shorter side.",
+        "Count n auxiliary writes on Already sorted and on Reversed, where every key lands at an end of the run without a shift.",
+        "Count exactly n array writes on every input, the copy back from the output area."
+      ],
+      "misconceptions": [
+        "Growing in both directions changes the growth of the shifts; it saves a constant factor, and they stay quadratic."
+      ],
+      "exercises": [
+        {
+          "id": "count-the-sorted-case",
+          "prompt": "Before you run it, predict the comparisons, shifts and auxiliary writes on eight keys that are already in order; then run it and read every row of the trace.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the drop on the right side so a key is written into the block changed, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "key[pos] = x;",
+              "replace": "key[pos] = x + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "shift-the-longer-side",
+          "prompt": "Make every insertion open the longer side of the block instead of the shorter one. The output is still sorted; run it and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if pos - lo < hi - pos {",
+              "replace": "if pos - lo > hi - pos {"
+            }
+          ],
+          "violates": [
+            "two-way-shifts-take-the-shorter-side",
+            "two-way-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken drop with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "key[pos] = x;",
+              "replace": "key[pos] = x + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n best, n² average and worst; extra space n"
+  },
+  "declarations_digest": "sha256:a42ef264b3efac630ac00dd06c26cc8ef59f45266492168d108dd6d384f64e7e",
+  "sources": {
+    "entry": "sha256:74428fbee35f3ba6083d93bc2a38d527b404b41eb72826d9c68a6655d1d83715",
+    "rhai": "sha256:a4c21d03a0aa5831a1bb70f2d856867bcf23675c9206e10d3dde1130d0a885d0",
+    "cases": "sha256:9a442d4bbb61c2f830a3895f060094d7b67a9a370bf51a8bebe8aad632246c98",
+    "readme": "sha256:74428fbee35f3ba6083d93bc2a38d527b404b41eb72826d9c68a6655d1d83715",
+    "lean": "sha256:6a7541dd4637326aa4db358039eab55f629cb671f32e1c5df50885078bd81235"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:8968ce46d0496464032328064ef3936472b9467e9d67c1639321e9708d663252"
+    }
+  },
+  "registry": {
+    "validators": [
+      "two-way-keys-are-integers-256"
+    ],
+    "oracle": "two-way-insertion-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "two-way-comparisons-are-probes",
+      "two-way-shifts-take-the-shorter-side",
+      "two-way-aux-writes-are-changed-cells",
+      "two-way-writes-are-the-copy-back",
+      "two-way-rows-consistent"
+    ],
+    "adapter": "two-way-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/two-way-insertion-sort/algorithm.lean",
+      "digest": "sha256:6a7541dd4637326aa4db358039eab55f629cb671f32e1c5df50885078bd81235",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 12 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:a42ef264b3efac630ac00dd06c26cc8ef59f45266492168d108dd6d384f64e7e"
+    }
+  ],
+  "digest": "sha256:8779009450d3074568173b9465714fd4e3803b1d3dc60f017d75ae005c4c80eb"
+}

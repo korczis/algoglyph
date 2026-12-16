@@ -12994,10 +12994,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:0c56a0d5501564d3d8fe95de34cce07e54bac9dece6379f82a4d4d8fa240ee10",
+        "contract_digest": "sha256:8968ce46d0496464032328064ef3936472b9467e9d67c1639321e9708d663252",
         "origin": {
           "check": true,
-          "digest": "sha256:c89695552b9a43f2376d5a45dc84d71583e917ba33a822326c33b5a2d1b210a3",
+          "digest": "sha256:a4c21d03a0aa5831a1bb70f2d856867bcf23675c9206e10d3dde1130d0a885d0",
           "entry": "two-way-insertion-sort",
           "kind": "rhai",
           "package": "two-way-insertion-sort",
@@ -13041,6 +13041,18 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "key",
+              "shifted",
+              "side",
+              "slot",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -13211,6 +13223,58 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "shifted": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "side": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "slot": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "key",
+                "shifted",
+                "side",
+                "slot",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -13225,6 +13289,7 @@
           "n",
           "right_shifts",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Two-way insertion sort result",
