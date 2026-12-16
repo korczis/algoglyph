@@ -101,3 +101,22 @@ labs:
         refused: out_of_range
         request: { a: 0, b: 5 }
       - { id: seed, label: A random pair from a seed, seed: 21 }
+  - id: dijkstra-package
+    tool: algoglyph_dijkstra
+    kind: lp-dual
+    title: Shortest path, the Rhai package
+    claim: >-
+      The same LP-dual certificate judges the algorithm package algorithms/dijkstra, whose Rhai
+      anyone can edit in the IDE: potentials with d(start) = 0 and d(v) ≤ d(u) + w on every edge
+      bound every path from below, so its answer is optimal exactly when its cost meets d(target).
+    lie: cost − 1/4
+    chart: { x: edges, y: expansions, title: Expansions against edges, bounds: [] }
+    presets:
+      - { id: reference, label: "The package's reference graph", example: reference }
+      - { id: unreachable, label: "D has no edge in: no path", example: unreachable }
+      - { id: ties, label: "Two paths of cost 2: ties settle in push order", example: ties }
+      - id: negative
+        label: "A negative edge: the package refuses it"
+        refused: refused_by_algorithm
+        request: { edges: [{ from: A, to: B, cost: 4 }, { from: B, to: C, cost: -2 }, { from: A, to: C, cost: 3 }], start: A, target: C }
+      - { id: seed, label: Random digraph from a seed, seed: 215 }

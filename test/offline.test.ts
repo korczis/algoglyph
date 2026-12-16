@@ -6,6 +6,7 @@ import {
   CACHE_PREFIX, cacheName, FALLBACK, LAZY, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline, respond,
   staleCaches, strategy, SW_FILE, type CacheLike, type Offline, type StorageLike,
 } from '../src/core/offline';
+import { DIAGRAMS_DIR } from '../scripts/lib/vite-diagrams.mjs';
 import { distFiles } from '../scripts/lib/vite-offline.mjs';
 
 const SCOPE = 'https://korczis.github.io/algoglyph/';
@@ -77,6 +78,11 @@ describe('the precache list is derived from the build output', () => {
     expect(LAZY).toContain('sources/');
     expect(precacheList([FALLBACK, 'sources/manifest.json', 'sources/files/src/core/plate.ts', 'mcp/tools/x.json']))
       .toEqual([FALLBACK, 'mcp/tools/x.json']);
+  });
+
+  it('leaves Mermaid\'s chunks (scripts/lib/vite-diagrams.mjs) to be cached when first read', () => {
+    expect(LAZY).toContain(DIAGRAMS_DIR);
+    expect(precacheList([FALLBACK, `${DIAGRAMS_DIR}mermaid.core-x.js`, 'assets/index-y.js'])).toEqual(['assets/index-y.js', FALLBACK]);
   });
 });
 
