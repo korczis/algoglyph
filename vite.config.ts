@@ -7,6 +7,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { chainFacts } from './scripts/lib/chain-facts.mjs';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
 import { contracts } from './scripts/lib/vite-contracts.mjs';
+import { diagramChunks } from './scripts/lib/vite-diagrams.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
@@ -102,6 +103,8 @@ export default defineConfig({
     // maps for the line-coverage gate, written outside dist by sourceMaps() (scripts/coverage.mjs)
     sourcemap: 'hidden',
     chunkSizeWarningLimit: 1600,
+    // Mermaid's chunks under assets/diagrams/, read on demand and kept out of the precache
+    rolldownOptions: { output: { chunkFileNames: diagramChunks(process.cwd()) } },
   },
   // the workflow's Web Worker (src/workflow/worker.ts) loads the wasm with a top-level await
   worker: { format: 'es' },

@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 163,
+     "n": 164,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3527,7 +3527,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 140,
+     "n": 141,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",

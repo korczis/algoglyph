@@ -255,6 +255,11 @@
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) h2 { border-bottom-color: var(--color-gray-700); }
 .ag-markdown h3 { font-size: 1.1rem; }
 .ag-markdown p, .ag-markdown ul, .ag-markdown ol, .ag-markdown pre, .ag-markdown .ag-table, .ag-markdown details { margin: 0.75em 0; }
+/* a Mermaid diagram (src/ide/diagrams.ts): scrolls on its own when wider than the column */
+.ag-markdown .ag-mermaid { margin: 1em 0; overflow-x: auto; }
+.ag-markdown .ag-mermaid > svg { display: block; margin: 0 auto; height: auto; }
+.ag-markdown .ag-mermaid-caption { font-size: 0.8125rem; text-align: center; color: var(--color-gray-600); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-mermaid-caption { color: var(--color-gray-400); }
 .ag-markdown ul { list-style: disc; padding-left: 1.5em; }
 .ag-markdown ol { list-style: decimal; padding-left: 1.5em; }
 .ag-markdown a { color: var(--color-primary-700); font-weight: 500; text-decoration: underline; }
