@@ -154,8 +154,9 @@ describe('a reader\'s data composes with every control', () => {
     };
     const sim = plate!.create(p5Stub(), ctx);
     sim.setup();
-    if (plate!.pace?.kind === 'still') {
-      // a still has no run to end: it is driven until its readouts stay the same for 30 frames
+    if (plate!.pace?.kind === 'still' || plate!.pace?.kind === 'stream') {
+      // a still and an endless stream (fourier-epicycles' turning chain) have no run to end: each
+      // is driven until its readouts stay the same for 30 frames
       let last = '';
       let same = 0;
       for (let i = 0; i < 20000 && same < 30; i++) {

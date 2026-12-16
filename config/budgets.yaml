@@ -67,6 +67,7 @@ browser:
     collection: [35, 30, 24, 30]
     facets: [76, 205, 74, 120]
     planned: [3, 3, 3, 3]
+    draw: [10, 90, 10, 10]
     figures: [1, 1, 1, 1]
     book: [7, 7, 7, 7]
     flow: [403, 430, 403, 430]

@@ -21,6 +21,8 @@ export interface MountOptions {
   onOutcome?: (o: Outcome | null) => void;
   /** A reader's own data by declared id (ADR 0010); never passed to thumbnails. */
   data?: (id: string) => DataTable | null;
+  /** An input the reader made on the canvas, as its declared text (PlateContext.offer). */
+  onOffer?: (id: string, text: string | null) => void;
   /** Fill the host as it is sized (a card of the running wall) instead of the plate's aspect. */
   fit?: boolean;
   /** Pixel density; the device's, at most 2, by default. */
@@ -37,7 +39,8 @@ const CHART_EVERY_MS = 600;
 function context(plate: Plate, width: number, height: number, params: Params, seed: number,
   theme: Theme, thumbnail: boolean, onStats: (rows: Stat[]) => void,
   onChart: (c: Chart) => void = () => {}, data?: (id: string) => DataTable | null,
-  onOutcome?: (o: Outcome | null) => void): PlateContext {
+  onOutcome?: (o: Outcome | null) => void,
+  onOffer?: (id: string, text: string | null) => void): PlateContext {
   const ground = GROUNDS[theme];
   const fallback = String(plate.params.find((d) => d.key === 'palette')?.value ?? 'ember');
   let last = 0;
@@ -55,6 +58,7 @@ function context(plate: Plate, width: number, height: number, params: Params, se
     thumbnail,
     ...(data && !thumbnail ? { data } : {}),
     ...(onOutcome && !thumbnail ? { outcome: onOutcome } : {}),
+    ...(onOffer && !thumbnail ? { offer: onOffer } : {}),
     palette: () => lookupPalette(String(params.palette ?? fallback)),
     stats(rows: Stat[]) {
       if (thumbnail) return;
@@ -148,7 +152,8 @@ export class Stage {
     this.instance = new p5((p: p5) => {
       const ctx: PlateContext = {
         ...context(plate, width, height, opts.params, opts.seed, opts.theme, false,
-          opts.onStats, opts.onChart, opts.data, opts.onOutcome),
+          opts.onStats, opts.onChart, opts.data, opts.onOutcome,
+          opts.interactive === false ? undefined : opts.onOffer),
         ...(opts.interactive === false ? { interactive: false } : {}),
       };
       const sim = plate.create(p, ctx);
