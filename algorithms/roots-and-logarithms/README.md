@@ -172,3 +172,82 @@ A square root and a logarithm from nothing but arithmetic, and how fast the digi
 **Logarithms by a ladder.** Feynman builds a table of logarithms by taking square roots of 10 again and again: 10^(1/2), 10^(1/4), 10^(1/8) and so on. To find log₁₀ a, divide a by each rung that fits beneath it and add that rung's exponent 1/2ᵏ. Each rung decides one bit. What is left is 1 + δ with δ small, and log₁₀(1 + δ) ≈ δ/ln 10. The ladder supplies ln 10 too: 2ᵏ(10^(1/2ᵏ) − 1) tends to it, with an error that halves each rung. With that correction the remaining error is of order δ², and the digits come twice as fast. The plate checks the ladder against ln a / ln 10 by the atanh series 2Σy²ʲ⁺¹/(2j + 1), which it never uses, and against Math.log10 in double precision. Brent's methods (the arithmetic–geometric mean, Newton on exp) reach D digits in O(log D) steps; the ladder is the hand method they replace.
 
 **Data.** The plate takes no data of a reader's. Its input is one number, chosen from the select, and its measurements need that number exactly, not a table of samples.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `a` | integer | 2 | 2 to 9 |
+| `digits` | integer | 8 | 2 to 8 |
+| `iterations` | integer | 14 | 1 to 30 |
+| `rungs` | integer | 24 | 2 to 24 |
+| `steps` | integer | 30 | 1 to 400 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `bisection` | [100000000, 100000000, 125000000, 137500000, … 31 items] |
+| `bisection_rate` | 0.158912695 |
+| `bits_rate` | 0.272537277 |
+| `corrected_rate` | 0.20618815 |
+| `digits_bisection` | [0.533290685, 0.533290685, 0.935105981, 1.557078726, … 31 items] |
+| `digits_bits` | [0.0, 0.770784281, 0.770784281, 0.770784281, … 24 items] |
+| `digits_corrected` | [0.634801942, 1.438036694, 1.845103941, 2.64361081, … 24 items] |
+| `digits_newton` | [0.533290685, 1.217096351, 2.760799745, 5.824179136, … 15 items] |
+| `digits_secant` | [0.533290685, 0.382775683, 1.242672673, 1.99781213, … 15 items] |
+| `ladder_bits` | [0, 1, 0, 0, … 24 items] |
+| `ladder_corrected` | [23123764, 29005073, 29672962, 30034608, … 24 items] |
+| `ladder_ln10` | [432455532, 311311760, 266817136, 247651152, … 24 items] |
+| `ladder_rungs` | [316227766, 177827940, 133352142, 115478197, … 24 items] |
+| `ladder_sums` | [0, 25000000, 25000000, 25000000, … 24 items] |
+| `ln10_error_ratio` | 0.420113 |
+| `ln10_reference` | 230258480 |
+| `log10_reference` | 30102999 |
+| `newton` | [100000000, 150000000, 141666666, 141421568, … 15 items] |
+| `newton_ratio` | null |
+| `reference` | 141421356 |
+| `reference_holds` | true |
+| `scale` | 100000000 |
+| `secant` | [100000000, 200000000, 133333334, 140000000, … 15 items] |
+| `secant_ratio` | null |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `bisection_rate`, `bits_rate`, `corrected_rate`, `ln10_error_ratio`, `ln10_reference`, `log10_reference`, `newton_ratio`, `reference`, `reference_holds`, `scale`, `secant_ratio`
+- a chart of `bisection`
+- a chart of `digits_bisection`
+- a chart of `digits_bits`
+- a chart of `digits_corrected`
+- a chart of `digits_newton`
+- a chart of `digits_secant`
+- a chart of `ladder_bits`
+- a chart of `ladder_corrected`
+- a chart of `ladder_ln10`
+- a chart of `ladder_rungs`
+- a chart of `ladder_sums`
+- a chart of `newton`
+- a chart of `secant`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.roots-and-logarithms) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/roots-and-logarithms) |
+| CLI | `echo '{"a":2,"digits":8,"iterations":14,"rungs":24,"steps":30}' \| just capabilities invoke algoglyph.roots-and-logarithms -` |
+| Rhai | `roots_and_logarithms(#{ … })` or `invoke("algoglyph.roots-and-logarithms", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.roots-and-logarithms/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_roots-and-logarithms` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

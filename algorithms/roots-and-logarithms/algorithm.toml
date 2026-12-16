@@ -1,0 +1,290 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "roots-and-logarithms"
+title = "Roots and Logarithms by Hand"
+status = "live"
+engine = "numeric"
+taxonomy = "numerics/arithmetic"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["bisection_rate", "bits_rate", "corrected_rate", "ln10_error_ratio", "ln10_reference", "log10_reference", "reference", "scale"]
+
+[[flow.outputs]]
+id = "bisection"
+label = "Bisection"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "digitsbisection"
+from = "digits_bisection"
+label = "Digits bisection"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "digitsbits"
+from = "digits_bits"
+label = "Digits bits"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "digitscorrected"
+from = "digits_corrected"
+label = "Digits corrected"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "digitsnewton"
+from = "digits_newton"
+label = "Digits newton"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "digitssecant"
+from = "digits_secant"
+label = "Digits secant"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "ladderbits"
+from = "ladder_bits"
+label = "Ladder bits"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "laddercorrected"
+from = "ladder_corrected"
+label = "Ladder corrected"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "ladderln10"
+from = "ladder_ln10"
+label = "Ladder ln10"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "ladderrungs"
+from = "ladder_rungs"
+label = "Ladder rungs"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "laddersums"
+from = "ladder_sums"
+label = "Ladder sums"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "newton"
+label = "Newton"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "secant"
+label = "Secant"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "a"
+label = "A"
+kind = "range"
+min = 2
+max = 9
+step = 1
+value = 2
+
+[[flow.params]]
+key = "digits"
+label = "Digits"
+kind = "range"
+min = 2
+max = 8
+step = 1
+value = 8
+
+[[flow.params]]
+key = "iterations"
+label = "Iterations"
+kind = "range"
+min = 1
+max = 30
+step = 1
+value = 14
+
+[[flow.params]]
+key = "rungs"
+label = "Rungs"
+kind = "range"
+min = 2
+max = 24
+step = 1
+value = 24
+
+[[flow.params]]
+key = "steps"
+label = "Steps"
+kind = "range"
+min = 1
+max = 400
+step = 1
+value = 30
+
+[capability]
+id = "algoglyph.roots-and-logarithms"
+tool = "algoglyph_roots-and-logarithms"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/roots-and-logarithms/algorithm.rhai"
+digest = "sha256:2979b203e9c7903440408fed34a3849a70ebe9b7d26c9c95dc0637122e095e6d"
+contract_digest = "sha256:448d98745fd2f01d7d9d54ced4247a5f2b585359fe72e828966883bc2d72ed83"
+check = true
+
+[[capability.params]]
+default = 2
+help = "the number whose root and logarithm are computed"
+label = "A"
+max = 9
+min = 2
+path = "a"
+type = "integer"
+
+[[capability.params]]
+default = 8
+help = "decimal digits carried, S = 10^digits"
+label = "Digits"
+max = 8
+min = 2
+path = "digits"
+type = "integer"
+
+[[capability.params]]
+default = 14
+help = "Newton and secant iterations"
+label = "Iterations"
+max = 30
+min = 1
+path = "iterations"
+type = "integer"
+
+[[capability.params]]
+default = 24
+help = "rungs of the ladder, at most 3·digits"
+label = "Rungs"
+max = 24
+min = 2
+path = "rungs"
+type = "integer"
+
+[[capability.params]]
+default = 30
+help = "bisection steps"
+label = "Steps"
+max = 400
+min = 1
+path = "steps"
+type = "integer"
+
+[[capability.views]]
+keys = ["bisection_rate", "bits_rate", "corrected_rate", "ln10_error_ratio", "ln10_reference", "log10_reference", "newton_ratio", "reference", "reference_holds", "scale", "secant_ratio"]
+kind = "readouts"
+
+[[capability.views]]
+key = "bisection"
+kind = "chart"
+
+[[capability.views]]
+key = "digits_bisection"
+kind = "chart"
+
+[[capability.views]]
+key = "digits_bits"
+kind = "chart"
+
+[[capability.views]]
+key = "digits_corrected"
+kind = "chart"
+
+[[capability.views]]
+key = "digits_newton"
+kind = "chart"
+
+[[capability.views]]
+key = "digits_secant"
+kind = "chart"
+
+[[capability.views]]
+key = "ladder_bits"
+kind = "chart"
+
+[[capability.views]]
+key = "ladder_corrected"
+kind = "chart"
+
+[[capability.views]]
+key = "ladder_ln10"
+kind = "chart"
+
+[[capability.views]]
+key = "ladder_rungs"
+kind = "chart"
+
+[[capability.views]]
+key = "ladder_sums"
+kind = "chart"
+
+[[capability.views]]
+key = "newton"
+kind = "chart"
+
+[[capability.views]]
+key = "secant"
+kind = "chart"

@@ -10,6 +10,7 @@ sources:
 tags:
   - matrices
   - divide and conquer
+interaction: "The Matrix size select sets n; the run computes the seven products M1 … M7 one per step, with C assembled from the products known so far and the operand quadrants outlined."
 complexity: '7^lg n = n^2.807 multiplications, with more additions than the triple loop'
 related:
   - gaussian-elimination
@@ -64,3 +65,49 @@ Seven half-size products instead of eight: n^2.81.
 The seven products M1 … M7 of quadrant sums are computed one per step, each recursively down to single entries, and the panel C shows the quadrants assembled from the products known so far; the outlines mark the operand quadrants of the product in progress.
 
 The meter counts 7^k scalar multiplications for 2^k × 2^k matrices, against n³ for the triple loop, and the chart shows the additions too: they grow at the same exponent with a larger constant, which is why practical implementations stop the recursion at a block size. The final C is compared entry by entry with the triple loop.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `a` | json | [[1, -4, 8, 0], [3, -4, -5, -2], [-3, 2, 4, 5], [2, 9, -3, 5]] | at most 32 items |
+| `b` | json | [[7, -6, 3, -7], [-6, -5, -7, -6], [-7, -6, -1, -1], [1, 0, 8, -3]] | at most 32 items |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `additions` | 198 |
+| `c` | [[-25, -34, 23, 9], [78, 32, 26, 14], [-56, -16, 13, -10], [-14, -39, -14, -80]] |
+| `levels` | 2 |
+| `multiplications` | 49 |
+| `n` | 4 |
+| `triple_loop` | 64 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `additions`, `levels`, `multiplications`, `n`, `triple_loop`
+- a grid of `c`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.strassen) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/strassen) |
+| CLI | `echo '{"a":[[1,-4,8,0],[3,-4,-5,-2],[-3,2,4,5],[2,9,-3,5]],"b":[[7,-6,3,-7],[-6,-5,-7,-6],[-7,-6,-1,-1],[1,0,8,-3]]}' \| just capabilities invoke algoglyph.strassen -` |
+| Rhai | `strassen(#{ … })` or `invoke("algoglyph.strassen", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.strassen/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_strassen` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->
