@@ -328,7 +328,7 @@ describe('a lost chunk of an older build reloads the tab once (issue #108)', () 
   it('never reloads without sessionStorage, so it cannot loop', () => {
     const { win, reload, fire } = tab(null);
     reloadOnStaleChunk(win, () => 5);
-    expect(fire()).toBe(false);
+    expect(() => fire()).toThrow('denied');
     expect(reload).not.toHaveBeenCalled();
   });
 });

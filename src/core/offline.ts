@@ -207,14 +207,12 @@ export function reloadOnStaleChunk(
   win: Pick<Window, 'addEventListener' | 'location' | 'sessionStorage'> = window,
   now: () => number = Date.now,
 ): void {
+  // without sessionStorage (it throws) the listener throws before preventDefault: no reload,
+  // and Vite rethrows the chunk's error
   win.addEventListener('vite:preloadError', (e: Event) => {
-    try {
-      const last = Number(win.sessionStorage.getItem(STALE_CHUNK_KEY)) || 0;
-      if (now() - last < STALE_CHUNK_GUARD_MS) return;
-      win.sessionStorage.setItem(STALE_CHUNK_KEY, String(now()));
-    } catch {
-      return;
-    }
+    const last = Number(win.sessionStorage.getItem(STALE_CHUNK_KEY)) || 0;
+    if (now() - last < STALE_CHUNK_GUARD_MS) return;
+    win.sessionStorage.setItem(STALE_CHUNK_KEY, String(now()));
     e.preventDefault();
     win.location.reload();
   });

@@ -17,7 +17,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cover, flushCoverage } from './v8-coverage.mjs';
+import { cover } from './v8-coverage.mjs';
 
 /** How long a new build's worker may take to install (the whole precache) and take control. */
 const UPDATE_MS = 120000;
@@ -162,7 +162,12 @@ async function visit({ browser, serve, dist, page, fail, where, planted, viewpor
   }
 }
 
-/** A built page whose lazy chunks fail: one reload, and no second within the guard. */
+/**
+ * A built page whose lazy chunks fail: it asks to reload once, and not again within the guard.
+ * The reload it asks for is held by a beforeunload the gate refuses, so the handler's lines are
+ * counted before any document goes away (V8 drops a document's counts when it navigates); the
+ * gate then reloads the page itself. Every wait is bounded and fails by name.
+ */
 async function staleChunk({ browser, serve, fail, log, where, viewport, theme }) {
   const srv = createServer(serve);
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -172,37 +177,64 @@ async function staleChunk({ browser, serve, fail, log, where, viewport, theme })
   try {
     const p = await ctx.newPage();
     await cover(p);
+    p.setDefaultTimeout(30000);
     let loads = 0;
+    let asked = 0;
     p.on('load', () => { loads++; });
+    p.on('dialog', (d) => {
+      if (d.type() === 'beforeunload') asked++;
+      d.dismiss().catch(() => undefined);
+    });
+    const hold = () => p.evaluate(() => {
+      window.__holdUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
+      addEventListener('beforeunload', window.__holdUnload);
+    });
     await p.goto(url, { waitUntil: 'load' });
     await p.waitForTimeout(1500);
     // every chunk the landing page loaded is kept; any other is gone, as an old build's chunk is
     // once the new build's worker pruned its cache and the server serves the new build only
     const kept = new Set(await p.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name)));
-    // the page reloads itself: its coverage is taken while the old document still exists
-    await p.route(url, async (r) => {
-      if (r.request().isNavigationRequest()) await flushCoverage(p);
-      await r.continue();
-    });
     let refused = 0;
     await p.route(/\/assets\/[^/]+\.js$/, (r) => {
       if (kept.has(r.request().url())) return r.continue();
       refused++;
       return r.abort();
     });
+    await hold();
+    // a key press is the user activation Chrome wants before it shows a beforeunload dialog
+    await p.keyboard.press('Shift');
     await p.evaluate(() => { location.hash = '#/mcp'; });
-    const reloaded = await p.waitForFunction(() => sessionStorage.getItem('algoglyph-stale-chunk-reload'), null, { timeout: 30000 })
-      .then(() => true, () => false);
-    await p.waitForLoadState('load');
-    // the reloaded tab fails again on the same chunk: the guard keeps it from reloading
+    const first = await poll(async () => ({ ok: asked >= 1 }), 30000);
+    const stamped = await p.evaluate(() => sessionStorage.getItem('algoglyph-stale-chunk-reload')).catch(() => null);
+    log(`${where}: ${refused} chunk request(s) refused, ${asked} reload(s) asked, ${loads} load(s)`);
+    if (!refused) { fail(where, '#/mcp asked for no chunk the landing page had not loaded, so nothing was lost'); return; }
+    if (!first?.ok || !stamped) { fail(where, `a lost chunk did not ask to reload the page (asked ${asked}, guard ${stamped ?? 'unset'}, ${loads} load(s))`); return; }
+    // the reload it asked for, done by the gate: the same chunk fails again, and the guard keeps
+    // the page from reloading in a loop
+    await p.evaluate(() => removeEventListener('beforeunload', window.__holdUnload));
+    await p.reload({ waitUntil: 'load' });
+    const before = loads;
     await p.waitForTimeout(6000);
-    log(`${where}: ${refused} chunk request(s) refused, ${loads} load(s)`);
-    if (!refused) fail(where, '#/mcp asked for no chunk the landing page had not loaded, so nothing was lost');
-    else if (!reloaded) fail(where, 'a lost chunk did not reload the page');
-    else if (loads !== 2) fail(where, `a lost chunk loaded the page ${loads} time(s), not twice (once, then one reload)`);
+    if (loads !== before) fail(where, `the second lost chunk within the guard reloaded the page again (${loads - before} more load(s))`);
   } finally {
     await ctx.close();
     await new Promise((r) => { srv.close(r); srv.closeAllConnections(); });
+  }
+}
+
+/** A step that has not finished in `ms` fails by name instead of holding the gate. */
+async function within(ms, where, fail, step) {
+  let timer;
+  const late = new Promise((r) => { timer = setTimeout(() => r('late'), ms); });
+  try {
+    const got = await Promise.race([step(), late]);
+    if (got === 'late') fail(where, `did not finish in ${ms / 1000} s`);
+    return got === 'late' ? null : got;
+  } catch (e) {
+    fail(where, `stopped: ${String(e?.message ?? e).split('\n')[0]}`);
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -211,12 +243,16 @@ export async function auditUpdate({ browser, serve, dist, label, page, fail, log
   const viewport = { width, height };
   const where = `${label} update`;
   log(where);
+  // a visit waits UPDATE_MS for the install at most twice, plus its pages
+  const VISIT_MS = 3 * UPDATE_MS + 60000;
   const control = [];
-  const planted = await visit({ browser, serve, dist, page, fail: (w, what) => control.push(`${w}: ${what}`), where: `${where} (planted)`, planted: true, viewport, theme });
+  const planted = await within(VISIT_MS, `${where} (planted)`, fail, () => visit({
+    browser, serve, dist, page, fail: (w, what) => control.push(`${w}: ${what}`), where: `${where} (planted)`, planted: true, viewport, theme,
+  }));
   if (control.length) for (const c of control) fail(`${where} negative control`, c);
   else if (!planted || planted.by.includes(`revision=${planted.revB}`)) {
     fail(`${where} negative control`, `a build B whose worker ignores the page took over anyway: ${planted?.by ?? 'no answer'}`);
   }
-  await visit({ browser, serve, dist, page, fail, where, planted: false, viewport, theme });
-  await staleChunk({ browser, serve, fail, log, where: `${where} lost chunk`, viewport, theme });
+  await within(VISIT_MS, where, fail, () => visit({ browser, serve, dist, page, fail, where, planted: false, viewport, theme }));
+  await within(120000, `${where} lost chunk`, fail, () => staleChunk({ browser, serve, fail, log, where: `${where} lost chunk`, viewport, theme }));
 }
