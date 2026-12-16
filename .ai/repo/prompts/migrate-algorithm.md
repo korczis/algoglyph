@@ -22,9 +22,9 @@ for the MCP gate).
 
 Read `docs/evidence/migration-ledger.json`. Unless the task above names a package, take the
 `migrating` package with the fewest blockers whose algorithm family already has a contracted
-package to learn from (`ls algorithms/*/contract.json`): sorting has
-quicksort, search binary-search, number theory euclid-gcd, inference bayes-update, packing
-bin-packing, signals dynamic-time-warping, orbits kepler-orbits, sampling poisson-grid.
+package to learn from: `ls algorithms/*/contract.json` lists the contracted packages, and
+each one's `taxonomy` in the front matter of its `README.md` names its family. Read them from
+the tree each time; a list written here would go stale with the next landed package.
 Before you start, check that no open pull request or worktree already holds that id
 (`gh pr list`, `git worktree list`). Write its blockers down: they are your whole scope.
 
