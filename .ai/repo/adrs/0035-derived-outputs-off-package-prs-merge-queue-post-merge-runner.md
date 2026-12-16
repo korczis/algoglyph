@@ -84,6 +84,11 @@ The owner answered on 2026-12-16 (AskUserQuestion, session 50d31860, recorded wi
 4. **Post-merge runner.** A self-hosted runner may take jobs of workflows that run only main's own
    code (push to main, schedule, dispatch on main): never a `pull_request` or `merge_group` job,
    since the repository is public and a pull request's code would run on a persistent machine.
+   **No runner is registered yet.** The machine measured on 2026-12-16 runs a C library older
+   than 2.28, so neither Node 20 (which the runner needs for JavaScript actions) nor the
+   repository's Node 22 starts there; it has no Lean toolchain and no wasm32 Rust target either.
+   The post-merge runner waits for a host with a current C library; until then
+   `.github/workflows/trunk-derive.yml` runs on a hosted runner.
 
 ### Where each gate went (none disappeared)
 
