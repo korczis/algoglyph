@@ -388,6 +388,15 @@ const alone = (s, label) => {
   if (!placed.has(`${label}|${s}`)) throw new Error(`audit-ui: ${s} in ${label} is placed in no part: add it to SOLO and browser.solo_s`);
   return placed.get(`${label}|${s}`) === K - 1;
 };
+/** A section that throws fails by name and the part goes on: an uncaught wait in the workflow
+ *  section ended a whole part with no verdict for the sections after it (run 49760828709). */
+async function guarded(where, run) {
+  try {
+    await run();
+  } catch (e) {
+    fail(where, `stopped: ${String(e?.message ?? e).split('\n')[0]}`);
+  }
+}
 // Each section's wall time in each pass is logged ("took"), so the placement above and the part
 // count are re-measured from any run's log rather than guessed.
 const clock = { label: '', name: '', t: 0 };
@@ -1069,7 +1078,7 @@ try {
       // a reader's input made on the canvas (#73): a drawn curve by pointer, finger and keys, and
       // the microphone on the dark desktop pass (scripts/lib/audit-draw.mjs)
       if (alone('draw', label)) {
-        await auditDraw({ context, base, label, page, fail, axe, overflow, log, desktop, theme, readoutMs: READOUT_MS });
+        await guarded(`${label} draw`, () => auditDraw({ context, base, label, page, fail, axe, overflow, log, desktop, theme, readoutMs: READOUT_MS }));
         if (theme === 'dark' && desktop) await auditMic({ chromium, channel, base, label, page, fail, log, readoutMs: READOUT_MS });
       }
 
@@ -1624,7 +1633,10 @@ try {
           const cached = installed.urls[own] ?? [];
           if (!installed.names.includes(own)) fail(where, `no cache ${own}: ${installed.names.join(', ')}`);
           // every hashed asset of this build, and the files the page asks for by name
-          const assets = readdirSync(join(DIST, 'assets')).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`);
+          // the files of assets/ itself: Mermaid's chunks sit in assets/diagrams/, read on demand and
+          // kept out of the precache on purpose (vite.config.ts, ab900f6a); the folder's name is no file
+          const assets = readdirSync(join(DIST, 'assets'), { withFileTypes: true })
+            .filter((f) => f.isFile() && !f.name.endsWith('.map')).map((f) => `assets/${f.name}`);
           const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
           if (missing.length) fail(where, `${missing.length} file(s) not precached: ${missing.slice(0, 5).join(', ')}`);
           if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
@@ -1668,25 +1680,25 @@ try {
       lap(label, 'live');
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {
-        await auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop });
+        await guarded(`${label} live`, () => auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop }));
       }
       lap(label, 'camera');
       // a camera frame for a plate's declared input (#70): Chromium's fake device in every pass,
       // the denied, missing, unsupported, dark and silent cameras in the dark desktop one
       if (alone('camera', label)) {
-        await auditCamera({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS });
+        await guarded(`${label} camera`, () => auditCamera({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS }));
       }
       lap(label, 'workflow');
       if (alone('workflow', label)) {
-        await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });
+        await guarded(`${label} workflow`, () => auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS }));
       }
       lap(label, 'install');
       if (alone('install', label)) {
-        await auditInstall({ context, base, label, page, fail, axe, overflow, log, dist: DIST });
+        await guarded(`${label} install`, () => auditInstall({ context, base, label, page, fail, axe, overflow, log, dist: DIST }));
       }
       lap(label, 'landing');
       if (alone('landing', label)) {
-        await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
+        await guarded(`${label} landing`, () => auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model }));
       }
       lap(label, 'doctrine');
       // No section from here on uses the pass's page, which still holds whatever the sections above
@@ -1708,33 +1720,33 @@ try {
       }
       lap(label, 'certified');
       if (alone('certified', label)) {
-        await auditCertified({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, full: desktop && theme === 'dark' });
+        await guarded(`${label} certified`, () => auditCertified({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, full: desktop && theme === 'dark' }));
       }
       lap(label, 'ide');
       if (alone('ide', label)) {
-        await auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, sample: IDE_SAMPLE, rev: REV });
+        await guarded(`${label} ide`, () => auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, sample: IDE_SAMPLE, rev: REV }));
       }
       lap(label, 'sources');
       if (alone('sources', label)) {
-        await auditSources({ context, base, label, page, fail, axe, overflow, log, model, desktop });
+        await guarded(`${label} sources`, () => auditSources({ context, base, label, page, fail, axe, overflow, log, model, desktop }));
       }
       lap(label, 'coverage');
       // the capability coverage page (scripts/lib/audit-capability-coverage.mjs, issue #75)
       if (alone('coverage', label)) {
-        await auditCapabilityCoverage({ context, base, label, page, fail, axe, overflow, log, model, desktop });
+        await guarded(`${label} coverage`, () => auditCapabilityCoverage({ context, base, label, page, fail, axe, overflow, log, model, desktop }));
       }
       lap(label, 'contract');
       if (alone('contract', label)) {
-        await auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+        await guarded(`${label} contract`, () => auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w }));
       }
       lap(label, 'i18n');
       if (alone('i18n', label)) {
-        await auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+        await guarded(`${label} i18n`, () => auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w }));
       }
       lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)
       if (alone('json', label)) {
-        await auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE });
+        await guarded(`${label} json`, () => auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE }));
       }
       lap(label, '');
       await context.close();
