@@ -361,10 +361,18 @@ async function tryIt(p, ctx, id, rec, whole) {
   if (whole) {
     // a deep link opens the shell as it was: the docs tab, in the theme chosen
     await p.goto(`${base}#/p/${id}?shell=docs.${set}`, { waitUntil: 'load' });
-    const opened = await p.waitForFunction(() => {
+    // the link is a move within the same page: the shell already shows a tab and a theme (themeAndMax
+    // put its theme back), and the link's state lands a moment later, so the wait is for the state
+    // the link names, and what the shell shows is read when it does not come (run 49760828709 read
+    // the shell before the link had reached it: {docs, dark} for docs.light)
+    const shown = () => p.evaluate(() => {
       const el = document.querySelector('[data-shell="plate"]');
       return el?.dataset.shellTab ? { tab: el.dataset.shellTab, theme: el.dataset.shellTheme } : null;
-    }, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+    });
+    const opened = await p.waitForFunction((t) => {
+      const el = document.querySelector('[data-shell="plate"]');
+      return el?.dataset.shellTab === 'docs' && el.dataset.shellTheme === t;
+    }, set, { timeout: 60000 }).then(shown, shown);
     if (opened?.tab !== 'docs' || opened?.theme !== set) fail(where, `the link shell=docs.${set} opened ${JSON.stringify(opened)}`);
   }
   if (shots && (whole || width < 1024)) await p.screenshot({ path: `${shots}/shell-${id}-${theme}-${width}.png`, fullPage: false });

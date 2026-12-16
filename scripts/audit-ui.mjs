@@ -64,7 +64,8 @@
 // built from, never from a list kept here.
 //
 //   node scripts/audit-ui.mjs [--dist dist | --url <site>] [--screenshots <dir>] [--previews <dir>]
-//                             [--only data,plates,...] [--shard k/n] [--ide-sample id,id]
+//                             [--only data,plates,... | --skip doctrine,...] [--shard k/n]
+//                             [--ide-sample id,id]
 //
 // --url judges a deployed site instead of --dist (e.g. --url https://korczis.github.io/algoglyph/
 // --only flow after a deploy); the offline section needs --dist, since it stops its own server.
@@ -103,6 +104,7 @@ import { auditJson } from './lib/audit-json.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
+import { placeSolo, unmeasured } from './lib/shard-plan.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -115,20 +117,28 @@ const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
 // --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
-// sections alone (each still in both themes and both widths). The default runs every section; CI and
-// verify never pass it.
+// sections alone (each still in both themes and both widths). The default runs every section; verify
+// never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
 const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
-for (const s of ONLY) {
-  if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
+// --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
+// parts of its own, so the browser job skips it; together the two judge what one run judges.
+const SKIP = opt('--skip', '').split(',').filter(Boolean);
+for (const [flag, list] of [['--only', ONLY], ['--skip', SKIP]]) {
+  for (const s of list) {
+    if (!SECTIONS.includes(s)) { console.error(`audit-ui: ${flag} ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
+  }
 }
-const section = (s) => ONLY.length === 0 || ONLY.includes(s);
+if (ONLY.length && SKIP.length) { console.error('audit-ui: --only and --skip together: pass one'); process.exit(2); }
+const section = (s) => (ONLY.length === 0 || ONLY.includes(s)) && !SKIP.includes(s);
 // --shard k/n: the k-th of n parts, so CI can run the gate as n jobs side by side. Plates, wings,
-// data pages and labs are dealt round-robin (each part gets every n-th), the wing pages by their
-// cards (the thumbnails each proves), heaviest first to the lightest part; the collection, the planned page and the figure pages run in part 1 alone. The n parts
-// together judge exactly what one run judges, except that each part's first plate and lab also get
-// axe. A hosted runner needed over 130 min for the whole gate at 388 plates (run 43674866608, cut at
-// its 150 min bound); the self-hosted runner and verify run it whole (1/1).
+// data pages, labs and the doctrine pass's routes are dealt round-robin (each part gets every n-th),
+// the wing pages by their cards (the thumbnails each proves), heaviest first to the lightest part.
+// Every other section runs once per pass, and each (section, pass) runs in one part: the part with
+// the fewest measured seconds placed so far, heaviest first (config/budgets.yaml browser.solo_s).
+// The n parts together judge exactly what one run judges, except that each part's first plate and
+// lab also get axe. A hosted runner needed over 130 min for the whole gate (run 43674866608, cut
+// at its 150 min bound); the self-hosted runner and verify run it whole (1/1).
 const SHARD = opt('--shard', '1/1');
 const [K, N] = SHARD.split('/').map(Number);
 if (!(Number.isInteger(K) && Number.isInteger(N) && K >= 1 && K <= N)) {
@@ -312,8 +322,9 @@ async function axe(p, label) {
 }
 
 async function overflow(p, label) {
-  const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (over > 1) fail(label, `horizontal overflow of ${over}px`);
+  const over = await answered(p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
+  if (over === HUNG) fail(label, `the page did not answer within ${ANSWER_MS} ms (issue #112)`);
+  else if (over > 1) fail(label, `horizontal overflow of ${over}px`);
 }
 
 const { errors, model } = loadCatalogue(process.cwd());
@@ -353,9 +364,62 @@ const BROWSER = parseYaml(readFileSync('config/budgets.yaml', 'utf8')).browser;
 const THUMB_MS = BROWSER.thumb_ms;
 const READOUT_MS = BROWSER.readout_ms;
 
+// The passes, in the order the loop below runs them: each is a theme at a width, in a browser
+// context of its own.
+const PASSES = [['dark', 390, 844], ['dark', 1440, 900], ['light', 390, 844], ['light', 1440, 900]];
+const passLabel = (theme, w) => `${theme} ${w}px`;
+// The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
+// placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
+// (config/budgets.yaml browser.solo_s), so no part carries them all.
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'contract', 'i18n', 'json'];
+const SOLO_S = BROWSER.solo_s ?? {};
+const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
+const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
+if (missing.length) {
+  console.error(`audit-ui: config/budgets.yaml browser.solo_s: ${missing.join(', ')}: not ${PASSES.length} measured seconds, one per pass`);
+  process.exit(2);
+}
+const { part: placed, load: soloLoad } = placeSolo({ passes: PASS_LABELS, sections: SOLO.filter(section), seconds: SOLO_S, n: N });
+if (N > 1) console.log(`audit-ui: shard ${SHARD}: ${Math.round(soloLoad[K - 1])} s of the once-per-pass sections (parts: ${soloLoad.map((x) => Math.round(x)).join(', ')} s)`);
+/** Whether this part runs section `s`, which runs once per pass, in the pass `label`. A section
+ *  not in SOLO would run in no part at all, so it is refused rather than skipped. */
+const alone = (s, label) => {
+  if (!section(s)) return false;
+  if (!placed.has(`${label}|${s}`)) throw new Error(`audit-ui: ${s} in ${label} is placed in no part: add it to SOLO and browser.solo_s`);
+  return placed.get(`${label}|${s}`) === K - 1;
+};
+/** A section that throws fails by name and the part goes on: an uncaught wait in the workflow
+ *  section ended a whole part with no verdict for the sections after it (run 49760828709). */
+async function guarded(where, run) {
+  try {
+    await run();
+  } catch (e) {
+    fail(where, `stopped: ${String(e?.message ?? e).split('\n')[0]}`);
+  }
+}
+// Each section's wall time in each pass is logged ("took"), so the placement above and the part
+// count are re-measured from any run's log rather than guessed.
+const clock = { label: '', name: '', t: 0 };
+const lap = (label, name) => {
+  const now = Date.now();
+  if (clock.name && clock.label === label && now - clock.t >= 1000) log(`${label} took ${clock.name} ${((now - clock.t) / 1000).toFixed(0)} s`);
+  Object.assign(clock, { label, name, t: now });
+};
+
 // the running wall's cap, read from its source so the gate and the page cannot disagree
 const MAX_RUNNING = Number(/export const MAX_RUNNING = (\d+);/.exec(readFileSync('src/core/wall.ts', 'utf8'))?.[1]);
 if (!MAX_RUNNING) throw new Error('audit-ui: MAX_RUNNING not found in src/core/wall.ts');
+
+// A page whose main thread never yields leaves page.evaluate waiting forever: Browser gate shards
+// went silent after a lab page until the job's 90-minute limit (issue #112). The checks below
+// wait for an answer at most ANSWER_MS, then report the page by name instead.
+const ANSWER_MS = 2 * READOUT_MS;
+const HUNG = Symbol('hung');
+const answered = (promise) => {
+  let timer;
+  const late = new Promise((res) => { timer = setTimeout(() => res(HUNG), ANSWER_MS); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+};
 
 const RETRIES = BROWSER.readout_retries;
 const MAX_RETRIES = BROWSER.max_retries;
@@ -368,13 +432,16 @@ async function mounted(p) {
     const c = document.querySelector('#stage canvas');
     return c && c.clientWidth > 0 && document.querySelectorAll('#main dl dd.font-mono').length > 0;
   }, null, { timeout: READOUT_MS, polling: 200 }).catch(() => {});
-  return p.evaluate(() => {
+  const state = await answered(p.evaluate(() => {
     const c = document.querySelector('#stage canvas');
     return {
       canvas: c ? [c.clientWidth, c.clientHeight] : null,
       readouts: document.querySelectorAll('#main dl dd.font-mono').length,
     };
-  });
+  }));
+  // a page that does not answer reads as one that never mounted, so readout() opens it again
+  // and names it; Playwright gives page.evaluate no timeout of its own (issue #112)
+  return state === HUNG ? { canvas: null, readouts: 0 } : state;
 }
 
 // A page that misses its wait is opened again (browser.readout_retries): a page that never
@@ -425,7 +492,7 @@ let doctrineRoutes;
 try {
   for (const theme of ['dark', 'light']) {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
-      const label = `${theme} ${w}px`;
+      const label = passLabel(theme, w);
       const desktop = w >= 1024;
       // the service worker is blocked here: a page it controls is served from its cache, past
       // page.route, so the held-back module checks would test nothing. The offline section below
@@ -451,7 +518,8 @@ try {
       });
       const p = await page(context, `${label} collection`);
       await p.goto(base, { waitUntil: 'load' });
-      if (section('collection') && first) {
+      lap(label, 'collection');
+      if (alone('collection', label)) {
       if (PREVIEWS && desktop) {
         // only the visible pictures count
         await p.waitForFunction(() => [...document.querySelectorAll('main [data-thumb]')]
@@ -476,9 +544,10 @@ try {
       }
       }
 
+      lap(label, 'facets');
       // the facets (catalogue/facets.yaml): each linked from the sidebar and shown on the landing
       // page, and its page at #/<id> shows exactly its live entries, audited for overflow and axe
-      for (const f of (section('facets') && first ? model.facets : [])) {
+      for (const f of (alone('facets', label) ? model.facets : [])) {
         const where = `${label} facet ${f.id}`;
         await p.goto(base, { waitUntil: 'load' });
         await p.waitForSelector(`[data-facet-home="${f.id}"]`, { timeout: READOUT_MS })
@@ -561,6 +630,7 @@ try {
         log(`${run}: ${want.length} plate(s) ran, at most ${most} at once`);
       }
 
+      lap(label, 'wings');
       // the wings: each page audited for overflow; axe on the first; thumbnails proven card by
       // card in the dark desktop pass, so the wait is bounded per card and not per collection
       const proveThumbs = theme === 'dark' && desktop;
@@ -592,8 +662,9 @@ try {
         log(`${where}: ${ids.length} thumbnail(s) proven`);
       }
 
+      lap(label, 'planned');
       // a planned entry: its page states what it will be
-      if (section('planned') && first && planned.length) {
+      if (alone('planned', label) && planned.length) {
         const where = `${label} planned ${planned[0].id}`;
         await p.goto(`${base}#/p/${planned[0].id}`, { waitUntil: 'load' });
         await p.waitForSelector('#plate-title');
@@ -601,6 +672,7 @@ try {
         if (theme === 'dark') await axe(p, where);
       }
 
+      lap(label, 'plates');
       // the plates: each mounts, draws and reports; axe on the first one
       const only = desktop ? share(live) : share(live).slice(0, 2);
       for (const [i, e] of (section('plates') ? only : []).entries()) {
@@ -637,6 +709,7 @@ try {
         }
       }
 
+      lap(label, 'experiments');
       // the experiments: predict, run both, compare, change a condition, run again, share
       for (const e of (section('experiments') && theme === 'dark' ? share(experiments) : [])) {
         const where = `${label} experiment ${e.id}`;
@@ -796,6 +869,7 @@ try {
       }
 
       // the games: drawn by three.js, started, played to a win with keys alone, the next maze
+      lap(label, 'games');
       for (const e of (section('games') && theme === 'dark' ? share(games) : [])) {
         const where = `${label} game ${e.id}`;
         const players = desktop ? 3 : 2;
@@ -911,6 +985,7 @@ try {
         await p.evaluate(() => document.fullscreenElement && document.exitFullscreen());
       }
 
+      lap(label, 'data');
       // a reader's own data (ADR 0010): refused with its row named, attached, run on, announced as
       // carried by the link, restored from the link alone, and never sent anywhere. Every declaring
       // plate in the dark desktop pass, the first one elsewhere.
@@ -999,13 +1074,15 @@ try {
       await throttle(1);
       await slow?.detach();
 
+      lap(label, 'draw');
       // a reader's input made on the canvas (#73): a drawn curve by pointer, finger and keys, and
       // the microphone on the dark desktop pass (scripts/lib/audit-draw.mjs)
-      if (section('draw') && first) {
-        await auditDraw({ context, base, label, page, fail, axe, overflow, log, desktop, theme, readoutMs: READOUT_MS });
+      if (alone('draw', label)) {
+        await guarded(`${label} draw`, () => auditDraw({ context, base, label, page, fail, axe, overflow, log, desktop, theme, readoutMs: READOUT_MS }));
         if (theme === 'dark' && desktop) await auditMic({ chromium, channel, base, label, page, fail, log, readoutMs: READOUT_MS });
       }
 
+      lap(label, 'labs');
       // the labs: each runs its kernels side by side and reports per kernel
       for (const [i, l] of (section('labs') ? share(labs) : []).entries()) {
         const where = `${label} lab ${l.id}`;
@@ -1018,8 +1095,9 @@ try {
         if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `lab-${theme}-${l.id}.png`), fullPage: false });
       }
 
+      lap(label, 'figures');
       // the figure pages: each mounts its plate with the figure's setup and reports
-      for (const [i, f] of (section('figures') && first ? figures : []).entries()) {
+      for (const [i, f] of (alone('figures', label) ? figures : []).entries()) {
         const where = `${label} figure ${f.route}`;
         log(where);
         const url = `${base}${f.route}?seed=4242`;
@@ -1038,7 +1116,7 @@ try {
         if (!(await p.evaluate(() => location.hash)).endsWith('?seed=99')) fail(where, 'did not keep the seed of its link');
         if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `figure-${theme}-${f.route.replace(/[#/]/g, '_')}.png`), fullPage: false });
       }
-      for (const [i, route] of (section('figures') && first ? indexes : []).entries()) {
+      for (const [i, route] of (alone('figures', label) ? indexes : []).entries()) {
         const where = `${label} figures ${route}`;
         await p.goto(`${base}${route}`, { waitUntil: 'load' });
         await p.waitForSelector('#figures-title');
@@ -1053,7 +1131,8 @@ try {
       // worker, its stale propagation, its re-evaluation, reload from IndexedDB, evaluation with the
       // network off, the keyboard, the runbook's approval gate and report, a derived Smart Cell,
       // and a gist import that runs nothing until trusted and refuses a link whose digest differs
-      if (section('book') && first) {
+      lap(label, 'book');
+      if (alone('book', label)) {
         const where = `${label} book`;
         log(where);
         // its own context: it goes offline and keeps IndexedDB, and neither may touch the other pages
@@ -1197,7 +1276,8 @@ try {
         }
         await bc.close();
       }
-      if (section('flow') && first) {
+      lap(label, 'flow');
+      if (alone('flow', label)) {
         const where = `${label} flow`;
         log(where);
         const settled = () => p.waitForFunction(() => {
@@ -1348,11 +1428,20 @@ try {
         }
       }
 
+      // The flow section is the last to use the pass's page. Closed here, it stops computing whatever
+      // the sections before it left open (in a part, often a plate still running a reader's data),
+      // so every section from here on starts in a browser as idle as it found it in one whole run,
+      // where the page waited on the flow studio. Left open, it starved them on a hosted runner: the
+      // workflow's first phase and the offline book missed their 30 s waits, and the install status
+      // was gone before it was read (run 49795624218); four routes at a time, doctrine routes of
+      // 7.7 s alone took 15-80 s (run 49732536804).
+      await p.close();
+      lap(label, 'layout');
       // where the charts sit (src/core/layout.ts): in every layout the page passes axe without
       // overflow; beside and over show the canvas and its first chart at once, in full screen too;
       // the choice survives a reload and C cycles it. A fresh context, so no other section's
       // storage decides the default, and none of this one's leaks into theirs.
-      if (section('layout') && first) {
+      if (alone('layout', label)) {
         const lc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
         await lc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const lp = await page(lc, `${label} layout`);
@@ -1521,7 +1610,8 @@ try {
       // the worker's cache: the landing page, a plate on the wasm kernels and a livebook on the lab
       // module render with readouts and no console error. Its own context and server, so no other
       // section runs under this worker or without the network.
-      if (section('offline') && first) {
+      lap(label, 'offline');
+      if (alone('offline', label)) {
         const where = `${label} offline`;
         log(where);
         const { srv, url: ob } = await listen();
@@ -1551,7 +1641,10 @@ try {
           const cached = installed.urls[own] ?? [];
           if (!installed.names.includes(own)) fail(where, `no cache ${own}: ${installed.names.join(', ')}`);
           // every hashed asset of this build, and the files the page asks for by name
-          const assets = readdirSync(join(DIST, 'assets')).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`);
+          // the files of assets/ itself: Mermaid's chunks sit in assets/diagrams/, read on demand and
+          // kept out of the precache on purpose (vite.config.ts, ab900f6a); the folder's name is no file
+          const assets = readdirSync(join(DIST, 'assets'), { withFileTypes: true })
+            .filter((f) => f.isFile() && !f.name.endsWith('.map')).map((f) => `assets/${f.name}`);
           const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
           if (missing.length) fail(where, `${missing.length} file(s) not precached: ${missing.slice(0, 5).join(', ')}`);
           if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
@@ -1592,54 +1685,73 @@ try {
         await oc.close();
         if (srv.listening) srv.close();
       }
+      lap(label, 'live');
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {
-        await auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop });
+        await guarded(`${label} live`, () => auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop }));
       }
+      lap(label, 'camera');
       // a camera frame for a plate's declared input (#70): Chromium's fake device in every pass,
       // the denied, missing, unsupported, dark and silent cameras in the dark desktop one
-      if (section('camera') && first) {
-        await auditCamera({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS });
+      if (alone('camera', label)) {
+        await guarded(`${label} camera`, () => auditCamera({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS }));
       }
-      if (section('workflow') && first) {
-        await auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS });
+      lap(label, 'workflow');
+      if (alone('workflow', label)) {
+        await guarded(`${label} workflow`, () => auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS }));
       }
-      if (section('install') && first) {
-        await auditInstall({ context, base, label, page, fail, axe, overflow, log, dist: DIST });
+      lap(label, 'install');
+      if (alone('install', label)) {
+        await guarded(`${label} install`, () => auditInstall({ context, base, label, page, fail, axe, overflow, log, dist: DIST }));
       }
-      if (section('landing') && first) {
-        await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
+      lap(label, 'landing');
+      if (alone('landing', label)) {
+        await guarded(`${label} landing`, () => auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model }));
       }
+      lap(label, 'doctrine');
       // the doctrine section (rule project.doctrine-gate): every route the site's links reach, judged
       // for motion, 3D, target size, labels, dead links and axe; a planted page proves it refuses
       if (section('doctrine')) {
         if (first) await doctrineControl(context, fail);
-        doctrineRoutes ??= await deriveRoutes(await page(context, `${label} derive`), base, model);
+        if (!doctrineRoutes) {
+          const d = await page(context, `${label} derive`);
+          doctrineRoutes = await deriveRoutes(d, base, model);
+          // left open, it sat on the last route it read for the rest of the run
+          await d.close();
+        }
         await auditDoctrine({ context, base, label, page, fail, axe, log, routes: doctrineRoutes, share });
       }
-      if (section('certified') && first) {
-        await auditCertified({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, full: desktop && theme === 'dark' });
+      lap(label, 'certified');
+      if (alone('certified', label)) {
+        await guarded(`${label} certified`, () => auditCertified({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, full: desktop && theme === 'dark' }));
       }
-      if (section('ide') && first) {
-        await auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, sample: IDE_SAMPLE, rev: REV });
+      lap(label, 'ide');
+      if (alone('ide', label)) {
+        await guarded(`${label} ide`, () => auditIde({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, sample: IDE_SAMPLE, rev: REV }));
       }
-      if (section('sources') && first) {
-        await auditSources({ context, base, label, page, fail, axe, overflow, log, model, desktop });
+      lap(label, 'sources');
+      if (alone('sources', label)) {
+        await guarded(`${label} sources`, () => auditSources({ context, base, label, page, fail, axe, overflow, log, model, desktop }));
       }
+      lap(label, 'coverage');
       // the capability coverage page (scripts/lib/audit-capability-coverage.mjs, issue #75)
-      if (section('coverage') && first) {
-        await auditCapabilityCoverage({ context, base, label, page, fail, axe, overflow, log, model, desktop });
+      if (alone('coverage', label)) {
+        await guarded(`${label} coverage`, () => auditCapabilityCoverage({ context, base, label, page, fail, axe, overflow, log, model, desktop }));
       }
-      if (section('contract') && first) {
-        await auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+      lap(label, 'contract');
+      if (alone('contract', label)) {
+        await guarded(`${label} contract`, () => auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w }));
       }
-      if (section('i18n') && first) {
-        await auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w });
+      lap(label, 'i18n');
+      if (alone('i18n', label)) {
+        await guarded(`${label} i18n`, () => auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w }));
       }
+      lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)
-      if (section('json') && first) {
-        await auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE });
+      if (alone('json', label)) {
+        await guarded(`${label} json`, () => auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE }));
       }
+      lap(label, '');
       await context.close();
     }
   }
