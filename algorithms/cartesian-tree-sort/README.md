@@ -33,6 +33,66 @@ pedagogy:
   - 'Read the Comparisons readout when the Phase readout turns to the output: the build has made between n − 1 and 2n − 3 comparisons on every input; the rest belongs to the candidate heap.'
   misconceptions:
   - 'A sort that outputs through a binary heap pays n log n on every input; on Already sorted, Reversed and keys all equal this one makes n − 1 comparisons.'
+  exercises:
+  - id: count-the-sorted-case
+    prompt: Before you run it, predict the comparisons, the widest queue and the auxiliary writes on eight keys that are already in order; then run it and read every row of the trace.
+    input: { keys: [1, 2, 3, 4, 5, 6, 7, 8] }
+  - id: lose-the-key
+    prompt: Break the output so a key is written changed, then run it and read which property the independent oracle names.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[k] = nodes[m];', replace: 'a[k] = nodes[m] + 1;' }
+    violates: [sorted-is-permutation]
+  - id: pop-equal-keys
+    prompt: Let the stack pop a node whose key equals the new one, so the last of equal smallest keys becomes the root. The output is still sorted; run it and read how the independent oracle refuses the queue and the heap's counts.
+    input: { keys: [3, 1, 3, 2, 1, 3] }
+    mutations:
+    - { find: 'if nodes[top] > nodes[i] {', replace: 'if nodes[top] >= nodes[i] {' }
+    violates: [cartesian-queue-follows-tree, cartesian-heap-replayed]
+  - id: check-lies
+    prompt: The same broken output with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
+    mutations:
+    - { find: 'a[k] = nodes[m];', replace: 'a[k] = nodes[m] + 1;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: cartesian-keys-are-integers-512, statement: 'keys is a list of at most 512 integers, the package''s declared limit.' }
+  oracle: cartesian-tree-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - cartesian-build-comparisons-closed-form
+  - cartesian-queue-follows-tree
+  - cartesian-heap-replayed
+  - cartesian-writes-are-output
+  - cartesian-rows-consistent
+  trace:
+    path: steps
+    adapter: cartesian-output-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own model, the Cartesian tree built by splits at the first smallest key and written out by merging its subtrees, returns an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its comparison, queue and write counts.
+    case_theorems:
+      file: cases.lean
+      namespace: CartesianTreeSort
+      title: Cartesian tree sort, the reference cases stated to Lean
+      statement: cartesianTreeSort [{keys}] = [{sorted}]
+      proof: by apply cartesianTreeSort_eq_of <;> decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'a[k] = nodes[m];', replace: 'a[k] = nodes[m] + 1;' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Output
+    lieViolates: [sorted-is-permutation]
+interaction: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe, Already sorted) and how many Keys; the bars replay the build and then the output at the chosen Pace beside the Comparisons, Array writes, Auxiliary writes and Phase readouts, and New input when done draws a fresh list.
 algorithm:
   properties:
     stable: false
@@ -79,6 +139,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `comparisons` | 43 |
 | `n` | 12 |
 | `sorted` | [5, 7, 10, 10, … 12 items] |
+| `steps` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 12 items] |
 | `widest_queue` | 4 |
 | `writes` | 12 |
 
@@ -90,6 +151,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `aux_writes`, `comparisons`, `n`, `widest_queue`, `writes`
 - a chart of `sorted`
+- a table of `steps` (["comparisons", "key", "node", "queue", "step"])
 
 ## Run it
 

@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
-tests = false
-benches = false
+tests = true
+benches = true
 
 [flow]
 block = true
@@ -53,8 +53,8 @@ tool = "algoglyph_cartesian-tree-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/cartesian-tree-sort/algorithm.rhai"
-digest = "sha256:dffda72158b201fa7cdde92494080e7f4d19946d131b26b68edac073cad09c71"
-contract_digest = "sha256:a019e650208d0f2e5ee0dd8f4c5d7562c0ff4666c18efcbae9413fb240edf729"
+digest = "sha256:70c1647f4ed1d66aee1975e42b6ba64d512d41362dc3eb4675a270f799e0177f"
+contract_digest = "sha256:a329f459b8bc4cdacf075bbda0f6e8450e55d3a27f518ae39f180e753eae63e0"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "key", "node", "queue", "step"]
+key = "steps"
+kind = "table"

@@ -4658,10 +4658,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:a019e650208d0f2e5ee0dd8f4c5d7562c0ff4666c18efcbae9413fb240edf729",
+        "contract_digest": "sha256:a329f459b8bc4cdacf075bbda0f6e8450e55d3a27f518ae39f180e753eae63e0",
         "origin": {
           "check": true,
-          "digest": "sha256:dffda72158b201fa7cdde92494080e7f4d19946d131b26b68edac073cad09c71",
+          "digest": "sha256:70c1647f4ed1d66aee1975e42b6ba64d512d41362dc3eb4675a270f799e0177f",
           "entry": "cartesian-tree-sort",
           "kind": "rhai",
           "package": "cartesian-tree-sort",
@@ -4704,6 +4704,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "key",
+              "node",
+              "queue",
+              "step"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -4862,6 +4873,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "key": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "node": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "queue": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "key",
+                "node",
+                "queue",
+                "step"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "widest_queue": {
             "type": [
               "integer",
@@ -4880,6 +4936,7 @@
           "comparisons",
           "n",
           "sorted",
+          "steps",
           "widest_queue",
           "writes"
         ],
