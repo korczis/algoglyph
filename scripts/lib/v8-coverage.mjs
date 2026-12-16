@@ -75,6 +75,13 @@ function write() {
   writeFileSync(join(DIR, FILE), JSON.stringify({ scripts: Object.fromEntries(ran) }));
 }
 
+/**
+ * Take a page's coverage now and start again: for a navigation the page makes itself (a
+ * location.reload() in its own code), which the wrappers below never see. Call it while the old
+ * document still exists, e.g. from page.route on the navigation's request.
+ */
+export const flushCoverage = (p) => flush(p);
+
 /** Record a new page's coverage until it, its context or the browser closes. */
 export async function cover(p) {
   if (!DIR) return;

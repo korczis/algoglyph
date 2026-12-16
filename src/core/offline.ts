@@ -160,6 +160,9 @@ export interface Registration {
   update(): Promise<unknown>;
 }
 
+/** The part of the page's worker container adoptUpdate reads (a test passes a stand-in). */
+export type Container = Pick<ServiceWorkerContainer, 'controller' | 'addEventListener'>;
+
 /**
  * At page start, a worker that is waiting or installing is the build this page was just loaded
  * from (the documents and scripts come from the network), so it is told to take over now rather
@@ -168,13 +171,22 @@ export interface Registration {
  * The update check this load starts is awaited first, so a new worker the check finds counts.
  * Only here: a worker found later in the session (`updatefound`) is a build newer than the page,
  * and it keeps waiting, so a running page never loses its own build's cache under it.
+ * A page the old build's worker controlled reloads once the new worker takes over, so nothing it
+ * showed meanwhile (an MCP answer of the old lab, or its failure) outlives the switch.
  */
-export async function adoptUpdate(reg: Registration): Promise<void> {
+export async function adoptUpdate(
+  reg: Registration,
+  container?: Container,
+  reload: () => void = () => globalThis.location.reload(),
+): Promise<void> {
+  const controlled = Boolean(container?.controller);
   await reg.update().catch(() => undefined);
-  if (reg.waiting) reg.waiting.postMessage(SKIP_WAITING);
+  const waiting = reg.waiting;
   const next = reg.installing;
-  if (!next) return;
-  next.addEventListener('statechange', () => {
+  if (!waiting && !next) return;
+  if (controlled) container?.addEventListener('controllerchange', () => reload(), { once: true });
+  if (waiting) waiting.postMessage(SKIP_WAITING);
+  next?.addEventListener('statechange', () => {
     if (next.state === 'installed') next.postMessage(SKIP_WAITING);
   });
 }
@@ -222,7 +234,7 @@ export function registerOffline(
   return nav.serviceWorker.register(new URL(SW_FILE, scope).href, { scope: scope.href }).then(
     async (reg: ServiceWorkerRegistration | undefined) => {
       // a browser that blocks workers (an automation context) resolves with no registration
-      if (reg) await adoptUpdate(reg).catch(() => undefined);
+      if (reg) await adoptUpdate(reg, nav.serviceWorker).catch(() => undefined);
       return true;
     },
     (err: unknown) => {

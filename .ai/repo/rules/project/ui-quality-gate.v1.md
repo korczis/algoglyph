@@ -50,7 +50,7 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   (`scripts/lib/audit-update.mjs`) serves the built site and then the same site under another
   revision; one reload of a reader's tab, with another tab of the old build open, puts the new
   worker in control of both, the MCP route answering with the new revision and card from the new
-  build's cache; a planted new worker that ignores the page's message is refused (it must stay
+  build's cache, the tab reloading itself once (never in a loop) and `tools/list` answering 200; a planted new worker that ignores the page's message is refused (it must stay
   waiting); a page whose lazy chunks are gone reloads once and never in a loop.
 
 # Failure behaviour

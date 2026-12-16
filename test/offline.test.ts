@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
   adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, LAZY, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline,
   reloadOnStaleChunk, respond, SKIP_WAITING, STALE_CHUNK_GUARD_MS, STALE_CHUNK_KEY, staleCaches, strategy, SW_FILE,
-  type CacheLike, type Offline, type Registration, type StorageLike,
+  type CacheLike, type Container, type Offline, type Registration, type StorageLike,
 } from '../src/core/offline';
 import { distFiles } from '../scripts/lib/vite-offline.mjs';
 
@@ -258,6 +258,32 @@ describe('a new build takes over at page start (issue #108)', () => {
   it('reports a registration a blocking browser resolved with nothing, without throwing', async () => {
     const nav = { serviceWorker: { register: async () => undefined } };
     expect(await registerOffline(nav as unknown as Pick<Navigator, 'serviceWorker'>, './', SCOPE)).toBe(true);
+  });
+
+  it('reloads a page the old worker controlled once the new worker takes over, and only then', async () => {
+    const page = (controller: unknown) => {
+      let change: (() => void) | undefined;
+      const container = {
+        controller,
+        addEventListener: vi.fn((type: string, fn: () => void) => { if (type === 'controllerchange') change = fn; }),
+      };
+      return { container: container as unknown as Container, change: () => change?.() };
+    };
+    const reload = vi.fn();
+    const old = page({});
+    await adoptUpdate({ waiting: worker('installed'), installing: null, update: async () => undefined } as unknown as Registration, old.container, reload);
+    expect(reload).not.toHaveBeenCalled();
+    old.change();
+    expect(reload).toHaveBeenCalledTimes(1);
+    // the first visit: no worker controlled the page, so the new one claiming it is no reason to reload
+    const first = page(null);
+    await adoptUpdate({ waiting: null, installing: worker(), update: async () => undefined } as unknown as Registration, first.container, reload);
+    first.change();
+    expect(reload).toHaveBeenCalledTimes(1);
+    // nothing to adopt: no listener at all
+    const idle = page({});
+    await adoptUpdate({ waiting: null, installing: null, update: async () => undefined } as unknown as Registration, idle.container, reload);
+    expect(idle.container.addEventListener).not.toHaveBeenCalled();
   });
 
   it('registers, then adopts the update', async () => {

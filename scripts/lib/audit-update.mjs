@@ -6,8 +6,9 @@
 // fewer, so every answer says which build gave it. A page opens A and the worker takes control;
 // a second tab of A stays open, as a reader's other tab does; the server switches to B and the
 // first tab reloads. Within UPDATE_MS the route `<base>/mcp` in both tabs must answer from B's
-// worker with B's card, no worker may be left waiting, B's cache must be there, and the #/mcp
-// page must say B answered it. Before that, a planted B whose worker ignores the page's message
+// worker with B's card, the first tab must reload itself once (not in a loop) and list B's tools
+// with a 200, no worker may be left waiting, B's cache must be there, and the #/mcp page must say
+// B answered it. Before that, a planted B whose worker ignores the page's message
 // must stay waiting, so the gate is proved to refuse a worker that never takes over.
 //
 // A lost chunk (src/core/offline.ts reloadOnStaleChunk): a page of the built site whose lazily
@@ -16,7 +17,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cover } from './v8-coverage.mjs';
+import { cover, flushCoverage } from './v8-coverage.mjs';
 
 /** How long a new build's worker may take to install (the whole precache) and take control. */
 const UPDATE_MS = 120000;
@@ -102,6 +103,9 @@ async function visit({ browser, serve, dist, page, fail, where, planted, viewpor
     await controlled(other);
     serveB();
     await p.reload({ waitUntil: 'load' });
+    // the reloaded page starts under A's worker; when B's takes over, the page reloads itself once
+    let loads = 0;
+    p.on('load', () => { loads++; });
     if (planted) {
       const waiting = await poll(() => p.evaluate(async () => ({ ok: Boolean((await navigator.serviceWorker.getRegistration())?.waiting) })), UPDATE_MS);
       if (!waiting?.ok) { fail(where, 'the planted build B never installed'); return null; }
@@ -121,6 +125,19 @@ async function visit({ browser, serve, dist, page, fail, where, planted, viewpor
       return got;
     }
     if (got.revision !== b.revB || got.tools !== b.toolsB) fail(where, `B's worker answered A's card: revision ${got.revision}, ${got.tools} tools (B: ${b.revB}, ${b.toolsB})`);
+    // the page reloads itself once B's worker controls it, then lists B's tools with a 200
+    const settled = await poll(async () => ({ ok: loads >= 1 && await p.evaluate(() => document.readyState === 'complete') }), 30000);
+    if (!settled?.ok) fail(where, 'the page did not reload itself when B\'s worker took over');
+    const list = await p.evaluate(async () => {
+      const r = await fetch('mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
+      const body = await r.json().catch(() => ({}));
+      return { status: r.status, by: r.headers.get('x-algoglyph-mcp') ?? '', tools: body.result?.tools?.length ?? -1 };
+    });
+    const listed = JSON.parse(readFileSync(join(dist, 'mcp/tools.json'), 'utf8')).tools.length;
+    if (list.status !== 200 || !list.by.includes(`revision=${b.revB}`) || list.tools !== listed) {
+      fail(where, `tools/list after the update answered ${list.status} from ${list.by} with ${list.tools} tools (B's lab lists ${listed})`);
+    }
+    if (loads > 2) fail(where, `the page loaded ${loads} times after the reload: it reloads in a loop`);
     const o = await routeAnswer(other);
     if (!o.by.includes(`revision=${b.revB}`)) fail(where, `the other tab is still answered by ${o.by}`);
     const state = await p.evaluate(async () => ({
@@ -162,6 +179,11 @@ async function staleChunk({ browser, serve, fail, log, where, viewport, theme })
     // every chunk the landing page loaded is kept; any other is gone, as an old build's chunk is
     // once the new build's worker pruned its cache and the server serves the new build only
     const kept = new Set(await p.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name)));
+    // the page reloads itself: its coverage is taken while the old document still exists
+    await p.route(url, async (r) => {
+      if (r.request().isNavigationRequest()) await flushCoverage(p);
+      await r.continue();
+    });
     let refused = 0;
     await p.route(/\/assets\/[^/]+\.js$/, (r) => {
       if (kept.has(r.request().url())) return r.continue();

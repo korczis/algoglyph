@@ -59,7 +59,8 @@
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
 //   - update (scripts/lib/audit-update.mjs, issue #108): build A, then build B on the same server;
 //     one reload of a reader's tab puts B's worker in control of every tab, its MCP route answering
-//     with B's revision and card from B's cache (a planted B that ignores the page must stay
+//     with B's revision and card from B's cache, the tab reloading itself once and tools/list
+//     answering 200 (a planted B that ignores the page must stay
 //     waiting); a lost lazy chunk reloads a page once and never in a loop
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.

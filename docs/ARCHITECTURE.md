@@ -1064,8 +1064,9 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   the last tab of the old one closed, and its MCP route kept answering from the old lab. So the
   page, once registered, awaits the update check its load starts and posts `skip-waiting` to a
   waiting worker, or to an installing one once installed (`adoptUpdate`); `src/sw.ts` answers
-  with `skipWaiting()`, and activation prunes the old cache and claims every tab. Only at page
-  start, when the page itself came from the network and is the newest build: a worker found
+  with `skipWaiting()`, and activation prunes the old cache and claims every tab; the page,
+  which the old worker controlled until then, reloads once so nothing it showed (an MCP answer
+  of the old lab, or its failure) outlives the switch. Only at page start, when the page itself came from the network and is the newest build: a worker found
   later in a session keeps waiting. A tab of the old build whose lazily loaded chunk is gone
   then reloads once on `vite:preloadError` (`reloadOnStaleChunk`, guarded for a minute by
   sessionStorage so a broken build never reloads in a loop).
@@ -1079,7 +1080,8 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   error. Its `update` section serves the build, then the same build under another revision
   (`scripts/lib/audit-update.mjs`): one reload of a reader's tab, with a second tab of the old
   build open, puts the new worker in control of both, the route answering with the new
-  revision and card from the new build's cache; a planted new worker that ignores the page must stay
+  revision and card from the new build's cache, the tab reloading itself once and `tools/list`
+  answering 200; a planted new worker that ignores the page must stay
   waiting; and a page whose lazy chunks fail reloads exactly once.
 - **The MCP route.** Before the offline policy sees a request, the worker answers `<base>/mcp`
   with the lab module ([MCP routes](#mcp-routes)); the policy itself is unchanged, and a POST
