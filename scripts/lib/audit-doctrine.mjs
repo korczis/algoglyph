@@ -143,11 +143,17 @@ export async function negativeControl(context, fail) {
   await p.close();
 }
 
-/** One route in a page of its own (a plate that crashed or leaked must not take the next route down). */
+/** One route in a page of its own (a plate that crashed or leaked must not take the next route down),
+ *  bounded by route_timeout_ms: a route that never settles is a finding with its name, and its page
+ *  is closed, instead of a part that sits silent until its job is cut (run 49688672394). */
 async function judgeRoute({ context, base, label, page, fail, axe, route, exempted }) {
   const where = `${label} ${route}`;
   const p = await page(context, where);
-  try {
+  let timer;
+  const late = new Promise((_, no) => {
+    timer = setTimeout(() => no(new Error(`no verdict within ${config.route_timeout_ms} ms`)), config.route_timeout_ms);
+  });
+  const judge = async () => {
     await p.goto(base + route, { waitUntil: 'load' });
     // a plate and a lab are simulators: their canvas and readouts move by design, so only the static checks run
     const { findings, exempted: ex } = await inspect(p, /^#\/(p|lab)\//.test(route) ? { ...config, settle_ms: 1200, watch_ms: 0 } : config);
@@ -156,22 +162,41 @@ async function judgeRoute({ context, base, label, page, fail, axe, route, exempt
     for (const f of findings) fail(where, `${f.check}: ${f.where}`);
     for (const f of ex) exempted.set(`${f.check} ${f.fix}`, f.because);
     await axe(p, where);
+  };
+  try {
+    await Promise.race([judge(), late]);
     return true;
   } catch (e) {
     return e.message;
   } finally {
+    clearTimeout(timer);
     await p.close().catch(() => {});
   }
 }
 
-/** The doctrine pass over every derived route, in the context's theme and width. */
+/** The doctrine pass over this part's share of the derived routes, in the context's theme and width,
+ *  `workers` routes at a time. Its wall time and its slowest routes are logged, so the part count and
+ *  the workers can be set from any run's log. */
 export async function auditDoctrine({ context, base, label, page, fail, axe, log, routes, share }) {
+  // AUDIT_DOCTRINE_WORKERS overrides the config, to measure a machine or to judge one route at a time
+  const workers = Number(process.env.AUDIT_DOCTRINE_WORKERS) || config.workers;
   const exempted = new Map();
-  for (const route of share(routes)) {
-    let got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
-    // a crashed or closed page is the browser's, not the site's: once more, then it is a finding
-    if (got !== true && /crash|closed|Target/i.test(got)) got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
-    if (got !== true) fail(`${label} ${route}`, `doctrine pass did not finish: ${got.split('\n')[0]}`);
-  }
+  const mine = share(routes);
+  const queue = [...mine];
+  const took = [];
+  const t0 = Date.now();
+  const worker = async () => {
+    for (let route = queue.shift(); route !== undefined; route = queue.shift()) {
+      const t = Date.now();
+      let got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
+      // a crashed or closed page is the browser's, not the site's: once more, then it is a finding
+      if (got !== true && /crash|closed|Target/i.test(got)) got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
+      if (got !== true) fail(`${label} ${route}`, `doctrine pass did not finish: ${got.split('\n')[0]}`);
+      took.push([Date.now() - t, route]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(workers, mine.length)) }, worker));
+  const slowest = took.sort((a, b) => b[0] - a[0]).slice(0, 3).map(([ms, r]) => `${r} ${(ms / 1000).toFixed(1)} s`).join(', ');
+  log(`${label} doctrine: ${mine.length} of ${routes.length} route(s), ${workers} at a time, in ${((Date.now() - t0) / 1000).toFixed(0)} s; slowest ${slowest || 'none'}`);
   for (const [k, because] of exempted) log(`${label}: doctrine exemption ${k} (${because})`);
 }
