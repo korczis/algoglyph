@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 164,
+     "n": 282,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 23,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 76,
+     "n": 259,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -312,7 +312,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -388,7 +388,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 8,
+     "n": 18,
      "d": 1,
      "evidence": [
       "test/claims.test.ts",
@@ -465,7 +465,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 8,
+     "n": 13,
      "d": 1,
      "evidence": [
       "test/controls-bellman-ford.test.ts",
@@ -544,7 +544,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 7,
+     "n": 18,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -623,7 +623,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -699,7 +699,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 15,
+     "n": 28,
      "d": 1,
      "evidence": [
       "test/contract-audit.test.ts",
@@ -776,12 +776,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 10,
      "d": 1,
      "evidence": [
       "test/relations.test.ts",
       "test/u-graph/breadth-first-search.test.ts",
-      "algorithms/breadth-first-search/tests/breadth-first-search-readouts.test.ts"
+      "algorithms/breadth-first-search/README.md"
      ]
     },
     "docs": {
@@ -855,7 +855,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 9,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/flow-runtime.test.ts",
@@ -932,7 +932,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -1008,7 +1008,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -1084,7 +1084,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -1160,7 +1160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 9,
+     "n": 18,
      "d": 1,
      "evidence": [
       "test/contract-packages.test.ts",
@@ -1237,7 +1237,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -1313,7 +1313,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 49,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -1392,7 +1392,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -1468,7 +1468,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 15,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -1547,7 +1547,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 17,
+     "n": 30,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -1624,7 +1624,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/budget-isolation.test.ts",
@@ -1700,7 +1700,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 11,
      "d": 1,
      "evidence": [
       "test/dag-shortest-paths-readouts.test.ts",
@@ -1777,7 +1777,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -1853,7 +1853,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 14,
+     "n": 22,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -1930,7 +1930,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 23,
      "d": 1,
      "evidence": [
       "test/kernels-array.test.ts",
@@ -2007,7 +2007,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 5,
+     "n": 22,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
@@ -2086,7 +2086,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 8,
      "d": 1,
      "evidence": [
       "test/controls-string-search.test.ts",
@@ -2162,7 +2162,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/budget-isolation.test.ts",
@@ -2238,12 +2238,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/kernels-grid.test.ts",
       "test/relations.test.ts",
-      "algorithms/longest-common-subsequence/tests/longest-common-subsequence.test.ts"
+      "algorithms/longest-common-subsequence/README.md"
      ]
     },
     "docs": {
@@ -2314,12 +2314,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/flow-cli.test.ts",
       "test/kernels-grid.test.ts",
-      "algorithms/n-queens/tests/n-queens.test.ts"
+      "algorithms/n-queens/README.md"
      ]
     },
     "docs": {
@@ -2390,7 +2390,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/budget-isolation.test.ts",
@@ -2466,7 +2466,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -2542,7 +2542,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 15,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -2621,7 +2621,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 34,
+     "n": 52,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -2698,7 +2698,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 5,
+     "n": 9,
      "d": 1,
      "evidence": [
       "test/controls-rabin-karp.test.ts",
@@ -2774,7 +2774,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 10,
      "d": 1,
      "evidence": [
       "test/kernels-array.test.ts",
@@ -2851,7 +2851,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -2927,11 +2927,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 2,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
-      "test/sorting-bounds-elementary.test.ts"
+      "test/sorting-bounds-elementary.test.ts",
+      "algorithms/shellsort-knuth/README.md"
      ]
     },
     "docs": {
@@ -3002,11 +3003,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 2,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
-      "test/sorting-bounds-elementary.test.ts"
+      "test/sorting-bounds-elementary.test.ts",
+      "algorithms/shellsort-sedgewick/README.md"
      ]
     },
     "docs": {
@@ -3077,11 +3079,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/kernels-grid.test.ts",
-      "algorithms/sieve-of-eratosthenes/tests/sieve-of-eratosthenes.test.ts"
+      "algorithms/sieve-of-eratosthenes/README.md",
+      "algorithms/sieve-of-eratosthenes/algorithm.rhai"
      ]
     },
     "docs": {
@@ -3152,7 +3155,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3228,7 +3231,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 18,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
@@ -3305,7 +3308,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -3381,7 +3384,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 165,
+     "n": 258,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3454,7 +3457,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 25,
      "d": 1,
      "evidence": [
       "test/i18n.test.ts",
@@ -3527,7 +3530,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 141,
+     "n": 228,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3600,7 +3603,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 612,
+     "n": 891,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3745,7 +3748,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 49,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -3824,7 +3827,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 18,
+     "n": 22,
      "d": 1,
      "evidence": [
       "test/landing.test.ts",
@@ -3897,7 +3900,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 36,
+     "n": 39,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
@@ -3976,7 +3979,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 11,
+     "n": 17,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -4055,7 +4058,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 8,
+     "n": 13,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -4134,7 +4137,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 188,
+     "n": 314,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4207,7 +4210,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 328,
+     "n": 472,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
