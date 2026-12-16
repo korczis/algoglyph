@@ -170,7 +170,22 @@ export interface PlateCode {
   thumbnailFrames?: number;
   /** How the plate is paced (ADR 0008): every plate declares it; test/pacing.test.ts checks it. */
   pace?: PaceDecl;
+  /**
+   * A declared input a camera frame can fill (#70): on the reader's click the page takes one
+   * frame (src/core/camera.ts) and the plate turns it into the text of that input's table, which
+   * the shared parser then validates like a file. The frame itself is never kept.
+   */
+  camera?: CameraInput;
   create(p: p5, ctx: PlateContext): Sim;
+}
+
+/** How a plate reads a camera frame into one of its declared inputs. */
+export interface CameraInput {
+  /** The id of the entry's `data` declaration the frame fills. */
+  data: string;
+  /** A frame's RGBA bytes, row by row, into the table's CSV text and a line for the reader, or why not. */
+  frame(rgba: Uint8ClampedArray, width: number, height: number):
+    { ok: true; csv: string; summary: string } | { ok: false; reason: string };
 }
 
 /** What the stage reads of a plate's catalogue entry. */
