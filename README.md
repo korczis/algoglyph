@@ -5219,7 +5219,7 @@ per state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED), every c
 | `tests` | TESTED | 55 of 75 | [20](https://korczis.github.io/algoglyph/#/coverage?gaps=tests) | 20 | a test file names the catalogue entry or the capability |
 | `docs` | DECLARED | 54 of 75 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=docs) | 21 | a Markdown file (README, docs/, algorithms/&lt;slug&gt;/README.md) names the entry or the capability |
 | `route` | IMPLEMENTED | 66 of 75 | [9](https://korczis.github.io/algoglyph/#/coverage?gaps=route) | 9 | the entry is live at #/p/&lt;id&gt;, or the lab is at #/lab/&lt;id&gt; |
-| `ui` | DECLARED | 41 of 75 | [34](https://korczis.github.io/algoglyph/#/coverage?gaps=ui) | 42 | the entry declares how to drive it (`interaction`), or the lab has its summary |
+| `ui` | DECLARED | 41 of 75 | [34](https://korczis.github.io/algoglyph/#/coverage?gaps=ui) | 34 | the entry declares how to drive it (`interaction`), or the lab has its summary |
 | `mcp` | VERIFIED | 54 of 75 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=mcp) | 21 | the capability is in the registry with an example the MCP proof runs |
 | `api` | DECLARED | 54 of 75 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=api) | 21 | the capability carries an input and an output JSON schema |
 | `landing` | DEPLOYED | 65 of 75 | [10](https://korczis.github.io/algoglyph/#/coverage?gaps=landing) | 10 | the entry is in a facet shown on the landing page (the derived try-mcp facet holds every live entry a served tool belongs to), or the lab is listed by the home page |

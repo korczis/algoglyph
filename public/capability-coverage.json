@@ -10992,7 +10992,7 @@
    "reason": "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate"
   },
   "ui": {
-   "max": 42,
+   "max": 34,
    "reason": "live entries declare no `interaction`: the owner asks every plate to say how it is driven"
   },
   "mcp": {
