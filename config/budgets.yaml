@@ -60,27 +60,30 @@ browser:
   # The sections that run once per pass, each section's seconds per pass on a hosted runner, in pass
   # order [dark 390, dark 1440, light 390, light 1440]. With --shard k/n each (section, pass) runs in
   # the part with the fewest seconds placed so far, heaviest first, so no part carries them all: part 1
-  # used to, and with them it outran the job's 90 min (run 49513347253 part 1/4: flow 403-430 s a
-  # pass, ide 580 s in dark 1440). Every run logs each section's time ("took"), so these are
-  # re-measured from any run's log. A section missing here is refused.
+  # used to, and with them it outran the job's 90 min (run 49513347253 part 1/4). Measured from the
+  # "took" lines of run 49732536804 (eight parts); a pass that run did not reach takes the same
+  # section's nearest measured pass; draw took 5 s in #133's dark 390 pass (job 153236354867), and
+  # its dark 1440 pass, with the microphone, is a bound until a run measures it.
+  # Every run logs these again, so they are re-measured from any run's log. A section missing here
+  # is refused.
   solo_s:
-    collection: [35, 30, 24, 30]
-    facets: [76, 205, 74, 120]
+    collection: [25, 25, 31, 20]
+    facets: [69, 197, 74, 197]
     planned: [3, 3, 3, 3]
     draw: [10, 90, 10, 10]
     figures: [1, 1, 1, 1]
-    book: [7, 7, 7, 7]
-    flow: [403, 430, 403, 430]
-    layout: [19, 81, 19, 81]
-    offline: [15, 15, 15, 15]
-    camera: [5, 30, 5, 5]
-    workflow: [12, 16, 12, 16]
-    install: [11, 13, 11, 13]
-    landing: [30, 30, 30, 30]
-    certified: [67, 77, 67, 67]
-    ide: [110, 580, 110, 110]
-    sources: [5, 6, 5, 6]
-    coverage: [5, 5, 5, 5]
-    contract: [10, 79, 10, 10]
-    i18n: [8, 45, 8, 8]
-    json: [11, 19, 11, 11]
+    book: [16, 58, 16, 58]
+    flow: [370, 472, 388, 472]
+    layout: [77, 120, 17, 120]
+    offline: [143, 56, 143, 56]
+    camera: [6, 37, 12, 7]
+    workflow: [122, 64, 30, 35]
+    install: [14, 15, 18, 15]
+    landing: [165, 126, 161, 126]
+    certified: [161, 331, 161, 161]
+    ide: [227, 1394, 227, 227]
+    sources: [13, 13, 13, 13]
+    coverage: [19, 17, 19, 17]
+    contract: [30, 79, 30, 30]
+    i18n: [14, 177, 14, 14]
+    json: [9, 79, 9, 9]
