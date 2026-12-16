@@ -11,6 +11,7 @@
 // reply is set as text or through the highlighter's escaped HTML, never parsed as markup.
 import { h } from '../core/dom';
 import { rhaiDriver } from '../ide/model';
+import { renderDiagrams } from '../ide/diagrams';
 import { renderMarkdown, type Rendered, type RenderOptions } from '../ide/markdown';
 import type { Lang, Provenance } from '../ide/sources';
 import { workerClient, type LabClient } from '../livebook/client';
@@ -120,9 +121,13 @@ function addCopy(fig: Element): void {
   bar.append(btn);
 }
 
-/** Give every static block under `root` (the rendered Markdown's fences) its Copy button. */
+/**
+ * Give every static block under `root` (the rendered Markdown's fences) its Copy button, and draw
+ * its Mermaid diagrams (src/ide/diagrams.ts).
+ */
 export function enhanceBlocks(root: ParentNode): void {
   for (const fig of root.querySelectorAll('[data-shell-block]')) if (!fig.querySelector('[data-shell-copy]')) addCopy(fig);
+  void renderDiagrams(root);
 }
 
 async function copy(text: string, btn: HTMLElement): Promise<void> {

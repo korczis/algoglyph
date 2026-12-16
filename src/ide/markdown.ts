@@ -3,7 +3,9 @@
 // shell's own block (src/ui/shell-model.ts codeBlockHtml, ADR 0024), highlighted by the IDE's
 // grammars (src/ide/languages.ts), headings with anchors, front matter shown as YAML, links into
 // the site followed inside the page, relative links opened on GitHub, raw HTML shown as text, and
-// every name that has a page linked (src/ide/links.ts). Pure: test/ide-markdown.test.ts.
+// every name that has a page linked (src/ide/links.ts), and each Mermaid fence a diagram that
+// src/ide/diagrams.ts draws (its source kept as the shell's block until it is drawn), as is each
+// derived figure (a plate's relations, relationsDiagram). Pure: test/ide-links.test.ts.
 import { Marked, type Tokens } from 'marked';
 import { codeBlockHtml } from '../ui/shell-model';
 import { escapeHtml, fenceLang } from './languages';
@@ -64,7 +66,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
         return `<h${depth} id="${id}" data-heading="${id}">${this.parser.parseInline(tokens)}${link}</h${depth}>\n`;
       },
       code({ text, lang }: Tokens.Code) {
-        return codeBlockHtml(text, fenceLang(lang ?? ''));
+        return /^mermaid\b/i.test((lang ?? '').trim()) ? diagramHtml(text) : codeBlockHtml(text, fenceLang(lang ?? ''));
       },
       codespan({ text }: Tokens.Codespan) {
         // marked hands the span over with its entities escaped; the name is the raw text
@@ -102,4 +104,36 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
   });
   const html = marked.parse(body) as string;
   return { html, headings, front };
+}
+
+/**
+ * A Mermaid diagram's figure, waiting for src/ide/diagrams.ts to draw it: its source in
+ * `data-mermaid-source` and, until it is drawn (or when it does not parse), shown as the shell's
+ * block; `links` maps a node's id to the page it leads to.
+ */
+export function diagramHtml(src: string, opts: { label?: string; links?: Record<string, string>; caption?: string } = {}): string {
+  const links = opts.links ? ` data-mermaid-links="${escapeHtml(JSON.stringify(opts.links))}"` : '';
+  const caption = opts.caption ? `<figcaption class="ag-mermaid-caption">${escapeHtml(opts.caption)}</figcaption>` : '';
+  return `<figure class="ag-mermaid" data-mermaid="pending" data-mermaid-source="${escapeHtml(src)}"${links}>`
+    + `${codeBlockHtml(src, 'text', { label: opts.label ?? 'Mermaid' })}${caption}</figure>\n`;
+}
+
+/** One of a plate's typed relations (catalogue `links`): the relation, and the plate it leads to. */
+export interface Relation { to: string; relation: string; title: string }
+
+/** A label inside Mermaid's quotes: its quote and its entity sign written as Mermaid's entity codes. */
+const label = (s: string) => `"${s.replace(/[#"]/g, (c) => `#${c.charCodeAt(0)};`)}"`;
+
+/**
+ * A derived figure: a plate and its typed relations as a Mermaid flowchart, each related plate a
+ * node that leads to its page (`links`), each edge named by its relation.
+ */
+export function relationsDiagram(self: { id: string; title: string }, rels: readonly Relation[]): { src: string; links: Record<string, string> } {
+  const links: Record<string, string> = {};
+  const lines = ['flowchart LR', `  p0[${label(self.title)}]`];
+  rels.forEach((r, i) => {
+    lines.push(`  p0 -->|${label(r.relation)}| n${i}[${label(r.title)}]`);
+    links[`n${i}`] = `#/p/${r.to}`;
+  });
+  return { src: lines.join('\n'), links };
 }
