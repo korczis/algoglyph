@@ -476,11 +476,13 @@ Insertion sort that finds each insertion point by binary search.<br>
 <b><a href="https://korczis.github.io/algoglyph/#/p/bubble-sort">0153 · Bubble sort</a></b><br>
 Exchange neighbours that are out of order, pass after pass, until a pass changes nothing.<br>
 <sub>Elementary sorts · n²/2 compares worst case · sorting, quadratic, stable, in-place</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch each pass carry the largest key of the shrinking band to its end and the sort stop after a pass with no exchange; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/circle-sort">0154 · Circle sort</a></b><br>
 Compare-exchange the first key with the last, the second with the second last, and so on to the middle; then do the same inside each half, down to single keys. Repeat whole sweeps until one makes no exchange.<br>
 <sub>Elementary sorts · n log n best, unknown average and worst; extra space log n · sorting, in-place, exchange, recursion</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch each sweep compare keys in mirrored pairs round the circle, then in both halves, until a sweep exchanges nothing; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 </tr>
 <tr>
@@ -488,11 +490,13 @@ Compare-exchange the first key with the last, the second with the second last, a
 <b><a href="https://korczis.github.io/algoglyph/#/p/shaker-sort">0155 · Cocktail shaker sort</a></b><br>
 Bubble sort that alternates direction, so small keys travel left as fast as large keys travel right.<br>
 <sub>Elementary sorts · n²/2 compares worst case · sorting, quadratic, stable, bidirectional, in-place</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch a forward sweep carry the largest key of the window right and a backward sweep the smallest left, each end of the window moving to the last exchange; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/comb-sort">0156 · Comb sort</a></b><br>
 Bubble sort over keys a gap apart: compare and exchange pairs h positions away, shrink h by a constant factor after each pass, and finish with ordinary bubble passes once h reaches 1.<br>
 <sub>Elementary sorts · n log n best, average unknown, n² worst; extra space 1 · sorting, exchange, gaps, in-place</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch bubble passes over keys a shrinking gap apart, the gap divided by 1.3 before every pass until it is 1; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 </tr>
 <tr>
@@ -500,11 +504,13 @@ Bubble sort over keys a gap apart: compare and exchange pairs h positions away, 
 <b><a href="https://korczis.github.io/algoglyph/#/p/cycle-sort">0157 · Cycle sort</a></b><br>
 Follow the cycles of the permutation: take a key, count how many keys are smaller to find its final position, write it there, pick up the key it displaces, and continue until the cycle returns to its start.<br>
 <sub>Elementary sorts · n² in every case; extra space 1 · sorting, quadratic, in-place, minimal writes, permutation cycles</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch each key be counted to its final place and written there once, following the cycle until it closes; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/double-selection-sort">0158 · Double selection sort</a></b><br>
 Selection sort from both ends: each pass finds the smallest and the largest key of the unsorted middle, puts the minimum at its left edge and the maximum at its right edge, and the middle shrinks by two.<br>
 <sub>Elementary sorts · n² in every case; extra space 1 · sorting, selection, quadratic, in-place</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch each pass find the minimum and the maximum of the unsorted middle together and exchange them to its two ends; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 </tr>
 <tr>
@@ -512,11 +518,13 @@ Selection sort from both ends: each pass finds the smallest and the largest key 
 <b><a href="https://korczis.github.io/algoglyph/#/p/exchange-sort">0159 · Exchange sort</a></b><br>
 For each position i, compare the key there with every key to its right and exchange the two whenever the right one is smaller; after the inner loop, position i holds the minimum of the rest.<br>
 <sub>Elementary sorts · n² in every case; extra space 1 · sorting, quadratic, in-place, exchange</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch each position be compared with every later one, taking the smaller key each time; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/gnome-sort">0160 · Gnome sort</a></b><br>
 One index and one rule: if the key before it is not larger, step forward; otherwise exchange the pair and step back. The sort is done when the index walks off the end.<br>
 <sub>Elementary sorts · n best, n² average and worst; extra space 1 · sorting, quadratic, stable, in-place, adaptive, inversions</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch one position step forward over keys in order and carry each key back past the larger keys before it; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 </tr>
 <tr>
@@ -536,6 +544,7 @@ Gapped insertion sort: keep the sorted keys in an array about (1 + ε) n long wi
 <b><a href="https://korczis.github.io/algoglyph/#/p/odd-even-sort">0163 · Odd-even transposition sort</a></b><br>
 Alternate two kinds of round over neighbouring pairs: counting positions from 0, the odd round compares (1, 2), (3, 4), …, the even round (0, 1), (2, 3), …, and every pair out of order is exchanged; the run begins with an odd round.<br>
 <sub>Elementary sorts · n best, n² average and worst; extra space 1 · sorting, quadratic, stable, in-place, adaptive, parallel, brick sort</sub>
+<br><sub>Pointer: Choose the Input (Random permutation, Nearly sorted, Reversed, Few distinct keys, Organ pipe or Already sorted) and the number of Keys, set the pace, and watch odd and even rounds order their disjoint pairs of neighbours until an odd and an even round both exchange nothing; the readouts count the comparisons, the array writes and the inversions left.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/pair-insertion-sort">0164 · Pair insertion sort</a></b><br>
@@ -5211,7 +5220,7 @@ per state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED), every c
 | `tests` | TESTED | 55 of 75 | [20](https://korczis.github.io/algoglyph/#/coverage?gaps=tests) | 20 | a test file names the catalogue entry or the capability |
 | `docs` | DECLARED | 54 of 75 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=docs) | 21 | a Markdown file (README, docs/, algorithms/&lt;slug&gt;/README.md) names the entry or the capability |
 | `route` | IMPLEMENTED | 66 of 75 | [9](https://korczis.github.io/algoglyph/#/coverage?gaps=route) | 9 | the entry is live at #/p/&lt;id&gt;, or the lab is at #/lab/&lt;id&gt; |
-| `ui` | DECLARED | 33 of 75 | [42](https://korczis.github.io/algoglyph/#/coverage?gaps=ui) | 42 | the entry declares how to drive it (`interaction`), or the lab has its summary |
+| `ui` | DECLARED | 42 of 75 | [33](https://korczis.github.io/algoglyph/#/coverage?gaps=ui) | 33 | the entry declares how to drive it (`interaction`), or the lab has its summary |
 | `mcp` | VERIFIED | 54 of 75 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=mcp) | 21 | the capability is in the registry with an example the MCP proof runs |
 | `api` | DECLARED | 54 of 75 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=api) | 21 | the capability carries an input and an output JSON schema |
 | `landing` | DEPLOYED | 65 of 75 | [10](https://korczis.github.io/algoglyph/#/coverage?gaps=landing) | 10 | the entry is in a facet shown on the landing page (the derived try-mcp facet holds every live entry a served tool belongs to), or the lab is listed by the home page |
@@ -5243,29 +5252,36 @@ its negative control.
 
 <!-- algoglyph:derived:begin proofs -->
 <!-- Generated by scripts/build-readme.mjs from algorithms/*/algorithm.lean and lean-toolchain. Do not edit by hand: run `npm run readme`. -->
-183 theorems proved and 2 open in 23 proof files, checked by `leanprover/lean4:v4.36.0`. An open goal is stated and checked but its proof is an explicit `sorry`, listed with its reason in [`config/lean-open-goals.yaml`](config/lean-open-goals.yaml). Each file's header says what it proves and what it does not.
+269 theorems proved and 2 open in 30 proof files, checked by `leanprover/lean4:v4.36.0`. An open goal is stated and checked but its proof is an explicit `sorry`, listed with its reason in [`config/lean-open-goals.yaml`](config/lean-open-goals.yaml). Each file's header says what it proves and what it does not.
 
 | Algorithm | Proof | Theorems |
 |-----------|-------|----------|
 | [AVL tree sort](https://korczis.github.io/algoglyph/#/p/avl-tree-sort) | [`algorithms/avl-tree-sort/algorithm.lean`](algorithms/avl-tree-sort/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_insert_perm`, `foldl_insert_sorted`, `toList_rotateRight`, `toList_rotateLeft`, `toList_balance`, `insert_append_lt`, `insert_append_ge`, `toList_insert`, `foldl_toList`, `avlTreeSort_eq`, `avlTreeSort_sorted`, `avlTreeSort_perm`, `avlTreeSort_count` |
 | [Binary insertion sort](https://korczis.github.io/algoglyph/#/p/binary-insertion-sort) | [`algorithms/binary-insertion-sort/algorithm.lean`](algorithms/binary-insertion-sort/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_perm`, `foldl_sorted`, `binaryInsertionSort_sorted`, `binaryInsertionSort_perm`, `binaryInsertionSort_count` |
 | [Binary search](https://korczis.github.io/algoglyph/#/p/binary-search) | [`algorithms/binary-search/algorithm.lean`](algorithms/binary-search/algorithm.lean) | `search_found'`, `search_found`, `search_absent'`, `search_absent`, `search_none_iff`, `probes_le`, `probes_le_log2` |
-| [Bubble sort](https://korczis.github.io/algoglyph/#/p/bubble-sort) | [`algorithms/bubble-sort/algorithm.lean`](algorithms/bubble-sort/algorithm.lean) | `bpass_length`, `bpass_perm`, `bpass_max`, `bpass_le`, `bpass_quiet`, `bubbleSort_perm`, `bubbleSort_sorted`, `bubbleSort_count` |
+| [Bubble sort](https://korczis.github.io/algoglyph/#/p/bubble-sort) | [`algorithms/bubble-sort/algorithm.lean`](algorithms/bubble-sort/algorithm.lean) | `bpass_length`, `bpass_perm`, `bpass_max`, `bpass_le`, `bpass_quiet`, `bubbleSort_perm`, `bubbleSort_sorted`, `bubbleSort_count`, `eq_of_sorted_of_perm`, `bubbleSort_eq` |
+| [Bubble sort](https://korczis.github.io/algoglyph/#/p/bubble-sort) | [`algorithms/bubble-sort/cases.lean`](algorithms/bubble-sort/cases.lean) | `case_empty`, `case_single`, `case_pair_reversed`, `case_sorted_eight`, `case_reversed_eight`, `case_reference_twelve`, `case_ties`, `case_all_equal`, `case_turtle`, `case_one_pass_enough` |
 | [Cartesian tree sort](https://korczis.github.io/algoglyph/#/p/cartesian-tree-sort) | [`algorithms/cartesian-tree-sort/algorithm.lean`](algorithms/cartesian-tree-sort/algorithm.lean) | `minOf_mem`, `minOf_le`, `split_eq`, `split_length`, `flatten_build_perm`, `flatten_build_sorted`, `cartesianTreeSort_sorted`, `cartesianTreeSort_count` |
 | [Circle sort](https://korczis.github.io/algoglyph/#/p/circle-sort) | [`algorithms/circle-sort/algorithm.lean`](algorithms/circle-sort/algorithm.lean) | `cx_perm`, `ring_perm`, `circle_perm`, `sweeps_perm`, `circleSort_perm`, `circleSort_sorted` (open), `circleSort_count` |
-| [Comb sort](https://korczis.github.io/algoglyph/#/p/comb-sort) | [`algorithms/comb-sort/algorithm.lean`](algorithms/comb-sort/algorithm.lean) | `bpass_length`, `bpass_perm`, `bpass_max`, `bpass_le`, `bpass_quiet`, `bubbleSort_perm`, `bubbleSort_sorted`, `combPass_perm`, `passes_perm`, `combSort_sorted`, `combSort_perm`, `combSort_count` |
-| [Cycle sort](https://korczis.github.io/algoglyph/#/p/cycle-sort) | [`algorithms/cycle-sort/algorithm.lean`](algorithms/cycle-sort/algorithm.lean) | `le_maxKey`, `spread_ge`, `spread_sorted`, `spread_count`, `cycleSort_sorted`, `cycleSort_count` |
-| [Double selection sort](https://korczis.github.io/algoglyph/#/p/double-selection-sort) | [`algorithms/double-selection-sort/algorithm.lean`](algorithms/double-selection-sort/algorithm.lean) | `minOf_mem`, `minOf_le`, `maxOf_mem`, `le_maxOf`, `doubleSelectionSort_perm`, `doubleSelectionSort_sorted`, `doubleSelectionSort_count` |
+| [Comb sort](https://korczis.github.io/algoglyph/#/p/comb-sort) | [`algorithms/comb-sort/algorithm.lean`](algorithms/comb-sort/algorithm.lean) | `bpass_length`, `bpass_perm`, `bpass_max`, `bpass_le`, `bpass_quiet`, `bubbleSort_perm`, `bubbleSort_sorted`, `combPass_perm`, `passes_perm`, `combSort_sorted`, `combSort_perm`, `combSort_count`, `eq_of_sorted_of_perm`, `combSort_eq` |
+| [Comb sort](https://korczis.github.io/algoglyph/#/p/comb-sort) | [`algorithms/comb-sort/cases.lean`](algorithms/comb-sort/cases.lean) | `case_empty`, `case_single`, `case_pair_reversed`, `case_sorted_eight`, `case_reversed_eight`, `case_reference_twelve`, `case_ties`, `case_all_equal`, `case_turtle`, `case_shuffled_sixteen` |
+| [Cycle sort](https://korczis.github.io/algoglyph/#/p/cycle-sort) | [`algorithms/cycle-sort/algorithm.lean`](algorithms/cycle-sort/algorithm.lean) | `le_maxKey`, `spread_ge`, `spread_sorted`, `spread_count`, `cycleSort_sorted`, `cycleSort_count`, `eq_of_sorted_of_perm`, `cycleSort_eq` |
+| [Cycle sort](https://korczis.github.io/algoglyph/#/p/cycle-sort) | [`algorithms/cycle-sort/cases.lean`](algorithms/cycle-sort/cases.lean) | `case_empty`, `case_single`, `case_pair_reversed`, `case_sorted_eight`, `case_reversed_eight`, `case_reference_twelve`, `case_ties`, `case_all_equal`, `case_turtle`, `case_one_cycle`, `case_two_swaps` |
+| [Double selection sort](https://korczis.github.io/algoglyph/#/p/double-selection-sort) | [`algorithms/double-selection-sort/algorithm.lean`](algorithms/double-selection-sort/algorithm.lean) | `minOf_mem`, `minOf_le`, `maxOf_mem`, `le_maxOf`, `doubleSelectionSort_perm`, `doubleSelectionSort_sorted`, `doubleSelectionSort_count`, `eq_of_sorted_of_perm`, `doubleSelectionSort_eq` |
+| [Double selection sort](https://korczis.github.io/algoglyph/#/p/double-selection-sort) | [`algorithms/double-selection-sort/cases.lean`](algorithms/double-selection-sort/cases.lean) | `case_empty`, `case_single`, `case_pair_reversed`, `case_sorted_eight`, `case_reversed_eight`, `case_reference_twelve`, `case_ties`, `case_all_equal`, `case_turtle`, `case_odd_seven`, `case_max_at_low_end` |
 | [Euclid's algorithm](https://korczis.github.io/algoglyph/#/p/euclid-gcd) | [`algorithms/euclid-gcd/algorithm.lean`](algorithms/euclid-gcd/algorithm.lean) | `euclid_eq_gcd`, `euclid_dvd_left`, `euclid_dvd_right`, `dvd_euclid`, `bezout`, `check_sound` |
 | [Euclid's algorithm](https://korczis.github.io/algoglyph/#/p/euclid-gcd) | [`algorithms/euclid-gcd/cases.lean`](algorithms/euclid-gcd/cases.lean) | `case_coprime_pair`, `case_swapped_operands`, `case_equal_operands`, `case_b_divides_a`, `case_coprime_small`, `case_one_one`, `case_fibonacci_slowest`, `case_large_primes` |
-| [Exchange sort](https://korczis.github.io/algoglyph/#/p/exchange-sort) | [`algorithms/exchange-sort/algorithm.lean`](algorithms/exchange-sort/algorithm.lean) | `pass_length`, `pass_perm`, `pass_min`, `pass_le`, `exchangeSort_perm`, `exchangeSort_sorted`, `exchangeSort_count` |
-| [Gnome sort](https://korczis.github.io/algoglyph/#/p/gnome-sort) | [`algorithms/gnome-sort/algorithm.lean`](algorithms/gnome-sort/algorithm.lean) | `sink_perm`, `sink_descending`, `foldl_perm`, `foldl_descending`, `gnomeSort_sorted`, `gnomeSort_perm`, `gnomeSort_count` |
+| [Exchange sort](https://korczis.github.io/algoglyph/#/p/exchange-sort) | [`algorithms/exchange-sort/algorithm.lean`](algorithms/exchange-sort/algorithm.lean) | `pass_length`, `pass_perm`, `pass_min`, `pass_le`, `exchangeSort_perm`, `exchangeSort_sorted`, `exchangeSort_count`, `eq_of_sorted_of_perm`, `exchangeSort_eq` |
+| [Exchange sort](https://korczis.github.io/algoglyph/#/p/exchange-sort) | [`algorithms/exchange-sort/cases.lean`](algorithms/exchange-sort/cases.lean) | `case_empty`, `case_single`, `case_pair_reversed`, `case_sorted_eight`, `case_reversed_eight`, `case_reference_twelve`, `case_ties`, `case_all_equal`, `case_turtle`, `case_two_records` |
+| [Gnome sort](https://korczis.github.io/algoglyph/#/p/gnome-sort) | [`algorithms/gnome-sort/algorithm.lean`](algorithms/gnome-sort/algorithm.lean) | `sink_perm`, `sink_descending`, `foldl_perm`, `foldl_descending`, `gnomeSort_sorted`, `gnomeSort_perm`, `gnomeSort_count`, `eq_of_sorted_of_perm`, `gnomeSort_eq` |
+| [Gnome sort](https://korczis.github.io/algoglyph/#/p/gnome-sort) | [`algorithms/gnome-sort/cases.lean`](algorithms/gnome-sort/cases.lean) | `case_empty`, `case_single`, `case_pair_reversed`, `case_sorted_eight`, `case_reversed_eight`, `case_reference_twelve`, `case_ties`, `case_all_equal`, `case_turtle`, `case_new_minimum_twice` |
 | [Insertion sort](https://korczis.github.io/algoglyph/#/p/insertion-sort) | [`algorithms/insertion-sort/algorithm.lean`](algorithms/insertion-sort/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_sorted`, `foldl_perm`, `isort_sorted`, `isort_perm`, `isort_count`, `isort_length` |
 | [Library sort](https://korczis.github.io/algoglyph/#/p/library-sort) | [`algorithms/library-sort/algorithm.lean`](algorithms/library-sort/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_perm`, `foldl_sorted`, `librarySort_sorted`, `librarySort_perm`, `librarySort_count` |
 | [Odd-even transposition sort](https://korczis.github.io/algoglyph/#/p/odd-even-sort) | [`algorithms/odd-even-sort/algorithm.lean`](algorithms/odd-even-sort/algorithm.lean) | `evenRound_perm`, `oddRound_perm`, `oddEvenSort_perm`, `oddEvenSort_sorted` (open), `oddEvenSort_count` |
 | [Pair insertion sort](https://korczis.github.io/algoglyph/#/p/pair-insertion-sort) | [`algorithms/pair-insertion-sort/algorithm.lean`](algorithms/pair-insertion-sort/algorithm.lean) | `insert_perm`, `insert_sorted`, `min_max_perm`, `pairs_perm`, `pairs_sorted`, `pairInsertionSort_sorted`, `pairInsertionSort_perm`, `pairInsertionSort_count` |
 | [Selection sort](https://korczis.github.io/algoglyph/#/p/selection-sort) | [`algorithms/selection-sort/algorithm.lean`](algorithms/selection-sort/algorithm.lean) | `minOf_mem`, `minOf_le`, `selectionSort_perm`, `selectionSort_sorted`, `selectionSort_count` |
-| [Cocktail shaker sort](https://korczis.github.io/algoglyph/#/p/shaker-sort) | [`algorithms/shaker-sort/algorithm.lean`](algorithms/shaker-sort/algorithm.lean) | `bpass_length`, `bpass_perm`, `bpass_max`, `bpass_le`, `back_length`, `back_perm`, `back_min`, `back_le`, `shakerSort_perm`, `shakerSort_sorted`, `shakerSort_count` |
+| [Cocktail shaker sort](https://korczis.github.io/algoglyph/#/p/shaker-sort) | [`algorithms/shaker-sort/algorithm.lean`](algorithms/shaker-sort/algorithm.lean) | `bpass_length`, `bpass_perm`, `bpass_max`, `bpass_le`, `back_length`, `back_perm`, `back_min`, `back_le`, `shakerSort_perm`, `shakerSort_sorted`, `shakerSort_count`, `eq_of_sorted_of_perm`, `shakerSort_eq` |
+| [Cocktail shaker sort](https://korczis.github.io/algoglyph/#/p/shaker-sort) | [`algorithms/shaker-sort/cases.lean`](algorithms/shaker-sort/cases.lean) | `case_empty`, `case_single`, `case_pair_reversed`, `case_sorted_eight`, `case_reversed_eight`, `case_reference_twelve`, `case_ties`, `case_all_equal`, `case_turtle`, `case_turtle_and_hare` |
 | [Shellsort, 3h + 1 increments](https://korczis.github.io/algoglyph/#/p/shellsort-knuth) | [`algorithms/shellsort-knuth/algorithm.lean`](algorithms/shellsort-knuth/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_perm`, `foldl_sorted`, `insertionSort_sorted`, `insertionSort_perm`, `gapSink_perm`, `gapPass_perm`, `foldl_gapPass_perm`, `passes_perm`, `shellsortKnuth_sorted`, `shellsortKnuth_perm`, `shellsortKnuth_count` |
 | [Shellsort, Sedgewick increments](https://korczis.github.io/algoglyph/#/p/shellsort-sedgewick) | [`algorithms/shellsort-sedgewick/algorithm.lean`](algorithms/shellsort-sedgewick/algorithm.lean) | `insert_perm`, `insert_sorted`, `foldl_perm`, `foldl_sorted`, `insertionSort_sorted`, `insertionSort_perm`, `gapSink_perm`, `gapPass_perm`, `foldl_gapPass_perm`, `passes_perm`, `shellsortSedgewick_sorted`, `shellsortSedgewick_perm`, `shellsortSedgewick_count` |
 | [Sort Tapestry](https://korczis.github.io/algoglyph/#/p/sort-tapestry) | [`algorithms/sort-tapestry/algorithm.lean`](algorithms/sort-tapestry/algorithm.lean) | `ascending_iff`, `sameKeys_iff`, `checkRow_iff` |
