@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 12,
+     "n": 13,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -187,10 +187,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/one-euro-filter/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -218,7 +220,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 12800,
+     "n": 25911,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -237,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 74,
+     "n": 75,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3445,12 +3447,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 138,
+     "n": 139,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
       "test/biquad-filters.test.ts",
-      "test/capability-matrix-algorithms.test.ts"
+      "test/capability-coverage-page.test.ts"
      ]
     },
     "docs": {
@@ -3518,7 +3520,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 607,
+     "n": 608,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4051,7 +4053,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 183,
+     "n": 185,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4124,7 +4126,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 321,
+     "n": 322,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -10932,7 +10934,7 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 43,
+  "ui": 42,
   "mcp": 21,
   "api": 21,
   "landing": 10,
@@ -10949,5 +10951,43 @@
   "landing": 75,
   "perf": 75,
   "mcp-tool": 111
+ },
+ "ceilings": {
+  "tests": {
+   "max": 20,
+   "reason": "no lab names a per-lab test file yet; the matrix counts each until it has one"
+  },
+  "docs": {
+   "max": 21,
+   "reason": "labs are documented by their summary only; a Markdown page per lab closes this"
+  },
+  "route": {
+   "max": 9,
+   "reason": "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate"
+  },
+  "ui": {
+   "max": 42,
+   "reason": "live entries declare no `interaction`: the owner asks every plate to say how it is driven"
+  },
+  "mcp": {
+   "max": 21,
+   "reason": "labs are browser-only: no lab is a registry capability yet (issue filed)"
+  },
+  "api": {
+   "max": 21,
+   "reason": "labs have no JSON API: same cause as mcp"
+  },
+  "perf": {
+   "max": 9,
+   "reason": "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite"
+  },
+  "landing": {
+   "max": 10,
+   "reason": "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate, and graph Dijkstra names no entry in its catalogue (its plate is linked only by a similar name, which the facet never reads)"
+  },
+  "mcp-tool": {
+   "max": 69,
+   "reason": "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel; batch 1 of the folder migration adds ten existing algorithms as rows, 59 to 69, whose gap was there before the move and only now is measured); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)"
+  }
  }
 }

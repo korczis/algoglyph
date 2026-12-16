@@ -184,6 +184,15 @@ async function openSources(id: string, query: string): Promise<void> {
   sourcesPage = mountSources(host, id, query);
 }
 
+// the capability coverage page (src/capability-coverage, issue #75): rendered afresh for each route, its state the URL
+let coveragePage: { unmount(): void } | null = null;
+async function openCoverage(query: string): Promise<void> {
+  const { mountCoverage } = await import('./capability-coverage/page');
+  const host = document.getElementById('coverage-host') as HTMLElement;
+  coveragePage?.unmount();
+  coveragePage = mountCoverage(host, query);
+}
+
 // the algorithm graph page (src/contract/graph-page.ts, ADR 0032): opens the code of a graph of typed algorithm nodes
 let graphPage: { unmount(): void } | null = null;
 let graphQuery = '';
@@ -851,6 +860,25 @@ Alpine.data('app', () => ({
       document.title = `${r.key ? source(r.key)?.title ?? 'Sources' : 'Sources'} · algoglyph`;
       window.scrollTo({ top: 0 });
       void openSources(r.key, r.query);
+      return;
+    }
+    if (r.view !== 'coverage') { coveragePage?.unmount(); coveragePage = null; }
+    if (r.view === 'coverage') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      // a cell or a filter keeps the reader's place; arriving from another page starts at the top
+      if (this.view !== 'coverage') window.scrollTo({ top: 0 });
+      this.view = 'coverage';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = 'Capability coverage · algoglyph';
+      void openCoverage(r.query);
       return;
     }
     if (r.view !== 'graph') closeGraph();
