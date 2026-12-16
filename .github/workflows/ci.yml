@@ -295,6 +295,11 @@ jobs:
   # in parts side by side (scripts/audit-ui.mjs --shard): the whole gate took a hosted runner
   # over 130 min, cut at validate's 150 min bound (run 43674866608, 388 plates). The
   # self-hosted runner, a single machine, runs it whole, as before. A deploy needs every part.
+  # Eight parts: with the doctrine pass (2818 routes in each of four passes) no part of four
+  # finished; all four were cut at 90 min (run 49688672394): the pass alone took about 677 min of
+  # one-at-a-time route time (run 49513347253, 16 parts of 2539 s), the rest about 270 min, and part
+  # 1 ran every once-per-pass section (flow 403-430 s a pass, ide 580 s in dark 1440). Now the
+  # doctrine routes are judged four at a time and those sections are spread over the parts.
   browser:
     name: Browser gate ${{ matrix.shard }}/${{ strategy.job-total }}
     if: github.event.action != 'closed'
@@ -304,7 +309,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4]' || '[1]') }}
+        shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4, 5, 6, 7, 8]' || '[1]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
