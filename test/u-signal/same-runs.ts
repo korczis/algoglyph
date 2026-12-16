@@ -8,6 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Params, PlateCode } from '../../src/core/plate';
 import { engine as now } from '../../src/engines/signal/index';
+import { MIC_OPTION } from '../../src/engines/signal/microphone';
 import type { SignalKernel } from '../../src/engines/signal/trace';
 import { engine as before } from '../fixtures/u-signal-before/src/engines/signal/index';
 import { firstDifference, record, type Recording } from '../support/identity';
@@ -17,10 +18,12 @@ const FRAMES = 30;
 let clock = 0;
 const run = (plate: PlateCode, over: Params): Recording => { clock = 0; return record(plate, over, FRAMES); };
 
-/** The defaults, and each option of each select in turn. */
+/** The defaults, and each option of each select in turn: each seeded one (the microphone is no seeded run). */
 function corners(plate: PlateCode): Params[] {
   const out: Params[] = [{}];
-  for (const d of plate.params) if (d.kind === 'select' && !d.cosmetic) for (const o of d.options) out.push({ [d.key]: o.value });
+  for (const d of plate.params) {
+    if (d.kind === 'select' && !d.cosmetic) for (const o of d.options) if (o.value !== MIC_OPTION) out.push({ [d.key]: o.value });
+  }
   return out;
 }
 
