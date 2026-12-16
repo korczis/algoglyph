@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 165,
+     "n": 166,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 77,
+     "n": 80,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 79,
+     "n": 80,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 73,
+     "n": 75,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2853,7 +2853,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
@@ -2863,7 +2863,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 7,
+     "n": 11,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2932,20 +2932,22 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 2,
+     "n": 3,
      "d": 1,
      "evidence": [
       "test/rhai-sorting-batch-01.test.ts",
-      "test/sorting-bounds-elementary.test.ts"
+      "test/sorting-bounds-elementary.test.ts",
+      "algorithms/shellsort-sedgewick/tests/shellsort-sedgewick.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 2,
+     "n": 6,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/shellsort-sedgewick/README.md"
+      "algorithms/shellsort-sedgewick/README.md",
+      "algorithms/shellsort-sedgewick/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2957,10 +2959,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/shellsort-sedgewick/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2988,7 +2992,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5490,
+     "n": 6071,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3324,7 +3328,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 46,
+     "n": 48,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3397,7 +3401,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 27,
+     "n": 29,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3460,7 +3464,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 144,
+     "n": 145,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3470,7 +3474,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 50,
+     "n": 51,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3533,7 +3537,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 615,
+     "n": 616,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3543,7 +3547,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 135,
+     "n": 138,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4066,7 +4070,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 190,
+     "n": 191,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4076,7 +4080,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 62,
+     "n": 65,
      "d": 1,
      "evidence": [
       "README.md",
@@ -10947,7 +10951,7 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 38,
+  "ui": 37,
   "mcp": 21,
   "api": 21,
   "landing": 10,

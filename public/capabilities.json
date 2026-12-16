@@ -11881,10 +11881,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:7189c9814839f16ec512a6fe03c9d9816b958512b1347b918bb6f638b0c93b58",
+        "contract_digest": "sha256:174c5bc35634d09adfd0743ea20d8a3827e24a1f3e786eb27b8674319b48a3dd",
         "origin": {
           "check": true,
-          "digest": "sha256:810381efa62fdba22bb5df7a5200b65b758d50e59d5539213001b86118f96041",
+          "digest": "sha256:f993388104072802fcb293557ae898230e74b65357d4c32b94fbfa4a6a7bcf55",
           "entry": "shellsort-sedgewick",
           "kind": "rhai",
           "package": "shellsort-sedgewick",
@@ -11930,6 +11930,17 @@
           {
             "key": "sorted",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "comparisons",
+              "gap",
+              "shifts",
+              "step",
+              "writes"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -12097,6 +12108,51 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "comparisons": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "gap": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "shifts": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "step": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "writes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "comparisons",
+                "gap",
+                "shifts",
+                "step",
+                "writes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "writes": {
             "type": [
               "integer",
@@ -12110,6 +12166,7 @@
           "n",
           "shifts",
           "sorted",
+          "steps",
           "writes"
         ],
         "title": "Shellsort, Sedgewick increments result",
