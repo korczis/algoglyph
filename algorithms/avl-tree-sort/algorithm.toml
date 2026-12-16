@@ -1,0 +1,74 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "avl-tree-sort"
+title = "AVL tree sort"
+status = "live"
+engine = "array"
+taxonomy = "sorting/trees"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = false
+benches = false
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["aux_writes", "comparisons", "height", "n", "rotations", "writes"]
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.avl-tree-sort"
+tool = "algoglyph_avl-tree-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/avl-tree-sort/algorithm.rhai"
+digest = "sha256:3b19dff0112b10c2e1fa7174a518e2e8d89668d1d285837a8e723c686247137a"
+contract_digest = "sha256:03d17cb88ef6765ec9f2cebfbaf47d3ee1fe683bb893a75f9ee4a93502f04628"
+check = true
+
+[[capability.params]]
+default = [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 512
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["aux_writes", "comparisons", "height", "n", "rotations", "writes"]
+kind = "readouts"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"

@@ -1,27 +1,58 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:f40796bb62ec4cc44cddf3a0e68f217396c176984c865e883adf5f3f09ecf005
-contract_version: 1
-digest: sha256:2ca17f67e48699b502026f405044b90564f08a283dad7151b41afa05a88775f0
-entry: shellsort-knuth
-id: algoglyph.shellsort-knuth
-params:
-- keys
-source: algorithm.rhai
-summary: 'Sort a list of integer keys by insertion sorts over keys h apart, for the decreasing increments 1, 4, 13, 40, 121, … (h = 3h + 1, Knuth''s sequence) below n: each pass leaves the keys h apart in order, and the last, with h = 1, is a straight insertion sort over keys already nearly in place.'
+id: shellsort-knuth
 title: Shellsort, 3h + 1 increments
-views:
-- readouts
-- chart
-- chart
+taxonomy: sorting/elementary
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: sedgewick-aic
+    ref: "Part 3: Sorting"
+tags:
+  - sorting
+  - shellsort
+  - in-place
+  - increments
+complexity: O(n^(3/2)) worst case for this sequence
+related:
+  - insertion-sort
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  prerequisites:
+  - insertion-sort
+  objectives:
+  - 'Watch each h-sort move keys h places at a time, leaving the final 1-sort little to do.'
+  - 'Count Σ(n − h) comparisons over the increments h < n and no writes on Already sorted.'
+  - 'Measure the growth of the counters in the lab, the honest test of an increment sequence.'
+  misconceptions:
+  - 'The average case of the 3h + 1 sequence is proved; there is no proof of it, only of the worst case.'
+algorithm:
+  paradigm: iterative-refinement
+  properties:
+    in_place: true
+bounds:
+  model: 'comparisons and array writes (a shift is one write)'
+  best: 'Σ (n − h) comparisons over the increments h < n, and no writes (Already sorted)'
+  worst: 'O(n^(3/2)) comparisons'
+claims:
+  - id: sorted-one-comparison-per-key-and-pass
+    statement: >-
+      On Already sorted at 128 keys Shellsort with Knuth's increments writes nothing and makes Σ (n − h) = 461 comparisons over h = 121, 40, 13, 4, 1.
+    readout: Comparisons
+    expect: { value: 461 }
+    setup:
+      params: { shape: sorted, n: 128 }
 ---
 
-# Shellsort, 3h + 1 increments
+Insertion sort on keys h apart, for h = …, 40, 13, 4, 1: Knuth's increments.
 
-Sort a list of integer keys by insertion sorts over keys h apart, for the decreasing increments 1, 4, 13, 40, 121, … (h = 3h + 1, Knuth's sequence) below n: each pass leaves the keys h apart in order, and the last, with h = 1, is a straight insertion sort over keys already nearly in place.
+Each h-sort moves keys far in few steps, so the final 1-sort (plain insertion sort) finds almost nothing left to do.
 
-`gaps` lists the increments in the order they are used. A comparison is one key against the one h before it; a shift and a drop are one array write each. Sorted input makes no write and n − h comparisons per increment h. The sequence gives O(n^(3/2)) comparisons in the worst case. Long moves make the sort unstable.
+The measured growth exponent in the lab is the honest test of an increment sequence: there is no proof of its average case.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -64,3 +95,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `shellsort_knuth(#{ … })` or `invoke("algoglyph.shellsort-knuth", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.shellsort-knuth/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_shellsort-knuth` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

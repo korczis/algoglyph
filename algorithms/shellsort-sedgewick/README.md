@@ -1,27 +1,51 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:7189c9814839f16ec512a6fe03c9d9816b958512b1347b918bb6f638b0c93b58
-contract_version: 1
-digest: sha256:810381efa62fdba22bb5df7a5200b65b758d50e59d5539213001b86118f96041
-entry: shellsort-sedgewick
-id: algoglyph.shellsort-sedgewick
-params:
-- keys
-source: algorithm.rhai
-summary: Sort a list of integer keys by insertion sorts over keys h apart, for Sedgewick's 1986 increments 1, 8, 23, 77, 281, … (4^k + 3·2^(k − 1) + 1) below n, largest first; the last pass, with h = 1, is a straight insertion sort over keys already nearly in place.
+id: shellsort-sedgewick
 title: Shellsort, Sedgewick increments
-views:
-- readouts
-- chart
-- chart
+taxonomy: sorting/elementary
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: sedgewick-aic
+    ref: "Part 3: Sorting"
+tags:
+  - sorting
+  - shellsort
+  - in-place
+  - increments
+complexity: O(n^(4/3)) worst case
+related:
+  - shellsort-knuth
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  prerequisites:
+  - shellsort-knuth
+  objectives:
+  - 'Run the insertion passes of the 3h + 1 sequence with the increments 1, 8, 23, 77, 281, … and compare the counters on one input in the lab.'
+  - 'Count Σ(n − h) comparisons over its increments h < n and no writes on Already sorted.'
+algorithm:
+  paradigm: iterative-refinement
+bounds:
+  model: 'comparisons and array writes (a shift is one write)'
+  best: 'Σ (n − h) comparisons over the increments h < n, and no writes (Already sorted)'
+  worst: 'O(n^(4/3)) comparisons'
+claims:
+  - id: sorted-one-comparison-per-key-and-pass
+    statement: >-
+      On Already sorted at 128 keys Shellsort with Sedgewick's increments writes nothing and makes Σ (n − h) = 403 comparisons over h = 77, 23, 8, 1.
+    readout: Comparisons
+    expect: { value: 403 }
+    setup:
+      params: { shape: sorted, n: 128 }
 ---
 
-# Shellsort, Sedgewick increments
+Shellsort with the increments 1, 8, 23, 77, 281, … = 4^k + 3·2^(k−1) + 1.
 
-Sort a list of integer keys by insertion sorts over keys h apart, for Sedgewick's 1986 increments 1, 8, 23, 77, 281, … (4^k + 3·2^(k − 1) + 1) below n, largest first; the last pass, with h = 1, is a straight insertion sort over keys already nearly in place.
+The same insertion passes as 3h + 1, with a sequence whose worst case is provably lower; compare their counters on the same input in the lab.
 
-`gaps` lists the increments in the order they are used. A comparison is one key against the one h before it; a shift and a drop are one array write each. Sorted input makes no write and n − h comparisons per increment h. The sequence gives O(n^(4/3)) comparisons in the worst case. Long moves make the sort unstable.
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -64,3 +88,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `shellsort_sedgewick(#{ … })` or `invoke("algoglyph.shellsort-sedgewick", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.shellsort-sedgewick/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_shellsort-sedgewick` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

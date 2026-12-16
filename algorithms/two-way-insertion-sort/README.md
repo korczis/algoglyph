@@ -1,26 +1,66 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:0c56a0d5501564d3d8fe95de34cce07e54bac9dece6379f82a4d4d8fa240ee10
-contract_version: 1
-digest: sha256:c89695552b9a43f2376d5a45dc84d71583e917ba33a822326c33b5a2d1b210a3
-entry: two-way-insertion-sort
-id: algoglyph.two-way-insertion-sort
-params:
-- keys
-source: algorithm.rhai
-summary: 'Sort a list of integer keys into an output area of 2n + 1 cells that starts with the first key in its middle: a binary search after the equal keys finds each new key''s place in the sorted block, and the block opens there by shifting whichever side of the place is shorter, so it grows in both directions. The block is copied back at the end.'
+id: two-way-insertion-sort
 title: Two-way insertion sort
-views:
-- readouts
-- chart
+taxonomy: sorting/elementary
+status: live
+engine: array
+labs:
+  - sorting
+sources:
+  - id: knuth-taocp-3
+    ref: "5.2.1 Sorting by insertion"
+  - id: bender-2006
+    ref: gapped insertion, the idea carried further
+tags:
+  - sorting
+  - insertion
+  - quadratic
+  - adaptive
+  - online
+complexity: n best, n² average and worst; extra space n
+related:
+  - binary-insertion-sort
+  - insertion-sort
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: intermediate
+  prerequisites:
+  - insertion-sort
+  objectives:
+  - 'Watch the run spread from the middle of the auxiliary strip in both directions, each key shifting the shorter side.'
+  - 'Count n auxiliary writes on Already sorted and on Reversed, where every key lands at an end of the run without a shift.'
+  - 'Count exactly n array writes on every input, the copy back from the output area.'
+  misconceptions:
+  - 'Growing in both directions changes the growth of the shifts; it saves a constant factor, and they stay quadratic.'
+algorithm:
+  paradigm: incremental
+  properties:
+    in_place: false
+    comparison_based: true
+bounds:
+  model: 'comparisons, array writes and auxiliary writes (a shift in the output area is one auxiliary write)'
+  best: 'n auxiliary writes (Already sorted, Reversed), and never fewer than Σ_{i=1}^{n−1} ⌊lg i⌋ comparisons'
+  average: 'on every input, exactly n array writes'
+  worst: 'Σ_{i=1}^{n−1} (⌊lg i⌋ + 1) comparisons (Reversed), and O(n²) auxiliary writes'
+claims:
+  - id: reversed-takes-the-top
+    statement: >-
+      On Reversed at 128 keys two-way insertion sort makes Σ (⌊lg i⌋ + 1) = 769 comparisons over i = 1 … 127, the top of its range: every binary search runs its full length.
+    readout: Comparisons
+    expect: { value: 769 }
+    setup:
+      params: { shape: reversed, n: 128 }
 ---
 
-# Two-way insertion sort
+Insertion sort into an output area about twice the size of the input: the first key goes in the middle, and the sorted run grows in both directions, each new key opening its slot by shifting whichever side of the run is shorter.
 
-Sort a list of integer keys into an output area of 2n + 1 cells that starts with the first key in its middle: a binary search after the equal keys finds each new key's place in the sorted block, and the block opens there by shifting whichever side of the place is shorter, so it grows in both directions. The block is copied back at the end.
+Straight insertion only grows to the right, so a small key has to push every larger key along. Here a key smaller than the current minimum or larger than the current maximum lands at an end of the run without a single shift. Start with Random permutation at n = 64 and watch the run spread out from the middle of the auxiliary strip, then try Reversed, where every key is a new minimum and nothing moves.
 
-A comparison is one probe of the search: between Σ⌊lg i⌋ and Σ(⌊lg i⌋ + 1), whatever the order. The output area is auxiliary: its writes are counted as the cells whose key changes from one insertion to the next, about half the moves of straight insertion; the copy back is n array writes. Equal keys keep their order: the sort is stable.
+The saving is a constant factor in the moves, never in the growth: the average and worst numbers of shifts stay quadratic, and the comparisons are those of the position search, sequential or binary. Knuth presents it among the refinements of straight insertion, next to binary insertion and list insertion; no author or date of a first publication is known, and there is no separate peer-reviewed analysis.
+
+Shifting never reorders equal keys, so stability depends only on where a key equal to one already placed is inserted; the formulation decides, which is why the entry does not claim it. The idea of leaving free room in the output is taken to its conclusion by library sort, which scatters gaps between all the keys.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -63,3 +103,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `two_way_insertion_sort(#{ … })` or `invoke("algoglyph.two-way-insertion-sort", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.two-way-insertion-sort/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_two-way-insertion-sort` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->
