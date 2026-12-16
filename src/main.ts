@@ -19,6 +19,7 @@ import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
 import { DataStore, readFile } from './core/upload';
+import { cameraNote, grabFrame, type CameraState } from './core/camera';
 import { ThumbQueue } from './core/thumbs';
 import type { Stage } from './core/stage';
 import type { Wall } from './core/wall';
@@ -177,6 +178,15 @@ async function openSources(id: string, query: string): Promise<void> {
   if (!host) return;
   sourcesPage?.unmount();
   sourcesPage = mountSources(host, id, query);
+}
+
+// the capability coverage page (src/capability-coverage, issue #75): rendered afresh for each route, its state the URL
+let coveragePage: { unmount(): void } | null = null;
+async function openCoverage(query: string): Promise<void> {
+  const { mountCoverage } = await import('./capability-coverage/page');
+  const host = document.getElementById('coverage-host') as HTMLElement;
+  coveragePage?.unmount();
+  coveragePage = mountCoverage(host, query);
 }
 
 // the algorithm graph page (src/contract/graph-page.ts, ADR 0032): opens the code of a graph of typed algorithm nodes
@@ -556,6 +566,11 @@ Alpine.data('app', () => ({
   /** True when a copied link of this plate carries a reader's data (said beside Copy link). */
   dataTravels: false,
   pasted: {} as Record<string, string>,
+  /** The declared input the plate shown takes a camera frame into (#70), or '' for none. */
+  cameraFor: '',
+  cameraState: 'idle' as CameraState,
+  /** What the data card says of the camera now (src/core/camera.ts cameraNote). */
+  cameraText: '',
   keys: [
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
     ['S', 'Save PNG'], ['F', 'Full screen'], ['← →', 'Previous / next live plate'], ['G', 'Collection'],
@@ -848,6 +863,25 @@ Alpine.data('app', () => ({
       void openSources(r.key, r.query);
       return;
     }
+    if (r.view !== 'coverage') { coveragePage?.unmount(); coveragePage = null; }
+    if (r.view === 'coverage') {
+      stage?.unmount();
+      plateCode = null;
+      store = null;
+      this.dataSlots = [];
+      this.dataTravels = false;
+      thumbObserver?.disconnect();
+      thumbs?.close();
+      // a cell or a filter keeps the reader's place; arriving from another page starts at the top
+      if (this.view !== 'coverage') window.scrollTo({ top: 0 });
+      this.view = 'coverage';
+      this.figureKey = '';
+      this.nodeKey = '';
+      this.currentId = '';
+      document.title = 'Capability coverage · algoglyph';
+      void openCoverage(r.query);
+      return;
+    }
     if (r.view !== 'graph') closeGraph();
     if (r.view === 'graph') {
       stage?.unmount();
@@ -881,7 +915,7 @@ Alpine.data('app', () => ({
       this.figureKey = '';
       this.nodeKey = '';
       this.currentId = '';
-      document.title = 'MCP routes · algoglyph';
+      document.title = 'MCP connection · algoglyph';
       // a link the page wrote itself is its own state; any other one is opened afresh
       if (!mcpPage || r.query !== mcpQuery) {
         window.scrollTo({ top: 0 });
@@ -1035,6 +1069,9 @@ Alpine.data('app', () => ({
         this.defs = p.params;
         this.predictQs = p.predict ?? [];
         store = view === 'plate' ? new DataStore(entry(id)?.data ?? []) : null;
+        this.cameraFor = view === 'plate' ? p.camera?.data ?? '' : '';
+        this.cameraState = 'idle';
+        this.cameraText = '';
         store?.fromLink(dataTokens(pendingQuery));
         this.params = { ...defaults(p), ...this.base(), ...parseShared(p.params, pendingQuery).params };
         this.settleData();
@@ -1110,6 +1147,7 @@ Alpine.data('app', () => ({
         if (o) requestAnimationFrame(() => this.bring('[data-outcome]'));
       },
       data: (id) => store?.table(id) ?? null,
+      onOffer: (id, text) => this.offerData(id, text),
     });
     this.canReset = stage.canReset();
   },
@@ -1145,7 +1183,7 @@ Alpine.data('app', () => ({
         accepts: d.accepts.map((f) => f.toUpperCase()).join(' or '),
         formats: [...d.accepts.flatMap((f) => (f === 'csv' ? ['.csv', '.tsv', '.txt', 'text/csv'] : ['.json', 'application/json']))].join(','),
         selected,
-        loaded: s.table ? { rows: s.table.rows, from: s.from === 'file' ? `the file ${s.name}` : s.from === 'paste' ? 'the pasted text' : 'the link', digest: s.table.digest.slice(0, 12) } : null,
+        loaded: s.table ? { rows: s.table.rows, from: s.from === 'file' ? `the file ${s.name}` : s.from === 'paste' ? 'the pasted text' : s.from === 'camera' ? s.name : s.from === 'drawing' ? 'your drawing' : 'the link', digest: s.table.digest.slice(0, 12) } : null,
         travels: !!s.table && selected && store!.carries({ [d.replaces]: optionValue(d.id) }),
         errors: s.errors.map((e) => ({ where: where(e), reason: e.reason })),
         marker: s.marker ? { rows: s.marker.rows, digest: s.marker.digest.slice(0, 12) } : null,
@@ -1192,15 +1230,54 @@ Alpine.data('app', () => ({
     if (store!.set(id, parseData(s.decl, this.pasted[id] ?? ''), 'paste')) this.useData(id);
     else this.syncData();
   },
-  clearData(id: string) {
+  /**
+   * On the reader's click only: ask for the camera, take one frame, let the plate turn it into its
+   * table, and run on that table as on a file (#70). The camera is off again before this returns.
+   */
+  async takeFrame(id: string) {
     const s = store?.get(id);
-    if (!s || !plateCode) return;
+    const cam = plateCode?.camera;
+    if (!s || !cam || cam.data !== id || this.cameraState === 'asking') return;
+    const say = (state: Exclude<CameraState, 'idle'>, detail = '') => { this.cameraState = state; this.cameraText = cameraNote(state, detail); };
+    say('asking');
+    const f = await grabFrame();
+    if (store?.get(id) !== s) return; // the plate changed while the camera was asked
+    if (!f.ok) { say(f.state, f.reason); return; }
+    const t = cam.frame(f.rgba, f.width, f.height);
+    if (!t.ok) { say('failed', t.reason); return; }
+    say('taken', t.summary);
+    // a table the parser refuses (it never should: the plate writes it) shows its errors as a file's would
+    if (store.set(id, parseData(s.decl, t.csv, 'csv'), 'camera', t.summary)) this.useData(id); else this.syncData();
+  },
+  clearData(id: string) {
+    if (this.dropData(id)) void this.mount();
+  },
+  /** Forget a declared input's table and return its select to the default; false when there is none. */
+  dropData(id: string): boolean {
+    const s = store?.get(id);
+    if (!s || !plateCode) return false;
     store!.clear(id);
     const def = plateCode.params.find((d) => d.key === s.decl.replaces);
     if (def && this.params[def.key] === optionValue(id)) this.params[def.key] = def.value;
     this.syncData();
     this.writeHash();
-    void this.mount();
+    return true;
+  },
+  /**
+   * An input the reader made on the canvas (a drawn curve): validated like a pasted one, picked,
+   * shown in the data card's text for editing and written into the link. The plate runs it
+   * already, so nothing remounts; null withdraws it.
+   */
+  offerData(id: string, text: string | null) {
+    const s = store?.get(id);
+    if (!s) return;
+    if (text === null) { this.dropData(id); return; }
+    if (store!.set(id, parseData(s.decl, text, 'csv'), 'drawing')) {
+      this.params[s.decl.replaces] = optionValue(id);
+      this.pasted[id] = text;
+    }
+    this.syncData();
+    this.writeHash();
   },
   togglePause() {
     this.paused = !this.paused;

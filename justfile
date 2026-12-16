@@ -194,6 +194,11 @@ maze-fixtures:
     cargo test --quiet -p algoglyph-kernels --lib maze::tests::write_fixtures -- --ignored
 
 [group('rust')]
+[doc('Rewrite the reference outputs of the dsp capabilities (crates/algoglyph-kernels/fixtures/dsp-*) after changing a radio kernel')]
+dsp-fixtures:
+    cargo test --quiet -p algoglyph-kernels --lib dsp::capability -- --ignored write_fixtures
+
+[group('rust')]
 [doc('Carve a maze in the terminal, with the flags of maze-rs; e.g. just maze -x 20 -y 10 -a wilson -s')]
 maze *args:
     cargo run --quiet -p algoglyph-cli -- maze "$@"

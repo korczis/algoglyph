@@ -17,7 +17,7 @@ light theme the same roles take the theme's light grounds.
 |-----------|--------|-------|--------|--------------|
 | [ref-02](ref-02.jpg), [ref-09](ref-09.jpg), [ref-11](ref-11.jpg) | Studio shell and Flow Manager | `#/flow` | shipped | below |
 | [ref-03](ref-03.jpg) | Workflow Registry | `#/flow` | planned | the examples (`src/flow/presets.ts`) and the MCP tools (`mcp/tools.json`) |
-| [ref-04](ref-04.jpg) | MCP Connection | `#/mcp` | planned, issue #57 | only what exists: the install line, the service worker's `POST /mcp`, WebMCP; no fake *Connect* |
+| [ref-04](ref-04.jpg) | MCP Connection | `#/mcp` | shipped (issue #57) | only what exists: `connectionOptions()` (`src/mcp-routes/connection.ts`) over the server card's transports, each with its live state: the install line and manifest (stdio), the service worker's `POST /mcp`, `document.modelContext` and the tools registered on it (WebMCP); no fake *Connect*; `scripts/webmcp-check.mjs` checks each against its source |
 | [ref-05](ref-05.jpg) | Tool Contract | `#/mcp?tool=<name>` | planned | the tool schemas and native example replies; Test Call through the same `POST /mcp` |
 | [ref-06](ref-06.jpg) | Types & Components | `#/flow`, the library's Types tab | shipped | `KINDS` and the port types (`src/flow/types.ts`), `typeSystem()` and `signature()` (`src/flow/studio-model.ts`), and `canConnect()` |
 | [ref-07](ref-07.jpg) | Run Inspector | `#/flow`, dock's Run tab | shipped in part | `timeline()` of the runtime's `Execution`: order, status, time and reuse per node on one axis. Not yet: per-node input and output previews |

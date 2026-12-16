@@ -28,6 +28,7 @@
 
 pub mod cell;
 pub mod contract;
+pub mod dsp;
 #[cfg(feature = "hosts")]
 pub mod http;
 pub mod maze;
@@ -181,6 +182,7 @@ impl Registry {
         }
         workflow::register(&mut r);
         r.register(Box::new(maze::Generate));
+        dsp::register(&mut r);
         sources::register(&mut r);
         r
     }

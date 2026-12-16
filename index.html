@@ -146,6 +146,12 @@
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="sourcesCount"></span>
             </a>
           </li>
+          <li>
+            <a href="#/coverage" data-nav-coverage class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'coverage' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'coverage' ? 'page' : null">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Coverage</span>
+            </a>
+          </li>
           <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
           <template x-for="f in facets" :key="'facet-' + f.id">
             <li>
@@ -573,7 +579,7 @@
                   <li><a :href="c.catalogue.length ? '#/p/' + c.catalogue[0] : capabilitiesUrl" :title="c.title + ' (' + c.id + ' v' + c.contract_version + ')'" data-webmcp-tool :data-tool="c.id.replaceAll('.', '_')" class="inline-block bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" x-text="c.id.replaceAll('.', '_')"></a></li>
                 </template>
               </ul>
-              <p class="mb-4 text-gray-600 dark:text-gray-300">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
+              <p class="mb-4 text-gray-600 dark:text-gray-300">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a>, or see <a href="#/coverage?kind=capability" data-coverage-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">what each capability is tested, documented and served with</a>.</p>
               <div class="flex flex-col gap-3 p-4 border border-gray-200 rounded-lg sm:flex-row sm:items-center sm:justify-between dark:border-gray-700" data-mcp-routes-teaser>
                 <p class="text-sm text-gray-600 dark:text-gray-300">Any browser, no flag: the site answers MCP at <code class="font-mono">POST mcp</code> from its service worker, and publishes its <a :href="mcpRoutes.card" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">server card</a> and <a :href="mcpRoutes.tools" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">tools</a> as files.</p>
                 <a href="#/mcp" data-mcp-link class="inline-flex items-center justify-center shrink-0 px-5 py-2.5 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">Call a tool live</a>
@@ -879,22 +885,34 @@
         <div id="workflow-host" data-workflow-host></div>
       </section>
 
-      <!-- The MCP routes (src/mcp-routes, ADR 0018): POST <base>/mcp answered by the service worker with the lab module -->
+      <!-- The MCP connection screen (src/mcp-routes, ADR 0018): the server card's transports with their live state, then POST <base>/mcp answered by the service worker with the lab module -->
       <section x-show="view === 'mcp'" x-cloak aria-labelledby="mcp-title" data-mcp-page>
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
             <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
-            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">MCP routes</span></div></li>
+            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">MCP connection</span></div></li>
           </ol>
         </nav>
-        <h1 id="mcp-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">MCP routes</h1>
-        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">The site is an MCP server at <code class="font-mono">mcp</code>: its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line on the home page. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
+        <h1 id="mcp-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">MCP connection</h1>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">The site is an MCP server at <code class="font-mono">mcp</code>: its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line below. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
         <div id="mcp-host" data-mcp-host></div>
       </section>
 
       <!-- The Sources page (src/sources, ADR 0028): the cited works and, per work, its chapters and algorithms -->
       <section x-show="view === 'sources'" x-cloak aria-label="Sources" data-sources-page>
         <div id="sources-host" data-sources-host></div>
+      </section>
+
+      <!-- The capability coverage matrix (src/capability-coverage, issue #75): public/capability-coverage.json as tables -->
+      <section x-show="view === 'coverage'" x-cloak aria-labelledby="coverage-title" data-coverage-page>
+        <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
+            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">Capability coverage</span></div></li>
+          </ol>
+        </nav>
+        <h1 id="coverage-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Capability coverage</h1>
+        <div id="coverage-host" data-coverage-host></div>
       </section>
 
       <!-- The algorithm graph (src/contract/graph-page.ts, ADR 0032): a graph code, checked and run in the lab module -->
@@ -1359,6 +1377,15 @@
                   <span x-show="s.same === false">This is not the data the link was made with: its digest differs.</span>
                 </div>
                 <div x-show="s.selected && !s.loaded && !s.marker" class="p-4 mb-4 text-sm text-gray-800 border border-gray-300 rounded-lg bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600" role="status">Attach data to run on it; until then the plate runs its default input.</div>
+                <!-- a camera frame for this input (#70): only on this click; one frame, the camera off at once, nothing kept or sent -->
+                <div x-show="cameraFor === s.id" class="mb-4" data-camera>
+                  <p class="mb-2 text-sm text-gray-600 dark:text-gray-300">Or point your camera at a surface: the page takes one frame, averages its colour and builds a spectrum of that colour, which then runs like a file. The frame stays in this tab and is dropped at once, and the camera is switched off.</p>
+                  <button type="button" @click="takeFrame(s.id)" :disabled="cameraState === 'asking'" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700" data-camera-take>
+                    <svg class="w-4 h-4 me-2" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Take a camera frame
+                  </button>
+                  <div x-show="cameraState !== 'idle'" class="p-4 mt-3 text-sm rounded-lg" :class="cameraState === 'taken' ? 'text-green-800 bg-green-50 dark:bg-gray-700 dark:text-green-300' : cameraState === 'asking' ? 'text-blue-800 bg-blue-50 dark:bg-gray-700 dark:text-blue-300' : 'text-red-800 bg-red-50 dark:bg-gray-700 dark:text-red-300'" :role="cameraState === 'asking' || cameraState === 'taken' ? 'status' : 'alert'" :data-camera-state="cameraState" x-text="cameraText"></div>
+                </div>
                 <label :for="'data-file-' + s.id" @dragover.prevent @drop.prevent="dropFile(s.id, $event)" class="flex flex-col items-center justify-center w-full h-32 mb-3 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 focus-within:ring-2 focus-within:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:hover:border-gray-500 dark:hover:bg-gray-600">
                   <svg class="w-8 h-8 mb-2 text-gray-500 dark:text-gray-400" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                   <span class="text-sm text-gray-700 dark:text-gray-300"><span class="font-semibold">Choose a file</span> or drag and drop</span>

@@ -1803,6 +1803,17 @@ sources:
     year: 1978
     kind: paper
     url: https://doi.org/10.1109/PROC.1978.10837
+  - id: kaiser-1974
+    title: Nonrecursive Digital Filter Design Using the I0-sinh Window Function (Proceedings of the 1974 IEEE International Symposium on Circuits and Systems, 20–23)
+    author: James F. Kaiser
+    year: 1974
+    kind: paper
+  - id: lyons-udsp-2010
+    title: Understanding Digital Signal Processing (third edition)
+    author: Richard G. Lyons
+    publisher: Prentice Hall
+    year: 2010
+    kind: book
   - id: landau-lifshitz-elasticity
     title: Theory of Elasticity (Course of Theoretical Physics, Volume 7, third edition)
     author: Lev D. Landau, Evgeny M. Lifshitz, A. M. Kosevich, L. P. Pitaevskii
