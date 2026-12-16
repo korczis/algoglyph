@@ -548,6 +548,11 @@
       ]
     },
     {
+      "id": "dijkstra",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "double-selection-sort",
       "state": "migrating",
       "blockers": [
@@ -1157,14 +1162,8 @@
     },
     {
       "id": "quicksort",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "rabin-karp",
@@ -1507,7 +1506,7 @@
     }
   ],
   "legacyLive": {
-    "count": 403,
+    "count": 402,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "ach-matrix",
@@ -1602,7 +1601,6 @@
       "dempster-shafer",
       "diff3-merge",
       "digital-search-tree",
-      "dijkstra",
       "dispersive-waves",
       "double-hashing",
       "double-metaphone",
