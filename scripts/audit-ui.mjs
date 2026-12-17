@@ -312,8 +312,9 @@ async function axe(p, label) {
 }
 
 async function overflow(p, label) {
-  const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (over > 1) fail(label, `horizontal overflow of ${over}px`);
+  const over = await answered(p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
+  if (over === HUNG) fail(label, `the page did not answer within ${ANSWER_MS} ms (issue #112)`);
+  else if (over > 1) fail(label, `horizontal overflow of ${over}px`);
 }
 
 const { errors, model } = loadCatalogue(process.cwd());
@@ -357,6 +358,17 @@ const READOUT_MS = BROWSER.readout_ms;
 const MAX_RUNNING = Number(/export const MAX_RUNNING = (\d+);/.exec(readFileSync('src/core/wall.ts', 'utf8'))?.[1]);
 if (!MAX_RUNNING) throw new Error('audit-ui: MAX_RUNNING not found in src/core/wall.ts');
 
+// A page whose main thread never yields leaves page.evaluate waiting forever: Browser gate shards
+// went silent after a lab page until the job's 90-minute limit (issue #112). The checks below
+// wait for an answer at most ANSWER_MS, then report the page by name instead.
+const ANSWER_MS = 2 * READOUT_MS;
+const HUNG = Symbol('hung');
+const answered = (promise) => {
+  let timer;
+  const late = new Promise((res) => { timer = setTimeout(() => res(HUNG), ANSWER_MS); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+};
+
 const RETRIES = BROWSER.readout_retries;
 const MAX_RETRIES = BROWSER.max_retries;
 const retried = [];
@@ -368,13 +380,16 @@ async function mounted(p) {
     const c = document.querySelector('#stage canvas');
     return c && c.clientWidth > 0 && document.querySelectorAll('#main dl dd.font-mono').length > 0;
   }, null, { timeout: READOUT_MS, polling: 200 }).catch(() => {});
-  return p.evaluate(() => {
+  const state = await answered(p.evaluate(() => {
     const c = document.querySelector('#stage canvas');
     return {
       canvas: c ? [c.clientWidth, c.clientHeight] : null,
       readouts: document.querySelectorAll('#main dl dd.font-mono').length,
     };
-  });
+  }));
+  // a page that does not answer reads as one that never mounted, so readout() opens it again
+  // and names it; Playwright gives page.evaluate no timeout of its own (issue #112)
+  return state === HUNG ? { canvas: null, readouts: 0 } : state;
 }
 
 // A page that misses its wait is opened again (browser.readout_retries): a page that never
