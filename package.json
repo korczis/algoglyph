@@ -30,6 +30,7 @@
     "graph:check": "node scripts/graph-route-check.mjs",
     "mcp:contract": "node scripts/mcp-contract.mjs",
     "inventory": "node scripts/inventory.mjs --write",
+    "derive": "node scripts/trunk-derived.mjs --write",
     "i18n": "node scripts/i18n.mjs --write",
     "wasm": "scripts/wasm.sh",
     "predev": "scripts/wasm.sh --build",

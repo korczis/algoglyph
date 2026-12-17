@@ -1,0 +1,45 @@
+# Trunk-owned derived outputs (ADR 0035, rule project.trunk-derived).
+#
+# Each output below aggregates the whole collection, so every package changes it and two package
+# pull requests that both carry it conflict (PR #119 re-derived six times in 24 hours, each push
+# restarting its CI). They are therefore derived, never carried by a package pull request:
+#   - every CI build (pull request, merge queue, main) regenerates them before its gates and the
+#     site build, so each gate judges, and the site serves, the derivation of the tree it builds;
+#   - main's committed copies are refreshed by a pull request from a branch named `branch` below
+#     (`npm run derive`), and the trunk check (.github/workflows/trunk-derive.yml) refuses a
+#     stale main every night;
+#   - `node scripts/trunk-derived.mjs --carried` refuses a pull request from any other branch that
+#     changes one of them, and a derive pull request that changes anything else.
+# Outputs a package carries itself (public/capabilities.json, algorithms/<id>/, the contract
+# modules, the certified labs' evidence JSON) are not listed: the build and the browser gate read
+# them as the package's own inputs.
+
+# the prefix of the branches whose pull requests carry the outputs (and nothing else)
+branch: derive/
+
+# run in this order by --write and --check: the README reads the coverage matrix
+generators:
+  - name: capability coverage matrix (rule project.capability-coverage)
+    write: [node, scripts/capability-matrix.mjs]
+    check: [node, scripts/capability-matrix.mjs, --check]
+    outputs:
+      - public/capability-coverage.json
+      - docs/CAPABILITY-COVERAGE.md
+      - docs/capability-coverage.svg
+  - name: algorithm inventory and migration ledger (rule project.algorithm-inventory)
+    write: [node, scripts/inventory.mjs, --write]
+    check: [node, scripts/inventory.mjs]
+    outputs:
+      - docs/evidence/inventory.json
+      - docs/evidence/migration-ledger.json
+  - name: README derived regions and the certified-labs figure (rule project.derived-facts)
+    write: [node, scripts/build-readme.mjs]
+    check: [node, scripts/build-readme.mjs, --check]
+    outputs:
+      - docs/evidence/certified-labs.svg
+    # only the text between these markers is derived; the rest of the file is authored and any
+    # pull request may change it
+    regions:
+      file: README.md
+      begin: '<!-- algoglyph:derived:begin '
+      end: '<!-- algoglyph:derived:end '
