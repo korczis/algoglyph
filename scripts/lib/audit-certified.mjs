@@ -159,6 +159,17 @@ export async function auditCertified({ browser, context, base, label, page, fail
       await p.click('[data-lab-link="plate"]');
       await p.waitForFunction((id) => location.hash.startsWith(`#/p/${id}`), l.plate, { timeout: 30000 });
       await p.waitForSelector(`[data-certified-link="${l.id}"]`, { state: 'visible', timeout: 180000 }).catch(() => fail(where, `${l.plate}: the plate page does not link back to the ${l.id} lab`));
+      if (l === labs[0]) {
+        // a late write never pulls the reader back: the URL leaves the plate without a
+        // hashchange, then a reseed ('r') writes the plate's seed; the URL must stay where it went
+        const away = `#/?cert=${l.id}`;
+        await p.evaluate((h) => history.replaceState(null, '', h), away);
+        await p.locator('body').press('r');
+        await p.waitForTimeout(500);
+        const now = await p.evaluate(() => location.hash);
+        if (now !== away) fail(where, `${l.plate}: a late seed write pulled the reader back to ${now}`);
+        await p.evaluate((h) => history.replaceState(null, '', h), `#/p/${l.plate}`);
+      }
       await p.click(`[data-certified-link="${l.id}"]`);
       await ready(p, l.tool).catch(() => fail(where, `${l.id}: the plate's link does not return to the lab`));
       if (!(await p.evaluate(() => location.hash)).includes(`cert=${l.id}`)) fail(where, `${l.id}: the plate's link leads to ${await p.evaluate(() => location.hash)}`);

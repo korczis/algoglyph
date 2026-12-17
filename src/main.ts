@@ -1092,6 +1092,11 @@ Alpine.data('app', () => ({
   },
 
   writeHash() {
+    // A late write (the try-it shell's state, a settled knob) rewrites only the page it belongs
+    // to: a reader who has already followed a link away is never pulled back to this plate.
+    const here = parseRoute(location.hash);
+    if (here.view !== this.view || here.id !== this.currentId) return;
+    if (this.view === 'figure' && here.key !== this.figureKey) return;
     const query = plateCode
       ? serialise(plateCode.params, this.params, this.seed, this.base(), store?.tokens(this.params) ?? {})
       : `seed=${this.seed}`;
