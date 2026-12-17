@@ -48,6 +48,18 @@
 }
 
 @layer base {
+  /* the theme is the page's .dark class, not the system's: form controls and scrollbars follow
+     it, so a light page on a dark system never draws a dark scrollbar */
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+
+  /* the sidebar's scrollbar: thin and in the shell's greys, never the system's wide gutter */
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-300) transparent;
+  }
+  .dark .sidebar-scroll { scrollbar-color: var(--color-gray-600) transparent; }
+
   :focus-visible {
     outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
