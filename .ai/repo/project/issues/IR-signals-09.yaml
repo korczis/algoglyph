@@ -6,15 +6,13 @@ title: "Signals and sound: Rhai and Lean, batch 9"
 slug: signals-and-sound-rhai-packages-batch-9
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: fourier-epicycles, human-pointing, one-euro-filter, window-method-fir, fm-quadrature-demodulation."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: fourier-epicycles, human-pointing, window-method-fir, fm-quadrature-demodulation."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/fourier-epicycles
   - algorithms/fourier-epicycles/README.md
   - algorithms/human-pointing
   - algorithms/human-pointing/README.md
-  - algorithms/one-euro-filter
-  - algorithms/one-euro-filter/README.md
   - algorithms/window-method-fir
   - algorithms/window-method-fir/README.md
   - algorithms/fm-quadrature-demodulation
