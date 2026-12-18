@@ -1,0 +1,489 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "geofence-margin",
+  "note": "Reference cases written apart from algorithm.rhai: each margin is the spherical cross-track distance from unit vectors, signed by the winding number over integers (src/contract/geofence-margin.mjs), and its tolerance the stated error of a planar frame at that extent and latitude. The contract gate checks them against the oracle; the tests run the package on them.",
+  "cases": [
+    {
+      "id": "between-outline-and-hole",
+      "why": "the reference request: the nearest edge belongs to the hole",
+      "input": {
+        "shape": "polygon",
+        "geometry": [
+          [
+            [
+              950000,
+              950000
+            ],
+            [
+              950000,
+              1050000
+            ],
+            [
+              1050000,
+              1050000
+            ],
+            [
+              1050000,
+              950000
+            ]
+          ],
+          [
+            [
+              990000,
+              990000
+            ],
+            [
+              990000,
+              1010000
+            ],
+            [
+              1010000,
+              1010000
+            ],
+            [
+              1010000,
+              990000
+            ]
+          ]
+        ],
+        "size_m": 0,
+        "point": [
+          1005000,
+          1030000
+        ],
+        "hysteresis_m": 15,
+        "accuracy_m": 10
+      },
+      "expect": {
+        "side": "inside",
+        "margin_m": 222.39,
+        "tolerance_m": 0.204
+      }
+    },
+    {
+      "id": "in-the-hole",
+      "why": "two rings crossed, an even number: outside, though the outline holds it",
+      "input": {
+        "shape": "polygon",
+        "geometry": [
+          [
+            [
+              950000,
+              950000
+            ],
+            [
+              950000,
+              1050000
+            ],
+            [
+              1050000,
+              1050000
+            ],
+            [
+              1050000,
+              950000
+            ]
+          ],
+          [
+            [
+              990000,
+              990000
+            ],
+            [
+              990000,
+              1010000
+            ],
+            [
+              1010000,
+              1010000
+            ],
+            [
+              1010000,
+              990000
+            ]
+          ]
+        ],
+        "size_m": 0,
+        "point": [
+          1000000,
+          1000000
+        ],
+        "hysteresis_m": 15,
+        "accuracy_m": 10
+      },
+      "expect": {
+        "side": "outside",
+        "margin_m": -111.195,
+        "tolerance_m": 0.118
+      }
+    },
+    {
+      "id": "closing-point-ignored",
+      "why": "the outline repeats its first point; the answer is the reference one",
+      "input": {
+        "shape": "polygon",
+        "geometry": [
+          [
+            [
+              950000,
+              950000
+            ],
+            [
+              950000,
+              1050000
+            ],
+            [
+              1050000,
+              1050000
+            ],
+            [
+              1050000,
+              950000
+            ],
+            [
+              950000,
+              950000
+            ]
+          ],
+          [
+            [
+              990000,
+              990000
+            ],
+            [
+              990000,
+              1010000
+            ],
+            [
+              1010000,
+              1010000
+            ],
+            [
+              1010000,
+              990000
+            ]
+          ]
+        ],
+        "size_m": 0,
+        "point": [
+          1005000,
+          1030000
+        ],
+        "hysteresis_m": 15,
+        "accuracy_m": 10
+      },
+      "expect": {
+        "side": "inside",
+        "margin_m": 222.39,
+        "tolerance_m": 0.204
+      }
+    },
+    {
+      "id": "on-a-vertex",
+      "why": "a margin of 0 is unknown with any band",
+      "input": {
+        "shape": "polygon",
+        "geometry": [
+          [
+            [
+              950000,
+              950000
+            ],
+            [
+              950000,
+              1050000
+            ],
+            [
+              1050000,
+              1050000
+            ],
+            [
+              1050000,
+              950000
+            ]
+          ]
+        ],
+        "size_m": 0,
+        "point": [
+          950000,
+          950000
+        ],
+        "hysteresis_m": 1,
+        "accuracy_m": 0
+      },
+      "expect": {
+        "side": "unknown",
+        "margin_m": 0,
+        "tolerance_m": 0.409
+      }
+    },
+    {
+      "id": "star-centre",
+      "why": "a self-crossing star winds twice around its centre: even, so outside",
+      "input": {
+        "shape": "polygon",
+        "geometry": [
+          [
+            [
+              1050000,
+              1000000
+            ],
+            [
+              959549,
+              1029389
+            ],
+            [
+              1015451,
+              952447
+            ],
+            [
+              1015451,
+              1047553
+            ],
+            [
+              959549,
+              970611
+            ]
+          ]
+        ],
+        "size_m": 0,
+        "point": [
+          1000000,
+          1000000
+        ],
+        "hysteresis_m": 15,
+        "accuracy_m": 10
+      },
+      "expect": {
+        "side": "outside",
+        "margin_m": -171.804,
+        "tolerance_m": 0.069
+      }
+    },
+    {
+      "id": "far-north",
+      "why": "70° north, where a degree of longitude is a third as long",
+      "input": {
+        "shape": "polygon",
+        "geometry": [
+          [
+            [
+              700000000,
+              -300000000
+            ],
+            [
+              700000000,
+              -299800000
+            ],
+            [
+              700050000,
+              -299800000
+            ],
+            [
+              700050000,
+              -300000000
+            ]
+          ]
+        ],
+        "size_m": 0,
+        "point": [
+          700020000,
+          -299900000
+        ],
+        "hysteresis_m": 15,
+        "accuracy_m": 10
+      },
+      "expect": {
+        "side": "inside",
+        "margin_m": 222.359,
+        "tolerance_m": 0.171
+      }
+    },
+    {
+      "id": "circle-within-the-band",
+      "why": "20 m inside, with a band of 25 m: unknown",
+      "input": {
+        "shape": "circle",
+        "geometry": [
+          [
+            [
+              1000000,
+              1000000
+            ]
+          ]
+        ],
+        "size_m": 100,
+        "point": [
+          1007195,
+          1000000
+        ],
+        "hysteresis_m": 15,
+        "accuracy_m": 10
+      },
+      "expect": {
+        "side": "unknown",
+        "margin_m": 19.995,
+        "tolerance_m": 0.001
+      }
+    },
+    {
+      "id": "circle-of-no-size",
+      "why": "radius, hysteresis and accuracy 0 at the centre itself: the margin is 0, so unknown",
+      "input": {
+        "shape": "circle",
+        "geometry": [
+          [
+            [
+              1000000,
+              1000000
+            ]
+          ]
+        ],
+        "size_m": 0,
+        "point": [
+          1000000,
+          1000000
+        ],
+        "hysteresis_m": 0,
+        "accuracy_m": 0
+      },
+      "expect": {
+        "side": "unknown",
+        "margin_m": 0,
+        "tolerance_m": 0.001
+      }
+    },
+    {
+      "id": "across-the-antimeridian",
+      "why": "the circle stays west of 180°, the position is east of it: the short way round",
+      "input": {
+        "shape": "circle",
+        "geometry": [
+          [
+            [
+              0,
+              1799900000
+            ]
+          ]
+        ],
+        "size_m": 1000,
+        "point": [
+          0,
+          -1799900000
+        ],
+        "hysteresis_m": 15,
+        "accuracy_m": 10
+      },
+      "expect": {
+        "side": "outside",
+        "margin_m": -1223.902,
+        "tolerance_m": 0.001
+      }
+    },
+    {
+      "id": "along-the-corridor",
+      "why": "beside the first segment, well inside",
+      "input": {
+        "shape": "corridor",
+        "geometry": [
+          [
+            [
+              1000000,
+              1000000
+            ],
+            [
+              1000000,
+              1179865
+            ],
+            [
+              1050000,
+              1250000
+            ]
+          ]
+        ],
+        "size_m": 60,
+        "point": [
+          1001000,
+          1090000
+        ],
+        "hysteresis_m": 5,
+        "accuracy_m": 5
+      },
+      "expect": {
+        "side": "inside",
+        "margin_m": 48.881,
+        "tolerance_m": 0.565
+      }
+    },
+    {
+      "id": "past-the-corridor-end",
+      "why": "past the last position the distance is to that position, not to the line",
+      "input": {
+        "shape": "corridor",
+        "geometry": [
+          [
+            [
+              1000000,
+              1000000
+            ],
+            [
+              1000000,
+              1179865
+            ],
+            [
+              1050000,
+              1250000
+            ]
+          ]
+        ],
+        "size_m": 60,
+        "point": [
+          1052000,
+          1259000
+        ],
+        "hysteresis_m": 5,
+        "accuracy_m": 5
+      },
+      "expect": {
+        "side": "outside",
+        "margin_m": -42.517,
+        "tolerance_m": 1.377
+      }
+    },
+    {
+      "id": "largest-band",
+      "why": "hysteresis and accuracy at their maximum: no position is decided",
+      "input": {
+        "shape": "corridor",
+        "geometry": [
+          [
+            [
+              1000000,
+              1000000
+            ],
+            [
+              1000000,
+              1179865
+            ],
+            [
+              1050000,
+              1250000
+            ]
+          ]
+        ],
+        "size_m": 60,
+        "point": [
+          -800000000,
+          -1700000000
+        ],
+        "hysteresis_m": 4294967295,
+        "accuracy_m": 4294967295
+      },
+      "expect": {
+        "side": "unknown",
+        "margin_m": -11113838.379,
+        "tolerance_m": 129355212.085
+      }
+    }
+  ]
+}

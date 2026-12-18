@@ -7843,6 +7843,495 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:211806b77ea7c0131ee85dc7d2a7eabc1a870f1e704a469124c67c9921ada318",
+        "origin": {
+          "check": true,
+          "digest": "sha256:e4a00dc44bcff88761d2161ca8c3b340289d5fbebf7f88bf1338794305d136f1",
+          "entry": "geofence-margin",
+          "kind": "rhai",
+          "package": "geofence-margin",
+          "path": "algorithms/geofence-margin/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 10,
+            "help": "how far the true position may be from the measured one",
+            "label": "Accuracy m",
+            "max": 4294967295,
+            "min": 0,
+            "path": "accuracy_m",
+            "type": "integer",
+            "unit": "m"
+          },
+          {
+            "default": [
+              [
+                [
+                  950000,
+                  950000
+                ],
+                [
+                  950000,
+                  1050000
+                ],
+                [
+                  1050000,
+                  1050000
+                ],
+                [
+                  1050000,
+                  950000
+                ]
+              ],
+              [
+                [
+                  990000,
+                  990000
+                ],
+                [
+                  990000,
+                  1010000
+                ],
+                [
+                  1010000,
+                  1010000
+                ],
+                [
+                  1010000,
+                  990000
+                ]
+              ]
+            ],
+            "help": "a list of lists of positions: [[centre]], [path] or [outline, hole, …]",
+            "label": "Geometry",
+            "max_items": 32,
+            "path": "geometry",
+            "type": "json"
+          },
+          {
+            "default": 15,
+            "help": "extra band around the boundary",
+            "label": "Hysteresis m",
+            "max": 4294967295,
+            "min": 0,
+            "path": "hysteresis_m",
+            "type": "integer",
+            "unit": "m"
+          },
+          {
+            "default": [
+              1005000,
+              1030000
+            ],
+            "help": "the position [latitude, longitude], degrees times 10^7",
+            "label": "Point",
+            "max_items": 2,
+            "path": "point",
+            "type": "point"
+          },
+          {
+            "default": "polygon",
+            "label": "Shape",
+            "options": [
+              "circle",
+              "polygon",
+              "corridor"
+            ],
+            "path": "shape",
+            "type": "string"
+          },
+          {
+            "default": 0,
+            "help": "the radius or the half width; 0 for a polygon",
+            "label": "Size m",
+            "max": 4294967295,
+            "min": 0,
+            "path": "size_m",
+            "type": "integer",
+            "unit": "m"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "band_m",
+              "crossings",
+              "margin_m",
+              "nearest_m",
+              "side"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "crosses",
+              "distance_m",
+              "edge",
+              "nearest_m",
+              "ring"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "accuracy_m": 10,
+            "geometry": [
+              [
+                [
+                  950000,
+                  950000
+                ],
+                [
+                  950000,
+                  1050000
+                ],
+                [
+                  1050000,
+                  1050000
+                ],
+                [
+                  1050000,
+                  950000
+                ]
+              ],
+              [
+                [
+                  990000,
+                  990000
+                ],
+                [
+                  990000,
+                  1010000
+                ],
+                [
+                  1010000,
+                  1010000
+                ],
+                [
+                  1010000,
+                  990000
+                ]
+              ]
+            ],
+            "hysteresis_m": 15,
+            "point": [
+              1005000,
+              1030000
+            ],
+            "shape": "polygon",
+            "size_m": 0
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "accuracy_m": 10,
+            "geometry": [
+              [
+                [
+                  1000000,
+                  1000000
+                ]
+              ]
+            ],
+            "hysteresis_m": 15,
+            "point": [
+              1007195,
+              1000000
+            ],
+            "shape": "circle",
+            "size_m": 100
+          },
+          "name": "circle"
+        },
+        {
+          "input": {
+            "accuracy_m": 5,
+            "geometry": [
+              [
+                [
+                  1000000,
+                  1000000
+                ],
+                [
+                  1000000,
+                  1179865
+                ],
+                [
+                  1050000,
+                  1250000
+                ]
+              ]
+            ],
+            "hysteresis_m": 5,
+            "point": [
+              1052000,
+              1259000
+            ],
+            "shape": "corridor",
+            "size_m": 60
+          },
+          "name": "corridor"
+        }
+      ],
+      "id": "algoglyph.geofence-margin",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "accuracy_m": {
+            "description": "how far the true position may be from the measured one",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "geometry": {
+            "description": "a list of lists of positions: [[centre]], [path] or [outline, hole, …]",
+            "items": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 65536,
+                "type": "array"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "hysteresis_m": {
+            "description": "extra band around the boundary",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "point": {
+            "description": "the position [latitude, longitude], degrees times 10^7",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "type": "array"
+          },
+          "shape": {
+            "enum": [
+              "circle",
+              "polygon",
+              "corridor"
+            ],
+            "type": "string"
+          },
+          "size_m": {
+            "description": "the radius or the half width; 0 for a polygon",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accuracy_m",
+          "geometry",
+          "hysteresis_m",
+          "point",
+          "shape",
+          "size_m"
+        ],
+        "title": "Signed margin to a geofence request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "band_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "crossings": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "margin_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "nearest_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "side": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "crosses": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "distance_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "edge": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "nearest_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ring": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "crosses",
+                "distance_m",
+                "edge",
+                "nearest_m",
+                "ring"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "band_m",
+          "crossings",
+          "margin_m",
+          "nearest_m",
+          "side",
+          "steps"
+        ],
+        "title": "Signed margin to a geofence result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "How far a position is inside a geofence, in metres, or how far outside (negative), and what that says about the side it is on once the accuracy of the position is counted: inside, outside or unknown.",
+      "title": "Signed margin to a geofence"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:1fbd424eb884963f48a2aed55d12836d0ac74bc8dcc729417f7905829d6d9d63",
         "origin": {
           "check": true,

@@ -543,6 +543,11 @@
       ]
     },
     {
+      "id": "geofence-margin",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "gnome-sort",
       "state": "migrating",
       "blockers": [
