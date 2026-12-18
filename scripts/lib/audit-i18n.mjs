@@ -93,13 +93,24 @@ async function walk(p, ctx, id, want) {
   await docIn(p, 'en');
   await p.evaluate(() => { window.__i18nIde = document.querySelector('[data-ide]'); window.__i18nContract = document.querySelector('[data-ide-contract]'); });
   const obs = { deep: await snap(p) };
-  // the reader's own experiment: another request (the last reference case's first field), Step, a run, step 2
-  const last = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8')).cases.at(-1).input;
+  // the reader's own experiment: another request, Step, a run, step 2. The request is the last
+  // reference case's first number beside the default's other fields; when that run has no step 2
+  // (bin-packing: capacity 1 beside the default's larger sizes is refused, run 49795624218 read
+  // "step, 0"), a whole reference case, the last first, which the contract accepts by construction
+  const cases = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8')).cases;
+  const last = cases.at(-1).input;
   const field = Object.keys(last).find((k) => typeof last[k] === 'number') ?? Object.keys(last)[0];
-  await p.locator(`[data-contract-input="${field}"]`).fill(fieldText(last[field]));
-  await p.click('[data-contract-mode-button="step"]');
-  await p.click('[data-contract-run]');
-  await p.waitForFunction(() => document.querySelector('[data-ide-contract]')?.dataset.contractFresh === 'true', null, { timeout: 60000 });
+  for (const request of [{ [field]: last[field] }, ...cases.map((c) => c.input).reverse()]) {
+    for (const [k, v] of Object.entries(request)) {
+      const box = p.locator(`[data-contract-input="${k}"]`);
+      if (await box.count()) await box.fill(fieldText(v));
+    }
+    await p.click('[data-contract-mode-button="step"]');
+    await p.click('[data-contract-run]');
+    await p.waitForFunction(() => document.querySelector('[data-ide-contract]')?.dataset.contractFresh === 'true', null, { timeout: 60000 });
+    const frames = await p.evaluate(() => Number(document.querySelector('[data-contract-svg]')?.dataset.contractFrames ?? 0));
+    if (frames >= 2) break;
+  }
   await p.locator('[data-contract-step]').fill('2');
   await p.waitForFunction(() => document.querySelector('[data-contract-svg]')?.dataset.contractShown === '2', null, { timeout: 10000 }).catch(() => undefined);
   obs.before = await snap(p);

@@ -8,7 +8,9 @@ import * as m4 from './dynamic-time-warping.mjs';
 import * as m5 from './euclid-gcd.mjs';
 import * as m6 from './geofence-margin.mjs';
 import * as m7 from './kepler-orbits.mjs';
-import * as m8 from './poisson-grid.mjs';
-import * as m9 from './quicksort.mjs';
+import * as m8 from './one-euro-filter.mjs';
+import * as m9 from './poisson-grid.mjs';
+import * as m10 from './quicksort.mjs';
+import * as m11 from './topological-sort.mjs';
 
-export const MODULES = { 'bayes-update.mjs': m0, 'bin-packing.mjs': m1, 'binary-search.mjs': m2, 'dijkstra.mjs': m3, 'dynamic-time-warping.mjs': m4, 'euclid-gcd.mjs': m5, 'geofence-margin.mjs': m6, 'kepler-orbits.mjs': m7, 'poisson-grid.mjs': m8, 'quicksort.mjs': m9 };
+export const MODULES = { 'bayes-update.mjs': m0, 'bin-packing.mjs': m1, 'binary-search.mjs': m2, 'dijkstra.mjs': m3, 'dynamic-time-warping.mjs': m4, 'euclid-gcd.mjs': m5, 'geofence-margin.mjs': m6, 'kepler-orbits.mjs': m7, 'one-euro-filter.mjs': m8, 'poisson-grid.mjs': m9, 'quicksort.mjs': m10, 'topological-sort.mjs': m11 };

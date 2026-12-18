@@ -10725,6 +10725,533 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:220bd77e8ce52692d0a135d21e277ec46cebfbfacca4700f3691b23bfda0b9fb",
+        "origin": {
+          "check": true,
+          "digest": "sha256:a0d1cd4e38a434278051f05ad43395fcd3b04bc376a0620cc725c86d4fef933b",
+          "entry": "one-euro-filter",
+          "kind": "rhai",
+          "package": "one-euro-filter",
+          "path": "algorithms/one-euro-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.05,
+            "help": "how much the cutoff rises with speed, in Hz per (unit per second); 0 is a plain low-pass",
+            "label": "Beta",
+            "max": 1000000,
+            "min": 0,
+            "path": "beta",
+            "type": "number"
+          },
+          {
+            "default": [
+              [
+                0.0,
+                1.5,
+                -1.0,
+                0.5,
+                12.0,
+                50.0,
+                24.0,
+                36.0,
+                48.0,
+                48.5
+              ],
+              [
+                5.0,
+                4.0,
+                5.5,
+                4.5,
+                5.0,
+                5.0,
+                4.0,
+                6.0,
+                5.0,
+                4.5
+              ]
+            ],
+            "help": "one list of values per channel, each as long as t_ms",
+            "label": "Channels",
+            "max_items": 8,
+            "path": "channels",
+            "type": "json"
+          },
+          {
+            "default": 1.0,
+            "help": "the cutoff of the speed's own low-pass, in Hz",
+            "label": "D cutoff",
+            "max": 1000000,
+            "min": 1e-6,
+            "path": "d_cutoff",
+            "type": "number",
+            "unit": "Hz"
+          },
+          {
+            "default": 1.0,
+            "help": "the cutoff at rest, in Hz: lower is steadier and later",
+            "label": "Min cutoff",
+            "max": 1000000,
+            "min": 1e-6,
+            "path": "min_cutoff",
+            "type": "number",
+            "unit": "Hz"
+          },
+          {
+            "default": [
+              [
+                1,
+                3
+              ]
+            ],
+            "help": "the samples without a value, as [channel, sample] counted from 0; what stands there is not read",
+            "label": "Missing",
+            "max_items": 4096,
+            "path": "missing",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.0,
+              20.0,
+              40.0,
+              60.0,
+              80.0,
+              80.0,
+              100.0,
+              120.0,
+              140.0,
+              160.0
+            ],
+            "help": "each sample's time in milliseconds, at most 1e15 either side of 0; a step forward is at least 0.0005 ms",
+            "label": "T ms",
+            "max_items": 512,
+            "path": "t_ms",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "samples"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "filtered",
+            "kind": "grid"
+          },
+          {
+            "columns": [
+              "action",
+              "alpha",
+              "channel",
+              "cutoff",
+              "dt",
+              "sample",
+              "speed",
+              "x",
+              "y"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "beta": 0.05,
+            "channels": [
+              [
+                0.0,
+                1.5,
+                -1.0,
+                0.5,
+                12.0,
+                50.0,
+                24.0,
+                36.0,
+                48.0,
+                48.5
+              ],
+              [
+                5.0,
+                4.0,
+                5.5,
+                4.5,
+                5.0,
+                5.0,
+                4.0,
+                6.0,
+                5.0,
+                4.5
+              ]
+            ],
+            "d_cutoff": 1.0,
+            "min_cutoff": 1.0,
+            "missing": [
+              [
+                1,
+                3
+              ]
+            ],
+            "t_ms": [
+              0.0,
+              20.0,
+              40.0,
+              60.0,
+              80.0,
+              80.0,
+              100.0,
+              120.0,
+              140.0,
+              160.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "beta": 0.0,
+            "channels": [
+              [
+                0.0,
+                10.0,
+                10.0,
+                10.0
+              ]
+            ],
+            "d_cutoff": 1.0,
+            "min_cutoff": 1.0,
+            "missing": [],
+            "t_ms": [
+              0.0,
+              20.0,
+              40.0,
+              60.0
+            ]
+          },
+          "name": "plain"
+        },
+        {
+          "input": {
+            "beta": 0.0001,
+            "channels": [
+              [
+                0.0,
+                4.0,
+                -3.0,
+                2.0,
+                21.0,
+                42.0,
+                60.0,
+                82.0
+              ],
+              [
+                0.0,
+                -5.0,
+                2.0,
+                1.0,
+                9.0,
+                22.0,
+                30.0,
+                41.0
+              ]
+            ],
+            "d_cutoff": 0.05,
+            "min_cutoff": 0.005,
+            "missing": [
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                5
+              ]
+            ],
+            "t_ms": [
+              0.0,
+              15000.0,
+              30200.0,
+              44900.0,
+              60000.0,
+              75100.0,
+              90000.0,
+              105300.0
+            ]
+          },
+          "name": "sparse_fixes"
+        }
+      ],
+      "id": "algoglyph.one-euro-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "beta": {
+            "description": "how much the cutoff rises with speed, in Hz per (unit per second); 0 is a plain low-pass",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "channels": {
+            "description": "one list of values per channel, each as long as t_ms",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "d_cutoff": {
+            "description": "the cutoff of the speed's own low-pass, in Hz",
+            "maximum": 1000000,
+            "minimum": 1e-6,
+            "type": "number"
+          },
+          "min_cutoff": {
+            "description": "the cutoff at rest, in Hz: lower is steadier and later",
+            "maximum": 1000000,
+            "minimum": 1e-6,
+            "type": "number"
+          },
+          "missing": {
+            "description": "the samples without a value, as [channel, sample] counted from 0; what stands there is not read",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "t_ms": {
+            "description": "each sample's time in milliseconds, at most 1e15 either side of 0; a step forward is at least 0.0005 ms",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "beta",
+          "channels",
+          "d_cutoff",
+          "min_cutoff",
+          "missing",
+          "t_ms"
+        ],
+        "title": "The One Euro filter, step by step request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "filtered": {
+            "items": {
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "samples": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "action": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "alpha": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "channel": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "cutoff": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "dt": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "sample": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "speed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "x": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "y": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "action",
+                "alpha",
+                "channel",
+                "cutoff",
+                "dt",
+                "sample",
+                "speed",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "filtered",
+          "samples",
+          "steps"
+        ],
+        "title": "The One Euro filter, step by step result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Smooth a recording of up to 8 channels with a low-pass whose cutoff rises with speed, and show for every sample the speed, the cutoff and the weight that made the output.",
+      "title": "The One Euro filter, step by step"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:ca81327bd2dac0dbc51c8fe1598dcbd88870a4a6ef85083735eeedd9ad9fcf81",
         "origin": {
           "check": true,

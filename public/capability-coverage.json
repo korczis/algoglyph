@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 165,
+     "n": 166,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 73,
+     "n": 77,
      "d": 1,
      "evidence": [
       "README.md",
@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -170,7 +170,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 9,
      "d": 1,
      "evidence": [
       "README.md",
@@ -220,7 +220,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 25911,
+     "n": 35348,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 77,
+     "n": 79,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 71,
+     "n": 76,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1313,7 +1313,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 33,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -1786,12 +1786,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 5,
      "d": 1,
      "evidence": [
-      "README.md",
       "algorithms/geofence-margin/README.md",
-      "algorithms/geofence-margin/i18n/README.cs.md"
+      "algorithms/geofence-margin/i18n/README.cs.md",
+      "algorithms/geofence-margin/i18n/README.en.md"
      ]
     },
     "route": {
@@ -2538,6 +2538,85 @@
    }
   },
   {
+   "id": "algoglyph.one-euro-filter",
+   "kind": "capability",
+   "title": "The One Euro filter, step by step",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "test/capability-matrix-algorithms.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs",
+      "crates/algoglyph-runtime/src/one_euro.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 9,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/joint-angle/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/one-euro-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/one-euro-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 35348,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.pair-insertion-sort",
    "kind": "capability",
    "title": "Pair insertion sort",
@@ -2757,7 +2836,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6245,
+     "n": 6244,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3306,7 +3385,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
@@ -3316,7 +3395,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 3,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3364,7 +3443,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6918,
+     "n": 6914,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -3459,7 +3538,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 166,
+     "n": 167,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3469,7 +3548,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 40,
+     "n": 44,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3542,7 +3621,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 23,
+     "n": 27,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3605,7 +3684,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 145,
+     "n": 148,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3615,7 +3694,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 53,
+     "n": 56,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3678,7 +3757,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 615,
+     "n": 620,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3688,7 +3767,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 131,
+     "n": 138,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3751,7 +3830,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/workflow.test.ts",
@@ -3823,7 +3902,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 33,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -3902,7 +3981,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 18,
+     "n": 19,
      "d": 1,
      "evidence": [
       "test/landing.test.ts",
@@ -4212,7 +4291,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 191,
+     "n": 194,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4222,7 +4301,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 61,
+     "n": 64,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4285,7 +4364,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 329,
+     "n": 331,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -4295,7 +4374,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 91,
+     "n": 96,
      "d": 1,
      "evidence": [
       "README.md",
@@ -8967,12 +9046,13 @@
     },
     "mcp-tool": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
-      "algorithms/one-euro-filter/README.md"
+      "algorithms/one-euro-filter/README.md",
+      "algorithms/one-euro-filter/algorithm.rhai"
      ],
-     "note": "algoglyph.filter.one-euro"
+     "note": "algoglyph.filter.one-euro, algoglyph.one-euro-filter"
     }
    }
   },
@@ -11197,14 +11277,14 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 77,
-  "docs": 77,
-  "route": 77,
-  "ui": 77,
-  "mcp": 77,
-  "api": 77,
-  "landing": 77,
-  "perf": 77,
+  "tests": 78,
+  "docs": 78,
+  "route": 78,
+  "ui": 78,
+  "mcp": 78,
+  "api": 78,
+  "landing": 78,
+  "perf": 78,
   "mcp-tool": 113
  },
  "ceilings": {
