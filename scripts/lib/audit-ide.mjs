@@ -307,6 +307,7 @@ async function tryIt(p, ctx, id, rec, whole) {
       provenance: panel.querySelector('[data-shell-filebar] [data-provenance]')?.dataset.provenance,
       links: Object.fromEntries([...panel.querySelectorAll('[data-shell-link]')].map((a) => [a.dataset.shellLink, a.getAttribute('href') ?? ''])),
       mcp: [...panel.querySelectorAll('[data-shell-link="mcp"]')].map((a) => a.getAttribute('href')),
+      api: [...panel.querySelectorAll('[data-shell-link="api"]')].map((a) => a.getAttribute('href')),
     };
   }, sh, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => null);
   if (!src) fail(where, `${rhai} is not highlighted in the source tab`);
@@ -318,9 +319,10 @@ async function tryIt(p, ctx, id, rec, whole) {
     if (src.links.docs !== `#/ide/${enc(id)}?file=${enc(rec.plate.docs)}`) fail(where, `the source tab's docs link is ${src.links.docs}`);
     if (src.links.cell !== `#/book/cell/algoglyph.${pkg}`) fail(where, `the source tab's Smart Cell link is ${src.links.cell}`);
     if (src.links.github !== `https://github.com/korczis/algoglyph/blob/main/${rhai}`) fail(where, `the source tab's GitHub link is ${src.links.github}`);
-    let name = '';
-    try { name = (await json(src.links.api)).name; } catch { /* not served */ }
-    if (name !== tools[0]) fail(where, `the API link ${src.links.api} does not serve the tool ${tools[0]}`);
+    // a plate with several tools (dijkstra: its package's and the graph kernel's) has an API link for
+    // each, in the tools' order
+    const served = await Promise.all(src.api.map((href) => json(href).then((f) => f.name, () => `nothing at ${href}`)));
+    if (JSON.stringify(served) !== JSON.stringify(tools)) fail(where, `the API links serve ${JSON.stringify(served)}, not ${JSON.stringify(tools)}`);
   }
   if (whole) {
     await p.evaluate(() => navigator.clipboard.writeText(''));

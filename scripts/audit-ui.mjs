@@ -266,6 +266,9 @@ const serveDist = (req, res) => {
 /** dist/ on a port of its own; the offline section stops its own server to take the network away. */
 async function listen() {
   const srv = createServer(serveDist);
+  // The sections fetch from this process too. Work that holds it past Node's idle limit (5 s) lets the
+  // server close a kept connection as the next fetch takes it: ECONNRESET, "stopped: fetch failed".
+  srv.keepAliveTimeout = 0;
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   return { srv, url: `http://127.0.0.1:${srv.address().port}/` };
 }
