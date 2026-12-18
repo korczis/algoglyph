@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ADAPTERS } from '../src/contract/registry.mjs';
 import { caption, probeSvg } from '../src/contract/probe-view';
+import { genericView } from '../src/contract/views';
 
 const steps = [
   { probe: 1, lo: 0, hi: 6, mid: 3, value: 7, went: 'right' },
@@ -37,5 +38,18 @@ describe('the probe map', () => {
     expect(() => ADAPTERS['probe-interval'].frames(undefined)).toThrow(/not a list/);
     expect(() => ADAPTERS['probe-interval'].frames([{ probe: 1 }])).toThrow(/lo is not an integer/);
     expect(() => ADAPTERS['probe-interval'].frames([{ ...steps[0], went: 'up' }])).toThrow(/went/);
+  });
+});
+
+describe('the generic trace view (an adapter with no view of its own)', () => {
+  const trace = [{ a: 1 }, { a: 2 }, { a: 3 }];
+  it('names the step shown in Step, in the contract\'s own word for one', () => {
+    expect(genericView.caption(trace, 2, 'step', 'Placement')).toBe('Placement 2 of 3 in the trace the script emitted.');
+    expect(genericView.caption(trace, 9, 'step', 'Iterate')).toMatch(/^Iterate 3 of 3 /);
+    expect(genericView.caption(trace, 1, 'step')).toMatch(/^Step 1 of 3 /);
+  });
+  it('gives the trace\'s length outside Step', () => {
+    expect(genericView.caption(trace, 2, 'run', 'Placement')).toBe('3 steps in the trace the script emitted.');
+    expect(genericView.caption([{ a: 1 }], 0, 'live')).toBe('1 step in the trace the script emitted.');
   });
 });

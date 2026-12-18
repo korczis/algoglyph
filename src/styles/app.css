@@ -282,7 +282,7 @@
    the reader set to light or dark is that inside a page of either theme. */
 .ag-shell, .ag-json {
   --sh-bg: var(--color-white); --sh-bar: var(--color-gray-100); --sh-fg: var(--color-gray-900);
-  --sh-border: var(--color-gray-200); --sh-gutter: var(--color-gray-500); --sh-prompt: var(--color-green-700);
+  --sh-border: var(--color-gray-200); --sh-gutter: var(--color-gray-600); --sh-prompt: var(--color-green-700);
   --sh-kw: var(--color-purple-700); --sh-str: var(--color-green-800); --sh-num: var(--color-blue-700);
   --sh-atom: var(--color-red-700); --sh-com: var(--color-gray-600); --sh-prop: var(--color-amber-800);
   --sh-fn: var(--color-primary-800); --sh-op: var(--color-gray-700); --sh-type: var(--color-teal-800);

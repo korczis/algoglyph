@@ -12,6 +12,10 @@ import { executed, union } from './coverage-core.mjs';
 
 const DIR = process.env.AUDIT_COVERAGE ? resolve(process.env.AUDIT_COVERAGE) : '';
 const FILE = `v8-${process.pid}-${randomUUID().slice(0, 8)}.json`;
+// how long the profiler may take to hand over a page's coverage: a page whose main thread does not
+// yield never answers, and Playwright gives stopJSCoverage no timeout of its own (issue #112)
+const TAKE_MS = Number(process.env.AUDIT_COVERAGE_TAKE_MS ?? 60000);
+const HUNG = Symbol('hung');
 const open = new Set();
 const ran = new Map();
 const wrapped = new WeakMap();
@@ -29,7 +33,24 @@ const own = (url) => {
 /** Adds what the page ran since its coverage started to the union; false once the page is gone. */
 async function take(p) {
   let entries = [];
-  try { entries = await p.coverage.stopJSCoverage(); } catch { return false; }
+  let timer;
+  const late = new Promise((res) => { timer = setTimeout(() => res(HUNG), TAKE_MS); });
+  try {
+    const got = await Promise.race([p.coverage.stopJSCoverage(), late]);
+    if (got === HUNG) {
+      // the page's main thread never yielded to the profiler: name it, drop its coverage and let
+      // the gate go on, instead of holding the shard to the job's 90-minute limit (issue #112)
+      let url = '';
+      try { url = p.url(); } catch { /* closed */ }
+      console.log(`audit-ui: coverage: ${url} did not answer the profiler within ${TAKE_MS} ms; its coverage is dropped (issue #112)`);
+      return false;
+    }
+    entries = got;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
   for (const e of entries) {
     const key = own(e.url);
     if (!key || !e.source) continue;
