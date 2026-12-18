@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 164,
+     "n": 165,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 72,
+     "n": 76,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 76,
+     "n": 77,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 68,
+     "n": 70,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1313,7 +1313,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 33,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -3228,7 +3228,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
@@ -3238,7 +3238,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 3,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3286,7 +3286,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6918,
+     "n": 6914,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -3381,7 +3381,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 165,
+     "n": 166,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3391,7 +3391,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 40,
+     "n": 44,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3464,7 +3464,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 21,
+     "n": 23,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3527,7 +3527,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 142,
+     "n": 143,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3537,7 +3537,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 49,
+     "n": 51,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3600,7 +3600,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 613,
+     "n": 614,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3610,7 +3610,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 127,
+     "n": 130,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3673,7 +3673,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/workflow.test.ts",
@@ -3745,7 +3745,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 33,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -3824,7 +3824,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 18,
+     "n": 19,
      "d": 1,
      "evidence": [
       "test/landing.test.ts",
@@ -4134,7 +4134,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 189,
+     "n": 190,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4144,7 +4144,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 60,
+     "n": 62,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4207,7 +4207,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 328,
+     "n": 329,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -4217,7 +4217,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 88,
+     "n": 93,
      "d": 1,
      "evidence": [
       "README.md",
