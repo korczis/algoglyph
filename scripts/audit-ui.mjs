@@ -36,6 +36,9 @@
 //     pointer, Space or Run, moves between cards by arrows, opens a wing's full view whose address
 //     survives a reload and which Escape closes, and mounts paused under reduced motion; the
 //     demo's answer is the fixture's text, the demo button opens its plate
+//   - the landing's journeys (scripts/lib/audit-journeys.mjs): every "Where to start" card, read from
+//     the page, leads by keyboard or press to a place with a heading and a next step, and its plain
+//     link leads past the landing; planted broken journeys are refused
 //   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
 //     intents planned, run and exported, every shown node, binding and value equal to the export
 //     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
@@ -94,6 +97,7 @@ import { auditSources } from './lib/audit-sources.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
+import { auditJourneys, journeysControl } from './lib/audit-journeys.mjs';
 import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineControl } from './lib/audit-doctrine.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
@@ -114,10 +118,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; CI and
 // verify never pass it.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 for (const s of ONLY) {
   if (!SECTIONS.includes(s)) { console.error(`audit-ui: --only ${s}: not one of ${SECTIONS.join(', ')}`); process.exit(2); }
@@ -1609,6 +1613,11 @@ try {
       }
       if (section('landing') && first) {
         await auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
+      }
+      // every "Where to start" card leads somewhere that leads on (scripts/lib/audit-journeys.mjs, I018)
+      if (section('journeys') && first) {
+        if (theme === 'dark' && desktop) await journeysControl(context, fail);
+        await auditJourneys({ context, base, label, page, fail, log, width: w });
       }
       // the doctrine section (rule project.doctrine-gate): every route the site's links reach, judged
       // for motion, 3D, target size, labels, dead links and axe; a planted page proves it refuses
