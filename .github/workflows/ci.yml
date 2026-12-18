@@ -244,7 +244,7 @@ jobs:
           AUDIT_COVERAGE: ${{ runner.temp }}/v8-webmcp
         run: |
           if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
-            npx playwright-core install --with-deps chromium
+            scripts/install-chromium.sh
           else
             npx playwright-core install chromium
           fi
@@ -328,7 +328,7 @@ jobs:
           AUDIT_COVERAGE: ${{ runner.temp }}/v8
         run: |
           if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
-            npx playwright-core install --with-deps chromium
+            scripts/install-chromium.sh
             export AUDIT_CHANNEL=''
           else
             export AUDIT_CHANNEL=chrome
@@ -386,7 +386,7 @@ jobs:
           AUDIT_COVERAGE: ${{ runner.temp }}/v8
         run: |
           if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
-            npx playwright-core install --with-deps chromium
+            scripts/install-chromium.sh
             export AUDIT_CHANNEL=''
           else
             export AUDIT_CHANNEL=chrome
