@@ -867,6 +867,11 @@
       ]
     },
     {
+      "id": "one-euro-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "pair-insertion-sort",
       "state": "migrating",
       "blockers": [
@@ -1259,7 +1264,7 @@
     }
   ],
   "legacyLive": {
-    "count": 409,
+    "count": 408,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "ach-matrix",
@@ -1496,7 +1501,6 @@
       "noise-colours",
       "noisy-or",
       "octosort",
-      "one-euro-filter",
       "optimal-bst",
       "orthogonal-sweep",
       "oscillating-merge-sort",
