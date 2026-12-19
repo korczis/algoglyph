@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 43,
+      "total": 44,
       "dimensions": {
         "catalogue": {
-          "real": 43,
+          "real": 44,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 43,
+          "real": 44,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 13,
+          "real": 14,
           "partial": 30,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
           "real": 13,
-          "partial": 0,
+          "partial": 1,
           "missing": 30,
           "n/a": 0
         },
         "lean": {
-          "real": 26,
+          "real": 27,
           "partial": 2,
           "missing": 15,
           "n/a": 0
         },
         "tests": {
-          "real": 13,
+          "real": 14,
           "partial": 30,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 13,
+          "real": 14,
           "partial": 29,
           "missing": 1,
           "n/a": 0
         },
         "doc-en": {
-          "real": 43,
+          "real": 44,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 12,
+          "real": 13,
           "partial": 1,
           "missing": 30,
           "n/a": 0
         },
         "trace": {
-          "real": 13,
+          "real": 14,
           "partial": 0,
           "missing": 30,
           "n/a": 0
         },
         "visualization": {
           "real": 1,
-          "partial": 42,
+          "partial": 43,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 43,
+          "real": 44,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 43,
+          "real": 44,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 43,
+          "real": 44,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -1508,6 +1508,69 @@
       }
     },
     {
+      "id": "dag-path-labels",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "graphs/digraphs",
+      "path": "algorithms/dag-path-labels",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "partial",
+          "why": "declared, no compiled contract.json"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "partial",
+          "why": "algorithms/dag-path-labels/i18n/cs.md exists; the gate refuses the package: missing-section public/capabilities.json"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.dag-path-labels (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "dijkstra",
       "class": "package",
       "engine": "graph",
@@ -1607,8 +1670,8 @@
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "partial",
-          "why": "algorithms/dominator-tree/i18n/cs.md exists; the gate refuses the package: stale-derived algorithms/dominator-tree/i18n/README.en.md"
+          "status": "real",
+          "why": "algorithms/dominator-tree/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
           "status": "real"
