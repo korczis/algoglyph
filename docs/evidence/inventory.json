@@ -69,8 +69,8 @@
           "n/a": 0
         },
         "doc-cs": {
-          "real": 12,
-          "partial": 1,
+          "real": 13,
+          "partial": 0,
           "missing": 30,
           "n/a": 0
         },
@@ -1607,8 +1607,8 @@
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "partial",
-          "why": "algorithms/dominator-tree/i18n/cs.md exists; the gate refuses the package: stale-derived algorithms/dominator-tree/i18n/README.en.md"
+          "status": "real",
+          "why": "algorithms/dominator-tree/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
           "status": "real"

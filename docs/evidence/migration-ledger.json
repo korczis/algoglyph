@@ -415,14 +415,8 @@
     },
     {
       "id": "dominator-tree",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "doc-cs",
-          "status": "partial",
-          "why": "algorithms/dominator-tree/i18n/cs.md exists; the gate refuses the package: stale-derived algorithms/dominator-tree/i18n/README.en.md"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "double-selection-sort",
