@@ -2023,3 +2023,9 @@ sources:
     publisher: MIT Press
     year: 2012
     kind: book
+  - id: hinnant-2013-date-algorithms
+    title: chrono-Compatible Low-Level Date Algorithms
+    author: Howard Hinnant
+    year: 2013
+    kind: web
+    url: https://howardhinnant.github.io/date_algorithms.html

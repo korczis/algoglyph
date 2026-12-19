@@ -255,7 +255,9 @@ thumbnail asks for none.
 - **A kernel on its own**: every kernel is behind a feature. Another first-party crate takes the
   filter (`algoglyph_kernels::filter::one_euro::OneEuroBank`) by a pinned git revision with
   `default-features = false, features = ["one-euro"]`: no dependency and no export comes with it,
-  which CI checks (`scripts/kernel-alone.sh`).
+  which CI checks (`scripts/kernel-alone.sh`). Days from a civil date and back
+  (`algoglyph_kernels::civil`, feature `civil`) is taken the same way and is meant for Grand
+  Finale's UTC instants; the package `algorithms/civil-days` runs the same algorithm in Rhai.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per

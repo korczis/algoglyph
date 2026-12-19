@@ -3496,6 +3496,20 @@
    "chapters": []
   },
   {
+   "id": "hinnant-2013-date-algorithms",
+   "title": "chrono-Compatible Low-Level Date Algorithms",
+   "author": "Howard Hinnant",
+   "publisher": null,
+   "year": 2013,
+   "kind": "web",
+   "url": "https://howardhinnant.github.io/date_algorithms.html",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "bezemer-circlesort",
    "title": "Circle sort",
    "author": "H. Bezemer",

@@ -1,0 +1,27 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "civil-days"
+title = "Days from a civil date and back"
+status = "live"
+engine = "custom"
+taxonomy = "numerics/number-theory"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = false
+case_theorems = true
+i18n = false
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "no capability computes it"
