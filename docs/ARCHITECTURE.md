@@ -747,6 +747,9 @@ ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authore
 - **Shown.** `src/ide/contract-panel.ts` derives the panel: controls from `example()`, Run, Live
   (debounced AST re-execution, not a JIT) and Step, the verdict by property, the epistemic status,
   broken variants, reference cases, pedagogy and evidence; the draft is kept in `localStorage` only.
+  Each reference case shows its oracle verdict, its negative control (the same case with a wrong
+  expectation, refused) and a Use button that runs its request in the panel; the file's `refused`
+  requests are shown refused by the precondition each names (`src/contract/cases-view.ts`).
 - **Refused.** `node scripts/contract.mjs --negative-control` plants each defect on a copy;
   `test/contract.test.ts` runs the broken variants through the real lab module;
   `scripts/lib/audit-contract.mjs` drives the IDE in a real browser and its judge is itself tested.

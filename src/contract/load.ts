@@ -7,7 +7,9 @@ const contracts = import.meta.glob('../../algorithms/*/contract.json', { import:
 const cases = import.meta.glob('../../algorithms/*/cases.json', { import: 'default' }) as Record<string, () => Promise<CasesFile>>;
 
 export interface Case { id: string; why?: string; input: unknown; expect: Record<string, unknown> }
-export interface CasesFile { schema: string; id: string; cases: Case[] }
+/** A request the package must refuse, and the precondition that refuses it. */
+export interface Refusal { id: string; why?: string; input: unknown; validator: string }
+export interface CasesFile { schema: string; id: string; cases: Case[]; refused?: Refusal[] }
 
 const at = (kind: string, id: string) => `../../algorithms/${id}/${kind}.json`;
 
