@@ -1856,9 +1856,10 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 2,
+     "n": 3,
      "d": 1,
      "evidence": [
+      "test/contract-cases-view.test.ts",
       "algorithms/geofence-margin/tests/geofence-margin.test.ts",
       "algorithms/geofence-margin/tests/plate.test.ts"
      ]
@@ -4370,7 +4371,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 196,
+     "n": 197,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
