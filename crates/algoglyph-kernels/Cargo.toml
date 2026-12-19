@@ -33,6 +33,10 @@ geo = []
 # the kernel of algorithms/dominator-tree, the same search and answer as its Rhai. No dependency
 # and no export: meant for Grand Finale, with default-features = false.
 dominators = []
+# The paths of a directed graph counted by the labels they pass (src/path_labels.rs): the kernel of
+# algorithms/dag-path-labels, the same search, carrying and cap as its Rhai. No dependency and no
+# export: meant for Grand Finale, with default-features = false.
+path-labels = []
 # Signal processing for software-defined radio (src/dsp/): FIR design, polyphase decimation and
 # resampling, NCO, FM discriminator and de-emphasis, the broadcast FM receiver, measures and test
 # signals. No dependency and no export: what waveglass takes with default-features = false.

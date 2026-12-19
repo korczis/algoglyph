@@ -12,6 +12,8 @@ pub mod contract;
 pub mod dominators;
 #[cfg(feature = "dsp")]
 pub mod dsp;
+#[cfg(feature = "path-labels")]
+pub mod path_labels;
 #[cfg(feature = "one-euro")]
 pub mod filter;
 #[cfg(feature = "fluids")]
