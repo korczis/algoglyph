@@ -2146,7 +2146,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 14034,
+     "n": 14059,
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
