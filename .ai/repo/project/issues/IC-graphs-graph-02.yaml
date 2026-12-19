@@ -11,7 +11,7 @@ why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned
 scope:
   - src/kernels/graph/dominator-tree.ts
   - algorithms/dominator-tree
-  - catalogue/entries/dominator-tree.md
+  - algorithms/dominator-tree/README.md
   - src/kernels/graph/eades-feedback-arc-set.ts
   - algorithms/eades-feedback-arc-set
   - catalogue/entries/eades-feedback-arc-set.md
