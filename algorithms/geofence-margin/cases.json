@@ -485,5 +485,131 @@
         "tolerance_m": 129355212.085
       }
     }
+  ],
+  "refused": [
+    {
+      "id": "point-out-of-range",
+      "why": "a latitude past 90° is no place on Earth",
+      "validator": "geofence-request-in-range",
+      "input": {
+        "shape": "polygon",
+        "size_m": 0,
+        "point": [
+          900000001,
+          0
+        ],
+        "hysteresis_m": 0,
+        "accuracy_m": 0,
+        "geometry": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              10000000
+            ],
+            [
+              10000000,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "vertex-out-of-range",
+      "why": "a vertex past 180° of longitude: the list is refused, not wrapped",
+      "validator": "geofence-shape-in-domain",
+      "input": {
+        "shape": "polygon",
+        "size_m": 0,
+        "point": [
+          0,
+          0
+        ],
+        "hysteresis_m": 0,
+        "accuracy_m": 0,
+        "geometry": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              10000000
+            ],
+            [
+              5,
+              1800000001
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ring-of-two-points",
+      "why": "a ring that closes on its first point has two distinct points and encloses nothing",
+      "validator": "geofence-shape-in-domain",
+      "input": {
+        "shape": "polygon",
+        "size_m": 0,
+        "point": [
+          0,
+          0
+        ],
+        "hysteresis_m": 0,
+        "accuracy_m": 0,
+        "geometry": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              10000000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ring-around-a-pole",
+      "why": "a vertex at the pole leaves the planar frame the margin is measured in",
+      "validator": "geofence-shape-in-domain",
+      "input": {
+        "shape": "polygon",
+        "size_m": 0,
+        "point": [
+          0,
+          0
+        ],
+        "hysteresis_m": 0,
+        "accuracy_m": 0,
+        "geometry": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              10000000
+            ],
+            [
+              900000000,
+              5
+            ]
+          ]
+        ]
+      }
+    }
   ]
 }
