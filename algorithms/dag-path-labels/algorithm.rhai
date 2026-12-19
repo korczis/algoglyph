@@ -40,7 +40,12 @@ fn meta() {
     }
 }
 
-const CAP = 9007199254740991;
+// The largest integer a double holds exactly (2^53 - 1): counts saturate here, so a reader in
+// JavaScript reads the same number. A function, not a constant: the engine runs each function
+// without the script's top-level scope.
+fn cap() {
+    9007199254740991
+}
 
 fn run(input) {
     let n = input.vertices;
@@ -131,8 +136,8 @@ fn run(input) {
                     if c > 0 {
                         let g = f | e[2];
                         let sum = count[w][g] + c;
-                        if sum > CAP {
-                            sum = CAP;
+                        if sum > cap() {
+                            sum = cap();
                             saturated = true;
                         }
                         count[w][g] = sum;
@@ -154,8 +159,8 @@ fn run(input) {
                 if count[v][f] > 0 {
                     list.push([f, count[v][f]]);
                     t += count[v][f];
-                    if t > CAP {
-                        t = CAP;
+                    if t > cap() {
+                        t = cap();
                     }
                 }
             }
@@ -250,8 +255,8 @@ fn check(input, output) {
         for p in output.paths[e[0]] {
             let g = p[0] | e[2];
             let sum = want[e[1]][g] + p[1];
-            if sum > CAP {
-                sum = CAP;
+            if sum > cap() {
+                sum = cap();
                 sat = true;
             }
             want[e[1]][g] = sum;
