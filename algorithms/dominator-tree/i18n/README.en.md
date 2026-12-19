@@ -157,7 +157,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:e739123fa0a3a445415d9a1b177631ed9c4712f64d096d0b2999f457061c6df2` |
+| Contract | version 1, `sha256:1784c6f7570d2da84668d42f60215aaf30f80242725943d6ab1cec17d47c6da5` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/dominator-tree/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
