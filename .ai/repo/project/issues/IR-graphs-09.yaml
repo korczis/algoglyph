@@ -6,13 +6,15 @@ title: "Graphs and networks: Rhai and Lean, batch 9"
 slug: graphs-and-networks-rhai-packages-batch-9
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: maze-flood, maze-runner, pathfinding-compare, pathfinding-terrain, track-planning, transport-investment."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: maze-flood, maze-runner, dag-path-labels, pathfinding-compare, pathfinding-terrain, track-planning, transport-investment."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/maze-flood
   - algorithms/maze-flood/README.md
   - algorithms/maze-runner
   - catalogue/entries/maze-runner.md
+  - algorithms/dag-path-labels
+  - algorithms/dag-path-labels/README.md
   - algorithms/pathfinding-compare
   - catalogue/entries/pathfinding-compare.md
   - algorithms/pathfinding-terrain

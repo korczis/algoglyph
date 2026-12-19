@@ -409,6 +409,22 @@
       ]
     },
     {
+      "id": "dag-path-labels",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "contract",
+          "status": "partial",
+          "why": "declared, no compiled contract.json"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "partial",
+          "why": "algorithms/dag-path-labels/i18n/cs.md exists; the gate refuses the package: missing-section public/capabilities.json"
+        }
+      ]
+    },
+    {
       "id": "dijkstra",
       "state": "migrated",
       "blockers": []

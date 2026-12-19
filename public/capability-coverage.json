@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 80,
+     "n": 82,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 79,
+     "n": 80,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1402,12 +1402,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/dominator-tree/README.md",
-      "algorithms/dominator-tree/i18n/README.cs.md"
+      "algorithms/dag-path-labels/README.md",
+      "algorithms/dominator-tree/README.md"
      ]
     },
     "route": {
@@ -3475,12 +3475,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 8,
+     "n": 9,
      "d": 1,
      "evidence": [
       "README.md",
       "algorithms/action-plan/README.md",
-      "algorithms/dominator-tree/README.md"
+      "algorithms/dag-path-labels/README.md"
      ]
     },
     "route": {
@@ -3618,7 +3618,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 170,
+     "n": 172,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3628,7 +3628,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 49,
+     "n": 50,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3701,7 +3701,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 29,
+     "n": 31,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3774,7 +3774,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 59,
+     "n": 62,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3837,7 +3837,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 623,
+     "n": 627,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3847,7 +3847,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 142,
+     "n": 144,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4371,7 +4371,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 197,
+     "n": 199,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4381,7 +4381,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 67,
+     "n": 70,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4444,7 +4444,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 334,
+     "n": 336,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -4454,7 +4454,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 98,
+     "n": 101,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7308,6 +7308,54 @@
       "algorithms/cycle-sort/algorithm.rhai"
      ],
      "note": "algoglyph.cycle-sort"
+    }
+   }
+  },
+  {
+   "id": "algorithms/dag-path-labels",
+   "kind": "algorithm",
+   "title": "Paths of a DAG, counted by the labels they pass",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": false,
+     "n": 0,
+     "d": 1,
+     "evidence": [
+      "config/algorithm-mcp-reasons.txt"
+     ],
+     "note": "no reason written"
     }
    }
   },
@@ -11402,7 +11450,7 @@
   "api": 21,
   "landing": 9,
   "perf": 9,
-  "mcp-tool": 69
+  "mcp-tool": 70
  },
  "applicable": {
   "tests": 79,
@@ -11413,7 +11461,7 @@
   "api": 79,
   "landing": 79,
   "perf": 79,
-  "mcp-tool": 114
+  "mcp-tool": 115
  },
  "ceilings": {
   "tests": {
