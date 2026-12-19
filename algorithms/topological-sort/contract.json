@@ -1,0 +1,414 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "topological-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "digraph-in-range",
+          "statement": "vertices is an integer from 1 to 300 and edges is a list of at most 3000 pairs [from, to], both ends in 0 to vertices − 1; self-loops, repeated edges and cycles are allowed."
+        }
+      ],
+      "oracle": "topological-certificate",
+      "properties": [
+        "forward-order-or-real-cycle",
+        "agrees-with-kahn",
+        "answer-matches-documented-search",
+        "counts-recount",
+        "search-trace-replays"
+      ],
+      "trace": {
+        "path": "events",
+        "adapter": "search-events"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean maturity: compiled property proofs, of the two certificates the oracle checks and of Kahn's algorithm as a model. It proves that an order of all vertices in which every edge points forward rules out every directed cycle, that a closed walk of edges rules out every order, and that Kahn's algorithm on a finite graph either orders every vertex with all edges forward or leaves a non-empty set in which every vertex has a predecessor, the first exactly when the graph is acyclic. Nothing proves that algorithm.rhai computes its depth-first search rightly, nor that the JavaScript oracle or the Rust topo_order computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "for s in 0..n {",
+          "replace": "for r in 0..n {\n        let s = n - 1 - r;"
+        },
+        "editViolates": "answer-matches-documented-search",
+        "editLabel": "the order of the documented search",
+        "stepWord": "Event",
+        "lieViolates": [
+          "forward-order-or-real-cycle",
+          "answer-matches-documented-search",
+          "search-trace-replays"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Put every edge pointing forward by taking the reverse postorder of a DFS.",
+        "Watch the vertices take their place in the final order as they finish, the last places filling first, since a vertex finishes only after everything it points to.",
+        "Find the root of the last search in place 0, with every edge running from an earlier place to a later one."
+      ],
+      "misconceptions": [
+        "A graph has one topological order; most acyclic graphs have many, and which one comes out depends on the order of the searches and of the edges.",
+        "A topological sort compares keys like any other sort; it only reads which vertices are joined, so two vertices with no path between them may stand in either order.",
+        "Taking the vertices as the search enters them is enough; a vertex must wait until everything it points to has finished.",
+        "On a graph with a cycle the algorithm still returns the best order it can; no order exists then, and the cycle itself is the answer."
+      ],
+      "exercises": [
+        {
+          "id": "another-valid-order",
+          "prompt": "Start the searches from the last vertex down instead of from 0 up. Every edge still points forward, so the certificate and Kahn's algorithm accept the answer, but it is another order than the documented one, found by another number of searches; read which properties say so.",
+          "input": {
+            "vertices": 13,
+            "edges": [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                11,
+                12
+              ],
+              [
+                9,
+                12
+              ],
+              [
+                9,
+                10
+              ],
+              [
+                9,
+                11
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                8,
+                7
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                7,
+                6
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "for s in 0..n {",
+              "replace": "for r in 0..n {\n        let s = n - 1 - r;"
+            }
+          ],
+          "violates": [
+            "answer-matches-documented-search",
+            "counts-recount",
+            "search-trace-replays"
+          ]
+        },
+        {
+          "id": "forget-to-reverse",
+          "prompt": "Give the first vertex to finish place 0 instead of the last place, so the postorder is no longer reversed. Find an edge that points backward and say why every edge now does.",
+          "input": {
+            "vertices": 13,
+            "edges": [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                11,
+                12
+              ],
+              [
+                9,
+                12
+              ],
+              [
+                9,
+                10
+              ],
+              [
+                9,
+                11
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                8,
+                7
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                7,
+                6
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "place[u] = n - 1 - finished;",
+              "replace": "place[u] = finished;"
+            }
+          ],
+          "violates": [
+            "forward-order-or-real-cycle",
+            "answer-matches-documented-search",
+            "search-trace-replays"
+          ]
+        },
+        {
+          "id": "miss-the-cycle",
+          "prompt": "Stop the script from noticing an edge back to a vertex on its own path, and run it on a graph with a cycle. It now claims an order; Kahn's algorithm, which cannot place the vertices of the cycle, refuses it.",
+          "input": {
+            "vertices": 5,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "state[w] == 1",
+              "replace": "state[w] == 3"
+            }
+          ],
+          "violates": [
+            "forward-order-or-real-cycle",
+            "agrees-with-kahn",
+            "answer-matches-documented-search",
+            "counts-recount",
+            "search-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The order that was not reversed again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "vertices": 13,
+            "edges": [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                11,
+                12
+              ],
+              [
+                9,
+                12
+              ],
+              [
+                9,
+                10
+              ],
+              [
+                9,
+                11
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                8,
+                7
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                7,
+                6
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "place[u] = n - 1 - finished;",
+              "replace": "place[u] = finished;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "forward-order-or-real-cycle",
+            "answer-matches-documented-search",
+            "search-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:6fb0f9e9426f04d521b818f2cd8311b98adea076ada6df7b82099feb6963d69b",
+  "sources": {
+    "entry": "sha256:869fffb410abe72332da0551011b847649b349fc62e3719ad7e9fd156c01948c",
+    "rhai": "sha256:3587a1d2f2887288366fb3ed91fb6780c0e52527a1731763f5c99d94767277ab",
+    "cases": "sha256:ea1be5b693c1c759106028891767a0bd211e25f3f4aeadd2fc100186d2c0a37b",
+    "readme": "sha256:869fffb410abe72332da0551011b847649b349fc62e3719ad7e9fd156c01948c",
+    "lean": "sha256:0a22ee7cfb15404ee17b358f8a213470c89b66a5fb37b10319f1ad55e62216fd"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:aec99f1edf60fc43b5e8a4a7888320195d17ea226b6af75ed0656a047411830d"
+    }
+  },
+  "registry": {
+    "validators": [
+      "digraph-in-range"
+    ],
+    "oracle": "topological-certificate",
+    "properties": [
+      "forward-order-or-real-cycle",
+      "agrees-with-kahn",
+      "answer-matches-documented-search",
+      "counts-recount",
+      "search-trace-replays"
+    ],
+    "adapter": "search-events"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/topological-sort/algorithm.lean",
+      "digest": "sha256:0a22ee7cfb15404ee17b358f8a213470c89b66a5fb37b10319f1ad55e62216fd",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:6fb0f9e9426f04d521b818f2cd8311b98adea076ada6df7b82099feb6963d69b"
+    }
+  ],
+  "digest": "sha256:efcdfbad9d1f80938ab089b866ca02580202aa7c710468077c506ab70460c2aa"
+}
