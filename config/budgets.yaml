@@ -57,3 +57,33 @@ browser:
   # code gave long tasks of 0.1-5.7 s on the x86 runner while its host swapped 13 GB).
   readout_retries: 1
   max_retries: 6          # more retries than this in one run fail it: too slow a machine to judge
+  # The sections that run once per pass, each section's seconds per pass on a hosted runner, in pass
+  # order [dark 390, dark 1440, light 390, light 1440]. With --shard k/n each (section, pass) runs in
+  # the part with the fewest seconds placed so far, heaviest first, so no part carries them all: part 1
+  # used to, and with them it outran the job's 90 min (run 49513347253 part 1/4). Measured from the
+  # "took" lines of run 49732536804 (eight parts); a pass that run did not reach takes the same
+  # section's nearest measured pass; draw took 5 s in #133's dark 390 pass (job 153236354867), and
+  # its dark 1440 pass, with the microphone, is a bound until a run measures it.
+  # Every run logs these again, so they are re-measured from any run's log. A section missing here
+  # is refused.
+  solo_s:
+    collection: [25, 25, 31, 20]
+    facets: [69, 197, 74, 197]
+    planned: [3, 3, 3, 3]
+    draw: [10, 90, 10, 10]
+    figures: [1, 1, 1, 1]
+    book: [16, 58, 16, 58]
+    flow: [370, 472, 388, 472]
+    layout: [77, 120, 17, 120]
+    offline: [143, 56, 143, 56]
+    camera: [6, 37, 12, 7]
+    workflow: [122, 64, 30, 35]
+    install: [14, 15, 18, 15]
+    landing: [165, 126, 161, 126]
+    certified: [161, 331, 161, 161]
+    ide: [227, 1394, 227, 227]
+    sources: [13, 13, 13, 13]
+    coverage: [19, 17, 19, 17]
+    contract: [30, 79, 30, 30]
+    i18n: [14, 177, 14, 14]
+    json: [9, 79, 9, 9]
