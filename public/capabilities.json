@@ -5026,6 +5026,301 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:5c8416ec38cf70a89350591b91340c58cce9adcc4820c2a88ec1cf167598f070",
+        "origin": {
+          "check": true,
+          "digest": "sha256:956f5b05867c5e5d3443e01f6f941279af02ffc270d8bd913d01b339cb76a2f2",
+          "entry": "civil-days",
+          "kind": "rhai",
+          "package": "civil-days",
+          "path": "algorithms/civil-days/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 29,
+            "help": "the day of the month; it must exist in that month",
+            "label": "Day",
+            "max": 31,
+            "min": 1,
+            "path": "day",
+            "type": "integer"
+          },
+          {
+            "default": 2,
+            "label": "Month",
+            "max": 12,
+            "min": 1,
+            "path": "month",
+            "type": "integer"
+          },
+          {
+            "default": 2000,
+            "help": "the proleptic Gregorian year; year 0 is 1 BC",
+            "label": "Year",
+            "max": 1000000,
+            "min": -1000000,
+            "path": "year",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "day_of_year",
+              "days",
+              "leap",
+              "weekday"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "day",
+              "days",
+              "doe",
+              "doy",
+              "era",
+              "month",
+              "mp",
+              "phase",
+              "shifted_year",
+              "year",
+              "yoe",
+              "shifted_days"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "day": 29,
+            "month": 2,
+            "year": 2000
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "day": 31,
+            "month": 12,
+            "year": 1969
+          },
+          "name": "before_epoch"
+        },
+        {
+          "input": {
+            "day": 1,
+            "month": 3,
+            "year": 1900
+          },
+          "name": "century"
+        },
+        {
+          "input": {
+            "day": 1,
+            "month": 1,
+            "year": 1970
+          },
+          "name": "epoch"
+        },
+        {
+          "input": {
+            "day": 1,
+            "month": 3,
+            "year": 0
+          },
+          "name": "era_start"
+        },
+        {
+          "input": {
+            "day": 31,
+            "month": 12,
+            "year": 1000000
+          },
+          "name": "far_future"
+        },
+        {
+          "input": {
+            "day": 24,
+            "month": 11,
+            "year": -4713
+          },
+          "name": "julian_day_zero"
+        }
+      ],
+      "id": "algoglyph.civil-days",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "description": "the day of the month; it must exist in that month",
+            "maximum": 31,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "month": {
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "year": {
+            "description": "the proleptic Gregorian year; year 0 is 1 BC",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "month",
+          "year"
+        ],
+        "title": "Days from a civil date and back request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "day_of_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "leap": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "steps": {
+            "items": {},
+            "type": "array"
+          },
+          "weekday": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "day_of_year",
+          "days",
+          "leap",
+          "steps",
+          "weekday"
+        ],
+        "title": "Days from a civil date and back result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The days between 1970-01-01 and a date of the proleptic Gregorian calendar, with integer arithmetic alone, and the date back from that day number (Hinnant, days_from_civil and civil_from_days). The year is shifted to start on 1 March, so the leap day is the last day of its year; time splits into eras of 400 years, each exactly 146 097 days long. Every step stays within one era: the year of the era, the day of that year counted from March, the day of the era.",
+      "title": "Days from a civil date and back"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:685713447a57417ae1eacb8bff08b1c3ccf59982146e653392911d8eba538efe",
         "origin": {
           "check": true,
@@ -8670,6 +8965,409 @@
       },
       "summary": "Sort a list of integer keys by taking each key in turn and sliding it left into the sorted prefix: larger keys move one place right to make room, and the key drops into the gap.",
       "title": "Insertion sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:4b036ae3592884b92f314aba9ebef120eb265c552e145f7876c0dedbe8a08c03",
+        "origin": {
+          "check": true,
+          "digest": "sha256:17a5d072f3c9852619af0d50e167d5c11d25ece0c6b56484da6514facb0fa9f0",
+          "entry": "interval-cover",
+          "kind": "rhai",
+          "package": "interval-cover",
+          "path": "algorithms/interval-cover/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 10,
+            "help": "the window's end",
+            "label": "Hi",
+            "max": 1000000000000,
+            "min": -1000000000000,
+            "path": "hi",
+            "type": "integer"
+          },
+          {
+            "default": [
+              [
+                6,
+                9
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ]
+            ],
+            "help": "closed intervals [a, b] in arrival order, a ≤ b, ends within ±10^12",
+            "label": "Intervals",
+            "max_items": 2000,
+            "path": "intervals",
+            "type": "json"
+          },
+          {
+            "default": 0,
+            "help": "the window's start; the window is [lo, hi] with lo < hi",
+            "label": "Lo",
+            "max": 1000000000000,
+            "min": -1000000000000,
+            "path": "lo",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "covered",
+              "first_covered",
+              "reach"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "a",
+              "action",
+              "b",
+              "covered",
+              "index",
+              "reach",
+              "reach_before",
+              "waiting"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "hi": 10,
+            "intervals": [
+              [
+                6,
+                9
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ]
+            ],
+            "lo": 0
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "hi": 5,
+            "intervals": [
+              [
+                -10,
+                10
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                20,
+                30
+              ]
+            ],
+            "lo": -5
+          },
+          "name": "at_once"
+        },
+        {
+          "input": {
+            "hi": 8,
+            "intervals": [
+              [
+                7,
+                8
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "lo": 0
+          },
+          "name": "cascade"
+        },
+        {
+          "input": {
+            "hi": 10,
+            "intervals": [
+              [
+                0,
+                4
+              ],
+              [
+                5,
+                10
+              ],
+              [
+                -3,
+                2
+              ],
+              [
+                9,
+                12
+              ]
+            ],
+            "lo": 0
+          },
+          "name": "gap"
+        },
+        {
+          "input": {
+            "hi": 10,
+            "intervals": [
+              [
+                6,
+                9
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ]
+            ],
+            "lo": 0
+          },
+          "name": "out_of_order"
+        },
+        {
+          "input": {
+            "hi": 10,
+            "intervals": [
+              [
+                5,
+                10
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "lo": 0
+          },
+          "name": "touching"
+        }
+      ],
+      "id": "algoglyph.interval-cover",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "hi": {
+            "description": "the window's end",
+            "maximum": 1000000000000,
+            "minimum": -1000000000000,
+            "type": "integer"
+          },
+          "intervals": {
+            "description": "closed intervals [a, b] in arrival order, a ≤ b, ends within ±10^12",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "type": "array"
+          },
+          "lo": {
+            "description": "the window's start; the window is [lo, hi] with lo < hi",
+            "maximum": 1000000000000,
+            "minimum": -1000000000000,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hi",
+          "intervals",
+          "lo"
+        ],
+        "title": "Does a union of intervals cover a window request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "answers": {
+            "items": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "covered": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "first_covered": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reach": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "steps": {
+            "items": {},
+            "type": "array"
+          }
+        },
+        "required": [
+          "answers",
+          "covered",
+          "first_covered",
+          "reach",
+          "steps"
+        ],
+        "title": "Does a union of intervals cover a window result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Closed intervals [a, b] with integer ends arrive one at a time, in any order; after each, the answer says whether their union covers the window [lo, hi]. The covered prefix [lo, reach] grows from lo: an interval that starts within it extends it to its own end, and one that starts beyond it waits in a list ordered by start. Whenever the prefix grows, it absorbs every waiting interval it now reaches, so each interval is absorbed once, and the window is covered when the reach is at hi.",
+      "title": "Does a union of intervals cover a window"
     },
     {
       "catalogue": [],

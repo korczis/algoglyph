@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 73,
+     "n": 75,
      "d": 1,
      "evidence": [
       "README.md",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 70,
+     "n": 74,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1069,6 +1069,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.civil-days",
+   "kind": "capability",
+   "title": "Days from a civil date and back",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "crates/algoglyph-kernels/src/civil/mod.rs",
+      "crates/algoglyph-kernels/src/civil/tests.rs",
+      "algorithms/civil-days/tests/civil-days.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/civil-days/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/civil-days/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/civil-days/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 15374,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
      ]
     },
     "mcp-tool": {
@@ -2001,6 +2080,85 @@
    }
   },
   {
+   "id": "algoglyph.interval-cover",
+   "kind": "capability",
+   "title": "Does a union of intervals cover a window",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/contract-case-theorems.test.ts",
+      "crates/algoglyph-kernels/src/cover/mod.rs",
+      "crates/algoglyph-kernels/src/cover/tests.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/interval-cover/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/interval-cover/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/interval-cover/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 14034,
+     "d": 65536,
+     "evidence": [
+      "test/budget/foundations.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.kepler-orbits",
    "kind": "capability",
    "title": "Kepler's equation by Newton's method",
@@ -2679,7 +2837,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6245,
+     "n": 6244,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3391,7 +3549,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 42,
+     "n": 47,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3464,7 +3622,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 21,
+     "n": 25,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3537,7 +3695,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 49,
+     "n": 51,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3610,7 +3768,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 129,
+     "n": 136,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4144,7 +4302,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 61,
+     "n": 65,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4217,7 +4375,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 89,
+     "n": 94,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6584,13 +6742,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/civil-days/algorithm.rhai"
      ],
-     "note": "no reason written"
+     "note": "algoglyph.civil-days"
     }
    }
   },
@@ -7976,13 +8134,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/interval-cover/algorithm.rhai"
      ],
-     "note": "no reason written"
+     "note": "algoglyph.interval-cover"
     }
    }
   },
@@ -11164,17 +11322,17 @@
   "api": 21,
   "landing": 9,
   "perf": 9,
-  "mcp-tool": 71
+  "mcp-tool": 69
  },
  "applicable": {
-  "tests": 76,
-  "docs": 76,
-  "route": 76,
-  "ui": 76,
-  "mcp": 76,
-  "api": 76,
-  "landing": 76,
-  "perf": 76,
+  "tests": 78,
+  "docs": 78,
+  "route": 78,
+  "ui": 78,
+  "mcp": 78,
+  "api": 78,
+  "landing": 78,
+  "perf": 78,
   "mcp-tool": 114
  },
  "ceilings": {

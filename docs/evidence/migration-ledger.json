@@ -296,6 +296,11 @@
       ]
     },
     {
+      "id": "civil-days",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "comb-sort",
       "state": "migrating",
       "blockers": [
@@ -654,6 +659,11 @@
           "why": "no declared trace adapter"
         }
       ]
+    },
+    {
+      "id": "interval-cover",
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "kepler-orbits",
@@ -1673,5 +1683,5 @@
       "zig-zag-sort"
     ]
   },
-  "plannedCount": 1773
+  "plannedCount": 1771
 }

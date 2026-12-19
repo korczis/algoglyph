@@ -6,13 +6,11 @@ title: "Numbers and computation: Rhai and Lean, batch 8"
 slug: numbers-and-computation-rhai-packages-batch-8
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: complex-limits, civil-days, collatz-coral, mandelbrot-julia, pick-path-routing."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: complex-limits, collatz-coral, mandelbrot-julia, pick-path-routing."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/complex-limits
   - algorithms/complex-limits/README.md
-  - algorithms/civil-days
-  - algorithms/civil-days/README.md
   - algorithms/collatz-coral
   - catalogue/entries/collatz-coral.md
   - algorithms/mandelbrot-julia

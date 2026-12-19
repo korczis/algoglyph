@@ -15,6 +15,7 @@ tags:
   - calendar
   - gregorian
   - date-arithmetic
+interaction: Choose a year, month and day (the day clamped to its month); step through the shifted year, the era, the year of era, the day of the March year and the day of era to the day number, then back to the same date, with the era drawn as 400 March years and the March year as its months.
 complexity: O(1); a fixed number of integer additions, multiplications and divisions in each direction
 motivation: A deadline written as a date has to become a number of seconds before it can be compared, signed or replayed, and the conversion must give the same day on every machine.
 pedagogy:
@@ -107,3 +108,49 @@ Both directions are inverses on every valid date. A day count by whole years fro
 table of month lengths, which shares no step with this one, judges every answer; Zeller's
 congruence judges the weekday. Grand Finale's strict UTC instants use the Rust kernel of the same
 algorithm (`civil` in algoglyph-kernels).
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `day` | integer | 29 | 1 to 31 |
+| `month` | integer | 2 | 1 to 12 |
+| `year` | integer | 2000 | -1000000 to 1000000 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `day_of_year` | 60 |
+| `days` | 11016 |
+| `leap` | true |
+| `steps` | [{ 11 fields }, { 11 fields }] |
+| `weekday` | 2 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `day_of_year`, `days`, `leap`, `weekday`
+- a table of `steps` (["day", "days", "doe", "doy", … 12 items])
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.civil-days) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/civil-days) |
+| CLI | `echo '{"day":29,"month":2,"year":2000}' \| just capabilities invoke algoglyph.civil-days -` |
+| Rhai | `civil_days(#{ … })` or `invoke("algoglyph.civil-days", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.civil-days/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_civil-days` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

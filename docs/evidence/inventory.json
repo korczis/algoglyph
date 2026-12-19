@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 40,
+      "total": 42,
       "dimensions": {
         "catalogue": {
-          "real": 40,
+          "real": 42,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 40,
+          "real": 42,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 9,
+          "real": 11,
           "partial": 31,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 9,
+          "real": 11,
           "partial": 0,
           "missing": 31,
           "n/a": 0
         },
         "lean": {
-          "real": 22,
+          "real": 24,
           "partial": 2,
           "missing": 16,
           "n/a": 0
         },
         "tests": {
-          "real": 9,
+          "real": 11,
           "partial": 31,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 9,
+          "real": 11,
           "partial": 30,
           "missing": 1,
           "n/a": 0
         },
         "doc-en": {
-          "real": 40,
+          "real": 42,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 9,
+          "real": 11,
           "partial": 0,
           "missing": 31,
           "n/a": 0
         },
         "trace": {
-          "real": 9,
+          "real": 11,
           "partial": 0,
           "missing": 31,
           "n/a": 0
         },
         "visualization": {
           "real": 1,
-          "partial": 39,
+          "partial": 41,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 40,
+          "real": 42,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 40,
+          "real": 42,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 40,
+          "real": 42,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -196,10 +196,10 @@
       }
     },
     "legacy-planned": {
-      "total": 1773,
+      "total": 1771,
       "dimensions": {
         "catalogue": {
-          "real": 1773,
+          "real": 1771,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -208,79 +208,79 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "tests": {
           "real": 1,
           "partial": 0,
           "missing": 0,
-          "n/a": 1772
+          "n/a": 1770
         },
         "pedagogy": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "doc-en": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 1773,
+          "missing": 1771,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "visualization": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "smart-cell": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1773
+          "n/a": 1771
         }
       }
     }
@@ -1321,6 +1321,68 @@
       }
     },
     {
+      "id": "civil-days",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "numerics/number-theory",
+      "path": "algorithms/civil-days",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/civil-days/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.civil-days (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "comb-sort",
       "class": "package",
       "engine": "array",
@@ -2066,6 +2128,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.insertion-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "interval-cover",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "foundations/prefix-sums",
+      "path": "algorithms/interval-cover",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 10 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/interval-cover/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.interval-cover (ADR 0015)"
         }
       }
     },

@@ -47,11 +47,12 @@ function stream(seed: number): () => number {
 
 /**
  * The request the plate shows: `count` intervals that chain across the window with overlaps,
- * shuffled into a seeded order of arrival; with `gap` on, the chain breaks once in the middle.
+ * shuffled into the order of arrival the `order` seed gives; with `gap` on, the chain breaks once
+ * in the middle.
  */
 export function requestOf(params: Record<string, unknown>): [number, number][] {
   const count = Math.min(24, Math.max(2, Math.round(Number(params.count ?? 10))));
-  const rnd = stream(Math.round(Number(params.seed ?? 7)));
+  const rnd = stream(Math.round(Number(params.order ?? 7)));
   const gap = Number(params.gap ?? 0) >= 1;
   const cuts = [LO, ...Array.from({ length: count - 1 }, (_, k) => Math.round(((k + 1) * (HI - LO)) / count)), HI];
   const out: [number, number][] = cuts.slice(0, -1).map((c, k) => [Math.max(LO - 4, c - Math.floor(rnd() * 4)), cuts[k + 1] + (k === count - 1 ? Math.floor(rnd() * 4) : 0)]);
@@ -63,7 +64,7 @@ export function requestOf(params: Record<string, unknown>): [number, number][] {
 export const kernel: NumericKernel = {
   params: [
     { kind: 'range', key: 'count', label: 'Intervals', min: 2, max: 24, step: 1, value: 10, rebuild: true },
-    { kind: 'range', key: 'seed', label: 'Order of arrival (seed)', min: 1, max: 60, step: 1, value: 7, rebuild: true },
+    { kind: 'range', key: 'order', label: 'Order of arrival (a seed)', min: 1, max: 60, step: 1, value: 7, rebuild: true },
     { kind: 'range', key: 'gap', label: 'Leave a gap (0 or 1)', min: 0, max: 1, step: 1, value: 0, rebuild: true },
   ],
   aspect: 16 / 9,

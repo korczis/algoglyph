@@ -14,14 +14,92 @@ manifest = true
 rhai = true
 lean = true
 cases = true
-contract = false
+contract = true
 case_theorems = true
-i18n = false
+i18n = true
 plate = true
 rust = false
 tests = true
 benches = false
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["day_of_year", "days", "weekday"]
+
+[[flow.params]]
+key = "day"
+label = "Day"
+kind = "range"
+min = 1
+max = 31
+step = 1
+value = 29
+
+[[flow.params]]
+key = "month"
+label = "Month"
+kind = "range"
+min = 1
+max = 12
+step = 1
+value = 2
+
+[[flow.params]]
+key = "year"
+label = "Year"
+kind = "range"
+min = -1000000
+max = 1000000
+step = 1
+value = 2000
+
+[capability]
+id = "algoglyph.civil-days"
+tool = "algoglyph_civil-days"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/civil-days/algorithm.rhai"
+digest = "sha256:956f5b05867c5e5d3443e01f6f941279af02ffc270d8bd913d01b339cb76a2f2"
+contract_digest = "sha256:5c8416ec38cf70a89350591b91340c58cce9adcc4820c2a88ec1cf167598f070"
+check = true
+
+[[capability.params]]
+default = 29
+help = "the day of the month; it must exist in that month"
+label = "Day"
+max = 31
+min = 1
+path = "day"
+type = "integer"
+
+[[capability.params]]
+default = 2
+label = "Month"
+max = 12
+min = 1
+path = "month"
+type = "integer"
+
+[[capability.params]]
+default = 2000
+help = "the proleptic Gregorian year; year 0 is 1 BC"
+label = "Year"
+max = 1000000
+min = -1000000
+path = "year"
+type = "integer"
+
+[[capability.views]]
+keys = ["day_of_year", "days", "leap", "weekday"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["day", "days", "doe", "doy", "era", "month", "mp", "phase", "shifted_year", "year", "yoe", "shifted_days"]
+key = "steps"
+kind = "table"

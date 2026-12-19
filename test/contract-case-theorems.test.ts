@@ -2,6 +2,7 @@
 // terms in the declared template, a list as a list literal item by item, so a package whose input
 // is a list of intervals states its cases to Lean as well as one whose input is two numbers.
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain ESM shared with the node tooling
 import { caseTheoremsSource, fill, leanTerm } from '../scripts/lib/contract.mjs';
 
 describe('case theorem statements', () => {

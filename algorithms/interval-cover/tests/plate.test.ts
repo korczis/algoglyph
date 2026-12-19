@@ -10,7 +10,7 @@ describe('interval-cover plate kernel', () => {
     for (let seed = 1; seed <= 60; seed += 7) {
       for (const count of [2, 3, 10, 24]) {
         for (const gap of [0, 1]) {
-          const ivs = requestOf({ seed, count, gap });
+          const ivs = requestOf({ order: seed, count, gap });
           expect(ivs).toHaveLength(count);
           const rows = cover(LO, HI, ivs);
           expect(rows.map((r) => r.covered)).toEqual(answersBySegments(LO, HI, ivs));
@@ -37,11 +37,11 @@ describe('interval-cover plate kernel', () => {
   it('clamps its parameters', () => {
     expect(requestOf({ count: 1 })).toHaveLength(2);
     expect(requestOf({ count: 99 })).toHaveLength(24);
-    expect(requestOf({})).toEqual(requestOf({ count: 10, seed: 7, gap: 0 }));
+    expect(requestOf({})).toEqual(requestOf({ count: 10, order: 7, gap: 0 }));
   });
 
   it('runs one step per arrival and charts the reach and the waiting list', () => {
-    for (const params of [{ count: 10, seed: 7, gap: 0 }, { count: 6, seed: 3, gap: 1 }, { count: 24, seed: 60, gap: 0 }]) {
+    for (const params of [{ count: 10, order: 7, gap: 0 }, { count: 6, order: 3, gap: 1 }, { count: 24, order: 60, gap: 0 }]) {
       const run = kernel.run({ seed: 1, params });
       const rows = cover(LO, HI, requestOf(params));
       expect(run.steps).toHaveLength(params.count);
