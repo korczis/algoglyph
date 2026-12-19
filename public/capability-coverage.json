@@ -3600,7 +3600,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 613,
+     "n": 614,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3897,12 +3897,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 36,
+     "n": 37,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
-      "test/catalogue-new.test.ts",
-      "test/claims.test.ts"
+      "test/cargo-derived.test.ts",
+      "test/catalogue-new.test.ts"
      ]
     },
     "docs": {
