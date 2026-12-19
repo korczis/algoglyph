@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 47,
+      "total": 48,
       "dimensions": {
         "catalogue": {
-          "real": 47,
+          "real": 48,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 47,
+          "real": 48,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 9,
-          "partial": 38,
+          "real": 11,
+          "partial": 37,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 9,
+          "real": 11,
           "partial": 0,
-          "missing": 38,
+          "missing": 37,
           "n/a": 0
         },
         "lean": {
-          "real": 30,
+          "real": 32,
           "partial": 2,
-          "missing": 15,
+          "missing": 14,
           "n/a": 0
         },
         "tests": {
-          "real": 9,
-          "partial": 38,
+          "real": 11,
+          "partial": 37,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 9,
-          "partial": 37,
+          "real": 11,
+          "partial": 36,
           "missing": 1,
           "n/a": 0
         },
         "doc-en": {
-          "real": 47,
+          "real": 48,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 9,
+          "real": 11,
           "partial": 0,
-          "missing": 38,
+          "missing": 37,
           "n/a": 0
         },
         "trace": {
-          "real": 9,
+          "real": 11,
           "partial": 0,
-          "missing": 38,
+          "missing": 37,
           "n/a": 0
         },
         "visualization": {
           "real": 1,
-          "partial": 46,
+          "partial": 47,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 47,
+          "real": 48,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 47,
+          "real": 48,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 47,
+          "real": 48,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -107,10 +107,10 @@
       }
     },
     "legacy-live": {
-      "total": 402,
+      "total": 401,
       "dimensions": {
         "catalogue": {
-          "real": 402,
+          "real": 401,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -118,60 +118,60 @@
         "rhai": {
           "real": 0,
           "partial": 0,
-          "missing": 402,
+          "missing": 401,
           "n/a": 0
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 402
+          "n/a": 401
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 402
+          "n/a": 401
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 402
+          "n/a": 401
         },
         "tests": {
           "real": 43,
           "partial": 0,
-          "missing": 359,
+          "missing": 358,
           "n/a": 0
         },
         "pedagogy": {
           "real": 0,
-          "partial": 377,
+          "partial": 376,
           "missing": 25,
           "n/a": 0
         },
         "doc-en": {
           "real": 0,
-          "partial": 402,
+          "partial": 401,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 402,
+          "missing": 401,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 402
+          "n/a": 401
         },
         "visualization": {
           "real": 43,
-          "partial": 359,
+          "partial": 358,
           "missing": 0,
           "n/a": 0
         },
@@ -179,19 +179,19 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 402
+          "n/a": 401
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 402
+          "n/a": 401
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 402
+          "n/a": 401
         }
       }
     },
@@ -514,7 +514,6 @@
     "noise-colours",
     "noisy-or",
     "octosort",
-    "one-euro-filter",
     "optimal-bst",
     "orthogonal-sweep",
     "oscillating-merge-sort",
@@ -2815,6 +2814,68 @@
       }
     },
     {
+      "id": "one-euro-filter",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/one-euro-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 21 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/one-euro-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.one-euro-filter (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "ownership-cycles",
       "class": "package",
       "engine": "graph",
@@ -3516,34 +3577,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/topological-sort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",

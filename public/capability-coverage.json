@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 164,
+     "n": 165,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 72,
+     "n": 76,
      "d": 1,
      "evidence": [
       "README.md",
@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -170,7 +170,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 9,
      "d": 1,
      "evidence": [
       "README.md",
@@ -220,7 +220,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 25911,
+     "n": 35348,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 76,
+     "n": 78,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 75,
+     "n": 80,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1627,7 +1627,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 33,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -2931,6 +2931,85 @@
    }
   },
   {
+   "id": "algoglyph.one-euro-filter",
+   "kind": "capability",
+   "title": "The One Euro filter, step by step",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "test/capability-matrix-algorithms.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs",
+      "crates/algoglyph-runtime/src/one_euro.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 9,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/joint-angle/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/one-euro-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/one-euro-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 35348,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.ownership-cycles",
    "kind": "capability",
    "title": "Ownership cycles",
@@ -3777,7 +3856,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
@@ -3787,7 +3866,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 9,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3835,7 +3914,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6918,
+     "n": 6914,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -3930,7 +4009,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 166,
+     "n": 167,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3940,7 +4019,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 47,
+     "n": 51,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4013,7 +4092,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 21,
+     "n": 25,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4076,7 +4155,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 144,
+     "n": 146,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4086,7 +4165,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 50,
+     "n": 53,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4149,7 +4228,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 617,
+     "n": 619,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4159,7 +4238,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 134,
+     "n": 141,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4222,7 +4301,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/workflow.test.ts",
@@ -4294,7 +4373,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 32,
+     "n": 33,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -4373,7 +4452,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 18,
+     "n": 19,
      "d": 1,
      "evidence": [
       "test/landing.test.ts",
@@ -4683,7 +4762,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 191,
+     "n": 193,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4693,7 +4772,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 67,
+     "n": 70,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4756,7 +4835,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 329,
+     "n": 330,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -4766,7 +4845,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 90,
+     "n": 95,
      "d": 1,
      "evidence": [
       "README.md",
@@ -9678,12 +9757,13 @@
     },
     "mcp-tool": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
-      "algorithms/one-euro-filter/README.md"
+      "algorithms/one-euro-filter/README.md",
+      "algorithms/one-euro-filter/algorithm.rhai"
      ],
-     "note": "algoglyph.filter.one-euro"
+     "note": "algoglyph.filter.one-euro, algoglyph.one-euro-filter"
     }
    }
   },
@@ -11956,14 +12036,14 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 83,
-  "docs": 83,
-  "route": 83,
-  "ui": 83,
-  "mcp": 83,
-  "api": 83,
-  "landing": 83,
-  "perf": 83,
+  "tests": 84,
+  "docs": 84,
+  "route": 84,
+  "ui": 84,
+  "mcp": 84,
+  "api": 84,
+  "landing": 84,
+  "perf": 84,
   "mcp-tool": 119
  },
  "ceilings": {

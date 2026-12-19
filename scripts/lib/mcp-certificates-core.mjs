@@ -674,6 +674,7 @@ export const UNCERTIFIED = {
   'algoglyph_longest-common-subsequence': { status: 'candidate', certificate: 'the subsequence is common to both strings; optimality needs the DP table, which the answer can carry' },
   'algoglyph_bayes-update': { status: 'none', reason: 'a numerical posterior on a grid: checked against closed-form Beta moments in the kernel tests, not by a certificate' },
   'algoglyph_filter_one-euro': { status: 'none', reason: 'a signal filter: its output is defined by the recurrence itself, so a check would re-run it' },
+  'algoglyph_one-euro-filter': { status: 'candidate', certificate: 'every output is the weighted sum of the samples accepted so far, with weights recomputed from the clock and the speeds; the contract\'s oracle (src/contract/one-euro-filter.mjs) already judges it so' },
   'algoglyph_graph_import-csv': { status: 'none', reason: 'a parser: its answer is checked by parsing back, which the kernel tests do' },
   algoglyph_maze_generate: { status: 'none', reason: 'a seeded generator: a maze is valid (a spanning tree of the grid) but there is no unique right answer' },
   'algoglyph_dsp_fm-receive': { status: 'none', reason: 'a simulation: a station synthesised and received; its measures (SINAD, separation, what RDS decoded) are judged by the kernel tests against the station it sent, and a check would re-run the receiver' },
