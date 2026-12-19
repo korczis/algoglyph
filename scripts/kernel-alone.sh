@@ -4,6 +4,7 @@
 # exports none of this crate's C ABI; a kernel's own ABI feature exports its calls and nothing
 # else. Held for:
 #   one-euro   the One Euro filter
+#   geo        the signed margin to a geofence (meant for Grand Finale)
 #   dsp        the radio's signal processing (waveglass takes it); dsp-abi exports only ag_dsp_*
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,5 +35,6 @@ check() {
 }
 
 check one-euro ""
+check geo ""
 check dsp ""
 check dsp-abi ag_dsp_

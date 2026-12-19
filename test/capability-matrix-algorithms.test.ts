@@ -74,9 +74,9 @@ describe('algorithm folders: the repository', () => {
     expect(errors).toEqual([]);
     expect(gaps).toEqual([...reasons.keys()].sort());
     expect(coverage.gaps['mcp-tool']).toBe(gaps.length);
-    // the one Rust kernel with a folder reaches it through its catalogue, not a similar name
+    // a folder with a Rust kernel and a Rhai package holds both tools: the kernel by its catalogue, the package by its path
     const oneEuro = rows.find((r: { id: string }) => r.id === 'algorithms/one-euro-filter');
-    expect(oneEuro.cells['mcp-tool']).toMatchObject({ ok: true, note: 'algoglyph.filter.one-euro' });
+    expect(oneEuro.cells['mcp-tool']).toMatchObject({ ok: true, note: 'algoglyph.filter.one-euro, algoglyph.one-euro-filter' });
   });
 
   it('judges an algorithm row only by mcp-tool, and a capability or lab row never by it', () => {

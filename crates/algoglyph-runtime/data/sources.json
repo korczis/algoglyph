@@ -1740,8 +1740,8 @@
    "kind": "book",
    "url": null,
    "inventoried": false,
-   "cited": 44,
-   "live": 44,
+   "cited": 45,
+   "live": 45,
    "planned": 0,
    "chapters": []
   },
@@ -1928,6 +1928,20 @@
    "chapters": []
   },
   {
+   "id": "practice-geo",
+   "title": "Crisis maps and geospatial analysis",
+   "author": null,
+   "publisher": null,
+   "year": null,
+   "kind": "practice",
+   "url": null,
+   "inventoried": false,
+   "cited": 6,
+   "live": 6,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "hairer-lubich-wanner",
    "title": "Geometric Numerical Integration (second edition)",
    "author": "Ernst Hairer, Christian Lubich, Gerhard Wanner",
@@ -1990,20 +2004,6 @@
    "publisher": "Addison-Wesley",
    "year": 2002,
    "kind": "book",
-   "url": null,
-   "inventoried": false,
-   "cited": 5,
-   "live": 5,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "practice-geo",
-   "title": "Crisis maps and geospatial analysis",
-   "author": null,
-   "publisher": null,
-   "year": null,
-   "kind": "practice",
    "url": null,
    "inventoried": false,
    "cited": 5,

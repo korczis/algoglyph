@@ -21,8 +21,66 @@ pedagogy:
     - Find the root of the last search in place 0, with every edge running from an earlier place to a later one.
   prerequisites:
     - depth-first-search
+  misconceptions:
+    - A graph has one topological order; most acyclic graphs have many, and which one comes out depends on the order of the searches and of the edges.
+    - A topological sort compares keys like any other sort; it only reads which vertices are joined, so two vertices with no path between them may stand in either order.
+    - Taking the vertices as the search enters them is enough; a vertex must wait until everything it points to has finished.
+    - On a graph with a cycle the algorithm still returns the best order it can; no order exists then, and the cycle itself is the answer.
+  exercises:
+  - id: another-valid-order
+    prompt: Start the searches from the last vertex down instead of from 0 up. Every edge still points forward, so the certificate and Kahn's algorithm accept the answer, but it is another order than the documented one, found by another number of searches; read which properties say so.
+    input: { vertices: 13, edges: [[2, 3], [0, 6], [0, 1], [2, 0], [11, 12], [9, 12], [9, 10], [9, 11], [3, 5], [8, 7], [5, 4], [0, 5], [6, 4], [6, 9], [7, 6]] }
+    mutations:
+    - { find: 'for s in 0..n {', replace: "for r in 0..n {\n        let s = n - 1 - r;" }
+    violates: [answer-matches-documented-search, counts-recount, search-trace-replays]
+  - id: forget-to-reverse
+    prompt: Give the first vertex to finish place 0 instead of the last place, so the postorder is no longer reversed. Find an edge that points backward and say why every edge now does.
+    input: { vertices: 13, edges: [[2, 3], [0, 6], [0, 1], [2, 0], [11, 12], [9, 12], [9, 10], [9, 11], [3, 5], [8, 7], [5, 4], [0, 5], [6, 4], [6, 9], [7, 6]] }
+    mutations:
+    - { find: 'place[u] = n - 1 - finished;', replace: 'place[u] = finished;' }
+    violates: [forward-order-or-real-cycle, answer-matches-documented-search, search-trace-replays]
+  - id: miss-the-cycle
+    prompt: Stop the script from noticing an edge back to a vertex on its own path, and run it on a graph with a cycle. It now claims an order; Kahn's algorithm, which cannot place the vertices of the cycle, refuses it.
+    input: { vertices: 5, edges: [[0, 1], [1, 2], [2, 3], [3, 1], [3, 4]] }
+    mutations:
+    - { find: 'state[w] == 1', replace: 'state[w] == 3' }
+    violates: [forward-order-or-real-cycle, agrees-with-kahn, answer-matches-documented-search, counts-recount, search-trace-replays]
+  - id: check-lies
+    prompt: The order that was not reversed again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.
+    input: { vertices: 13, edges: [[2, 3], [0, 6], [0, 1], [2, 0], [11, 12], [9, 12], [9, 10], [9, 11], [3, 5], [8, 7], [5, 4], [0, 5], [6, 4], [6, 9], [7, 6]] }
+    mutations:
+    - { find: 'place[u] = n - 1 - finished;', replace: 'place[u] = finished;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [forward-order-or-real-cycle, answer-matches-documented-search, search-trace-replays]
 algorithm:
   paradigm: search
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: digraph-in-range, statement: 'vertices is an integer from 1 to 300 and edges is a list of at most 3000 pairs [from, to], both ends in 0 to vertices − 1; self-loops, repeated edges and cycles are allowed.' }
+  oracle: topological-certificate
+  properties:
+  - forward-order-or-real-cycle
+  - agrees-with-kahn
+  - answer-matches-documented-search
+  - counts-recount
+  - search-trace-replays
+  trace:
+    path: events
+    adapter: search-events
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: "Lean maturity: compiled property proofs, of the two certificates the oracle checks and of Kahn's algorithm as a model. It proves that an order of all vertices in which every edge points forward rules out every directed cycle, that a closed walk of edges rules out every order, and that Kahn's algorithm on a finite graph either orders every vertex with all edges forward or leaves a non-empty set in which every vertex has a predecessor, the first exactly when the graph is acyclic. Nothing proves that algorithm.rhai computes its depth-first search rightly, nor that the JavaScript oracle or the Rust topo_order computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+  cases: cases.json
+  walk:
+    edit: { find: 'for s in 0..n {', replace: "for r in 0..n {\n        let s = n - 1 - r;" }
+    editViolates: answer-matches-documented-search
+    editLabel: the order of the documented search
+    stepWord: Event
+    lieViolates: [forward-order-or-real-cycle, answer-matches-documented-search, search-trace-replays]
 bounds:
   model: "edges examined: each vertex's out-edges scanned once by the searches"
   best: "m on every input"
@@ -134,6 +192,8 @@ Reverse postorder of a DFS puts every edge pointing forward.
 Vertices are coloured by their place in the final order as they finish. A vertex finishes only after everything it points to, so the last places fill first, and the root of the last search finishes last and takes place 0. Every edge then runs from an earlier place to a later one.
 
 The last input, a directed graph with cycles, has no such order: whichever vertex of a cycle comes last points back to an earlier one, and the readouts count the edges pointing backward.
+
+Either answer can be checked without trusting the search: an order by looking at every edge once, a cycle by following its edges around. `algorithm.lean` proves, for a model, that a checked order rules out every cycle and a checked cycle rules out every order. It also proves what Kahn's algorithm leaves behind. Kahn takes a vertex with no remaining incoming edge again and again; it either orders every vertex, or stops at a non-empty set in which every vertex has a predecessor, and that set holds a cycle. The tests compare this package with Kahn's algorithm as the Rust workflow planner runs it: the two may give different orders, and both put every edge forward.
 
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 

@@ -189,15 +189,18 @@ async function hear({ context, base, label, page, fail, log, readoutMs }) {
   const where = `${label} microphone fft-butterfly`;
   log(where);
   await context.grantPermissions(['microphone'], { origin: new URL(base).origin });
-  const link = `${base}#/p/fft-butterfly?seed=4242&n=64&signal=mic`;
+  // at 8x: the run is paced in frames, and a software renderer (swiftshader, as in CI) draws few
+  // of them, so at 1x the last stage, the only one that shows the peak, came minutes late
+  const link = `${base}#/p/fft-butterfly?seed=4242&n=64&signal=mic&pace=8`;
   const p = await page(context, where);
   // the browser as a reader meets it: an answer that takes a moment, and sound held until a press
   // or a key (the autoplay rule, which headless Chromium never applies by itself); the device and
-  // the AudioContext stay the browser's own
+  // the AudioContext stay the browser's own. The answer waits until the gate has read "asking" (or
+  // its bound ran out): a fixed delay passed unseen when a slow renderer recorded no view in it.
   await before(p, () => {
     const media = navigator.mediaDevices;
     const ask = media.getUserMedia.bind(media);
-    media.getUserMedia = (c) => new Promise((r) => setTimeout(r, 1500)).then(() => ask(c));
+    media.getUserMedia = (c) => new Promise((r) => { window.__answerMic = r; }).then(() => ask(c));
     const Real = window.AudioContext;
     window.AudioContext = class extends Real {
       held = true;
@@ -212,6 +215,8 @@ async function hear({ context, base, label, page, fail, log, readoutMs }) {
   if (!offered) fail(where, 'the Signal control offers no microphone');
   await p.locator('#stage').scrollIntoViewIfNeeded();
   if (!(await statIs(p, 'Microphone', /^asking the browser/, readoutMs))) fail(where, `the plate did not say it is asking for the microphone (Microphone: ${await stat(p, 'Microphone')})`);
+  await p.waitForFunction(() => typeof window.__answerMic === 'function', null, { timeout: readoutMs }).catch(() => undefined);
+  await p.evaluate(() => window.__answerMic?.());
   if (!(await statIs(p, 'Microphone', /^waiting for a press or a key/, readoutMs))) fail(where, `held sound: the plate did not ask for a key (Microphone: ${await stat(p, 'Microphone')})`);
   await p.keyboard.press('Shift');
   if (!(await statIs(p, 'Microphone', /^live, \d+(\.\d+)? Hz/, readoutMs))) {
@@ -222,16 +227,21 @@ async function hear({ context, base, label, page, fail, log, readoutMs }) {
   const fs = Number(/^live, ([\d.]+) Hz/.exec(await stat(p, 'Microphone'))[1]);
   // the run on the microphone's samples: its spectrum is ready at the last stage, after the silent
   // run recorded while the browser was asking
-  const peak = () => p.evaluate(() => [...document.querySelectorAll('#main dl > div')]
-    .find((r) => r.querySelector('dt')?.textContent === 'Peak frequency (measured)')?.querySelector('dd')?.textContent ?? '');
+  // The peak is shown only while the last stage is on screen, and the plate loops: the wait runs
+  // in the page, every 100 ms, so a busy page cannot make it miss that view between two round
+  // trips (a poll from here took 20 minutes to miss it on a loaded runner). The last value it saw
+  // is kept for the failure.
   const hz = (raw) => (/kHz$/.test(raw) ? Number.parseFloat(raw) * 1000 : Number.parseFloat(raw));
   const bin = fs / 64;
-  let heard = '';
-  for (const end = Date.now() + readoutMs * 4; Date.now() < end; await p.waitForTimeout(200)) {
-    heard = await peak();
-    if (Math.abs(hz(heard) - TONE) <= bin) break;
-  }
-  if (!(Math.abs(hz(heard) - TONE) <= bin)) fail(where, `the measured peak ${heard || 'never shown'} is not the fake device's ${TONE} Hz to within a bin (${bin} Hz at ${fs} Hz)`);
+  await p.waitForFunction(([tone, width]) => {
+    const raw = [...document.querySelectorAll('#main dl > div')]
+      .find((r) => r.querySelector('dt')?.textContent === 'Peak frequency (measured)')?.querySelector('dd')?.textContent ?? '';
+    if (raw) window.__heardPeak = raw;
+    const v = /kHz$/.test(raw) ? Number.parseFloat(raw) * 1000 : Number.parseFloat(raw);
+    return Math.abs(v - tone) <= width;
+  }, [TONE, bin], { timeout: readoutMs * 4, polling: 100 }).catch(() => undefined);
+  const heard = await p.evaluate(() => window.__heardPeak ?? '');
+  if (!(Math.abs(hz(heard) - TONE) <= bin)) fail(where, `the measured peak ${heard ? `last shown ${heard}` : 'never shown'} is not the fake device's ${TONE} Hz to within a bin (${bin} Hz at ${fs} Hz)`);
   else log(`${where}: peak ${heard} at ${fs} Hz, the device plays ${TONE} Hz`);
   await p.selectOption('#param-signal', 'tones');
   if (!(await statIs(p, 'Microphone', /^$/, readoutMs))) fail(where, 'leaving the microphone option did not stop it');

@@ -3,7 +3,9 @@
 // catalogue entry with a contract block, #/ide/<id> runs its cases on the edited-source runtime
 // and the panel shows, per case, whether the oracle certifies the case itself (caseError) and
 // whether the run matches it (src/contract/cases-view.ts). One code path for every package:
-//   - each case row is certified and matched, and their count is the cases.json count;
+//   - each case row is certified, its wrong-expectation control refused, its run matched, and
+//     their count is the cases.json count; each row carries a Use button, kept out of its text;
+//   - each request cases.json lists as refused is shown refused by its declared validator;
 //   - a planted wrong case (the reference-graph cost of dijkstra raised by one, served in place of
 //     the site's own cases chunk) is shown as refused by the oracle and as a failing run;
 //   - axe (WCAG 2.2 AA) finds nothing in the panel with its cases shown.
@@ -50,7 +52,12 @@ const runCases = async (p) => {
   return p.evaluate(() => ({
     summary: document.querySelector('[data-contract-cases-summary]')?.dataset.contractCasesSummary,
     summaryText: document.querySelector('[data-contract-cases-summary]')?.textContent ?? '',
-    rows: [...document.querySelectorAll('[data-contract-case]')].map((r) => ({ id: r.dataset.contractCase, state: r.dataset.state, certified: r.dataset.caseCertified, text: r.textContent })),
+    rows: [...document.querySelectorAll('[data-contract-case]')].map((r) => ({
+      id: r.dataset.contractCase, state: r.dataset.state, certified: r.dataset.caseCertified,
+      text: [...r.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(''),
+      use: r.querySelector('[data-contract-use-case]')?.getAttribute('data-contract-use-case') ?? null,
+    })),
+    refusals: [...document.querySelectorAll('[data-contract-refusal]')].map((r) => ({ id: r.dataset.contractRefusal, state: r.dataset.state, text: r.textContent })),
   }));
 };
 
@@ -64,12 +71,19 @@ try {
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     await open(p, id);
-    const want = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8')).cases.map((c) => c.id);
+    const file = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8'));
+    const want = file.cases.map((c) => c.id);
+    const wantRefused = (file.refused ?? []).map((r) => r.id);
     const got = await runCases(p);
     log(`${id}: ${got.summaryText}`);
     check(got.summary === 'ok', `${id}: the cases summary is ${got.summary} (${got.summaryText})`);
     check(got.rows.map((r) => r.id).join() === want.join(), `${id}: the rows are ${got.rows.map((r) => r.id).join()}, cases.json has ${want.join()}`);
-    for (const r of got.rows) check(r.state === 'ok' && r.certified === 'ok' && /case certified by the oracle; the run matches/.test(r.text), `${id} case ${r.id}: ${r.text}`);
+    for (const r of got.rows) {
+      check(r.state === 'ok' && r.certified === 'ok' && /case certified by the oracle; a wrong expectation refused; the run matches$/.test(r.text), `${id} case ${r.id}: ${r.text}`);
+      check(r.use === r.id, `${id} case ${r.id}: its Use button names ${r.use}`);
+    }
+    check(got.refusals.map((r) => r.id).join() === wantRefused.join(), `${id}: the refused requests shown are ${got.refusals.map((r) => r.id).join()}, cases.json has ${wantRefused.join()}`);
+    for (const r of got.refusals) check(r.state === 'ok' && /^ok .*: refused by /.test(r.text), `${id} refused request ${r.id}: ${r.text}`);
     await p.addScriptTag({ content: AXE });
     const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((x) => `${x.id}: ${x.nodes[0]?.target.join(' ')}`));
     for (const x of v) failures.push(`${id}: axe ${x}`);
@@ -110,5 +124,5 @@ try {
   server.close();
 }
 for (const f of failures) console.error(`contract-cases-check: FAIL ${f}`);
-log(failures.length ? `${failures.length} failure(s)` : `${ids.length} contracted algorithm(s): every case certified and matched in the browser; the planted wrong case refused`);
+log(failures.length ? `${failures.length} failure(s)` : `${ids.length} contracted algorithm(s): every case certified, controlled and matched, every listed request refused in the browser; the planted wrong case refused`);
 process.exit(failures.length ? 1 : 0);

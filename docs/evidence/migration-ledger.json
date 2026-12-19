@@ -543,6 +543,11 @@
       ]
     },
     {
+      "id": "geofence-margin",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "gnome-sort",
       "state": "migrating",
       "blockers": [
@@ -867,6 +872,11 @@
       ]
     },
     {
+      "id": "one-euro-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "pair-insertion-sort",
       "state": "migrating",
       "blockers": [
@@ -1182,44 +1192,8 @@
     },
     {
       "id": "topological-sort",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "two-way-insertion-sort",
@@ -1259,7 +1233,7 @@
     }
   ],
   "legacyLive": {
-    "count": 409,
+    "count": 408,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "ach-matrix",
@@ -1496,7 +1470,6 @@
       "noise-colours",
       "noisy-or",
       "octosort",
-      "one-euro-filter",
       "optimal-bst",
       "orthogonal-sweep",
       "oscillating-merge-sort",
