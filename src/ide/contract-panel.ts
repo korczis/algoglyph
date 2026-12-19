@@ -351,7 +351,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     } else {
       svgHost.replaceChildren(h('p', { class: MUTED, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
     }
-    cap.textContent = current?.status === 'ok' && !current.frameError ? viewFor(contract.registry.adapter).caption(frames, state.step, state.mode) : '';
+    cap.textContent = current?.status === 'ok' && !current.frameError ? viewFor(contract.registry.adapter).caption(frames, state.step, state.mode, c.walk?.stepWord) : '';
   }
 
   // exercises are derived from the contract's pedagogy

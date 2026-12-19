@@ -4076,7 +4076,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 143,
+     "n": 144,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4149,7 +4149,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 614,
+     "n": 617,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4683,7 +4683,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 190,
+     "n": 191,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4756,7 +4756,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 328,
+     "n": 329,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
