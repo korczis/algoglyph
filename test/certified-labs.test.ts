@@ -214,7 +214,7 @@ describe('the published data', () => {
     const certified = pub.tools.filter((t: { status: string }) => t.status === 'certified');
     expect(certified.map((t: { lab: string | null }) => t.lab).filter((l: string | null) => l !== null).sort()).toEqual(labs.map((l) => l.id).sort());
     expect(certified.filter((t: { lab: string | null }) => t.lab === null).map((t: { tool: string }) => t.tool).sort())
-      .toEqual(['algoglyph_bin-packing', 'algoglyph_dynamic-time-warping', 'algoglyph_kepler-orbits', 'algoglyph_poisson-grid']);
+      .toEqual(['algoglyph_bin-packing', 'algoglyph_dominator-tree', 'algoglyph_dynamic-time-warping', 'algoglyph_kepler-orbits', 'algoglyph_poisson-grid']);
     expect(certified.filter((t: { lab: string | null; plate: string | null }) => t.lab === null).every((t: { plate: string | null }) => t.plate === null)).toBe(true);
     expect(pub.tools.every((t: { status: string }) => ['certified', 'candidate', 'none'].includes(t.status))).toBe(true);
   });
