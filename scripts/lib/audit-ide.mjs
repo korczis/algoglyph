@@ -307,6 +307,7 @@ async function tryIt(p, ctx, id, rec, whole) {
       provenance: panel.querySelector('[data-shell-filebar] [data-provenance]')?.dataset.provenance,
       links: Object.fromEntries([...panel.querySelectorAll('[data-shell-link]')].map((a) => [a.dataset.shellLink, a.getAttribute('href') ?? ''])),
       mcp: [...panel.querySelectorAll('[data-shell-link="mcp"]')].map((a) => a.getAttribute('href')),
+      api: [...panel.querySelectorAll('[data-shell-link="api"]')].map((a) => a.getAttribute('href')),
     };
   }, sh, { timeout: 30000 }).then((h) => h.jsonValue()).catch(() => null);
   if (!src) fail(where, `${rhai} is not highlighted in the source tab`);
@@ -318,9 +319,10 @@ async function tryIt(p, ctx, id, rec, whole) {
     if (src.links.docs !== `#/ide/${enc(id)}?file=${enc(rec.plate.docs)}`) fail(where, `the source tab's docs link is ${src.links.docs}`);
     if (src.links.cell !== `#/book/cell/algoglyph.${pkg}`) fail(where, `the source tab's Smart Cell link is ${src.links.cell}`);
     if (src.links.github !== `https://github.com/korczis/algoglyph/blob/main/${rhai}`) fail(where, `the source tab's GitHub link is ${src.links.github}`);
-    let name = '';
-    try { name = (await json(src.links.api)).name; } catch { /* not served */ }
-    if (name !== tools[0]) fail(where, `the API link ${src.links.api} does not serve the tool ${tools[0]}`);
+    // a plate with several tools (dijkstra: its package's and the graph kernel's) has an API link for
+    // each, in the tools' order
+    const served = await Promise.all(src.api.map((href) => json(href).then((f) => f.name, () => `nothing at ${href}`)));
+    if (JSON.stringify(served) !== JSON.stringify(tools)) fail(where, `the API links serve ${JSON.stringify(served)}, not ${JSON.stringify(tools)}`);
   }
   if (whole) {
     await p.evaluate(() => navigator.clipboard.writeText(''));
@@ -361,10 +363,18 @@ async function tryIt(p, ctx, id, rec, whole) {
   if (whole) {
     // a deep link opens the shell as it was: the docs tab, in the theme chosen
     await p.goto(`${base}#/p/${id}?shell=docs.${set}`, { waitUntil: 'load' });
-    const opened = await p.waitForFunction(() => {
+    // the link is a move within the same page: the shell already shows a tab and a theme (themeAndMax
+    // put its theme back), and the link's state lands a moment later, so the wait is for the state
+    // the link names, and what the shell shows is read when it does not come (run 49760828709 read
+    // the shell before the link had reached it: {docs, dark} for docs.light)
+    const shown = () => p.evaluate(() => {
       const el = document.querySelector('[data-shell="plate"]');
       return el?.dataset.shellTab ? { tab: el.dataset.shellTab, theme: el.dataset.shellTheme } : null;
-    }, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+    });
+    const opened = await p.waitForFunction((t) => {
+      const el = document.querySelector('[data-shell="plate"]');
+      return el?.dataset.shellTab === 'docs' && el.dataset.shellTheme === t;
+    }, set, { timeout: 60000 }).then(shown, shown);
     if (opened?.tab !== 'docs' || opened?.theme !== set) fail(where, `the link shell=docs.${set} opened ${JSON.stringify(opened)}`);
   }
   if (shots && (whole || width < 1024)) await p.screenshot({ path: `${shots}/shell-${id}-${theme}-${width}.png`, fullPage: false });

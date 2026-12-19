@@ -5,7 +5,8 @@
 export interface ContractView {
   /** SVG or HTML of numbers and fixed words only: nothing a script returns may become markup. */
   svg(input: unknown, frames: readonly unknown[], upto: number): string;
-  caption(frames: readonly unknown[], at: number, mode: string): string;
+  /** `word` is the contract's own name for one step of its trace (contract.walk.stepWord). */
+  caption(frames: readonly unknown[], at: number, mode: string, word?: string): string;
 }
 
 const esc = (v: unknown): string => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -19,7 +20,12 @@ export const genericView: ContractView = {
     const row = (f: Record<string, unknown>) => `<tr>${cols.map((c) => `<td>${esc(f[c] ?? '')}</td>`).join('')}</tr>`;
     return `<table data-contract-generic-trace class="text-xs"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.map(row).join('')}</tbody></table>`;
   },
-  caption: (frames) => `${frames.length} step${frames.length === 1 ? '' : 's'} in the trace the script emitted.`,
+  // in Step the caption names the step shown, in the contract's own word for one (a Placement, an
+  // Iterate): it said only the trace's length, so a reader stepping saw no step named, and the
+  // browser gate's contract walk refused it for four contracts (run 49760828709)
+  caption: (frames, at, mode, word = 'Step') => (mode === 'step'
+    ? `${word} ${Math.max(0, Math.min(at, frames.length))} of ${frames.length} in the trace the script emitted.`
+    : `${frames.length} step${frames.length === 1 ? '' : 's'} in the trace the script emitted.`),
 };
 
 const modules = import.meta.glob<{ ADAPTER: string; view: ContractView }>('./views/*.ts', { eager: true });
