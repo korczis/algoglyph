@@ -8,6 +8,8 @@
 //   - each request cases.json lists as refused is shown refused by its declared validator;
 //   - a planted wrong case (the reference-graph cost of dijkstra raised by one, served in place of
 //     the site's own cases chunk) is shown as refused by the oracle and as a failing run;
+//   - a planted admitted request (geofence-margin's point-out-of-range named as refused by the
+//     shape precondition, which its input passes) is shown as let through and fails the summary;
 //   - axe (WCAG 2.2 AA) finds nothing in the panel with its cases shown.
 //
 //   node scripts/contract-cases-check.mjs [--dist dist]    exit 0 ok, 1 a failure, 2 no build
@@ -118,11 +120,36 @@ try {
     check(row?.state === 'fail' && row?.certified === 'refused' && /case refused by the oracle: .*lower bound/.test(row.text) && /the run: cost 10, expected 11/.test(row.text), `planted: ${row?.text}`);
     await planting.close();
   }
+
+  // a planted admitted request: geofence-margin's point-out-of-range served as refused by the
+  // shape precondition, which its in-domain ring passes, so the panel must show it let through
+  if (ids.includes('geofence-margin')) {
+    const planting = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    const p = await planting.newPage();
+    await cover(p);
+    p.setDefaultTimeout(90_000);
+    let planted = false;
+    await p.route(/\/assets\/cases-[^/]+\.js$/, async (route) => {
+      const res = await route.fetch();
+      const body = await res.text();
+      const next = body.replace(/((?:id:`|"id":")point-out-of-range[`"][\s\S]*?validator(?::`|":"))geofence-request-in-range/, '$1geofence-shape-in-domain');
+      planted ||= next !== body;
+      await route.fulfill({ response: res, body: next, headers: { ...res.headers(), 'content-type': 'text/javascript' } });
+    });
+    await open(p, 'geofence-margin');
+    const got = await runCases(p);
+    const r = got.refusals.find((x) => x.id === 'point-out-of-range');
+    log(`planted refusal: ${r?.text}`);
+    check(planted, 'the planted admitted request could not be written into the served cases chunk');
+    check(r?.state === 'fail' && r.text === 'FAIL point-out-of-range: geofence-shape-in-domain lets the request through', `planted refusal: ${r?.text}`);
+    check(got.summary === 'fail', `planted refusal: the summary says ${got.summary}`);
+    await planting.close();
+  }
   await context.close();
 } finally {
   await browser.close();
   server.close();
 }
 for (const f of failures) console.error(`contract-cases-check: FAIL ${f}`);
-log(failures.length ? `${failures.length} failure(s)` : `${ids.length} contracted algorithm(s): every case certified, controlled and matched, every listed request refused in the browser; the planted wrong case refused`);
+log(failures.length ? `${failures.length} failure(s)` : `${ids.length} contracted algorithm(s): every case certified, controlled and matched, every listed request refused in the browser; the planted wrong case refused, the planted admitted request let through`);
 process.exit(failures.length ? 1 : 0);
