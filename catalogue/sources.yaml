@@ -2023,3 +2023,9 @@ sources:
     publisher: MIT Press
     year: 2012
     kind: book
+  - id: lengauer-tarjan-1979
+    title: 'A Fast Algorithm for Finding Dominators in a Flowgraph (ACM Transactions on Programming Languages and Systems 1(1), 121–141)'
+    author: Thomas Lengauer, Robert Endre Tarjan
+    year: 1979
+    kind: paper
+    url: https://doi.org/10.1145/357062.357071

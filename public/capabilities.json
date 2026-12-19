@@ -6384,6 +6384,516 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:975ce7c3fbfb15fbfa6485e5c3ee0790fec38f206d9709fda44ef625eb6b058a",
+        "origin": {
+          "check": true,
+          "digest": "sha256:bfb635052b40e1da39e57d776f9cb56ad3716691bd61b852702df634ddffe662",
+          "entry": "dominator-tree",
+          "kind": "rhai",
+          "package": "dominator-tree",
+          "path": "algorithms/dominator-tree/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                3,
+                7
+              ],
+              [
+                4,
+                12
+              ],
+              [
+                5,
+                8
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                7,
+                9
+              ],
+              [
+                7,
+                10
+              ],
+              [
+                8,
+                5
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                9,
+                11
+              ],
+              [
+                10,
+                9
+              ],
+              [
+                11,
+                0
+              ],
+              [
+                11,
+                9
+              ],
+              [
+                12,
+                8
+              ]
+            ],
+            "help": "directed edges [from, to]",
+            "label": "Edges",
+            "max_items": 1000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 0,
+            "help": "the vertex every path starts from",
+            "label": "Root",
+            "max": 199,
+            "min": 0,
+            "path": "root",
+            "type": "integer"
+          },
+          {
+            "default": 13,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 200,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "edges",
+              "edges_examined",
+              "reachable",
+              "root",
+              "vertices"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "depth",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "event",
+              "number",
+              "parent",
+              "vertex",
+              "semi",
+              "idom"
+            ],
+            "key": "events",
+            "kind": "table"
+          },
+          {
+            "key": "idom",
+            "kind": "chart"
+          },
+          {
+            "key": "number",
+            "kind": "chart"
+          },
+          {
+            "key": "order",
+            "kind": "chart"
+          },
+          {
+            "key": "parent",
+            "kind": "chart"
+          },
+          {
+            "key": "semi",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                3,
+                7
+              ],
+              [
+                4,
+                12
+              ],
+              [
+                5,
+                8
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                7,
+                9
+              ],
+              [
+                7,
+                10
+              ],
+              [
+                8,
+                5
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                9,
+                11
+              ],
+              [
+                10,
+                9
+              ],
+              [
+                11,
+                0
+              ],
+              [
+                11,
+                9
+              ],
+              [
+                12,
+                8
+              ]
+            ],
+            "root": 0,
+            "vertices": 13
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.dominator-tree",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to]",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "root": {
+            "description": "the vertex every path starts from",
+            "maximum": 199,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "root",
+          "vertices"
+        ],
+        "title": "Dominator tree (Lengauer–Tarjan) request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "depth": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "edges": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "edges_examined": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "events": {
+            "items": {},
+            "type": "array"
+          },
+          "idom": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "number": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "order": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "parent": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "reachable": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "root": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "semi": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "vertices": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "depth",
+          "edges",
+          "edges_examined",
+          "events",
+          "idom",
+          "number",
+          "order",
+          "parent",
+          "reachable",
+          "root",
+          "semi",
+          "vertices"
+        ],
+        "title": "Dominator tree (Lengauer–Tarjan) result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "In a directed graph with a root, a vertex d dominates a vertex w when every path from the root to w passes d. Of the vertices that dominate w and are not w itself, one is dominated by all the others: the immediate dominator, idom(w). The edges idom(w) → w form a tree, the dominator tree.",
+      "title": "Dominator tree (Lengauer–Tarjan)"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:d02411c1348dbddb8c3e1c8106eee02d255a9e5a8378d552f5433f19e8d73529",
         "origin": {
           "check": true,

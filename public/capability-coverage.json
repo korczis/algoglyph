@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 77,
+     "n": 82,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 79,
+     "n": 80,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 76,
+     "n": 79,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1374,6 +1374,85 @@
     "perf": {
      "ok": true,
      "n": 12802,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.dominator-tree",
+   "kind": "capability",
+   "title": "Dominator tree (Lengauer–Tarjan)",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "crates/algoglyph-kernels/src/dominators.rs",
+      "algorithms/dominator-tree/tests/dominator-tree-contract.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/dominator-tree/README.md",
+      "algorithms/dominator-tree/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dominator-tree/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dominator-tree/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 15327,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -3396,12 +3475,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 7,
+     "n": 8,
      "d": 1,
      "evidence": [
       "README.md",
       "algorithms/action-plan/README.md",
-      "algorithms/topological-sort/README.md"
+      "algorithms/dominator-tree/README.md"
      ]
     },
     "route": {
@@ -3539,7 +3618,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 167,
+     "n": 170,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3549,7 +3628,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 44,
+     "n": 49,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3622,7 +3701,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 27,
+     "n": 29,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3695,7 +3774,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 56,
+     "n": 59,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3758,7 +3837,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 620,
+     "n": 623,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3768,7 +3847,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 138,
+     "n": 142,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4292,7 +4371,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 195,
+     "n": 197,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4302,7 +4381,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 64,
+     "n": 67,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4365,7 +4444,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 331,
+     "n": 334,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -4375,7 +4454,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 96,
+     "n": 98,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7277,6 +7356,54 @@
       "algorithms/dijkstra/algorithm.rhai"
      ],
      "note": "algoglyph.dijkstra"
+    }
+   }
+  },
+  {
+   "id": "algorithms/dominator-tree",
+   "kind": "algorithm",
+   "title": "Dominator tree (Lengauer–Tarjan)",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dominator-tree/algorithm.rhai"
+     ],
+     "note": "algoglyph.dominator-tree"
     }
    }
   },
@@ -11278,15 +11405,15 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 78,
-  "docs": 78,
-  "route": 78,
-  "ui": 78,
-  "mcp": 78,
-  "api": 78,
-  "landing": 78,
-  "perf": 78,
-  "mcp-tool": 113
+  "tests": 79,
+  "docs": 79,
+  "route": 79,
+  "ui": 79,
+  "mcp": 79,
+  "api": 79,
+  "landing": 79,
+  "perf": 79,
+  "mcp-tool": 114
  },
  "ceilings": {
   "tests": {
