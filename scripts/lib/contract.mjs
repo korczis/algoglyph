@@ -475,7 +475,9 @@ export function walkPlan(root, id) {
 
 export const LEAN_LEVELS = ['none', 'definition', 'compiled-properties', 'output-correspondence', 'implementation-correspondence'];
 const leanName = (id) => id.replace(/-/g, '_');
-const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(c.input?.[k] ?? c.expect?.[k]));
+/** A case value as a Lean term: an array is a list literal, item by item; a scalar its own text. */
+export const leanTerm = (v) => (Array.isArray(v) ? `[${v.map(leanTerm).join(', ')}]` : String(v));
+export const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => leanTerm(c.input?.[k] ?? c.expect?.[k]));
 
 /** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
 export function caseTheoremsSource(id, ct, cases) {

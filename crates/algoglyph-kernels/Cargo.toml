@@ -28,6 +28,10 @@ one-euro = []
 # eras of 400 years, the Gregorian rule, month lengths, the ISO weekday and checked calls within
 # ±10^6 years. No dependency and no export: meant for Grand Finale, with default-features = false.
 civil = []
+# Does a union of intervals cover a window (src/cover/): the online covered prefix with an ordered
+# map of waiting intervals, answered after every arrival, and a one-shot sorted sweep. No dependency
+# and no export: meant for Grand Finale's evaluator, with default-features = false.
+cover = []
 # Signal processing for software-defined radio (src/dsp/): FIR design, polyphase decimation and
 # resampling, NCO, FM discriminator and de-emphasis, the broadcast FM receiver, measures and test
 # signals. No dependency and no export: what waveglass takes with default-features = false.

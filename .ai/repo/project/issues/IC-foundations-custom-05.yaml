@@ -6,7 +6,7 @@ title: "Foundations: batch 5, the bespoke plates"
 slug: foundations-batch-5-custom-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: takeuchi-function, branch-and-bound-knapsack, dancing-links, langford-pairs, sum-of-subsets-backtracking, greedy-set-cover, matroid-greedy, global-rebuilding, logarithmic-method, multipop-stack, potential-method, two-stack-queue, bankers-queue, real-time-queue, interval-cover, forward-checking, two-watched-literals."
+objective: "Make live, each with its Rhai package: takeuchi-function, branch-and-bound-knapsack, dancing-links, langford-pairs, sum-of-subsets-backtracking, greedy-set-cover, matroid-greedy, global-rebuilding, logarithmic-method, multipop-stack, potential-method, two-stack-queue, bankers-queue, real-time-queue, forward-checking, two-watched-literals."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/plates/takeuchi-function
@@ -51,9 +51,6 @@ scope:
   - src/plates/real-time-queue
   - algorithms/real-time-queue
   - catalogue/entries/real-time-queue.md
-  - src/plates/interval-cover
-  - algorithms/interval-cover
-  - catalogue/entries/interval-cover.md
   - src/plates/forward-checking
   - algorithms/forward-checking
   - catalogue/entries/forward-checking.md

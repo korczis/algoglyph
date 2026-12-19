@@ -10,6 +10,8 @@
 pub mod civil;
 #[cfg(feature = "contract")]
 pub mod contract;
+#[cfg(feature = "cover")]
+pub mod cover;
 #[cfg(feature = "dsp")]
 pub mod dsp;
 #[cfg(feature = "one-euro")]
