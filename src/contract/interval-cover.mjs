@@ -42,12 +42,6 @@ export function reachBySweep(lo, intervals) {
   return reach;
 }
 
-/** Does the set cover [lo, hi], point by point over the half-integer grid: for small windows only. */
-export function coversByPoints(lo, hi, intervals) {
-  for (let p = 2 * lo; p <= 2 * hi; p++) if (!intervals.some(([a, b]) => 2 * a <= p && p <= 2 * b)) return false;
-  return true;
-}
-
 const KINDS = ['behind', 'extends', 'waits'];
 const ROW = { index: 'integer', a: 'integer', b: 'integer', reach_before: 'integer', reach: 'integer', waiting: 'integer', covered: [true, false] };
 export const EVENTS = Object.fromEntries(KINDS.map((k) => [k, { action: [k], ...ROW }]));

@@ -5,7 +5,7 @@
 // exercises' mutations caught by the properties they name.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { answersBySegments, coversByPoints, reachBySweep, VALIDATORS } from '../../../src/contract/interval-cover.mjs';
+import { answersBySegments, reachBySweep, VALIDATORS } from '../../../src/contract/interval-cover.mjs';
 import { evaluate, mutate, type Contract } from '../../../src/contract/run';
 import { testClient } from '../../../test/support/lab';
 import { ints } from '../../../test/support/package';
@@ -32,6 +32,13 @@ async function answer(input: Request, src = source): Promise<Output> {
   expect(e.ownCheck).toBe(true);
   expect(e.frameError).toBeNull();
   return e.output as unknown as Output;
+}
+
+/** Does the set cover [lo, hi], point by point over the half-integer grid: a third reference, for
+ * small windows, that keeps neither a prefix nor segments (Lean's model states coverage this way). */
+function coversByPoints(lo: number, hi: number, intervals: number[][]): boolean {
+  for (let p = 2 * lo; p <= 2 * hi; p++) if (!intervals.some(([a, b]) => 2 * a <= p && p <= 2 * b)) return false;
+  return true;
 }
 
 /** A random request with small ends, so the point grid can judge it too. */
