@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 85,
+     "n": 87,
      "d": 1,
      "evidence": [
       "README.md",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 95,
+     "n": 101,
      "d": 1,
      "evidence": [
       "README.md",
@@ -298,6 +298,84 @@
      "n": 0,
      "d": 65536,
      "evidence": []
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.additive-congruential",
+   "kind": "capability",
+   "title": "Additive congruential generator",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/kernels-numeric.test.ts",
+      "algorithms/additive-congruential/tests/additive-congruential-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/additive-congruential/README.md",
+      "algorithms/stern-gerlach-analyzers/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/additive-congruential/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/additive-congruential/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5885,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
+     ]
     },
     "mcp-tool": {
      "ok": null,
@@ -787,7 +865,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 7,
+     "n": 8,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1251,12 +1329,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
+      "README.md",
       "docs/ARCHITECTURE.md",
-      "algorithms/civil-days/README.md",
-      "algorithms/civil-days/i18n/README.cs.md"
+      "algorithms/civil-days/README.md"
      ]
     },
     "route": {
@@ -2711,6 +2789,85 @@
    }
   },
   {
+   "id": "algoglyph.horner-evaluation",
+   "kind": "capability",
+   "title": "Horner's rule",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/kernels-numeric.test.ts",
+      "test/numerics-readouts.test.ts",
+      "algorithms/horner-evaluation/tests/horner-evaluation-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/complex-limits/README.md",
+      "algorithms/horner-evaluation/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/horner-evaluation/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/horner-evaluation/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7053,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.insertion-sort",
    "kind": "capability",
    "title": "Insertion sort",
@@ -2804,12 +2961,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
+      "README.md",
       "docs/ARCHITECTURE.md",
-      "algorithms/interval-cover/README.md",
-      "algorithms/interval-cover/i18n/README.cs.md"
+      "algorithms/interval-cover/README.md"
      ]
     },
     "route": {
@@ -2858,6 +3015,84 @@
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.karatsuba",
+   "kind": "capability",
+   "title": "Polynomial multiplication by divide and conquer",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/kernels-numeric.test.ts",
+      "algorithms/karatsuba/tests/karatsuba-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/euclid-gcd/README.md",
+      "algorithms/horner-evaluation/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/karatsuba/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/karatsuba/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6770,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
      ]
     },
     "mcp-tool": {
@@ -3089,6 +3324,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.linear-congruential",
+   "kind": "capability",
+   "title": "Linear congruential generator",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/engine-numeric.test.ts",
+      "test/kernels-numeric.test.ts",
+      "algorithms/linear-congruential/tests/linear-congruential-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/additive-congruential/README.md",
+      "algorithms/linear-congruential/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/linear-congruential/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/linear-congruential/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 11109,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
      ]
     },
     "mcp-tool": {
@@ -3791,6 +4105,84 @@
    }
   },
   {
+   "id": "algoglyph.roots-and-logarithms",
+   "kind": "capability",
+   "title": "Roots and Logarithms by Hand",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/kernels-numeric.test.ts",
+      "algorithms/roots-and-logarithms/tests/roots-and-logarithms-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/beam/README.md",
+      "algorithms/roots-and-logarithms/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/roots-and-logarithms/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/roots-and-logarithms/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 12722,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.selection-sort",
    "kind": "capability",
    "title": "Selection sort",
@@ -4245,6 +4637,84 @@
    }
   },
   {
+   "id": "algoglyph.strassen",
+   "kind": "capability",
+   "title": "Strassen's matrix multiplication",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/kernels-numeric.test.ts",
+      "algorithms/strassen/tests/strassen-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/karatsuba/README.md",
+      "algorithms/strassen/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/strassen/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/strassen/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6553,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.topological-sort",
    "kind": "capability",
    "title": "Topological sort",
@@ -4414,7 +4884,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 65,
+     "n": 67,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4550,7 +5020,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 149,
+     "n": 156,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4560,7 +5030,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 66,
+     "n": 67,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4623,7 +5093,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 635,
+     "n": 641,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4633,7 +5103,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 162,
+     "n": 168,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5157,7 +5627,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 204,
+     "n": 205,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5230,7 +5700,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 337,
+     "n": 340,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -5240,7 +5710,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 111,
+     "n": 112,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6750,6 +7220,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "no Rhai or Rust kernel: plate-only (TypeScript)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/additive-congruential",
+   "kind": "algorithm",
+   "title": "Additive congruential generator",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/additive-congruential/algorithm.rhai"
+     ],
+     "note": "algoglyph.additive-congruential"
     }
    }
   },
@@ -9298,6 +9816,54 @@
    }
   },
   {
+   "id": "algorithms/horner-evaluation",
+   "kind": "algorithm",
+   "title": "Horner's rule",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/horner-evaluation/algorithm.rhai"
+     ],
+     "note": "algoglyph.horner-evaluation"
+    }
+   }
+  },
+  {
    "id": "algorithms/human-pointing",
    "kind": "algorithm",
    "title": "A hand on the mouse",
@@ -9486,6 +10052,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "no Rhai or Rust kernel: plate-only (TypeScript)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/karatsuba",
+   "kind": "algorithm",
+   "title": "Polynomial multiplication by divide and conquer",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/karatsuba/algorithm.rhai"
+     ],
+     "note": "algoglyph.karatsuba"
     }
    }
   },
@@ -9966,6 +10580,54 @@
       "algorithms/library-sort/algorithm.rhai"
      ],
      "note": "algoglyph.library-sort"
+    }
+   }
+  },
+  {
+   "id": "algorithms/linear-congruential",
+   "kind": "algorithm",
+   "title": "Linear congruential generator",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/linear-congruential/algorithm.rhai"
+     ],
+     "note": "algoglyph.linear-congruential"
     }
    }
   },
@@ -11171,6 +11833,54 @@
    }
   },
   {
+   "id": "algorithms/roots-and-logarithms",
+   "kind": "algorithm",
+   "title": "Roots and Logarithms by Hand",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/roots-and-logarithms/algorithm.rhai"
+     ],
+     "note": "algoglyph.roots-and-logarithms"
+    }
+   }
+  },
+  {
    "id": "algorithms/scales-atlas",
    "kind": "algorithm",
    "title": "An Atlas of the Scales the Constants Set",
@@ -11939,6 +12649,54 @@
    }
   },
   {
+   "id": "algorithms/strassen",
+   "kind": "algorithm",
+   "title": "Strassen's matrix multiplication",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/strassen/algorithm.rhai"
+     ],
+     "note": "algoglyph.strassen"
+    }
+   }
+  },
+  {
    "id": "algorithms/superconductivity",
    "kind": "algorithm",
    "title": "London Penetration into a Superconducting Slab",
@@ -12671,15 +13429,15 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 89,
-  "docs": 89,
-  "route": 89,
-  "ui": 89,
-  "mcp": 89,
-  "api": 89,
-  "landing": 89,
-  "perf": 89,
-  "mcp-tool": 124
+  "tests": 95,
+  "docs": 95,
+  "route": 95,
+  "ui": 95,
+  "mcp": 95,
+  "api": 95,
+  "landing": 95,
+  "perf": 95,
+  "mcp-tool": 130
  },
  "ceilings": {
   "tests": {

@@ -1875,6 +1875,249 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:6f0ef03282f38a3898b3aa6dd126dad73efe8a1aa01a98df4f6ca1b7aed8681b",
+        "origin": {
+          "check": true,
+          "digest": "sha256:17e2123c084a3450ea59f576845deed11b999ac5e867f43cf7787b5f54fe1938",
+          "entry": "additive-congruential",
+          "kind": "rhai",
+          "package": "additive-congruential",
+          "path": "algorithms/additive-congruential/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 4096,
+            "help": "numbers drawn",
+            "label": "Count",
+            "max": 65536,
+            "min": 2,
+            "path": "count",
+            "type": "integer"
+          },
+          {
+            "default": 4242,
+            "help": "seeds the 55-word table",
+            "label": "Seed",
+            "max": 2147483647,
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "bit_relation_held",
+              "chi_square",
+              "serial_correlation"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "table",
+            "kind": "chart"
+          },
+          {
+            "key": "values",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "count": 4096,
+            "seed": 4242
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "count": 4096,
+            "seed": 1
+          },
+          "name": "seed_1"
+        },
+        {
+          "input": {
+            "count": 64,
+            "seed": 7
+          },
+          "name": "short"
+        }
+      ],
+      "id": "algoglyph.additive-congruential",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "numbers drawn",
+            "maximum": 65536,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "seed": {
+            "description": "seeds the 55-word table",
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "seed"
+        ],
+        "title": "Additive congruential generator request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "bit_relation_held": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "chi_square": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "serial_correlation": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "table": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "bit_relation_held",
+          "chi_square",
+          "serial_correlation",
+          "table",
+          "values"
+        ],
+        "title": "Additive congruential generator result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The lagged Fibonacci generator x_n = (x_{n−24} + x_{n−55}) mod 2^30, kept in a circular table of the last 55 words: each new number is the sum of the words 24 and 55 places back, written over the oldest.",
+      "title": "Additive congruential generator"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:c1d661b082bfdc19de460995c6b6d436f9be715236033e383a8247c8251159a9",
         "origin": {
           "check": true,
@@ -12364,6 +12607,467 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:abee9b44d6a73cd2d0e8f8b05a73088869edb1079678003cac7260fba7af33dd",
+        "origin": {
+          "check": true,
+          "digest": "sha256:168c06e2acb28da7b674ab194fa4805634d888153e34a4756cc78a756ab6d79a",
+          "entry": "horner-evaluation",
+          "kind": "rhai",
+          "package": "horner-evaluation",
+          "path": "algorithms/horner-evaluation/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              3,
+              -1,
+              4,
+              -1,
+              5,
+              -9,
+              2,
+              -6,
+              5,
+              1
+            ],
+            "help": "a0 … an, lowest power first, degree up to 16",
+            "label": "Coefficients",
+            "max_items": 17,
+            "path": "coefficients",
+            "type": "json"
+          },
+          {
+            "default": [
+              -24,
+              -23,
+              -22,
+              -21,
+              -20,
+              -19,
+              -18,
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24
+            ],
+            "help": "integer points x to evaluate p at",
+            "label": "Points",
+            "max_items": 256,
+            "path": "points",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "additions_each",
+              "degree",
+              "horner_additions",
+              "horner_multiplications",
+              "largest_difference",
+              "running_multiplications",
+              "scratch_multiplications",
+              "total_horner_multiplications",
+              "total_running_multiplications",
+              "total_scratch_multiplications"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "nested",
+            "kind": "grid"
+          },
+          {
+            "key": "values",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "coefficients": [
+              3,
+              -1,
+              4,
+              -1,
+              5,
+              -9,
+              2,
+              -6,
+              5,
+              1
+            ],
+            "points": [
+              -24,
+              -23,
+              -22,
+              -21,
+              -20,
+              -19,
+              -18,
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "coefficients": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "points": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ]
+          },
+          "name": "degree_16"
+        },
+        {
+          "input": {
+            "coefficients": [
+              -6,
+              11,
+              -6,
+              1
+            ],
+            "points": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "name": "roots"
+        }
+      ],
+      "id": "algoglyph.horner-evaluation",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "coefficients": {
+            "description": "a0 … an, lowest power first, degree up to 16",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 17,
+            "type": "array"
+          },
+          "points": {
+            "description": "integer points x to evaluate p at",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "coefficients",
+          "points"
+        ],
+        "title": "Horner's rule request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "additions_each": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "degree": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "horner_additions": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "horner_multiplications": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "largest_difference": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "nested": {
+            "items": {
+              "items": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "running_multiplications": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "scratch_multiplications": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "total_horner_multiplications": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "total_running_multiplications": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "total_scratch_multiplications": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "values": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "additions_each",
+          "degree",
+          "horner_additions",
+          "horner_multiplications",
+          "largest_difference",
+          "nested",
+          "running_multiplications",
+          "scratch_multiplications",
+          "total_horner_multiplications",
+          "total_running_multiplications",
+          "total_scratch_multiplications",
+          "values"
+        ],
+        "title": "Horner's rule result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Evaluate p(x) = a0 + a1·x + … + an·x^n at every point by nesting it from the highest coefficient: b_n = a_n, b_k = b_{k+1}·x + a_k, and p(x) = b_0. That is n multiplications and n additions an evaluation, against 2n − 1 multiplications when the powers are carried along and n(n + 1)/2 when every power is computed from scratch; all three spend n additions.",
+      "title": "Horner's rule"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:820951821cc8c0e4f99cb1da0e683058de4afc49dbb99e52a890634fc344ee8d",
         "origin": {
           "check": true,
@@ -13049,6 +13753,370 @@
       },
       "summary": "Closed intervals [a, b] with integer ends arrive one at a time, in any order; after each, the answer says whether their union covers the window [lo, hi]. The covered prefix [lo, reach] grows from lo: an interval that starts within it extends it to its own end, and one that starts beyond it waits in a list ordered by start. Whenever the prefix grows, it absorbs every waiting interval it now reaches, so each interval is absorbed once, and the window is covered when the reach is at hi.",
       "title": "Does a union of intervals cover a window"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:3b098a6e7186531491247549e3a4bcbc886a412712b0f29eb724891a797434c3",
+        "origin": {
+          "check": true,
+          "digest": "sha256:2acf9ea79c2e5795c01ea5800619bfd98183286876ec11b73441ea4e49f65891",
+          "entry": "karatsuba",
+          "kind": "rhai",
+          "package": "karatsuba",
+          "path": "algorithms/karatsuba/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              5,
+              2,
+              9,
+              5,
+              6,
+              2,
+              2,
+              4
+            ],
+            "help": "coefficients of the first factor, lowest power first, each within ±1,000,000",
+            "label": "A",
+            "max_items": 256,
+            "path": "a",
+            "type": "json"
+          },
+          {
+            "default": [
+              3,
+              5,
+              7,
+              7,
+              6,
+              9,
+              3,
+              7
+            ],
+            "help": "coefficients of the second factor, lowest power first, each within ±1,000,000",
+            "label": "B",
+            "max_items": 256,
+            "path": "b",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "additions",
+              "integer",
+              "levels",
+              "multiplications",
+              "n",
+              "schoolbook"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "product",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": [
+              5,
+              2,
+              9,
+              5,
+              6,
+              2,
+              2,
+              4
+            ],
+            "b": [
+              3,
+              5,
+              7,
+              7,
+              6,
+              9,
+              3,
+              7
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "a": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "b": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "name": "ones_32"
+        },
+        {
+          "input": {
+            "a": [
+              1,
+              1
+            ],
+            "b": [
+              1,
+              0,
+              -1
+            ]
+          },
+          "name": "signed"
+        }
+      ],
+      "id": "algoglyph.karatsuba",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "coefficients of the first factor, lowest power first, each within ±1,000,000",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          "b": {
+            "description": "coefficients of the second factor, lowest power first, each within ±1,000,000",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "Polynomial multiplication by divide and conquer request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "additions": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "integer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "levels": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "multiplications": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "product": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "schoolbook": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "additions",
+          "integer",
+          "levels",
+          "multiplications",
+          "n",
+          "product",
+          "schoolbook"
+        ],
+        "title": "Polynomial multiplication by divide and conquer result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Karatsuba's product of two coefficient lists: split both factors in half, x = x0 + x1·t^h, and recurse on three half-size products, x0·y0, x1·y1 and (x0 + x1)(y0 + y1), from which the middle term follows by two subtractions; four would be the schoolbook method.",
+      "title": "Polynomial multiplication by divide and conquer"
     },
     {
       "catalogue": [],
@@ -13867,6 +14935,355 @@
       },
       "summary": "Sort a list of integer keys by insertion into a shelf with gaps, like books on a library shelf that leaves space: a binary search over the occupied cells finds each key's place after the equal keys, and an insertion only shifts keys up to the nearest gap. After 1, 2, 4, … keys the shelf is rebalanced, the keys spread out with a gap after each.",
       "title": "Library sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:386736262b93763981c671a9bf08860acdce99c254ae0df0b85a4fefa4aa3cb4",
+        "origin": {
+          "check": true,
+          "digest": "sha256:86ef74d322a7543fdd7d94930e5ddf359d4baad48866028c2e3b701e4d9ddd6d",
+          "entry": "linear-congruential",
+          "kind": "rhai",
+          "package": "linear-congruential",
+          "path": "algorithms/linear-congruential/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 65539,
+            "help": "the multiplier, prime to m",
+            "label": "A",
+            "max": 2147483647,
+            "min": 1,
+            "path": "a",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "help": "the increment, below m",
+            "label": "C",
+            "max": 2147483647,
+            "min": 0,
+            "path": "c",
+            "type": "integer"
+          },
+          {
+            "default": 4096,
+            "help": "numbers drawn",
+            "label": "Count",
+            "max": 65536,
+            "min": 2,
+            "path": "count",
+            "type": "integer"
+          },
+          {
+            "default": 2147483648,
+            "help": "the modulus, at most 2^31",
+            "label": "M",
+            "max": 2147483648,
+            "min": 2,
+            "path": "m",
+            "type": "integer"
+          },
+          {
+            "default": 4242,
+            "label": "Seed",
+            "max": 2147483647,
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "chi_square",
+              "nu2_squared",
+              "nu3_squared",
+              "period",
+              "serial_correlation",
+              "start",
+              "test_modulus"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "normal",
+            "kind": "chart"
+          },
+          {
+            "key": "pair_vector",
+            "kind": "chart"
+          },
+          {
+            "key": "values",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": 65539,
+            "c": 0,
+            "count": 4096,
+            "m": 2147483648,
+            "seed": 4242
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "a": 16807,
+            "c": 0,
+            "count": 4096,
+            "m": 2147483647,
+            "seed": 4242
+          },
+          "name": "minstd"
+        },
+        {
+          "input": {
+            "a": 1365,
+            "c": 1,
+            "count": 4096,
+            "m": 65536,
+            "seed": 4242
+          },
+          "name": "small"
+        },
+        {
+          "input": {
+            "a": 137,
+            "c": 187,
+            "count": 256,
+            "m": 256,
+            "seed": 4242
+          },
+          "name": "toy"
+        }
+      ],
+      "id": "algoglyph.linear-congruential",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "the multiplier, prime to m",
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "c": {
+            "description": "the increment, below m",
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "count": {
+            "description": "numbers drawn",
+            "maximum": 65536,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "m": {
+            "description": "the modulus, at most 2^31",
+            "maximum": 2147483648,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "seed": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "c",
+          "count",
+          "m",
+          "seed"
+        ],
+        "title": "Linear congruential generator request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "chi_square": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "normal": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "nu2_squared": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "nu3_squared": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "pair_vector": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "period": {},
+          "serial_correlation": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "start": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "test_modulus": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "values": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "chi_square",
+          "normal",
+          "nu2_squared",
+          "nu3_squared",
+          "pair_vector",
+          "period",
+          "serial_correlation",
+          "start",
+          "test_modulus",
+          "values"
+        ],
+        "title": "Linear congruential generator result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "x ← (a·x + c) mod m from a seed, with the measurements the plate reads: the period by Brent's cycle detection, the spectral test for pairs and triples, and the uniformity of the stream.",
+      "title": "Linear congruential generator"
     },
     {
       "catalogue": [],
@@ -16802,6 +18219,514 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:448d98745fd2f01d7d9d54ced4247a5f2b585359fe72e828966883bc2d72ed83",
+        "origin": {
+          "check": true,
+          "digest": "sha256:2979b203e9c7903440408fed34a3849a70ebe9b7d26c9c95dc0637122e095e6d",
+          "entry": "roots-and-logarithms",
+          "kind": "rhai",
+          "package": "roots-and-logarithms",
+          "path": "algorithms/roots-and-logarithms/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 2,
+            "help": "the number whose root and logarithm are computed",
+            "label": "A",
+            "max": 9,
+            "min": 2,
+            "path": "a",
+            "type": "integer"
+          },
+          {
+            "default": 8,
+            "help": "decimal digits carried, S = 10^digits",
+            "label": "Digits",
+            "max": 8,
+            "min": 2,
+            "path": "digits",
+            "type": "integer"
+          },
+          {
+            "default": 14,
+            "help": "Newton and secant iterations",
+            "label": "Iterations",
+            "max": 30,
+            "min": 1,
+            "path": "iterations",
+            "type": "integer"
+          },
+          {
+            "default": 24,
+            "help": "rungs of the ladder, at most 3·digits",
+            "label": "Rungs",
+            "max": 24,
+            "min": 2,
+            "path": "rungs",
+            "type": "integer"
+          },
+          {
+            "default": 30,
+            "help": "bisection steps",
+            "label": "Steps",
+            "max": 400,
+            "min": 1,
+            "path": "steps",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "bisection_rate",
+              "bits_rate",
+              "corrected_rate",
+              "ln10_error_ratio",
+              "ln10_reference",
+              "log10_reference",
+              "newton_ratio",
+              "reference",
+              "reference_holds",
+              "scale",
+              "secant_ratio"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "bisection",
+            "kind": "chart"
+          },
+          {
+            "key": "digits_bisection",
+            "kind": "chart"
+          },
+          {
+            "key": "digits_bits",
+            "kind": "chart"
+          },
+          {
+            "key": "digits_corrected",
+            "kind": "chart"
+          },
+          {
+            "key": "digits_newton",
+            "kind": "chart"
+          },
+          {
+            "key": "digits_secant",
+            "kind": "chart"
+          },
+          {
+            "key": "ladder_bits",
+            "kind": "chart"
+          },
+          {
+            "key": "ladder_corrected",
+            "kind": "chart"
+          },
+          {
+            "key": "ladder_ln10",
+            "kind": "chart"
+          },
+          {
+            "key": "ladder_rungs",
+            "kind": "chart"
+          },
+          {
+            "key": "ladder_sums",
+            "kind": "chart"
+          },
+          {
+            "key": "newton",
+            "kind": "chart"
+          },
+          {
+            "key": "secant",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": 2,
+            "digits": 8,
+            "iterations": 14,
+            "rungs": 24,
+            "steps": 30
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "a": 7,
+            "digits": 8,
+            "iterations": 14,
+            "rungs": 24,
+            "steps": 400
+          },
+          "name": "seven"
+        },
+        {
+          "input": {
+            "a": 3,
+            "digits": 4,
+            "iterations": 6,
+            "rungs": 12,
+            "steps": 20
+          },
+          "name": "three_short"
+        }
+      ],
+      "id": "algoglyph.roots-and-logarithms",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "the number whose root and logarithm are computed",
+            "maximum": 9,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "digits": {
+            "description": "decimal digits carried, S = 10^digits",
+            "maximum": 8,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "iterations": {
+            "description": "Newton and secant iterations",
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rungs": {
+            "description": "rungs of the ladder, at most 3·digits",
+            "maximum": 24,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "steps": {
+            "description": "bisection steps",
+            "maximum": 400,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "digits",
+          "iterations",
+          "rungs",
+          "steps"
+        ],
+        "title": "Roots and Logarithms by Hand request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "bisection": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "bisection_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bits_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "corrected_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "digits_bisection": {
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "digits_bits": {
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "digits_corrected": {
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "digits_newton": {
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "digits_secant": {
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "ladder_bits": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "ladder_corrected": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "ladder_ln10": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "ladder_rungs": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "ladder_sums": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "ln10_error_ratio": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ln10_reference": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "log10_reference": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "newton": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "newton_ratio": {},
+          "reference": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reference_holds": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "scale": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "secant": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "secant_ratio": {}
+        },
+        "required": [
+          "bisection",
+          "bisection_rate",
+          "bits_rate",
+          "corrected_rate",
+          "digits_bisection",
+          "digits_bits",
+          "digits_corrected",
+          "digits_newton",
+          "digits_secant",
+          "ladder_bits",
+          "ladder_corrected",
+          "ladder_ln10",
+          "ladder_rungs",
+          "ladder_sums",
+          "ln10_error_ratio",
+          "ln10_reference",
+          "log10_reference",
+          "newton",
+          "newton_ratio",
+          "reference",
+          "reference_holds",
+          "scale",
+          "secant",
+          "secant_ratio"
+        ],
+        "title": "Roots and Logarithms by Hand result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "√a and log₁₀ a from nothing but integer arithmetic: Newton's iteration, the secant method and bisection on x² = a, against a reference root found by the pencil method, and Feynman's ladder of square roots of 10, one bit of log₁₀ a a rung, against an atanh series.",
+      "title": "Roots and Logarithms by Hand"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:d72137f014825cad5cbb5fddacbc549314387b1b45cb3485a652c9424c6c2995",
         "origin": {
           "check": true,
@@ -18255,6 +20180,544 @@
       },
       "summary": "Sort one row of non-negative integer keys with each of the tapestry's algorithms (bubble, cocktail shaker, insertion, selection, Shell with Ciura's gaps, comb, Lomuto quicksort, heapsort, bottom-up merge and LSD radix in base 4) and set their costs side by side, counted as the tapestry counts them.",
       "title": "Sort Tapestry"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:6c68fbf0f5dc19e1a98d183711c1ba8f14e75411c493396a8bd20d7b2d797340",
+        "origin": {
+          "check": true,
+          "digest": "sha256:e232b8f9b19330ea43d71f708aa892a8d5eee959770f80664c322f8e6fd494c5",
+          "entry": "strassen",
+          "kind": "rhai",
+          "package": "strassen",
+          "path": "algorithms/strassen/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                1,
+                -4,
+                8,
+                0
+              ],
+              [
+                3,
+                -4,
+                -5,
+                -2
+              ],
+              [
+                -3,
+                2,
+                4,
+                5
+              ],
+              [
+                2,
+                9,
+                -3,
+                5
+              ]
+            ],
+            "help": "a square matrix as its rows, its side a power of two; every entry within ±1,000,000",
+            "label": "A",
+            "max_items": 32,
+            "path": "a",
+            "type": "json"
+          },
+          {
+            "default": [
+              [
+                7,
+                -6,
+                3,
+                -7
+              ],
+              [
+                -6,
+                -5,
+                -7,
+                -6
+              ],
+              [
+                -7,
+                -6,
+                -1,
+                -1
+              ],
+              [
+                1,
+                0,
+                8,
+                -3
+              ]
+            ],
+            "help": "a square matrix of the same side as its rows; every entry within ±1,000,000",
+            "label": "B",
+            "max_items": 32,
+            "path": "b",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "additions",
+              "levels",
+              "multiplications",
+              "n",
+              "triple_loop"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "c",
+            "kind": "grid"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": [
+              [
+                1,
+                -4,
+                8,
+                0
+              ],
+              [
+                3,
+                -4,
+                -5,
+                -2
+              ],
+              [
+                -3,
+                2,
+                4,
+                5
+              ],
+              [
+                2,
+                9,
+                -3,
+                5
+              ]
+            ],
+            "b": [
+              [
+                7,
+                -6,
+                3,
+                -7
+              ],
+              [
+                -6,
+                -5,
+                -7,
+                -6
+              ],
+              [
+                -7,
+                -6,
+                -1,
+                -1
+              ],
+              [
+                1,
+                0,
+                8,
+                -3
+              ]
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "a": [
+              [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "b": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              [
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                1
+              ],
+              [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                1,
+                2
+              ],
+              [
+                5,
+                6,
+                7,
+                8,
+                9,
+                1,
+                2,
+                3
+              ],
+              [
+                6,
+                7,
+                8,
+                9,
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                7,
+                8,
+                9,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              [
+                8,
+                9,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            ]
+          },
+          "name": "identity_8"
+        },
+        {
+          "input": {
+            "a": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "b": [
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          "name": "two"
+        }
+      ],
+      "id": "algoglyph.strassen",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "a square matrix as its rows, its side a power of two; every entry within ±1,000,000",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "b": {
+            "description": "a square matrix of the same side as its rows; every entry within ±1,000,000",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 32,
+            "type": "array"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "Strassen's matrix multiplication request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "additions": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "c": {
+            "items": {
+              "items": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "levels": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "multiplications": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "triple_loop": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "additions",
+          "c",
+          "levels",
+          "multiplications",
+          "n",
+          "triple_loop"
+        ],
+        "title": "Strassen's matrix multiplication result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "C = A·B for two n × n integer matrices, n a power of two, by Strassen's seven products of quadrant sums in place of the eight quadrant products, applied recursively down to single entries with no cutoff.",
+      "title": "Strassen's matrix multiplication"
     },
     {
       "catalogue": [],

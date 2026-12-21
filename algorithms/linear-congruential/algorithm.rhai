@@ -1,0 +1,342 @@
+//! # Linear congruential generator
+//!
+//! x ← (a·x + c) mod m from a seed, with the measurements the plate reads: the period by Brent's
+//! cycle detection, the spectral test for pairs and triples, and the uniformity of the stream.
+//!
+//! The start is the seed reduced mod m and, for a multiplicative generator (c = 0), made odd, as
+//! the plate does; a must be prime to m, so the map is a permutation and every seed lies on a
+//! cycle. `values` are the next `count` numbers. `period` is the length of that cycle, or `()`
+//! when Brent's search passes 2^20 steps. The spectral test works on the dual lattice of the
+//! consecutive tuples: `nu2_squared` is the squared length of the shortest nonzero (u1, u2) with
+//! u1 + a·u2 ≡ 0 (mod m′), by Gauss reduction, and `nu3_squared` that of the shortest (u1, u2, u3)
+//! with u1 + a·u2 + a²·u3 ≡ 0 (mod m′), by search over |ui| ≤ 40 (`()` past it), `normal` its
+//! vector; m′ is m, or m/4 for a multiplicative generator with a power-of-two modulus (Knuth).
+//! Lines of pairs lie 1/ν₂ apart and planes of triples 1/ν₃. `chi_square` is Pearson's χ² of the
+//! numbers scaled to [0, 1) over 16 equal bins and `serial_correlation` their lag-one correlation,
+//! in double precision.
+
+fn example() {
+    // RANDU, from the plate's default seed 4242
+    #{ a: 65539, c: 0, m: 2147483648, seed: 4242, count: 4096 }
+}
+
+fn meta() {
+    #{
+        entry: "linear-congruential",
+        params: #{
+            a: #{ min: 1, max: 2147483647, help: "the multiplier, prime to m" },
+            c: #{ min: 0, max: 2147483647, help: "the increment, below m" },
+            m: #{ min: 2, max: 2147483648, help: "the modulus, at most 2^31" },
+            seed: #{ min: 0, max: 2147483647 },
+            count: #{ min: 2, max: 65536, help: "numbers drawn" },
+        },
+        examples: #{
+            // Hull–Dobell: c = 187 prime to 256 and 4 | a − 1 = 136, so the period is the full 256
+            toy: #{ a: 137, c: 187, m: 256, seed: 4242, count: 256 },
+            // the same conditions at 2^16: c = 1 and a − 1 = 1,364 = 4 · 341, period 65,536
+            small: #{ a: 1365, c: 1, m: 65536, seed: 4242, count: 4096 },
+            // the minimal standard generator, prime modulus 2^31 − 1
+            minstd: #{ a: 16807, c: 0, m: 2147483647, seed: 4242, count: 4096 },
+        },
+    }
+}
+
+fn run(input) {
+    let a = input.a;
+    let c = input.c;
+    let m = input.m;
+    if m < 2 || m > 2147483648 || a < 1 || a >= m || c < 0 || c >= m {
+        throw "2 ≤ m ≤ 2^31, 1 ≤ a < m and 0 ≤ c < m";
+    }
+    if gcd(a, m) != 1 {
+        throw "a must be prime to m";
+    }
+    if input.count < 2 || input.count > 65536 || input.seed < 0 {
+        throw "2 to 65,536 numbers from a seed of at least 0";
+    }
+    let x0 = input.seed % m;
+    if c == 0 {
+        x0 = x0 | 1;
+        if x0 >= m {
+            x0 = 1;
+        }
+    }
+    let values = [];
+    let x = x0;
+    for i in 0..input.count {
+        x = (a * x + c) % m;
+        values.push(x);
+    }
+    let t = test_modulus(a, c, m);
+    let s2 = spectral2(a % t, t);
+    let s3 = spectral3(a, t, 40);
+    #{
+        start: x0,
+        values: values,
+        period: brent(a, c, m, x0, 1 << 20),
+        test_modulus: t,
+        nu2_squared: s2.len2,
+        pair_vector: s2.u,
+        nu3_squared: s3.len2,
+        normal: s3.u,
+        chi_square: chi_square(values, m),
+        serial_correlation: serial(values, m),
+    }
+}
+
+fn gcd(x, y) {
+    while y != 0 {
+        let r = x % y;
+        x = y;
+        y = r;
+    }
+    x
+}
+
+fn test_modulus(a, c, m) {
+    if c == 0 && (m & (m - 1)) == 0 && m >= 8 { m / 4 } else { m }
+}
+
+// The cycle length from x0 by Brent's method, the plate's steps and cap; () past the cap.
+fn brent(a, c, m, x0, cap) {
+    let power = 1;
+    let lam = 1;
+    let tortoise = x0;
+    let hare = (a * x0 + c) % m;
+    let steps = 0;
+    while tortoise != hare {
+        if power == lam {
+            tortoise = hare;
+            power *= 2;
+            lam = 0;
+        }
+        hare = (a * hare + c) % m;
+        lam += 1;
+        steps += 1;
+        if steps > cap {
+            return ();
+        }
+    }
+    lam
+}
+
+// Math.round(p / q) for q > 0 in exact integers: the nearest integer, halves upward.
+fn round_div(p, q) {
+    let f = p / q;
+    if p % q != 0 && p < 0 {
+        f -= 1;
+    }
+    let r = p - f * q;
+    if r >= q - r { f + 1 } else { f }
+}
+
+// The shortest nonzero (u1, u2) with u1 + a·u2 ≡ 0 (mod t), by Gauss reduction from the basis
+// (t, 0), (−a, 1).
+fn spectral2(a, t) {
+    let u = [t, 0];
+    let v = [-a, 1];
+    if u[0] * u[0] + u[1] * u[1] < v[0] * v[0] + v[1] * v[1] {
+        let w = u;
+        u = v;
+        v = w;
+    }
+    loop {
+        let nv = v[0] * v[0] + v[1] * v[1];
+        let mu = round_div(u[0] * v[0] + u[1] * v[1], nv);
+        let w = [u[0] - mu * v[0], u[1] - mu * v[1]];
+        if w[0] * w[0] + w[1] * w[1] >= nv {
+            return #{ len2: nv, u: v };
+        }
+        u = v;
+        v = w;
+    }
+}
+
+// The shortest nonzero (u1, u2, u3) with u1 + a·u2 + a²·u3 ≡ 0 (mod t) among |ui| ≤ bound, in the
+// plate's order (u3 from 0, u2 from −bound, u1 ascending; the first of equal lengths); () past it.
+fn spectral3(a, t, bound) {
+    let a2 = ((a % t) * (a % t)) % t;
+    let best = -1;
+    let u = [0, 0, 1];
+    for u3 in 0..=bound {
+        for u2 in range(-bound, bound + 1) {
+            if u3 == 0 && u2 < 0 {
+                continue;
+            }
+            let r = ((((a % t) * u2 + a2 * u3) % t) + t) % t;
+            let u1 = -r;
+            while u1 < -bound {
+                u1 += t;
+            }
+            while u1 <= bound {
+                if u1 != 0 || u2 != 0 || u3 != 0 {
+                    let n2 = u1 * u1 + u2 * u2 + u3 * u3;
+                    if best < 0 || n2 < best {
+                        best = n2;
+                        u = [u1, u2, u3];
+                    }
+                }
+                u1 += t;
+            }
+        }
+    }
+    if best < 0 || best > bound * bound {
+        return #{ len2: (), u: () };
+    }
+    #{ len2: best, u: u }
+}
+
+// Pearson's χ² of x/m over 16 equal bins, summed bin by bin as the plate sums it.
+fn chi_square(xs, m) {
+    let counts = [];
+    counts.pad(16, 0);
+    for x in xs {
+        counts[(x * 16) / m] += 1;
+    }
+    let e = xs.len().to_float() / 16.0;
+    let s = 0.0;
+    for k in counts {
+        let d = k.to_float() - e;
+        s += d * d / e;
+    }
+    s
+}
+
+// The lag-one serial correlation of x/m, in the plate's order of summation.
+fn serial(xs, m) {
+    let n = xs.len() - 1;
+    let fm = m.to_float();
+    let mx = 0.0;
+    let my = 0.0;
+    for i in 0..n {
+        mx += xs[i].to_float() / fm;
+        my += xs[i + 1].to_float() / fm;
+    }
+    mx /= n.to_float();
+    my /= n.to_float();
+    let sxy = 0.0;
+    let sxx = 0.0;
+    let syy = 0.0;
+    for i in 0..n {
+        let p = xs[i].to_float() / fm - mx;
+        let q = xs[i + 1].to_float() / fm - my;
+        sxy += p * q;
+        sxx += p * p;
+        syy += q * q;
+    }
+    sxy / (sxx * syy).sqrt()
+}
+
+// Independent of `run`: the numbers follow the recurrence and lie in [0, m); a finite period is
+// the first return of the start (a is prime to m, so the start lies on its cycle), and no period
+// means no return within 2^19 steps, which Brent's search would have found inside its cap; each
+// spectral vector satisfies its congruence, and no shorter one exists, by a search of its own
+// over every vector inside its length.
+fn check(input, output) {
+    let a = input.a;
+    let c = input.c;
+    let m = input.m;
+    let x = output.start;
+    if x < 0 || x >= m || output.values.len() != input.count {
+        return false;
+    }
+    for v in output.values {
+        if v != (a * x + c) % m || v < 0 || v >= m {
+            return false;
+        }
+        x = v;
+    }
+    let x0 = output.start;
+    let y = x0;
+    let limit = if type_of(output.period) == "()" { 1 << 19 } else { output.period };
+    for j in 1..=limit {
+        y = (a * y + c) % m;
+        if y == x0 && j < limit {
+            return false;
+        }
+    }
+    if type_of(output.period) != "()" && y != x0 {
+        return false;
+    }
+    let t = output.test_modulus;
+    let u = output.pair_vector;
+    if u[0] * u[0] + u[1] * u[1] != output.nu2_squared || (u[0] == 0 && u[1] == 0)
+        || ((u[0] + (a % t) * u[1]) % t) != 0 {
+        return false;
+    }
+    if shortest2(a % t, t, output.nu2_squared) < output.nu2_squared {
+        return false;
+    }
+    let bound = if type_of(output.nu3_squared) == "()" { 1600 } else { output.nu3_squared };
+    if type_of(output.nu3_squared) != "()" {
+        let w = output.normal;
+        let a2 = ((a % t) * (a % t)) % t;
+        if w[0] * w[0] + w[1] * w[1] + w[2] * w[2] != bound
+            || ((w[0] + (a % t) * w[1] + a2 * w[2]) % t) != 0 {
+            return false;
+        }
+    }
+    shortest3(a % t, t, bound) >= bound
+}
+
+// The least u1² + u2² over nonzero solutions with u2² < cap, u2 ≥ 0 (the negatives mirror them).
+fn shortest2(a, t, cap) {
+    let best = cap;
+    let u2 = 0;
+    while u2 * u2 < best {
+        let r = (((-a * u2) % t) + t) % t;
+        for u1 in near(r, t, best) {
+            let n2 = u1 * u1 + u2 * u2;
+            if (u1 != 0 || u2 != 0) && n2 < best {
+                best = n2;
+            }
+        }
+        u2 += 1;
+    }
+    best
+}
+
+// The least u1² + u2² + u3² over nonzero solutions inside the ball of squared radius `cap`, or cap.
+fn shortest3(a, t, cap) {
+    let best = cap;
+    let r = 0;
+    while (r + 1) * (r + 1) <= cap {
+        r += 1;
+    }
+    let a2 = (a * a) % t;
+    for u3 in range(-r, r + 1) {
+        for u2 in range(-r, r + 1) {
+            let s = (((-(a * u2) - a2 * u3) % t) + t) % t;
+            for u1 in near(s, t, cap) {
+                let n2 = u1 * u1 + u2 * u2 + u3 * u3;
+                if (u1 != 0 || u2 != 0 || u3 != 0) && n2 < best {
+                    best = n2;
+                }
+            }
+        }
+    }
+    best
+}
+
+// Every u1 ≡ r (mod t), 0 ≤ r < t, with u1² ≤ cap: the two nearest zero, more when t is small.
+fn near(r, t, cap) {
+    let big = cap.to_float().sqrt().to_int();
+    while big * big > cap {
+        big -= 1;
+    }
+    while (big + 1) * (big + 1) <= cap {
+        big += 1;
+    }
+    let out = [];
+    let u1 = r - t;
+    while u1 - t >= -big {
+        u1 -= t;
+    }
+    while u1 <= big {
+        if u1 >= -big {
+            out.push(u1);
+        }
+        u1 += t;
+    }
+    out
+}
