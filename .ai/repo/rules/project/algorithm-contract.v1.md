@@ -26,7 +26,10 @@ capability and the gate read.
   by validator id, oracle id, property ids, trace path and adapter id, formal relation) and
   `pedagogy.exercises` live in `catalogue/entries/<id>.md`, schema `algoglyph.entry/v2` extended
   additively (schema file `catalogue/schema/entry.yaml`). `algorithms/<id>/README.md` stays
-  derived; `algorithms/<id>/cases.json` holds reference cases written apart from the script.
+  derived; `algorithms/<id>/cases.json` holds reference cases written apart from the script,
+  and may list `refused` requests (`id`, `why`, `input`, `validator`): each must be refused by the
+  precondition it names, which `npm run contract` checks and the IDE shows. Each case also carries
+  a negative control: the oracle must refuse it with a wrong expectation (its `contradict`).
 - **Every id is real.** A validator, oracle, property or adapter id must exist in
   `src/contract/registry.mjs`; an unknown id is a schema error, not a wish.
 - **Discovered, not listed (ADR 0032).** Registry entries live in `src/contract/<id>.mjs`;

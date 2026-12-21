@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 165,
+     "n": 166,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 76,
+     "n": 77,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 78,
+     "n": 79,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 73,
+     "n": 76,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1771,6 +1771,85 @@
    }
   },
   {
+   "id": "algoglyph.geofence-margin",
+   "kind": "capability",
+   "title": "Signed margin to a geofence",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/contract-cases-view.test.ts",
+      "algorithms/geofence-margin/tests/geofence-margin.test.ts",
+      "algorithms/geofence-margin/tests/plate.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/geofence-margin/README.md",
+      "algorithms/geofence-margin/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/geofence-margin/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/geofence-margin/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 24640,
+     "d": 65536,
+     "evidence": [
+      "test/budget/geometry.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.gnome-sort",
    "kind": "capability",
    "title": "Gnome sort",
@@ -2758,7 +2837,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6245,
+     "n": 6244,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3460,7 +3539,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 166,
+     "n": 167,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3543,7 +3622,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 25,
+     "n": 27,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3606,7 +3685,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 145,
+     "n": 148,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3616,7 +3695,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 52,
+     "n": 56,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3679,7 +3758,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 618,
+     "n": 620,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3689,7 +3768,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 134,
+     "n": 138,
      "d": 1,
      "evidence": [
       "README.md",
@@ -3976,7 +4055,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 36,
+     "n": 37,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
@@ -4213,7 +4292,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 192,
+     "n": 195,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4223,7 +4302,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 63,
+     "n": 64,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4286,7 +4365,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 330,
+     "n": 331,
      "d": 1,
      "evidence": [
       "test/articulation-points-claims.test.ts",
@@ -4296,7 +4375,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 93,
+     "n": 96,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7678,6 +7757,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "no Rhai or Rust kernel: plate-only (TypeScript)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/geofence-margin",
+   "kind": "algorithm",
+   "title": "Signed margin to a geofence",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/geofence-margin/algorithm.rhai"
+     ],
+     "note": "algoglyph.geofence-margin"
     }
    }
   },
@@ -11151,15 +11278,15 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 77,
-  "docs": 77,
-  "route": 77,
-  "ui": 77,
-  "mcp": 77,
-  "api": 77,
-  "landing": 77,
-  "perf": 77,
-  "mcp-tool": 112
+  "tests": 78,
+  "docs": 78,
+  "route": 78,
+  "ui": 78,
+  "mcp": 78,
+  "api": 78,
+  "landing": 78,
+  "perf": 78,
+  "mcp-tool": 113
  },
  "ceilings": {
   "tests": {

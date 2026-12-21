@@ -24,6 +24,11 @@ sorting = []
 # The One Euro filter (src/filter/one_euro.rs) and nothing else: no dependency, no C ABI. What
 # another crate takes with default-features = false.
 one-euro = []
+# Signed distance to a geofence (src/geo/): trigonometry from IEEE basic operations, integer
+# positions, the haversine distance, a local planar frame, the margin to a circle, a polygon with
+# holes and a corridor, and the side it decides. The same bits natively and in wasm32. No
+# dependency and no export: meant for Grand Finale, with default-features = false.
+geo = []
 # Signal processing for software-defined radio (src/dsp/): FIR design, polyphase decimation and
 # resampling, NCO, FM discriminator and de-emphasis, the broadcast FM receiver, measures and test
 # signals. No dependency and no export: what waveglass takes with default-features = false.

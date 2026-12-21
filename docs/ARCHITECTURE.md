@@ -255,7 +255,9 @@ thumbnail asks for none.
 - **A kernel on its own**: every kernel is behind a feature. Another first-party crate takes the
   filter (`algoglyph_kernels::filter::one_euro::OneEuroBank`) by a pinned git revision with
   `default-features = false, features = ["one-euro"]`: no dependency and no export comes with it,
-  which CI checks (`scripts/kernel-alone.sh`).
+  which CI checks (`scripts/kernel-alone.sh`). The signed margin to a geofence
+  (`algoglyph_kernels::geo`, feature `geo`) is taken the same way and is meant for Grand Finale. Its results are
+  compared bit by bit with those of the code it was moved from (`fixtures/geo/reference.json`).
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
@@ -745,6 +747,9 @@ ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authore
 - **Shown.** `src/ide/contract-panel.ts` derives the panel: controls from `example()`, Run, Live
   (debounced AST re-execution, not a JIT) and Step, the verdict by property, the epistemic status,
   broken variants, reference cases, pedagogy and evidence; the draft is kept in `localStorage` only.
+  Each reference case shows its oracle verdict, its negative control (the same case with a wrong
+  expectation, refused) and a Use button that runs its request in the panel; the file's `refused`
+  requests are shown refused by the precondition each names (`src/contract/cases-view.ts`).
 - **Refused.** `node scripts/contract.mjs --negative-control` plants each defect on a copy;
   `test/contract.test.ts` runs the broken variants through the real lab module;
   `scripts/lib/audit-contract.mjs` drives the IDE in a real browser and its judge is itself tested.

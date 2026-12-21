@@ -1,0 +1,99 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "geofence-margin"
+title = "Signed margin to a geofence"
+status = "live"
+engine = "custom"
+taxonomy = "geometry/geodesy"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = false
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field geometry (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.geofence-margin"
+tool = "algoglyph_geofence-margin"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/geofence-margin/algorithm.rhai"
+digest = "sha256:e4a00dc44bcff88761d2161ca8c3b340289d5fbebf7f88bf1338794305d136f1"
+contract_digest = "sha256:211806b77ea7c0131ee85dc7d2a7eabc1a870f1e704a469124c67c9921ada318"
+check = true
+
+[[capability.params]]
+default = 10
+help = "how far the true position may be from the measured one"
+label = "Accuracy m"
+max = 4294967295
+min = 0
+path = "accuracy_m"
+type = "integer"
+unit = "m"
+
+[[capability.params]]
+default = [[[950000, 950000], [950000, 1050000], [1050000, 1050000], [1050000, 950000]], [[990000, 990000], [990000, 1010000], [1010000, 1010000], [1010000, 990000]]]
+help = "a list of lists of positions: [[centre]], [path] or [outline, hole, …]"
+label = "Geometry"
+max_items = 32
+path = "geometry"
+type = "json"
+
+[[capability.params]]
+default = 15
+help = "extra band around the boundary"
+label = "Hysteresis m"
+max = 4294967295
+min = 0
+path = "hysteresis_m"
+type = "integer"
+unit = "m"
+
+[[capability.params]]
+default = [1005000, 1030000]
+help = "the position [latitude, longitude], degrees times 10^7"
+label = "Point"
+max_items = 2
+path = "point"
+type = "point"
+
+[[capability.params]]
+default = "polygon"
+label = "Shape"
+options = ["circle", "polygon", "corridor"]
+path = "shape"
+type = "string"
+
+[[capability.params]]
+default = 0
+help = "the radius or the half width; 0 for a polygon"
+label = "Size m"
+max = 4294967295
+min = 0
+path = "size_m"
+type = "integer"
+unit = "m"
+
+[[capability.views]]
+keys = ["band_m", "crossings", "margin_m", "nearest_m", "side"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["crosses", "distance_m", "edge", "nearest_m", "ring"]
+key = "steps"
+kind = "table"
