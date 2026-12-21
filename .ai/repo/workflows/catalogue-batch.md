@@ -32,6 +32,10 @@ evidence.
 `IR-*` issues (Rhai and Lean backfill of a live entry) take steps 1, 2, 5, 5b, 9 and 10: the package's result
 on its reference request must agree with the entry's kernel or plate.
 
+A batch ends at a Rhai-backed, Lean-checked package. Bringing that package to the universal
+algorithm contract (`contract.json`, `cases.json`, `i18n/cs.md` and `i18n/en.md`, ADR 0032) is
+the next path, [`contract-migration.md`](contract-migration.md), taken by the migration ledger.
+
 ## Batch ids are stable
 
 `scripts/lib/plan.mjs` cuts each wing's batches over the wing's whole entry list, live and planned,
