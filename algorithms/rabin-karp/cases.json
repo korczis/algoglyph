@@ -1,0 +1,204 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "rabin-karp",
+  "note": "Reference cases written apart from algorithm.rhai: the matches are those of a naive scan of every shift, the hashes are recomputed by Horner's rule over BigInt without rolling, the comparisons are the characters a hit compares up to its first mismatch, and the hash updates follow the closed form n + m (m when no window fits), all in src/contract/rabin-karp.mjs, never by running the script. The contract gate checks them against the oracle; the tests, the Lean case theorems and the MCP proof use them.",
+  "cases": [
+    {
+      "id": "reference-request",
+      "why": "the package's example: modulus 13 makes spurious hits, each refuted by comparing characters",
+      "input": {
+        "text": "it has not been easy, but it has been worth it: we have been here before",
+        "pattern": "been",
+        "radix": 256,
+        "modulus": 13
+      },
+      "expect": {
+        "matches": [
+          11,
+          33,
+          56
+        ],
+        "count": 3,
+        "pattern_hash": 3,
+        "hash_hits": 4,
+        "spurious": 1,
+        "comparisons": 13,
+        "hash_updates": 76
+      }
+    },
+    {
+      "id": "radix-two",
+      "why": "radix 2 moves the collisions but not the three matches",
+      "input": {
+        "text": "it has not been easy, but it has been worth it: we have been here before",
+        "pattern": "been",
+        "radix": 2,
+        "modulus": 13
+      },
+      "expect": {
+        "matches": [
+          11,
+          33,
+          56
+        ],
+        "count": 3,
+        "pattern_hash": 5,
+        "hash_hits": 7,
+        "spurious": 4,
+        "comparisons": 16,
+        "hash_updates": 76
+      }
+    },
+    {
+      "id": "large-prime-modulus",
+      "why": "a large prime modulus: no spurious hit, every hit a match",
+      "input": {
+        "text": "it has not been easy, but it has been worth it: we have been here before",
+        "pattern": "it",
+        "radix": 31,
+        "modulus": 1000003
+      },
+      "expect": {
+        "matches": [
+          0,
+          26,
+          44
+        ],
+        "count": 3,
+        "pattern_hash": 3371,
+        "hash_hits": 3,
+        "spurious": 0,
+        "comparisons": 6,
+        "hash_updates": 74
+      }
+    },
+    {
+      "id": "overlapping-matches",
+      "why": "overlapping occurrences are all reported",
+      "input": {
+        "text": "aaaaaa",
+        "pattern": "aa",
+        "radix": 256,
+        "modulus": 101
+      },
+      "expect": {
+        "matches": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "count": 5,
+        "pattern_hash": 83,
+        "hash_hits": 5,
+        "spurious": 0,
+        "comparisons": 10,
+        "hash_updates": 8
+      }
+    },
+    {
+      "id": "no-match",
+      "why": "a pattern that does not occur: no match whatever the hits",
+      "input": {
+        "text": "the cat sat",
+        "pattern": "dog",
+        "radix": 256,
+        "modulus": 101
+      },
+      "expect": {
+        "matches": [],
+        "count": 0,
+        "pattern_hash": 50,
+        "hash_hits": 0,
+        "spurious": 0,
+        "comparisons": 0,
+        "hash_updates": 14
+      }
+    },
+    {
+      "id": "whole-text",
+      "why": "the pattern is the whole text: one window, one match",
+      "input": {
+        "text": "abc",
+        "pattern": "abc",
+        "radix": 256,
+        "modulus": 101
+      },
+      "expect": {
+        "matches": [
+          0
+        ],
+        "count": 1,
+        "pattern_hash": 90,
+        "hash_hits": 1,
+        "spurious": 0,
+        "comparisons": 3,
+        "hash_updates": 6
+      }
+    },
+    {
+      "id": "pattern-longer-than-text",
+      "why": "no window fits: only the pattern is hashed, m = 3 updates, no hit",
+      "input": {
+        "text": "ab",
+        "pattern": "abc",
+        "radix": 256,
+        "modulus": 101
+      },
+      "expect": {
+        "matches": [],
+        "count": 0,
+        "pattern_hash": 90,
+        "hash_hits": 0,
+        "spurious": 0,
+        "comparisons": 0,
+        "hash_updates": 3
+      }
+    },
+    {
+      "id": "modulus-two-collisions",
+      "why": "modulus 2 makes many windows collide: the spurious hits cost comparisons, the matches stay those of a naive scan",
+      "input": {
+        "text": "abracadabra",
+        "pattern": "abra",
+        "radix": 256,
+        "modulus": 2
+      },
+      "expect": {
+        "matches": [
+          0,
+          7
+        ],
+        "count": 2,
+        "pattern_hash": 1,
+        "hash_hits": 5,
+        "spurious": 3,
+        "comparisons": 11,
+        "hash_updates": 15
+      }
+    },
+    {
+      "id": "unicode-code-points",
+      "why": "characters outside ASCII are hashed by their code points",
+      "input": {
+        "text": "žluťoučký kůň úpěl ďábelské ódy, kůň",
+        "pattern": "kůň",
+        "radix": 256,
+        "modulus": 101
+      },
+      "expect": {
+        "matches": [
+          10,
+          33
+        ],
+        "count": 2,
+        "pattern_hash": 70,
+        "hash_hits": 2,
+        "spurious": 0,
+        "comparisons": 6,
+        "hash_updates": 39
+      }
+    }
+  ]
+}

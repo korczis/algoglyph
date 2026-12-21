@@ -1,0 +1,230 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "gnome-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "gnome-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "gnome-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "gnome-exchanges-are-inversions",
+        "gnome-writes-are-two-per-exchange",
+        "gnome-comparisons-from-inversions",
+        "gnome-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "gnome-keys"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of gnome sort, each key sunk into the sorted keys before it, returns an ascending permutation of its input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its walk, comparison, exchange and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "GnomeSort",
+          "title": "Gnome sort, the reference cases stated to Lean",
+          "statement": "gnomeSort [{keys}] = [{sorted}]",
+          "proof": "by apply gnomeSort_eq <;> decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[pos] = t;",
+          "replace": "a[pos] = a[pos - 1];"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Key",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read the Array writes as twice the inversions: each exchange of neighbours removes exactly one.",
+        "Count the comparisons between twice the inversions and twice the inversions plus n − 1, the extra ones from the walk forward over keys already seen.",
+        "Compare with insertion sort on Nearly sorted to see the price of exchanges instead of shifts."
+      ],
+      "misconceptions": [
+        "Gnome sort is a method of its own; it removes the same inversions as insertion sort, one exchange each."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-walk",
+          "prompt": "Before you run it, count for the last key how many larger keys stand before it; predict where it comes to rest and the comparisons of its walk back and forward again. Then run it and read the last row of the trace.",
+          "input": {
+            "keys": [
+              5,
+              4,
+              3
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[pos] = t;",
+              "replace": "a[pos] = a[pos - 1];"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "restart-from-the-left",
+          "prompt": "Make the walk start again from the left after every exchange instead of one step back. The output is still sorted; run it and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              4,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "pos -= 1;",
+              "replace": "pos = 0;"
+            }
+          ],
+          "violates": [
+            "gnome-comparisons-from-inversions",
+            "gnome-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken variant with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[pos] = t;",
+              "replace": "a[pos] = a[pos - 1];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n best, n² average and worst; extra space 1"
+  },
+  "declarations_digest": "sha256:22d6d1d1626598e7cd0fde86e6d6440e37acb6cc59a7ad4da9ceb3acfcd6a2ba",
+  "sources": {
+    "entry": "sha256:eca79eafe4b3468bcd6d0d3518b30d59a3ba5d6a63ad245247aa97de87229a1f",
+    "rhai": "sha256:2c9400cf1b8a1896f4d1c22930c761165566a9a8b8d4c5df5bbcdbfbcab91618",
+    "cases": "sha256:332c5880dbc9ff6ea134e7bd55e7221485eab4713892fb0f0e6c49ff3e0400cb",
+    "readme": "sha256:eca79eafe4b3468bcd6d0d3518b30d59a3ba5d6a63ad245247aa97de87229a1f",
+    "lean": "sha256:dbf6b261e1a417a04555da3fcbe2efd371c6d2ca99cfd933068d63fd967cea9b"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:f4b1b74e20aa43faeb4e2136cab586e17e1b8e5258acee8e05facde84a044614"
+    }
+  },
+  "registry": {
+    "validators": [
+      "gnome-keys-are-integers-256"
+    ],
+    "oracle": "gnome-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "gnome-exchanges-are-inversions",
+      "gnome-writes-are-two-per-exchange",
+      "gnome-comparisons-from-inversions",
+      "gnome-rows-consistent"
+    ],
+    "adapter": "gnome-keys"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/gnome-sort/algorithm.lean",
+      "digest": "sha256:dbf6b261e1a417a04555da3fcbe2efd371c6d2ca99cfd933068d63fd967cea9b",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:22d6d1d1626598e7cd0fde86e6d6440e37acb6cc59a7ad4da9ceb3acfcd6a2ba"
+    }
+  ],
+  "digest": "sha256:af274aa76e2b6ffb300fb26efcaaf6c8a97dfbcedf7ce541ee0d8e38fc473ea9"
+}

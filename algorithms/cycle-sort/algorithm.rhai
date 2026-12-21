@@ -8,6 +8,10 @@
 //! Every key is written at most once, straight to its final place, so `writes` is the number of
 //! keys out of place and never more than n. Finding the places costs at least n(n − 1)/2
 //! comparisons, exactly that on sorted input. Equal keys may change order: the sort is unstable.
+//!
+//! Each row of `steps` is one start position (the last needs none): the key it held, the writes of
+//! the cycle it opened (none when that key was already in place) and the comparisons spent on it.
+//! The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -28,41 +32,24 @@ fn run(input) {
     let comparisons = 0;
     let writes = 0;
     let cycles = 0;
+    let steps = [];
     let last = if n > 0 { n - 1 } else { 0 };
     for start in 0..last {
         let item = a[start];
+        let held = item;
+        let c = 0;
+        let w = 0;
         let pos = start;
         for i in (start + 1)..n {
-            comparisons += 1;
+            c += 1;
             if item > a[i] {
                 pos += 1;
             }
         }
-        if pos == start {
-            continue;
-        }
-        cycles += 1;
-        loop {
-            comparisons += 1;
-            if item != a[pos] {
-                break;
-            }
-            pos += 1;
-        }
-        let displaced = a[pos];
-        a[pos] = item;
-        writes += 1;
-        item = displaced;
-        while pos != start {
-            pos = start;
-            for i in (start + 1)..n {
-                comparisons += 1;
-                if item > a[i] {
-                    pos += 1;
-                }
-            }
-            while pos != start {
-                comparisons += 1;
+        if pos != start {
+            cycles += 1;
+            loop {
+                c += 1;
                 if item != a[pos] {
                     break;
                 }
@@ -70,11 +57,34 @@ fn run(input) {
             }
             let displaced = a[pos];
             a[pos] = item;
-            writes += 1;
+            w += 1;
             item = displaced;
+            while pos != start {
+                pos = start;
+                for i in (start + 1)..n {
+                    c += 1;
+                    if item > a[i] {
+                        pos += 1;
+                    }
+                }
+                while pos != start {
+                    c += 1;
+                    if item != a[pos] {
+                        break;
+                    }
+                    pos += 1;
+                }
+                let displaced = a[pos];
+                a[pos] = item;
+                w += 1;
+                item = displaced;
+            }
         }
+        comparisons += c;
+        writes += w;
+        steps.push(#{ step: start + 1, start: start, key: held, writes: w, comparisons: c });
     }
-    #{ n: n, cycles: cycles, comparisons: comparisons, writes: writes, sorted: a }
+    #{ n: n, cycles: cycles, comparisons: comparisons, writes: writes, sorted: a, steps: steps }
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;

@@ -23,6 +23,63 @@ pedagogy:
   - Fill the prefix function by matching the pattern against itself, pi[q] being the longest proper prefix of pattern[0..q] that is also its suffix.
   - Slide the pattern after a mismatch so that pi[q − 1] characters still match, never moving back in the text.
   - See the count stay linear on Repetitive input, where brute force's grows as n².
+  exercises:
+  - id: predict-the-prefix-function
+    prompt: Before you run it, write down pi for the pattern aabaab, the longest proper border of each prefix; then run it and compare, and read every slide of the search.
+    input: { text: aabaabaaabaabaab, pattern: aabaab }
+  - id: restart-after-a-mismatch
+    prompt: Break the slide so a mismatch throws away every matched character, as brute force would, but without moving back in the text. Run it and read which properties the independent oracle names.
+    input: { text: abababcabababcababcababababc, pattern: ababc }
+    mutations:
+    - { find: "kept: pi[q - 1] });\n            q = pi[q - 1];", replace: "kept: pi[q - 1] });\n            q = 0;" }
+    violates: [kmp-matches-naive, kmp-slides-replay, kmp-comparisons-match-reference]
+  - id: forget-the-borders
+    prompt: Break the prefix function so it records no border at all, then run it and read which property names pi, and whether the matches survive.
+    input: { text: abababcabababcababcababababc, pattern: ababc }
+    mutations:
+    - { find: 'pi[q] = k;', replace: 'pi[q] = 0;' }
+    violates: [kmp-prefix-function-is-borders, kmp-matches-naive]
+  - id: check-lies
+    prompt: The same restart after a mismatch with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { text: abababcabababcababcababababc, pattern: ababc }
+    mutations:
+    - { find: "kept: pi[q - 1] });\n            q = pi[q - 1];", replace: "kept: pi[q - 1] });\n            q = 0;" }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [kmp-matches-naive, kmp-slides-replay]
+interaction: Choose the input and how long the text and the pattern are; the prefix function fills first, then the pattern slides along the text, never moving back, each comparison and each slide counted against the brute-force bound.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: kmp-request, statement: 'text has at most 2048 characters and pattern 1 to 64, the package''s declared limits.' }
+  oracle: kmp-reference
+  properties:
+  - kmp-matches-naive
+  - kmp-prefix-function-is-borders
+  - kmp-slides-replay
+  - kmp-comparisons-match-reference
+  - kmp-comparisons-within-bounds
+  trace:
+    path: slides
+    adapter: kmp-slides
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its longest-border definition gives a proper border no shorter than any other, and states each reference case to Lean, where its KMP model's matches equal a naive scan's and its prefix function equals the definition; nothing proves that algorithm.rhai computes that model, that the model is correct beyond those cases, or its counts.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.KnuthMorrisPratt
+      title: Knuth–Morris–Pratt, the reference cases stated to Lean
+      statement: 'kmpMatches "{text}".toList "{pattern}".toList = [{matches}] ∧ naiveMatches "{text}".toList "{pattern}".toList = [{matches}] ∧ kmpPi "{pattern}".toList = [{pi}] ∧ piSpec "{pattern}".toList = [{pi}]'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'pi[q] = k;', replace: 'pi[q] = 0;' }
+    editViolates: kmp-prefix-function-is-borders
+    editLabel: the prefix function
+    stepWord: Slide
+    lieViolates: [kmp-matches-naive, kmp-slides-replay]
 algorithm:
   paradigm: search
 bounds:

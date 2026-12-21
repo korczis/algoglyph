@@ -7,6 +7,10 @@
 //! Every pair of positions is compared once: n(n − 1)/2 comparisons on every input. An exchange
 //! is two array writes and the writes never exceed twice the inversions: none on sorted input,
 //! n(n − 1) on reversed. Long exchanges make the sort unstable.
+//!
+//! Each row of `steps` is one position from the left (the last needs no scan): its comparisons, the
+//! exchanges its scan made (one per new smallest key met after it) and the key it ends with, the
+//! smallest of the keys from it onwards. The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -26,18 +30,32 @@ fn run(input) {
     let n = a.len();
     let comparisons = 0;
     let exchanges = 0;
-    for i in 0..n {
+    let steps = [];
+    let last = if n > 0 { n - 1 } else { 0 };
+    for i in 0..last {
+        let c = 0;
+        let x = 0;
         for j in (i + 1)..n {
-            comparisons += 1;
+            c += 1;
             if a[j] < a[i] {
                 let t = a[i];
                 a[i] = a[j];
                 a[j] = t;
-                exchanges += 1;
+                x += 1;
             }
         }
+        comparisons += c;
+        exchanges += x;
+        steps.push(#{ step: i + 1, position: i, comparisons: c, exchanges: x, key: a[i] });
     }
-    #{ n: n, comparisons: comparisons, exchanges: exchanges, writes: 2 * exchanges, sorted: a }
+    #{
+        n: n,
+        comparisons: comparisons,
+        exchanges: exchanges,
+        writes: 2 * exchanges,
+        sorted: a,
+        steps: steps,
+    }
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;

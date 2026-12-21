@@ -6,7 +6,7 @@ title: "Sorting and selection: Rhai and Lean, batch 4"
 slug: sorting-and-selection-rhai-packages-batch-4
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: american-flag-sort, binary-quicksort, burstsort, counting-sort, kirkpatrick-reisch-sort, lsd-radix-sort, msd-radix-sort, postman-sort, skasort, spreadsort, address-calculation-sort, bucket-sort, flashsort, interpolation-sort, learnedsort, pigeonhole-sort, proxmap-sort, blitsort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: american-flag-sort, binary-quicksort, burstsort, kirkpatrick-reisch-sort, lsd-radix-sort, msd-radix-sort, postman-sort, skasort, spreadsort, address-calculation-sort, bucket-sort, flashsort, interpolation-sort, learnedsort, pigeonhole-sort, proxmap-sort, blitsort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/american-flag-sort
@@ -15,8 +15,6 @@ scope:
   - catalogue/entries/binary-quicksort.md
   - algorithms/burstsort
   - catalogue/entries/burstsort.md
-  - algorithms/counting-sort
-  - algorithms/counting-sort/README.md
   - algorithms/kirkpatrick-reisch-sort
   - catalogue/entries/kirkpatrick-reisch-sort.md
   - algorithms/lsd-radix-sort

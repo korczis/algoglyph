@@ -15,6 +15,9 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `combSort_perm`: the result is a permutation of the input.
 - `combSort_count`: every key comes out exactly as often as it went in, the property
   `fn check` tests by tallying.
+- `eq_of_sorted_of_perm`: two ascending lists with the same keys are equal.
+- `combSort_eq`: the result is the one ascending rearrangement of the input, so `combSort l = s` follows
+  from `s` ascending and a permutation of `l`; `cases.lean` states each reference case with it.
 
 Not proved:
 - That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
@@ -183,5 +186,31 @@ theorem combSort_perm (l : List Nat) : (combSort l).Perm l :=
 /-- What `fn check` asserts second: every key comes out exactly as often as it went in. -/
 theorem combSort_count (l : List Nat) (x : Nat) : (combSort l).count x = l.count x :=
   (combSort_perm l).count_eq x
+
+
+/-- Two ascending lists with the same keys are equal: the bridge from the two properties above to
+one concrete output. -/
+theorem eq_of_sorted_of_perm : ∀ {l₁ l₂ : List Nat}, Sorted l₁ → Sorted l₂ → l₁.Perm l₂ → l₁ = l₂
+  | [], _, _, _, h => h.nil_eq
+  | _ :: _, [], _, _, h => absurd h.length_eq (by simp)
+  | a :: as, b :: bs, h₁, h₂, h => by
+    simp only [Sorted, List.pairwise_cons] at h₁ h₂
+    have ha : a ∈ b :: bs := h.mem_iff.1 (List.mem_cons_self ..)
+    have hb : b ∈ a :: as := h.mem_iff.2 (List.mem_cons_self ..)
+    have hab : a = b := by
+      simp only [List.mem_cons] at ha hb
+      rcases ha with ha | ha
+      · exact ha
+      · rcases hb with hb | hb
+        · exact hb.symm
+        · have := h₂.1 a ha; have := h₁.1 b hb; omega
+    subst hab
+    rw [eq_of_sorted_of_perm h₁.2 h₂.2 h.cons_inv]
+
+/-- The result is the one ascending rearrangement of the input: for a list `s` that is ascending
+and a permutation of `l`, `combSort l = s`. Each case theorem of `cases.lean` is this with `decide`
+checking the two premises on literal lists. -/
+theorem combSort_eq (l s : List Nat) (hs : s.Pairwise (· ≤ ·)) (hp : l.Perm s) : combSort l = s :=
+  eq_of_sorted_of_perm (combSort_sorted l) hs ((combSort_perm l).trans hp)
 
 end CombSort

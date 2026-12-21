@@ -24,4 +24,30 @@ benches = false
 
 [flow]
 block = false
-reason = "no capability computes it"
+reason = "the request field points (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.gift-wrapping"
+tool = "algoglyph_gift-wrapping"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/gift-wrapping/algorithm.rhai"
+digest = "sha256:441e44eb0b25f35ebdb142b11b3725bb2f1fb016fec0fbe8b61ac1b29627b0bc"
+contract_digest = "sha256:f7e8f2757e5e9dca90fac442cb7da28b7d5d90f4ccdc951d98d0ab39a7003f8a"
+check = true
+
+[[capability.params]]
+default = [[3, 1], [0, 0], [4, 0], [8, 0], [10, 4], [8, 4], [8, 8], [4, 8], [0, 8], [0, 4], [4, 4], [2, 6], [6, 2]]
+help = "distinct points [x, y], integers of at most 100 000 000 in size"
+label = "Points"
+max_items = 1000
+path = "points"
+type = "json"
+
+[[capability.views]]
+keys = ["vertices", "orientation_tests"]
+kind = "readouts"
+
+[[capability.views]]
+key = "hull"
+kind = "points"

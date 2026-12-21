@@ -8,6 +8,10 @@
 //! inversions; every exchange also costs a step back that the walk repays with a comparison, so
 //! the comparisons lie between twice the inversions and twice the inversions plus n − 1. Only a
 //! strictly larger left key moves: the sort is stable.
+//!
+//! Each row of `steps` is one key, from the second on, carried back: the position it started at,
+//! the one it came to rest at, its exchanges and the comparisons of its walk back and forward
+//! again, until the walk first passes its start. The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -27,13 +31,20 @@ fn run(input) {
     let n = a.len();
     let comparisons = 0;
     let exchanges = 0;
+    let steps = [];
     let pos = 0;
+    // the key being carried back started at `far`; its row is written when the walk passes it
+    let far = 1;
+    let key = if n > 1 { a[1] } else { 0 };
+    let c = 0;
+    let x = 0;
     while pos < n {
         if pos == 0 {
             pos += 1;
             continue;
         }
         comparisons += 1;
+        c += 1;
         if a[pos - 1] <= a[pos] {
             pos += 1;
         } else {
@@ -41,10 +52,27 @@ fn run(input) {
             a[pos - 1] = a[pos];
             a[pos] = t;
             exchanges += 1;
+            x += 1;
             pos -= 1;
         }
+        if pos > far {
+            steps.push(#{ step: far, key: key, from: far, to: far - x, exchanges: x, comparisons: c });
+            far = pos;
+            c = 0;
+            x = 0;
+            if pos < n {
+                key = a[pos];
+            }
+        }
     }
-    #{ n: n, comparisons: comparisons, exchanges: exchanges, writes: 2 * exchanges, sorted: a }
+    #{
+        n: n,
+        comparisons: comparisons,
+        exchanges: exchanges,
+        writes: 2 * exchanges,
+        sorted: a,
+        steps: steps,
+    }
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;

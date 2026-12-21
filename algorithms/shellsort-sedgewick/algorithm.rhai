@@ -8,6 +8,10 @@
 //! one h before it; a shift and a drop are one array write each. Sorted input makes no write and
 //! n − h comparisons per increment h. The sequence gives O(n^(4/3)) comparisons in the worst case.
 //! Long moves make the sort unstable.
+//!
+//! Each row of `steps` is one pass, for one increment h below n: the increment, the comparisons
+//! of its h-sort, the keys it shifted h places and its array writes (the shifts and the drops).
+//! The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -46,28 +50,36 @@ fn run(input) {
     let comparisons = 0;
     let shifts = 0;
     let drops = 0;
+    let steps = [];
     for h in gaps {
         if h >= n {
             continue;
         }
+        let c = 0;
+        let s = 0;
+        let d = 0;
         for i in h..n {
             let v = a[i];
             let j = i;
             while j >= h {
                 let u = a[j - h];
-                comparisons += 1;
+                c += 1;
                 if !(v < u) {
                     break;
                 }
                 a[j] = u;
-                shifts += 1;
+                s += 1;
                 j -= h;
             }
             if j != i {
                 a[j] = v;
-                drops += 1;
+                d += 1;
             }
         }
+        comparisons += c;
+        shifts += s;
+        drops += d;
+        steps.push(#{ step: steps.len() + 1, gap: h, comparisons: c, shifts: s, writes: s + d });
     }
     #{
         n: n,
@@ -76,6 +88,7 @@ fn run(input) {
         shifts: shifts,
         writes: shifts + drops,
         sorted: a,
+        steps: steps,
     }
 }
 

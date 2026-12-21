@@ -8,6 +8,10 @@
 //! comparisons whatever the order of the keys. The moves are those of straight insertion: a shift
 //! is one array write and so is the drop of a key that moved, so `writes` is the inversions plus
 //! the keys that move. Equal keys never pass each other: the sort is stable.
+//!
+//! Each row of `steps` is one insertion: the key, the slot its search found (after the last key
+//! not greater than it), the probes of that search and the keys it shifted. The rows sum to the
+//! totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -28,13 +32,15 @@ fn run(input) {
     let comparisons = 0;
     let shifts = 0;
     let drops = 0;
+    let steps = [];
     for i in 1..n {
         let v = a[i];
         let lo = 0;
         let hi = i;
+        let c = 0;
         while lo < hi {
             let mid = (lo + hi) / 2;
-            comparisons += 1;
+            c += 1;
             if v < a[mid] {
                 hi = mid;
             } else {
@@ -51,8 +57,17 @@ fn run(input) {
             a[lo] = v;
             drops += 1;
         }
+        comparisons += c;
+        steps.push(#{ step: i, key: v, slot: lo, comparisons: c, shifts: i - lo });
     }
-    #{ n: n, comparisons: comparisons, shifts: shifts, writes: shifts + drops, sorted: a }
+    #{
+        n: n,
+        comparisons: comparisons,
+        shifts: shifts,
+        writes: shifts + drops,
+        sorted: a,
+        steps: steps,
+    }
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;

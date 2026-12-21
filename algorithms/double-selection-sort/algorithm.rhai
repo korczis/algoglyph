@@ -7,6 +7,10 @@
 //! Each key of a pass is compared with the minimum so far and, when it is not smaller, with the
 //! maximum so far: between ⌊n²/4⌋ comparisons (reversed input) and 2⌊n²/4⌋ (sorted). A pass makes
 //! at most two exchanges, two array writes each. Long exchanges make the sort unstable.
+//!
+//! Each row of `steps` is one pass over the middle `lo` to `hi`: the index of the minimum it found
+//! (the leftmost of tied ones) and of the maximum (the rightmost), its comparisons and its
+//! exchanges. The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -27,28 +31,33 @@ fn run(input) {
     let comparisons = 0;
     let exchanges = 0;
     let passes = 0;
+    let steps = [];
     let lo = 0;
     let hi = n - 1;
     while lo < hi {
         passes += 1;
         let mn = lo;
         let mx = lo;
+        let c = 0;
+        let x = 0;
         for j in (lo + 1)..(hi + 1) {
-            comparisons += 1;
+            c += 1;
             if a[j] < a[mn] {
                 mn = j;
             } else {
-                comparisons += 1;
+                c += 1;
                 if !(a[j] < a[mx]) {
                     mx = j;
                 }
             }
         }
+        let found_min = mn;
+        let found_max = mx;
         if mn != lo {
             let t = a[lo];
             a[lo] = a[mn];
             a[mn] = t;
-            exchanges += 1;
+            x += 1;
         }
         if mx == lo {
             mx = mn;
@@ -57,8 +66,11 @@ fn run(input) {
             let t = a[hi];
             a[hi] = a[mx];
             a[mx] = t;
-            exchanges += 1;
+            x += 1;
         }
+        comparisons += c;
+        exchanges += x;
+        steps.push(#{ step: passes, lo: lo, hi: hi, min: found_min, max: found_max, comparisons: c, exchanges: x });
         lo += 1;
         hi -= 1;
     }
@@ -69,6 +81,7 @@ fn run(input) {
         exchanges: exchanges,
         writes: 2 * exchanges,
         sorted: a,
+        steps: steps,
     }
 }
 

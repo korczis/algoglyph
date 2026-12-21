@@ -1,0 +1,239 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "shaker-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "shaker-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "shaker-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "shaker-exchanges-are-inversions",
+        "shaker-writes-are-two-per-exchange",
+        "shaker-comparisons-within-all-pairs",
+        "shaker-passes-replay",
+        "shaker-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "shaker-sweeps"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of cocktail shaker sort, forward and backward passes over a shrinking window, returns an ascending permutation of its input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its sweep, comparison, exchange and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "ShakerSort",
+          "title": "Cocktail shaker sort, the reference cases stated to Lean",
+          "statement": "shakerSort [{keys}] = [{sorted}]",
+          "proof": "by apply shakerSort_eq <;> decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[j + 1] = t;",
+          "replace": "a[j + 1] = a[j];"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Sweep",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Watch both ends of the band move to the last exchange of their pass, so a turtle travels left in a single backward pass.",
+        "Read the Array writes as twice the inversions, exactly as in bubble sort; only the comparisons change.",
+        "Count n − 1 comparisons on Already sorted and n(n − 1)/2 on Reversed."
+      ],
+      "misconceptions": [
+        "Shaking in both directions saves exchanges; each exchange still removes one inversion, and only comparisons are saved."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-turtle",
+          "prompt": "Before you run it, predict how many sweeps carry the 1 at the far end to the front, and how many a plain bubble sort would need. Then run it and read the backward sweep in the trace.",
+          "input": {
+            "keys": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              1
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[j + 1] = t;",
+              "replace": "a[j + 1] = a[j];"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "shrink-by-one",
+          "prompt": "Make the forward sweep shrink the window by one place instead of to its last exchange. The output is still sorted; run it and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              2,
+              1,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "mutations": [
+            {
+              "find": "hi = last;",
+              "replace": "hi -= 1;"
+            }
+          ],
+          "violates": [
+            "shaker-comparisons-within-all-pairs",
+            "shaker-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken variant with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[j + 1] = t;",
+              "replace": "a[j + 1] = a[j];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n²/2 compares worst case"
+  },
+  "declarations_digest": "sha256:71e7d03fc701b6bc4f246c8779be229b0ec2c3ce3f42e0ea50d87b029b92ce94",
+  "sources": {
+    "entry": "sha256:d635d0a9fbf724a36d63b97b38d6bd1da370c7a927b644ca5636a96e1a51bdad",
+    "rhai": "sha256:198f91a84895a52a4635acff80243d23f2acef218b8585b5a8f4e29ed3c7b0dd",
+    "cases": "sha256:825ba62b71c9d0fa7bfcc5fd63b0f92a43b940704a432c1fbbaf64359dccd20a",
+    "readme": "sha256:d635d0a9fbf724a36d63b97b38d6bd1da370c7a927b644ca5636a96e1a51bdad",
+    "lean": "sha256:a360920a7c70e07aefde6262f1d3777d83d2804cf66c0fe6ba9dae1e57873788"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:b54d8b74da8da533ec5747b40ec14294d043cbe605b9025a1ccd463e3d95dc26"
+    }
+  },
+  "registry": {
+    "validators": [
+      "shaker-keys-are-integers-256"
+    ],
+    "oracle": "shaker-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "shaker-exchanges-are-inversions",
+      "shaker-writes-are-two-per-exchange",
+      "shaker-comparisons-within-all-pairs",
+      "shaker-passes-replay",
+      "shaker-rows-consistent"
+    ],
+    "adapter": "shaker-sweeps"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/shaker-sort/algorithm.lean",
+      "digest": "sha256:a360920a7c70e07aefde6262f1d3777d83d2804cf66c0fe6ba9dae1e57873788",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:71e7d03fc701b6bc4f246c8779be229b0ec2c3ce3f42e0ea50d87b029b92ce94"
+    }
+  ],
+  "digest": "sha256:35e97d64901dbadb2724158f6b2bce6f0f814ddd6ec905284811acfd02016e8d"
+}
