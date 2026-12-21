@@ -23,5 +23,68 @@ tests = true
 benches = false
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+params = []
+
+[[flow.inputs]]
+id = "a"
+label = "A"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "b"
+label = "B"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["additions", "levels", "multiplications", "n", "schoolbook"]
+
+[[flow.outputs]]
+id = "product"
+label = "Product"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.karatsuba"
+tool = "algoglyph_karatsuba"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/karatsuba/algorithm.rhai"
+digest = "sha256:2acf9ea79c2e5795c01ea5800619bfd98183286876ec11b73441ea4e49f65891"
+contract_digest = "sha256:3b098a6e7186531491247549e3a4bcbc886a412712b0f29eb724891a797434c3"
+check = true
+
+[[capability.params]]
+default = [5, 2, 9, 5, 6, 2, 2, 4]
+help = "coefficients of the first factor, lowest power first, each within ±1,000,000"
+label = "A"
+max_items = 256
+path = "a"
+type = "json"
+
+[[capability.params]]
+default = [3, 5, 7, 7, 6, 9, 3, 7]
+help = "coefficients of the second factor, lowest power first, each within ±1,000,000"
+label = "B"
+max_items = 256
+path = "b"
+type = "json"
+
+[[capability.views]]
+keys = ["additions", "integer", "levels", "multiplications", "n", "schoolbook"]
+kind = "readouts"
+
+[[capability.views]]
+key = "product"
+kind = "chart"

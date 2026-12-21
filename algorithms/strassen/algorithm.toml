@@ -24,4 +24,38 @@ benches = false
 
 [flow]
 block = false
-reason = "no capability computes it"
+reason = "the request field a (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.strassen"
+tool = "algoglyph_strassen"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/strassen/algorithm.rhai"
+digest = "sha256:e232b8f9b19330ea43d71f708aa892a8d5eee959770f80664c322f8e6fd494c5"
+contract_digest = "sha256:6c68fbf0f5dc19e1a98d183711c1ba8f14e75411c493396a8bd20d7b2d797340"
+check = true
+
+[[capability.params]]
+default = [[1, -4, 8, 0], [3, -4, -5, -2], [-3, 2, 4, 5], [2, 9, -3, 5]]
+help = "a square matrix as its rows, its side a power of two; every entry within ±1,000,000"
+label = "A"
+max_items = 32
+path = "a"
+type = "json"
+
+[[capability.params]]
+default = [[7, -6, 3, -7], [-6, -5, -7, -6], [-7, -6, -1, -1], [1, 0, 8, -3]]
+help = "a square matrix of the same side as its rows; every entry within ±1,000,000"
+label = "B"
+max_items = 32
+path = "b"
+type = "json"
+
+[[capability.views]]
+keys = ["additions", "levels", "multiplications", "n", "triple_loop"]
+kind = "readouts"
+
+[[capability.views]]
+key = "c"
+kind = "grid"

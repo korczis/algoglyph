@@ -23,5 +23,83 @@ tests = true
 benches = false
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["bit_relation_held", "chi_square", "serial_correlation"]
+
+[[flow.outputs]]
+id = "table"
+label = "Table"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "values"
+label = "Values"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "count"
+label = "Count"
+kind = "range"
+min = 2
+max = 65536
+step = 1
+value = 4096
+
+[[flow.params]]
+key = "seed"
+label = "Seed"
+kind = "range"
+min = 0
+max = 2147483647
+step = 1
+value = 4242
+
+[capability]
+id = "algoglyph.additive-congruential"
+tool = "algoglyph_additive-congruential"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/additive-congruential/algorithm.rhai"
+digest = "sha256:17e2123c084a3450ea59f576845deed11b999ac5e867f43cf7787b5f54fe1938"
+contract_digest = "sha256:6f0ef03282f38a3898b3aa6dd126dad73efe8a1aa01a98df4f6ca1b7aed8681b"
+check = true
+
+[[capability.params]]
+default = 4096
+help = "numbers drawn"
+label = "Count"
+max = 65536
+min = 2
+path = "count"
+type = "integer"
+
+[[capability.params]]
+default = 4242
+help = "seeds the 55-word table"
+label = "Seed"
+max = 2147483647
+min = 0
+path = "seed"
+type = "integer"
+
+[[capability.views]]
+keys = ["bit_relation_held", "chi_square", "serial_correlation"]
+kind = "readouts"
+
+[[capability.views]]
+key = "table"
+kind = "chart"
+
+[[capability.views]]
+key = "values"
+kind = "chart"
