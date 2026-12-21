@@ -11,6 +11,7 @@ tags:
   - compression
   - prefix codes
   - greedy
+interaction: "The Input select sets the frequencies (Zipf-like, random or Fibonacci) and the Symbols slider the size of the alphabet; the run plays each leaf entering the queue, then every merge of the two lightest trees."
 complexity: n lg n for n symbols with a binary heap
 relations:
   - { type: uses, target: binary-heap, reason: "The queue of trees ordered by weight is a binary heap." }
