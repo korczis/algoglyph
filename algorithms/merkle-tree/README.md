@@ -13,6 +13,7 @@ tags:
 motivation: Link analysis in investigations and due diligence leans on it.
 related:
   - hash-avalanche
+interaction: "The sliders set the tree's depth and how many blocks differ; the Tampering select edits one log entry, rewrites the chain after it, or leaves the log alone."
 complexity: O(d log n) digests to find d differing blocks of n; O(n) to audit a chain of n links
 schema: algoglyph.entry/v2
 pedagogy:
