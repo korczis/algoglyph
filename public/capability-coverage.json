@@ -465,7 +465,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 8,
+     "n": 9,
      "d": 1,
      "evidence": [
       "test/controls-bellman-ford.test.ts",
@@ -501,7 +501,7 @@
     },
     "mcp": {
      "ok": true,
-     "n": 2,
+     "n": 3,
      "d": 1,
      "evidence": [
       "public/capabilities.json"
@@ -525,7 +525,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 9490,
+     "n": 9639,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -699,7 +699,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 15,
+     "n": 16,
      "d": 1,
      "evidence": [
       "test/contract-audit.test.ts",
@@ -1313,7 +1313,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 33,
+     "n": 35,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -1700,7 +1700,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/dag-shortest-paths-readouts.test.ts",
@@ -1734,7 +1734,7 @@
     },
     "mcp": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
       "public/capabilities.json"
@@ -1758,7 +1758,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 8004,
+     "n": 8200,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -3420,7 +3420,7 @@
     },
     "mcp": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
       "public/capabilities.json"
@@ -3444,7 +3444,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6914,
+     "n": 7108,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -3539,7 +3539,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 167,
+     "n": 168,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -3903,7 +3903,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 33,
+     "n": 35,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",

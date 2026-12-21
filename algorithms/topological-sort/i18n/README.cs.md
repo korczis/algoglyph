@@ -50,7 +50,7 @@ Pokud se cyklus nenašel, místa čtená od 0 nahoru dávají hledané pořadí.
 |---|---|
 | `acyclic` | ano, nebo ne |
 | `backward` | celé číslo |
-| `cycle` | [undefined] |
+| `cycle` | seznam celých čísel |
 | `edges` | celé číslo |
 | `edges_examined` | celé číslo |
 | `events` | seznam záznamů (depth, event, place, vertex) |
@@ -134,11 +134,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:efcdfbad9d1f80938ab089b866ca02580202aa7c710468077c506ab70460c2aa` |
+| Kontrakt | verze 1, `sha256:63aa96ed1d7338580a56da2a5a83f001b06e057af29017a472a075a3961e0aec` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/topological-sort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:3587a1d2f2887288366fb3ed91fb6780c0e52527a1731763f5c99d94767277ab` |
+| Balíček | `sha256:cd6e757d919049c6c8c3f27cec9e7115de755223ce1d46294e73d261b232c7cb` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |
