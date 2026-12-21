@@ -4,15 +4,16 @@
 //! pair at or above the threshold a match, and let each match unite the clusters of its two
 //! records.
 //!
-//! `pairs` lists the two records of each candidate and `similarity` how alike they are, in the same
-//! order; equally similar pairs are taken in the order they are listed. The clusters are kept by weighted quick-union with path compression:
-//! the smaller cluster joins the larger, and on a tie the second record's joins the first's. `comp`
-//! names each record's cluster by the record at its root, `resolved` counts the clusters, `matches`
-//! the pairs at or above the threshold, and `merges` lists the matches that united two clusters, by
-//! their place in `pairs`, in the order they were taken; any other match lay inside one cluster
-//! already. `entities` says which entity each record truly belongs to. Of the record pairs,
-//! `together` were placed in one cluster, `alike` truly share an entity and `both` do both:
-//! `precision` is both / together and `recall` both / alike, each 1 when it would divide by zero.
+//! `pairs` lists the two records of each candidate and `similarity` how alike they are, in the
+//! same order; equally similar pairs are taken in the order they are listed. The clusters are kept
+//! by weighted quick-union with path compression: the smaller cluster joins the larger, and on a
+//! tie the second record's joins the first's. `comp` names each record's cluster by the record at
+//! its root, `resolved` counts the clusters, `matches` the pairs at or above the threshold, and
+//! `merges` lists the matches that united two clusters, by their place in `pairs`, in the order
+//! they were taken; any other match lay inside one cluster already. `entities` says which entity
+//! each record truly belongs to. Of the record pairs, `together` were placed in one cluster,
+//! `alike` truly share an entity and `both` do both: `precision` is both / together and `recall`
+//! both / alike, each 1 when it would divide by zero.
 
 fn example() {
     // the plate's 14 noisy records at its default seed and threshold
@@ -51,9 +52,10 @@ fn meta() {
     }
 }
 
-// Whether pair i is taken before pair j: the more similar first, then the earlier listed.
-fn before(similarity, i, j) {
-    similarity[i] > similarity[j] || (similarity[i] == similarity[j] && i < j)
+// Whether pair i of similarity x is taken before pair j of similarity y: the more similar first,
+// then the earlier listed. (Given the two numbers, as a list argument is copied at each call.)
+fn before(x, i, y, j) {
+    x > y || (x == y && i < j)
 }
 
 fn run(input) {
@@ -79,9 +81,9 @@ fn run(input) {
     }
     let order = [];
     for i in 0..pairs.len() {
-        order.push(i);
+        order.push([similarity[i], i]);
     }
-    order.sort(|i, j| if i == j { 0 } else if before(similarity, i, j) { -1 } else { 1 });
+    order.sort(|p, q| if p[1] == q[1] { 0 } else if before(p[0], p[1], q[0], q[1]) { -1 } else { 1 });
 
     let parent = [];
     let size = [];
@@ -92,7 +94,8 @@ fn run(input) {
     let scans = 0;
     let matches = 0;
     let merges = [];
-    for i in order {
+    for taken in order {
+        let i = taken[1];
         scans += 1;
         if similarity[i] < th {
             continue;
@@ -256,7 +259,7 @@ fn check(input, output) {
         if i < 0 || i >= pairs.len() || similarity[i] < input.threshold {
             return false;
         }
-        if k > 0 && !before(similarity, merges[k - 1], i) {
+        if k > 0 && !before(similarity[merges[k - 1]], merges[k - 1], similarity[i], i) {
             return false;
         }
         merging[i] = true;
@@ -277,7 +280,7 @@ fn check(input, output) {
                 u = v;
                 v = w;
             }
-            if !before(similarity, forest.via[u], i) {
+            if !before(similarity[forest.via[u]], forest.via[u], similarity[i], i) {
                 return false;
             }
             u = forest.from[u];
