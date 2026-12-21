@@ -9,7 +9,7 @@ id: algoglyph.binary-insertion-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys by insertion, finding each key''s place in the sorted prefix by binary search: the search stops after the last key not greater than it, the larger keys move one place right, and the key drops into the gap.'
+summary: "Sort a list of integer keys by insertion, finding each key's place in the sorted prefix by binary search: the search stops after the last key not greater than it, the larger keys move one place right, and the key drops into the gap."
 title: Binary insertion sort
 views:
 - readouts

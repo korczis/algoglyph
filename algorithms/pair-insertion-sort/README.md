@@ -9,7 +9,7 @@ id: algoglyph.pair-insertion-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys by inserting them two at a time, as Java''s dual-pivot quicksort does on small ranges: order the pair, move the larger key into place shifting the sorted keys two positions right, then continue from there with the smaller key shifting by one, so the keys both pass move once. An odd last key is inserted alone.'
+summary: "Sort a list of integer keys by inserting them two at a time, as Java's dual-pivot quicksort does on small ranges: order the pair, move the larger key into place shifting the sorted keys two positions right, then continue from there with the smaller key shifting by one, so the keys both pass move once. An odd last key is inserted alone."
 title: Pair insertion sort
 views:
 - readouts

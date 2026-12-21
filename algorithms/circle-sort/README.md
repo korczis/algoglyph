@@ -9,7 +9,7 @@ id: algoglyph.circle-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys by sweeps: compare-exchange the first key with the last, the second with the second last and so on round the circle (an odd middle key against its right neighbour), then sweep both halves the same way, recursively; repeat whole sweeps until one exchanges nothing.'
+summary: "Sort a list of integer keys by sweeps: compare-exchange the first key with the last, the second with the second last and so on round the circle (an odd middle key against its right neighbour), then sweep both halves the same way, recursively; repeat whole sweeps until one exchanges nothing."
 title: Circle sort
 views:
 - readouts

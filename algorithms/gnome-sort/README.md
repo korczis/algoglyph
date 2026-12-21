@@ -9,7 +9,7 @@ id: algoglyph.gnome-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys with a single position that steps forward while its two neighbours are in order and, after exchanging a pair out of order, steps back: insertion sort by adjacent exchanges, without a nested loop.'
+summary: "Sort a list of integer keys with a single position that steps forward while its two neighbours are in order and, after exchanging a pair out of order, steps back: insertion sort by adjacent exchanges, without a nested loop."
 title: Gnome sort
 views:
 - readouts

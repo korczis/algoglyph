@@ -9,7 +9,7 @@ id: algoglyph.two-way-insertion-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys into an output area of 2n + 1 cells that starts with the first key in its middle: a binary search after the equal keys finds each new key''s place in the sorted block, and the block opens there by shifting whichever side of the place is shorter, so it grows in both directions. The block is copied back at the end.'
+summary: "Sort a list of integer keys into an output area of 2n + 1 cells that starts with the first key in its middle: a binary search after the equal keys finds each new key's place in the sorted block, and the block opens there by shifting whichever side of the place is shorter, so it grows in both directions. The block is copied back at the end."
 title: Two-way insertion sort
 views:
 - readouts

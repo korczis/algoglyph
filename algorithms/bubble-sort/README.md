@@ -9,7 +9,7 @@ id: algoglyph.bubble-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys by passes over the unsorted prefix, exchanging every adjacent pair out of order: each pass carries the largest key of the prefix to its end, the prefix shrinks by one, and the sort stops after a pass without an exchange.'
+summary: "Sort a list of integer keys by passes over the unsorted prefix, exchanging every adjacent pair out of order: each pass carries the largest key of the prefix to its end, the prefix shrinks by one, and the sort stops after a pass without an exchange."
 title: Bubble sort
 views:
 - readouts

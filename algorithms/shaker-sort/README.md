@@ -9,7 +9,7 @@ id: algoglyph.shaker-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys by bubble passes in alternating directions: a forward pass carries the largest key of the window to its right end, a backward pass the smallest to its left end, and each end of the window moves to the last exchange the pass made, past the keys already in order.'
+summary: "Sort a list of integer keys by bubble passes in alternating directions: a forward pass carries the largest key of the window to its right end, a backward pass the smallest to its left end, and each end of the window moves to the last exchange the pass made, past the keys already in order."
 title: Cocktail shaker sort
 views:
 - readouts

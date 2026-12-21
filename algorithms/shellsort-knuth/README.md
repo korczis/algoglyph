@@ -9,7 +9,7 @@ id: algoglyph.shellsort-knuth
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys by insertion sorts over keys h apart, for the decreasing increments 1, 4, 13, 40, 121, … (h = 3h + 1, Knuth''s sequence) below n: each pass leaves the keys h apart in order, and the last, with h = 1, is a straight insertion sort over keys already nearly in place.'
+summary: "Sort a list of integer keys by insertion sorts over keys h apart, for the decreasing increments 1, 4, 13, 40, 121, … (h = 3h + 1, Knuth's sequence) below n: each pass leaves the keys h apart in order, and the last, with h = 1, is a straight insertion sort over keys already nearly in place."
 title: Shellsort, 3h + 1 increments
 views:
 - readouts

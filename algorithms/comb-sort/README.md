@@ -9,7 +9,7 @@ id: algoglyph.comb-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys by bubble passes over keys a gap apart: the gap starts at n and shrinks to ⌊10g/13⌋ (the shrink factor 1.3) before every pass, and once it is 1 the passes go on until one exchanges nothing.'
+summary: "Sort a list of integer keys by bubble passes over keys a gap apart: the gap starts at n and shrinks to ⌊10g/13⌋ (the shrink factor 1.3) before every pass, and once it is 1 the passes go on until one exchanges nothing."
 title: Comb sort
 views:
 - readouts

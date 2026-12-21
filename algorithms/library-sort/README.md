@@ -9,7 +9,7 @@ id: algoglyph.library-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys by insertion into a shelf with gaps, like books on a library shelf that leaves space: a binary search over the occupied cells finds each key''s place after the equal keys, and an insertion only shifts keys up to the nearest gap. After 1, 2, 4, … keys the shelf is rebalanced, the keys spread out with a gap after each.'
+summary: "Sort a list of integer keys by insertion into a shelf with gaps, like books on a library shelf that leaves space: a binary search over the occupied cells finds each key's place after the equal keys, and an insertion only shifts keys up to the nearest gap. After 1, 2, 4, … keys the shelf is rebalanced, the keys spread out with a gap after each."
 title: Library sort
 views:
 - readouts

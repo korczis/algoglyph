@@ -9,7 +9,7 @@ id: algoglyph.cycle-sort
 params:
 - keys
 source: algorithm.rhai
-summary: 'Sort a list of integer keys with the fewest array writes: for each start position count the keys after it that are smaller than the key held there, which is that key''s final place (moved past equal keys already placed); write it there, pick up the key it displaces and follow the cycle until it closes at the start.'
+summary: "Sort a list of integer keys with the fewest array writes: for each start position count the keys after it that are smaller than the key held there, which is that key's final place (moved past equal keys already placed); write it there, pick up the key it displaces and follow the cycle until it closes at the start."
 title: Cycle sort
 views:
 - readouts
