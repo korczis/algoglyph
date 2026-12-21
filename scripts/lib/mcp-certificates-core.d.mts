@@ -40,6 +40,12 @@ export function certifyDominatorTree(req: any, answer: any): Verdict;
 /** The documented depth-first search from the root, each vertex's edges in input order. */
 export function predictDominatorSearch(req: Flowgraph): { order: number[]; number: number[]; parent: number[]; examined: number };
 export function randomFlowgraph(seed: number): Flowgraph;
+export interface LabelledGraph { vertices: number; source: number; edges: [number, number, number][] }
+/** One-sided, local: the paths by labels each vertex's incoming edges bring, on an acyclic answer; a named cycle made of reached edges. */
+export function certifyPathLabels(req: LabelledGraph, a: unknown): { ok: boolean; reasons: string[] };
+/** The documented search from the source: the reverse finishing order, or the first cycle met, and the edges examined. */
+export function predictPathSearch(req: LabelledGraph): { order: number[]; cycle: number[]; examined: number };
+export function randomLabelledGraph(seed: number): LabelledGraph;
 export function certifyGcd(req: any, answer: any): Verdict & { bezout?: [bigint, bigint] };
 export function lame(req: { a: number; b: number }, answer: { divisions: number }): boolean;
 export function randomPair(seed: number): { a: number; b: number };

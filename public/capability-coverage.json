@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 80,
+     "n": 82,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 86,
+     "n": 89,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1542,6 +1542,85 @@
    }
   },
   {
+   "id": "algoglyph.dag-path-labels",
+   "kind": "capability",
+   "title": "Paths of a DAG, counted by the labels they pass",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/cargo-derived.test.ts",
+      "crates/algoglyph-kernels/src/path_labels.rs",
+      "algorithms/dag-path-labels/tests/dag-path-labels-contract.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/dag-path-labels/README.md",
+      "algorithms/dag-path-labels/i18n/README.cs.md",
+      "algorithms/dag-path-labels/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dag-path-labels/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dag-path-labels/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 17298,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.depth-first-search",
    "kind": "capability",
    "title": "Depth-first search",
@@ -1716,12 +1795,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
       "README.md",
-      "algorithms/dominator-tree/README.md",
-      "algorithms/dominator-tree/i18n/README.cs.md"
+      "algorithms/dag-path-labels/README.md",
+      "algorithms/dominator-tree/README.md"
      ]
     },
     "route": {
@@ -4024,12 +4103,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 10,
+     "n": 11,
      "d": 1,
      "evidence": [
       "README.md",
       "algorithms/action-plan/README.md",
-      "algorithms/depth-first-search/README.md"
+      "algorithms/dag-path-labels/README.md"
      ]
     },
     "route": {
@@ -4167,7 +4246,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 171,
+     "n": 173,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -4177,7 +4256,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 56,
+     "n": 58,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4250,7 +4329,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 29,
+     "n": 31,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4323,7 +4402,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 60,
+     "n": 64,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4386,7 +4465,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 624,
+     "n": 629,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4396,7 +4475,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 149,
+     "n": 153,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4683,12 +4762,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 38,
+     "n": 39,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
-      "test/catalogue-new.test.ts",
-      "test/claims.test.ts"
+      "test/cargo-derived.test.ts",
+      "test/catalogue-new.test.ts"
      ]
     },
     "docs": {
@@ -4920,7 +4999,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 198,
+     "n": 200,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4930,7 +5009,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 74,
+     "n": 79,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4993,7 +5072,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 334,
+     "n": 336,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -5003,7 +5082,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 100,
+     "n": 105,
      "d": 1,
      "evidence": [
       "README.md",
@@ -8001,6 +8080,54 @@
       "algorithms/cycle-sort/algorithm.rhai"
      ],
      "note": "algoglyph.cycle-sort"
+    }
+   }
+  },
+  {
+   "id": "algorithms/dag-path-labels",
+   "kind": "algorithm",
+   "title": "Paths of a DAG, counted by the labels they pass",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dag-path-labels/algorithm.rhai"
+     ],
+     "note": "algoglyph.dag-path-labels"
     }
    }
   },
@@ -12290,15 +12417,15 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 86,
-  "docs": 86,
-  "route": 86,
-  "ui": 86,
-  "mcp": 86,
-  "api": 86,
-  "landing": 86,
-  "perf": 86,
-  "mcp-tool": 121
+  "tests": 87,
+  "docs": 87,
+  "route": 87,
+  "ui": 87,
+  "mcp": 87,
+  "api": 87,
+  "landing": 87,
+  "perf": 87,
+  "mcp-tool": 122
  },
  "ceilings": {
   "tests": {

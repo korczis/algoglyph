@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 50,
+      "total": 51,
       "dimensions": {
         "catalogue": {
-          "real": 50,
+          "real": 51,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 50,
+          "real": 51,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 13,
+          "real": 14,
           "partial": 37,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 13,
+          "real": 14,
           "partial": 0,
           "missing": 37,
           "n/a": 0
         },
         "lean": {
-          "real": 34,
+          "real": 35,
           "partial": 2,
           "missing": 14,
           "n/a": 0
         },
         "tests": {
-          "real": 13,
+          "real": 14,
           "partial": 37,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 13,
+          "real": 14,
           "partial": 36,
           "missing": 1,
           "n/a": 0
         },
         "doc-en": {
-          "real": 50,
+          "real": 51,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 13,
+          "real": 14,
           "partial": 0,
           "missing": 37,
           "n/a": 0
         },
         "trace": {
-          "real": 13,
+          "real": 14,
           "partial": 0,
           "missing": 37,
           "n/a": 0
         },
         "visualization": {
           "real": 1,
-          "partial": 49,
+          "partial": 50,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 50,
+          "real": 51,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 50,
+          "real": 51,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 50,
+          "real": 51,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -1687,6 +1687,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.cycle-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "dag-path-labels",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "graphs/digraphs",
+      "path": "algorithms/dag-path-labels",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/dag-path-labels/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.dag-path-labels (ADR 0015)"
         }
       }
     },

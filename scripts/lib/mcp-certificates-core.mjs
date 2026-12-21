@@ -239,6 +239,74 @@ export function randomFlowgraph(seed) {
   return { vertices: n, root: perm[0], edges: shuffle(edges, r) };
 }
 
+// ---------------------------------------------------------------- paths by labels ------------
+
+/**
+ * One-sided, local: on an acyclic answer `order` starts at the source, lists distinct vertices and
+ * every edge out of a listed vertex points forward to a listed one; each vertex's list is what its
+ * incoming edges bring (the source also its empty path), in exact BigInt arithmetic capped at
+ * 2^53 − 1, which on an acyclic graph has one solution; unlisted vertices have nothing. A cycle
+ * answer must be edges of the graph, reached from the source.
+ */
+export function certifyPathLabels(req, a) {
+  const CAP = BigInt(Number.MAX_SAFE_INTEGER), n = req.vertices, reasons = [];
+  if (!Array.isArray(a.paths) || a.paths.length !== n) return { ok: false, reasons: [`paths holds ${a.paths?.length} lists, the graph ${n} vertices`] };
+  if (!a.acyclic) {
+    const c = a.cycle ?? [];
+    if (!c.length) return { ok: false, reasons: ['acyclic is false and no cycle is named'] };
+    c.forEach((v, i) => { if (!req.edges.some(([x, y]) => x === v && y === c[(i + 1) % c.length])) reasons.push(`no edge leads from ${v} to ${c[(i + 1) % c.length]}`); });
+    const seen = new Array(n).fill(false); seen[req.source] = true;
+    for (const todo = [req.source]; todo.length;) { const u = todo.pop(); for (const [x, y] of req.edges) if (x === u && !seen[y]) { seen[y] = true; todo.push(y); } }
+    if (!seen[c[0]]) reasons.push(`the cycle starts at ${c[0]}, which the source does not reach`);
+    return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+  }
+  const pos = new Array(n).fill(-1);
+  (a.order ?? []).forEach((v, i) => { if (pos[v] !== -1) reasons.push(`order lists ${v} twice`); pos[v] = i; });
+  if (a.order?.[0] !== req.source) reasons.push(`order starts at ${a.order?.[0]}, not at the source ${req.source}`);
+  const want = Array.from({ length: n }, () => new Map());
+  want[req.source].set(0, 1n);
+  for (const [u, v, l] of req.edges) {
+    if (pos[u] < 0) continue;
+    if (pos[v] <= pos[u]) { reasons.push(`the edge ${u} → ${v} does not point forward in order`); continue; }
+    for (const [f, c] of a.paths[u] ?? []) { const g = f | l; const s = (want[v].get(g) ?? 0n) + BigInt(c); want[v].set(g, s > CAP ? CAP : s); }
+  }
+  for (let v = 0; v < n; v++) {
+    const got = JSON.stringify(a.paths[v]);
+    const exp = pos[v] < 0 ? '[]' : JSON.stringify([...want[v]].sort((x, y) => x[0] - y[0]).map(([f, c]) => [f, Number(c)]));
+    if (got !== exp) reasons.push(`paths[${v}] is ${got}; its incoming edges bring ${exp}`);
+  }
+  return { ok: !reasons.length, reasons: [...new Set(reasons)].slice(0, 5) };
+}
+
+/** The documented search: from the source, each vertex's edges in input order; reverse finishing order, or the first cycle. */
+export function predictPathSearch(req) {
+  const n = req.vertices, out = Array.from({ length: n }, () => []);
+  for (const [u, v] of req.edges) out[u].push(v);
+  const state = new Array(n).fill(0), finished = [], next = new Array(n).fill(0);
+  let examined = 0, cycle = [];
+  state[req.source] = 1;
+  for (const path = [req.source]; path.length && !cycle.length;) {
+    const u = path.at(-1);
+    if (next[u] === out[u].length) { path.pop(); state[u] = 2; finished.push(u); continue; }
+    const w = out[u][next[u]++];
+    examined++;
+    if (state[w] === 0) { state[w] = 1; path.push(w); } else if (state[w] === 1) cycle = path.slice(path.indexOf(w));
+  }
+  return { order: cycle.length ? [] : finished.reverse(), cycle, examined };
+}
+
+/** Labelled graphs from a source: forward edges over a shuffled order (acyclic), one in eight with a back edge. */
+export function randomLabelledGraph(seed) {
+  const r = rng(seed), n = 1 + Math.floor(r() * 30), perm = shuffle([...Array(n).keys()], r), edges = [];
+  const m = Math.floor(r() * n * 2.5);
+  for (let i = 0; i < m; i++) {
+    const [a, b] = [Math.floor(r() * n), Math.floor(r() * n)];
+    if (a !== b) edges.push([perm[Math.min(a, b)], perm[Math.max(a, b)], r() < 0.3 ? 1 << Math.floor(r() * 4) : 0]);
+  }
+  if (n > 1 && r() < 0.125) edges.push([perm[n - 1], perm[0], 0]);
+  return { vertices: n, source: perm[Math.floor(r() * Math.min(n, 3))], edges: shuffle(edges, r) };
+}
+
 // ---------------------------------------------------------------- Euclid's gcd ----------------
 
 /**
@@ -641,6 +709,23 @@ export const CERTIFIED = {
       }
       const deep = a.idom.findIndex((d) => d >= 0 && d !== req.root);
       if (deep >= 0) m['skip a level'] = { ...a, idom: a.idom.map((d, v) => (v === deep ? a.idom[d] : d)) };
+      return m;
+    },
+  },
+  'algoglyph_dag-path-labels': {
+    gen: randomLabelledGraph,
+    certify: certifyPathLabels,
+    predict: (req, a) => { const p = predictPathSearch(req); return `${p.order}` === `${a.order}` && `${p.cycle}` === `${a.cycle}` && p.examined === a.edges_examined; },
+    mutants: (a, req) => {
+      const m = a.acyclic ? { 'one more path at the source': { ...a, paths: a.paths.map((l, v) => (v === req.source ? [[l[0][0], l[0][1] + 1], ...l.slice(1)] : l)) } } : {};
+      const v = a.paths.findIndex((l, w) => w !== req.source && l.length);
+      if (v >= 0) {
+        m['a vertex dropped'] = { ...a, paths: a.paths.map((l, w) => (w === v ? [] : l)) };
+        m['a path doubled'] = { ...a, paths: a.paths.map((l, w) => (w === v ? l.map(([f, c]) => [f, 2 * c]) : l)) };
+      }
+      const flagged = a.paths.findIndex((l) => l.some(([f]) => f > 0));
+      if (flagged >= 0) m['a flag forgotten'] = { ...a, paths: a.paths.map((l, w) => (w === flagged ? [[0, l.reduce((t, [, c]) => t + c, 0)]] : l)) };
+      if (!a.acyclic) m['the cycle reversed'] = { ...a, cycle: a.cycle.length > 2 ? [...a.cycle].reverse() : [...a.cycle, -1] };
       return m;
     },
   },

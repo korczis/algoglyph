@@ -188,7 +188,7 @@ jobs:
       # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
       # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the
       # official MCP SDK, a client that is not ours, runs the reference map through the server.
-      # kernel-alone.sh holds what another crate takes alone: the One Euro filter, the geofence margin (geo), the dominator tree (dominators), the radio DSP
+      # kernel-alone.sh holds what another crate takes alone: the One Euro filter, the geofence margin (geo), the dominator tree (dominators), the paths by labels (path-labels), the radio DSP
       # (dsp) and its streaming ABI (dsp-abi), each with nothing else in it.
       - name: Rust kernels (native tests, wasm32 build; the .wasm is never committed), the runtime and the CLI
         run: |
@@ -290,6 +290,20 @@ jobs:
           name: sourcemaps
           path: coverage/maps
           if-no-files-found: error
+      # The files only the Rust CLI writes (the capability manifest, every package README's
+      # derived region) cannot be regenerated on a machine that cannot afford a cargo build. When
+      # this job fails, it writes them here and uploads the change as one patch:
+      # `node scripts/cargo-derived.mjs fetch <run id>` applies it.
+      - name: On failure, the files only cargo writes, as a patch (scripts/cargo-derived.mjs)
+        if: failure()
+        run: node scripts/cargo-derived.mjs write cargo-derived.patch
+      - name: Upload the cargo-derived patch
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cargo-derived
+          path: cargo-derived.patch
+          if-no-files-found: ignore
 
   # The browser gate judges the site validate built, as its own job so a hosted runner can run it
   # in parts side by side (scripts/audit-ui.mjs --shard): the whole gate took a hosted runner

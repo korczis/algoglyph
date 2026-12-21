@@ -512,6 +512,11 @@
       ]
     },
     {
+      "id": "dag-path-labels",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "depth-first-search",
       "state": "migrating",
       "blockers": [
