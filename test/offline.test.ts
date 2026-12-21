@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
-  CACHE_PREFIX, cacheName, FALLBACK, LAZY, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline, respond,
-  staleCaches, strategy, SW_FILE, type CacheLike, type Offline, type StorageLike,
+  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, LAZY, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline,
+  reloadOnStaleChunk, respond, SKIP_WAITING, STALE_CHUNK_GUARD_MS, STALE_CHUNK_KEY, staleCaches, strategy, SW_FILE,
+  type CacheLike, type Container, type Offline, type Registration, type StorageLike,
 } from '../src/core/offline';
 import { DIAGRAMS_DIR } from '../scripts/lib/vite-diagrams.mjs';
 import { distFiles } from '../scripts/lib/vite-offline.mjs';
@@ -208,7 +209,7 @@ describe('the cache policy', () => {
 
 describe('registration', () => {
   it('registers sw.js at the base, scoped to it, and reports a browser without workers', async () => {
-    const register = vi.fn(async () => ({}));
+    const register = vi.fn(async () => ({ waiting: null, installing: null, update: async () => undefined }));
     const nav = { serviceWorker: { register } } as unknown as Pick<Navigator, 'serviceWorker'>;
     expect(await registerOffline(nav, './', 'https://korczis.github.io/algoglyph/#/book')).toBe(true);
     expect(register).toHaveBeenCalledWith(at(SW_FILE), { scope: SCOPE });
@@ -223,5 +224,117 @@ describe('registration', () => {
       .toBe(false);
     expect(warn).toHaveBeenCalledWith(expect.stringMatching(/insecure/));
     warn.mockRestore();
+  });
+});
+
+describe('a new build takes over at page start (issue #108)', () => {
+  const worker = (state = 'installing') => {
+    const listeners: (() => void)[] = [];
+    return {
+      state, postMessage: vi.fn(),
+      addEventListener: (_: string, fn: () => void) => { listeners.push(fn); },
+      become(next: string) { this.state = next; for (const fn of listeners) fn(); },
+    };
+  };
+
+  it('tells a waiting worker to skip waiting, after the update check this load starts', async () => {
+    const waiting = worker('installed');
+    const order: string[] = [];
+    const reg = {
+      waiting, installing: null,
+      update: async () => { order.push('update'); },
+    } as unknown as Registration;
+    waiting.postMessage.mockImplementation(() => order.push('post'));
+    await adoptUpdate(reg);
+    expect(waiting.postMessage).toHaveBeenCalledWith(SKIP_WAITING);
+    expect(order).toEqual(['update', 'post']);
+  });
+
+  it('tells an installing worker once it is installed, and a failed check changes nothing', async () => {
+    const installing = worker();
+    const reg = { waiting: null, installing, update: () => Promise.reject(new Error('offline')) };
+    await adoptUpdate(reg as unknown as Registration);
+    expect(installing.postMessage).not.toHaveBeenCalled();
+    installing.become('redundant');
+    expect(installing.postMessage).not.toHaveBeenCalled();
+    installing.become('installed');
+    expect(installing.postMessage).toHaveBeenCalledWith(SKIP_WAITING);
+  });
+
+  it('reports a registration a blocking browser resolved with nothing, without throwing', async () => {
+    const nav = { serviceWorker: { register: async () => undefined } };
+    expect(await registerOffline(nav as unknown as Pick<Navigator, 'serviceWorker'>, './', SCOPE)).toBe(true);
+  });
+
+  it('reloads a page the old worker controlled once the new worker takes over, and only then', async () => {
+    const page = (controller: unknown) => {
+      let change: (() => void) | undefined;
+      const container = {
+        controller,
+        addEventListener: vi.fn((type: string, fn: () => void) => { if (type === 'controllerchange') change = fn; }),
+      };
+      return { container: container as unknown as Container, change: () => change?.() };
+    };
+    const reload = vi.fn();
+    const old = page({});
+    await adoptUpdate({ waiting: worker('installed'), installing: null, update: async () => undefined } as unknown as Registration, old.container, reload);
+    expect(reload).not.toHaveBeenCalled();
+    old.change();
+    expect(reload).toHaveBeenCalledTimes(1);
+    // the first visit: no worker controlled the page, so the new one claiming it is no reason to reload
+    const first = page(null);
+    await adoptUpdate({ waiting: null, installing: worker(), update: async () => undefined } as unknown as Registration, first.container, reload);
+    first.change();
+    expect(reload).toHaveBeenCalledTimes(1);
+    // nothing to adopt: no listener at all
+    const idle = page({});
+    await adoptUpdate({ waiting: null, installing: null, update: async () => undefined } as unknown as Registration, idle.container, reload);
+    expect(idle.container.addEventListener).not.toHaveBeenCalled();
+  });
+
+  it('registers, then adopts the update', async () => {
+    const waiting = worker('installed');
+    const nav = { serviceWorker: { register: async () => ({ waiting, installing: null, update: async () => undefined }) } };
+    expect(await registerOffline(nav as unknown as Pick<Navigator, 'serviceWorker'>, './', SCOPE)).toBe(true);
+    expect(waiting.postMessage).toHaveBeenCalledWith(SKIP_WAITING);
+  });
+});
+
+describe('a lost chunk of an older build reloads the tab once (issue #108)', () => {
+  const tab = (store: Map<string, string> | null) => {
+    let handler: ((e: Event) => void) | undefined;
+    const reload = vi.fn();
+    const sessionStorage = store
+      ? { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } }
+      : { getItem: () => { throw new Error('denied'); }, setItem: () => undefined };
+    const win = {
+      addEventListener: (type: string, fn: (e: Event) => void) => { if (type === 'vite:preloadError') handler = fn; },
+      location: { reload }, sessionStorage,
+    } as unknown as Pick<Window, 'addEventListener' | 'location' | 'sessionStorage'>;
+    const fire = () => { const e = new Event('vite:preloadError', { cancelable: true }); handler?.(e); return e.defaultPrevented; };
+    return { win, reload, fire };
+  };
+
+  it('reloads on the first failure and lets a second one within the guard surface', () => {
+    const store = new Map<string, string>();
+    let t = 1_000_000;
+    const { win, reload, fire } = tab(store);
+    reloadOnStaleChunk(win, () => t);
+    expect(fire()).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(store.get(STALE_CHUNK_KEY)).toBe(String(t));
+    t += STALE_CHUNK_GUARD_MS - 1;
+    expect(fire()).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+    t += 1;
+    expect(fire()).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('never reloads without sessionStorage, so it cannot loop', () => {
+    const { win, reload, fire } = tab(null);
+    reloadOnStaleChunk(win, () => 5);
+    expect(() => fire()).toThrow('denied');
+    expect(reload).not.toHaveBeenCalled();
   });
 });

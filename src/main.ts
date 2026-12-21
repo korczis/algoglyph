@@ -46,6 +46,11 @@ import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from './mcp-routes/rou
 import { builtChain, chainStages, WEBMCP_DOCS } from './landing/chain';
 import { builtLabs, labHref, labsOfComparison, labsOfPlate, PARAMS as LAB_PARAMS } from './landing/labs/links';
 import type { LabsPage } from './landing/labs/mount';
+import { registerOffline, reloadOnStaleChunk } from './core/offline';
+
+// before the first lazy import: a tab of an older build whose chunk is gone reloads once into the
+// new build (src/core/offline.ts, issue #108)
+reloadOnStaleChunk();
 
 const LOG_STEPS = 1000;
 
@@ -1595,7 +1600,7 @@ Alpine.data('wingGallery', () => ({
 window.Alpine = Alpine;
 Alpine.start();
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
-if (import.meta.env.PROD) void import('./core/offline').then((m) => m.registerOffline());
+if (import.meta.env.PROD) void registerOffline();
 // WebMCP (ADR 0016): where the browser offers document.modelContext, every capability is an
 // in-page MCP tool; the module and the lab load only then, so no other visitor pays for them
 if ('modelContext' in document) void import('./webmcp').then((m) => m.register());

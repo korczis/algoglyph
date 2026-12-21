@@ -63,6 +63,11 @@
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
+//   - update (scripts/lib/audit-update.mjs, issue #108): build A, then build B on the same server;
+//     one reload of a reader's tab puts B's worker in control of every tab, its MCP route answering
+//     with B's revision and card from B's cache, the tab reloading itself once and tools/list
+//     answering 200 (a planted B that ignores the page must stay
+//     waiting); a lost lazy chunk reloads a page once and never in a loop
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.
 //
@@ -105,6 +110,7 @@ import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
+import { auditUpdate } from './lib/audit-update.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
@@ -120,10 +126,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -1693,6 +1699,11 @@ try {
         if (srv.listening) srv.close();
       }
       lap(label, 'live');
+      // update (issue #108): a returning reader's reload of a new build is answered by the new
+      // build's worker; once per run, its own contexts and server (scripts/lib/audit-update.mjs)
+      if (section('update') && first && theme === 'dark' && !desktop) {
+        await auditUpdate({ browser, serve: serveDist, dist: DIST, label, page, fail, log, width: w, height: h, theme });
+      }
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {
         await guarded(`${label} live`, () => auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop }));
