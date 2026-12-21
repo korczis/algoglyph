@@ -28,6 +28,10 @@
 //     (the old outcome and guess cleared), runs again without a guess, resets the run, restores
 //     the default scenario, and its shared link, opened again, restores the scenario and the same
 //     outcome; axe passes in the guess and the outcome states
+//   - a browse page (scripts/lib/audit-browse.mjs): on the derived shelf, the header's stats say the
+//     catalogue's counts, one lab spans the row, every card's complexity badges keep its words, a
+//     card runs under the pointer and on Run, Run all opens the running view, no sidebar title is
+//     cut and the colour scheme follows the theme; axe and overflow on both views
 //   - Home and Collection (scripts/lib/audit-home.mjs): Home is the sidebar's first link and current
 //     at #/; Collection opens #/collection, every entry without the hero, and is then current
 //   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the wing
@@ -95,6 +99,7 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
+import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
@@ -126,10 +131,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,browse,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -558,6 +563,12 @@ try {
       }
 
       lap(label, 'facets');
+      // a node's page as a reader meets it: header stats, lab, cards running on hover and on Run,
+      // the running view, the sidebar's titles and colour scheme (scripts/lib/audit-browse.mjs)
+      if (section('browse') && first) {
+        await auditBrowse({ page, context, base, label, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
+      }
+
       // the facets (catalogue/facets.yaml): each linked from the sidebar and shown on the landing
       // page, and its page at #/<id> shows exactly its live entries, audited for overflow and axe
       for (const f of (alone('facets', label) ? model.facets : [])) {
