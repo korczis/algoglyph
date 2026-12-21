@@ -60,8 +60,8 @@ tool = "algoglyph_shellsort-sedgewick"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/shellsort-sedgewick/algorithm.rhai"
-digest = "sha256:810381efa62fdba22bb5df7a5200b65b758d50e59d5539213001b86118f96041"
-contract_digest = "sha256:7189c9814839f16ec512a6fe03c9d9816b958512b1347b918bb6f638b0c93b58"
+digest = "sha256:f993388104072802fcb293557ae898230e74b65357d4c32b94fbfa4a6a7bcf55"
+contract_digest = "sha256:174c5bc35634d09adfd0743ea20d8a3827e24a1f3e786eb27b8674319b48a3dd"
 check = true
 
 [[capability.params]]
@@ -83,3 +83,8 @@ kind = "chart"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "gap", "shifts", "step", "writes"]
+key = "steps"
+kind = "table"

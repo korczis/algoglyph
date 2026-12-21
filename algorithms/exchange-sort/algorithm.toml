@@ -53,8 +53,8 @@ tool = "algoglyph_exchange-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/exchange-sort/algorithm.rhai"
-digest = "sha256:5927cd98305c50098ee05b1d972c01e030ffb34f63c5b0f7fba52c96b8210bff"
-contract_digest = "sha256:be3c1d0edc642fb51eb9ee598d7f0915007b8b2c9e56d660ba2b4e18d1fd662a"
+digest = "sha256:caf410d9d93933bb93b5c9f4a5fe2ef3a35789838b8c281639483d46bf628e75"
+contract_digest = "sha256:a98b88c7139a02e906aa75a4e1ded0bd28010b11e9c91c3c206fadd7b8004414"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "exchanges", "key", "position", "step"]
+key = "steps"
+kind = "table"

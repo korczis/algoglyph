@@ -53,8 +53,8 @@ tool = "algoglyph_cycle-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/cycle-sort/algorithm.rhai"
-digest = "sha256:b8a30e6f4eeee7877beb84eaeba631e623b50466efe8137ca3136438f655af6f"
-contract_digest = "sha256:059eea4ec4faf725aa088d3805c448873ad061b15960f1e834eba90711549678"
+digest = "sha256:099a8a114b81eb195af4a12393c49ced64e369f298d26257a9a67dca9332e89c"
+contract_digest = "sha256:ca47b1444a30c4bf85a2ac0ecbe1163390a664fabc657afacb64052ecd859cb7"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "key", "start", "step", "writes"]
+key = "steps"
+kind = "table"

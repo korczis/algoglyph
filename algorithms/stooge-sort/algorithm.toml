@@ -23,5 +23,57 @@ tests = true
 benches = true
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["comparisons", "max_depth", "n", "swaps", "writes"]
+
+[[flow.outputs]]
+id = "sorted"
+label = "Sorted"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.stooge-sort"
+tool = "algoglyph_stooge-sort"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/stooge-sort/algorithm.rhai"
+digest = "sha256:ab4efebf8b31996f7af2ae33f9394bddcf90a22b34fabd912eaf519da42cc625"
+contract_digest = "sha256:c0651de839fde8e002f7ee92c6f7676083cf650bffa9850e2f76ddcb1e573b18"
+check = true
+
+[[capability.params]]
+default = [9, 3, 7, 1, 8, 2, 6, 4, 5, 0]
+help = "the integer keys to sort, in their input order"
+label = "Keys"
+max_items = 32
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["comparisons", "max_depth", "n", "swaps", "writes"]
+kind = "readouts"
+
+[[capability.views]]
+key = "sorted"
+kind = "chart"
+
+[[capability.views]]
+columns = ["call_no", "depth", "hi", "high", "lo", "low"]
+key = "steps"
+kind = "table"

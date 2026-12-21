@@ -53,8 +53,8 @@ tool = "algoglyph_double-selection-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/double-selection-sort/algorithm.rhai"
-digest = "sha256:bcc978f2118bd9e97c7e636b86d7c883adbf53895ac99082ff9e3669eb99a7db"
-contract_digest = "sha256:d02411c1348dbddb8c3e1c8106eee02d255a9e5a8378d552f5433f19e8d73529"
+digest = "sha256:5404d50ef7f2ba8aded10bdadb1f98715c831291ccba24c8e8b4c96af9696439"
+contract_digest = "sha256:73ad78dc232e92b2939ad74e01e699b3e23d0c065a508f99b1758b826af6cdf1"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "exchanges", "hi", "lo", "max", "min", "step"]
+key = "steps"
+kind = "table"

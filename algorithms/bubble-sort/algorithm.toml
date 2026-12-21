@@ -53,8 +53,8 @@ tool = "algoglyph_bubble-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/bubble-sort/algorithm.rhai"
-digest = "sha256:dd78b2a381e90d366426d9cf30809f3012514593c25b016c253e6b7425f069b9"
-contract_digest = "sha256:1ce3b0f42476413f09f19b14416664843d2b4f096bb4fe7fdd3dedbbfc5e7b23"
+digest = "sha256:5adb16141ea441e2fd42e0c3304a8cf3cf19823520be592cd074cc3fb0a13406"
+contract_digest = "sha256:8578c82eaf691e57ea8b3ea2ef89e6fdaa6db711fedf25de6fcf06c2f5c8d48f"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "exchanges", "hi", "settled", "step"]
+key = "steps"
+kind = "table"

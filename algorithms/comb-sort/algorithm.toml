@@ -60,8 +60,8 @@ tool = "algoglyph_comb-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/comb-sort/algorithm.rhai"
-digest = "sha256:21bf109325e91a14a53f4331b18e7d7cf76efa5ba4428f9b4d5c8b38eb24200f"
-contract_digest = "sha256:685713447a57417ae1eacb8bff08b1c3ccf59982146e653392911d8eba538efe"
+digest = "sha256:1d35320f62208f533704068ca00987fc72b533153c5e6fff1d3fb3f91bcc6b07"
+contract_digest = "sha256:b781cd5e52aac0cf117ba489f3e9628b484c311c023b2e7a72e61cba0280663b"
 check = true
 
 [[capability.params]]
@@ -83,3 +83,8 @@ kind = "chart"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "exchanges", "gap", "step"]
+key = "steps"
+kind = "table"

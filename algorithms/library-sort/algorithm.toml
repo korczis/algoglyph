@@ -53,8 +53,8 @@ tool = "algoglyph_library-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/library-sort/algorithm.rhai"
-digest = "sha256:cf657de741e11489311670f7303301a4f03968ab15ff2c6ecae4af5837c60371"
-contract_digest = "sha256:f2cf779d4748d5f4e0de2765f56b9877f5ee66b57f500b3bf7acf0e28c63dc9a"
+digest = "sha256:2b4df3ce3cbe9973c4720726bfefa87fd99d92d7bfb48f17468a021609a23d2d"
+contract_digest = "sha256:30338b79515ed546017d1c1c47ecfca2b638aa2daa98bb7c369fe4809f14ebec"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["cell", "comparisons", "key", "moved", "rebalanced", "step"]
+key = "steps"
+kind = "table"

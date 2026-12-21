@@ -53,8 +53,8 @@ tool = "algoglyph_binary-insertion-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/binary-insertion-sort/algorithm.rhai"
-digest = "sha256:b0d32c217162079367acd72a0d2b2005378f64143e750f9f9307f2d619e2b902"
-contract_digest = "sha256:019fa535049133d0ac52b64d6caa84ef039d4847e22ae6a21220c139f49e65c8"
+digest = "sha256:820d97dc32d6094674c796b6acf9fd5d137491e364cff247ea8c1d0950b64ba0"
+contract_digest = "sha256:6f42b97aaa3fb68f1312159570e65a64c9dc8db26e3eb4f7488f35438a323563"
 check = true
 
 [[capability.params]]
@@ -72,3 +72,8 @@ kind = "readouts"
 [[capability.views]]
 key = "sorted"
 kind = "chart"
+
+[[capability.views]]
+columns = ["comparisons", "key", "shifts", "slot", "step"]
+key = "steps"
+kind = "table"

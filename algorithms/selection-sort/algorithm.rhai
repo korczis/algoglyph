@@ -7,6 +7,10 @@
 //! position whose minimum is already in place costs nothing, any other one exchange of two array
 //! writes, so the writes never exceed 2(n − 1) and are none on sorted input: the fewest exchanges
 //! of the elementary sorts. Long exchanges make the sort unstable.
+//!
+//! Each row of `steps` is one pass: the position it fills, the index of the minimum it selected
+//! (the leftmost one when keys tie, so a position that already holds a smallest key stays), that
+//! key, the comparisons of its scan and whether it exchanged. The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -26,23 +30,36 @@ fn run(input) {
     let n = a.len();
     let comparisons = 0;
     let exchanges = 0;
+    let steps = [];
     let last = if n > 0 { n - 1 } else { 0 };
     for i in 0..last {
         let min = i;
+        let c = 0;
         for j in (i + 1)..n {
-            comparisons += 1;
+            c += 1;
             if a[j] < a[min] {
                 min = j;
             }
         }
-        if min != i {
+        let key = a[min];
+        let exchanged = min != i;
+        if exchanged {
             let t = a[i];
             a[i] = a[min];
             a[min] = t;
             exchanges += 1;
         }
+        comparisons += c;
+        steps.push(#{ step: i + 1, position: i, min: min, key: key, comparisons: c, exchanged: exchanged });
     }
-    #{ n: n, comparisons: comparisons, exchanges: exchanges, writes: 2 * exchanges, sorted: a }
+    #{
+        n: n,
+        comparisons: comparisons,
+        exchanges: exchanges,
+        writes: 2 * exchanges,
+        sorted: a,
+        steps: steps,
+    }
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;

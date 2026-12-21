@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 175,
+     "n": 176,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 140,
+     "n": 142,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 115,
+     "n": 116,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 162,
+     "n": 164,
      "d": 1,
      "evidence": [
       "README.md",
@@ -528,7 +528,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 8189,
+     "n": 8304,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -842,7 +842,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6192,
+     "n": 6302,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1156,7 +1156,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5359,
+     "n": 5474,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1235,7 +1235,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 8197,
+     "n": 8306,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1392,7 +1392,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6027,
+     "n": 6125,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1550,7 +1550,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5502,
+     "n": 5607,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -1786,7 +1786,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5991,
+     "n": 6102,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2181,7 +2181,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5573,
+     "n": 5697,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2494,7 +2494,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5165,
+     "n": 5282,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2807,7 +2807,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5776,
+     "n": 5895,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3594,7 +3594,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 8884,
+     "n": 9007,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3910,7 +3910,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6292,
+     "n": 6399,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -4146,7 +4146,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6916,
+     "n": 7043,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -4556,7 +4556,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 5,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/kernels-array.test.ts",
@@ -4566,7 +4566,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 9,
+     "n": 13,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4579,7 +4579,7 @@
      "n": 1,
      "d": 1,
      "evidence": [
-      "catalogue/entries/selection-sort.md"
+      "algorithms/selection-sort/README.md"
      ]
     },
     "ui": {
@@ -4614,7 +4614,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 2941,
+     "n": 5065,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -4693,7 +4693,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6025,
+     "n": 6167,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -4772,7 +4772,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5904,
+     "n": 6016,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -4851,7 +4851,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5959,
+     "n": 6071,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -5161,7 +5161,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 7728,
+     "n": 8806,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -5395,7 +5395,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 7568,
+     "n": 7687,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -5497,7 +5497,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 85,
+     "n": 87,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5560,7 +5560,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 182,
+     "n": 183,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5570,7 +5570,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 92,
+     "n": 93,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5633,7 +5633,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 665,
+     "n": 666,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5643,7 +5643,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 249,
+     "n": 252,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6167,7 +6167,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 223,
+     "n": 224,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6177,7 +6177,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 141,
+     "n": 143,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6240,7 +6240,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 340,
+     "n": 341,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
