@@ -1,0 +1,197 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "civil-days",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "civil-date-in-range",
+          "statement": "year, month and day are integers: the year within ±10^6, the month from 1 to 12, the day from 1 to 31."
+        },
+        {
+          "id": "civil-date-exists",
+          "statement": "The day exists in its month: 30 days in April, June, September and November, 29 in February of a leap year, 28 in February otherwise."
+        }
+      ],
+      "oracle": "civil-days-reference",
+      "properties": [
+        "days-by-year-counting",
+        "date-back-by-search",
+        "weekday-by-zeller",
+        "calendar-facts",
+        "steps-replay"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "civil-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its model over the integers with floored division, that civilFromDays inverts daysFromCivil on every valid date of every year, and that daysFromCivil inverts civilFromDays on every integer day, and states each reference case to Lean; nothing proves that algorithm.rhai, which divides with truncation and corrects the era, computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.CivilDays",
+          "title": "Days from a civil date and back, the reference cases stated to Lean",
+          "statement": "daysFromCivil ({year}) {month} {day} = ({days}) ∧ civilFromDays ({days}) = (({year}), {month}, {day})",
+          "proof": "by decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let doy = (153 * mp + 2) / 5 + d - 1;",
+          "replace": "let doy = (153 * mp + 2) / 5 + d;"
+        },
+        "editViolates": "days-by-year-counting",
+        "editLabel": "the day of the March year",
+        "stepWord": "Direction",
+        "lieViolates": [
+          "days-by-year-counting"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Shift the year to start on 1 March, so that the leap day is the last day of its year and every month before it has a fixed offset.",
+        "Split time into eras of 400 years, each exactly 146097 days, and work only with the year and the day inside one era.",
+        "Turn a day number back into a date with the same pieces in reverse, and see that the two directions are inverses on every valid date."
+      ],
+      "misconceptions": [
+        "A year divisible by 4 is a leap year; 1900 and 2100 are not, only those divisible by 400 among the centuries.",
+        "Integer division rounds down; Rhai and C truncate toward zero, so a negative year needs its era corrected before dividing.",
+        "Year 0 does not exist; in the proleptic Gregorian calendar it is 1 BC, and a leap year."
+      ],
+      "exercises": [
+        {
+          "id": "day-of-year-off-by-one",
+          "prompt": "Count the day of the March year from 1 instead of 0, then run it and read which property the independent oracle names. Every date moves one day later.",
+          "input": {
+            "year": 2000,
+            "month": 2,
+            "day": 29
+          },
+          "mutations": [
+            {
+              "find": "let doy = (153 * mp + 2) / 5 + d - 1;",
+              "replace": "let doy = (153 * mp + 2) / 5 + d;"
+            }
+          ],
+          "violates": [
+            "days-by-year-counting",
+            "date-back-by-search"
+          ]
+        },
+        {
+          "id": "truncated-era",
+          "prompt": "Divide by 400 with Rhai's own truncating division, without the correction for a negative year, and convert a date before year 0. Which property refuses it?",
+          "input": {
+            "year": -4713,
+            "month": 11,
+            "day": 24
+          },
+          "mutations": [
+            {
+              "find": "(if n >= 0 { n } else { n - (length - 1) }) / length",
+              "replace": "n / length"
+            }
+          ],
+          "violates": [
+            "days-by-year-counting"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The day of the year off by one again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "year": 2000,
+            "month": 2,
+            "day": 29
+          },
+          "mutations": [
+            {
+              "find": "let doy = (153 * mp + 2) / 5 + d - 1;",
+              "replace": "let doy = (153 * mp + 2) / 5 + d;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "days-by-year-counting"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1); a fixed number of integer additions, multiplications and divisions in each direction"
+  },
+  "declarations_digest": "sha256:9a5d2a814b13836f326bb8cc295ac3ed0f3d83c1b1bda9f958a2cb7aed62e781",
+  "sources": {
+    "entry": "sha256:ad8466381b0e1aa26aeb885d9a175b6db5649123df637614488b52293c7afae6",
+    "rhai": "sha256:956f5b05867c5e5d3443e01f6f941279af02ffc270d8bd913d01b339cb76a2f2",
+    "cases": "sha256:f5b42bb181a13d2ef7b6a647fcca6d26c898d879003ad231dcc38703a648f1ba",
+    "readme": "sha256:ad8466381b0e1aa26aeb885d9a175b6db5649123df637614488b52293c7afae6",
+    "lean": "sha256:019d2648902ac8176eedd91f5ad407c88fe788213dce580e12868724134254a0"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:5c8416ec38cf70a89350591b91340c58cce9adcc4820c2a88ec1cf167598f070"
+    }
+  },
+  "registry": {
+    "validators": [
+      "civil-date-in-range",
+      "civil-date-exists"
+    ],
+    "oracle": "civil-days-reference",
+    "properties": [
+      "days-by-year-counting",
+      "date-back-by-search",
+      "weekday-by-zeller",
+      "calendar-facts",
+      "steps-replay"
+    ],
+    "adapter": "civil-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/civil-days/algorithm.lean",
+      "digest": "sha256:019d2648902ac8176eedd91f5ad407c88fe788213dce580e12868724134254a0",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:9a5d2a814b13836f326bb8cc295ac3ed0f3d83c1b1bda9f958a2cb7aed62e781"
+    }
+  ],
+  "digest": "sha256:5aba26b4af88810a62d9c1b3088b4b43305cc53b5ccd1e35f15980848534b070"
+}

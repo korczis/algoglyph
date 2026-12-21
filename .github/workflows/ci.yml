@@ -188,8 +188,10 @@ jobs:
       # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
       # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the
       # official MCP SDK, a client that is not ours, runs the reference map through the server.
-      # kernel-alone.sh holds what another crate takes alone: the One Euro filter, the geofence margin (geo), the dominator tree (dominators), the paths by labels (path-labels), the radio DSP
-      # (dsp) and its streaming ABI (dsp-abi), each with nothing else in it.
+      # kernel-alone.sh holds what another crate takes alone: the One Euro filter, the geofence
+      # margin (geo), the dominator tree (dominators), the paths by labels (path-labels), the
+      # civil date arithmetic (civil), interval coverage (cover), the radio DSP (dsp) and its
+      # streaming ABI (dsp-abi), each with nothing else in it.
       - name: Rust kernels (native tests, wasm32 build; the .wasm is never committed), the runtime and the CLI
         run: |
           scripts/wasm.sh

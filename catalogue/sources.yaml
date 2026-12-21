@@ -2034,3 +2034,15 @@ sources:
     author: Mehryar Mohri
     year: 2002
     kind: paper
+  - id: hinnant-2013-date-algorithms
+    title: chrono-Compatible Low-Level Date Algorithms
+    author: Howard Hinnant
+    year: 2013
+    kind: web
+    url: https://howardhinnant.github.io/date_algorithms.html
+  - id: klee-1977-measure
+    title: 'Can the measure of ∪[a_i, b_i] be computed in less than O(n log n) steps? (The American Mathematical Monthly 84(4), 284–285)'
+    author: Victor Klee
+    year: 1977
+    kind: paper
+    url: https://doi.org/10.2307/2318871

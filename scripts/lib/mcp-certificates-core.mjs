@@ -829,6 +829,8 @@ export const UNCERTIFIED = {
   algoglyph_pathfinding_compare: { status: 'candidate', certificate: 'grid paths checked against a breadth-first search in scripts/mcp-proof.mjs; not yet seeded' },
   'algoglyph_binary-search': { status: 'candidate', certificate: 'an index holding the key, or two neighbours that bracket it in the ascending list' },
   'algoglyph_geofence-margin': { status: 'candidate', certificate: 'the point of the nearest edge that attains the margin, no edge nearer, and for a polygon the winding number over integers whose parity is the sign; the contract oracle already judges all three' },
+  'algoglyph_civil-days': { status: 'candidate', certificate: 'the day count by whole years and months from year 0, which shares no step with the eras, and the date the to-date row turns it back into' },
+  'algoglyph_interval-cover': { status: 'candidate', certificate: 'for a true answer, the intervals of a chain from lo to hi each starting within the one before; for a false one, the half-integer point just past the reach that no interval holds' },
   'algoglyph_counting-sort': { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
   algoglyph_heapsort: { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
   'algoglyph_insertion-sort': { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },

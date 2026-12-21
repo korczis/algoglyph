@@ -1,0 +1,12 @@
+export const MAX_YEAR: number;
+export const EPOCH_FROM_YEAR_ZERO: bigint;
+export const floorDiv: (a: bigint, b: bigint) => bigint;
+export const isLeap: (year: number | bigint) => boolean;
+export const monthLength: (year: number | bigint, month: number) => number;
+export const leapsBefore: (y: bigint) => bigint;
+export const dayOfYear: (year: number, month: number, day: number) => number;
+export const daysCounted: (year: number, month: number, day: number) => bigint;
+export const dateOfDays: (days: number | bigint) => { year: number; month: number; day: number };
+export const zellerWeekday: (year: number, month: number, day: number) => number;
+export const EVENTS: Record<string, Record<string, string | unknown[]>>;
+export const VALIDATORS: Record<string, { title: string; check(input: unknown): string | null }>;

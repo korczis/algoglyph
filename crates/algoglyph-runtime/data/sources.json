@@ -3468,6 +3468,20 @@
    "chapters": []
   },
   {
+   "id": "klee-1977-measure",
+   "title": "Can the measure of ∪[a_i, b_i] be computed in less than O(n log n) steps? (The American Mathematical Monthly 84(4), 284–285)",
+   "author": "Victor Klee",
+   "publisher": null,
+   "year": 1977,
+   "kind": "paper",
+   "url": "https://doi.org/10.2307/2318871",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "du-faber-gunzburger-1999-cvt",
    "title": "Centroidal Voronoi Tessellations: Applications and Algorithms (SIAM Review 41(4), 637–676)",
    "author": "Qiang Du, Vance Faber, Max Gunzburger",
@@ -3503,6 +3517,20 @@
    "year": 1984,
    "kind": "book",
    "url": "https://doi.org/10.1007/978-3-642-69689-3",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "hinnant-2013-date-algorithms",
+   "title": "chrono-Compatible Low-Level Date Algorithms",
+   "author": "Howard Hinnant",
+   "publisher": null,
+   "year": 2013,
+   "kind": "web",
+   "url": "https://howardhinnant.github.io/date_algorithms.html",
    "inventoried": false,
    "cited": 1,
    "live": 1,

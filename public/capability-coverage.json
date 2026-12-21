@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 82,
+     "n": 85,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 82,
+     "n": 89,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 89,
+     "n": 95,
      "d": 1,
      "evidence": [
       "README.md",
@@ -1235,6 +1235,85 @@
    }
   },
   {
+   "id": "algoglyph.civil-days",
+   "kind": "capability",
+   "title": "Days from a civil date and back",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "crates/algoglyph-kernels/src/civil/mod.rs",
+      "crates/algoglyph-kernels/src/civil/tests.rs",
+      "algorithms/civil-days/tests/civil-days.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "docs/ARCHITECTURE.md",
+      "algorithms/civil-days/README.md",
+      "algorithms/civil-days/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/civil-days/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/civil-days/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 15374,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.comb-sort",
    "kind": "capability",
    "title": "Comb sort",
@@ -1558,12 +1637,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 6,
      "d": 1,
      "evidence": [
+      "README.md",
       "algorithms/dag-path-labels/README.md",
-      "algorithms/dag-path-labels/i18n/README.cs.md",
-      "algorithms/dag-path-labels/i18n/README.en.md"
+      "algorithms/dag-path-labels/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2700,6 +2779,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.interval-cover",
+   "kind": "capability",
+   "title": "Does a union of intervals cover a window",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/contract-case-theorems.test.ts",
+      "crates/algoglyph-kernels/src/cover/mod.rs",
+      "crates/algoglyph-kernels/src/cover/tests.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "docs/ARCHITECTURE.md",
+      "algorithms/interval-cover/README.md",
+      "algorithms/interval-cover/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/interval-cover/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/interval-cover/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 14059,
+     "d": 65536,
+     "evidence": [
+      "test/budget/foundations.test.ts"
      ]
     },
     "mcp-tool": {
@@ -4246,7 +4404,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 173,
+     "n": 174,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -4256,7 +4414,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 58,
+     "n": 65,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4329,7 +4487,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 31,
+     "n": 35,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4402,7 +4560,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 64,
+     "n": 66,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4465,7 +4623,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 629,
+     "n": 635,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4475,7 +4633,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 153,
+     "n": 162,
      "d": 1,
      "evidence": [
       "README.md",
@@ -4999,7 +5157,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 200,
+     "n": 204,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5009,7 +5167,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 79,
+     "n": 84,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5072,7 +5230,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 336,
+     "n": 337,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -5082,7 +5240,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 105,
+     "n": 111,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7508,6 +7666,54 @@
    }
   },
   {
+   "id": "algorithms/civil-days",
+   "kind": "algorithm",
+   "title": "Days from a civil date and back",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/civil-days/algorithm.rhai"
+     ],
+     "note": "algoglyph.civil-days"
+    }
+   }
+  },
+  {
    "id": "algorithms/collisions",
    "kind": "algorithm",
    "title": "Collisions",
@@ -9184,6 +9390,54 @@
       "algorithms/insertion-sort/algorithm.rhai"
      ],
      "note": "algoglyph.insertion-sort"
+    }
+   }
+  },
+  {
+   "id": "algorithms/interval-cover",
+   "kind": "algorithm",
+   "title": "Does a union of intervals cover a window",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/interval-cover/algorithm.rhai"
+     ],
+     "note": "algoglyph.interval-cover"
     }
    }
   },
@@ -12417,15 +12671,15 @@
   "mcp-tool": 69
  },
  "applicable": {
-  "tests": 87,
-  "docs": 87,
-  "route": 87,
-  "ui": 87,
-  "mcp": 87,
-  "api": 87,
-  "landing": 87,
-  "perf": 87,
-  "mcp-tool": 122
+  "tests": 89,
+  "docs": 89,
+  "route": 89,
+  "ui": 89,
+  "mcp": 89,
+  "api": 89,
+  "landing": 89,
+  "perf": 89,
+  "mcp-tool": 124
  },
  "ceilings": {
   "tests": {

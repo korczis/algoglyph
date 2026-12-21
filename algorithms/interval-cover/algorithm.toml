@@ -1,0 +1,72 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "interval-cover"
+title = "Does a union of intervals cover a window"
+status = "live"
+engine = "custom"
+taxonomy = "foundations/prefix-sums"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field intervals (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.interval-cover"
+tool = "algoglyph_interval-cover"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/interval-cover/algorithm.rhai"
+digest = "sha256:17a5d072f3c9852619af0d50e167d5c11d25ece0c6b56484da6514facb0fa9f0"
+contract_digest = "sha256:4b036ae3592884b92f314aba9ebef120eb265c552e145f7876c0dedbe8a08c03"
+check = true
+
+[[capability.params]]
+default = 10
+help = "the window's end"
+label = "Hi"
+max = 1000000000000
+min = -1000000000000
+path = "hi"
+type = "integer"
+
+[[capability.params]]
+default = [[6, 9], [0, 3], [2, 6], [8, 10]]
+help = "closed intervals [a, b] in arrival order, a ≤ b, ends within ±10^12"
+label = "Intervals"
+max_items = 2000
+path = "intervals"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "the window's start; the window is [lo, hi] with lo < hi"
+label = "Lo"
+max = 1000000000000
+min = -1000000000000
+path = "lo"
+type = "integer"
+
+[[capability.views]]
+keys = ["covered", "first_covered", "reach"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["a", "action", "b", "covered", "index", "reach", "reach_before", "waiting"]
+key = "steps"
+kind = "table"

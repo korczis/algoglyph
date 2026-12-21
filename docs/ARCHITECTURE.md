@@ -258,6 +258,12 @@ thumbnail asks for none.
   which CI checks (`scripts/kernel-alone.sh`). The signed margin to a geofence
   (`algoglyph_kernels::geo`, feature `geo`) is taken the same way and is meant for Grand Finale. Its results are
   compared bit by bit with those of the code it was moved from (`fixtures/geo/reference.json`).
+  Days from a civil date and back
+  (`algoglyph_kernels::civil`, feature `civil`) is taken the same way and is meant for Grand
+  Finale's UTC instants; the package `algorithms/civil-days` runs the same algorithm in Rhai. So is
+  the coverage of a window by intervals arriving in any order (`algoglyph_kernels::cover`, feature
+  `cover`), which Grand Finale's evaluator asks of a channel's health reports; its package is
+  `algorithms/interval-cover`.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
