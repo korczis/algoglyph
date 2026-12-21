@@ -1,0 +1,445 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "dominator-tree",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "flowgraph-in-range",
+          "statement": "vertices is an integer from 1 to 200, root is one of them and edges is a list of at most 1000 pairs [from, to], both ends in 0 to vertices − 1; self-loops, repeated edges, cycles and vertices the root does not reach are allowed."
+        }
+      ],
+      "oracle": "dominance-by-removal",
+      "properties": [
+        "idom-by-removal",
+        "depth-in-the-tree",
+        "search-matches-documented",
+        "semi-by-definition",
+        "dominator-counts-recount",
+        "dominator-trace-replays"
+      ],
+      "trace": {
+        "path": "events",
+        "adapter": "dominator-events"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean maturity: compiled property proofs of dominance as its definition states it, for a model of a graph as a list of edges: the root dominates every vertex it reaches, dominance is reflexive and transitive, a vertex whose removal cuts the root off w dominates w and conversely, and a dominator of w lies on every walk to w, the depth-first search's included. Nothing proves that algorithm.rhai computes Lengauer and Tarjan's semidominators or the correction rightly, nor that the JavaScript oracle or the Rust kernel computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "idom[v] = if f.semi[u] < f.semi[v] { u } else { p };",
+          "replace": "idom[v] = if f.semi[u] < f.semi[v] { p } else { u };"
+        },
+        "editViolates": "idom-by-removal",
+        "editLabel": "the immediate dominators found by taking vertices out",
+        "stepWord": "Step",
+        "lieViolates": [
+          "idom-by-removal",
+          "depth-in-the-tree",
+          "semi-by-definition",
+          "dominator-trace-replays"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Say which vertices every path from the root to a vertex must pass, and name the last of them, its immediate dominator.",
+        "Number the vertices by a depth-first search and find each one's semidominator, from the last number down, without trying every path.",
+        "See why a semidominator is only a first answer, and how the last pass corrects it to the immediate dominator."
+      ],
+      "misconceptions": [
+        "The immediate dominator is the parent in the depth-first search tree; it is the parent only when no other path reaches the vertex around it.",
+        "The semidominator is the immediate dominator; it is one only when no path climbs above it on the way down, and the last pass corrects the others.",
+        "A vertex the root does not reach is dominated by every vertex, or by the root; it has no dominator at all, since no path reaches it.",
+        "Dominance needs every path to be tried; taking one vertex out and searching once decides it, and Lengauer and Tarjan need not even that."
+      ],
+      "exercises": [
+        {
+          "id": "compare-vertex-ids",
+          "prompt": "Give each vertex its own id as a semidominator instead of its number from the search, so the comparisons read ids. Find the vertex whose dominator goes wrong and say which number the comparison should have read.",
+          "input": {
+            "vertices": 13,
+            "root": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                3,
+                7
+              ],
+              [
+                4,
+                12
+              ],
+              [
+                5,
+                8
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                7,
+                9
+              ],
+              [
+                7,
+                10
+              ],
+              [
+                8,
+                5
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                9,
+                11
+              ],
+              [
+                10,
+                9
+              ],
+              [
+                11,
+                0
+              ],
+              [
+                11,
+                9
+              ],
+              [
+                12,
+                8
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "f.semi.push(number[v]);",
+              "replace": "f.semi.push(v);"
+            }
+          ],
+          "violates": [
+            "idom-by-removal",
+            "depth-in-the-tree",
+            "semi-by-definition",
+            "dominator-trace-replays"
+          ]
+        },
+        {
+          "id": "skip-the-correction",
+          "prompt": "Keep each vertex's semidominator as its immediate dominator and drop the correction of the last pass. On this graph vertex 5 is reached from 1 and, around 1, from 4; read which answer the semidominator gives and which the vertices taken out give.",
+          "input": {
+            "vertices": 6,
+            "root": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                1,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "idom[w] = idom[idom[w]];",
+              "replace": "idom[w] = semi[w];"
+            }
+          ],
+          "violates": [
+            "idom-by-removal",
+            "depth-in-the-tree",
+            "dominator-trace-replays"
+          ]
+        },
+        {
+          "id": "parent-is-dominator",
+          "prompt": "When a bucket is emptied, give every vertex in it the parent as its dominator, without asking the forest for the least semidominator on the path. Find the vertex where the parent is too low.",
+          "input": {
+            "vertices": 6,
+            "root": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                1,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "idom[v] = if f.semi[u] < f.semi[v] { u } else { p };",
+              "replace": "idom[v] = p;"
+            }
+          ],
+          "violates": [
+            "idom-by-removal",
+            "depth-in-the-tree",
+            "dominator-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The ids compared again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "vertices": 13,
+            "root": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                3,
+                7
+              ],
+              [
+                4,
+                12
+              ],
+              [
+                5,
+                8
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                7,
+                9
+              ],
+              [
+                7,
+                10
+              ],
+              [
+                8,
+                5
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                9,
+                11
+              ],
+              [
+                10,
+                9
+              ],
+              [
+                11,
+                0
+              ],
+              [
+                11,
+                9
+              ],
+              [
+                12,
+                8
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "f.semi.push(number[v]);",
+              "replace": "f.semi.push(v);"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "idom-by-removal",
+            "depth-in-the-tree",
+            "semi-by-definition",
+            "dominator-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(m log n) with simple path compression"
+  },
+  "declarations_digest": "sha256:0818f7eb153f28c0e39a00ec5a2cff1cbaca4809e332a6fa7d329120ad717f01",
+  "sources": {
+    "entry": "sha256:c87f6625bb9b6dc0789ca69908aa293ce7705b9d4b1886b2f1f7c0dea49970fc",
+    "rhai": "sha256:bfb635052b40e1da39e57d776f9cb56ad3716691bd61b852702df634ddffe662",
+    "cases": "sha256:63ed61324febf472e514f163b035925c25dc8edcc28942b8ed38bbc5e012982c",
+    "readme": "sha256:c87f6625bb9b6dc0789ca69908aa293ce7705b9d4b1886b2f1f7c0dea49970fc",
+    "lean": "sha256:4f8de075c7641db0c9552e6acdde7b96372c99f307ff176763d4c1624c9f41b2"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:975ce7c3fbfb15fbfa6485e5c3ee0790fec38f206d9709fda44ef625eb6b058a"
+    }
+  },
+  "registry": {
+    "validators": [
+      "flowgraph-in-range"
+    ],
+    "oracle": "dominance-by-removal",
+    "properties": [
+      "idom-by-removal",
+      "depth-in-the-tree",
+      "search-matches-documented",
+      "semi-by-definition",
+      "dominator-counts-recount",
+      "dominator-trace-replays"
+    ],
+    "adapter": "dominator-events"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/dominator-tree/algorithm.lean",
+      "digest": "sha256:4f8de075c7641db0c9552e6acdde7b96372c99f307ff176763d4c1624c9f41b2",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:0818f7eb153f28c0e39a00ec5a2cff1cbaca4809e332a6fa7d329120ad717f01"
+    }
+  ],
+  "digest": "sha256:1784c6f7570d2da84668d42f60215aaf30f80242725943d6ab1cec17d47c6da5"
+}

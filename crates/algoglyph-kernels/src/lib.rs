@@ -8,6 +8,8 @@
 
 #[cfg(feature = "contract")]
 pub mod contract;
+#[cfg(feature = "dominators")]
+pub mod dominators;
 #[cfg(feature = "dsp")]
 pub mod dsp;
 #[cfg(feature = "one-euro")]

@@ -553,6 +553,11 @@
       "blockers": []
     },
     {
+      "id": "dominator-tree",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "double-selection-sort",
       "state": "migrating",
       "blockers": [
@@ -1886,5 +1891,5 @@
       "zig-zag-sort"
     ]
   },
-  "plannedCount": 1771
+  "plannedCount": 1770
 }

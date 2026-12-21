@@ -31,6 +31,15 @@ export function randomShortestPath(seed: number): any;
 export function certifyTopologicalSort(req: any, answer: any): Verdict;
 export function predictTopologicalSort(req: any): { acyclic: boolean; cycle: number[]; order: number[] };
 export function randomDigraph(seed: number): { edges: [number, number][]; vertices: number };
+export interface Flowgraph { vertices: number; root: number; edges: [number, number][] }
+/** What the root still reaches with the vertex `gone` taken out (-1: nothing taken out). */
+export function reachAvoiding(req: Flowgraph, gone: number): boolean[];
+/** Dominance by taking each vertex out: what the root reaches, each vertex's strict dominators and its immediate one (-1 for none). */
+export function dominatorsByRemoval(req: Flowgraph): { reach: boolean[]; strict: number[][]; idom: number[] };
+export function certifyDominatorTree(req: any, answer: any): Verdict;
+/** The documented depth-first search from the root, each vertex's edges in input order. */
+export function predictDominatorSearch(req: Flowgraph): { order: number[]; number: number[]; parent: number[]; examined: number };
+export function randomFlowgraph(seed: number): Flowgraph;
 export function certifyGcd(req: any, answer: any): Verdict & { bezout?: [bigint, bigint] };
 export function lame(req: { a: number; b: number }, answer: { divisions: number }): boolean;
 export function randomPair(seed: number): { a: number; b: number };

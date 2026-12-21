@@ -36,5 +36,6 @@ check() {
 
 check one-euro ""
 check geo ""
+check dominators ""
 check dsp ""
 check dsp-abi ag_dsp_

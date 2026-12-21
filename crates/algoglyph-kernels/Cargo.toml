@@ -29,6 +29,10 @@ one-euro = []
 # holes and a corridor, and the side it decides. The same bits natively and in wasm32. No
 # dependency and no export: meant for Grand Finale, with default-features = false.
 geo = []
+# The dominator tree of a flowgraph (src/dominators.rs), Lengauer and Tarjan's simple algorithm:
+# the kernel of algorithms/dominator-tree, the same search and answer as its Rhai. No dependency
+# and no export: meant for Grand Finale, with default-features = false.
+dominators = []
 # Signal processing for software-defined radio (src/dsp/): FIR design, polyphase decimation and
 # resampling, NCO, FM discriminator and de-emphasis, the broadcast FM receiver, measures and test
 # signals. No dependency and no export: what waveglass takes with default-features = false.

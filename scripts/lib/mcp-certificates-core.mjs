@@ -175,6 +175,70 @@ export function randomDigraph(seed) {
   return { edges, vertices: n };
 }
 
+// ---------------------------------------------------------------- dominator tree -------------
+
+/** The vertices the root reaches once `gone` is taken out (-1: nothing taken out), by a plain search. */
+export function reachAvoiding(req, gone) {
+  const adj = Array.from({ length: req.vertices }, () => []);
+  for (const [u, v] of req.edges) adj[u].push(v);
+  const seen = new Array(req.vertices).fill(false);
+  if (req.root === gone) return seen;
+  seen[req.root] = true;
+  for (const todo = [req.root]; todo.length;) for (const v of adj[todo.pop()]) if (v !== gone && !seen[v]) { seen[v] = true; todo.push(v); }
+  return seen;
+}
+
+/**
+ * Dominance by its definition: d dominates w when the root no longer reaches w with d taken out.
+ * The strict dominators of a vertex form a chain, so its immediate dominator is the one that has
+ * the most strict dominators itself. -1 for the root and for a vertex the root does not reach.
+ */
+export function dominatorsByRemoval(req) {
+  const n = req.vertices, all = reachAvoiding(req, -1), without = Array.from({ length: n }, (_, d) => reachAvoiding(req, d));
+  const strict = Array.from({ length: n }, (_, w) => (all[w] && w !== req.root
+    ? [...Array(n).keys()].filter((d) => d !== w && !without[d][w]) : []));
+  const idom = strict.map((ds) => (ds.length ? ds.reduce((a, b) => (strict[b].length > strict[a].length ? b : a)) : -1));
+  return { reach: all, strict, idom };
+}
+
+/** One-sided: each idom is the dominator found by taking vertices out, and the reached count agrees. */
+export function certifyDominatorTree(req, a) {
+  const truth = dominatorsByRemoval(req), reasons = [];
+  if (!Array.isArray(a.idom) || a.idom.length !== req.vertices) return { ok: false, reasons: [`idom holds ${a.idom?.length} entries, the graph ${req.vertices} vertices`] };
+  truth.idom.forEach((d, w) => { if (a.idom[w] !== d) reasons.push(`idom[${w}] = ${a.idom[w]}, ${d < 0 ? 'which has none' : `taking vertices out finds ${d}`}`); });
+  const reached = truth.reach.filter(Boolean).length;
+  if (a.reachable !== reached) reasons.push(`reachable = ${a.reachable}, the root reaches ${reached}`);
+  return { ok: !reasons.length, reasons: [...new Set(reasons)].slice(0, 5) };
+}
+
+/** The documented search: from the root, each vertex's edges in input order, numbered on entry. */
+export function predictDominatorSearch(req) {
+  const n = req.vertices, adj = Array.from({ length: n }, () => []);
+  for (const [u, v] of req.edges) adj[u].push(v);
+  const number = new Array(n).fill(-1), parent = new Array(n).fill(-1), order = [req.root], next = new Array(n).fill(0);
+  number[req.root] = 0;
+  let examined = 0;
+  for (const path = [req.root]; path.length;) {
+    const u = path.at(-1);
+    if (next[u] === adj[u].length) { path.pop(); continue; }
+    const w = adj[u][next[u]++];
+    examined++;
+    if (number[w] < 0) { number[w] = order.length; parent[w] = u; order.push(w); path.push(w); }
+  }
+  return { order, number, parent, examined };
+}
+
+/** Flowgraphs from a root: a spine so most vertices are reached, extra edges anywhere, some vertices left out. */
+export function randomFlowgraph(seed) {
+  const r = rng(seed), n = 1 + Math.floor(r() * 40), perm = shuffle([...Array(n).keys()], r), edges = [];
+  // perm[0] is the root; the first `reached` vertices of perm hang from an earlier one
+  const reached = Math.max(1, Math.round(n * (0.6 + 0.4 * r())));
+  for (let i = 1; i < reached; i++) edges.push([perm[Math.floor(r() * i)], perm[i]]);
+  const extra = Math.floor(r() * n * 2);
+  for (let i = 0; i < extra; i++) edges.push([Math.floor(r() * n), Math.floor(r() * n)]);
+  return { vertices: n, root: perm[0], edges: shuffle(edges, r) };
+}
+
 // ---------------------------------------------------------------- Euclid's gcd ----------------
 
 /**
@@ -561,6 +625,22 @@ export const CERTIFIED = {
         m['swap an edge’s ends'] = { ...a, order: a.order.map((x) => (x === u ? v : x === v ? u : x)), place };
         m['fake cycle'] = { ...a, acyclic: false, cycle: [v, u], order: [], place: [] };
       }
+      return m;
+    },
+  },
+  'algoglyph_dominator-tree': {
+    gen: randomFlowgraph,
+    certify: certifyDominatorTree,
+    predict: (req, a) => { const p = predictDominatorSearch(req); return `${p.order}` === `${a.order}` && p.examined === a.edges_examined; },
+    mutants: (a, req) => {
+      const m = { 'one more reached': { ...a, reachable: a.reachable + 1 } };
+      const w = a.idom.findIndex((d) => d >= 0);
+      if (w >= 0) {
+        m['a vertex its own dominator'] = { ...a, idom: a.idom.map((d, v) => (v === w ? w : d)) };
+        m['the root dominates nothing'] = { ...a, idom: a.idom.map((d, v) => (v === w ? -1 : d)) };
+      }
+      const deep = a.idom.findIndex((d) => d >= 0 && d !== req.root);
+      if (deep >= 0) m['skip a level'] = { ...a, idom: a.idom.map((d, v) => (v === deep ? a.idom[d] : d)) };
       return m;
     },
   },
