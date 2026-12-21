@@ -86,7 +86,7 @@ export interface Geo {
 }
 
 export type Task = 'intersections' | 'inclusion' | 'simple-polygon' | 'hull' | 'range' | 'hexbin'
-  | 'closest-pair' | 'delaunay' | 'dbscan' | 'kmeans' | 'rings' | 'projections' | 'pick-path';
+  | 'closest-pair' | 'geofence' | 'delaunay' | 'dbscan' | 'kmeans' | 'rings' | 'projections' | 'pick-path';
 
 export interface Outcome {
   /** The kernel's answer, in the shape its task declares; the tests check it. */

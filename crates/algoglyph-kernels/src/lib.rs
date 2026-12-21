@@ -14,6 +14,8 @@ pub mod dsp;
 pub mod filter;
 #[cfg(feature = "fluids")]
 pub mod fluids;
+#[cfg(feature = "geo")]
+pub mod geo;
 #[cfg(feature = "maze")]
 pub mod maze;
 #[cfg(feature = "pathfinding")]

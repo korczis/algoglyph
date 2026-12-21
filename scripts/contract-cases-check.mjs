@@ -3,9 +3,13 @@
 // catalogue entry with a contract block, #/ide/<id> runs its cases on the edited-source runtime
 // and the panel shows, per case, whether the oracle certifies the case itself (caseError) and
 // whether the run matches it (src/contract/cases-view.ts). One code path for every package:
-//   - each case row is certified and matched, and their count is the cases.json count;
+//   - each case row is certified, its wrong-expectation control refused, its run matched, and
+//     their count is the cases.json count; each row carries a Use button, kept out of its text;
+//   - each request cases.json lists as refused is shown refused by its declared validator;
 //   - a planted wrong case (the reference-graph cost of dijkstra raised by one, served in place of
 //     the site's own cases chunk) is shown as refused by the oracle and as a failing run;
+//   - a planted admitted request (geofence-margin's point-out-of-range named as refused by the
+//     shape precondition, which its input passes) is shown as let through and fails the summary;
 //   - axe (WCAG 2.2 AA) finds nothing in the panel with its cases shown.
 //
 //   node scripts/contract-cases-check.mjs [--dist dist]    exit 0 ok, 1 a failure, 2 no build
@@ -50,7 +54,12 @@ const runCases = async (p) => {
   return p.evaluate(() => ({
     summary: document.querySelector('[data-contract-cases-summary]')?.dataset.contractCasesSummary,
     summaryText: document.querySelector('[data-contract-cases-summary]')?.textContent ?? '',
-    rows: [...document.querySelectorAll('[data-contract-case]')].map((r) => ({ id: r.dataset.contractCase, state: r.dataset.state, certified: r.dataset.caseCertified, text: r.textContent })),
+    rows: [...document.querySelectorAll('[data-contract-case]')].map((r) => ({
+      id: r.dataset.contractCase, state: r.dataset.state, certified: r.dataset.caseCertified,
+      text: [...r.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(''),
+      use: r.querySelector('[data-contract-use-case]')?.getAttribute('data-contract-use-case') ?? null,
+    })),
+    refusals: [...document.querySelectorAll('[data-contract-refusal]')].map((r) => ({ id: r.dataset.contractRefusal, state: r.dataset.state, text: r.textContent })),
   }));
 };
 
@@ -64,12 +73,19 @@ try {
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     await open(p, id);
-    const want = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8')).cases.map((c) => c.id);
+    const file = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8'));
+    const want = file.cases.map((c) => c.id);
+    const wantRefused = (file.refused ?? []).map((r) => r.id);
     const got = await runCases(p);
     log(`${id}: ${got.summaryText}`);
     check(got.summary === 'ok', `${id}: the cases summary is ${got.summary} (${got.summaryText})`);
     check(got.rows.map((r) => r.id).join() === want.join(), `${id}: the rows are ${got.rows.map((r) => r.id).join()}, cases.json has ${want.join()}`);
-    for (const r of got.rows) check(r.state === 'ok' && r.certified === 'ok' && /case certified by the oracle; the run matches/.test(r.text), `${id} case ${r.id}: ${r.text}`);
+    for (const r of got.rows) {
+      check(r.state === 'ok' && r.certified === 'ok' && /case certified by the oracle; a wrong expectation refused; the run matches$/.test(r.text), `${id} case ${r.id}: ${r.text}`);
+      check(r.use === r.id, `${id} case ${r.id}: its Use button names ${r.use}`);
+    }
+    check(got.refusals.map((r) => r.id).join() === wantRefused.join(), `${id}: the refused requests shown are ${got.refusals.map((r) => r.id).join()}, cases.json has ${wantRefused.join()}`);
+    for (const r of got.refusals) check(r.state === 'ok' && /^ok .*: refused by /.test(r.text), `${id} refused request ${r.id}: ${r.text}`);
     await p.addScriptTag({ content: AXE });
     const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((x) => `${x.id}: ${x.nodes[0]?.target.join(' ')}`));
     for (const x of v) failures.push(`${id}: axe ${x}`);
@@ -104,11 +120,36 @@ try {
     check(row?.state === 'fail' && row?.certified === 'refused' && /case refused by the oracle: .*lower bound/.test(row.text) && /the run: cost 10, expected 11/.test(row.text), `planted: ${row?.text}`);
     await planting.close();
   }
+
+  // a planted admitted request: geofence-margin's point-out-of-range served as refused by the
+  // shape precondition, which its in-domain ring passes, so the panel must show it let through
+  if (ids.includes('geofence-margin')) {
+    const planting = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    const p = await planting.newPage();
+    await cover(p);
+    p.setDefaultTimeout(90_000);
+    let planted = false;
+    await p.route(/\/assets\/cases-[^/]+\.js$/, async (route) => {
+      const res = await route.fetch();
+      const body = await res.text();
+      const next = body.replace(/((?:id:`|"id":")point-out-of-range[`"][\s\S]*?validator(?::`|":"))geofence-request-in-range/, '$1geofence-shape-in-domain');
+      planted ||= next !== body;
+      await route.fulfill({ response: res, body: next, headers: { ...res.headers(), 'content-type': 'text/javascript' } });
+    });
+    await open(p, 'geofence-margin');
+    const got = await runCases(p);
+    const r = got.refusals.find((x) => x.id === 'point-out-of-range');
+    log(`planted refusal: ${r?.text}`);
+    check(planted, 'the planted admitted request could not be written into the served cases chunk');
+    check(r?.state === 'fail' && r.text === 'FAIL point-out-of-range: geofence-shape-in-domain lets the request through', `planted refusal: ${r?.text}`);
+    check(got.summary === 'fail', `planted refusal: the summary says ${got.summary}`);
+    await planting.close();
+  }
   await context.close();
 } finally {
   await browser.close();
   server.close();
 }
 for (const f of failures) console.error(`contract-cases-check: FAIL ${f}`);
-log(failures.length ? `${failures.length} failure(s)` : `${ids.length} contracted algorithm(s): every case certified and matched in the browser; the planted wrong case refused`);
+log(failures.length ? `${failures.length} failure(s)` : `${ids.length} contracted algorithm(s): every case certified, controlled and matched, every listed request refused in the browser; the planted wrong case refused, the planted admitted request let through`);
 process.exit(failures.length ? 1 : 0);

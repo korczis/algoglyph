@@ -1,0 +1,23 @@
+export type Position = [number, number];
+export interface Request { shape: 'circle' | 'polygon' | 'corridor'; geometry: Position[][]; size_m: number; point: Position; hysteresis_m: number; accuracy_m: number }
+export const R: number;
+export const LAT_MAX: number;
+export const LON_MAX: number;
+export const U32_MAX: number;
+export const MAX_LISTS: number;
+export const MAX_POSITIONS: number;
+export const dlon: (a: Position, b: Position) => number;
+export const openRing: (ring: Position[]) => Position[];
+export const edges: (input: Request) => [number, number, Position, Position][];
+export const centreOf: (ring: Position[]) => Position;
+export const winding: (input: Request) => number;
+export const planarDistances: (input: Request) => number[];
+export const sphereDistance: (a: Position, b: Position) => number;
+export const sphericalDistances: (input: Request) => number[];
+export const marginFrom: (input: Request, distances: number[]) => number;
+export const planarTolerance: (margin: number) => number;
+export const sphereTolerance: (input: Request) => number;
+export const sideOf: (margin: number, band: number) => 'inside' | 'outside' | 'unknown';
+export const reference: (input: Request) => { side: string; margin_m: number; tolerance_m: number };
+export const EVENTS: Record<string, Record<string, string | unknown[]>>;
+export const VALIDATORS: Record<string, { title: string; check(input: unknown): string | null }>;

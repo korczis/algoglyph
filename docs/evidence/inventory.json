@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 48,
+      "total": 49,
       "dimensions": {
         "catalogue": {
-          "real": 48,
+          "real": 49,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 48,
+          "real": 49,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 11,
+          "real": 12,
           "partial": 37,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 11,
+          "real": 12,
           "partial": 0,
           "missing": 37,
           "n/a": 0
         },
         "lean": {
-          "real": 32,
+          "real": 33,
           "partial": 2,
           "missing": 14,
           "n/a": 0
         },
         "tests": {
-          "real": 11,
+          "real": 12,
           "partial": 37,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 11,
+          "real": 12,
           "partial": 36,
           "missing": 1,
           "n/a": 0
         },
         "doc-en": {
-          "real": 48,
+          "real": 49,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 11,
+          "real": 12,
           "partial": 0,
           "missing": 37,
           "n/a": 0
         },
         "trace": {
-          "real": 11,
+          "real": 12,
           "partial": 0,
           "missing": 37,
           "n/a": 0
         },
         "visualization": {
           "real": 1,
-          "partial": 47,
+          "partial": 48,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 48,
+          "real": 49,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 48,
+          "real": 49,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 48,
+          "real": 49,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -2186,6 +2186,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.floyd-warshall (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "geofence-margin",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "geometry/geodesy",
+      "path": "algorithms/geofence-margin",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 15 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/geofence-margin/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.geofence-margin (ADR 0015)"
         }
       }
     },
