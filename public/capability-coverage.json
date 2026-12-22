@@ -2984,12 +2984,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
       "test/controls-hamilton-path.test.ts",
-      "test/rhai-graphs-batch-01.test.ts"
+      "test/graph-layout.test.ts"
      ]
     },
     "docs": {
@@ -5648,12 +5648,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
+      "test/graph-layout.test.ts",
       "test/relations.test.ts",
-      "test/strings-bounds.test.ts",
-      "algorithms/union-find-entity-merge/tests/union-find-entity-merge-package.test.ts"
+      "test/strings-bounds.test.ts"
      ]
     },
     "docs": {
@@ -6552,7 +6552,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 345,
+     "n": 346,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
