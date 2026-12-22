@@ -43,3 +43,20 @@ export function place(box: Box, room: number, n: number, sized: boolean,
     oy: box.y + (box.h - spanY * scale) / 2 - y0 * scale,
   };
 }
+
+/** The room a name's letter takes, in text sizes: the drawn names average up to 0.45, so this is ample. */
+export const GLYPH = 0.55;
+
+/**
+ * Where a vertex's name is written, centred on x with its top at y: under the vertex, moved in from
+ * the side edges of `box` and its `room`, and over the vertex where there is no room below.
+ */
+export function nameAt(box: Box, room: number, name: string, size: number, x: number, y: number, rad: number): { x: number; y: number } {
+  const half = (name.length * size * GLYPH) / 2;
+  const left = box.x - room + half; const right = box.x + box.w + room - half;
+  const below = y + rad + 2;
+  return {
+    x: left > right ? box.x + box.w / 2 : Math.min(right, Math.max(left, x)),
+    y: below + size > box.y + box.h + room ? y - rad - 2 - size : below,
+  };
+}

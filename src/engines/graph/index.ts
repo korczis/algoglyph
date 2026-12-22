@@ -8,7 +8,7 @@ import { bool, num, str, type ParamDef, type Params, type PlateCode, type PlateC
 import type { Engine, KernelInfo } from '../types';
 import { INPUT_KEYS, makeGraph, SHAPE_LABELS, SHAPES, type Graph, type GraphInput,
   type Shape } from './graph';
-import { LAST_RING, place, SIZE_MIN, SIZE_SPAN, STATE_RING, type Box } from './place';
+import { LAST_RING, nameAt, place, SIZE_MIN, SIZE_SPAN, STATE_RING, type Box } from './place';
 import { readerGraph, readerTable, type ReaderGraph } from './reader';
 import { defaultParams, E, emptyCounts, modularity, OP, start, V, work, type GraphKernel, type Options,
   type ReadoutKey, type Running, type SeriesKey, type Trace } from './trace';
@@ -427,9 +427,13 @@ function drawGraph(p: p5, ctx: PlateContext, r: Replay, box: Box, room: number,
   }
   if (view.names && n <= 48 && g.names.length) {
     p.noStroke(); p.fill(fg[0], fg[1], fg[2], 200);
-    p.textSize(Math.max(8, Math.min(11, rad * 1.4)));
+    const size = Math.max(8, Math.min(11, rad * 1.4));
+    p.textSize(size);
     p.textAlign(p.CENTER, p.TOP);
-    for (let v = 0; v < n; v++) p.text(g.names[v], sx[v], sy[v] + rad + 2);
+    for (let v = 0; v < n; v++) {
+      const at = nameAt(box, room, g.names[v], size, sx[v], sy[v], rad);
+      p.text(g.names[v], at.x, at.y);
+    }
   }
   return { sx, sy, r: rad };
 }
