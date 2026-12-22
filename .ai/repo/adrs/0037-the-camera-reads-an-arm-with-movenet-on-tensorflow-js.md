@@ -177,6 +177,7 @@ candidates: Thunder on the same runtime, then MediaPipe lite on 0.10.35.
 4. About 6 MB of third-party binaries served by the site under Apache-2.0.
 5. A trial on real arms before the plates are built, with a pass mark set beforehand.
    Its protocol and results are in [docs/evidence/movenet-arm-trial.md][trial].
+   Run on 2026-12-22: Lightning missed the mark from the side; Thunder met it on the same frames.
 
 ## Not verified
 

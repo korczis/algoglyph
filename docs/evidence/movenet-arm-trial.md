@@ -121,7 +121,66 @@ Done on 2026-12-22, before any model ran on these clips. All marks, first and re
 
 ## Results
 
-Not run yet.
+Run on 2026-12-22, after the annotations were committed. **Verdict: Lightning fails.** It passes
+closer and misses two of the four conditions from the side.
+
+| Lightning | Mark | Side (6 clips, 44 frames) | Closer (5 clips, 42 frames) |
+| --- | --- | --- | --- |
+| Median error | ≤ 10° | 6.5° | 3.2° |
+| 90th percentile | ≤ 20° | **22.9°, missed** | 11.2° |
+| No angle | ≤ 10 % | 2 % (1 frame) | 0 % |
+| Right direction | ≥ 90 % | **83 % (20 of 24), missed** | 92 % (11 of 12) |
+
+**The verdict only just counts as firm.** In 81 % of the 2000 draws the trial fails, and the protocol
+asks for 80 %. Side alone fails in 69 % of the draws. One clip decides it: in `lat`, a small figure
+in a 270-pixel-wide picture, Lightning puts the elbow half-way up the forearm when the arm is bent,
+and reads 158°, 178° and 165° where the marks say 106°, 119° and 108°. Without `lat`, looked at only
+afterwards, the side view would pass (5.4° / 14.6°, 17 of 17). `adel` also misses by 24° to 30° twice.
+
+Errors in degrees, by clip, scored frames only:
+
+| View or clip | Frames | Lightning, median / p90 | No angle | Right direction | Lightning smoothed | Thunder | MediaPipe lite |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **side** | 44 | **6.5 / 22.9** | 1 | 20 of 24 | 5.6 / 17.4 | 3.9 / 12.8 | 4.0 / 17.3 |
+| `kr` | 10 | 5.4 / 10.9 | 0 | 7 of 7 | 5.3 / 11.0 | 2.0 / 4.3 | 2.8 / 3.8 |
+| `lat` | 10 | 14.0 / 57.2 | 1 | 3 of 7 | 7.8 / 28.9 | 5.6 / 18.4 | 8.3 / 28.4 |
+| `yoga` | 5 | 2.5 / 8.3 | 0 | no pair | 2.2 / 7.8 | 1.5 / 7.7 | 2.1 / 8.9 |
+| `dumb` | 2 | 6.7 / 8.6 | 0 | no pair | 4.8 / 8.0 | 2.3 / 2.5 | 12.2 / 20.0 |
+| `ez` | 7 | 7.6 / 15.0 | 0 | 5 of 5 | 7.9 / 16.2 | 4.4 / 12.3 | 5.5 / 10.3 |
+| `adel` | 10 | 5.4 / 24.7 | 0 | 5 of 5 | 6.6 / 23.7 | 8.4 / 13.0 | 7.6 / 19.0 |
+| **closer** | 42 | **3.2 / 11.2** | 0 | 11 of 12 | 3.3 / 11.4 | 3.3 / 10.5 | 7.1 / 12.9 |
+| `gh` | 10 | 4.2 / 7.3 | 0 | no pair | 4.2 / 7.7 | 1.1 / 6.6 | 8.3 / 9.9 |
+| `nam` | 6 | 2.0 / 11.2 | 0 | no pair | 1.6 / 11.4 | 2.4 / 6.5 | 4.9 / 11.4 |
+| `lor` | 9 | 3.2 / 6.6 | 0 | 4 of 4 | 3.2 / 6.4 | 3.8 / 8.6 | 7.1 / 10.6 |
+| `mon` | 10 | 2.2 / 12.1 | 0 | 5 of 5 | 1.9 / 12.7 | 2.9 / 5.8 | 3.0 / 11.3 |
+| `press` | 7 | 5.3 / 21.4 | 0 | 2 of 3 | 5.1 / 21.6 | 8.4 / 15.0 | 10.7 / 17.4 |
+| **further** | 37 | **4.8 / 10.4** | 1 | 13 of 13 | 5.1 / 12.0 | 3.8 / 9.8 | 6.9 / 13.7 |
+| `sof` | 9 | 6.2 / 20.0 | 1 | 4 of 4 | 6.0 / 36.3 | 3.6 / 15.9 | 7.9 / 20.8 |
+| `libras` | 10 | 6.9 / 10.3 | 0 | 5 of 5 | 6.7 / 10.7 | 5.2 / 11.3 | 6.2 / 14.0 |
+| `eet` | 10 | 2.4 / 6.6 | 0 | 3 of 3 | 2.1 / 5.9 | 1.0 / 5.7 | 4.4 / 8.9 |
+| `hak` | 8 | 4.8 / 11.6 | 0 | 1 of 1 | 4.5 / 12.1 | 4.5 / 6.5 | 7.5 / 12.3 |
+
+- **Thunder**, on the same frames, meets all four conditions in both views: side 3.9° / 12.8°, 25 of
+  25 pairs; closer 3.3° / 10.5°, 12 of 12; no frame without an angle; the same in 99 % of the draws.
+- **MediaPipe lite** meets them too (side 4.0° / 17.3°, closer 7.1° / 12.9°, all pairs right), but
+  in only 66 % of the draws. **Lightning with the library's smoothing** meets them in 39 %.
+  By the rule for fragile verdicts, neither is shown to pass.
+- **Foreshortened frames** (8, not in the mark): median error 25° for Lightning, 8° for Thunder
+  (7 with an angle), 27° for MediaPipe lite. An arm pointing at the camera is not measured well.
+
+## What this does not show
+
+- **Nothing about skin tone.** Adults with darker skin appear in three clips only, `dumb`, `gh` and
+  `nam`, with 18 scored frames. Their errors are not larger here, which is far too little to conclude.
+- **Little about people in general.** At most 15 people; the frames of a clip are not independent.
+- **The signing clips barely test an opening elbow.** `gh` and `nam` hold it closed and have no pair.
+- **Annotation error is part of every figure**: 3.0° at the median, so differences of a degree or two
+  between models mean nothing. In `lat`, one frame was marked 29° apart in the two rounds (108° and
+  79°); Lightning read 165°, wrong by either mark. True angles from a motion lab were not available.
+- **It measures the angle in the picture**, not the joint's angle in space, on recorded video and
+  not a live camera, and not the speed on a phone.
+- Thunder was a comparison, not the model on trial. Its result is strong on these clips, and choosing
+  it because of them would still want a check on clips it was not chosen by.
 
 [kr]: https://commons.wikimedia.org/wiki/File:17%ED%9A%8C_%ED%8A%B8%EB%A0%88%EC%9D%B4%EB%84%88_%EA%B9%80%EC%84%B1%EB%AF%BC-_%ED%8C%94%EC%9A%B4%EB%8F%99%ED%8E%B8.webm
 [lat]: https://commons.wikimedia.org/wiki/File:Lat_pulldown_exercise_demonstration.webm
