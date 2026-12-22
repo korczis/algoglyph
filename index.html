@@ -45,7 +45,7 @@
     <div class="px-3 py-3 lg:px-5 lg:pl-3">
       <div class="flex items-center justify-between">
         <div class="flex items-center justify-start min-w-0">
-          <button type="button" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar" class="inline-flex items-center p-2.5 mr-1 text-sm text-gray-600 rounded-lg lg:hidden hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-600">
+          <button type="button" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar" class="btn-icon mr-1 lg:hidden">
             <span class="sr-only">Open the catalogue</span>
             <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"></path></svg>
           </button>
@@ -71,7 +71,7 @@
           </form>
         </div>
         <div class="flex items-center gap-1">
-          <button type="button" id="keys-button" data-modal-target="keys-modal" data-modal-toggle="keys-modal" class="hidden p-2.5 text-gray-500 rounded-lg sm:inline-flex hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+          <button type="button" id="keys-button" data-modal-target="keys-modal" data-modal-toggle="keys-modal" class="btn-icon hidden sm:inline-flex">
             <span class="sr-only">Keyboard shortcuts</span>
             <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path stroke-linecap="round" d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>
           </button>
@@ -81,7 +81,7 @@
             <option value="pretty">Pretty</option>
             <option value="tree">Tree</option>
           </select>
-          <button type="button" id="theme-toggle" data-tooltip-target="tooltip-toggle" @click="toggleTheme()" :aria-pressed="theme === 'dark'" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
+          <button type="button" id="theme-toggle" data-tooltip-target="tooltip-toggle" @click="toggleTheme()" :aria-pressed="theme === 'dark'" class="btn-icon">
             <span class="sr-only">Dark theme</span>
             <svg x-show="theme === 'light'" class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
             <svg x-show="theme === 'dark'" x-cloak class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
@@ -172,7 +172,7 @@
                   <span class="flex-1 min-w-0 ml-3 leading-snug break-words" data-sidebar-title x-text="w.title"></span>
                   <span class="ml-2 shrink-0 whitespace-nowrap inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" data-sidebar-count x-text="w.live + ' / ' + (w.live + w.planned)"></span>
                 </a>
-                <button type="button" class="p-2.5 ml-1 text-gray-500 rounded-lg hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700" :aria-expanded="open[w.key]" :aria-controls="'wing-' + w.id" @click="open[w.key] = !open[w.key]">
+                <button type="button" class="btn-icon ml-1" :aria-expanded="open[w.key]" :aria-controls="'wing-' + w.id" @click="open[w.key] = !open[w.key]">
                   <span class="sr-only" x-text="(open[w.key] ? 'Collapse ' : 'Expand ') + w.title"></span>
                   <svg class="w-3 h-3 transition-transform" :class="open[w.key] ? 'rotate-180' : ''" aria-hidden="true" fill="none" viewBox="0 0 10 6"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"></path></svg>
                 </button>
@@ -273,7 +273,7 @@
                  the Pro default CTA buttons; the primary call to action copies the install channel's
                  line (src/mcp/card.ts, derived from the URL this page was served from), the
                  secondary opens the live demo. Every count is derived (src/core/facts.ts). -->
-            <section class="grid gap-8 p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-10 lg:grid-cols-12 lg:gap-10 dark:bg-gray-800" aria-labelledby="browse-title" data-landing-hero>
+            <section class="card grid gap-8 mb-4 lg:grid-cols-12 lg:gap-10" aria-labelledby="browse-title" data-landing-hero>
               <div class="self-center min-w-0 lg:col-span-6">
                 <a href="#/workflow" data-landing-workflow class="inline-flex flex-wrap items-center gap-2 p-1 pr-4 mb-5 text-sm text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
                   <span class="px-3 py-1 text-xs font-semibold text-white rounded-full bg-primary-700" x-text="'New · ' + capabilities.length + ' tools for Claude Code'"></span>
@@ -285,22 +285,23 @@
                   Watch <span x-text="facts.live"></span> algorithms run in your browser, race them side by side, and give Claude Code the same tested kernels with one line. Every readout is measured, every result is checked, and a link reproduces the picture.
                 </p>
                 <div class="flex flex-col gap-3 mb-5 sm:flex-row">
-                  <button type="button" @click="copyInstall('hero')" data-landing-cta="install" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                  <button type="button" @click="copyInstall('hero')" data-landing-cta="install" class="btn-primary btn-lg">
                     <svg x-show="install.copied !== 'hero'" class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-5-6-5M12 19h8"></path></svg>
                     <svg x-show="install.copied === 'hero'" x-cloak class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
                     <span x-text="install.copied === 'hero' ? 'Copied: paste it in a terminal' : 'Copy the install line'"></span>
                   </button>
-                  <a :href="'#/p/' + demoPlate" x-show="demoPlate" data-landing-cta="demo" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                  <a :href="'#/p/' + demoPlate" x-show="demoPlate" data-landing-cta="demo" class="btn-secondary btn-lg">
                     <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg>
                     Try the live demo
                   </a>
                 </div>
                 <label for="install-hero" class="sr-only">The install line</label>
                 <input id="install-hero" type="text" readonly :value="install.line" data-landing-install class="sr-only">
-                <!-- the whole line, wrapped at any width, with its own copy button (Pro "copy to clipboard" code block) -->
+                <!-- the whole line, wrapped at any width, with its own copy button (Pro "copy to clipboard" code block);
+                     the block is dark in both themes, so its button always wears the dark theme -->
                 <div class="relative mb-2 bg-gray-900 border border-gray-700 rounded-lg dark:bg-gray-950" data-landing-install-box>
                   <code class="block py-2.5 font-mono text-sm leading-relaxed text-gray-100 break-all whitespace-pre-wrap ps-7 pe-14" aria-hidden="true" data-landing-install-code><span class="absolute text-gray-400 select-none start-3" aria-hidden="true">$</span><span x-text="install.line"></span></code>
-                  <button type="button" @click="copyInstall('hero')" data-landing-copy="hero" :aria-label="install.copied === 'hero' ? 'Copied' : 'Copy the install line'" class="absolute inline-flex items-center justify-center px-2.5 py-2 text-gray-300 rounded-lg top-1.5 end-1.5 hover:bg-gray-800 hover:text-white focus:outline-none focus:ring-4 focus:ring-gray-700">
+                  <button type="button" @click="copyInstall('hero')" data-landing-copy="hero" :aria-label="install.copied === 'hero' ? 'Copied' : 'Copy the install line'" class="btn-icon dark absolute top-1.5 end-1.5">
                     <svg x-show="install.copied !== 'hero'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
                     <svg x-show="install.copied === 'hero'" x-cloak class="w-4 h-4 text-green-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
                   </button>
@@ -319,7 +320,7 @@
                    project.nothing-moves-unprompted). One stage runs on the whole page. -->
               <div class="self-center min-w-0 lg:col-span-6" x-data="heroStage" data-hero-stage>
                 <template x-for="c in heroCards.filter((h) => h.key === heroKey)" :key="'hero-' + c.key">
-                  <figure class="overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700" data-wing-card="hero" :data-hero-wing="c.key" data-live="">
+                  <figure class="card-flush" data-wing-card="hero" :data-hero-wing="c.key" data-live="">
                     <a :href="'#/p/' + c.featured.id" :data-wing-peek="c.featured.id" :data-thumb="c.featured.id" :aria-label="'Open ' + c.featured.title + ', the ' + c.title + ' wing. Space runs it here, Enter opens it.'" class="relative block w-full overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800">
                       <span data-wing-surface class="absolute inset-0 block">
                         <img x-show="thumbs[c.featured.id]" :src="thumbs[c.featured.id]" alt="" width="800" height="500" class="object-cover w-full h-full">
@@ -333,15 +334,15 @@
                         <p class="font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
                       </div>
                       <div class="flex gap-2 shrink-0">
-                        <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2.5rem] px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
-                        <a :href="'#/p/' + c.featured.id" data-hero-open class="inline-flex items-center justify-center min-h-[2.5rem] px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Open<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
+                        <button type="button" data-wing-run aria-pressed="false" class="btn-primary"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
+                        <a :href="'#/p/' + c.featured.id" data-hero-open class="btn-secondary">Open<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
                       </div>
                     </figcaption>
                   </figure>
                 </template>
                 <div class="flex flex-wrap gap-2 mt-3" role="group" aria-label="The plate the hero shows">
                   <template x-for="c in heroCards" :key="'hero-pick-' + c.key">
-                    <button type="button" @click="pickHero(c.key)" :aria-pressed="String(heroKey === c.key)" :data-hero-pick="c.key" class="px-3 py-1.5 text-sm font-medium border border-gray-200 rounded-full hover:bg-gray-100 hover:text-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white" :class="heroKey === c.key ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'" x-text="c.title"></button>
+                    <button type="button" @click="pickHero(c.key)" :aria-pressed="String(heroKey === c.key)" :data-hero-pick="c.key" class="btn-pill" x-text="c.title"></button>
                   </template>
                 </div>
               </div>
@@ -351,7 +352,7 @@
                  the Pro cards, progress bar and badges; the gallery's plate cards (data-thumb) are
                  the same picture, here led by the wing. Nothing moves until the reader points at,
                  focuses or runs a card (src/landing/wings.ts derives the cards) -->
-            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="wings-title" data-landing-wings>
+            <section class="card mb-4" aria-labelledby="wings-title" data-landing-wings>
               <div class="max-w-screen-md mb-6">
                 <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">The collection, wing by wing</p>
                 <h2 id="wings-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white"><span x-text="wingCards.length"></span> wings, <span x-text="wingCards.reduce((n, c) => n + c.live, 0)"></span> live plates</h2>
@@ -359,7 +360,7 @@
               </div>
               <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" x-data="wingGallery" data-wing-gallery aria-label="Wings">
                 <template x-for="c in wingCards" :key="'wing-' + c.key">
-                  <li class="min-w-0 flex flex-row overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm sm:flex-col dark:bg-gray-800 dark:border-gray-700" :data-wing-card="c.key" data-live="">
+                  <li class="card-flush min-w-0 flex flex-row sm:flex-col" :data-wing-card="c.key" data-live="">
                     <template x-if="c.featured">
                       <a :href="'#/p/' + c.featured.id" :data-wing-peek="c.featured.id" :data-thumb="c.featured.id" :aria-label="'Open ' + c.featured.title + ', the ' + c.title + ' wing. Space runs it, arrow keys move between wings.'" class="relative block w-36 overflow-hidden shrink-0 bg-gray-100 sm:w-full sm:aspect-[8/5] focus:outline-none focus:ring-4 focus:ring-inset focus:ring-primary-300 dark:bg-gray-900 dark:focus:ring-primary-800">
                         <span data-wing-surface class="absolute inset-0 block">
@@ -383,10 +384,10 @@
                       <p class="mb-2 font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
                       <div class="flex flex-wrap items-center gap-2 mt-auto">
                         <template x-if="c.featured">
-                          <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
+                          <button type="button" data-wing-run aria-pressed="false" class="btn-primary btn-sm"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + c.featured.title"></span></button>
                         </template>
                         <template x-if="c.featured">
-                          <a :href="'#/?wing=' + encodeURIComponent(c.key)" data-wing-expand class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Expand<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
+                          <a :href="'#/?wing=' + encodeURIComponent(c.key)" data-wing-expand class="btn-secondary btn-sm">Expand<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
                         </template>
                         <a :href="'#/c/' + c.key" class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400"><span x-text="'All ' + c.total"></span></a>
                       </div>
@@ -400,7 +401,7 @@
                  is the install card (ADR 0017, src/mcp/card.ts, adapted from the Pro copy-to-clipboard
                  input), step 3 shows a real tool call and its real answer, byte for byte
                  (src/landing/demo.ts, from the kernel's committed fixture) -->
-            <section id="get-started" class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="mcp-title" data-mcp-section data-landing-steps>
+            <section id="get-started" class="card mb-4" aria-labelledby="mcp-title" data-mcp-section data-landing-steps>
               <div class="max-w-screen-md mb-6 lg:mb-8">
                 <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Claude Code, in three steps</p>
                 <h2 id="mcp-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Give Claude Code <span x-text="capabilities.length"></span> verified algorithm tools</h2>
@@ -415,7 +416,7 @@
                   <label for="install-line" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Install or update</label>
                   <div class="relative">
                     <input id="install-line" type="text" readonly :value="install.line" data-install-line class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-                      <button type="button" @click="copyInstall('line')" data-install-copy="line" :aria-label="install.copied === 'line' ? 'Copied' : 'Copy the install line'" class="absolute inline-flex items-center justify-center px-2 py-1.5 -translate-y-1/2 rounded-lg end-1.5 top-1/2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-700">
+                      <button type="button" @click="copyInstall('line')" data-install-copy="line" :aria-label="install.copied === 'line' ? 'Copied' : 'Copy the install line'" class="btn-icon absolute -translate-y-1/2 end-0.5 top-1/2">
                         <svg x-show="install.copied !== 'line'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
                         <svg x-show="install.copied === 'line'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
                       </button>
@@ -425,7 +426,7 @@
                   <label for="install-uninstall" class="block mt-4 mb-2 text-sm font-medium text-gray-900 dark:text-white">Uninstall</label>
                   <div class="relative">
                     <input id="install-uninstall" type="text" readonly :value="install.uninstall" data-install-uninstall class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-                    <button type="button" @click="copyInstall('uninstall')" data-install-copy="uninstall" :aria-label="install.copied === 'uninstall' ? 'Copied' : 'Copy the uninstall line'" class="absolute inline-flex items-center justify-center px-2 py-1.5 -translate-y-1/2 rounded-lg end-1.5 top-1/2 text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-700">
+                    <button type="button" @click="copyInstall('uninstall')" data-install-copy="uninstall" :aria-label="install.copied === 'uninstall' ? 'Copied' : 'Copy the uninstall line'" class="btn-icon absolute -translate-y-1/2 end-0.5 top-1/2">
                       <svg x-show="install.copied !== 'uninstall'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
                       <svg x-show="install.copied === 'uninstall'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
                     </button>
@@ -445,7 +446,7 @@
                     <span class="flex items-center justify-center w-8 h-8 text-sm font-bold text-white rounded-full shrink-0 bg-primary-700" aria-hidden="true">3</span>
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white">Ask Claude to measure</h3>
                   </div>
-                  <figure class="p-3 mb-3 text-sm text-gray-900 rounded-lg bg-gray-50 dark:bg-gray-700 dark:text-white">
+                  <figure class="card-well mb-3 text-sm text-gray-900 dark:text-white">
                     <figcaption class="mb-1 text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-300">You</figcaption>
                     <blockquote x-text="demo.prompt"></blockquote>
                   </figure>
@@ -479,11 +480,11 @@
               </ol>
               <div class="grid gap-4 mt-6 lg:grid-cols-2">
                 <!-- each JSON is the site's JSON view (src/ui/json-view.ts), mounted when its panel opens -->
-                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-call @toggle="$el.open && jsonView($refs.callJson, demo.args, 'The tool call\'s arguments', 'data-landing-call-json')">
+                <details class="card-well group min-w-0" data-landing-call @toggle="$el.open && jsonView($refs.callJson, demo.args, 'The tool call\'s arguments', 'data-landing-call-json')">
                   <summary class="text-sm font-semibold text-gray-900 cursor-pointer dark:text-white">The tool call Claude sends: <code class="font-mono" x-text="demo.tool"></code></summary>
                   <div class="mt-2 min-w-0" x-ref="callJson"></div>
                 </details>
-                <details class="group min-w-0 p-3 rounded-lg bg-gray-50 dark:bg-gray-700" data-landing-result @toggle="$el.open && jsonView($refs.resultJson, demo.text, 'The tool result\'s text', 'data-landing-result-text')">
+                <details class="card-well group min-w-0" data-landing-result @toggle="$el.open && jsonView($refs.resultJson, demo.text, 'The tool result\'s text', 'data-landing-result-text')">
                   <summary class="text-sm font-semibold text-gray-900 cursor-pointer dark:text-white">The answer, byte for byte as the server prints it</summary>
                   <div class="mt-2 min-w-0" x-ref="resultJson"></div>
                 </details>
@@ -496,7 +497,7 @@
                  driven by config/certified-labs.yaml; every number is the committed evidence
                  (docs/evidence/certified-labs.json), regenerated and checked on every commit. Mounted
                  when the section nears the viewport or a link (#/?cert=dijkstra) names a lab. -->
-            <section id="certified-labs" class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-label="Certified answers" data-landing-labs x-show="certLabs.length">
+            <section id="certified-labs" class="card mb-4" aria-label="Certified answers" data-landing-labs x-show="certLabs.length">
               <div class="min-w-0" data-labs-host x-init="openCertLabs($el)">
                 <p class="text-gray-600 dark:text-gray-300">Loading the certified labs…</p>
               </div>
@@ -504,7 +505,7 @@
 
             <!-- Proof: adapted from the Pro social-proof stats section; every number is derived
                  (src/landing/proof.ts: the catalogue, the build's test count, the build's commit) -->
-            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="how-title" data-landing-proof>
+            <section class="card mb-4" aria-labelledby="how-title" data-landing-proof>
               <div class="max-w-screen-md mb-6 lg:mb-8">
                 <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Proof, not promises</p>
                 <h2 id="how-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Every claim is checked before it ships</h2>
@@ -512,7 +513,7 @@
               </div>
               <dl class="grid grid-cols-2 gap-4 mb-8 sm:grid-cols-3 xl:grid-cols-6">
                 <template x-for="c in proof" :key="'proof-' + c.key">
-                  <div class="relative flex flex-col min-w-0 p-4 border border-gray-200 rounded-lg hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:border-gray-700 dark:focus-within:ring-primary-800" :data-proof="c.key">
+                  <div class="card-link relative flex flex-col min-w-0" :data-proof="c.key">
                     <dt class="order-2 mt-1 text-base font-medium text-gray-900 dark:text-white"><a :href="c.href" class="after:absolute after:inset-0 focus:outline-none" x-text="c.label"></a></dt>
                     <dd class="order-1 font-mono text-2xl font-bold leading-none text-primary-700 sm:text-3xl dark:text-primary-400" x-text="c.value"></dd>
                     <dd class="order-3 mt-1 text-xs text-gray-600 dark:text-gray-300" x-text="c.detail"></dd>
@@ -542,7 +543,7 @@
             <!-- The delivery chain (ADR 0025, src/landing/chain.ts): Rust → WebAssembly → derived Pages
                  (MCP) → GitHub Pages, every value read from the repository by the build; adapted from
                  the Pro stepper and feature sections -->
-            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="chain-title" data-landing-chain x-show="chain.length">
+            <section class="card mb-4" aria-labelledby="chain-title" data-landing-chain x-show="chain.length">
               <div class="max-w-screen-md mb-6">
                 <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">How it gets here</p>
                 <h2 id="chain-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">From Rust to an MCP server on GitHub Pages</h2>
@@ -550,7 +551,7 @@
               </div>
               <ol class="grid gap-4 mb-4 sm:grid-cols-2 xl:grid-cols-4">
                 <template x-for="s in chain" :key="'chain-' + s.key">
-                  <li class="relative flex flex-col min-w-0 p-4 border border-gray-200 rounded-lg hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:border-gray-700 dark:focus-within:ring-primary-800" :data-chain-stage="s.key">
+                  <li class="card-link relative flex flex-col min-w-0" :data-chain-stage="s.key">
                     <span class="flex items-center justify-center w-8 h-8 mb-3 font-mono text-sm font-bold rounded-full shrink-0 bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200" aria-hidden="true" x-text="s.step"></span>
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white"><a :href="s.href" class="after:absolute after:inset-0 focus:outline-none" x-text="s.title" data-chain-title></a></h3>
                     <p class="mb-2 font-mono text-xl font-bold text-primary-700 dark:text-primary-400" x-text="s.value" data-chain-value></p>
@@ -563,7 +564,7 @@
 
             <!-- WebMCP (ADR 0016): this page is an MCP server for browser agents; adapted from the
                  Pro marketing feature section -->
-            <section class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="webmcp-title" data-webmcp-section @webmcp.window="webmcpTools = $event.detail">
+            <section class="card mb-4" aria-labelledby="webmcp-title" data-webmcp-section @webmcp.window="webmcpTools = $event.detail">
               <div class="max-w-screen-md mb-6">
                 <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">WebMCP</p>
                 <h2 id="webmcp-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">This page is an MCP server for browser agents</h2>
@@ -580,9 +581,9 @@
                 </template>
               </ul>
               <p class="mb-4 text-gray-600 dark:text-gray-300">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a>, or see <a href="#/coverage?kind=capability" data-coverage-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">what each capability is tested, documented and served with</a>.</p>
-              <div class="flex flex-col gap-3 p-4 border border-gray-200 rounded-lg sm:flex-row sm:items-center sm:justify-between dark:border-gray-700" data-mcp-routes-teaser>
+              <div class="card-inset flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-mcp-routes-teaser>
                 <p class="text-sm text-gray-600 dark:text-gray-300">Any browser, no flag: the site answers MCP at <code class="font-mono">POST mcp</code> from its service worker, and publishes its <a :href="mcpRoutes.card" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">server card</a> and <a :href="mcpRoutes.tools" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">tools</a> as files.</p>
-                <a href="#/mcp" data-mcp-link class="inline-flex items-center justify-center shrink-0 px-5 py-2.5 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">Call a tool live</a>
+                <a href="#/mcp" data-mcp-link class="btn-primary shrink-0">Call a tool live</a>
               </div>
             </section>
 
@@ -590,17 +591,17 @@
             <section class="mb-4" aria-labelledby="journeys-title" data-journeys>
               <h2 id="journeys-title" class="mb-4 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Where to start</h2>
               <div class="grid gap-4 md:grid-cols-3">
-                <a href="#/collection" data-journey="explore" class="block p-5 bg-white rounded-lg shadow hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:focus:ring-primary-800">
+                <a href="#/collection" data-journey="explore" class="card-link block">
                   <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Explore</p>
                   <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white"><span x-text="facts.live"></span> live algorithms</h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400">Plates and labs with every knob exposed and every readout measured. A link redraws the same picture.</p>
                 </a>
-                <a :href="'#/book/' + (books.find((b) => b.kind === 'livebook')?.id ?? '')" data-journey="experiment" class="block p-5 bg-white rounded-lg shadow hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:focus:ring-primary-800">
+                <a :href="'#/book/' + (books.find((b) => b.kind === 'livebook')?.id ?? '')" data-journey="experiment" class="card-link block">
                   <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Experiment</p>
                   <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white" x-text="books.find((b) => b.kind === 'livebook')?.title ?? 'Livebooks'"></h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400">A livebook computes in your browser: change the map, watch exactly the dependent cells go stale, re-evaluate, check every answer against an independent algorithm.</p>
                 </a>
-                <a href="#/book" data-journey="extend" class="block p-5 bg-white rounded-lg shadow hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:focus:ring-primary-800">
+                <a href="#/book" data-journey="extend" class="card-link block">
                   <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Extend</p>
                   <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white">One Rhai file, one algorithm</h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400">An algorithm package is one file; its contract, controls, views and README are derived from it. Open any capability as a Smart Cell, or install your own package in a livebook.</p>
@@ -613,7 +614,7 @@
               <h2 id="facts-title" class="sr-only">The collection in numbers</h2>
               <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
                 <template x-for="f in factCards" :key="f.key">
-                  <div class="relative flex flex-col min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 hover:shadow-lg focus-within:ring-4 focus-within:ring-primary-300 dark:bg-gray-800 dark:focus-within:ring-primary-800">
+                  <div class="card-link relative flex flex-col min-w-0">
                     <dt class="order-2 mt-1 text-base font-normal text-gray-500 dark:text-gray-400"><a :href="f.href" class="after:absolute after:inset-0 focus:outline-none" x-text="f.label"></a></dt>
                     <dd class="order-1 text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white" x-text="f.value"></dd>
                     <dd class="order-3 mt-2 text-xs text-gray-500 dark:text-gray-400" x-text="f.detail"></dd>
@@ -623,17 +624,17 @@
             </section>
 
             <!-- Sources (ADR 0028): the cited works and, for an inventoried one, how much of each chapter is live; derived from the inventories -->
-            <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="sources-home-title" data-sources-home>
+            <section class="card mb-6" aria-labelledby="sources-home-title" data-sources-home>
               <div class="items-end justify-between gap-4 mb-4 sm:flex">
                 <div class="max-w-3xl">
                   <h2 id="sources-home-title" class="mb-1 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Works behind the plates</h2>
                   <p class="text-sm text-gray-600 dark:text-gray-300">An inventory lists a work's algorithms by chapter and section, each one a catalogue entry; its citations, counts and this page are derived from it.</p>
                 </div>
-                <a href="#/sources" class="inline-flex items-center justify-center px-4 py-2 mt-3 text-sm font-medium text-center text-white rounded-lg shrink-0 sm:mt-0 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800" x-text="'All ' + sourcesCount + ' sources'"></a>
+                <a href="#/sources" class="btn-primary mt-3 shrink-0 sm:mt-0" x-text="'All ' + sourcesCount + ' sources'"></a>
               </div>
               <div class="grid gap-4 lg:grid-cols-2">
                 <template x-for="w in sourcesHome" :key="'home-source-' + w.id">
-                  <div class="min-w-0 p-4 border border-gray-200 rounded-lg dark:border-gray-700" :data-source-home="w.id">
+                  <div class="card-inset min-w-0" :data-source-home="w.id">
                     <h3 class="text-base font-semibold text-gray-900 dark:text-white"><a :href="w.href" class="hover:underline" x-text="w.title"></a></h3>
                     <p class="text-sm text-gray-600 dark:text-gray-300" x-text="[w.author, w.year].filter(Boolean).join(' · ')"></p>
                     <p class="mt-1 text-sm text-gray-900 dark:text-white" x-text="w.live + ' of ' + w.cited + ' entries live, ' + w.planned + ' planned'"></p>
@@ -652,13 +653,13 @@
 
             <!-- Facets: each a section across the wings with a preview of every plate in it -->
             <template x-for="f in facets" :key="'home-facet-' + f.id">
-              <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" :aria-labelledby="'facet-title-' + f.id" :data-facet-home="f.id">
+              <section class="card mb-6" :aria-labelledby="'facet-title-' + f.id" :data-facet-home="f.id">
                 <div class="items-end justify-between gap-4 mb-4 sm:flex">
                   <div class="max-w-3xl">
                     <h2 :id="'facet-title-' + f.id" class="mb-1 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white" x-text="f.title"></h2>
                     <p class="text-sm text-gray-500 dark:text-gray-400" x-text="f.summary"></p>
                   </div>
-                  <a :href="'#/' + f.id" class="inline-flex items-center justify-center px-4 py-2 mt-3 text-sm font-medium text-center text-white rounded-lg shrink-0 sm:mt-0 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                  <a :href="'#/' + f.id" class="btn-primary mt-3 shrink-0 sm:mt-0">
                     <span x-text="'All ' + f.items.length + ' plates'"></span>
                     <svg class="w-4 h-4 ml-2 -mr-1" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"></path></svg>
                   </a>
@@ -666,7 +667,7 @@
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                   <template x-for="e in f.items" :key="'home-facet-' + f.id + '-' + e.id">
                     <div class="flex flex-col min-w-0 gap-1" :data-facet-member="e.id">
-                    <a :href="'#/p/' + e.id" class="block overflow-hidden rounded-lg group ring-1 ring-gray-200 hover:ring-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:ring-gray-700 dark:focus:ring-primary-800">
+                    <a :href="'#/p/' + e.id" class="card-flush block group">
                       <span class="relative block overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-900" :data-thumb="e.id">
                         <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
                       </span>
@@ -683,7 +684,7 @@
             </template>
 
             <!-- Who it is for: adapted from the Pro feature section (rounded icons) -->
-            <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="audiences-title" data-landing-audiences>
+            <section class="card mb-6" aria-labelledby="audiences-title" data-landing-audiences>
               <div class="max-w-screen-md mb-6 lg:mb-8">
                 <h2 id="audiences-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Built for people who need to see it, and agents that need to trust it</h2>
                 <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">One catalogue, one set of tested kernels, four ways in.</p>
@@ -713,7 +714,7 @@
             </section>
 
             <!-- FAQ: adapted from the Pro FAQ section (grid layout) -->
-            <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800" aria-labelledby="faq-title" data-landing-faq>
+            <section class="card mb-6" aria-labelledby="faq-title" data-landing-faq>
               <h2 id="faq-title" class="mb-6 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Frequently asked questions</h2>
               <div class="grid pt-6 text-left border-t border-gray-200 gap-x-10 gap-y-8 md:grid-cols-2 dark:border-gray-700">
                 <div>
@@ -744,15 +745,15 @@
             </section>
 
             <!-- Closing call to action: adapted from the Pro CTA section (default) -->
-            <section class="p-6 mb-6 text-center bg-white rounded-lg shadow sm:p-10 dark:bg-gray-800" aria-labelledby="cta-title" data-landing-cta-footer>
+            <section class="card mb-6 text-center" aria-labelledby="cta-title" data-landing-cta-footer>
               <h2 id="cta-title" class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl dark:text-white">Put <span x-text="capabilities.length"></span> verified tools in Claude Code today</h2>
               <p class="max-w-2xl mx-auto mb-6 text-gray-600 sm:text-lg dark:text-gray-300">One line, one restart. Free, open source, and nothing leaves your machine.</p>
               <div class="flex flex-col justify-center gap-3 sm:flex-row">
-                <button type="button" @click="copyInstall('hero'); scrollToId('install-hero')" data-landing-cta="install-footer" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                <button type="button" @click="copyInstall('hero'); scrollToId('install-hero')" data-landing-cta="install-footer" class="btn-primary btn-lg">
                   <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-5-6-5M12 19h8"></path></svg>
                   Copy the install line
                 </button>
-                <a href="https://github.com/korczis/algoglyph" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                <a href="https://github.com/korczis/algoglyph" class="btn-secondary btn-lg">
                   <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z"></path></svg>
                   Star it on GitHub
                 </a>
@@ -768,19 +769,19 @@
              points at, focuses or presses Run on, and on no other -->
         <template x-if="nodeKey || facetId || collection || query.trim()">
           <div>
-            <div class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" data-browse-header>
+            <div class="card mb-4" data-browse-header>
               <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div class="min-w-0">
                   <h1 id="browse-title" class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white" x-text="node ? node.title : facet ? facet.title : collection && !query.trim() ? 'Collection' : 'Search'"></h1>
                   <p class="max-w-3xl mt-2 text-base text-gray-600 dark:text-gray-300" x-text="node ? node.summary : facet ? facet.summary : collection && !query.trim() ? 'Every catalogued algorithm, wing by wing; a live one opens its plate.' : 'Every catalogued algorithm whose title, summary, tags or shelf match.'"></p>
                 </div>
                 <div class="flex flex-wrap gap-2 shrink-0" x-show="(nodeKey || facetId) && scopeCount('live')" data-browse-actions>
-                  <a :href="browseHref(!wallOn)" data-browse-run-all class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                  <a :href="browseHref(!wallOn)" data-browse-run-all class="btn-primary">
                     <svg class="w-4 h-4 mr-2 -ml-1" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path x-show="!wallOn" d="M7 4v16l13-8z"></path><path x-show="wallOn" d="M6 5h4v14H6zM14 5h4v14h-4z"></path></svg>
                     <span x-text="wallOn ? 'Show pictures' : 'Run all ' + scopeCount('live')"></span>
                   </a>
                   <template x-if="labsHere().length">
-                    <a :href="'#/lab/' + labsHere()[0].id" data-browse-lab class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                    <a :href="'#/lab/' + labsHere()[0].id" data-browse-lab class="btn-secondary">
                       <svg class="w-4 h-4 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
                       <span x-text="'Compare in ' + labsHere()[0].title"></span>
                     </a>
@@ -789,19 +790,19 @@
               </div>
               <!-- Stat cards: derived from the catalogue, never typed -->
               <dl class="grid gap-3 mt-5" :class="shelves().length ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'" data-browse-stats>
-                <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                <div class="card-well">
                   <dt class="text-xs font-medium text-gray-600 dark:text-gray-300">Live plates</dt>
                   <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white" data-browse-stat="live" x-text="scopeCount('live')"></dd>
                 </div>
-                <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                <div class="card-well">
                   <dt class="text-xs font-medium text-gray-600 dark:text-gray-300">Planned</dt>
                   <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white" data-browse-stat="planned" x-text="scopeCount('planned')"></dd>
                 </div>
-                <div x-show="shelves().length" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                <div x-show="shelves().length" class="card-well">
                   <dt class="text-xs font-medium text-gray-600 dark:text-gray-300">Shelves</dt>
                   <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white" data-browse-stat="shelves" x-text="shelves().length"></dd>
                 </div>
-                <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                <div class="card-well">
                   <dt class="text-xs font-medium text-gray-600 dark:text-gray-300">Labs</dt>
                   <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white" data-browse-stat="labs" x-text="labsHere().length"></dd>
                 </div>
@@ -817,7 +818,7 @@
             <!-- Shelves below this node: chips that scroll sideways on a phone -->
             <div x-show="shelves().length" class="flex gap-2 pb-2 mb-4 -mx-4 overflow-x-auto px-4 snap-x sm:flex-wrap sm:mx-0 sm:px-0 sm:overflow-visible" role="list" aria-label="Shelves" data-browse-shelves>
               <template x-for="s in shelves()" :key="'chip-' + s.key">
-                <a role="listitem" :href="'#/c/' + s.key" class="snap-start shrink-0 inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white">
+                <a role="listitem" :href="'#/c/' + s.key" class="btn-secondary snap-start shrink-0 gap-2">
                   <span x-text="s.title"></span>
                   <span class="font-mono text-xs text-gray-500 dark:text-gray-400" x-text="s.live + '/' + (s.live + s.planned)"></span>
                 </a>
@@ -827,7 +828,7 @@
             <!-- Labs that compare entries of this node: one spans the row, more share it -->
             <div x-show="labsHere().length" class="grid grid-cols-1 gap-4 mb-4" :class="labsHere().length > 1 ? 'md:grid-cols-2' : ''" data-browse-labs>
               <template x-for="l in labsHere()" :key="'labcard-' + l.id">
-                <a :href="'#/lab/' + l.id" data-browse-labcard class="flex flex-col gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex-row sm:items-center hover:shadow-md sm:p-5 dark:bg-gray-800 dark:border-gray-700 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800">
+                <a :href="'#/lab/' + l.id" data-browse-labcard class="card-link flex flex-col gap-4 sm:flex-row sm:items-center">
                   <span class="flex items-center justify-center w-12 h-12 rounded-lg shrink-0 bg-primary-100 dark:bg-primary-900">
                     <svg class="w-6 h-6 text-primary-700 dark:text-primary-300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
                   </span>
@@ -835,7 +836,7 @@
                     <span class="block mb-1 text-lg font-bold text-gray-900 dark:text-white" x-text="l.title"></span>
                     <span class="block text-sm text-gray-600 dark:text-gray-300" x-text="l.summary"></span>
                   </span>
-                  <span class="inline-flex items-center self-start px-3 py-2 text-sm font-medium rounded-lg shrink-0 sm:self-center text-primary-700 bg-primary-50 dark:bg-gray-700 dark:text-primary-300">
+                  <span class="btn-soft self-start shrink-0 sm:self-center">
                     <span x-text="'Open, ' + l.entries.length + ' compared'"></span>
                     <svg class="w-3.5 h-3.5 ml-2 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 14 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"></path></svg>
                   </span>
@@ -844,7 +845,7 @@
             </div>
 
             <!-- Toolbar, adapted from the Pro table header: count, search on phones, status, pictures or running -->
-            <div class="flex flex-col gap-3 p-3 mb-4 bg-white rounded-lg shadow sm:flex-row sm:items-center sm:justify-between sm:p-4 dark:bg-gray-800" data-browse-toolbar>
+            <div class="card flex flex-col gap-3 mb-4 sm:flex-row sm:items-center sm:justify-between" data-browse-toolbar>
               <p class="text-sm text-gray-600 dark:text-gray-300" aria-live="polite">Showing <span class="font-semibold text-gray-900 dark:text-white" x-text="shown().length"></span> of <span class="font-semibold text-gray-900 dark:text-white" x-text="scopeCount('all')"></span><span x-show="query.trim()">, matching “<span x-text="query.trim()"></span>”</span></p>
               <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div class="w-full md:hidden sm:w-64">
@@ -852,13 +853,13 @@
                   <input type="search" id="browse-search" x-model="query" @input="onSearch()" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" placeholder="Search, e.g. heap, Dijkstra">
                 </div>
                 <!-- The cards as pictures, or each running its plate live (src/core/wall.ts) -->
-                <div x-show="(nodeKey || facetId) && scopeCount('live')" class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Show the plates as">
-                  <a :href="browseHref(false)" data-wall-toggle="pictures" :aria-current="!wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-gray-200 rounded-s-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="!wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Pictures</a>
-                  <a :href="browseHref(true)" data-wall-toggle="running" :aria-current="wallOn ? 'true' : null" class="grow px-3 py-2 text-sm font-medium text-center border border-l-0 border-gray-200 rounded-e-lg sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700" :class="wallOn ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">All running</a>
+                <div x-show="(nodeKey || facetId) && scopeCount('live')" class="btn-group w-full sm:w-auto" role="group" aria-label="Show the plates as">
+                  <a :href="browseHref(false)" data-wall-toggle="pictures" :aria-current="!wallOn ? 'true' : null" class="btn-segment">Pictures</a>
+                  <a :href="browseHref(true)" data-wall-toggle="running" :aria-current="wallOn ? 'true' : null" class="btn-segment">All running</a>
                 </div>
-                <div class="flex w-full rounded-lg shadow-sm sm:w-auto" role="group" aria-label="Filter by status">
+                <div class="btn-group w-full sm:w-auto" role="group" aria-label="Filter by status">
                   <template x-for="(s, i) in ['all', 'live', 'planned']" :key="s">
-                    <button type="button" @click="status = s; $nextTick(() => observeThumbs())" :aria-pressed="status === s" :disabled="s !== 'all' && status !== s && !scopeCount(s)" class="grow px-3 py-2 text-sm font-medium border border-gray-200 sm:grow-0 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-white disabled:hover:text-gray-500 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-700 dark:disabled:text-gray-400 dark:disabled:hover:bg-gray-800" :class="[status === s ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300', i === 0 ? 'rounded-s-lg' : '', i === 2 ? 'rounded-e-lg' : '', i ? 'border-l-0' : '']" x-text="(s === 'all' ? 'All' : s === 'live' ? 'Live' : 'Planned') + ' · ' + scopeCount(s)"></button>
+                    <button type="button" @click="status = s; $nextTick(() => observeThumbs())" :aria-pressed="status === s" :disabled="s !== 'all' && status !== s && !scopeCount(s)" class="btn-segment" x-text="(s === 'all' ? 'All' : s === 'live' ? 'Live' : 'Planned') + ' · ' + scopeCount(s)"></button>
                   </template>
                 </div>
               </div>
@@ -869,7 +870,7 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" x-data="wingGallery" data-browse-grid>
               <template x-for="e in shown()" :key="e.id">
                 <div class="flex flex-col min-w-0 gap-1">
-                  <article :data-gallery-card="e.id" :data-wing-card="e.status === 'live' && !wallOn ? e.id : null" class="flex flex-col flex-1 overflow-hidden transition rounded-lg" :class="e.status === 'live' ? 'bg-white border border-gray-200 shadow-sm hover:shadow-md dark:bg-gray-800 dark:border-gray-700' : 'bg-gray-50 border-2 border-dashed border-gray-300 dark:bg-gray-900 dark:border-gray-600'">
+                  <article :data-gallery-card="e.id" :data-wing-card="e.status === 'live' && !wallOn ? e.id : null" class="flex flex-col flex-1" :class="e.status === 'live' ? 'card-flush' : 'card-planned'">
                     <template x-if="e.status === 'live'">
                       <div class="relative overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-950">
                         <span x-show="!thumbs[e.id]" data-thumb-wait class="absolute inset-0 flex items-center justify-center font-mono text-xs text-gray-600 dark:text-gray-400" x-text="wallOn ? 'starting…' : 'rendering…'"></span>
@@ -906,10 +907,10 @@
                       <p x-show="e.status === 'live' && !wallOn" class="mb-3 font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300" data-wing-stat></p>
                       <div class="flex flex-wrap items-center gap-2 mt-auto">
                         <template x-if="e.status === 'live' && !wallOn">
-                          <button type="button" data-wing-run aria-pressed="false" class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + e.title"></span></button>
+                          <button type="button" data-wing-run aria-pressed="false" class="btn-primary btn-sm"><span data-wing-run-label>Run</span><span class="sr-only" x-text="' ' + e.title"></span></button>
                         </template>
                         <template x-if="e.status === 'live'">
-                          <a :href="'#/p/' + e.id" data-card-open class="inline-flex items-center justify-center min-h-[2rem] px-3 py-1 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">Open<span class="sr-only" x-text="' ' + e.title"></span></a>
+                          <a :href="'#/p/' + e.id" data-card-open class="btn-secondary btn-sm">Open<span class="sr-only" x-text="' ' + e.title"></span></a>
                         </template>
                         <template x-if="labsOf(e.id).length">
                           <a :href="'#/lab/' + labsOf(e.id)[0].id" data-card-lab class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400">In the lab<span class="sr-only" x-text="' ' + labsOf(e.id)[0].title"></span></a>
@@ -927,10 +928,10 @@
                 </div>
               </template>
             </div>
-            <div x-show="shown().length === 0" x-cloak class="p-8 mt-4 text-center bg-white rounded-lg shadow dark:bg-gray-800">
+            <div x-show="shown().length === 0" x-cloak class="card mt-4 text-center">
               <h2 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Nothing here matches</h2>
               <p class="mb-4 text-gray-600 dark:text-gray-300">Search looks in titles, summaries, tags and shelf names, with accents and case ignored.</p>
-              <button type="button" @click="query = ''; status = 'all'" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">Clear the filters</button>
+              <button type="button" @click="query = ''; status = 'all'" class="btn-primary">Clear the filters</button>
             </div>
           </div>
         </template>
@@ -1017,14 +1018,14 @@
             <h1 id="figures-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white" x-text="currentCollection.title"></h1>
             <p class="max-w-3xl mb-6 text-base text-gray-500 dark:text-gray-400" x-text="currentCollection.summary"></p>
             <template x-for="ch in figureChapters()" :key="ch.collection + ch.key">
-              <div class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800">
+              <div class="card mb-4">
                 <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
                   <h2 class="text-lg font-bold text-gray-900 dark:text-white"><span x-text="'Volume ' + ch.volume + ', chapter ' + ch.chapter + ': '"></span><a :href="'#/' + ch.collection + '/' + ch.key" class="hover:underline" x-text="ch.title"></a></h2>
                   <a :href="ch.url" target="_blank" rel="noopener" class="text-sm font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the chapter in the online edition</a>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   <template x-for="f in ch.figures" :key="f.id">
-                    <a :href="f.route" class="block p-4 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700">
+                    <a :href="f.route" class="card-link block">
                       <p class="mb-1 font-mono text-xs text-gray-500 dark:text-gray-400"><span x-text="'Fig. ' + f.id"></span> · <span x-text="figureClass(f)"></span></p>
                       <h3 class="mb-2 text-base font-semibold text-gray-900 dark:text-white" x-text="f.title"></h3>
                       <p class="text-sm text-gray-500 dark:text-gray-400" x-text="f.paraphrase"></p>
@@ -1085,32 +1086,32 @@
               <span x-show="current && current.status === 'planned'" class="ml-2 align-middle bg-gray-200 text-gray-800 text-xs font-semibold px-2 py-0.5 rounded-md dark:bg-gray-700 dark:text-gray-200">Planned</span>
             </h1>
             <div x-show="!(current && current.status === 'planned')" class="flex flex-wrap items-center gap-2 mt-4 xl:mt-0">
-              <button type="button" x-show="!guided()" @click="togglePause()" class="inline-flex items-center justify-center px-3 py-2.5 text-sm font-medium text-center text-white rounded-lg min-w-24 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+              <button type="button" x-show="!guided()" @click="togglePause()" class="btn-primary min-w-24">
                 <svg x-show="!paused" class="w-4 h-4 mr-2" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4h3v12H6zM11 4h3v12h-3z"></path></svg>
                 <svg x-show="paused" class="w-4 h-4 mr-2" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"></path></svg>
                 <span x-text="paused ? 'Play' : 'Pause'"></span>
               </button>
-              <button type="button" x-show="!guided()" @click="step()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Step</button>
-              <button type="button" x-show="!guided()" @click="reseed()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+              <button type="button" x-show="!guided()" @click="step()" class="btn-secondary">Step</button>
+              <button type="button" x-show="!guided()" @click="reseed()" class="btn-secondary">
                 <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A7 7 0 0018.4 15M18.4 9A7 7 0 005.6 9"></path></svg>
                 Reseed
               </button>
-              <button type="button" x-show="canReset" x-cloak @click="resetView()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Reset view</button>
-              <button type="button" x-show="!guided()" @click="resetParams()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Defaults</button>
-              <button type="button" @click="save()" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+              <button type="button" x-show="canReset" x-cloak @click="resetView()" class="btn-secondary">Reset view</button>
+              <button type="button" x-show="!guided()" @click="resetParams()" class="btn-secondary">Defaults</button>
+              <button type="button" @click="save()" class="btn-secondary">
                 <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"></path></svg>
                 PNG
               </button>
-              <button type="button" @click="fullscreen()" class="inline-flex items-center p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+              <button type="button" @click="fullscreen()" class="btn-secondary">
                 <span class="sr-only">Full screen</span>
                 <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
               </button>
-              <div x-show="view === 'plate'" class="inline-flex rounded-lg shadow-sm" role="group" aria-label="Previous and next live plate">
-                <a :href="'#/p/' + neighbour(-1).id" class="inline-flex items-center p-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
+              <div x-show="view === 'plate'" class="btn-group" role="group" aria-label="Previous and next live plate">
+                <a :href="'#/p/' + neighbour(-1).id" class="btn-segment">
                   <span class="sr-only" x-text="'Previous: ' + neighbour(-1).title"></span>
                   <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"></path></svg>
                 </a>
-                <a :href="'#/p/' + neighbour(1).id" class="inline-flex items-center p-2.5 text-sm font-medium text-gray-900 bg-white border-t border-b border-r border-gray-300 rounded-e-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
+                <a :href="'#/p/' + neighbour(1).id" class="btn-segment">
                   <span class="sr-only" x-text="'Next: ' + neighbour(1).title"></span>
                   <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
                 </a>
@@ -1119,6 +1120,7 @@
           </div>
           <!-- A live plate's code and docs (src/ide, ADR 0019): its MCP tool, its rendered docs and its IDE, derived per plate -->
           <nav x-show="codeBar.length" x-cloak class="flex flex-wrap items-center gap-2 mt-3" aria-label="Code and docs" data-code-docs>
+            <!-- not a button: it says that no tool exists, so it is dashed, cannot be pressed and carries no btn-* class -->
             <template x-for="l in codeBar.filter((x) => x.kind === 'mcp-none')" :key="'none'">
               <span :title="l.title" data-code-docs-link="mcp-none" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 border border-dashed border-gray-300 rounded-lg dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600">
                 <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path><path stroke-linecap="round" d="M4 4l16 16"></path></svg>
@@ -1126,7 +1128,7 @@
               </span>
             </template>
             <template x-for="l in codeBar.filter((x) => x.kind !== 'mcp-none')" :key="l.kind + l.href">
-              <a :href="l.href" :title="l.title" :data-code-docs-link="l.kind" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+              <a :href="l.href" :title="l.title" :data-code-docs-link="l.kind" class="btn-secondary btn-sm gap-1.5">
                 <svg x-show="l.kind === 'mcp'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 <svg x-show="l.kind === 'docs'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.25v13M12 6.25C10.8 5.45 9.2 5 7.5 5S4.2 5.45 3 6.25v13C4.2 18.45 5.8 18 7.5 18s3.3.45 4.5 1.25m0-13C13.2 5.45 14.8 5 16.5 5s3.3.45 4.5 1.25v13C19.8 18.45 18.2 18 16.5 18s-3.3.45-4.5 1.25"></path></svg>
                 <svg x-show="l.kind === 'ide'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
@@ -1144,7 +1146,7 @@
 
         <!-- A planned entry: what it will be, where it is filed, what it cites -->
         <template x-if="current && current.status === 'planned'">
-          <div class="p-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800">
+          <div class="card">
             <div class="flex items-center p-4 mb-6 text-sm text-gray-800 border border-gray-300 rounded-lg bg-gray-50 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600" role="status">
               <span>This algorithm is catalogued and not yet running. It is planned for the <span class="font-semibold" x-text="current.engine === 'custom' ? 'bespoke plates' : current.engine + ' engine'"></span>.</span>
             </div>
@@ -1178,17 +1180,17 @@
 
         <!-- A figure page (ADR 0009): provenance and the model, above the plate that runs it -->
         <template x-if="currentFigure">
-          <div class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800">
+          <div class="card mb-4">
             <div class="flex flex-wrap items-center gap-2 mb-3">
               <span class="bg-primary-100 text-primary-800 text-xs font-medium px-2.5 py-0.5 rounded-md dark:bg-primary-900 dark:text-primary-300" x-text="figureClass(currentFigure.figure)"></span>
               <span class="font-mono text-xs text-gray-500 dark:text-gray-400" x-text="'Vol. ' + currentFigure.chapter.volume + ', ch. ' + currentFigure.chapter.chapter + ', §' + currentFigure.figure.section + ', Fig. ' + currentFigure.figure.id"></span>
             </div>
             <p class="mb-4 text-base text-gray-900 dark:text-white" x-text="currentFigure.figure.paraphrase"></p>
             <div class="flex flex-wrap gap-2">
-              <a :href="currentFigure.figure.source" target="_blank" rel="noopener" class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg text-primary-700 bg-primary-50 hover:bg-primary-100 dark:bg-gray-700 dark:text-primary-400 dark:hover:bg-gray-600">Read the figure in the online edition</a>
-              <a :href="'#/p/' + currentFigure.figure.plate" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700" x-text="'The model: ' + (entryOf(currentFigure.figure.plate) ? entryOf(currentFigure.figure.plate).title : '')"></a>
-              <template x-if="currentFigure.figure.prev"><a :href="'#/' + currentFigure.chapter.collection + '/' + currentFigure.chapter.key + '/' + currentFigure.figure.prev" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700" x-text="'Previous: Fig. ' + currentFigure.figure.prev"></a></template>
-              <template x-if="currentFigure.figure.next"><a :href="'#/' + currentFigure.chapter.collection + '/' + currentFigure.chapter.key + '/' + currentFigure.figure.next" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700" x-text="'Next: Fig. ' + currentFigure.figure.next"></a></template>
+              <a :href="currentFigure.figure.source" target="_blank" rel="noopener" class="btn-soft">Read the figure in the online edition</a>
+              <a :href="'#/p/' + currentFigure.figure.plate" class="btn-secondary" x-text="'The model: ' + (entryOf(currentFigure.figure.plate) ? entryOf(currentFigure.figure.plate).title : '')"></a>
+              <template x-if="currentFigure.figure.prev"><a :href="'#/' + currentFigure.chapter.collection + '/' + currentFigure.chapter.key + '/' + currentFigure.figure.prev" class="btn-secondary" x-text="'Previous: Fig. ' + currentFigure.figure.prev"></a></template>
+              <template x-if="currentFigure.figure.next"><a :href="'#/' + currentFigure.chapter.collection + '/' + currentFigure.chapter.key + '/' + currentFigure.figure.next" class="btn-secondary" x-text="'Next: Fig. ' + currentFigure.figure.next"></a></template>
             </div>
             <template x-if="currentFigure.figure.pedagogy">
               <div class="grid gap-4 mt-5 md:grid-cols-2">
@@ -1213,12 +1215,12 @@
                 <p class="mb-3 text-sm text-gray-600 dark:text-gray-300">The run above is a short demonstration, a few hundred particles. Each claim is computed at its own size, on its Run line, by every build.</p>
                 <div class="grid gap-3 md:grid-cols-2">
                   <template x-for="c in currentFigure.figure.claims" :key="'fc' + c.id">
-                    <div data-doc="figure-claim" class="p-4 border border-gray-200 rounded-lg dark:border-gray-700">
+                    <div data-doc="figure-claim" class="card-inset">
                       <p class="mb-3 text-sm text-gray-900 dark:text-white" x-text="c.statement"></p>
                       <dl class="grid gap-2 text-sm sm:grid-cols-3">
                         <div>
                           <dt class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Reads</dt>
-                          <dd><button type="button" @click="focusReadout(c.readout)" class="min-w-6 font-medium text-left underline text-primary-700 hover:no-underline dark:text-primary-400" x-text="c.readout"></button></dd>
+                          <dd><button type="button" @click="focusReadout(c.readout)" class="btn-link" x-text="c.readout"></button></dd>
                         </div>
                         <div>
                           <dt class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Expects</dt>
@@ -1247,7 +1249,7 @@
         <div x-show="!(current && current.status === 'planned')" id="plate-view" class="grid grid-cols-1 gap-4 plate-view" :data-layout="layout">
           <div id="plate-main" class="min-w-0 plate-main">
             <!-- A plate that asks for a guess (its predict): guess, run, compare, change; guesses stay in this tab -->
-            <section x-show="view === 'plate' && predictQs.length" x-cloak data-predict class="p-4 mb-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="predict-title">
+            <section x-show="view === 'plate' && predictQs.length" x-cloak data-predict class="card mb-4" aria-labelledby="predict-title">
               <ol class="flex flex-wrap items-center w-full gap-x-4 gap-y-1 mb-3 text-xs font-medium text-gray-500 sm:text-sm dark:text-gray-400" aria-label="Steps of the experiment">
                 <li class="flex items-center" :class="!guessLocked() ? 'text-primary-700 dark:text-primary-400' : ''"><span class="mr-1.5 font-mono">1</span>Predict</li>
                 <li class="flex items-center" :class="runStarted && !outcome ? 'text-primary-700 dark:text-primary-400' : ''"><span class="mr-1.5 font-mono">2</span>Run both</li>
@@ -1271,27 +1273,27 @@
                 </template>
               </div>
               <div class="flex flex-wrap items-center gap-2 mt-3" role="group" aria-label="Run controls">
-                <button type="button" data-run-both @click="runBoth()" x-show="!runStarted || outcome || paused" class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">
+                <button type="button" data-run-both @click="runBoth()" x-show="!runStarted || outcome || paused" class="btn-primary">
                   <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"></path></svg>
                   <span x-text="outcome ? 'Run again' : (runStarted ? 'Resume' : 'Run both')"></span>
                 </button>
-                <button type="button" data-pause @click="togglePause()" x-show="runStarted && !outcome && !paused" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Pause</button>
-                <button type="button" data-step @click="step()" :disabled="!!outcome || !scenarioKey" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700 disabled:opacity-50">Step once</button>
-                <button type="button" data-skip @click="skip()" x-show="runStarted && !outcome" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Skip to the result</button>
-                <button type="button" data-reset-run @click="resetRun()" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Reset run</button>
-                <button type="button" data-restore-default @click="resetParams()" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700">Restore default scenario</button>
+                <button type="button" data-pause @click="togglePause()" x-show="runStarted && !outcome && !paused" class="btn-secondary">Pause</button>
+                <button type="button" data-step @click="step()" :disabled="!!outcome || !scenarioKey" class="btn-secondary">Step once</button>
+                <button type="button" data-skip @click="skip()" x-show="runStarted && !outcome" class="btn-secondary">Skip to the result</button>
+                <button type="button" data-reset-run @click="resetRun()" class="btn-secondary">Reset run</button>
+                <button type="button" data-restore-default @click="resetParams()" class="btn-secondary">Restore default scenario</button>
               </div>
               <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">A step is at most one cell per search. Reset run starts this map over; Restore default scenario brings back the first map and clears your guess.</p>
             </section>
-            <div id="stage-card" class="overflow-hidden bg-white rounded-lg shadow dark:bg-gray-800">
+            <div id="stage-card" class="card-flush">
               <div id="stage" class="w-full stage bg-gray-950"></div>
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
                 <p class="text-sm text-gray-500 dark:text-gray-400" x-text="current ? current.summary : (currentLab ? currentLab.summary : '')"></p>
                 <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
-                <div x-show="charts.length" x-cloak class="inline-flex rounded-lg shadow-sm" role="group" aria-label="Where the charts sit (C)">
-                  <button type="button" data-layout-choice="beside" @click="setLayout('beside')" :aria-pressed="layout === 'beside'" class="px-3 py-1.5 text-xs font-medium border border-gray-200 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white rounded-s-lg" :class="layout === 'beside' ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Beside</button>
-                  <button type="button" data-layout-choice="over" @click="setLayout('over')" :aria-pressed="layout === 'over'" class="px-3 py-1.5 text-xs font-medium border border-gray-200 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white border-l-0" :class="layout === 'over' ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Over</button>
-                  <button type="button" data-layout-choice="below" @click="setLayout('below')" :aria-pressed="layout === 'below'" class="px-3 py-1.5 text-xs font-medium border border-gray-200 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white border-l-0 rounded-e-lg" :class="layout === 'below' ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Below</button>
+                <div x-show="charts.length" x-cloak class="btn-group" role="group" aria-label="Where the charts sit (C)">
+                  <button type="button" data-layout-choice="beside" @click="setLayout('beside')" :aria-pressed="layout === 'beside'" class="btn-segment">Beside</button>
+                  <button type="button" data-layout-choice="over" @click="setLayout('over')" :aria-pressed="layout === 'over'" class="btn-segment">Over</button>
+                  <button type="button" data-layout-choice="below" @click="setLayout('below')" :aria-pressed="layout === 'below'" class="btn-segment">Below</button>
                 </div>
                 <span class="inline-flex items-center gap-1.5 font-mono text-xs" :class="running && !outcome ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'">
                   <span class="w-2 h-2 rounded-full" :class="running && !outcome ? 'bg-green-500' : 'bg-gray-400'"></span>
@@ -1300,7 +1302,7 @@
               </div>
             </div>
             <!-- The outcome of a guessed run, under the map it was measured on: each guess against the measurement, then what the run shows -->
-            <section x-show="view === 'plate' && predictQs.length && outcome" x-cloak data-outcome class="p-4 mt-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="outcome-title">
+            <section x-show="view === 'plate' && predictQs.length && outcome" x-cloak data-outcome class="card mt-4" aria-labelledby="outcome-title">
               <h2 id="outcome-title" class="mb-3 text-xl font-bold leading-none text-gray-900 dark:text-white">What happened</h2>
               <div role="status" aria-live="polite">
               <template x-for="q in predictQs" :key="currentId + ':v:' + q.id">
@@ -1323,7 +1325,7 @@
                     <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">Change one condition and guess again</h3>
                     <div class="flex flex-wrap gap-2">
                       <template x-for="x in current.experiments" :key="'pc' + x.id">
-                        <button type="button" data-change :data-experiment="x.id" @click="applyPreset(x)" :title="x.observe" class="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700" x-text="x.title"></button>
+                        <button type="button" data-change :data-experiment="x.id" @click="applyPreset(x)" :title="x.observe" class="btn-secondary" x-text="x.title"></button>
                       </template>
                     </div>
                     <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Or move the passage, the goal or the estimate under Parameters. A change starts a new scenario: the old result and your guess are cleared.</p>
@@ -1339,19 +1341,19 @@
 
           <!-- What the plate measures: below the canvas, beside it, or over it (layout) -->
           <div id="charts" x-show="charts.length" x-cloak data-charts class="min-w-0 plate-charts">
-            <header x-show="layout === 'over'" class="flex items-center justify-between gap-3 px-3 py-2 bg-white rounded-lg shadow dark:bg-gray-800">
+            <header x-show="layout === 'over'" class="card flex items-center justify-between gap-3">
               <span class="text-sm font-semibold text-gray-900 dark:text-white">Charts</span>
-              <button type="button" data-charts-toggle @click="chartsOpen = !chartsOpen" :aria-expanded="chartsOpen" aria-controls="charts-body" class="px-2.5 py-1 text-xs font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:ring-2 focus:ring-primary-700 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white" x-text="chartsOpen ? 'Hide' : 'Show'"></button>
+              <button type="button" data-charts-toggle @click="chartsOpen = !chartsOpen" :aria-expanded="chartsOpen" aria-controls="charts-body" class="btn-secondary btn-sm" x-text="chartsOpen ? 'Hide' : 'Show'"></button>
             </header>
             <div id="charts-body" x-show="layout !== 'over' || chartsOpen">
               <!-- What the plate measures, over time or over n: one panel per chart it publishes, as ECharts or as the same data in a table -->
               <template x-for="(c, ci) in charts" :key="c.title">
-              <div class="p-4 mt-4 bg-white rounded-lg shadow chart-panel sm:p-6 dark:bg-gray-800">
+              <div class="card mt-4 chart-panel">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <h2 class="text-xl font-bold leading-none text-gray-900 dark:text-white" x-text="c.title"></h2>
-                  <div class="inline-flex rounded-lg shadow-sm" role="group" aria-label="Chart or table">
-                    <button type="button" @click="showChart(ci, 'chart')" :aria-pressed="chartView(c.title) === 'chart'" class="px-3 py-2 text-sm font-medium border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white" :class="chartView(c.title) === 'chart' ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Chart</button>
-                    <button type="button" @click="showChart(ci, 'table')" :aria-pressed="chartView(c.title) === 'table'" class="px-3 py-2 text-sm font-medium border border-l-0 border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-primary-700 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:text-white" :class="chartView(c.title) === 'table' ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-300'">Table</button>
+                  <div class="btn-group" role="group" aria-label="Chart or table">
+                    <button type="button" @click="showChart(ci, 'chart')" :aria-pressed="chartView(c.title) === 'chart'" class="btn-segment">Chart</button>
+                    <button type="button" @click="showChart(ci, 'table')" :aria-pressed="chartView(c.title) === 'table'" class="btn-segment">Table</button>
                   </div>
                 </div>
                 <div x-show="chartView(c.title) === 'chart'" :id="'chart-' + ci" data-chart class="w-full h-72 sm:h-80" role="img" :aria-label="c.title + ': ' + c.y.label + ' against ' + c.x.label"></div>
@@ -1374,14 +1376,14 @@
           </div>
 
           <div class="space-y-4 plate-side">
-            <div class="p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800">
+            <div class="card">
               <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-bold leading-none text-gray-900 dark:text-white">Readout</h2>
                 <span class="font-mono text-xs text-gray-500 dark:text-gray-400" x-text="'seed ' + seed"></span>
               </div>
               <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2" aria-live="off">
                 <template x-for="s in stats" :key="s.label">
-                  <div :data-readout="s.label" tabindex="-1" class="p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-700">
+                  <div :data-readout="s.label" tabindex="-1" class="card-inset">
                     <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 dark:text-gray-400" :class="caseOf(s.label)" x-text="s.label"></dt>
                     <dd class="font-mono text-sm text-gray-900 break-words dark:text-white" x-text="s.value"></dd>
                   </div>
@@ -1390,12 +1392,12 @@
               <p x-show="stats.length === 0" class="text-sm text-gray-500 dark:text-gray-400">Readouts appear once the plate runs.</p>
               <div class="flex items-center justify-between pt-3 mt-4 border-t border-gray-200 sm:pt-4 dark:border-gray-700">
                 <span class="text-sm text-gray-500 dark:text-gray-400">This picture, reproducibly</span>
-                <button type="button" @click="copyLink()" class="inline-flex items-center p-2 text-xs font-medium uppercase rounded-lg text-primary-700 sm:text-sm hover:bg-gray-100 dark:text-primary-500 dark:hover:bg-gray-700" x-text="copied ? 'Copied' : 'Copy link'"></button>
+                <button type="button" @click="copyLink()" class="btn-secondary btn-sm" x-text="copied ? 'Copied' : 'Copy link'"></button>
               </div>
               <p x-show="dataTravels" x-cloak data-data-travels class="mt-2 text-sm font-medium text-yellow-800 dark:text-yellow-300">A copied link carries your data.</p>
             </div>
 
-            <div class="p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800">
+            <div class="card">
               <h2 class="mb-4 text-xl font-bold leading-none text-gray-900 dark:text-white">Parameters</h2>
               <div class="space-y-5">
                 <template x-for="d in defs" :key="currentId + d.key">
@@ -1441,7 +1443,7 @@
 
             <!-- A reader's own data (ADR 0010): read in this tab, never sent; the card says when a link carries it -->
             <template x-for="s in (view === 'plate' ? dataSlots : [])" :key="currentId + ':data:' + s.id">
-              <section class="p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" :aria-labelledby="'data-title-' + s.id" data-data-card>
+              <section class="card" :aria-labelledby="'data-title-' + s.id" data-data-card>
                 <h2 :id="'data-title-' + s.id" class="mb-2 text-xl font-bold leading-none text-gray-900 dark:text-white" x-text="s.title"></h2>
                 <p class="mb-1 text-sm text-gray-600 dark:text-gray-300">Read in this tab only: nothing is uploaded or stored.</p>
                 <p class="mb-3 text-sm text-gray-600 dark:text-gray-300"><span x-text="s.accepts"></span> with the columns <span class="font-mono" x-text="s.columns"></span>; <span x-text="s.rows"></span>.</p>
@@ -1455,7 +1457,7 @@
                 <!-- a camera frame for this input (#70): only on this click; one frame, the camera off at once, nothing kept or sent -->
                 <div x-show="cameraFor === s.id" class="mb-4" data-camera>
                   <p class="mb-2 text-sm text-gray-600 dark:text-gray-300">Or point your camera at a surface: the page takes one frame, averages its colour and builds a spectrum of that colour, which then runs like a file. The frame stays in this tab and is dropped at once, and the camera is switched off.</p>
-                  <button type="button" @click="takeFrame(s.id)" :disabled="cameraState === 'asking'" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700" data-camera-take>
+                  <button type="button" @click="takeFrame(s.id)" :disabled="cameraState === 'asking'" class="btn-secondary" data-camera-take>
                     <svg class="w-4 h-4 me-2" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     Take a camera frame
                   </button>
@@ -1470,8 +1472,8 @@
                 <label :for="'data-paste-' + s.id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Or paste it</label>
                 <textarea :id="'data-paste-' + s.id" rows="4" x-model="pasted[s.id]" spellcheck="false" class="block p-2.5 w-full font-mono text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="x,y&#10;0,1.2&#10;1,2.9"></textarea>
                 <div class="flex flex-wrap gap-2 mt-3">
-                  <button type="button" @click="usePasted(s.id)" class="px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800">Use pasted data</button>
-                  <button type="button" x-show="s.loaded || s.marker" @click="clearData(s.id)" class="px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">Remove your data</button>
+                  <button type="button" @click="usePasted(s.id)" class="btn-primary">Use pasted data</button>
+                  <button type="button" x-show="s.loaded || s.marker" @click="clearData(s.id)" class="btn-secondary">Remove your data</button>
                 </div>
                 <div x-show="s.errors.length" class="p-4 mt-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-700 dark:text-red-300" role="alert" data-data-errors>
                   <p class="font-medium">This data was not used:</p>
@@ -1493,7 +1495,7 @@
           </div>
 
           <!-- Try it (ADR 0024): the plate's Rhai package in the terminal shell (src/ui/shell.ts), its source, its docs and a prompt that runs it in this tab -->
-          <section x-show="tryShell" x-cloak class="min-w-0 p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="try-title" data-try-shell>
+          <section x-show="tryShell" x-cloak class="card min-w-0" aria-labelledby="try-title" data-try-shell>
             <h2 id="try-title" class="mb-1 text-xl font-bold leading-none text-gray-900 dark:text-white">Try it</h2>
             <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">The algorithm as its Rhai package: type a request at the prompt and the package runs in this browser, in the lab module (the native runtime compiled to WebAssembly), with its own check. The same package is the MCP tool and the API.</p>
             <div id="plate-shell-host" class="min-w-0" data-plate-shell-host></div>
@@ -1501,7 +1503,7 @@
 
           <!-- How to read a plate -->
           <template x-if="current">
-            <div class="p-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800 xl:col-span-3">
+            <div class="card xl:col-span-3">
               <div class="grid gap-6 lg:grid-cols-3">
                 <div class="lg:col-span-2">
                   <h2 class="mb-4 text-xl font-bold leading-none text-gray-900 dark:text-white">How to read it</h2>
@@ -1510,12 +1512,12 @@
                   </div>
                   <div x-show="current.figures.some((f) => f.routed)" class="flex flex-wrap gap-2 mt-5">
                     <template x-for="f in current.figures.filter((x) => x.routed)" :key="'cf' + f.route">
-                      <a :href="f.route" class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg text-primary-700 bg-primary-50 hover:bg-primary-100 dark:bg-gray-700 dark:text-primary-400 dark:hover:bg-gray-600" x-text="'Fig. ' + f.id + ': ' + f.title"></a>
+                      <a :href="f.route" class="btn-soft" x-text="'Fig. ' + f.id + ': ' + f.title"></a>
                     </template>
                   </div>
                   <div x-show="current.labs.length" class="flex flex-wrap gap-2 mt-5">
                     <template x-for="l in current.labs" :key="'cl' + l">
-                      <a :href="'#/lab/' + l" class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg text-primary-700 bg-primary-50 hover:bg-primary-100 dark:bg-gray-700 dark:text-primary-400 dark:hover:bg-gray-600">Compare it in the lab</a>
+                      <a :href="'#/lab/' + l" class="btn-soft">Compare it in the lab</a>
                     </template>
                   </div>
                   <!-- Textbook sections (ADR 0005): each shown only when the catalogue, the code or the evidence has something for it -->
@@ -1526,7 +1528,7 @@
                         <p class="mb-2 text-sm text-gray-600 dark:text-gray-300">Read first</p>
                         <div class="flex flex-wrap gap-2">
                           <template x-for="id in (current.pedagogy.prerequisites || [])" :key="'pq' + id">
-                            <a :href="'#/p/' + id" data-doc="prerequisite" class="inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-lg text-primary-700 bg-primary-50 hover:bg-primary-100 dark:bg-gray-700 dark:text-primary-400 dark:hover:bg-gray-600" x-text="entryOf(id) ? entryOf(id).title : id"></a>
+                            <a :href="'#/p/' + id" data-doc="prerequisite" class="btn-soft" x-text="entryOf(id) ? entryOf(id).title : id"></a>
                           </template>
                         </div>
                       </div>
@@ -1573,12 +1575,12 @@
                       <h3 id="claims-title" class="mb-3 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">Claims<span class="ml-2 font-normal normal-case tracking-normal text-gray-600 dark:text-gray-300">checked by every build</span></h3>
                       <div class="space-y-3">
                         <template x-for="c in current.claims" :key="'cl' + c.id">
-                          <div data-doc="claim" class="p-4 border border-gray-200 rounded-lg dark:border-gray-700">
+                          <div data-doc="claim" class="card-inset">
                             <p class="mb-3 text-base text-gray-900 dark:text-white" x-text="c.statement"></p>
                             <dl class="grid gap-2 text-sm sm:grid-cols-3">
                               <div>
                                 <dt class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Reads</dt>
-                                <dd><button type="button" @click="focusReadout(c.readout)" class="min-w-6 font-medium text-left underline text-primary-700 hover:no-underline dark:text-primary-400" x-text="c.readout"></button></dd>
+                                <dd><button type="button" @click="focusReadout(c.readout)" class="btn-link" x-text="c.readout"></button></dd>
                               </div>
                               <div>
                                 <dt class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Expects</dt>
@@ -1599,8 +1601,8 @@
                       <h3 id="exp-title" class="mb-3 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white">Experiments</h3>
                       <div class="grid gap-3 sm:grid-cols-2">
                         <template x-for="x in current.experiments" :key="'ex' + x.id">
-                          <div class="p-3 border border-gray-200 rounded-lg dark:border-gray-700">
-                            <button type="button" @click="applyPreset(x)" class="inline-flex items-center px-3 py-2 mb-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800" x-text="'Try: ' + x.title"></button>
+                          <div class="card-inset">
+                            <button type="button" @click="applyPreset(x)" class="btn-primary mb-2" x-text="'Try: ' + x.title"></button>
                             <p class="text-sm text-gray-600 dark:text-gray-300" x-text="x.observe"></p>
                           </div>
                         </template>
@@ -1623,7 +1625,7 @@
                       <h3 class="mb-3 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white" x-text="g.why"></h3>
                       <ul class="flex flex-wrap gap-2">
                         <template x-for="e in g.entries" :key="'rl' + g.why + e.id">
-                          <li><a :href="'#/p/' + e.id" class="inline-flex items-center gap-2 px-3 py-1.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700"><span x-text="e.title"></span><span x-show="e.status === 'planned'" class="text-xs text-gray-600 dark:text-gray-300">planned</span></a></li>
+                          <li><a :href="'#/p/' + e.id" class="btn-secondary btn-sm gap-2"><span x-text="e.title"></span><span x-show="e.status === 'planned'" class="text-xs text-gray-600 dark:text-gray-300">planned</span></a></li>
                         </template>
                       </ul>
                     </div>
@@ -1657,12 +1659,12 @@
 
           <!-- What a lab compares -->
           <template x-if="currentLab">
-            <div class="p-4 bg-white rounded-lg shadow sm:p-6 xl:p-8 dark:bg-gray-800 xl:col-span-3">
+            <div class="card xl:col-span-3">
               <h2 class="mb-2 text-xl font-bold leading-none text-gray-900 dark:text-white">In this lab</h2>
               <p class="mb-4 text-base text-gray-500 dark:text-gray-400">Each pane runs one algorithm on the same keys with the same operation budget per frame; the number on a pane is the order it finished in. The chart beside or below the panes is measured, one run per size, and the readout's growth exponent is the least-squares slope of that run on a log–log scale.</p>
               <ul class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                 <template x-for="e in labEntries(currentLab)" :key="'le' + e.id">
-                  <li><a :href="'#/p/' + e.id" class="flex items-center justify-between p-3 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700"><span class="font-medium text-gray-900 dark:text-white" x-text="e.title"></span><span class="font-mono text-xs text-gray-500 dark:text-gray-400" x-text="e.status === 'live' ? (shelfOf(e) ? shelfOf(e).title : '') : 'planned'"></span></a></li>
+                  <li><a :href="'#/p/' + e.id" class="card-link flex items-center justify-between text-sm"><span class="font-medium text-gray-900 dark:text-white" x-text="e.title"></span><span class="font-mono text-xs text-gray-500 dark:text-gray-400" x-text="e.status === 'live' ? (shelfOf(e) ? shelfOf(e).title : '') : 'planned'"></span></a></li>
                 </template>
               </ul>
             </div>
@@ -1671,7 +1673,7 @@
       </section>
     </main>
 
-    <footer class="p-4 mx-4 my-6 bg-white rounded-lg shadow md:flex md:items-center md:justify-between md:p-6 xl:p-8 dark:bg-gray-800">
+    <footer class="card mx-4 my-6 md:flex md:items-center md:justify-between">
       <p class="mb-4 text-sm text-center text-gray-500 md:mb-0 dark:text-gray-400">
         <span class="font-semibold text-gray-900 dark:text-white">algoglyph</span> · algorithms and physics drawn as glyphs
       </p>
@@ -1686,10 +1688,10 @@
   <!-- Keyboard shortcuts -->
   <div id="keys-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
     <div class="relative w-full max-w-md max-h-full p-4">
-      <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+      <div class="card-flush relative">
         <div class="flex items-center justify-between p-4 border-b border-gray-200 rounded-t md:p-5 dark:border-gray-600">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Keyboard</h3>
-          <button type="button" class="inline-flex items-center justify-center w-8 h-8 text-sm text-gray-400 bg-transparent rounded-lg hover:bg-gray-200 hover:text-gray-900 ms-auto dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="keys-modal">
+          <button type="button" class="btn-icon ms-auto" data-modal-hide="keys-modal">
             <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 14 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"></path></svg>
             <span class="sr-only">Close</span>
           </button>
