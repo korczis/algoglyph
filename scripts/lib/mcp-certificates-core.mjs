@@ -838,6 +838,7 @@ export const UNCERTIFIED = {
   'algoglyph_simple-closed-path': { status: 'candidate', certificate: 'the path visits every point once, and no two edges share a point but neighbours at their common vertex, each pair solved exactly' },
   'algoglyph_gift-wrapping': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; h(n − 2) tests' },
   'algoglyph_graham-scan': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; n − h pops' },
+  'algoglyph_union-find-entity-merge': { status: 'candidate', certificate: 'the clusters are the pieces a breadth-first search finds over the matches, the merges a spanning forest of them, and every other match comes after all the merges on the path between its records' },
   algoglyph_graph_astar: { status: 'candidate', certificate: 'the same LP-dual potentials as Dijkstra: the path cost equals the lower bound' },
   algoglyph_pathfinding_compare: { status: 'candidate', certificate: 'grid paths checked against a breadth-first search in scripts/mcp-proof.mjs; not yet seeded' },
   'algoglyph_binary-search': { status: 'candidate', certificate: 'an index holding the key, or two neighbours that bracket it in the ascending list' },
