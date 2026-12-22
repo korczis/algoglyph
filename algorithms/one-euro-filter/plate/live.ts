@@ -1,8 +1,10 @@
-// The reader's own pointer as the One Euro filter's input (korczis/algoglyph#71). The plate reads
-// the pointer once a frame, as a sensor polls, and adds its seeded noise; the kernel (./engine)
-// filters the whole window again every frame, so a nudged cutoff redraws the same motion. Nothing
-// here filters, and nothing is kept beyond the window or sent anywhere: the samples live in this
-// object and leave with the page.
+// The reader's own pointer, or their wrist by the camera, as the One Euro filter's input
+// (korczis/algoglyph#71). The plate reads the pointer once a frame, as a sensor polls, and adds its
+// seeded noise; the wrist (src/core/pose/, ADR 0037) brings its own noise, so none is added and
+// nobody knows its truth. The kernel (./engine) filters the whole window again every frame, so a
+// nudged cutoff redraws the same motion. Nothing here filters, and nothing is kept beyond the
+// window or sent anywhere: the samples live in this object and leave with the page.
+import { MIN_SCORE, type ArmInput, type ArmReading, type ArmView, type Side } from '../../../src/core/pose/arm';
 import type { ParamDef, Params, RangeParam } from '../../../src/core/plate';
 import { snap } from '../../../src/core/share';
 import type { FilterRequest } from './engine';
@@ -24,7 +26,15 @@ export const SETTLED_MS = 1000;
 /** Samples closer in time than this (ms) are one sample: the clock did not advance. */
 export const MIN_STEP_MS = 1;
 
-/** One reading: the pointer as it was (the truth) and as the sensor reports it (raw). */
+/** Without a wrist for this long (ms) its track ends, and the next reading starts another. */
+export const GAP_MS = 1000;
+
+export const CAMERA: ArmInput = {
+  param: 'input', value: 'camera',
+  note: 'The plate filters the wrist the model reports, jitter and all. Nobody knows where the wrist truly was, so lag is counted behind the reported wrist, not behind the hand.',
+};
+
+/** One reading: the pointer as it was (the truth) and as the sensor reports it (raw). A wrist's truth is unknown: both are the reading. */
 export interface Sample { t: number; tx: number; ty: number; x: number; y: number }
 
 /** The window of samples, oldest first. */
@@ -54,6 +64,35 @@ export class Trace {
   }
 }
 
+/** The wrist's track on a canvas of `width` × `height`, the camera's picture fitted into it. */
+export class Wrist {
+  trace = new Trace();
+  private side: Side | null = null;
+
+  constructor(private readonly width: number, private readonly height: number) {}
+
+  /** Where a reading's wrist stands on the canvas (px). */
+  place(r: ArmReading): { x: number; y: number } {
+    const w = Math.min(this.width, this.height * r.aspect);
+    const h = w / r.aspect;
+    return { x: (this.width - w) / 2 + r.wrist.x * w, y: (this.height - h) / 2 + r.wrist.y * h };
+  }
+
+  /** Take the camera's last reading, once; the other arm, or a wrist lost for GAP_MS, starts a new track. */
+  take(v: ArmView): void {
+    const r = v.reading;
+    if (!r || r.wrist.score < MIN_SCORE) return;
+    const s = this.trace.samples;
+    if (r.side !== this.side || (s.length && r.t - s[s.length - 1].t > GAP_MS)) this.trace = new Trace();
+    this.side = r.side;
+    const { x, y } = this.place(r);
+    this.trace.add(r.t, x, y, 0, 0);
+  }
+}
+
+/** What the plate says before the first wrist. */
+export const waiting = (v: ArmView): string => (v.on ? 'Show your wrist to the camera' : 'Press “Use your camera” on this page');
+
 export interface Readouts {
   /** How late the filtered point is on moving samples, in ms; NaN before any. */
   lag: number;
@@ -70,9 +109,10 @@ export interface Readouts {
  * The readouts of a window and its filtered channels. Lag generalises the recording's to two
  * dimensions: the filtered point's distance behind the truth along the truth's velocity, over its
  * speed. Jitter is the recording's, per axis, over samples whose truth has rested SETTLED_MS.
- * The window's first WARM_MS is not measured.
+ * The window's first WARM_MS is not measured. A wrist's reading never repeats exactly, so with
+ * `noisy` it rests while it is slower than a move.
  */
-export function measure(s: Sample[], fx: number[], fy: number[]): Readouts {
+export function measure(s: Sample[], fx: number[], fy: number[], noisy = false): Readouts {
   const n = s.length;
   const out: Readouts = { lag: NaN, rawJitter: NaN, outJitter: NaN, rate: NaN, moving: false };
   if (n < 2) return out;
@@ -82,13 +122,13 @@ export function measure(s: Sample[], fx: number[], fy: number[]): Readouts {
   let j = 0;
   let stillSince = s[0].t;
   for (let k = 1; k < n; k++) {
-    if (s[k].tx !== s[k - 1].tx || s[k].ty !== s[k - 1].ty) stillSince = s[k].t;
     while (s[j + 1].t <= s[k].t - SPEED_MS) j++;
     const dt = (s[k].t - s[j].t) / 1000;
     const vx = (s[k].tx - s[j].tx) / dt;
     const vy = (s[k].ty - s[j].ty) / dt;
     const v2 = vx * vx + vy * vy;
     const moving = v2 > MOVING_PX_S * MOVING_PX_S;
+    if (noisy ? moving : s[k].tx !== s[k - 1].tx || s[k].ty !== s[k - 1].ty) stillSince = s[k].t;
     if (k === n - 1) out.moving = moving;
     if (s[k].t - s[0].t < WARM_MS) continue;
     if (moving) {
@@ -133,7 +173,8 @@ export class Pointer {
   private readonly off = new AbortController();
   private restore = () => {};
 
-  constructor(private readonly size: () => { width: number; height: number }, private readonly onKey: (key: string) => boolean) {}
+  /** `draws` false: only the keys matter, so a finger on the picture still scrolls the page. */
+  constructor(private readonly size: () => { width: number; height: number }, private readonly onKey: (key: string) => boolean, private readonly draws = true) {}
 
   attach(canvas: HTMLCanvasElement): void {
     const signal = this.off.signal;
@@ -142,7 +183,7 @@ export class Pointer {
     canvas.setAttribute('tabindex', '0');
     canvas.setAttribute('aria-keyshortcuts', Object.keys(NUDGE).join(' '));
     // a finger drawing on the picture moves the pointer, never the page
-    canvas.style.touchAction = 'none';
+    if (this.draws) canvas.style.touchAction = 'none';
     this.restore = () => {
       for (const [name, v] of [['tabindex', kept.tabindex], ['aria-keyshortcuts', kept.keys]] as const) {
         if (v === null) canvas.removeAttribute(name); else canvas.setAttribute(name, v);

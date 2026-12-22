@@ -22,7 +22,7 @@ related:
   - biquad-filters
   - human-pointing
 schema: algoglyph.entry/v2
-interaction: Input picks the recording or your own pointer. Live, the picture follows the pointer (a mouse, a pen or a finger) and the filter runs on it every frame; click the picture or Tab to it, then Up and Down nudge min_cutoff and Left and Right nudge beta, and the whole trail is filtered again at the new values.
+interaction: Input picks the recording, your own pointer or, once you press “Use your camera”, your wrist. Live, the picture follows the pointer (a mouse, a pen or a finger) and the filter runs on it every frame; click the picture or Tab to it, then Up and Down nudge min_cutoff and Left and Right nudge beta, and the whole trail is filtered again at the new values.
 pedagogy:
   difficulty: introductory
   objectives:
@@ -221,3 +221,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | MCP | the tool `algoglyph_one-euro-filter` of `algoglyph capabilities mcp` |
 
 <!-- algorithms readme: end -->
+
+With your camera on, the input is your wrist as a pose model reports it (MoveNet SinglePose Thunder, run in your browser; the picture is never stored or sent). The noise is then the model's own, so none is added and the noise slider is gone. Nobody knows where the wrist truly was: lag is counted behind the reported wrist, and the wrist counts as resting once it has been slower than 100 px/s for a full second. The model reads far fewer frames a second than a mouse sends moves, and the filter takes each reading's own time into account.

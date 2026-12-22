@@ -148,7 +148,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:e356806501aef08544c2460d7bff7ff6816932face152a8ba84441fa187a9f3b` |
+| Contract | version 1, `sha256:2b928ccf5bf19bf2eae2a34a5e4fbffb0ea8b296156498534d57e53cb3bf6b5a` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/one-euro-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
