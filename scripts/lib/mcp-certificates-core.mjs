@@ -831,6 +831,7 @@ export const UNCERTIFIED = {
   algoglyph_karatsuba: { status: 'candidate', certificate: 'the product equals the schoolbook convolution, 3^k multiplications and (19·3^k − 24n + 5)/2 additions, the carried integer checked modulo two primes' },
   'algoglyph_roots-and-logarithms': { status: 'candidate', certificate: 'the reference root r satisfies r² ≤ a·S² < (r + 1)², Newton iterates never fall below it, bisection keeps lo² ≤ a·S², each ladder rung is the floor square root of the last times S' },
   algoglyph_strassen: { status: 'candidate', certificate: 'the product equals the triple loop entry by entry, with 7^k multiplications and 6(7^k − 4^k) additions' },
+  'algoglyph_huffman-coding': { status: 'candidate', certificate: 'no code is a prefix of another, Kraft’s sum is exactly 1, the bits decode to the message, and the encoded length equals the sum of merge weights taken from two sorted queues, the least of any prefix code by Huffman’s theorem' },
   'algoglyph_ccw-intersection': { status: 'candidate', certificate: 'every pair decided again by solving for the meeting point in exact integer fractions; the listed pairs are exactly the meeting ones' },
   'algoglyph_point-in-polygon': { status: 'candidate', certificate: 'each point off the boundary gets the parity of an upward ray, a ray in another direction; each count’s parity is its answer' },
   'algoglyph_simple-closed-path': { status: 'candidate', certificate: 'the path visits every point once, and no two edges share a point but neighbours at their common vertex, each pair solved exactly' },
