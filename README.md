@@ -5153,7 +5153,9 @@ Markdown whose cells compute in the page, on the same registry compiled to one W
 (ADR 0015). Every capability is a Smart Cell whose controls and views are derived from its
 contract; a change makes exactly the cells that read it stale; results say whether they were
 computed or cached; branches run in their own workers; a document shared as a GitHub Gist opens
-pinned to its revision and digest and runs nothing until its reader trusts it. Start with the
+pinned to its revision and digest and runs nothing until its reader trusts it; one written
+against another lab build says so and still runs. Stored results stay within 50 MB, least recently
+used out first, and a draft is never removed (ADR 0036). Start with the
 [Pathfinding Laboratory](https://korczis.github.io/algoglyph/#/book/pathfinding-laboratory) and
 its verification runbook. An algorithm that needs no Rust is one Rhai file,
 `algorithms/<name>/algorithm.rhai`; its card and every interface are derived from it

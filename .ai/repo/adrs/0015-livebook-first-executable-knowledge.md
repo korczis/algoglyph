@@ -127,7 +127,9 @@ document that runs.
     contract and source digests, input and output digests, own check and assertions, timing and
     the lab digest. Results are kept in IndexedDB by fingerprint and drafts by document
     (`src/livebook/store.ts`); reopening a document shows as cached exactly the results whose
-    fingerprints still match. A shared document never carries a session or a result.
+    fingerprints still match. A shared document never carries a session or a result. Stored
+    results are bounded and drafts are not, and a lock of another lab build shows a notice
+    (ADR 0036).
 11. **Gists, pinned and previewed.** Importing a public gist needs no account: the page reads one
     revision from GitHub's API and the link pins that revision and the SHA-256 of the text
     (`#/book/gist/<id>/<revision>?digest=sha256:…`); a link whose text differs is refused. An

@@ -9,7 +9,7 @@ import { BOOKS, book } from '../src/livebook/books';
 import { cells, FormatError, parse, serialize, type Doc } from '../src/livebook/format';
 import { closure, downstream, fingerprints, graph, identifiers } from '../src/livebook/graph';
 import { reportMarkdown, runRunbook } from '../src/livebook/runbook';
-import { assertionsOf, lockOf, Session, setAt, type Manifest } from '../src/livebook/session';
+import { assertionsOf, lockOf, otherLab, Session, setAt, type Manifest } from '../src/livebook/session';
 import { memoryCache } from '../src/livebook/store';
 import { LAB_DIGEST, manifest, testClient, type SpyClient } from './support/lab';
 
@@ -274,6 +274,19 @@ describe('a session on the Pathfinding Laboratory', () => {
     s.updateLock();
     await s.evaluate(['search']);
     expect(s.states.get('search')!.status).toBe('evaluated');
+    s.close();
+  });
+
+  it('runs a document written against another lab, and names both builds until the lock is updated', async () => {
+    const d = structuredClone(LAB.doc);
+    expect(otherLab(d.lock, LAB_DIGEST)).toBeNull();
+    d.lock.lab = 'sha256:another';
+    const s = session(d);
+    expect(otherLab(s.doc.lock, s.labDigest)).toEqual({ locked: 'sha256:another', build: LAB_DIGEST });
+    await s.evaluate(['search']);
+    expect(s.states.get('search')!.status).toBe('evaluated');
+    s.updateLock();
+    expect(otherLab(s.doc.lock, s.labDigest)).toBeNull();
     s.close();
   });
 

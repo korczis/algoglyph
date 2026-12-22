@@ -5945,7 +5945,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 670,
+     "n": 672,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6552,7 +6552,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 343,
+     "n": 345,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
