@@ -11,8 +11,9 @@
 //
 //   node scripts/mcp-contract.mjs [path/to/algoglyph]   (default: target/debug/algoglyph)
 //   node scripts/mcp-contract.mjs --negative-control     a doctored expectation is refused (no server)
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -46,6 +47,22 @@ await client.connect(new StdioClientTransport({ command: bin, args: ['capabiliti
 const { tools } = await client.listTools();
 let calls = 0;
 
+// The CLI loads and proves every package at each start, so its runs go side by side, one per
+// processor; every case still gets its own run, and the server is asked one request at a time.
+const free = Array.from({ length: availableParallelism() }, () => Promise.resolve());
+const parity = [];
+const invokeCli = (id, input) => new Promise((done, broken) => {
+  const child = execFile(bin, ['capabilities', 'invoke', `algoglyph.${id}`, '-'], { encoding: 'utf8', maxBuffer: 2 ** 28 }, (e, stdout) => (e ? broken(e) : done(JSON.parse(stdout))));
+  child.stdin.on('error', () => undefined); // a child that ended early reports through its exit
+  child.stdin.end(JSON.stringify(input));
+});
+async function sameFromCli(id, c, out) {
+  try {
+    const cli = await invokeCli(id, c.input);
+    if (!isDeepStrictEqual(out, cli.result ?? cli.output ?? cli)) fail(`${id}/${c.id}: the MCP answer differs from the CLI's`);
+  } catch (e) { fail(`${id}/${c.id}: the CLI gave no answer: ${e.message.split('\n')[0]}`); }
+}
+
 for (const id of contractedIds(ROOT)) {
   const contract = JSON.parse(readFileSync(`${ROOT}/algorithms/${id}/contract.json`, 'utf8'));
   const cases = JSON.parse(readFileSync(`${ROOT}/algorithms/${id}/cases.json`, 'utf8')).cases;
@@ -64,9 +81,9 @@ for (const id of contractedIds(ROOT)) {
     if (!verdict.ok) fail(`${id}/${c.id}: the oracle refuses the MCP answer: ${verdict.violations.map((v) => `${v.property}: ${v.message}`).join('; ')}`);
     const why = oracle.matchesCase(c, out);
     if (why) fail(`${id}/${c.id}: ${why}`);
-    const cli = JSON.parse(execFileSync(bin, ['capabilities', 'invoke', `algoglyph.${id}`, '-'], { encoding: 'utf8', input: JSON.stringify(c.input) }));
-    const cliOut = cli.result ?? cli.output ?? cli;
-    if (!isDeepStrictEqual(out, cliOut)) fail(`${id}/${c.id}: the MCP answer differs from the CLI's`);
+    const slot = parity.length % free.length;
+    free[slot] = free[slot].then(() => sameFromCli(id, c, out));
+    parity.push(free[slot]);
   }
   // an input a contract validator refuses (a number set out of range, or a field removed) must be refused too
   const first = cases[0].input;
@@ -81,5 +98,6 @@ for (const id of contractedIds(ROOT)) {
   if (refused.isError !== true) fail(`${id}: ${JSON.stringify(bad)} breaks a precondition but was answered, not refused`);
 }
 await client.close();
+await Promise.all(parity);
 if (findings.length) { for (const f of findings) console.error(`mcp-contract: ${f}`); process.exit(1); }
-console.log(`mcp-contract: ${calls} MCP call(s) over ${contractedIds(ROOT).length} contracted algorithm(s): oracle, CLI parity and refusal hold`);
+console.log(`mcp-contract: ${calls} MCP call(s) over ${contractedIds(ROOT).length} contracted algorithm(s), ${parity.length} CLI run(s): oracle, CLI parity and refusal hold`);
