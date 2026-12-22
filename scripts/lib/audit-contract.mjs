@@ -212,8 +212,9 @@ async function walk(p, ctx, id) {
   await waitFresh(p);
   obs.lie = await snap(p);
 
-  // Step: back to the real script, seek the trace the script emitted
-  await p.click('[data-contract-reset]');
+  // Step: back to the real script and the example, seek the trace the script emitted. Reset keeps
+  // the input, and an exercise may have set its own, whose run can be a single step.
+  await p.click('[data-contract-discard]');
   await p.click('[data-contract-mode-button="step"]');
   await p.click('[data-contract-run]');
   await waitFresh(p);
