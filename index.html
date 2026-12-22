@@ -1164,7 +1164,7 @@
                 <div x-show="current.sources.length">
                   <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
                   <template x-for="s in current.sources" :key="'ps' + s.id + (s.ref || '')">
-                    <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                    <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="inline-block py-1 font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                   </template>
                 </div>
                 <div>
@@ -1643,7 +1643,7 @@
                   <div x-show="current.sources.length">
                     <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
                     <template x-for="s in current.sources" :key="'s' + s.id + (s.ref || '')">
-                      <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                      <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="inline-block py-1 font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                     </template>
                   </div>
                   <div>
