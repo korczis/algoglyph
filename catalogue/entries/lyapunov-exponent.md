@@ -16,6 +16,7 @@ tags:
   - chaos
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: 'linear in the integration time; the estimate converges slowly, like a mean'
+interaction: 'The System menu picks the flow or map that the two orbits follow. The running estimate settles above zero on the chaotic ones, and below zero on the logistic map at r = 3.5, whose orbit is periodic.'
 related:
   - poincare-section
   - takens-embedding

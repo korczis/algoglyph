@@ -90,6 +90,13 @@ The first paragraph is the summary (cards, search, social text).
 Every further paragraph is a reading note on the plate's page.
 ```
 
+What a plate takes (its controls, a press, a drag, an orbit, the keys, a gamepad, the microphone, a
+camera frame) is never written in its entry: `npm run inputs` runs every live plate headless
+(`test/support/inputs.ts`), once untouched and once given each input, and writes
+`catalogue/inputs.json`. The page shows it under the picture, `catalogue.json` serves it and the
+README lists it. `interaction` is the part no run can say, what a reader sees change; a sentence
+that names an input or a control the plate does not have, or leaves out one on its picture, is refused.
+
 `catalogue new` scaffolds the first five keys, `schema: algoglyph.entry/v2` and one tag: the
 shelf's id or title, lowercased, whichever more of the shelf's live entries carry (the title
 when they carry neither). `test/catalogue-new.test.ts` runs it in a temporary copy of the tree.
@@ -1275,6 +1282,7 @@ just verify                        # everything CI runs, in CI's order
 | Rule | Checked by | Runs in |
 |------|------------|---------|
 | `project.catalogue-integrity` | `scripts/catalogue.mjs --check`, `build-readme.mjs --check`, the Vite plugin | verify, CI, every build |
+| what each plate takes (`project.catalogue-integrity`) | `test/inputs.test.ts`: every live plate run against its record in `catalogue/inputs.json`, a dead handler and an unread control refused, each refusal on a planted plate; `scripts/catalogue.mjs --check`: every sentence against the record; the browser gate's `inputs` section (`scripts/lib/audit-inputs.mjs`): every input made in a real page | verify, CI before every deploy |
 | `project.derived-facts` | `scripts/check-facts.mjs` (policy `config/derived-facts.yaml`), `test/derived-facts.test.ts`; its Rust port's equivalence, `crates/algoglyph-cli/tests/equivalence.rs` | pre-commit, verify, CI; the port in CI |
 | `project.viz-component-layer` | the live↔code check, `test/registry.test.ts`, the browser gate | verify, CI |
 | `project.no-fake-science` | the engine harness tests, `cargo test`, the wasm fixture test | verify, CI |

@@ -75,6 +75,11 @@ catalogue *args:
     npm run catalogue -- "$@"
 
 [group('catalogue')]
+[doc('Derive what every live plate takes by running it (catalogue/inputs.json); after a plate changes its inputs or controls')]
+inputs:
+    npm run inputs
+
+[group('catalogue')]
 [doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], baseline, bench <id>, schema-doc')]
 algo *args:
     npm run algo -- "$@"

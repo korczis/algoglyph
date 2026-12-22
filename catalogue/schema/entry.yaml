@@ -25,7 +25,7 @@ fields:
         purpose: { type: enum, values: [algorithm-reference, proof, history, implementation, data, further-reading] }
   tags: { type: list, required: true, min_items: 1, unique: true, of: { type: string }, doc: Search terms. }
   complexity: { type: string, doc: One line of cost, shown on cards. }
-  interaction: { type: string, doc: What the pointer does. }
+  interaction: { type: string, doc: "What a reader sees each input change, in this plate's own words. The inputs themselves are derived by running the plate (catalogue/inputs.json, `npm run inputs`), and a sentence that disagrees with them is refused." }
   motivation: { type: string, doc: Why it is in the collection, generic and public. }
   capability: { type: string, doc: "The id of the runtime capability the plate computes with (public/capabilities.json, crates/algoglyph-runtime); the manifest must list this entry back." }
   order: { type: integer, doc: Position within its shelf. }
