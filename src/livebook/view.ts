@@ -650,6 +650,8 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
   }
 
   function mountAgain() {
+    // the reader left while the draft was being dropped: the host belongs to another page now
+    if (closed) return;
     page.unmount();
     page = mountDoc(host, opts);
   }
