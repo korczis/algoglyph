@@ -1,0 +1,226 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "stooge-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "stooge-keys-integers-32",
+          "statement": "keys is a list of at most 32 integers, the package's declared limit: 9,841 calls at 32 keys."
+        }
+      ],
+      "oracle": "stooge-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "stooge-comparisons-recurrence",
+        "stooge-depth-recurrence",
+        "stooge-swaps-remove-inversions",
+        "stooge-swap-rows-replay"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "stooge-swaps"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of stooge sort returns a permutation of its input, that its comparison count is the recurrence C(n) = 1 + 3·C(n − ⌊n/3⌋), and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, and that the model's output is ascending on every input is not proved, only on the reference cases.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.StoogeSort",
+          "title": "Stooge sort, the reference cases stated to Lean",
+          "statement": "stoogeSort {keys} = {sorted} ∧ calls ({keys} : List Int).length = {comparisons}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if size >= 3 {",
+          "replace": "if size >= 4 {"
+        },
+        "editViolates": "stooge-comparisons-recurrence",
+        "editLabel": "the call recurrence",
+        "stepWord": "Swap",
+        "lieViolates": [
+          "sorted-is-ascending",
+          "stooge-comparisons-recurrence"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read comparisons, counted live at the end of a run at 24 keys: 3,280 of 3,280, C(n) = 1 + 3·C(n − ⌊n/3⌋), whatever the input shape.",
+        "Choose Already sorted: all of the comparisons and no swap.",
+        "Compare the growth exponent fitted to the kernel with the master theorem's log 3 / log 1.5 = 2.7095 beside it; for even n, 1.5n keys cost exactly 3·C(n) + 1."
+      ],
+      "misconceptions": [
+        "Recursion on overlapping thirds is as good as mergesort's halves; three calls on two thirds give n^2.7095, worse than every quadratic sort."
+      ],
+      "exercises": [
+        {
+          "id": "sorted-costs-the-same",
+          "prompt": "Before you run it, predict the comparisons, the swaps and the deepest call on ten keys that are already in order; then run it and compare with the reference request, whose keys are scrambled.",
+          "input": {
+            "keys": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          }
+        },
+        {
+          "id": "round-the-thirds-up",
+          "prompt": "Round the third up instead of down, so each call works on fewer than two thirds of its range; run it and read which properties the independent oracle names.",
+          "input": {
+            "keys": [
+              0,
+              2,
+              1,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let third = size / 3;",
+              "replace": "let third = (size + 2) / 3;"
+            }
+          ],
+          "violates": [
+            "sorted-is-ascending",
+            "agrees-with-reference-sort",
+            "stooge-comparisons-recurrence"
+          ]
+        },
+        {
+          "id": "swap-equal-keys",
+          "prompt": "Make a call swap its ends when they are equal too. The output is still sorted; run it on equal keys and read which properties the oracle refuses.",
+          "input": {
+            "keys": [
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if a[lo] > a[hi] {",
+              "replace": "if a[lo] >= a[hi] {"
+            }
+          ],
+          "violates": [
+            "stooge-swaps-remove-inversions",
+            "stooge-swap-rows-replay"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same thirds rounded up with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              0,
+              2,
+              1,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let third = size / 3;",
+              "replace": "let third = (size + 2) / 3;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-ascending",
+            "agrees-with-reference-sort",
+            "stooge-comparisons-recurrence"
+          ]
+        }
+      ]
+    },
+    "complexity": "n^2.71 in every case; extra space log n"
+  },
+  "declarations_digest": "sha256:3bc96620cb8d9fa559cf5917bf6b931597fcfa4d05118b14ac4d9304cc967eef",
+  "sources": {
+    "entry": "sha256:e2fad7c3f5083980e6d42e116a89f6e33b29aceb4f9be37f01351a4fed86f167",
+    "rhai": "sha256:ab4efebf8b31996f7af2ae33f9394bddcf90a22b34fabd912eaf519da42cc625",
+    "cases": "sha256:005a43e982abd5ae9841fb6e1937b42bb6a9b3eda2f7628bb36b5e36cb649af0",
+    "readme": "sha256:e2fad7c3f5083980e6d42e116a89f6e33b29aceb4f9be37f01351a4fed86f167",
+    "lean": "sha256:0888dc0ebeb57ccd4b9f4a681fc7188bbc9b7aa7c50e08d8137af17d2804978b"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:f5c6e26195266d5824e587c016219c459135839de81a7c1e890b352cc2d1d15f"
+    }
+  },
+  "registry": {
+    "validators": [
+      "stooge-keys-integers-32"
+    ],
+    "oracle": "stooge-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "stooge-comparisons-recurrence",
+      "stooge-depth-recurrence",
+      "stooge-swaps-remove-inversions",
+      "stooge-swap-rows-replay"
+    ],
+    "adapter": "stooge-swaps"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/stooge-sort/algorithm.lean",
+      "digest": "sha256:0888dc0ebeb57ccd4b9f4a681fc7188bbc9b7aa7c50e08d8137af17d2804978b",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:3bc96620cb8d9fa559cf5917bf6b931597fcfa4d05118b14ac4d9304cc967eef"
+    }
+  ],
+  "digest": "sha256:ae3f06cf0a3bf8fffd3a03c6a4866a0d6eaf3cfb0ccae4ecbf0dfadbe5ccd45f"
+}

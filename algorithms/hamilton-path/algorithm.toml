@@ -1,0 +1,82 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "hamilton-path"
+title = "Hamilton path by backtracking"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/connectivity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.hamilton-path"
+tool = "algoglyph_hamilton-path"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/hamilton-path/algorithm.rhai"
+digest = "sha256:6931f8c7452bfdc8927c5823a6e3da6446e0642946d4621bdf3397e729756fa0"
+contract_digest = "sha256:f0617fce663ee83ef123bbedc7f246d656d5ef62000d9ac2a681193e1209d34a"
+check = true
+
+[[capability.params]]
+default = [[0, 1], [0, 4], [1, 2], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 8], [5, 6], [5, 9], [6, 7], [6, 10], [7, 11], [8, 9], [8, 12], [9, 10], [9, 13], [10, 11], [10, 14], [11, 15], [12, 13], [13, 14], [14, 15]]
+help = "undirected edges [from, to]"
+label = "Edges"
+max_items = 700
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 200000
+help = "path extensions and retreats before stopping"
+label = "Max steps"
+max = 2000000
+min = 1
+path = "max_steps"
+type = "integer"
+
+[[capability.params]]
+default = true
+help = "cut the branches that cannot succeed"
+label = "Prune"
+path = "prune"
+type = "boolean"
+
+[[capability.params]]
+default = 16
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 36
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["status", "steps"]
+kind = "readouts"
+
+[[capability.views]]
+key = "edges"
+kind = "chart"
+
+[[capability.views]]
+key = "path"
+kind = "chart"

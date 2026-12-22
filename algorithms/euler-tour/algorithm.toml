@@ -1,0 +1,75 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "euler-tour"
+title = "Euler tour"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/connectivity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.euler-tour"
+tool = "algoglyph_euler-tour"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/euler-tour/algorithm.rhai"
+digest = "sha256:0e41f3549fc42955a58d24173a6f5e1dca3f198a5d4d9c5ac55aa3ca810de890"
+contract_digest = "sha256:c91bb6f046dd44a798938a4d8ec2b937eb2c8586c65e11c06daac3a8bbea552a"
+check = true
+
+[[capability.params]]
+default = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2], [4, 5], [5, 6], [6, 4]]
+help = "undirected edges [from, to]"
+label = "Edges"
+max_items = 2000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "the vertex the tour starts from"
+label = "Start"
+max = 199
+min = 0
+path = "start"
+type = "integer"
+
+[[capability.params]]
+default = 7
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 200
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["closed", "covers", "odd", "scans", "trail"]
+kind = "readouts"
+
+[[capability.views]]
+key = "edges"
+kind = "chart"
+
+[[capability.views]]
+key = "tour"
+kind = "chart"

@@ -1,0 +1,90 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "karatsuba"
+title = "Polynomial multiplication by divide and conquer"
+status = "live"
+engine = "numeric"
+taxonomy = "numerics/arithmetic"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "a"
+label = "A"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "b"
+label = "B"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["additions", "levels", "multiplications", "n", "schoolbook"]
+
+[[flow.outputs]]
+id = "product"
+label = "Product"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.karatsuba"
+tool = "algoglyph_karatsuba"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/karatsuba/algorithm.rhai"
+digest = "sha256:2acf9ea79c2e5795c01ea5800619bfd98183286876ec11b73441ea4e49f65891"
+contract_digest = "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394"
+check = true
+
+[[capability.params]]
+default = [5, 2, 9, 5, 6, 2, 2, 4]
+help = "coefficients of the first factor, lowest power first, each within ±1,000,000"
+label = "A"
+max_items = 256
+path = "a"
+type = "json"
+
+[[capability.params]]
+default = [3, 5, 7, 7, 6, 9, 3, 7]
+help = "coefficients of the second factor, lowest power first, each within ±1,000,000"
+label = "B"
+max_items = 256
+path = "b"
+type = "json"
+
+[[capability.views]]
+keys = ["additions", "integer", "levels", "multiplications", "n", "schoolbook"]
+kind = "readouts"
+
+[[capability.views]]
+key = "product"
+kind = "chart"

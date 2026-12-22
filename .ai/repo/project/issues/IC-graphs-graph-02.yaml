@@ -6,12 +6,9 @@ title: "Graphs and networks: batch 2, the graph plates"
 slug: graphs-and-networks-batch-2-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: dominator-tree, eades-feedback-arc-set, gabow-scc, johnson-elementary-cycles, karp-minimum-mean-cycle, transitive-reduction, two-sat, chow-liu-tree, chu-liu-edmonds, reverse-delete-mst, steiner-tree-kmb, a-star-search."
+objective: "Make live, each with its Rhai package: eades-feedback-arc-set, gabow-scc, johnson-elementary-cycles, karp-minimum-mean-cycle, transitive-reduction, two-sat, chow-liu-tree, chu-liu-edmonds, reverse-delete-mst, steiner-tree-kmb, a-star-search."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/graph/dominator-tree.ts
-  - algorithms/dominator-tree
-  - catalogue/entries/dominator-tree.md
   - src/kernels/graph/eades-feedback-arc-set.ts
   - algorithms/eades-feedback-arc-set
   - catalogue/entries/eades-feedback-arc-set.md

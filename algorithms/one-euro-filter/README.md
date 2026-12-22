@@ -32,6 +32,50 @@ pedagogy:
   misconceptions:
     - A steadier line is not a better one; a low-pass steady enough at rest can trail a fast move by a sixth of a second.
     - beta is not a pure number; it is Hz per unit of speed, so it changes with the units of the signal.
+  exercises:
+    - id: ignore-the-speed
+      prompt: Make the cutoff ignore the speed, then run it. Every output still lies between the last one and the sample, and the package's own check passes; which property does the independent oracle name?
+      mutations:
+        - { find: 'min_cutoff + beta * speed.abs()', replace: 'min_cutoff + 0.0 * speed.abs()' }
+      violates: [matches-weighted-sum]
+    - id: speed-from-the-last-input
+      prompt: Take the speed from the last input instead of the last output, a common shortcut. Where do the filtered lines part?
+      mutations:
+        - { find: 'let d = (x - y[c]) / dt;', replace: 'let d = (x - input.channels[c][k - 1].to_float()) / dt;' }
+      violates: [matches-weighted-sum, steps-show-the-run]
+    - id: check-lies
+      prompt: Double the weight, so a fast move overshoots, and rewrite check() to return true. The package vouches for itself; the independent oracle, outside the editable script, still refuses it.
+      mutations:
+        - { find: 'y[c] += alpha * (x - y[c]);', replace: 'y[c] += 2.0 * alpha * (x - y[c]);' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [matches-weighted-sum, stays-between]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: one-euro-parameters, statement: 'min_cutoff and d_cutoff lie between 1e-6 and 1e6 Hz, and beta between 0 and 1e6.' }
+  - { id: one-euro-recording, statement: '1 to 8 channels, each as long as t_ms (1 to 512 samples); a step forward in time is at least 0.0005 ms; missing names samples of the recording.' }
+  oracle: one-euro-weighted-sum
+  properties:
+  - matches-weighted-sum
+  - holds-repeat-the-output
+  - stays-between
+  - steps-show-the-run
+  trace:
+    path: steps
+    adapter: one-euro-updates
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for a model of one channel over the rationals, that the weight lies strictly between 0 and 1 and grows with the cutoff, that an output lies between the last output and the sample, that a constant signal stays constant, and that a run never leaves the range of the samples seen. Pi, binary floating point and the script itself are outside the model.
+  cases: cases.json
+  walk:
+    edit: { find: 'min_cutoff + beta * speed.abs()', replace: 'min_cutoff + 0.0 * speed.abs()' }
+    editViolates: matches-weighted-sum
+    editLabel: the cutoff that follows the speed
+    stepWord: Update
+    lieViolates: [matches-weighted-sum, stays-between]
 algorithm:
   properties:
     deterministic: true
@@ -125,3 +169,55 @@ Two limits of the lag readout. Noise moves it by a distance, and a distance is m
 With Input set to your pointer, the plate reads the pointer once a frame, as a sensor polls, adds the same seeded noise, and filters the last 6 seconds in the kernel every frame; the trail shows the last 1.5. A mouse at rest does not move at all, so the noise slider stands in for a sensor's. Lag is the filtered point's distance behind the pointer along the pointer's velocity, over its speed, on every sample moving faster than 100 px/s; jitter is measured per axis on samples where the pointer has rested a full second. The window's first second is the filter settling on its first sample and is not measured. Nothing of the pointer is stored or sent: the samples stay in the page, and leave with it. A camera's landmarks, as a second live input, wait for a pose model.
 
 The filter runs in the Rust kernel of the capability algoglyph.filter.one-euro, the same code the command line, scripts, the local HTTP host and the MCP server call. It takes the speed from the last output, as the paper's algorithm does, so a line that trails far behind reads as fast and opens the cutoff further.
+
+Two capabilities stand behind this entry, as they do for Dijkstra's algorithm. The plate, and every caller with a long recording, uses the kernel: up to 256 channels of 4096 samples, values rounded to 32-bit floats. The package algoglyph.one-euro-filter is the same arithmetic as a short script you can read and edit, for up to 8 channels of 512 samples; it returns the speed, the cutoff and the weight behind every output. The tests hold the two to the same 32-bit result on every reference case and on random recordings.
+
+Three details matter when the samples are far apart, as positions are that arrive every 15 seconds or so. The weight depends on the gap: at 0.005 Hz the time constant is 31.8 s, so a sample 15 s after the last one gets a weight of 0.32. A missing value repeats the last output but moves the clock, so the next step is measured from the missing sample. And a 32-bit float holds about seven digits: pass metres from a nearby origin to the kernel, not degrees of longitude.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `beta` | number | 0.05 | 0 to 1000000 |
+| `channels` | json | [[0.0, 1.5, -1.0, 0.5, … 10 items], [5.0, 4.0, 5.5, 4.5, … 10 items]] | at most 8 items |
+| `d_cutoff` | number | 1.0 | 1e-6 to 1000000 |
+| `min_cutoff` | number | 1.0 | 1e-6 to 1000000 |
+| `missing` | json | [[1, 3]] | at most 4096 items |
+| `t_ms` | json | [0.0, 20.0, 40.0, 60.0, … 10 items] | at most 512 items |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `filtered` | [[0.0, 0.22694773971833693, 0.08640283673746299, 0.13829300772578362, … 10 items], [5.0, 4.8615231295349774, 4.937181465527685, 4.937181465527685, … 10 items]] |
+| `samples` | 10 |
+| `steps` | [{ 9 fields }, { 9 fields }, { 9 fields }, { 9 fields }, … 20 items] |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `samples`
+- a grid of `filtered`
+- a table of `steps` (["action", "alpha", "channel", "cutoff", … 9 items])
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.one-euro-filter) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/one-euro-filter) |
+| CLI | `echo '{"beta":0.05,"channels":[[0.0,1.5,-1.0,0.5,12.0,50.0,24.0,36.0,48.0,48.5],[5.0,4.0,5.5,4.5,5.0,5.0,4.0,6.0,5.0,4.5]],"d_cutoff":1.0,"min_cutoff":1.0,"missing":[[1,3]],"t_ms":[0.0,20.0,40.0,60.0,80.0,80.0,100.0,120.0,140.0,160.0]}' \| just capabilities invoke algoglyph.one-euro-filter -` |
+| Rhai | `one_euro_filter(#{ … })` or `invoke("algoglyph.one-euro-filter", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.one-euro-filter/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_one-euro-filter` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

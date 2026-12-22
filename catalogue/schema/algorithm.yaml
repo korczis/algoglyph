@@ -32,7 +32,7 @@ parts:
   cases:
     path: cases.json
     kind: file
-    doc: The independent reference cases of the Algorithm Contract (ADR 0031), each judged by the contract's oracle outside the editable Rhai. Present only when the entry declares a contract.
+    doc: The independent reference cases of the Algorithm Contract (ADR 0031), each judged by the contract's oracle outside the editable Rhai, and the requests its preconditions must refuse (refused, each with id, why, input and validator). Present only when the entry declares a contract.
   contract:
     path: contract.json
     kind: file

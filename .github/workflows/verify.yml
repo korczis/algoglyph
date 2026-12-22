@@ -80,7 +80,7 @@ jobs:
       - name: WebMCP on production (every tool answers as `algoglyph capabilities mcp`)
         run: |
           if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
-            npx playwright-core install --with-deps chromium
+            scripts/install-chromium.sh
           else
             npx playwright-core install chromium
           fi

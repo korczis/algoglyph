@@ -1,0 +1,244 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "library-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "library-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "library-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "library-rebalances-are-powers-of-two",
+        "library-writes-are-the-copy-back",
+        "library-shelf-replayed",
+        "library-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "library-shelf-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of library sort (insertion at the upper bound, the shelf's gaps abstracted away) returns an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its gaps, probes, rebalances or write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "LibrarySort",
+          "title": "Library sort, the reference cases stated to Lean",
+          "statement": "librarySort {keys} = {sorted}",
+          "proof": "by apply librarySort_eq_of <;> decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[k] = key[c];",
+          "replace": "a[k] = key[c] + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Insertion",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Watch the auxiliary strip: each key is placed by binary search and shifts only as far as the nearest gap.",
+        "See the shelf spread out again after 1, 2, 4, 8 and further powers of two insertions, one phase each in the Phase readout.",
+        "Count exactly n array writes on every input: every shift is an auxiliary write, and the array is written only by the final copy."
+      ],
+      "misconceptions": [
+        "Library sort is n log n on every input; the published bound holds with high probability, not deterministically."
+      ],
+      "exercises": [
+        {
+          "id": "count-the-sorted-case",
+          "prompt": "Before you run it, predict the rebalances and the array writes on eight keys that are already in order; then run it and read every row of the trace, the probes and the cells included.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the copy back so a key is written to the array changed, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[k] = key[c];",
+              "replace": "a[k] = key[c] + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "never-spread",
+          "prompt": "Stop the shelf from ever being rebalanced. The output is still sorted, since a gap is always left on the right; run it and read which properties the independent oracle refuses.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let spread = count == next;",
+              "replace": "let spread = false;"
+            }
+          ],
+          "violates": [
+            "library-rebalances-are-powers-of-two",
+            "library-shelf-replayed",
+            "library-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken copy back with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[k] = key[c];",
+              "replace": "a[k] = key[c] + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n log n with high probability; extra space (1 + ε) n"
+  },
+  "declarations_digest": "sha256:88b29e614c21ac81642fb3da74cc44b4ea6726c0fd1778be4e965fd36f0b59af",
+  "sources": {
+    "entry": "sha256:ac80974373fea7bec7fb7dac0e171127474e61482c2f9f5b8b43ac7b75c4fb8e",
+    "rhai": "sha256:2b4df3ce3cbe9973c4720726bfefa87fd99d92d7bfb48f17468a021609a23d2d",
+    "cases": "sha256:c7705f98d8119ce14df93893c7c25c659d5629596919bef954eb9685233d3290",
+    "readme": "sha256:ac80974373fea7bec7fb7dac0e171127474e61482c2f9f5b8b43ac7b75c4fb8e",
+    "lean": "sha256:a97cfd154977ba84a9dc9648956bc99cc6492df3fea09bc8e1c69350cd9bfd24"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:a0c16306af1874d4ca14db76bc2af7dc5620f6bbe98ff0da055dc86fa1fc80f3"
+    }
+  },
+  "registry": {
+    "validators": [
+      "library-keys-are-integers-256"
+    ],
+    "oracle": "library-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "library-rebalances-are-powers-of-two",
+      "library-writes-are-the-copy-back",
+      "library-shelf-replayed",
+      "library-rows-consistent"
+    ],
+    "adapter": "library-shelf-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/library-sort/algorithm.lean",
+      "digest": "sha256:a97cfd154977ba84a9dc9648956bc99cc6492df3fea09bc8e1c69350cd9bfd24",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:88b29e614c21ac81642fb3da74cc44b4ea6726c0fd1778be4e965fd36f0b59af"
+    }
+  ],
+  "digest": "sha256:e62e2b79f418e9f763d5506dafffaeb6d64431efd948a2fc1d636ffa5d4784fd"
+}

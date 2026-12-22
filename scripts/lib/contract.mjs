@@ -180,6 +180,15 @@ export function compile(root, id, prior = null) {
         const why = ORACLES[c.oracle].caseError(k);
         if (why) err(`${casesPath}: case ${k.id}: ${why}`);
       }
+      // the requests the package must refuse: each by the precondition it names, none by the script
+      if (doc.refused !== undefined && !Array.isArray(doc.refused)) err(`${casesPath}: refused must be a list`);
+      const declared = c.preconditions.map((p) => p.id);
+      for (const r of Array.isArray(doc.refused) ? doc.refused : []) {
+        if (seen.has(r.id)) err(`${casesPath}: duplicate case ${r.id}`);
+        seen.add(r.id);
+        if (!declared.includes(r.validator)) err(`${casesPath}: refused ${r.id} names ${r.validator}, which the contract does not declare`);
+        else if (!preconditionFailures(declared, r.input).some((f) => f.validator === r.validator)) err(`${casesPath}: refused ${r.id}: ${r.validator} lets the request through`);
+      }
     }
   }
 
@@ -330,6 +339,7 @@ export function controlData(root, id) {
   const cases = has(root, `${ALGORITHMS}/${id}/${c.cases}`) ? JSON.parse(read(root, `${ALGORITHMS}/${id}/${c.cases}`)) : { cases: [] };
   return { adapter: c.trace.adapter, validator: c.preconditions[0].id, oracle: c.oracle, property: c.properties[0],
     lean: c.formal.lean ?? null, relation: c.formal.relation_to_rhai, firstCase: cases.cases[0] ?? null,
+    firstRefusal: cases.refused?.[0] ?? null,
     hasObjectives: Array.isArray(fm.pedagogy?.objectives) };
 }
 
@@ -367,6 +377,13 @@ export const CONTROLS = [
       const file = join(r, ALGORITHMS, id, 'cases.json');
       const doc = JSON.parse(readFileSync(file, 'utf8'));
       doc.cases[0] = ORACLES[d.oracle].contradict(doc.cases[0]);
+      writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
+    } },
+  { name: 'a refused request the preconditions admit', refuses: (d) => new RegExp(`refused ${esc(d.firstRefusal?.id)}: .* lets the request through`), applies: (d) => Boolean(d.firstRefusal && d.firstCase),
+    edit: (r, id, d) => {
+      const file = join(r, ALGORITHMS, id, 'cases.json');
+      const doc = JSON.parse(readFileSync(file, 'utf8'));
+      doc.refused[0].input = doc.cases[0].input;
       writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
     } },
   { name: 'a stale contract.json', refuses: () => /contract\.json is stale/,
@@ -485,7 +502,9 @@ export function walkPlan(root, id) {
 
 export const LEAN_LEVELS = ['none', 'definition', 'compiled-properties', 'output-correspondence', 'implementation-correspondence'];
 const leanName = (id) => id.replace(/-/g, '_');
-const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(c.input?.[k] ?? c.expect?.[k]));
+/** A case value as a Lean term: an array is a list literal, item by item; a scalar its own text. */
+export const leanTerm = (v) => (Array.isArray(v) ? `[${v.map(leanTerm).join(', ')}]` : String(v));
+export const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => leanTerm(c.input?.[k] ?? c.expect?.[k]));
 
 /** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
 export function caseTheoremsSource(id, ct, cases) {

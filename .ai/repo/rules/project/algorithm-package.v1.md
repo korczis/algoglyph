@@ -36,7 +36,10 @@ result shown as current after its input changed, is evidence that is not.
   `just algorithms readme --check` refuses a stale one; each package's manifest entry and its
   `cell` card (origin, contract digest, parameters, views) come from `just capabilities` and
   `capabilities export --check` refuses a stale manifest. A change to a package's contract is a
-  new `version` in `meta()`.
+  new `version` in `meta()`. Both are written only by the Rust CLI; a machine that cannot afford
+  a cargo build takes them from CI: a failed validate job uploads their change as the artifact
+  `cargo-derived`, and `node scripts/cargo-derived.mjs fetch <run id>` applies it (the patch is
+  limited to the paths those two writers own; `test/cargo-derived.test.ts`).
 - Deterministic and bounded: a package reads only its request; it has no clock, no randomness, no
   modules and no I/O, and runs within the engine's operation and depth limits. A result that
   could differ by platform (a transcendental function in floating point) is not compared by its

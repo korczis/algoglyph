@@ -1,0 +1,237 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "binary-insertion-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "binary-insertion-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "binary-insertion-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "binary-insertion-shifts-equal-inversions",
+        "binary-insertion-comparisons-are-probes",
+        "binary-insertion-writes-equal-inversions-plus-moved",
+        "binary-insertion-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "binary-insertion-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of binary insertion sort returns an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its comparison, shift and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "BinaryInsertionSort",
+          "title": "Binary insertion sort, the reference cases stated to Lean",
+          "statement": "binaryInsertionSort {keys} = {sorted}",
+          "proof": "by apply binaryInsertionSort_eq_of <;> decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[lo] = v;",
+          "replace": "a[lo] = v + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Insertion",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Find each insertion point by binary search and watch the Comparisons readout fall far below insertion sort's on the same input.",
+        "See the Array writes stay those of insertion sort, the inversions plus the keys that move, because every larger key still shifts one place.",
+        "Count Σ(⌊lg i⌋ + 1) comparisons on Reversed, where every binary search runs its full length."
+      ],
+      "misconceptions": [
+        "Binary search makes insertion sort n log n; it cuts only the comparisons, and the writes stay quadratic."
+      ],
+      "exercises": [
+        {
+          "id": "count-the-sorted-case",
+          "prompt": "Before you run it, predict the comparisons, shifts and writes on eight keys that are already in order; then run it and read every row of the trace.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the drop so a moved key is written back changed, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[lo] = v;",
+              "replace": "a[lo] = v + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "search-before-equal-keys",
+          "prompt": "Make the search stop before the equal keys instead of after them. The output is still sorted; run it and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              3,
+              1,
+              3,
+              2,
+              1,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if v < a[mid] {",
+              "replace": "if v <= a[mid] {"
+            }
+          ],
+          "violates": [
+            "binary-insertion-shifts-equal-inversions",
+            "binary-insertion-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken drop with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[lo] = v;",
+              "replace": "a[lo] = v + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n lg n compares, n²/4 moves"
+  },
+  "declarations_digest": "sha256:1a02de8f8e970102360cb98c4853d9ab9004c736877d13ea5ea849029285228b",
+  "sources": {
+    "entry": "sha256:a8daebd92d62dd220ae3f9438d0664556c4981dcf3f99016c164c3c40aac2c1e",
+    "rhai": "sha256:820d97dc32d6094674c796b6acf9fd5d137491e364cff247ea8c1d0950b64ba0",
+    "cases": "sha256:8939380fbb4494d145ae5eaa354c159abec536c69089326c3759e1d650701c82",
+    "readme": "sha256:a8daebd92d62dd220ae3f9438d0664556c4981dcf3f99016c164c3c40aac2c1e",
+    "lean": "sha256:3a88df50743471aee703df0f29552fb57b8a01c31f42f82a6982a9f2b0966305"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:bc02a807bb1be7b1558bf09ea6357098ca728fa72361359045107cc6bc1784d3"
+    }
+  },
+  "registry": {
+    "validators": [
+      "binary-insertion-keys-are-integers-256"
+    ],
+    "oracle": "binary-insertion-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "binary-insertion-shifts-equal-inversions",
+      "binary-insertion-comparisons-are-probes",
+      "binary-insertion-writes-equal-inversions-plus-moved",
+      "binary-insertion-rows-consistent"
+    ],
+    "adapter": "binary-insertion-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/binary-insertion-sort/algorithm.lean",
+      "digest": "sha256:3a88df50743471aee703df0f29552fb57b8a01c31f42f82a6982a9f2b0966305",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:1a02de8f8e970102360cb98c4853d9ab9004c736877d13ea5ea849029285228b"
+    }
+  ],
+  "digest": "sha256:36cfe43543a6aea4520108863b8ab0778b42790d49a9985a78f5d363f30153f5"
+}

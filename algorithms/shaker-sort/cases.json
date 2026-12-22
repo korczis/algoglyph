@@ -1,0 +1,281 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "shaker-sort",
+  "note": "Reference cases written apart from algorithm.rhai: each expectation was computed by a separate Python transcription of the textbook procedure (not the script, not the oracle in src/contract), every sorted list equals a platform sort of the input, and the contract's oracle certifies each case (caseError) by its own methods. Keys are non-negative so that every case is also stated to Lean (cases.lean); negative keys are exercised by the package tests.",
+  "cases": [
+    {
+      "id": "empty",
+      "why": "nothing to sort; 0 comparisons, 0 exchanges; 0 passes",
+      "input": {
+        "keys": []
+      },
+      "expect": {
+        "sorted": [],
+        "comparisons": 0,
+        "exchanges": 0,
+        "writes": 0,
+        "passes": 0
+      }
+    },
+    {
+      "id": "single",
+      "why": "one key is already sorted; 0 comparisons, 0 exchanges; 0 passes",
+      "input": {
+        "keys": [
+          5
+        ]
+      },
+      "expect": {
+        "sorted": [
+          5
+        ],
+        "comparisons": 0,
+        "exchanges": 0,
+        "writes": 0,
+        "passes": 0
+      }
+    },
+    {
+      "id": "pair-reversed",
+      "why": "the smallest input with an inversion; 1 comparison, 1 exchange; 1 pass",
+      "input": {
+        "keys": [
+          2,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2
+        ],
+        "comparisons": 1,
+        "exchanges": 1,
+        "writes": 2,
+        "passes": 1
+      }
+    },
+    {
+      "id": "sorted-eight",
+      "why": "already ascending; 7 comparisons, 0 exchanges; 1 pass",
+      "input": {
+        "keys": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "comparisons": 7,
+        "exchanges": 0,
+        "writes": 0,
+        "passes": 1
+      }
+    },
+    {
+      "id": "reversed-eight",
+      "why": "descending: every one of the 28 pairs is an inversion; 28 comparisons, 28 exchanges; 4 passes",
+      "input": {
+        "keys": [
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "comparisons": 28,
+        "exchanges": 28,
+        "writes": 56,
+        "passes": 4
+      }
+    },
+    {
+      "id": "reference-twelve",
+      "why": "the reference request of fn example(), with a repeated 10; 53 comparisons, 36 exchanges; 4 passes",
+      "input": {
+        "keys": [
+          29,
+          10,
+          14,
+          37,
+          13,
+          5,
+          41,
+          22,
+          10,
+          33,
+          18,
+          7
+        ]
+      },
+      "expect": {
+        "sorted": [
+          5,
+          7,
+          10,
+          10,
+          13,
+          14,
+          18,
+          22,
+          29,
+          33,
+          37,
+          41
+        ],
+        "comparisons": 53,
+        "exchanges": 36,
+        "writes": 72,
+        "passes": 4
+      }
+    },
+    {
+      "id": "ties",
+      "why": "repeated keys; 9 comparisons, 6 exchanges; 2 passes",
+      "input": {
+        "keys": [
+          3,
+          1,
+          3,
+          2,
+          1,
+          3
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "comparisons": 9,
+        "exchanges": 6,
+        "writes": 12,
+        "passes": 2
+      }
+    },
+    {
+      "id": "all-equal",
+      "why": "five equal keys: no pair is out of order; 4 comparisons, 0 exchanges; 1 pass",
+      "input": {
+        "keys": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "expect": {
+        "sorted": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "comparisons": 4,
+        "exchanges": 0,
+        "writes": 0,
+        "passes": 1
+      }
+    },
+    {
+      "id": "turtle",
+      "why": "the smallest key at the far end, a turtle; 18 comparisons, 7 exchanges; 2 passes",
+      "input": {
+        "keys": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "comparisons": 18,
+        "exchanges": 7,
+        "writes": 14,
+        "passes": 2
+      }
+    },
+    {
+      "id": "turtle-and-hare",
+      "why": "a large key at the start and a small one at the end: one pass carries both home; 18 comparisons, 13 exchanges; 2 passes",
+      "input": {
+        "keys": [
+          8,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "comparisons": 18,
+        "exchanges": 13,
+        "writes": 26,
+        "passes": 2
+      }
+    }
+  ]
+}

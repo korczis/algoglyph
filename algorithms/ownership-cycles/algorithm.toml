@@ -1,0 +1,70 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "ownership-cycles"
+title = "Circular ownership by DFS colouring"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/connectivity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.ownership-cycles"
+tool = "algoglyph_ownership-cycles"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/ownership-cycles/algorithm.rhai"
+digest = "sha256:944ac3eed7ce55ce99594b9ae65fd03a8515786881385339e7f30d3bc92add4c"
+contract_digest = "sha256:e04abe96fbb7d2d482072a4872dc554bd413761be81b63208de8ac66c9099429"
+check = true
+
+[[capability.params]]
+default = [[0, 1], [1, 2], [2, 3], [3, 1], [2, 4], [4, 5], [5, 6], [6, 4], [6, 7], [0, 7]]
+help = "holdings [owner, owned] or [owner, owned, share]"
+label = "Edges"
+max_items = 2400
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 8
+help = "the companies are 0 to n − 1"
+label = "Vertices"
+max = 240
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["acyclic", "count", "scans"]
+kind = "readouts"
+
+[[capability.views]]
+key = "cycles"
+kind = "grid"
+
+[[capability.views]]
+key = "edges"
+kind = "grid"
+
+[[capability.views]]
+key = "on_cycle"
+kind = "chart"

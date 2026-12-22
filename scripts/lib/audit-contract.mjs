@@ -14,6 +14,9 @@
 //   - Step: the slider seeks the trace the script emitted, the picture and caption follow and the
 //     mode and probe live in the URL;
 //   - the draft is discardable and no request leaves the browser;
+//   - the reference cases hold, each with a wrong expectation refused (a negative control), the
+//     file's refused requests are refused by the precondition each names, and each case's Use
+//     button runs its request in the panel, fresh and clean;
 //   - Maximise fills the viewport and Escape restores it without leaving the IDE.
 // The other passes open the panel (both themes, 390 and 1440 px) for axe and overflow.
 // `judge` is pure: test/contract-audit.test.ts proves it refuses doctored observations (a stale
@@ -65,9 +68,17 @@ export function judge(obs, want) {
   need(lie?.verdict === 'violated', 'a check() rewritten to return true made the broken variant pass the oracle');
   for (const p of want.lieViolates ?? []) need((lie?.violations ?? []).includes(p), `the oracle did not name ${p} for the broken variant`);
   need(obs.step?.shown === 2 && (obs.step?.caption ?? '').includes(`${want.stepWord ?? ''} 2`), `Step at 2 shows ${obs.step?.shown} steps (${obs.step?.caption})`);
+  const mute = (obs.captions ?? []).filter((c) => c.shown !== c.step || !c.text.includes(`${want.stepWord ?? ''} ${c.step}`) || /undefined|NaN/.test(c.text));
+  need(obs.captions?.length > 0 && mute.length === 0, `${mute.length} of ${obs.captions?.length ?? 0} steps are not told by their caption (step ${mute[0]?.step} shows ${mute[0]?.shown}: ${mute[0]?.text})`);
   need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes('step=2'), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
   need(obs.draft?.discarded === true, 'discarding the draft did not clear it');
   need(obs.draft?.leftTheBrowser === false, 'a request left the browser while a draft was kept');
+  const cs = obs.cases;
+  need(cs?.summary === 'ok', `the reference cases do not all hold in the browser (${cs?.summary})`);
+  need(cs?.cases?.length === want.cases && cs.cases.every((x) => x.state === 'ok'), `${cs?.cases?.filter((x) => x.state === 'ok').length} of ${want.cases} reference cases are shown certified, with a wrong expectation refused`);
+  need(cs?.refusals?.length === want.refusals && cs.refusals.every((x) => x.state === 'ok'), `${cs?.refusals?.filter((x) => x.state === 'ok').length} of ${want.refusals} refused requests are shown refused by their precondition`);
+  const ran = (cs?.used ?? []).filter((x) => x.fresh === 'true' && x.verdict === 'ok');
+  need(ran.length === want.cases, `Use ran ${ran.length} of ${want.cases} reference cases in the panel, fresh and clean (${(cs?.used ?? []).filter((x) => !ran.includes(x)).map((x) => `${x.id}: ${x.fresh}/${x.verdict}`).join(', ')})`);
   need(obs.max?.filled === true && obs.max?.stillInIde === true, 'Maximise did not fill the viewport, or Escape left the IDE instead of restoring');
   return out;
 }
@@ -106,6 +117,28 @@ const open = async (p, base, id, theme) => {
 };
 
 /** Walk one contracted algorithm whole, in the dark desktop pass. */
+/**
+ * Seeks the trace step by step and reads each caption: a view words its events differently (a visit,
+ * a semidominator, an immediate dominator), so a caption read at one step proves one wording only.
+ * A long trace is read at STEPS places spread over it, its last step among them.
+ */
+const STEPS = 60;
+async function everyCaption(p) {
+  return p.evaluate((most) => {
+    const slider = document.querySelector('[data-contract-step]');
+    const n = Number(slider.max), at = new Set();
+    for (let i = 1; i <= Math.min(n, most); i++) at.add(n <= most ? i : Math.round((i * n) / most));
+    const back = slider.value, out = [];
+    const seek = (v) => { slider.value = String(v); slider.dispatchEvent(new Event('input', { bubbles: true })); };
+    for (const k of at) {
+      seek(k);
+      out.push({ step: k, shown: Number(document.querySelector('[data-contract-svg]')?.dataset.contractShown), text: document.querySelector('[data-contract-caption]')?.textContent ?? '' });
+    }
+    seek(back);
+    return out;
+  }, STEPS);
+}
+
 async function walk(p, ctx, id) {
   const { base, fail } = ctx;
   const where = `${ctx.label} contract ${id}`;
@@ -181,6 +214,7 @@ async function walk(p, ctx, id) {
   await p.waitForFunction(() => document.querySelector('[data-contract-svg]')?.dataset.contractShown === '2', null, { timeout: 10000 }).catch(() => undefined);
   const st = await snap(p);
   obs.step = { shown: st.shown, caption: st.caption, hash: await p.evaluate(() => location.hash) };
+  obs.captions = await everyCaption(p);
   await ctx.axe(p, `${where} step`);
   await ctx.overflow(p, `${where} step`);
 
@@ -190,6 +224,25 @@ async function walk(p, ctx, id) {
   await p.click('[data-contract-discard]');
   obs.draft.discarded = await p.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith('algoglyph:draft:')));
   obs.draft.leftTheBrowser = outside.length > 0;
+
+  // the reference cases: certified, each with its negative control, the refused requests refused
+  // by their preconditions, and each case's request run in the panel by its Use button
+  await p.click('[data-contract-cases]');
+  await p.waitForSelector('[data-contract-cases-summary]', { timeout: 120000 });
+  obs.cases = await p.evaluate(() => ({
+    summary: document.querySelector('[data-contract-cases-summary]')?.dataset.contractCasesSummary,
+    cases: [...document.querySelectorAll('[data-contract-case]')].map((x) => ({ id: x.dataset.contractCase, state: x.dataset.state })),
+    refusals: [...document.querySelectorAll('[data-contract-refusal]')].map((x) => ({ id: x.dataset.contractRefusal, state: x.dataset.state })),
+  }));
+  obs.cases.used = [];
+  for (const { id: caseId } of obs.cases.cases) {
+    // the click sets the input and marks the old result stale before it returns, so fresh means this case ran
+    await p.click(`[data-contract-use-case="${caseId}"]`);
+    await waitFresh(p).catch(() => undefined);
+    const s = await snap(p);
+    obs.cases.used.push({ id: caseId, fresh: s.fresh, verdict: s.verdict });
+  }
+  await p.click('[data-contract-reset]');
 
   // Maximise, then Escape restores without leaving the IDE
   await p.click('[data-contract-max]');
@@ -204,7 +257,8 @@ async function walk(p, ctx, id) {
   obs.max = { filled, stillInIde: restored && (await p.locator('[data-ide]').count()) === 1 };
   p.off('request', onRequest);
 
-  const want = { probes, lean: Boolean(JSON.parse(readFileSync(`algorithms/${id}/contract.json`, 'utf8')).declarations.contract.formal.lean), plantViolates: [plan.walk.editViolates], editLabel: plan.walk.editLabel, stepWord: plan.walk.stepWord, lieViolates: plan.walk.lieViolates };
+  const file = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8'));
+  const want = { cases: file.cases.length, refusals: (file.refused ?? []).length, probes, lean: Boolean(JSON.parse(readFileSync(`algorithms/${id}/contract.json`, 'utf8')).declarations.contract.formal.lean), plantViolates: [plan.walk.editViolates], editLabel: plan.walk.editLabel, stepWord: plan.walk.stepWord, lieViolates: plan.walk.lieViolates };
   for (const m of judge(obs, want)) fail(where, m);
 }
 

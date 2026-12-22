@@ -4,7 +4,7 @@
 // src/mcp-routes/serve.ts) with the lab module the precache holds, before the offline policy
 // sees the request; every other request is the offline policy's, unchanged.
 import { CapabilityHost } from './core/capability-host';
-import { cacheName, precache, prune, respond, type Offline } from './core/offline';
+import { cacheName, precache, prune, respond, SKIP_WAITING, type Offline } from './core/offline';
 import { SERVER_FILE } from './mcp-routes/routes';
 import { mcpRoute, serveMcp, type McpServe } from './mcp-routes/serve';
 
@@ -17,11 +17,14 @@ interface FetchRequestEvent extends LifecycleEvent {
   readonly request: Request;
   respondWith(r: Promise<Response>): void;
 }
+interface MessageFromPage extends LifecycleEvent { readonly data: unknown }
 interface WorkerScope {
   registration: { scope: string };
   clients: { claim(): Promise<void> };
+  skipWaiting(): Promise<void>;
   addEventListener(type: 'install' | 'activate', fn: (e: LifecycleEvent) => void): void;
   addEventListener(type: 'fetch', fn: (e: FetchRequestEvent) => void): void;
+  addEventListener(type: 'message', fn: (e: MessageFromPage) => void): void;
 }
 
 const sw = self as unknown as WorkerScope;
@@ -59,6 +62,11 @@ const mcp: McpServe = {
 
 sw.addEventListener('install', (e) => e.waitUntil(precache(offline, __PRECACHE__)));
 sw.addEventListener('activate', (e) => e.waitUntil(prune(offline).then(() => sw.clients.claim())));
+// a page of this build, at its start, asks this worker to stop waiting for the old build's last
+// tab (src/core/offline.ts adoptUpdate, issue #108); activate above then prunes and claims
+sw.addEventListener('message', (e) => {
+  if (e.data === SKIP_WAITING) e.waitUntil(sw.skipWaiting());
+});
 sw.addEventListener('fetch', (e) => {
   const route = mcpRoute(e.request, offline.scope);
   if (route) {

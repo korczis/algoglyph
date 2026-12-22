@@ -1,0 +1,66 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "connected-components"
+title = "Connected components"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/connectivity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.connected-components"
+tool = "algoglyph_connected-components"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/connected-components/algorithm.rhai"
+digest = "sha256:f631322944d832a14229359cea691c5c960e2ff26177c7fef8b952d59e702895"
+contract_digest = "sha256:78c25b639f5649244f1badcaf8641b500d4ecac02659837b69d69adb260efd62"
+check = true
+
+[[capability.params]]
+default = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]]
+help = "undirected edges [from, to]"
+label = "Edges"
+max_items = 4000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 10
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 400
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["count", "largest", "scans"]
+kind = "readouts"
+
+[[capability.views]]
+key = "comp"
+kind = "chart"
+
+[[capability.views]]
+key = "sizes"
+kind = "chart"

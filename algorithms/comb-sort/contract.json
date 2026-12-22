@@ -1,0 +1,257 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "comb-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "comb-keys-are-integers-512",
+          "statement": "keys is a list of at most 512 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "comb-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "comb-gaps-shrink-by-13-tenths",
+        "comb-comparisons-are-n-minus-gap",
+        "comb-exchanges-replay",
+        "comb-writes-are-two-per-exchange",
+        "comb-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "comb-passes"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own model of comb sort, gapped passes then bubble passes until one exchanges nothing, returns an ascending permutation of its input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its gaps, comparison, exchange and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "CombSort",
+          "title": "Comb sort, the reference cases stated to Lean",
+          "statement": "combSort {keys} = {sorted}",
+          "proof": "by apply combSort_eq <;> decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[i + gap] = t;",
+          "replace": "a[i + gap] = a[i];"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Pass",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Watch long exchanges across a wide gap give way to short ones as the gap shrinks by the factor 1.3.",
+        "Count on Already sorted one pass of n − g comparisons per gap g and no writes at all.",
+        "Count the passes in the Phase readout, one per gap, and the extra passes at gap 1 that the final bubble phase needs."
+      ],
+      "misconceptions": [
+        "The shrink factor 1.3 is an analysed optimum; it is a common empirical choice."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-gaps",
+          "prompt": "Before you run it on sixteen keys, write down the gaps: start at 16 and take ⌊10g/13⌋ until it is 1. Then run it and compare with the gap of every row of the trace.",
+          "input": {
+            "keys": [
+              15,
+              3,
+              9,
+              0,
+              12,
+              6,
+              14,
+              1,
+              8,
+              11,
+              2,
+              13,
+              5,
+              10,
+              4,
+              7
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[i + gap] = t;",
+              "replace": "a[i + gap] = a[i];"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "shrink-by-1-2",
+          "prompt": "Make the gap shrink by 1.2 instead of 1.3. The output is still sorted; run it and read which properties the independent oracle names.",
+          "input": {
+            "keys": [
+              15,
+              3,
+              9,
+              0,
+              12,
+              6,
+              14,
+              1,
+              8,
+              11,
+              2,
+              13,
+              5,
+              10,
+              4,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "gap = gap * 10 / 13;",
+              "replace": "gap = gap * 10 / 12;"
+            }
+          ],
+          "violates": [
+            "comb-gaps-shrink-by-13-tenths",
+            "comb-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken variant with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[i + gap] = t;",
+              "replace": "a[i + gap] = a[i];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n log n best, average unknown, n² worst; extra space 1"
+  },
+  "declarations_digest": "sha256:b68e84af27b12485597545e24db089dae86901bab4f271ed90dde03f85ee4d8c",
+  "sources": {
+    "entry": "sha256:4e88bee605c59d1b7440e2c7276418b131b6260974b9548f06a143534d469c0a",
+    "rhai": "sha256:1d35320f62208f533704068ca00987fc72b533153c5e6fff1d3fb3f91bcc6b07",
+    "cases": "sha256:6ca936ac3c77b346cd811dd80b404b62a4fac52890c7133e823969d1f80b737a",
+    "readme": "sha256:4e88bee605c59d1b7440e2c7276418b131b6260974b9548f06a143534d469c0a",
+    "lean": "sha256:24f04332a4f8ff52e9e34b6b68cd7139cebce582951a76c7be5f09e2811e40f5"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:ae5e933a7a365f8650a5d27aa83724b0e736ede36f5a815535baf49bcecea1a7"
+    }
+  },
+  "registry": {
+    "validators": [
+      "comb-keys-are-integers-512"
+    ],
+    "oracle": "comb-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "comb-gaps-shrink-by-13-tenths",
+      "comb-comparisons-are-n-minus-gap",
+      "comb-exchanges-replay",
+      "comb-writes-are-two-per-exchange",
+      "comb-rows-consistent"
+    ],
+    "adapter": "comb-passes"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/comb-sort/algorithm.lean",
+      "digest": "sha256:24f04332a4f8ff52e9e34b6b68cd7139cebce582951a76c7be5f09e2811e40f5",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:b68e84af27b12485597545e24db089dae86901bab4f271ed90dde03f85ee4d8c"
+    }
+  ],
+  "digest": "sha256:0b22b62c076ff84a54e5ab664b578a15f1ea2704d989da1e012cd50e91209863"
+}

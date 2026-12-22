@@ -1,0 +1,61 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "point-in-polygon"
+title = "Point in polygon"
+status = "live"
+engine = "geometry"
+taxonomy = "geometry/primitives"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field points (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.point-in-polygon"
+tool = "algoglyph_point-in-polygon"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/point-in-polygon/algorithm.rhai"
+digest = "sha256:7ab062ef01e6dfe020f3723714085d27f893ed2e2b82f5d2c817b3c8dbfabe85"
+contract_digest = "sha256:00a9bf823fc45106cbe0293743cfd8eb650e2c79b74d3684391e65225346e6b7"
+check = true
+
+[[capability.params]]
+default = [[1, 3], [4, 4], [7, 5], [4, 1], [9, 2], [-1, 2], [4, 2]]
+help = "the query points [x, y], integers of at most 100 000 000 in size"
+label = "Points"
+max_items = 1000
+path = "points"
+type = "json"
+
+[[capability.params]]
+default = [[0, 0], [8, 0], [8, 6], [6, 6], [6, 2], [2, 2], [2, 6], [0, 6]]
+help = "the vertices [x, y] in order, integers of at most 100 000 000 in size"
+label = "Polygon"
+max_items = 400
+path = "polygon"
+type = "json"
+
+[[capability.views]]
+keys = ["count_inside", "edges_examined", "orientation_tests"]
+kind = "readouts"
+
+[[capability.views]]
+key = "crossings"
+kind = "chart"

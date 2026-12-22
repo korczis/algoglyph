@@ -8,6 +8,9 @@
 //! The comparisons of one sweep depend on n alone, so `comparisons` is `sweeps` times that number.
 //! Each exchange is two array writes. Sorted input takes one sweep; the long exchanges make the
 //! sort unstable.
+//!
+//! Each row of `steps` is one whole sweep: its comparisons and its exchanges. The rows sum to the
+//! totals and only the last exchanges nothing.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -64,12 +67,14 @@ fn run(input) {
     let comparisons = 0;
     let exchanges = 0;
     let sweeps = 0;
+    let steps = [];
     if n >= 2 {
         loop {
             sweeps += 1;
             let r = a.circle(0, n - 1);
             comparisons += r[0];
             exchanges += r[1];
+            steps.push(#{ step: sweeps, comparisons: r[0], exchanges: r[1] });
             if r[1] == 0 {
                 break;
             }
@@ -82,6 +87,7 @@ fn run(input) {
         exchanges: exchanges,
         writes: 2 * exchanges,
         sorted: a,
+        steps: steps,
     }
 }
 

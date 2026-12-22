@@ -1,0 +1,53 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "graham-scan"
+title = "Graham scan"
+status = "live"
+engine = "geometry"
+taxonomy = "geometry/hulls"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field points (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.graham-scan"
+tool = "algoglyph_graham-scan"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/graham-scan/algorithm.rhai"
+digest = "sha256:60f4b4196c4666ada52760e44e7d4f02626813b637f4a6998bc3260222905bc3"
+contract_digest = "sha256:2c57479b303e1acda930ab7df07b1bb144c41749dc377500a7402fcf62fb0fb1"
+check = true
+
+[[capability.params]]
+default = [[3, 1], [0, 0], [4, 0], [8, 0], [10, 4], [8, 4], [8, 8], [4, 8], [0, 8], [0, 4], [4, 4], [2, 6], [6, 2]]
+help = "distinct points [x, y], integers of at most 100 000 000 in size"
+label = "Points"
+max_items = 1000
+path = "points"
+type = "json"
+
+[[capability.views]]
+keys = ["vertices", "pops", "scan_tests"]
+kind = "readouts"
+
+[[capability.views]]
+key = "hull"
+kind = "points"

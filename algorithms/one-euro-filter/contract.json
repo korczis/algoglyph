@@ -1,0 +1,173 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "one-euro-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "one-euro-parameters",
+          "statement": "min_cutoff and d_cutoff lie between 1e-6 and 1e6 Hz, and beta between 0 and 1e6."
+        },
+        {
+          "id": "one-euro-recording",
+          "statement": "1 to 8 channels, each as long as t_ms (1 to 512 samples); a step forward in time is at least 0.0005 ms; missing names samples of the recording."
+        }
+      ],
+      "oracle": "one-euro-weighted-sum",
+      "properties": [
+        "matches-weighted-sum",
+        "holds-repeat-the-output",
+        "stays-between",
+        "steps-show-the-run"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "one-euro-updates"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for a model of one channel over the rationals, that the weight lies strictly between 0 and 1 and grows with the cutoff, that an output lies between the last output and the sample, that a constant signal stays constant, and that a run never leaves the range of the samples seen. Pi, binary floating point and the script itself are outside the model."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "min_cutoff + beta * speed.abs()",
+          "replace": "min_cutoff + 0.0 * speed.abs()"
+        },
+        "editViolates": "matches-weighted-sum",
+        "editLabel": "the cutoff that follows the speed",
+        "stepWord": "Update",
+        "lieViolates": [
+          "matches-weighted-sum",
+          "stays-between"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "See a plain low-pass trade jitter at rest for lag in motion, and read both off the same run.",
+        "Explain how a cutoff that rises with speed loosens that trade.",
+        "Tune the filter in two steps, min_cutoff for the jitter at rest, then beta for the lag."
+      ],
+      "misconceptions": [
+        "A steadier line is not a better one; a low-pass steady enough at rest can trail a fast move by a sixth of a second.",
+        "beta is not a pure number; it is Hz per unit of speed, so it changes with the units of the signal."
+      ],
+      "exercises": [
+        {
+          "id": "ignore-the-speed",
+          "prompt": "Make the cutoff ignore the speed, then run it. Every output still lies between the last one and the sample, and the package's own check passes; which property does the independent oracle name?",
+          "mutations": [
+            {
+              "find": "min_cutoff + beta * speed.abs()",
+              "replace": "min_cutoff + 0.0 * speed.abs()"
+            }
+          ],
+          "violates": [
+            "matches-weighted-sum"
+          ]
+        },
+        {
+          "id": "speed-from-the-last-input",
+          "prompt": "Take the speed from the last input instead of the last output, a common shortcut. Where do the filtered lines part?",
+          "mutations": [
+            {
+              "find": "let d = (x - y[c]) / dt;",
+              "replace": "let d = (x - input.channels[c][k - 1].to_float()) / dt;"
+            }
+          ],
+          "violates": [
+            "matches-weighted-sum",
+            "steps-show-the-run"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Double the weight, so a fast move overshoots, and rewrite check() to return true. The package vouches for itself; the independent oracle, outside the editable script, still refuses it.",
+          "mutations": [
+            {
+              "find": "y[c] += alpha * (x - y[c]);",
+              "replace": "y[c] += 2.0 * alpha * (x - y[c]);"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "matches-weighted-sum",
+            "stays-between"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) per sample: two first-order low-passes"
+  },
+  "declarations_digest": "sha256:e2bab209328222385069fd65f7b7626f752e969b6af9e20e072f5b55d1c242df",
+  "sources": {
+    "entry": "sha256:1cfdefea86b853b1e2c51ccf9b4e62e2b6a97cdc31623c3a0bba1dda7aecfed6",
+    "rhai": "sha256:a0d1cd4e38a434278051f05ad43395fcd3b04bc376a0620cc725c86d4fef933b",
+    "cases": "sha256:cccd29c2e16c52ce270abd6821f56e04d64e1e1c9f300d631a4547f21c91f373",
+    "readme": "sha256:1cfdefea86b853b1e2c51ccf9b4e62e2b6a97cdc31623c3a0bba1dda7aecfed6",
+    "lean": "sha256:f24fe1b363c1211afe579a290f62150585d5a0ee849800e5999607527c1ade6d"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:3f6211a68c4dfe3a0f798768282829bc3fcb614ac0225d4b993a96d6d5e3c5c3"
+    }
+  },
+  "registry": {
+    "validators": [
+      "one-euro-parameters",
+      "one-euro-recording"
+    ],
+    "oracle": "one-euro-weighted-sum",
+    "properties": [
+      "matches-weighted-sum",
+      "holds-repeat-the-output",
+      "stays-between",
+      "steps-show-the-run"
+    ],
+    "adapter": "one-euro-updates"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/one-euro-filter/algorithm.lean",
+      "digest": "sha256:f24fe1b363c1211afe579a290f62150585d5a0ee849800e5999607527c1ade6d",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:e2bab209328222385069fd65f7b7626f752e969b6af9e20e072f5b55d1c242df"
+    }
+  ],
+  "digest": "sha256:e356806501aef08544c2460d7bff7ff6816932face152a8ba84441fa187a9f3b"
+}

@@ -6,7 +6,7 @@ title: "Sorting and selection: Rhai and Lean, batch 3"
 slug: sorting-and-selection-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: k-way-merge-sort, mergesort-bottom-up, mergesort-natural, mergesort-top-down, peeksort, powersort, quadsort, shiverssort, strand-sort, symmerge-based-sort, timsort, wikisort, bottom-up-heapsort, d-ary-heapsort, heapsort, poplar-sort, smoothsort, tournament-sort, weak-heapsort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: k-way-merge-sort, mergesort-bottom-up, mergesort-natural, mergesort-top-down, peeksort, powersort, quadsort, shiverssort, strand-sort, symmerge-based-sort, timsort, wikisort, bottom-up-heapsort, d-ary-heapsort, poplar-sort, smoothsort, tournament-sort, weak-heapsort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/k-way-merge-sort
@@ -37,8 +37,6 @@ scope:
   - catalogue/entries/bottom-up-heapsort.md
   - algorithms/d-ary-heapsort
   - catalogue/entries/d-ary-heapsort.md
-  - algorithms/heapsort
-  - algorithms/heapsort/README.md
   - algorithms/poplar-sort
   - catalogue/entries/poplar-sort.md
   - algorithms/smoothsort

@@ -369,8 +369,8 @@ export const LABELS = {
 };
 
 /**
- * A schema's type for the reader. The runtime describes a result's scalar leaf as its type or null
- * (one sample cannot prove a field is never absent), so a nullable leaf reads as its type here.
+ * A schema's type for the reader. The runtime describes a result's leaf as its type or null where an
+ * example holds null there, so a nullable leaf reads as its type here.
  */
 const baseType = (t) => (Array.isArray(t) ? t.filter((x) => x !== 'null').join('|') || 'null' : t);
 function typeOf(L, s) {

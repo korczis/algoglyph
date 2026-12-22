@@ -12,11 +12,11 @@ taxonomy = "graphs/digraphs"
 readme = true
 manifest = true
 rhai = true
-lean = false
-cases = false
-contract = false
+lean = true
+cases = true
+contract = true
 case_theorems = false
-i18n = false
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_topological-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/topological-sort/algorithm.rhai"
-digest = "sha256:3587a1d2f2887288366fb3ed91fb6780c0e52527a1731763f5c99d94767277ab"
-contract_digest = "sha256:aec99f1edf60fc43b5e8a4a7888320195d17ea226b6af75ed0656a047411830d"
+digest = "sha256:cd6e757d919049c6c8c3f27cec9e7115de755223ce1d46294e73d261b232c7cb"
+contract_digest = "sha256:74b005d3632a473b232a937e2d947acfe9e2cd8eb5317861d423d125612ea198"
 check = true
 
 [[capability.params]]

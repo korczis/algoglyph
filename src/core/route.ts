@@ -3,6 +3,7 @@
 //   #/?status=live|planned  the same, the status filter kept for the views it opens
 //   #/?wing=<key>          the home page with that wing's full view open (ADR 0029)
 //   #/c/<taxonomy path>    a node of the taxonomy
+//   #/c/<path>?view=running  the same node with every card running its plate live
 //   #/p/<id>?seed=…&…      a plate; the query carries its seed and changed parameters
 //   #/lab/<id>?seed=…&…    a lab, the same query format
 //   #/flow?g=…|preset=…     the flow editor (docs/rfc/0001-typed-reactive-dag.md); g is a graph,
@@ -40,7 +41,7 @@ export interface Route {
   status?: Status | 'all';
   /** A facet's id, when the browse view shows one (catalogue/facets.yaml). */
   facet?: string;
-  /** A facet whose cards each run their plate live (#/<facet>?view=running, src/core/wall.ts). */
+  /** A facet or node whose cards each run their plate live (?view=running, src/core/wall.ts). */
   running?: boolean;
   /** The whole collection's gallery (#/collection), the home page's hero and sections left out. */
   collection?: boolean;
@@ -102,9 +103,21 @@ export function parseRoute(hash: string,
     }
   }
   if (parts[0] === 'c' && parts.length > 1 && node(parts.slice(1).join('/'))) {
-    return { view: 'browse', key: parts.slice(1).join('/'), id: '', query: '', status };
+    const running = new URLSearchParams(query).get('view') === 'running';
+    return { view: 'browse', key: parts.slice(1).join('/'), id: '', query: '', status, ...(running ? { running } : {}) };
   }
   const w = new URLSearchParams(query).get('wing') ?? '';
   const wing = w && CATALOGUE.roots.includes(w) ? w : '';
   return status || wing ? { ...HOME, ...(status ? { status } : {}), ...(wing ? { wing } : {}) } : HOME;
+}
+
+/**
+ * Whether the flow editor may still write its link over `hash`: only while the address shows the
+ * studio's own link (`query`). The editor holds a link write back 300 ms after a change; a reader
+ * who navigates meanwhile, even to another flow link, owns the address, and the late write would
+ * otherwise put the old graph back before the hashchange is read (Browser gate, issue #112).
+ */
+export function ownsFlowLink(hash: string, query: string): boolean {
+  const r = parseRoute(hash);
+  return r.view === 'flow' && r.query === query;
 }

@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // An MCP client that is not ours checks every answer against the outputSchema the server
 // advertises: the official SDK (@modelcontextprotocol/sdk) validates each structuredContent with
-// Ajv before it returns it. A Rhai package's outputSchema is inferred from its reference output
-// (crates/algoglyph-runtime/src/script.rs, describe()), so it may claim only what every answer
-// shares. These answers carry a null where the reference output has a number, which a schema that
-// typed the null (or typed a list's items from its first item alone) refused:
+// Ajv before it returns it. A Rhai package's outputSchema is inferred from its examples' outputs
+// (crates/algoglyph-runtime/src/script.rs, describe()): a leaf is nullable only where one of them
+// holds null. These answers carry a null where the reference output has a number, which a schema
+// inferred from the reference output alone refused:
 //   - algoglyph_bellman-ford with an unreachable vertex: its dist is null there;
 //   - algoglyph_graph_dijkstra with no path: its cost is null.
 // Each must reach the client validated, with the null in place. The schema still means something:
 // a homogeneous answer with no null (algoglyph_binary-search's) validates, and the same answer with
-// a string where the schema says integer is refused by the SDK's own validator. Exits 1 on any
-// difference, so CI runs it as a check.
+// a string, or a null no answer has, where the schema says integer is refused by the SDK's own
+// validator. Exits 1 on any difference, so CI runs it as a check.
 //
 //   node examples/output-schema/mcp-client.mjs [path/to/algoglyph]   (default: target/debug/algoglyph)
 import { resolve } from 'node:path';
@@ -58,10 +58,11 @@ try {
   if (r.isError || r.structuredContent.found !== true || r.structuredContent.index !== 3) problems.push(`algoglyph_binary-search: ${JSON.stringify(r.structuredContent ?? r.content).slice(0, 200)}`);
   else console.log('output-schema: algoglyph_binary-search, a homogeneous answer with no null, validated');
   const validate = new AjvJsonSchemaValidator().getValidator(search.outputSchema);
-  const doctored = { ...r.structuredContent, index: 'three' };
-  const v = validate(doctored);
-  if (v.valid) problems.push('algoglyph_binary-search: a string where the schema says integer was accepted');
-  else console.log(`output-schema: a string for index is refused: ${v.errorMessage}`);
+  for (const [what, index] of [['a string', 'three'], ['a null', null]]) {
+    const v = validate({ ...r.structuredContent, index });
+    if (v.valid) problems.push(`algoglyph_binary-search: ${what} where the schema says integer was accepted`);
+    else console.log(`output-schema: ${what} for index is refused: ${v.errorMessage}`);
+  }
   if (!validate(r.structuredContent).valid) problems.push('algoglyph_binary-search: the served answer does not validate');
 } catch (e) {
   problems.push(`algoglyph_binary-search: ${e.message}`);

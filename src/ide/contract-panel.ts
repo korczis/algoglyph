@@ -10,7 +10,7 @@
 // beside it, labelled untrusted. A result computed from other text than the editor holds now is
 // marked stale. The draft (source and input) is kept in this browser's localStorage only
 // (rule project.user-data-stays-local); nothing is sent anywhere. Flowbite Pro classes throughout.
-import { caseLine, judgeCases, summarise, summaryLine } from '../contract/cases-view';
+import { caseLine, judgeCases, judgeRefusals, refusalLine, summarise, summaryLine } from '../contract/cases-view';
 import { loadCases, type CasesFile } from '../contract/load';
 import { viewFor } from '../contract/views';
 import { epistemicStatus } from '../contract/registry.mjs';
@@ -210,14 +210,31 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     cases ??= await loadCases(contract.id);
     cases$.replaceChildren();
     if (!cases) { cases$.textContent = 'no reference cases'; return; }
-    const verdicts = await judgeCases(contract, cases, (input) => evaluate(host.lab(), contract, host.source(), input));
-    for (const v of verdicts) {
+    const file = cases;
+    const verdicts = await judgeCases(contract, file, (input) => evaluate(host.lab(), contract, host.source(), input));
+    verdicts.forEach((v, i) => {
       const line = caseLine(v);
-      cases$.append(h('div', { 'data-contract-case': v.id, 'data-state': line.state, 'data-case-certified': line.certified, title: v.why, class: line.state === 'fail' ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400' }, line.text));
+      // a case's request becomes the panel's input, so its picture is one click away
+      const use = h('button', { type: 'button', class: `${BTN} ms-2 !px-2 !py-0.5`, 'data-contract-use-case': v.id, 'aria-label': `Run ${v.id} in the panel`, onclick: () => void useCase(file.cases[i].input) }, 'Use');
+      cases$.append(h('div', { 'data-contract-case': v.id, 'data-state': line.state, 'data-case-certified': line.certified, title: v.why, class: line.state === 'fail' ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400' }, line.text, use));
+    });
+    const refusals = judgeRefusals(contract, file);
+    if (refusals.length) {
+      cases$.append(h('div', { class: 'mt-1 font-medium', 'data-contract-refusals': String(refusals.length) }, `${refusals.length} request(s) the preconditions must refuse`));
+      for (const v of refusals) {
+        const line = refusalLine(v);
+        cases$.append(h('div', { 'data-contract-refusal': v.id, 'data-state': line.state, title: v.why, class: line.state === 'fail' ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400' }, line.text));
+      }
     }
     const sum = summarise(verdicts);
-    cases$.dataset.summary = sum.ok ? 'ok' : 'fail';
-    cases$.prepend(h('div', { class: 'font-medium', 'data-contract-cases-summary': sum.ok ? 'ok' : 'fail' }, summaryLine(sum)));
+    const ok = sum.ok && refusals.every((v) => v.message !== null);
+    cases$.dataset.summary = ok ? 'ok' : 'fail';
+    cases$.prepend(h('div', { class: 'font-medium', 'data-contract-cases-summary': ok ? 'ok' : 'fail' }, summaryLine(sum)));
+  }
+  async function useCase(v: unknown) {
+    setInput(v as Record<string, unknown>);
+    onInputChanged();
+    await run();
   }
 
   // ---------- state ----------
@@ -351,7 +368,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     } else {
       svgHost.replaceChildren(h('p', { class: MUTED, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
     }
-    cap.textContent = current?.status === 'ok' && !current.frameError ? viewFor(contract.registry.adapter).caption(frames, state.step, state.mode) : '';
+    cap.textContent = current?.status === 'ok' && !current.frameError ? viewFor(contract.registry.adapter).caption(frames, state.step, state.mode, c.walk?.stepWord) : '';
   }
 
   // exercises are derived from the contract's pedagogy

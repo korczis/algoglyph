@@ -1,0 +1,227 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "circle-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "circle-keys-are-integers-512",
+          "statement": "keys is a list of at most 512 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "circle-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "circle-comparisons-per-sweep-from-n",
+        "circle-exchanges-replay",
+        "circle-sweeps-until-quiet",
+        "circle-writes-are-two-per-exchange",
+        "circle-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "circle-sweeps"
+      },
+      "formal": {
+        "relation_to_rhai": "none",
+        "scope": "algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (CircleSort.circleSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "this[h] = t;",
+          "replace": "this[h] = this[l];"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Sweep",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Count the sweeps in the Phase readout: every sweep makes the same comparisons, so the Comparisons readout is the sweeps times one sweep's.",
+        "See Already sorted cost one sweep and no writes, (n/2) lg n comparisons when n is a power of two.",
+        "Watch Reversed turned round by the very first circle: two sweeps and 2⌊n/2⌋ array writes."
+      ],
+      "misconceptions": [
+        "The number of sweeps is known to be logarithmic; the author claims it without a proof, and no analysis bounds it."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-sweep",
+          "prompt": "Before you run it on seven keys, count the comparisons of one sweep: ⌈len/2⌉ for the whole circle, then for each half down to single keys. Then run it and read the comparisons of every row of the trace.",
+          "input": {
+            "keys": [
+              7,
+              3,
+              6,
+              1,
+              5,
+              2,
+              4
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "this[h] = t;",
+              "replace": "this[h] = this[l];"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "one-sweep-too-many",
+          "prompt": "Make the sort always run a second sweep before it stops. The output is still sorted; run it on keys already in order and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if r[1] == 0 {",
+              "replace": "if r[1] == 0 && sweeps > 1 {"
+            }
+          ],
+          "violates": [
+            "circle-sweeps-until-quiet",
+            "circle-comparisons-per-sweep-from-n",
+            "circle-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken variant with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "this[h] = t;",
+              "replace": "this[h] = this[l];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n log n best, unknown average and worst; extra space log n"
+  },
+  "declarations_digest": "sha256:072a93f2da47a8993bb9cfcc494c5ce179d7b15eef49df4105641ef04cacde31",
+  "sources": {
+    "entry": "sha256:2fc23fa21af7c2a63a67a3ecdeda415fa89c63a5ebdfa97ce739a36dfcc37aa6",
+    "rhai": "sha256:5b0045f79e0b89bff8b1988fd9c38bc68daaaca7c703bc4038ec52a9c9bc8b5a",
+    "cases": "sha256:1f84213feaa4e8bc5db473e864c33383413e78f96db8fda50be5cbac84a063e5",
+    "readme": "sha256:2fc23fa21af7c2a63a67a3ecdeda415fa89c63a5ebdfa97ce739a36dfcc37aa6",
+    "lean": null
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:b365814553bd2765f9d881944977598a4e57c2e3497d7dd9df3554c4e3df5a0c"
+    }
+  },
+  "registry": {
+    "validators": [
+      "circle-keys-are-integers-512"
+    ],
+    "oracle": "circle-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "circle-comparisons-per-sweep-from-n",
+      "circle-exchanges-replay",
+      "circle-sweeps-until-quiet",
+      "circle-writes-are-two-per-exchange",
+      "circle-rows-consistent"
+    ],
+    "adapter": "circle-sweeps"
+  },
+  "evidence": {
+    "lean": null,
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 1,
+      "name": "none",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "none",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:072a93f2da47a8993bb9cfcc494c5ce179d7b15eef49df4105641ef04cacde31"
+    }
+  ],
+  "digest": "sha256:0102bde1b566ef1968fcb84b93380d3b32d4ebac53f7c576e9442b9632293067"
+}

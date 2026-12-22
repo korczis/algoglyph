@@ -19,9 +19,16 @@ const good = () => ({
   live: snap(),
   lie: snap({ own: 'passed', verdict: 'violated', violations: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'], epistemic: 'not-verified' }),
   step: { shown: 2, caption: 'Probe 2 of 4: the interval 8..14', hash: '#/ide/binary-search?mode=step&step=2' },
+  captions: [1, 2, 3, 4].map((k) => ({ step: k, shown: k, text: `Probe ${k} of 4: the interval` })),
   max: { filled: true, stillInIde: true },
+  cases: {
+    summary: 'ok',
+    cases: [{ id: 'a', state: 'ok' }, { id: 'b', state: 'ok' }],
+    refusals: [{ id: 'r', state: 'ok' }],
+    used: [{ id: 'a', fresh: 'true', verdict: 'ok' }, { id: 'b', fresh: 'true', verdict: 'ok' }],
+  },
 });
-const want = { probes: 4, lean: true, plantViolates: ['probes-within-bound'], editLabel: 'the probe bound', stepWord: 'Probe', lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
+const want = { cases: 2, refusals: 1, probes: 4, lean: true, plantViolates: ['probes-within-bound'], editLabel: 'the probe bound', stepWord: 'Probe', lieViolates: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'] };
 type Obs = ReturnType<typeof good>;
 
 describe('the browser gate judge', () => {
@@ -53,11 +60,22 @@ describe('the browser gate judge', () => {
     ['a draft that left the machine', (o) => { o.draft.leftTheBrowser = true; }, /left the browser/],
     ['Live that needs Run', (o) => { o.live.fresh = 'false'; }, /Live did not recompute/],
     ['Step that does not seek', (o) => { o.step.shown = 4; }, /Step at 2/],
+    ['a step whose caption tells another step', (o) => { o.captions[2].text = 'Probe 2 of 4: the interval'; }, /1 of 4 steps are not told .*step 3 shows 3/],
+    ['a caption with a hole in it', (o) => { o.captions[3].text = 'Probe 4 of 4: vertex undefined'; }, /1 of 4 steps are not told/],
+    ['a step the picture does not follow', (o) => { o.captions[1].shown = 1; }, /step 2 shows 1/],
+    ['a trace whose captions were never read', (o) => { o.captions = []; }, /0 of 0 steps/],
     ['a URL that forgets the probe', (o) => { o.step.hash = '#/ide/binary-search'; }, /URL does not hold/],
     ['a maximise that does not fill', (o) => { o.max.filled = false; }, /Maximise did not fill/],
     ['no panel', (o) => { o.panel = false; }, /no contract panel/],
     ['a result before anything ran', (o) => { o.beforeRun.fresh = 'true'; }, /before anything ran/],
     ['a wrong unedited picture', (o) => { o.run.frames = 9; }, /unedited picture/],
+    ['reference cases that do not hold', (o) => { o.cases.summary = 'fail'; }, /do not all hold/],
+    ['a case whose wrong expectation passes', (o) => { o.cases.cases[1].state = 'fail'; }, /1 of 2 reference cases are shown certified/],
+    ['a case the panel does not show', (o) => { o.cases.cases.pop(); }, /1 of 2 reference cases/],
+    ['a refused request let through', (o) => { o.cases.refusals[0].state = 'fail'; }, /0 of 1 refused requests/],
+    ['a refused request not shown', (o) => { o.cases.refusals = []; }, /0 of 1 refused requests/],
+    ['a Use that does not run its case', (o) => { o.cases.used[1].fresh = 'false'; }, /Use ran 1 of 2 .*b: false\/ok/],
+    ['a Use whose case is not clean', (o) => { o.cases.used[0].verdict = 'precondition'; }, /Use ran 1 of 2 .*a: true\/precondition/],
   ];
   for (const [name, doctor, why] of cases) {
     it(`refuses ${name}`, () => {

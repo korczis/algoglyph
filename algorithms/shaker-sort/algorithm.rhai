@@ -9,6 +9,10 @@
 //! `writes` is twice the inversions, and the comparisons never exceed n(n − 1)/2. Small keys near
 //! the end ("turtles") travel the whole way in one backward pass. Only a strictly smaller right key
 //! moves: the sort is stable.
+//!
+//! Each row of `steps` is one sweep, forward or backward: the pass it belongs to, the window it
+//! compared (`from` to `to`), its comparisons and exchanges, and where it left that end of the
+//! window (`bound`). The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -29,35 +33,46 @@ fn run(input) {
     let comparisons = 0;
     let exchanges = 0;
     let passes = 0;
+    let steps = [];
     let lo = 0;
     let hi = n - 1;
     while lo < hi {
         passes += 1;
         let last = lo;
+        let c = 0;
+        let x = 0;
         for j in lo..hi {
-            comparisons += 1;
+            c += 1;
             if a[j + 1] < a[j] {
                 let t = a[j];
                 a[j] = a[j + 1];
                 a[j + 1] = t;
-                exchanges += 1;
+                x += 1;
                 last = j;
             }
         }
+        comparisons += c;
+        exchanges += x;
+        steps.push(#{ step: steps.len() + 1, pass: passes, direction: "forward", from: lo, to: hi, comparisons: c, exchanges: x, bound: last });
         hi = last;
         last = hi;
+        c = 0;
+        x = 0;
         let j = hi;
         while j > lo {
-            comparisons += 1;
+            c += 1;
             if a[j] < a[j - 1] {
                 let t = a[j - 1];
                 a[j - 1] = a[j];
                 a[j] = t;
-                exchanges += 1;
+                x += 1;
                 last = j;
             }
             j -= 1;
         }
+        comparisons += c;
+        exchanges += x;
+        steps.push(#{ step: steps.len() + 1, pass: passes, direction: "backward", from: lo, to: hi, comparisons: c, exchanges: x, bound: last });
         lo = last;
     }
     #{
@@ -67,6 +82,7 @@ fn run(input) {
         exchanges: exchanges,
         writes: 2 * exchanges,
         sorted: a,
+        steps: steps,
     }
 }
 
