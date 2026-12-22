@@ -3,7 +3,7 @@ schema: adr/v1
 id: adr-0037
 kind: adr
 title: The camera reads an arm with MoveNet on TensorFlow.js, served from the site
-status: proposed
+status: accepted
 date: 2026-12-22
 tags:
   - camera
@@ -99,7 +99,22 @@ the best time shift, so it leaves out delay.
 
 ## Decision
 
-Proposed, and not in force until the owner accepts it. Both plates use **MoveNet SinglePose
+Accepted by the owner via AskUserQuestion on 2026-12-22 (session
+`950977e0-c06a-4222-b5df-0a30d753f1e6`), verbatim:
+
+> ADR 0037 navrhuje model, kterým kamera v prohlížeči pozná rameno, loket a zápěstí (#72
+> joint-angle, #71 one-euro filter). Přijímáš ho? MoveNet má nejmenší stažení (asi 4,7 MB až po
+> stisku tlačítka kamery) a kód i váhy pod Apache-2.0; poslední vydání jeho runtime je z října 2024.
+> V měření na nakreslené postavě chyboval úhel o 2,3°, zblízka o 8,0°; na skutečné paži změřený
+> není.
+>
+> Options: "MoveNet, nejdřív zkouška (Recommended)", "MediaPipe 0.10.35", "Kameru teď nestavět".
+
+Answer, verbatim: "MoveNet, nejdřív zkouška (Recommended)", described as: "Přijmout ADR. Stavba
+začne zkouškou na skutečné paži s předem danou hranicí; když neprojde, vrátím se k tobě. Cena: asi
+6 MB cizích souborů na webu a kamera běží, dokud ji čtenář nevypne."
+
+Both plates use **MoveNet SinglePose
 Lightning on TensorFlow.js 4.22.0 with its WASM back end**
 (`tfjs-core`, `tfjs-converter`, `tfjs-backend-wasm`), every file served from the site and pinned by
 SHA-256. It is the smallest download, code and weights are both Apache-2.0, it has no metrics, and
@@ -107,8 +122,8 @@ its card names our case: one person 3 to 6 feet from a webcam. `joint-angle` rea
 shoulder, elbow and wrist; `one-euro-filter` reads that wrist.
 
 Lightning's close-up error is its weak point. The build therefore starts with a trial on real arms
-(below). If it fails, the fallback is Thunder on the same runtime, then MediaPipe lite on 0.10.35;
-the second changes this decision and comes back to the owner.
+(below) with a pass mark set beforehand. If it fails, the result goes back to the owner with the
+candidates: Thunder on the same runtime, then MediaPipe lite on 0.10.35.
 
 ## Alternatives rejected
 
@@ -154,7 +169,7 @@ the second changes this decision and comes back to the owner.
   [a yoga elbow clip, CC BY-SA 3.0][yoga], in profile, where Lightning's median lowest score was 0.34
   and MediaPipe lite's 0.19. A clip the owner records and licenses would be better.
 
-## What the owner must accept
+## What the owner accepted
 
 1. MoveNet Lightning on TensorFlow.js, with about 5 MB loaded on the press.
 2. A runtime whose last release is from October 2024.
