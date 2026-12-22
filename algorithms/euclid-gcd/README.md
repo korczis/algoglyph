@@ -11,6 +11,7 @@ tags:
   - gcd
   - euclid
 complexity: 'O(log min(a, b)) divisions; at most five per decimal digit of the smaller input (Lamé)'
+interaction: 'The Inputs menu picks the pair: Consecutive Fibonacci numbers cut one square a step, the slowest there is, and a common factor leaves a last square of that size or a multiple of it. The Digits slider sets how large the two numbers are.'
 related:
   - karatsuba
 claims:

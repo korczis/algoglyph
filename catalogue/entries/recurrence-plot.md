@@ -14,6 +14,7 @@ tags:
   - regime change
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: 'O(N²) for N states'
+interaction: 'The Series menu picks the motion: a sine draws long diagonals, white noise isolated points. The Recurrence rate target slider sets how much of the matrix is filled, the Length slider how many samples it compares, and the Shortest line counted slider which lines determinism and laminarity include.'
 related:
   - takens-embedding
 schema: algoglyph.entry/v2

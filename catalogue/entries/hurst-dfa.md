@@ -12,6 +12,7 @@ tags:
   - long memory
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: 'O(N) per window size, O(N log N) over the logarithmic set of sizes; Θ(N²) to generate the fractional Gaussian noise by Hosking''s recursion'
+interaction: 'The Series menu picks the noise whose fluctuations are measured, and the slope of the line through them is read against the exponent it was made with: ½ for white noise, 0.8 and 0.3 for the two fractional noises, 1.5 for the walk.'
 related:
   - recurrence-plot
 relations:

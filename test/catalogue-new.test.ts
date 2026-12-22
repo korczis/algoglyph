@@ -3,13 +3,15 @@
 // with its shelf the way that shelf's live entries tag themselves, and the result passes
 // `catalogue --check`, as a planned entry (after the plan is regenerated) and as a --kernel one.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { INPUTS_FILE, inputsText } from '../scripts/lib/inputs.mjs';
 
 type Node = { key: string; id: string; title: string; children: string[] };
 type Entry = { taxonomy: string; status: string; tags: string[] };
@@ -83,8 +85,14 @@ describe('catalogue new', () => {
     expect(existsSync(join(copy, 'src/kernels/numeric/scaffold-live.ts'))).toBe(true);
 
     // a live entry no Rhai package backs joins the derived backfill (ADR 0020): regenerated, the
-    // copy passes the full check
+    // copy still lacks what its plate takes, which only a run of the plate can say (#69)
+    expect(r.stdout).toContain('`npm run inputs`');
     expect(catalogue('plan', '--write').status).toBe(0);
+    const bare = catalogue('--check');
+    expect(bare.status).toBe(1);
+    expect(bare.stderr).toContain('scaffold-live.md: catalogue/inputs.json has no record of what its plate takes; run `npm run inputs`');
+    const file = join(copy, INPUTS_FILE);
+    writeFileSync(file, inputsText({ ...JSON.parse(readFileSync(file, 'utf8')), 'scaffold-live': { controls: [], takes: [] } }));
     const check = catalogue('--check');
     expect(check.status, check.stderr).toBe(0);
   });

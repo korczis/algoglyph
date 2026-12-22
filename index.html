@@ -1285,6 +1285,20 @@
             </section>
             <div id="stage-card" class="overflow-hidden bg-white rounded-lg shadow dark:bg-gray-800">
               <div id="stage" class="w-full stage bg-gray-950"></div>
+              <!-- What the picture takes from its reader, derived by running the plate (catalogue/inputs.json, #69), then the entry's own words on what that does -->
+              <template x-if="current && current.inputs">
+                <section class="px-4 py-3 text-sm border-t border-gray-200 dark:border-gray-700" aria-label="What the picture takes" data-inputs>
+                  <dl class="flex flex-wrap gap-x-5 gap-y-1.5">
+                    <template x-for="s in inputsOf(current)" :key="current.id + s.kind">
+                      <div class="flex flex-wrap items-baseline min-w-0 gap-x-2" :data-input="s.kind">
+                        <dt class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-md dark:bg-gray-700 dark:text-gray-200" x-text="s.label"></dt>
+                        <dd class="min-w-0 text-gray-700 dark:text-gray-300" x-text="s.text"></dd>
+                      </div>
+                    </template>
+                  </dl>
+                  <p x-show="current.interaction" class="mt-2 text-gray-900 dark:text-white" data-interaction x-text="current.interaction"></p>
+                </section>
+              </template>
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
                 <p class="text-sm text-gray-500 dark:text-gray-400" x-text="current ? current.summary : (currentLab ? currentLab.summary : '')"></p>
                 <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
@@ -1429,7 +1443,7 @@
                     </template>
                     <template x-if="d.kind === 'toggle'">
                       <label class="inline-flex items-center cursor-pointer">
-                        <input type="checkbox" class="sr-only peer" x-model="params[d.key]" @change="changed(d)" :disabled="ignoredNow(d.key)">
+                        <input type="checkbox" :id="'param-' + d.key" class="sr-only peer" x-model="params[d.key]" @change="changed(d)" :disabled="ignoredNow(d.key)">
                         <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary-600 dark:peer-checked:bg-primary-600"></div>
                         <span class="text-sm font-medium text-gray-900 ms-3 dark:text-white" x-text="d.label"></span>
                       </label>
@@ -1633,10 +1647,6 @@
                   <div x-show="current.complexity">
                     <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Cost</dt>
                     <dd class="font-mono text-gray-900 dark:text-white" x-text="current.complexity"></dd>
-                  </div>
-                  <div x-show="current.interaction">
-                    <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Interaction</dt>
-                    <dd class="text-gray-900 dark:text-white" x-text="current.interaction"></dd>
                   </div>
                   <div x-show="current.sources.length">
                     <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>

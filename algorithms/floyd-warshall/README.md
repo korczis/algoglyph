@@ -14,6 +14,7 @@ tags:
   - shortest paths
   - matrix
 complexity: "O(V³)"
+interaction: 'The Input menu picks the graph whose edges fill the matrix first, with negative weights if you choose them. The Vertices slider sets the side of the matrix and, since each vertex is the intermediate once, the number of rounds.'
 related:
   - transitive-closure
   - dijkstra

@@ -12,6 +12,7 @@ tags:
   - generators
   - permutations
 complexity: see the algorithm
+interaction: 'The Algorithm menu picks the sort that every row runs, and with it the pattern the cloth passes through. The Rows slider sets how many shuffles are sorted side by side, the Values per row slider how finely each is cut.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

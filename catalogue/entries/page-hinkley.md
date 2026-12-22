@@ -12,6 +12,7 @@ tags:
   - change detection
   - cusum
 complexity: "constant time and memory per sample"
+interaction: 'The Mean shift slider sets the size of the change, which comes somewhere in the middle of the stream. The Tolerance δ slider sets how much drift is let pass, the Threshold λ slider how high the statistic must climb before the alarm: higher means later, with fewer false alarms.'
 related:
   - drift-divergence
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.

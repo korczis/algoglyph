@@ -12,6 +12,7 @@ tags:
   - topological order
   - dfs
 complexity: "O(V + E)"
+interaction: 'The Input menu picks the graph. On the layered DAGs every edge ends up pointing forward; Directed, with cycles has no such order, and the readout counts the edges left pointing backward. The Vertices slider sets how many there are to place.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

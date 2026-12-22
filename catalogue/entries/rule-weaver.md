@@ -12,6 +12,7 @@ tags:
   - Wolfram
   - bits
 complexity: O(width) per generation
+interaction: 'The Rule slider acts on the next row, so changing it while the cloth is being woven joins two fabrics. The First row menu starts again from one live cell or from a random row, and the Cell size slider sets how many cells fit across.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory
