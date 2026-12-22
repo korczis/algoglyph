@@ -75,6 +75,8 @@ let stage: Stage | null = null;
 let plateCode: Plate | null = null;
 // the query of the route being loaded, applied once the plate's controls are known
 let pendingQuery = '';
+/** The list the browse view shows ('' on another page), undefined before the first route. */
+let browseList: string | undefined;
 // a reader's own data for the plate shown (ADR 0010): in memory only, never in Alpine's proxies
 let store: DataStore | null = null;
 // the flow editor (docs/rfc/0001-typed-reactive-dag.md): loaded with the first visit, never proxied
@@ -405,7 +407,7 @@ function openCertLabs(host: HTMLElement): void {
     if (certHost !== host || !host.isConnected) return;
     certLabs = mountLabs(host, {
       data: { labs: CERT_LABS, evidence: evidence.default as never }, query: hashQuery(),
-      writeLink: (q) => history.replaceState(null, '', `#/?${q}`),
+      writeLink: (q) => history.replaceState(history.state, '', `#/?${q}`),
     });
   };
   if (new URLSearchParams(hashQuery()).has(LAB_PARAMS.lab)) {
@@ -1006,7 +1008,14 @@ Alpine.data('app', () => ({
       window.scrollTo({ top: 0 });
       return;
     }
+    // another list opens at its top, however far down the page the link was; Back and Forward come to
+    // an entry this page has already marked, and keep the place the browser restores
+    const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';
+    const moved = browseList !== undefined && list !== browseList;
+    browseList = list;
     if (r.view === 'browse') {
+      if (moved && !history.state?.seen) this.$nextTick(() => window.scrollTo({ top: 0 }));
+      history.replaceState({ ...history.state, seen: true }, '');
       stage?.unmount();
       plateCode = null;
       store = null;

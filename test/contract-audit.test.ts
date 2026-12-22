@@ -41,6 +41,19 @@ describe('the browser gate judge', () => {
     o.epistemicText = 'Proved (Lean)';
     expect(judge(o, { ...want, lean: false }).join()).toMatch(/conformance testing only/);
   });
+  it('reads a caption that counts places from 0, and a run of one step', () => {
+    const o = good();
+    o.captions = [0, 1, 2, 3].map((k) => ({ step: k + 1, shown: k + 1, text: `Start ${k} (${k + 1} of 4), key 9` }));
+    o.step.caption = 'Start 1 (2 of 4), key 9';
+    expect(judge(o, { ...want, stepWord: 'Start' })).toEqual([]);
+    o.captions[2].text = 'Start 3 (4 of 4), key 9';
+    expect(judge(o, { ...want, stepWord: 'Start' }).join()).toMatch(/1 of 4 steps are not told/);
+    const one = good();
+    one.run.frames = 1; one.live.frames = 1;
+    one.captions = [{ step: 1, shown: 1, text: 'Swap 1 of 1: call 4' }];
+    one.step = { shown: 1, caption: 'Swap 1 of 1: call 4', hash: '#/ide/stooge-sort?mode=step&step=1' };
+    expect(judge(one, { ...want, probes: 1, stepWord: 'Swap' })).toEqual([]);
+  });
   const cases: [string, (o: Obs) => void, RegExp][] = [
     ['a stale result shown as new', (o) => { o.edit = { staleBeforeRun: false, previewFreshBeforeRun: 'true' }; }, /stale result is shown as new/],
     ['a preview that stays fresh after an edit', (o) => { o.edit.previewFreshBeforeRun = 'true'; }, /preview still claims/],

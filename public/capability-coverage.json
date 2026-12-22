@@ -5335,12 +5335,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 7,
+     "n": 8,
      "d": 1,
      "evidence": [
+      "test/contract-audit.test.ts",
       "test/esoteric-claims.test.ts",
-      "test/esoteric-settle.test.ts",
-      "test/sorting-bounds-esoteric.test.ts"
+      "test/esoteric-settle.test.ts"
      ]
     },
     "docs": {
