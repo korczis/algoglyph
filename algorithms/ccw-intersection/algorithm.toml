@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/ccw-intersection/algorithm.rhai"
 digest = "sha256:d09cd04bd9e40d1aa7a246e5a829640134e9f9e532c5136b0433d70b0a8b67b1"
-contract_digest = "sha256:eb27d647800d6cbea5be0a3175779fe6a58843c1c51b7a8b669f67be47d2be4f"
+contract_digest = "sha256:dba8d01a9ebd88572ad71fdd01136e8445035442a38c8d43e57df3eaec65c204"
 check = true
 
 [[capability.params]]

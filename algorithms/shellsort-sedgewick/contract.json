@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "ShellsortSedgewick",
           "title": "Shellsort with Sedgewick's increments, the reference cases stated to Lean",
-          "statement": "shellsortSedgewick [{keys}] = [{sorted}]",
+          "statement": "shellsortSedgewick {keys} = {sorted}",
           "proof": "by apply shellsortSedgewick_eq_of <;> decide +kernel"
         }
       },
@@ -168,12 +168,12 @@
     },
     "complexity": "O(n^(4/3)) worst case"
   },
-  "declarations_digest": "sha256:f01a76015fc4c5e314443bbe4c3d76cfec77bf49314b448318a6c3ec6ed05053",
+  "declarations_digest": "sha256:677c32c755758554ffe566a0f0fc10aac8842f72478592c406d425d6c0f6483a",
   "sources": {
-    "entry": "sha256:5d7c362a20f2b9dd4e2afeb7d5cd9b09bd1e3c8e9636177e86f6eceb60236e2b",
+    "entry": "sha256:3afd7da168acfe5a2efd181ff969de42e1d38727140ffb0540ddf6209038748a",
     "rhai": "sha256:f993388104072802fcb293557ae898230e74b65357d4c32b94fbfa4a6a7bcf55",
     "cases": "sha256:843cf381e23b8d36fc0a187b6f69df44435721370b932e5d7b1d782ba4cb871b",
-    "readme": "sha256:5d7c362a20f2b9dd4e2afeb7d5cd9b09bd1e3c8e9636177e86f6eceb60236e2b",
+    "readme": "sha256:3afd7da168acfe5a2efd181ff969de42e1d38727140ffb0540ddf6209038748a",
     "lean": "sha256:3dd59334dddb4f674e063f5af6d90c8cff748b02ab6ae95f60dedfe8f7c6dc3e"
   },
   "versions": {
@@ -229,8 +229,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:f01a76015fc4c5e314443bbe4c3d76cfec77bf49314b448318a6c3ec6ed05053"
+      "digest": "sha256:677c32c755758554ffe566a0f0fc10aac8842f72478592c406d425d6c0f6483a"
     }
   ],
-  "digest": "sha256:d16fcb5e322a1149e2c11226db0348d50d63d29572a4c49534e0a9d02b241a48"
+  "digest": "sha256:d15bd5b17065f4ff9bda9de89692a2e3a9cd53503896da160323053908f5c7c2"
 }

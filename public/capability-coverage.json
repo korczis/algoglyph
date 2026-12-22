@@ -371,7 +371,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 21876,
+     "n": 23274,
      "d": 65536,
      "evidence": [
       "test/budget/inference.test.ts"
@@ -1884,12 +1884,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 5,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/cargo-derived.test.ts",
-      "crates/algoglyph-kernels/src/path_labels.rs",
-      "algorithms/dag-path-labels/tests/dag-path-labels-contract.test.ts"
+      "test/certified-labs.test.ts",
+      "crates/algoglyph-kernels/src/path_labels.rs"
      ]
     },
     "docs": {
@@ -1920,7 +1920,7 @@
     },
     "mcp": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
       "public/capabilities.json"
@@ -1944,7 +1944,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 17298,
+     "n": 17533,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -3280,7 +3280,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 10943,
+     "n": 12323,
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
@@ -3830,7 +3830,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 13399,
+     "n": 13321,
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
@@ -3986,7 +3986,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 15874,
+     "n": 18767,
      "d": 65536,
      "evidence": [
       "test/budget/systems.test.ts"
@@ -5674,10 +5674,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/union-find-entity-merge/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -5705,7 +5707,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 11079,
+     "n": 12716,
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
@@ -14703,7 +14705,7 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 19,
+  "ui": 18,
   "mcp": 21,
   "api": 21,
   "landing": 9,

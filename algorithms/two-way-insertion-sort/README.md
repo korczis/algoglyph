@@ -82,7 +82,7 @@ contract:
       file: cases.lean
       namespace: TwoWayInsertionSort
       title: Two-way insertion sort, the reference cases stated to Lean
-      statement: twoWayInsertionSort [{keys}] = [{sorted}]
+      statement: twoWayInsertionSort {keys} = {sorted}
       proof: by apply twoWayInsertionSort_eq_of <;> decide +kernel
   cases: cases.json
   walk:

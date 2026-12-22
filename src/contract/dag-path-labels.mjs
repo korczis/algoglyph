@@ -145,7 +145,8 @@ export function documentedRun(input) {
   return { acyclic, order: s.order, cycle: s.cycle, examined: s.examined, paths, total, saturated, carried, events };
 }
 
-const show = (e) => (e ? `${e.event} (${Object.entries(e).filter(([k]) => k !== 'event').map(([k, v]) => `${k} ${v}`).join(', ')})` : 'nothing');
+/** An event in words, its fields by name: the runtime returns an object's keys sorted, the documented run in the order it writes them. */
+const show = (e) => (e ? `${e.event} (${Object.entries(e).filter(([k]) => k !== 'event').sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k} ${v}`).join(', ')})` : 'nothing');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Properties of an output: null when it holds, else the violated invariant in words. */

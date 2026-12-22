@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/simple-closed-path/algorithm.rhai"
 digest = "sha256:ddb25efefd8c9975c590f8a44ba35d059a9faa81a081b0c8bfe66cc314074dbd"
-contract_digest = "sha256:0557288c3e4f55f108f46c271fbc86b0d43c2f0a61932cc9a3830f17f51f631a"
+contract_digest = "sha256:d4cc698d3349812eda3602faf3086194065255fb874a0814a4a10a6a2d43a30a"
 check = true
 
 [[capability.params]]

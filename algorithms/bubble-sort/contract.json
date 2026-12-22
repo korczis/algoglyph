@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "BubbleSort",
           "title": "Bubble sort, the reference cases stated to Lean",
-          "statement": "bubbleSort [{keys}] = [{sorted}]",
+          "statement": "bubbleSort {keys} = {sorted}",
           "proof": "by apply bubbleSort_eq <;> decide"
         }
       },
@@ -171,12 +171,12 @@
     },
     "complexity": "n²/2 compares worst case"
   },
-  "declarations_digest": "sha256:75ceb7f865badb119ac851004142e6404e67fd29bedfcb1a94e5bf675a62876d",
+  "declarations_digest": "sha256:c5140b480726e096bcd988d6c72c7bb838d4a9dbd465bc2c2e64f7362b089088",
   "sources": {
-    "entry": "sha256:2698b0cda9cca91130d2d45ecb4867d4a907541e4f007a3006f5ad19026e3a0b",
+    "entry": "sha256:8c3025a7cbc0424416348f324e725d23b8d5c72cbe77601b7e622383c89fbfa6",
     "rhai": "sha256:5adb16141ea441e2fd42e0c3304a8cf3cf19823520be592cd074cc3fb0a13406",
     "cases": "sha256:dc158a7034025256e8f8df570f3597fa4b62e7b49b56b28ab87e9926b42b485d",
-    "readme": "sha256:2698b0cda9cca91130d2d45ecb4867d4a907541e4f007a3006f5ad19026e3a0b",
+    "readme": "sha256:8c3025a7cbc0424416348f324e725d23b8d5c72cbe77601b7e622383c89fbfa6",
     "lean": "sha256:fe966c789b67a2f282ea8e60bcee2395808c7a25e9bc0a1466abd5ad23f334b5"
   },
   "versions": {
@@ -232,8 +232,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:75ceb7f865badb119ac851004142e6404e67fd29bedfcb1a94e5bf675a62876d"
+      "digest": "sha256:c5140b480726e096bcd988d6c72c7bb838d4a9dbd465bc2c2e64f7362b089088"
     }
   ],
-  "digest": "sha256:4b0ca005de84fc2f6a0968fdc35874ad4220609467a0a59254ab969d27ce9d11"
+  "digest": "sha256:4b9c23a7e9bf528e693c91b4dd2bb819d8fd16ce36add7d933bdf9764f27f94c"
 }

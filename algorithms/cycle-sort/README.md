@@ -84,7 +84,7 @@ contract:
       file: cases.lean
       namespace: CycleSort
       title: 'Cycle sort, the reference cases stated to Lean'
-      statement: 'cycleSort [{keys}] = [{sorted}]'
+      statement: 'cycleSort {keys} = {sorted}'
       proof: 'by apply cycleSort_eq <;> decide'
   cases: cases.json
   walk:

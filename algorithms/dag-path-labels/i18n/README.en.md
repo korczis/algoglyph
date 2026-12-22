@@ -56,7 +56,7 @@ A vertex's list is final when its turn comes, since every edge into it starts at
 |---|---|
 | `acyclic` | yes or no |
 | `carried` | integer |
-| `cycle` | [undefined] |
+| `cycle` | list of integers |
 | `edges` | integer |
 | `edges_examined` | integer |
 | `events` | [undefined] |
@@ -158,11 +158,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:37fa2a4b32f9790422b670a766ed55fe7464b5f9eaf3d2a83afa8a2aa3276129` |
+| Contract | version 1, `sha256:add7b03f6dc4dd0507889f21bb8c549d4c04b2c8dd197d636f6c84c74568dadc` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/dag-path-labels/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:903a71a9053914c32ad56612b968ed9542552f5d12bf7541b9a1f4df9994bc57` |
+| Package | `sha256:76e2527390cd87b0acda1eec4aa06a0f72b3d887f7fc166a38e68b2aea1b4411` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

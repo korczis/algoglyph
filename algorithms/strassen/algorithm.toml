@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/strassen/algorithm.rhai"
 digest = "sha256:e232b8f9b19330ea43d71f708aa892a8d5eee959770f80664c322f8e6fd494c5"
-contract_digest = "sha256:6c68fbf0f5dc19e1a98d183711c1ba8f14e75411c493396a8bd20d7b2d797340"
+contract_digest = "sha256:160d0a940158ea9f44b8b54f5cda0d526e3a2f67bffa60104b0b0500b172886e"
 check = true
 
 [[capability.params]]

@@ -75,7 +75,7 @@ contract:
       file: cases.lean
       namespace: ShellsortSedgewick
       title: Shellsort with Sedgewick's increments, the reference cases stated to Lean
-      statement: shellsortSedgewick [{keys}] = [{sorted}]
+      statement: shellsortSedgewick {keys} = {sorted}
       proof: by apply shellsortSedgewick_eq_of <;> decide +kernel
   cases: cases.json
   walk:

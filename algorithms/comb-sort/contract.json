@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "CombSort",
           "title": "Comb sort, the reference cases stated to Lean",
-          "statement": "combSort [{keys}] = [{sorted}]",
+          "statement": "combSort {keys} = {sorted}",
           "proof": "by apply combSort_eq <;> decide"
         }
       },
@@ -189,12 +189,12 @@
     },
     "complexity": "n log n best, average unknown, n² worst; extra space 1"
   },
-  "declarations_digest": "sha256:0a43adbe5ccd7dd302cfc8cf2f44cd3682e1b46fdde6ed205069a14ddcb89860",
+  "declarations_digest": "sha256:b68e84af27b12485597545e24db089dae86901bab4f271ed90dde03f85ee4d8c",
   "sources": {
-    "entry": "sha256:fbbf60efc71fb6c551ce032a466aac13abbf898b49e1d8492bdaa3701986a08c",
+    "entry": "sha256:4e88bee605c59d1b7440e2c7276418b131b6260974b9548f06a143534d469c0a",
     "rhai": "sha256:1d35320f62208f533704068ca00987fc72b533153c5e6fff1d3fb3f91bcc6b07",
     "cases": "sha256:6ca936ac3c77b346cd811dd80b404b62a4fac52890c7133e823969d1f80b737a",
-    "readme": "sha256:fbbf60efc71fb6c551ce032a466aac13abbf898b49e1d8492bdaa3701986a08c",
+    "readme": "sha256:4e88bee605c59d1b7440e2c7276418b131b6260974b9548f06a143534d469c0a",
     "lean": "sha256:24f04332a4f8ff52e9e34b6b68cd7139cebce582951a76c7be5f09e2811e40f5"
   },
   "versions": {
@@ -250,8 +250,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:0a43adbe5ccd7dd302cfc8cf2f44cd3682e1b46fdde6ed205069a14ddcb89860"
+      "digest": "sha256:b68e84af27b12485597545e24db089dae86901bab4f271ed90dde03f85ee4d8c"
     }
   ],
-  "digest": "sha256:4003f056e1b5292d0708936a8efed205642cc0303a0ddd77b04b3449146f05b2"
+  "digest": "sha256:0b22b62c076ff84a54e5ab664b578a15f1ea2704d989da1e012cd50e91209863"
 }

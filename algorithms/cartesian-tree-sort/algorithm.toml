@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/cartesian-tree-sort/algorithm.rhai"
 digest = "sha256:70c1647f4ed1d66aee1975e42b6ba64d512d41362dc3eb4675a270f799e0177f"
-contract_digest = "sha256:a329f459b8bc4cdacf075bbda0f6e8450e55d3a27f518ae39f180e753eae63e0"
+contract_digest = "sha256:b1bb2f121bdd3a5335b65ff3ffca2264fd92af7592710f2a071fd5e957f3f5e9"
 check = true
 
 [[capability.params]]

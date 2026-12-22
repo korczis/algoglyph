@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "ExchangeSort",
           "title": "Exchange sort, the reference cases stated to Lean",
-          "statement": "exchangeSort [{keys}] = [{sorted}]",
+          "statement": "exchangeSort {keys} = {sorted}",
           "proof": "by apply exchangeSort_eq <;> decide"
         }
       },
@@ -166,12 +166,12 @@
     },
     "complexity": "n² in every case; extra space 1"
   },
-  "declarations_digest": "sha256:a53bc0ed7835aebb7cd4a1949ceff067b988cd914488253dbdd52adc5e9a61d8",
+  "declarations_digest": "sha256:a89d39b3f2a1bf5847fce0ed089f94fd55c69e45ff4867774d30847038611a71",
   "sources": {
-    "entry": "sha256:aeab6b6c9fe7dad8ad0c0b84086623ceea344666b768b895a9ab31ba0505ae28",
+    "entry": "sha256:7150ca97c3d904e41f5b49db75ff1569d9e5cdb0e5b078fae5a5816385ca1743",
     "rhai": "sha256:caf410d9d93933bb93b5c9f4a5fe2ef3a35789838b8c281639483d46bf628e75",
     "cases": "sha256:8f316b877d574e53e57ac0ecd8fc6a9d39b82a7c8c5580d79d3629a3a22f7014",
-    "readme": "sha256:aeab6b6c9fe7dad8ad0c0b84086623ceea344666b768b895a9ab31ba0505ae28",
+    "readme": "sha256:7150ca97c3d904e41f5b49db75ff1569d9e5cdb0e5b078fae5a5816385ca1743",
     "lean": "sha256:db02af645266a79455ef04aa74fdad8590c2168c063764ef970995ddefae004d"
   },
   "versions": {
@@ -227,8 +227,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:a53bc0ed7835aebb7cd4a1949ceff067b988cd914488253dbdd52adc5e9a61d8"
+      "digest": "sha256:a89d39b3f2a1bf5847fce0ed089f94fd55c69e45ff4867774d30847038611a71"
     }
   ],
-  "digest": "sha256:33f5213678f35149468f78cc29516ba9ee78baa37e2341f81968e70e76ea0887"
+  "digest": "sha256:dbafa0c4a083cc3a0f011324f816d8b39f555f054136f6df7144df43396c92f9"
 }

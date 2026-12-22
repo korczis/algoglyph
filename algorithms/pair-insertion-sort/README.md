@@ -84,7 +84,7 @@ contract:
       file: cases.lean
       namespace: PairInsertionSort
       title: Pair insertion sort, the reference cases stated to Lean
-      statement: pairInsertionSort [{keys}] = [{sorted}]
+      statement: pairInsertionSort {keys} = {sorted}
       proof: by apply pairInsertionSort_eq_of <;> decide +kernel
   cases: cases.json
   walk:

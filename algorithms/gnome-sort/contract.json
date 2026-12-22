@@ -36,7 +36,7 @@
           "file": "cases.lean",
           "namespace": "GnomeSort",
           "title": "Gnome sort, the reference cases stated to Lean",
-          "statement": "gnomeSort [{keys}] = [{sorted}]",
+          "statement": "gnomeSort {keys} = {sorted}",
           "proof": "by apply gnomeSort_eq <;> decide"
         }
       },
@@ -163,12 +163,12 @@
     },
     "complexity": "n best, n² average and worst; extra space 1"
   },
-  "declarations_digest": "sha256:22d6d1d1626598e7cd0fde86e6d6440e37acb6cc59a7ad4da9ceb3acfcd6a2ba",
+  "declarations_digest": "sha256:79df2b0af4db0bae2fc4ea05ec08283a31d8dc3840ecde8bb4beddb0a3c047e9",
   "sources": {
-    "entry": "sha256:eca79eafe4b3468bcd6d0d3518b30d59a3ba5d6a63ad245247aa97de87229a1f",
+    "entry": "sha256:d86e1264b581cf24834110cd4c3887a95654e1a1b7b3da9bb7c5941cc2cc9d86",
     "rhai": "sha256:2c9400cf1b8a1896f4d1c22930c761165566a9a8b8d4c5df5bbcdbfbcab91618",
     "cases": "sha256:332c5880dbc9ff6ea134e7bd55e7221485eab4713892fb0f0e6c49ff3e0400cb",
-    "readme": "sha256:eca79eafe4b3468bcd6d0d3518b30d59a3ba5d6a63ad245247aa97de87229a1f",
+    "readme": "sha256:d86e1264b581cf24834110cd4c3887a95654e1a1b7b3da9bb7c5941cc2cc9d86",
     "lean": "sha256:dbf6b261e1a417a04555da3fcbe2efd371c6d2ca99cfd933068d63fd967cea9b"
   },
   "versions": {
@@ -223,8 +223,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:22d6d1d1626598e7cd0fde86e6d6440e37acb6cc59a7ad4da9ceb3acfcd6a2ba"
+      "digest": "sha256:79df2b0af4db0bae2fc4ea05ec08283a31d8dc3840ecde8bb4beddb0a3c047e9"
     }
   ],
-  "digest": "sha256:a1a1e9aa781c5599a768654607196d3e42ef018a61f5b5b437bab1e99c9dbce3"
+  "digest": "sha256:5f067658d98e678d03afec02e7c54c7e7fa83276860aa72f935a46e05706804d"
 }

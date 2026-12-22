@@ -61,7 +61,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/comb-sort/algorithm.rhai"
 digest = "sha256:1d35320f62208f533704068ca00987fc72b533153c5e6fff1d3fb3f91bcc6b07"
-contract_digest = "sha256:b781cd5e52aac0cf117ba489f3e9628b484c311c023b2e7a72e61cba0280663b"
+contract_digest = "sha256:ae5e933a7a365f8650a5d27aa83724b0e736ede36f5a815535baf49bcecea1a7"
 check = true
 
 [[capability.params]]

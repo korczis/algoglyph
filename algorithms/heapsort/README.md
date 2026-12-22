@@ -76,7 +76,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.Heapsort
       title: Heapsort, the reference cases stated to Lean
-      statement: hsort [{keys}] = [{sorted}]
+      statement: hsort {keys} = {sorted}
       proof: by decide +kernel
   cases: cases.json
   walk:

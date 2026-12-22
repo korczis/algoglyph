@@ -185,7 +185,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/roots-and-logarithms/algorithm.rhai"
 digest = "sha256:2979b203e9c7903440408fed34a3849a70ebe9b7d26c9c95dc0637122e095e6d"
-contract_digest = "sha256:448d98745fd2f01d7d9d54ced4247a5f2b585359fe72e828966883bc2d72ed83"
+contract_digest = "sha256:c61870230997df82c0a6aab0ea58954b11ff19b41dba16df335970219b8d6c2d"
 check = true
 
 [[capability.params]]

@@ -11,6 +11,7 @@ import { evaluate, mutate, type Contract } from '../../../src/contract/run';
 import { viewFor } from '../../../src/contract/views';
 import { carriedAt, type PathLabelFrame } from '../../../src/contract/views/path-label-events';
 import { testClient } from '../../../test/support/lab';
+import { runFile } from '../../../test/support/package';
 
 type Graph = { vertices: number; source: number; edges: number[][] };
 type Out = Record<string, any>;
@@ -43,16 +44,31 @@ describe('the script on seeded graphs and at its bounds', () => {
     expect(cyclic).toBeGreaterThan(5);
   });
 
-  it(`holds at ${MAX_VERTICES} vertices and ${MAX_EDGES} edges with every flag, and saturates`, async () => {
+  // a graph of `n` vertices and `m` edges whose paths pass every one of `flags` flags
+  const crowded = (n: number, m: number, flags: number): Graph => {
     const r = rng(7);
-    const edges: number[][] = Array.from({ length: MAX_VERTICES - 1 }, (_, i) => [i, i + 1, 1 << (i % 8)]);
-    while (edges.length < MAX_EDGES) {
-      const [a, b] = [Math.floor(r() * MAX_VERTICES), Math.floor(r() * MAX_VERTICES)];
-      if (a < b) edges.push([a, b, r() < 0.5 ? 1 << Math.floor(r() * 8) : 0]);
+    const edges: number[][] = Array.from({ length: n - 1 }, (_, i) => [i, i + 1, 1 << (i % flags)]);
+    while (edges.length < m) {
+      const [a, b] = [Math.floor(r() * n), Math.floor(r() * n)];
+      if (a < b) edges.push([a, b, r() < 0.5 ? 1 << Math.floor(r() * flags) : 0]);
     }
-    const e = await run({ vertices: MAX_VERTICES, source: 0, edges });
-    expect([e.status, e.verdict, e.ownCheck]).toEqual(['ok', { ok: true, violations: [] }, true]);
-    expect(e.output).toMatchObject({ reachable: MAX_VERTICES, edges_examined: MAX_EDGES, saturated: true, acyclic: true });
+    return { vertices: n, source: 0, edges };
+  };
+  const full = { reachable: MAX_VERTICES, edges_examined: MAX_EDGES, saturated: true, acyclic: true };
+
+  it(`holds as the served tool at ${MAX_VERTICES} vertices and ${MAX_EDGES} edges with every flag, and saturates`, async () => {
+    const input = crowded(MAX_VERTICES, MAX_EDGES, 8);
+    const { output, check } = await runFile('dag-path-labels', input);
+    expect([check, named(input, output)]).toEqual([true, []]);
+    expect(output).toMatchObject(full);
+  });
+
+  // the IDE runs an edited script as a livebook cell, which stops after 5 million operations; a served call has 200 million
+  it('runs in the IDE at half those sizes with every flag, and names the limit at the largest', async () => {
+    const e = await run(crowded(MAX_VERTICES / 2, MAX_EDGES / 2, 8));
+    expect([e.status, e.verdict, e.ownCheck], e.message ?? '').toEqual(['ok', { ok: true, violations: [] }, true]);
+    const most = await run(crowded(MAX_VERTICES, MAX_EDGES, 8));
+    expect([most.status, most.message]).toEqual(['error', expect.stringMatching(/operation_limit/)]);
   });
 
   it.each([

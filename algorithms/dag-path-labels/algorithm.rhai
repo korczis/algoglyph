@@ -37,6 +37,10 @@ fn meta() {
             source: #{ min: 0, max: 199, help: "where every path starts" },
             edges: #{ max_items: 1000, help: "directed edges [from, to, label], the label 0 to 255" },
         },
+        examples: #{
+            // 1 and 2 close a cycle the source reaches, so nothing is counted and the cycle is named
+            cycle: #{ vertices: 4, source: 0, edges: [[0, 1, 0], [1, 2, 0], [2, 1, 4], [2, 3, 0]] },
+        },
     }
 }
 

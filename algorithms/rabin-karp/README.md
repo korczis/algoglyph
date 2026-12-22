@@ -76,7 +76,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.RabinKarp
       title: Rabin–Karp, the reference cases stated to Lean
-      statement: 'rkMatches {radix} {modulus} (codes "{text}") (codes "{pattern}") = [{matches}] ∧ (rkHits {radix} {modulus} (codes "{text}") (codes "{pattern}")).length = {hash_hits} ∧ rollHashes {radix} {modulus} (codes "{text}") (codes "{pattern}").length = windowHashes {radix} {modulus} (codes "{text}") (codes "{pattern}").length'
+      statement: 'rkMatches {radix} {modulus} (codes "{text}") (codes "{pattern}") = {matches} ∧ (rkHits {radix} {modulus} (codes "{text}") (codes "{pattern}")).length = {hash_hits} ∧ rollHashes {radix} {modulus} (codes "{text}") (codes "{pattern}").length = windowHashes {radix} {modulus} (codes "{text}") (codes "{pattern}").length'
       proof: by decide +kernel
   cases: cases.json
   walk:

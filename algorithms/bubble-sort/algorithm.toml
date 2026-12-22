@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/bubble-sort/algorithm.rhai"
 digest = "sha256:5adb16141ea441e2fd42e0c3304a8cf3cf19823520be592cd074cc3fb0a13406"
-contract_digest = "sha256:8578c82eaf691e57ea8b3ea2ef89e6fdaa6db711fedf25de6fcf06c2f5c8d48f"
+contract_digest = "sha256:d506ccebb3a1902df5a8ccb3dfd3ea248e49449928af97ad677722cda99966ff"
 check = true
 
 [[capability.params]]

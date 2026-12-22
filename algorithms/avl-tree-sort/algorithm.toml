@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/avl-tree-sort/algorithm.rhai"
 digest = "sha256:1825335045e36da275fd03ac7072ae68acca7a9e266d61395419183e5f261bb4"
-contract_digest = "sha256:835f144a3e271af90a2396868c9a2390733600501305667893cc749576c1a822"
+contract_digest = "sha256:61a0e16a260f4b6dd80f8ee4a77304f1d0b7b5a33563c31d50d6d5a87b7afefc"
 check = true
 
 [[capability.params]]

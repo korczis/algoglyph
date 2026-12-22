@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "TwoWayInsertionSort",
           "title": "Two-way insertion sort, the reference cases stated to Lean",
-          "statement": "twoWayInsertionSort [{keys}] = [{sorted}]",
+          "statement": "twoWayInsertionSort {keys} = {sorted}",
           "proof": "by apply twoWayInsertionSort_eq_of <;> decide +kernel"
         }
       },
@@ -177,12 +177,12 @@
     },
     "complexity": "n best, n² average and worst; extra space n"
   },
-  "declarations_digest": "sha256:a42ef264b3efac630ac00dd06c26cc8ef59f45266492168d108dd6d384f64e7e",
+  "declarations_digest": "sha256:b26651cc72212f99021a99ac696e372de01fd0ef06f577e5fdf8c3158e90995f",
   "sources": {
-    "entry": "sha256:74428fbee35f3ba6083d93bc2a38d527b404b41eb72826d9c68a6655d1d83715",
+    "entry": "sha256:b2e7d6846ee185320b69864a31b8c6e4a6220bd22690a081f26c001c7e9c8a8f",
     "rhai": "sha256:a4c21d03a0aa5831a1bb70f2d856867bcf23675c9206e10d3dde1130d0a885d0",
     "cases": "sha256:9a442d4bbb61c2f830a3895f060094d7b67a9a370bf51a8bebe8aad632246c98",
-    "readme": "sha256:74428fbee35f3ba6083d93bc2a38d527b404b41eb72826d9c68a6655d1d83715",
+    "readme": "sha256:b2e7d6846ee185320b69864a31b8c6e4a6220bd22690a081f26c001c7e9c8a8f",
     "lean": "sha256:6a7541dd4637326aa4db358039eab55f629cb671f32e1c5df50885078bd81235"
   },
   "versions": {
@@ -238,8 +238,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:a42ef264b3efac630ac00dd06c26cc8ef59f45266492168d108dd6d384f64e7e"
+      "digest": "sha256:b26651cc72212f99021a99ac696e372de01fd0ef06f577e5fdf8c3158e90995f"
     }
   ],
-  "digest": "sha256:6a5fef39fc370c898006736ae127bd7f7bda41eb97a337db67ee6647e7c5c423"
+  "digest": "sha256:bf95202a0c42522f1adc1686a2aa7266ab38dc4c171791a03f2e58035823006a"
 }

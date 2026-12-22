@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/pair-insertion-sort/algorithm.rhai"
 digest = "sha256:f24535a3e65ba3121f76d07a27e7b09817175681b1c11d7e08c399f05ab5825e"
-contract_digest = "sha256:f3f43163b17170b70493eeff5048f12b9a10169894d1a445077338660d322a81"
+contract_digest = "sha256:bc046d1917e7197c85626aa772a6640f81115731668650c4c6ed1f033e4451c7"
 check = true
 
 [[capability.params]]

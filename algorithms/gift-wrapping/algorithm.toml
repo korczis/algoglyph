@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/gift-wrapping/algorithm.rhai"
 digest = "sha256:441e44eb0b25f35ebdb142b11b3725bb2f1fb016fec0fbe8b61ac1b29627b0bc"
-contract_digest = "sha256:f7e8f2757e5e9dca90fac442cb7da28b7d5d90f4ccdc951d98d0ab39a7003f8a"
+contract_digest = "sha256:882c3bf3b4020694b758dc986eed20ea6bcedcc0be6e24fefb957fc70b7a8b46"
 check = true
 
 [[capability.params]]

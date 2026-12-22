@@ -34,7 +34,7 @@
           "file": "cases.lean",
           "namespace": "Algoglyph.NQueens",
           "title": "n queens, the reference cases stated to Lean",
-          "statement": "solutions {n} = {solutions} ∧ firstSolution {n} = [{first}]",
+          "statement": "solutions {n} = {solutions} ∧ firstSolution {n} = {first}",
           "proof": "by decide +kernel"
         }
       },
@@ -129,12 +129,12 @@
     },
     "complexity": "exponential in n; the 8 x 8 board has 92 solutions"
   },
-  "declarations_digest": "sha256:a8595a7f2c8db48f5746ea330e39f6ce3c359ea038ad03693a61d4a762b8e054",
+  "declarations_digest": "sha256:e458593613f68846bbaf6f8fec79468892b478da4e86736d879e55cef990776a",
   "sources": {
-    "entry": "sha256:2afa295ee6a889f18854d9115e34b319a9eb4a75b27ea43722bf8d56659ed37e",
+    "entry": "sha256:62bfa0b798dbf418c4fd4ca0cf2e9bb1258a5224d709b7a8bd37f4536d82288c",
     "rhai": "sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a",
     "cases": "sha256:39889ea868ca65e62859d63a20ede5a846ede57ade7e75d09a6b2938099420c9",
-    "readme": "sha256:2afa295ee6a889f18854d9115e34b319a9eb4a75b27ea43722bf8d56659ed37e",
+    "readme": "sha256:62bfa0b798dbf418c4fd4ca0cf2e9bb1258a5224d709b7a8bd37f4536d82288c",
     "lean": "sha256:09e775554d8e9e9a58e64a582c4e45d001d70d4bb6c3dcafce85cf23b38c449a"
   },
   "versions": {
@@ -187,8 +187,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:a8595a7f2c8db48f5746ea330e39f6ce3c359ea038ad03693a61d4a762b8e054"
+      "digest": "sha256:e458593613f68846bbaf6f8fec79468892b478da4e86736d879e55cef990776a"
     }
   ],
-  "digest": "sha256:b07ccfb3fc7c0563f5ddaf46a91527b028165b594680f030a4800066da8f23d4"
+  "digest": "sha256:1088a35a16191cc7d0cd51305955148992ac63c8433c58377af0c861f45e2d97"
 }

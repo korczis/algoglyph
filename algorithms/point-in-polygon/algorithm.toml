@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/point-in-polygon/algorithm.rhai"
 digest = "sha256:7ab062ef01e6dfe020f3723714085d27f893ed2e2b82f5d2c817b3c8dbfabe85"
-contract_digest = "sha256:729d91d67587d6c7b44201f3292a7b3f34e3a14382449ffdb5d3e194e024ab4f"
+contract_digest = "sha256:00a9bf823fc45106cbe0293743cfd8eb650e2c79b74d3684391e65225346e6b7"
 check = true
 
 [[capability.params]]

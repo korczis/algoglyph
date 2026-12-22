@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "CartesianTreeSort",
           "title": "Cartesian tree sort, the reference cases stated to Lean",
-          "statement": "cartesianTreeSort [{keys}] = [{sorted}]",
+          "statement": "cartesianTreeSort {keys} = {sorted}",
           "proof": "by apply cartesianTreeSort_eq_of <;> decide +kernel"
         }
       },
@@ -171,12 +171,12 @@
     },
     "complexity": "n best, n log n average and worst; extra space n"
   },
-  "declarations_digest": "sha256:3b1295fda996a27d362fe11a52efa30e853ba18e3cf0eb1201792480c4ea742c",
+  "declarations_digest": "sha256:793d33e9826f0e06d540a4431290c41aadf6c79703a5dcbde288be02751c24f6",
   "sources": {
-    "entry": "sha256:9d3fdab3c81ba391f67aab3c2cd3dcbb2aa358f11e2aef7d04547ad744c2f33f",
+    "entry": "sha256:9308f9de236f2494037d34cb8b06fa8003ec9e9cc8e146c52eff3195449142b0",
     "rhai": "sha256:70c1647f4ed1d66aee1975e42b6ba64d512d41362dc3eb4675a270f799e0177f",
     "cases": "sha256:96d12db670110d8365ee965d27912dab4307c947cdaf4f214ab6e35f12609f45",
-    "readme": "sha256:9d3fdab3c81ba391f67aab3c2cd3dcbb2aa358f11e2aef7d04547ad744c2f33f",
+    "readme": "sha256:9308f9de236f2494037d34cb8b06fa8003ec9e9cc8e146c52eff3195449142b0",
     "lean": "sha256:6c72f3b469d7739d039b784f0afcd1d20044076e682e6e0de0daacedb28771a3"
   },
   "versions": {
@@ -232,8 +232,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:3b1295fda996a27d362fe11a52efa30e853ba18e3cf0eb1201792480c4ea742c"
+      "digest": "sha256:793d33e9826f0e06d540a4431290c41aadf6c79703a5dcbde288be02751c24f6"
     }
   ],
-  "digest": "sha256:9ad45f20c9ae6289ea60c86a1c82ce27d2a1fd1f061d31e7c709e1c396627417"
+  "digest": "sha256:b8b324f78386f115327a2662fd5b9694deb4dd14af3121a0171c7fa27da9cd74"
 }

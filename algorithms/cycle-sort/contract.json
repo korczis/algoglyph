@@ -36,7 +36,7 @@
           "file": "cases.lean",
           "namespace": "CycleSort",
           "title": "Cycle sort, the reference cases stated to Lean",
-          "statement": "cycleSort [{keys}] = [{sorted}]",
+          "statement": "cycleSort {keys} = {sorted}",
           "proof": "by apply cycleSort_eq <;> decide"
         }
       },
@@ -165,12 +165,12 @@
     },
     "complexity": "n² in every case; extra space 1"
   },
-  "declarations_digest": "sha256:0a69561fc02ee5710e3d1d1f3b30c064bb870d54f3d5016de930f3afd4ae6786",
+  "declarations_digest": "sha256:c4bfba16f070f0e53fd3b8cb3729dbd8e4347e681febfbbbc271cc0af22792d3",
   "sources": {
-    "entry": "sha256:b4d673537f225a1310d828f4f9ddfd0424e208aafafc90cd714e56e71817f25a",
+    "entry": "sha256:2979aea93bf5fec54a0abcacd30260643eafb7b13262adad430dfd1b026a0a80",
     "rhai": "sha256:099a8a114b81eb195af4a12393c49ced64e369f298d26257a9a67dca9332e89c",
     "cases": "sha256:af079649368e782195dd9f36fae8fcb85fbea7123f068c129c666b37fa757d20",
-    "readme": "sha256:b4d673537f225a1310d828f4f9ddfd0424e208aafafc90cd714e56e71817f25a",
+    "readme": "sha256:2979aea93bf5fec54a0abcacd30260643eafb7b13262adad430dfd1b026a0a80",
     "lean": "sha256:8945b6bc2dd4b68f8408f8b4035147a5f0287597841aa6d1fb1bdeab63956c8e"
   },
   "versions": {
@@ -225,8 +225,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:0a69561fc02ee5710e3d1d1f3b30c064bb870d54f3d5016de930f3afd4ae6786"
+      "digest": "sha256:c4bfba16f070f0e53fd3b8cb3729dbd8e4347e681febfbbbc271cc0af22792d3"
     }
   ],
-  "digest": "sha256:2e0667aa35ac1edbcbe4681335d94488f68adf19b664a38465f96b49dc272be4"
+  "digest": "sha256:d300910562c1d23adee1fb7075ffa1bd588667931003401fe4091e4602645921"
 }

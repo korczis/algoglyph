@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/cycle-sort/algorithm.rhai"
 digest = "sha256:099a8a114b81eb195af4a12393c49ced64e369f298d26257a9a67dca9332e89c"
-contract_digest = "sha256:ca47b1444a30c4bf85a2ac0ecbe1163390a664fabc657afacb64052ecd859cb7"
+contract_digest = "sha256:ee33f2b3e6de4d01b2985ef13accc5cfbf68ef74e4b663c614935e2740d56faa"
 check = true
 
 [[capability.params]]

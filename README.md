@@ -1766,6 +1766,7 @@ The edit table filled cell by cell, and the cheapest path of insertions, deletio
 <b><a href="https://korczis.github.io/algoglyph/#/p/union-find-entity-merge">0532 · Merging duplicates with union-find</a></b><br>
 Pairwise matches become unions, and the components are the resolved entities.<br>
 <sub>Similarity and matching · O(m log m) to sort the m candidate pairs, then near-constant time per union · entity resolution, union-find, clusters</sub>
+<br><sub>Pointer: The Match threshold slider sets how alike two names must be to merge: lower it and clusters chain together, raise it and duplicates stay apart; the clusters, precision and recall follow.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/minhash-lsh">0533 · MinHash with LSH banding</a></b><br>
@@ -5284,7 +5285,7 @@ per state (DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED), every c
 | `tests` | TESTED | 85 of 105 | [20](https://korczis.github.io/algoglyph/#/coverage?gaps=tests) | 20 | a test file names the catalogue entry or the capability |
 | `docs` | DECLARED | 84 of 105 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=docs) | 21 | a Markdown file (README, docs/, algorithms/&lt;slug&gt;/README.md) names the entry or the capability |
 | `route` | IMPLEMENTED | 96 of 105 | [9](https://korczis.github.io/algoglyph/#/coverage?gaps=route) | 9 | the entry is live at #/p/&lt;id&gt;, or the lab is at #/lab/&lt;id&gt; |
-| `ui` | DECLARED | 86 of 105 | [19](https://korczis.github.io/algoglyph/#/coverage?gaps=ui) | 18 | the entry declares how to drive it (`interaction`), or the lab has its summary |
+| `ui` | DECLARED | 87 of 105 | [18](https://korczis.github.io/algoglyph/#/coverage?gaps=ui) | 18 | the entry declares how to drive it (`interaction`), or the lab has its summary |
 | `mcp` | VERIFIED | 84 of 105 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=mcp) | 21 | the capability is in the registry with an example the MCP proof runs |
 | `api` | DECLARED | 84 of 105 | [21](https://korczis.github.io/algoglyph/#/coverage?gaps=api) | 21 | the capability carries an input and an output JSON schema |
 | `landing` | DEPLOYED | 96 of 105 | [9](https://korczis.github.io/algoglyph/#/coverage?gaps=landing) | 9 | the entry is in a facet shown on the landing page (the derived try-mcp facet holds every live entry a served tool belongs to), or the lab is listed by the home page |

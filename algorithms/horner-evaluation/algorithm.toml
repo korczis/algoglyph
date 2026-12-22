@@ -62,7 +62,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/horner-evaluation/algorithm.rhai"
 digest = "sha256:168c06e2acb28da7b674ab194fa4805634d888153e34a4756cc78a756ab6d79a"
-contract_digest = "sha256:abee9b44d6a73cd2d0e8f8b05a73088869edb1079678003cac7260fba7af33dd"
+contract_digest = "sha256:7b8fc66260a38fbd3317343a6a69261a5adf75cf90c1edf51d89a7b84e570b45"
 check = true
 
 [[capability.params]]

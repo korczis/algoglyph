@@ -36,7 +36,7 @@
           "file": "cases.lean",
           "namespace": "BinaryInsertionSort",
           "title": "Binary insertion sort, the reference cases stated to Lean",
-          "statement": "binaryInsertionSort [{keys}] = [{sorted}]",
+          "statement": "binaryInsertionSort {keys} = {sorted}",
           "proof": "by apply binaryInsertionSort_eq_of <;> decide +kernel"
         }
       },
@@ -170,12 +170,12 @@
     },
     "complexity": "n lg n compares, n²/4 moves"
   },
-  "declarations_digest": "sha256:ac3c30186d9c41709d2194fb45be02c028f2917c98402a101a7da824af46b10d",
+  "declarations_digest": "sha256:1a02de8f8e970102360cb98c4853d9ab9004c736877d13ea5ea849029285228b",
   "sources": {
-    "entry": "sha256:95b0d355f4ff2787f75f7ca3f8039d7f0e5bfe1deb8e2c5fb316c10a0021fe42",
+    "entry": "sha256:a8daebd92d62dd220ae3f9438d0664556c4981dcf3f99016c164c3c40aac2c1e",
     "rhai": "sha256:820d97dc32d6094674c796b6acf9fd5d137491e364cff247ea8c1d0950b64ba0",
     "cases": "sha256:8939380fbb4494d145ae5eaa354c159abec536c69089326c3759e1d650701c82",
-    "readme": "sha256:95b0d355f4ff2787f75f7ca3f8039d7f0e5bfe1deb8e2c5fb316c10a0021fe42",
+    "readme": "sha256:a8daebd92d62dd220ae3f9438d0664556c4981dcf3f99016c164c3c40aac2c1e",
     "lean": "sha256:3a88df50743471aee703df0f29552fb57b8a01c31f42f82a6982a9f2b0966305"
   },
   "versions": {
@@ -230,8 +230,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:ac3c30186d9c41709d2194fb45be02c028f2917c98402a101a7da824af46b10d"
+      "digest": "sha256:1a02de8f8e970102360cb98c4853d9ab9004c736877d13ea5ea849029285228b"
     }
   ],
-  "digest": "sha256:68146d57439d6e6c1411115d7a0ff77ba4efbdeb462e1b01d2be93c2cbc56824"
+  "digest": "sha256:36cfe43543a6aea4520108863b8ab0778b42790d49a9985a78f5d363f30153f5"
 }

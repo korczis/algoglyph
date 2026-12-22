@@ -71,7 +71,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.KnuthMorrisPratt
       title: Knuth–Morris–Pratt, the reference cases stated to Lean
-      statement: 'kmpMatches "{text}".toList "{pattern}".toList = [{matches}] ∧ naiveMatches "{text}".toList "{pattern}".toList = [{matches}] ∧ kmpPi "{pattern}".toList = [{pi}] ∧ piSpec "{pattern}".toList = [{pi}]'
+      statement: 'kmpMatches "{text}".toList "{pattern}".toList = {matches} ∧ naiveMatches "{text}".toList "{pattern}".toList = {matches} ∧ kmpPi "{pattern}".toList = {pi} ∧ piSpec "{pattern}".toList = {pi}'
       proof: by decide +kernel
   cases: cases.json
   walk:

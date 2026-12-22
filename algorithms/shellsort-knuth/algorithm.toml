@@ -61,7 +61,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/shellsort-knuth/algorithm.rhai"
 digest = "sha256:9d9b2b6bf19b5c3fffb8abc9e351b12ff111c52a8ff28b7be771fe7d2cac128f"
-contract_digest = "sha256:99888f36062d9a9376b120c11de195a849bd58da0f85c955413124d5f13a550a"
+contract_digest = "sha256:b9e50a47f095be8e389af7913935909a31e27c36538f667dec41c4883f07afd4"
 check = true
 
 [[capability.params]]

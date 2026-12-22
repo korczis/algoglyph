@@ -40,7 +40,7 @@ pedagogy:
     input: { vertices: 9, source: 0, edges: [[0, 1, 0], [1, 2, 0], [2, 3, 0], [2, 4, 1], [2, 8, 4], [3, 8, 0], [4, 5, 0], [4, 6, 0], [5, 6, 2], [6, 7, 0], [5, 8, 0], [8, 7, 0]] }
     mutations:
     - { find: 'let g = f | e[2];', replace: 'let g = e[2];' }
-    violates: [paths-by-pulling, path-trace-replays]
+    violates: [paths-by-pulling, path-counts-recount, path-trace-replays]
   - id: in-listed-order
     prompt: Carry the counts in the order the vertices are numbered instead of the topological order. On this graph vertex 2 is reached through 3; find the paths that are lost because 2 carried its count before 3 had sent it.
     input: { vertices: 4, source: 0, edges: [[0, 3, 0], [3, 2, 1], [2, 1, 2], [0, 1, 0]] }
@@ -59,7 +59,7 @@ pedagogy:
     mutations:
     - { find: 'let g = f | e[2];', replace: 'let g = e[2];' }
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
-    violates: [paths-by-pulling, path-trace-replays]
+    violates: [paths-by-pulling, path-counts-recount, path-trace-replays]
 algorithm:
   paradigm: dynamic-programming
 contract:

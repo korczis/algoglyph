@@ -83,7 +83,7 @@ contract:
       file: cases.lean
       namespace: CartesianTreeSort
       title: Cartesian tree sort, the reference cases stated to Lean
-      statement: cartesianTreeSort [{keys}] = [{sorted}]
+      statement: cartesianTreeSort {keys} = {sorted}
       proof: by apply cartesianTreeSort_eq_of <;> decide +kernel
   cases: cases.json
   walk:

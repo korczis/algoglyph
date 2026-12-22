@@ -66,7 +66,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/civil-days/algorithm.rhai"
 digest = "sha256:956f5b05867c5e5d3443e01f6f941279af02ffc270d8bd913d01b339cb76a2f2"
-contract_digest = "sha256:5c8416ec38cf70a89350591b91340c58cce9adcc4820c2a88ec1cf167598f070"
+contract_digest = "sha256:3ff172db1561cb1673ef45528a3144e0194d7660898ea3ea74890e2fc8f1d809"
 check = true
 
 [[capability.params]]

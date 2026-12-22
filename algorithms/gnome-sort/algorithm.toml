@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/gnome-sort/algorithm.rhai"
 digest = "sha256:2c9400cf1b8a1896f4d1c22930c761165566a9a8b8d4c5df5bbcdbfbcab91618"
-contract_digest = "sha256:f4b1b74e20aa43faeb4e2136cab586e17e1b8e5258acee8e05facde84a044614"
+contract_digest = "sha256:d9d8fd74fab15d0670a06a872074e7579a2fc37edf917251b20841971419ffff"
 check = true
 
 [[capability.params]]

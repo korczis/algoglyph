@@ -86,7 +86,7 @@ contract:
       file: cases.lean
       namespace: GnomeSort
       title: 'Gnome sort, the reference cases stated to Lean'
-      statement: 'gnomeSort [{keys}] = [{sorted}]'
+      statement: 'gnomeSort {keys} = {sorted}'
       proof: 'by apply gnomeSort_eq <;> decide'
   cases: cases.json
   walk:

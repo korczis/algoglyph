@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/stooge-sort/algorithm.rhai"
 digest = "sha256:ab4efebf8b31996f7af2ae33f9394bddcf90a22b34fabd912eaf519da42cc625"
-contract_digest = "sha256:c0651de839fde8e002f7ee92c6f7676083cf650bffa9850e2f76ddcb1e573b18"
+contract_digest = "sha256:f5c6e26195266d5824e587c016219c459135839de81a7c1e890b352cc2d1d15f"
 check = true
 
 [[capability.params]]

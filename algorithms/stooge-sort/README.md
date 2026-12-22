@@ -81,7 +81,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.StoogeSort
       title: Stooge sort, the reference cases stated to Lean
-      statement: 'stoogeSort [{keys}] = [{sorted}] ∧ calls ([{keys}] : List Int).length = {comparisons}'
+      statement: 'stoogeSort {keys} = {sorted} ∧ calls ({keys} : List Int).length = {comparisons}'
       proof: by decide +kernel
   cases: cases.json
   walk:

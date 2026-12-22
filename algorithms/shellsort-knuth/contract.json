@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "ShellsortKnuth",
           "title": "Shellsort with Knuth's 3h + 1 increments, the reference cases stated to Lean",
-          "statement": "shellsortKnuth [{keys}] = [{sorted}]",
+          "statement": "shellsortKnuth {keys} = {sorted}",
           "proof": "by apply shellsortKnuth_eq_of <;> decide +kernel"
         }
       },
@@ -177,12 +177,12 @@
     },
     "complexity": "O(n^(3/2)) worst case for this sequence"
   },
-  "declarations_digest": "sha256:796d47a8d1d845e3f1a6028aa3009df7da9930c296174f2b5e3928e1eca0e7aa",
+  "declarations_digest": "sha256:5a138d1045041554ddb105fcbb789578907b5c7b8e02cefbf006da5e513d0c4e",
   "sources": {
-    "entry": "sha256:7c2c5c5544324983b4827ba562d6d5b98f08c257b7f689f75af946d02008c0a3",
+    "entry": "sha256:251601ae3c0774d7322a4a7966f6d288da3b712d703ba9436ade21efbe21db33",
     "rhai": "sha256:9d9b2b6bf19b5c3fffb8abc9e351b12ff111c52a8ff28b7be771fe7d2cac128f",
     "cases": "sha256:52d7d2b8fd4fa37c5bec6e6a1f9dc54380a93516a879d635da67d1c4593229a4",
-    "readme": "sha256:7c2c5c5544324983b4827ba562d6d5b98f08c257b7f689f75af946d02008c0a3",
+    "readme": "sha256:251601ae3c0774d7322a4a7966f6d288da3b712d703ba9436ade21efbe21db33",
     "lean": "sha256:5cfda6b72da370e334c816f5619de5fac3ab3f0de5b1fd8fc75b54eb53adbad7"
   },
   "versions": {
@@ -238,8 +238,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:796d47a8d1d845e3f1a6028aa3009df7da9930c296174f2b5e3928e1eca0e7aa"
+      "digest": "sha256:5a138d1045041554ddb105fcbb789578907b5c7b8e02cefbf006da5e513d0c4e"
     }
   ],
-  "digest": "sha256:7ce58154526bf8f5b1a91a7a26093093715acc3239edd86a3028553668d531ce"
+  "digest": "sha256:e7befbc38bce72720c849f3c817f51341feab63e4c5e8121bf2a559c776d2f78"
 }

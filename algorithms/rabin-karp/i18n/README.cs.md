@@ -154,7 +154,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:1dba69b4198fddfe24b5388c5498182b9cedb2e43bb2be845206cf6ae3110e87` |
+| Kontrakt | verze 1, `sha256:3782340e8e8b7db31b2a66ef52b6724c9d8dd0392c2c60fc01321fd1291029a3` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/rabin-karp/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

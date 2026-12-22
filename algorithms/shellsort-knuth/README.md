@@ -78,7 +78,7 @@ contract:
       file: cases.lean
       namespace: ShellsortKnuth
       title: Shellsort with Knuth's 3h + 1 increments, the reference cases stated to Lean
-      statement: shellsortKnuth [{keys}] = [{sorted}]
+      statement: shellsortKnuth {keys} = {sorted}
       proof: by apply shellsortKnuth_eq_of <;> decide +kernel
   cases: cases.json
   walk:

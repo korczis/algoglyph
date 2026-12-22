@@ -80,7 +80,7 @@ contract:
       file: cases.lean
       namespace: BinaryInsertionSort
       title: Binary insertion sort, the reference cases stated to Lean
-      statement: binaryInsertionSort [{keys}] = [{sorted}]
+      statement: binaryInsertionSort {keys} = {sorted}
       proof: by apply binaryInsertionSort_eq_of <;> decide +kernel
   cases: cases.json
   walk:

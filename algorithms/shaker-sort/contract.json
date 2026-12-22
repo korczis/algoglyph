@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "ShakerSort",
           "title": "Cocktail shaker sort, the reference cases stated to Lean",
-          "statement": "shakerSort [{keys}] = [{sorted}]",
+          "statement": "shakerSort {keys} = {sorted}",
           "proof": "by apply shakerSort_eq <;> decide"
         }
       },
@@ -171,12 +171,12 @@
     },
     "complexity": "n²/2 compares worst case"
   },
-  "declarations_digest": "sha256:71e7d03fc701b6bc4f246c8779be229b0ec2c3ce3f42e0ea50d87b029b92ce94",
+  "declarations_digest": "sha256:a4d3ab097788c7275a232338dff29ae4d708e34edcee2f8ca26a4460bc0b19a9",
   "sources": {
-    "entry": "sha256:d635d0a9fbf724a36d63b97b38d6bd1da370c7a927b644ca5636a96e1a51bdad",
+    "entry": "sha256:33211e7b37c8d25d1e7a6711db88ca825bbef86b9cc602a543c943bd22995f6f",
     "rhai": "sha256:198f91a84895a52a4635acff80243d23f2acef218b8585b5a8f4e29ed3c7b0dd",
     "cases": "sha256:825ba62b71c9d0fa7bfcc5fd63b0f92a43b940704a432c1fbbaf64359dccd20a",
-    "readme": "sha256:d635d0a9fbf724a36d63b97b38d6bd1da370c7a927b644ca5636a96e1a51bdad",
+    "readme": "sha256:33211e7b37c8d25d1e7a6711db88ca825bbef86b9cc602a543c943bd22995f6f",
     "lean": "sha256:a360920a7c70e07aefde6262f1d3777d83d2804cf66c0fe6ba9dae1e57873788"
   },
   "versions": {
@@ -232,8 +232,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:71e7d03fc701b6bc4f246c8779be229b0ec2c3ce3f42e0ea50d87b029b92ce94"
+      "digest": "sha256:a4d3ab097788c7275a232338dff29ae4d708e34edcee2f8ca26a4460bc0b19a9"
     }
   ],
-  "digest": "sha256:d8d4e066fc856072cd7420247ff61146eaab5a7b61f3935a6b0c1f966857c0cd"
+  "digest": "sha256:c7b33c772a46baa4c4701906398ed905538c3fcb4baf7be1dedef011ddcf88b7"
 }

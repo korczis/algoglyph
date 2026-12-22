@@ -32,8 +32,8 @@ tool = "algoglyph_dag-path-labels"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/dag-path-labels/algorithm.rhai"
-digest = "sha256:903a71a9053914c32ad56612b968ed9542552f5d12bf7541b9a1f4df9994bc57"
-contract_digest = "sha256:9d42e121bd36b9f210b2ba4a0c1117869a2c696df2491870456a10bac98a19a9"
+digest = "sha256:76e2527390cd87b0acda1eec4aa06a0f72b3d887f7fc166a38e68b2aea1b4411"
+contract_digest = "sha256:cffe054a1edc6dcc8546e2772919d77a0512a631375255ca3b5fff850f8e8322"
 check = true
 
 [[capability.params]]

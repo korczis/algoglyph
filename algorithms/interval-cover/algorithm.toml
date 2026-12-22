@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/interval-cover/algorithm.rhai"
 digest = "sha256:17a5d072f3c9852619af0d50e167d5c11d25ece0c6b56484da6514facb0fa9f0"
-contract_digest = "sha256:4b036ae3592884b92f314aba9ebef120eb265c552e145f7876c0dedbe8a08c03"
+contract_digest = "sha256:fc529890befcb774d3ff6a03cd7035c747336942009d1c52583687b493762b5a"
 check = true
 
 [[capability.params]]

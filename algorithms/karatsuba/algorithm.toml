@@ -62,7 +62,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/karatsuba/algorithm.rhai"
 digest = "sha256:2acf9ea79c2e5795c01ea5800619bfd98183286876ec11b73441ea4e49f65891"
-contract_digest = "sha256:3b098a6e7186531491247549e3a4bcbc886a412712b0f29eb724891a797434c3"
+contract_digest = "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394"
 check = true
 
 [[capability.params]]

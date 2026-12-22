@@ -85,7 +85,7 @@ contract:
       file: cases.lean
       namespace: DoubleSelectionSort
       title: 'Double selection sort, the reference cases stated to Lean'
-      statement: 'doubleSelectionSort [{keys}] = [{sorted}]'
+      statement: 'doubleSelectionSort {keys} = {sorted}'
       proof: 'by apply doubleSelectionSort_eq <;> decide'
   cases: cases.json
   walk:

@@ -36,7 +36,7 @@
           "file": "cases.lean",
           "namespace": "AvlTreeSort",
           "title": "AVL tree sort, the reference cases stated to Lean",
-          "statement": "avlTreeSort [{keys}] = [{sorted}]",
+          "statement": "avlTreeSort {keys} = {sorted}",
           "proof": "by apply avlTreeSort_eq_of <;> decide +kernel"
         }
       },
@@ -172,12 +172,12 @@
     },
     "complexity": "n log n in every case; extra space n"
   },
-  "declarations_digest": "sha256:bd7c8b4943d0a5c6cddbda03a005d89acdcb33d9de55817d712c91dc42bbb8ec",
+  "declarations_digest": "sha256:1601547b0a99de3a441f86be2935e274e3682cf1ab9f648e9c3f85d886d6a037",
   "sources": {
-    "entry": "sha256:685bdabd9db64aa4c5d391060c3290363b1235eca848614e56a4fcbd8debee98",
+    "entry": "sha256:3955c39081e94030c1a9d05194164ff48d9ccccbece8cd3971a028d3061a2118",
     "rhai": "sha256:1825335045e36da275fd03ac7072ae68acca7a9e266d61395419183e5f261bb4",
     "cases": "sha256:60a7f40bf698eaaaa2dfd3406a9c47cefd0f9f7877c509555cd793a1eab22d8d",
-    "readme": "sha256:685bdabd9db64aa4c5d391060c3290363b1235eca848614e56a4fcbd8debee98",
+    "readme": "sha256:3955c39081e94030c1a9d05194164ff48d9ccccbece8cd3971a028d3061a2118",
     "lean": "sha256:0e17cdf3b11c3f32dfae0cee0112baad34ce3a76ff20b8c93f45facacbd1cba1"
   },
   "versions": {
@@ -232,8 +232,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:bd7c8b4943d0a5c6cddbda03a005d89acdcb33d9de55817d712c91dc42bbb8ec"
+      "digest": "sha256:1601547b0a99de3a441f86be2935e274e3682cf1ab9f648e9c3f85d886d6a037"
     }
   ],
-  "digest": "sha256:c4723ffd2f153d302ddd1bb9c34c8f9692e0c66d0b4956b7037666d873dde03f"
+  "digest": "sha256:bae69854bd725e04b66be5d2a522ff3469ac6b1181fe7d3c804b4ebdfc109405"
 }

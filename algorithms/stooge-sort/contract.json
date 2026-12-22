@@ -36,7 +36,7 @@
           "file": "cases.lean",
           "namespace": "Algoglyph.StoogeSort",
           "title": "Stooge sort, the reference cases stated to Lean",
-          "statement": "stoogeSort [{keys}] = [{sorted}] ∧ calls ([{keys}] : List Int).length = {comparisons}",
+          "statement": "stoogeSort {keys} = {sorted} ∧ calls ({keys} : List Int).length = {comparisons}",
           "proof": "by decide +kernel"
         }
       },
@@ -159,12 +159,12 @@
     },
     "complexity": "n^2.71 in every case; extra space log n"
   },
-  "declarations_digest": "sha256:16e8db80e93d395f412244223039d6bc5878392ccaf37cd4cf75ed279ef9bc68",
+  "declarations_digest": "sha256:3bc96620cb8d9fa559cf5917bf6b931597fcfa4d05118b14ac4d9304cc967eef",
   "sources": {
-    "entry": "sha256:6fe81ad29d73215fb1fd59a57014673b64afefa9ebb310e6c6790b846d267ef0",
+    "entry": "sha256:e2fad7c3f5083980e6d42e116a89f6e33b29aceb4f9be37f01351a4fed86f167",
     "rhai": "sha256:ab4efebf8b31996f7af2ae33f9394bddcf90a22b34fabd912eaf519da42cc625",
     "cases": "sha256:005a43e982abd5ae9841fb6e1937b42bb6a9b3eda2f7628bb36b5e36cb649af0",
-    "readme": "sha256:6fe81ad29d73215fb1fd59a57014673b64afefa9ebb310e6c6790b846d267ef0",
+    "readme": "sha256:e2fad7c3f5083980e6d42e116a89f6e33b29aceb4f9be37f01351a4fed86f167",
     "lean": "sha256:0888dc0ebeb57ccd4b9f4a681fc7188bbc9b7aa7c50e08d8137af17d2804978b"
   },
   "versions": {
@@ -219,8 +219,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:16e8db80e93d395f412244223039d6bc5878392ccaf37cd4cf75ed279ef9bc68"
+      "digest": "sha256:3bc96620cb8d9fa559cf5917bf6b931597fcfa4d05118b14ac4d9304cc967eef"
     }
   ],
-  "digest": "sha256:a385898fc1216f1c795bafb49f9897001123ae754af9a1814f2c35908c6f7ffe"
+  "digest": "sha256:ae3f06cf0a3bf8fffd3a03c6a4866a0d6eaf3cfb0ccae4ecbf0dfadbe5ccd45f"
 }

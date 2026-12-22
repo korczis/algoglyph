@@ -34,7 +34,7 @@
           "file": "cases.lean",
           "namespace": "Algoglyph.KnuthMorrisPratt",
           "title": "Knuth–Morris–Pratt, the reference cases stated to Lean",
-          "statement": "kmpMatches \"{text}\".toList \"{pattern}\".toList = [{matches}] ∧ naiveMatches \"{text}\".toList \"{pattern}\".toList = [{matches}] ∧ kmpPi \"{pattern}\".toList = [{pi}] ∧ piSpec \"{pattern}\".toList = [{pi}]",
+          "statement": "kmpMatches \"{text}\".toList \"{pattern}\".toList = {matches} ∧ naiveMatches \"{text}\".toList \"{pattern}\".toList = {matches} ∧ kmpPi \"{pattern}\".toList = {pi} ∧ piSpec \"{pattern}\".toList = {pi}",
           "proof": "by decide +kernel"
         }
       },
@@ -132,12 +132,12 @@
     },
     "complexity": "O(n + m) comparisons: at most 2n in the search and 2m in the prefix function"
   },
-  "declarations_digest": "sha256:202b9a52941a9481165d6253e41f7d4fc6a7068293996ee6690ea478fee2eb05",
+  "declarations_digest": "sha256:bf313ce33e6391f339de924c7dfb30a83173e8aebea328c581c0abb4437fc305",
   "sources": {
-    "entry": "sha256:c694f06e161d05ad3e4e406e941241ec3d766de81fbc68ba3a4912aeb8a3cc54",
+    "entry": "sha256:49cd5667f9e2bf5c7fc89d0a9c2146cc21e51d1ec96aec142e80489b343d6a7b",
     "rhai": "sha256:94a015733866b228fb5bcc8ab9d49c6748fa2d4b908dbb105af48d6fdd7ae314",
     "cases": "sha256:d86f8cd5839c4fa760055d8b82c96b45423220cc633c2738af27e4e90f9616cb",
-    "readme": "sha256:c694f06e161d05ad3e4e406e941241ec3d766de81fbc68ba3a4912aeb8a3cc54",
+    "readme": "sha256:49cd5667f9e2bf5c7fc89d0a9c2146cc21e51d1ec96aec142e80489b343d6a7b",
     "lean": "sha256:45a921efd4533b6a21a7fc2e8e132c162422408ad52643b130136cb65f93d231"
   },
   "versions": {
@@ -190,8 +190,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:202b9a52941a9481165d6253e41f7d4fc6a7068293996ee6690ea478fee2eb05"
+      "digest": "sha256:bf313ce33e6391f339de924c7dfb30a83173e8aebea328c581c0abb4437fc305"
     }
   ],
-  "digest": "sha256:8fdf5b1a11569b021a0deddf02d81c945b49d89783d05a969a229c6af21a93dd"
+  "digest": "sha256:88faf7a282fa6154b7e5b9e2dd6b646edf3012435e50eecea0612e63b822c5d6"
 }

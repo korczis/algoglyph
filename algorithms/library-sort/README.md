@@ -83,7 +83,7 @@ contract:
       file: cases.lean
       namespace: LibrarySort
       title: Library sort, the reference cases stated to Lean
-      statement: librarySort [{keys}] = [{sorted}]
+      statement: librarySort {keys} = {sorted}
       proof: by apply librarySort_eq_of <;> decide +kernel
   cases: cases.json
   walk:

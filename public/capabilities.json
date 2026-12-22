@@ -8045,10 +8045,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:c69aa310b5f7dff96e7c26e676084a3607d4ef15573f798faae21eb981a11d90",
+        "contract_digest": "sha256:cffe054a1edc6dcc8546e2772919d77a0512a631375255ca3b5fff850f8e8322",
         "origin": {
           "check": true,
-          "digest": "sha256:903a71a9053914c32ad56612b968ed9542552f5d12bf7541b9a1f4df9994bc57",
+          "digest": "sha256:76e2527390cd87b0acda1eec4aa06a0f72b3d887f7fc166a38e68b2aea1b4411",
           "entry": "dag-path-labels",
           "kind": "rhai",
           "package": "dag-path-labels",
@@ -8328,6 +8328,35 @@
             "vertices": 9
           },
           "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                0
+              ],
+              [
+                2,
+                1,
+                4
+              ],
+              [
+                2,
+                3,
+                0
+              ]
+            ],
+            "source": 0,
+            "vertices": 4
+          },
+          "name": "cycle"
         }
       ],
       "id": "algoglyph.dag-path-labels",
@@ -8383,7 +8412,9 @@
             "type": "integer"
           },
           "cycle": {
-            "items": {},
+            "items": {
+              "type": "integer"
+            },
             "type": "array"
           },
           "edges": {

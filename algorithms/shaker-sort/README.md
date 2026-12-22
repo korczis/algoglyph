@@ -80,7 +80,7 @@ contract:
       file: cases.lean
       namespace: ShakerSort
       title: 'Cocktail shaker sort, the reference cases stated to Lean'
-      statement: 'shakerSort [{keys}] = [{sorted}]'
+      statement: 'shakerSort {keys} = {sorted}'
       proof: 'by apply shakerSort_eq <;> decide'
   cases: cases.json
   walk:

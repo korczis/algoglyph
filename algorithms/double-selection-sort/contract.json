@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "DoubleSelectionSort",
           "title": "Double selection sort, the reference cases stated to Lean",
-          "statement": "doubleSelectionSort [{keys}] = [{sorted}]",
+          "statement": "doubleSelectionSort {keys} = {sorted}",
           "proof": "by apply doubleSelectionSort_eq <;> decide"
         }
       },
@@ -169,12 +169,12 @@
     },
     "complexity": "n² in every case; extra space 1"
   },
-  "declarations_digest": "sha256:cb9f8a9f1e87c435a78d40b32ecf51029a01e875a9c4c40cb93c2af1760f8a49",
+  "declarations_digest": "sha256:0a7a198411437eeb997910b61211830b2b24c2088deed25aefd6090a67a8c168",
   "sources": {
-    "entry": "sha256:09fd2c22b12c8071b7b51c22e03f7261067ae16c85dea2ae1ba104c66b91cec2",
+    "entry": "sha256:d859ce7e61988c569a40f76094e7a7d3fd9bd53d7eb6004a963ddc5858aa8b7e",
     "rhai": "sha256:5404d50ef7f2ba8aded10bdadb1f98715c831291ccba24c8e8b4c96af9696439",
     "cases": "sha256:bf7b06117f030e8063759743150d6ff444f60b4ea386faf04ef151bcec15a15e",
-    "readme": "sha256:09fd2c22b12c8071b7b51c22e03f7261067ae16c85dea2ae1ba104c66b91cec2",
+    "readme": "sha256:d859ce7e61988c569a40f76094e7a7d3fd9bd53d7eb6004a963ddc5858aa8b7e",
     "lean": "sha256:5da7bb2933f69dfcb2ad50c3ef741df5c5371e0e0e54702a1d4d710579059f78"
   },
   "versions": {
@@ -230,8 +230,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:cb9f8a9f1e87c435a78d40b32ecf51029a01e875a9c4c40cb93c2af1760f8a49"
+      "digest": "sha256:0a7a198411437eeb997910b61211830b2b24c2088deed25aefd6090a67a8c168"
     }
   ],
-  "digest": "sha256:bac5b09712e76aa0f6b0a7dbbb3b62d3ff992e432ca238b89ae96978125df678"
+  "digest": "sha256:26d789953709b7b1d14a3eed7e695df75a0ebb6c34408000e3f7e630106f5f7e"
 }

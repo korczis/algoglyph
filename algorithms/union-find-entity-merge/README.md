@@ -11,6 +11,7 @@ tags:
   - union-find
   - clusters
 motivation: Resolving one company or person across noisy public registries needs it.
+interaction: "The Match threshold slider sets how alike two names must be to merge: lower it and clusters chain together, raise it and duplicates stay apart; the clusters, precision and recall follow."
 complexity: "O(m log m) to sort the m candidate pairs, then near-constant time per union"
 related:
   - connected-components

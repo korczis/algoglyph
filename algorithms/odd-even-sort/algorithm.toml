@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/odd-even-sort/algorithm.rhai"
 digest = "sha256:197ee318de748e2d227749092051dbe721f07577461387f5076ef5b8e7d2f9d5"
-contract_digest = "sha256:99324ada98ead4afd401b41cf5771127edc52fdf85fbdb6f1cb1a7b240dc5f72"
+contract_digest = "sha256:cf0289705d77bee66192c4f93b076be6f71836cf9ddf8b459307863d6e10e198"
 check = true
 
 [[capability.params]]

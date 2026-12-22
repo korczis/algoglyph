@@ -36,7 +36,7 @@
           "file": "cases.lean",
           "namespace": "PairInsertionSort",
           "title": "Pair insertion sort, the reference cases stated to Lean",
-          "statement": "pairInsertionSort [{keys}] = [{sorted}]",
+          "statement": "pairInsertionSort {keys} = {sorted}",
           "proof": "by apply pairInsertionSort_eq_of <;> decide +kernel"
         }
       },
@@ -170,12 +170,12 @@
     },
     "complexity": "n best, n² average and worst; extra space 1"
   },
-  "declarations_digest": "sha256:ac674bd9a4135242a27cdeed2981ca8620db9c9a3cdbc2eedd1d368d75738cc5",
+  "declarations_digest": "sha256:695d3cf705643cdd0a29678003559681e9a611fbd94d140763c67ec515cc2a0b",
   "sources": {
-    "entry": "sha256:3b126a2e010b9418ea58236ea9980991218c88e59d8522b5dc3a021132a72660",
+    "entry": "sha256:d911593524aadc2b7be59dd75a611c78afbfea79b47222d433f9b2e7b081c74e",
     "rhai": "sha256:f24535a3e65ba3121f76d07a27e7b09817175681b1c11d7e08c399f05ab5825e",
     "cases": "sha256:870811cd7ce54a50acbe0a83c4043b5aa9cc225ef287502a0a13714aa200234a",
-    "readme": "sha256:3b126a2e010b9418ea58236ea9980991218c88e59d8522b5dc3a021132a72660",
+    "readme": "sha256:d911593524aadc2b7be59dd75a611c78afbfea79b47222d433f9b2e7b081c74e",
     "lean": "sha256:dc487ce4b3ac427b4ddd32ad0afd192be41f717cad24763bea5574b417a794c2"
   },
   "versions": {
@@ -230,8 +230,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:ac674bd9a4135242a27cdeed2981ca8620db9c9a3cdbc2eedd1d368d75738cc5"
+      "digest": "sha256:695d3cf705643cdd0a29678003559681e9a611fbd94d140763c67ec515cc2a0b"
     }
   ],
-  "digest": "sha256:c039315bb99c6ea535503205e58f45b585aff65b26f776612e6b717f9af9dce8"
+  "digest": "sha256:7eda20614e744507399c096dae26ee816e8be85912bd05b98232004b675185a7"
 }

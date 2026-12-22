@@ -54,7 +54,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/shaker-sort/algorithm.rhai"
 digest = "sha256:198f91a84895a52a4635acff80243d23f2acef218b8585b5a8f4e29ed3c7b0dd"
-contract_digest = "sha256:b54d8b74da8da533ec5747b40ec14294d043cbe605b9025a1ccd463e3d95dc26"
+contract_digest = "sha256:7b5e574988f420355409fe325560f272ea0f38a779d213b8d8e939131d169e53"
 check = true
 
 [[capability.params]]

@@ -85,7 +85,7 @@ contract:
       file: cases.lean
       namespace: CombSort
       title: 'Comb sort, the reference cases stated to Lean'
-      statement: 'combSort [{keys}] = [{sorted}]'
+      statement: 'combSort {keys} = {sorted}'
       proof: 'by apply combSort_eq <;> decide'
   cases: cases.json
   walk:

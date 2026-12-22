@@ -80,7 +80,7 @@ contract:
       file: cases.lean
       namespace: AvlTreeSort
       title: AVL tree sort, the reference cases stated to Lean
-      statement: avlTreeSort [{keys}] = [{sorted}]
+      statement: avlTreeSort {keys} = {sorted}
       proof: by apply avlTreeSort_eq_of <;> decide +kernel
   cases: cases.json
   walk:

@@ -33,7 +33,7 @@
           "file": "cases.lean",
           "namespace": "Algoglyph.RabinKarp",
           "title": "Rabin–Karp, the reference cases stated to Lean",
-          "statement": "rkMatches {radix} {modulus} (codes \"{text}\") (codes \"{pattern}\") = [{matches}] ∧ (rkHits {radix} {modulus} (codes \"{text}\") (codes \"{pattern}\")).length = {hash_hits} ∧ rollHashes {radix} {modulus} (codes \"{text}\") (codes \"{pattern}\").length = windowHashes {radix} {modulus} (codes \"{text}\") (codes \"{pattern}\").length",
+          "statement": "rkMatches {radix} {modulus} (codes \"{text}\") (codes \"{pattern}\") = {matches} ∧ (rkHits {radix} {modulus} (codes \"{text}\") (codes \"{pattern}\")).length = {hash_hits} ∧ rollHashes {radix} {modulus} (codes \"{text}\") (codes \"{pattern}\").length = windowHashes {radix} {modulus} (codes \"{text}\") (codes \"{pattern}\").length",
           "proof": "by decide +kernel"
         }
       },
@@ -159,12 +159,12 @@
     },
     "complexity": "O(n + m) expected; O(n m) when every window collides"
   },
-  "declarations_digest": "sha256:8145548e796270a1c93f89732dc0d9b99cccd325d53b4ea62854eea6c0237f57",
+  "declarations_digest": "sha256:f1c03f87b702c438cd6b1f2d9dc2c1391da9fd0b8f5cf7ba53e74b91c6d6405b",
   "sources": {
-    "entry": "sha256:289f6c6e69eada1f60a6f188fdaaa47784716327098b17ddf9bcc68e3d50e0c2",
+    "entry": "sha256:61669c2ff87d181065e2256298cc61e2efa4e4a81257e9c3ff9077eacb068da0",
     "rhai": "sha256:d0855e441e1230eba0b395f25d41e006b03273a24cfe360cbd7c28dc753df897",
     "cases": "sha256:baf44c6edcd8d9b4fa32975557979b686937cdea1411fe77ee462d4d3c2d195f",
-    "readme": "sha256:289f6c6e69eada1f60a6f188fdaaa47784716327098b17ddf9bcc68e3d50e0c2",
+    "readme": "sha256:61669c2ff87d181065e2256298cc61e2efa4e4a81257e9c3ff9077eacb068da0",
     "lean": "sha256:eddc3be6d360aa95db87179e28493c02f65d33f016ef46605e5c3c54d7a0e9a4"
   },
   "versions": {
@@ -216,8 +216,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:8145548e796270a1c93f89732dc0d9b99cccd325d53b4ea62854eea6c0237f57"
+      "digest": "sha256:f1c03f87b702c438cd6b1f2d9dc2c1391da9fd0b8f5cf7ba53e74b91c6d6405b"
     }
   ],
-  "digest": "sha256:1dba69b4198fddfe24b5388c5498182b9cedb2e43bb2be845206cf6ae3110e87"
+  "digest": "sha256:3782340e8e8b7db31b2a66ef52b6724c9d8dd0392c2c60fc01321fd1291029a3"
 }

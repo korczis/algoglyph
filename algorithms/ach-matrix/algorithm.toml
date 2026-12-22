@@ -24,4 +24,54 @@ benches = false
 
 [flow]
 block = false
-reason = "no capability computes it"
+reason = "the request field cells (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.ach-matrix"
+tool = "algoglyph_ach-matrix"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/ach-matrix/algorithm.rhai"
+digest = "sha256:ee86c1803c1c1805ce0c991c1865367a860d562754abb8503703c64ea2bf6e7c"
+contract_digest = "sha256:01a7bee3847373a31a191bc406ee17f9fa49687c84206d18a17f13baf22b353a"
+check = true
+
+[[capability.params]]
+default = [[0, 1, 0, -1], [1, 1, 2, -1], [-1, 0, -1, -1], [-2, -1, 1, 0], [-1, -2, 0, 0], [1, -2, 0, -1], [-1, 1, 2, -1], [-2, -1, 0, 1], [-1, 1, 2, 1], [1, -1, 2, -1], [1, 1, 1, 1], [1, 1, 1, 0]]
+help = "one row per item of evidence, one rating per hypothesis (2 to 12): −2 II, −1 I, 0 N, 1 C, 2 CC"
+label = "Cells"
+max_items = 100
+path = "cells"
+type = "json"
+
+[[capability.params]]
+default = [0.5, 1, 1.5, 0.5, 1, 1.5, 1, 1.5, 1.5, 0.5, 1.5, 0.5]
+help = "one weight per item of evidence, credibility × relevance: 0.5 to 100 in steps of 0.5"
+label = "Weights"
+max_items = 100
+path = "weights"
+type = "json"
+
+[[capability.views]]
+keys = ["hypotheses", "items", "lead", "rated_alike"]
+kind = "readouts"
+
+[[capability.views]]
+key = "diagnosticity"
+kind = "chart"
+
+[[capability.views]]
+key = "inconsistency"
+kind = "chart"
+
+[[capability.views]]
+key = "place"
+kind = "chart"
+
+[[capability.views]]
+key = "ranking"
+kind = "chart"
+
+[[capability.views]]
+key = "running"
+kind = "grid"

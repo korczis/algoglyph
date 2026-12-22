@@ -37,7 +37,7 @@
           "file": "cases.lean",
           "namespace": "Algoglyph.Heapsort",
           "title": "Heapsort, the reference cases stated to Lean",
-          "statement": "hsort [{keys}] = [{sorted}]",
+          "statement": "hsort {keys} = {sorted}",
           "proof": "by decide +kernel"
         }
       },
@@ -186,12 +186,12 @@
     },
     "complexity": "2 n lg n compares worst case, in place"
   },
-  "declarations_digest": "sha256:c9f09be21e61dce6923830592c6cffcd34d5247cc035e6d5e07b788e1cf4b66a",
+  "declarations_digest": "sha256:ab172ce00d694891c569b20481bbbd01b7bc17fee93c7322fd24a24db108415f",
   "sources": {
-    "entry": "sha256:70ad98fdbc2292b17d2c5337e1d98d61071a2750fd47d5cabe573bf716a3ad43",
+    "entry": "sha256:522aa3f552468eed7a58834678a4dc516bfd03ca1a7b60ad62a89449491f66c5",
     "rhai": "sha256:178ad1e1354f39c50de7fc0c97a54edb6ad652132247742c25191e3c8a88d6a1",
     "cases": "sha256:763b50677d43a233ee028b97ac109c8b5d873ffe570dede2c7521fdc4be0c6b0",
-    "readme": "sha256:70ad98fdbc2292b17d2c5337e1d98d61071a2750fd47d5cabe573bf716a3ad43",
+    "readme": "sha256:522aa3f552468eed7a58834678a4dc516bfd03ca1a7b60ad62a89449491f66c5",
     "lean": "sha256:7a9f2ea800f5de7e8632b334e523365142a22ee4b0c54c59c8e74d7c4b250ca8"
   },
   "versions": {
@@ -247,8 +247,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:c9f09be21e61dce6923830592c6cffcd34d5247cc035e6d5e07b788e1cf4b66a"
+      "digest": "sha256:ab172ce00d694891c569b20481bbbd01b7bc17fee93c7322fd24a24db108415f"
     }
   ],
-  "digest": "sha256:50711881faa67465de41a0b9f8c576cd9f8088c5c6f77ccf69a427dc884ae246"
+  "digest": "sha256:c6bf0fe467d5ae41affdd35dd661a078df0591db8944282700022d49a9a342b2"
 }

@@ -159,7 +159,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:7ce58154526bf8f5b1a91a7a26093093715acc3239edd86a3028553668d531ce` |
+| Kontrakt | verze 1, `sha256:e7befbc38bce72720c849f3c817f51341feab63e4c5e8121bf2a559c776d2f78` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/shellsort-knuth/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

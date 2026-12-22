@@ -81,7 +81,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.CountingSort
       title: Key-indexed counting, the reference cases stated to Lean
-      statement: csort {range} [{keys}] = [{sorted}]
+      statement: csort {range} {keys} = {sorted}
       proof: by decide +kernel
   cases: cases.json
   walk:

@@ -24,4 +24,60 @@ benches = false
 
 [flow]
 block = false
-reason = "no capability computes it"
+reason = "the request field pairs (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.union-find-entity-merge"
+tool = "algoglyph_union-find-entity-merge"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/union-find-entity-merge/algorithm.rhai"
+digest = "sha256:01db29d05981311127c515ab40f653c5f5c42da0a26b752e36af90011bd4e1cc"
+contract_digest = "sha256:9593c95b6a92412ab20991d9204d8a6d64f0ba5daaf3cbefee388349f449ec7b"
+check = true
+
+[[capability.params]]
+default = [0, 1, 2, 3, 4, 0, 0, 0, 2, 0, 3, 4, 0, 2]
+help = "the true entity of each record; the records are 0 to n − 1"
+label = "Entities"
+max_items = 200
+path = "entities"
+type = "json"
+
+[[capability.params]]
+default = [[0, 5], [0, 6], [0, 7], [0, 9], [0, 12], [2, 8], [2, 13], [3, 10], [4, 11], [5, 6], [5, 7], [5, 9], [5, 12], [6, 7], [6, 9], [6, 12], [7, 9], [7, 12], [8, 13], [9, 12]]
+help = "candidate pairs [record, record]"
+label = "Pairs"
+max_items = 4000
+path = "pairs"
+type = "json"
+
+[[capability.params]]
+default = [0.55, 0.55, 0.5, 0.75, 0.5, 1, 0.27, 0.38, 0.67, 1, 0.31, 0.43, 0.21, 0.31, 0.43, 0.21, 0.4, 0.38, 0.27, 0.4]
+help = "how alike the two records of each pair are, from 0 to 1"
+label = "Similarity"
+max_items = 4000
+path = "similarity"
+type = "json"
+
+[[capability.params]]
+default = 0.45
+help = "a pair at least this similar is a match"
+label = "Threshold"
+max = 1
+min = 0
+path = "threshold"
+step = 0.01
+type = "number"
+
+[[capability.views]]
+keys = ["alike", "both", "matches", "precision", "recall", "resolved", "scans", "together"]
+kind = "readouts"
+
+[[capability.views]]
+key = "comp"
+kind = "chart"
+
+[[capability.views]]
+key = "merges"
+kind = "chart"

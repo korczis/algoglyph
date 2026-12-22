@@ -71,7 +71,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/additive-congruential/algorithm.rhai"
 digest = "sha256:17e2123c084a3450ea59f576845deed11b999ac5e867f43cf7787b5f54fe1938"
-contract_digest = "sha256:6f0ef03282f38a3898b3aa6dd126dad73efe8a1aa01a98df4f6ca1b7aed8681b"
+contract_digest = "sha256:10f6fb96169ac6e500d93976d8fb40f6eb1d4b2f2de736e1c30a2d6d1421aa19"
 check = true
 
 [[capability.params]]

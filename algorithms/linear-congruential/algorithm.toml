@@ -30,14 +30,7 @@ inputs = []
 id = "readouts"
 label = "Readouts"
 kind = "record"
-fields = ["chi_square", "nu2_squared", "nu3_squared", "serial_correlation", "start", "test_modulus"]
-
-[[flow.outputs]]
-id = "normal"
-label = "Normal"
-kind = "series"
-unit = "1"
-index = "1"
+fields = ["chi_square", "nu2_squared", "nu3_squared", "period", "serial_correlation", "start", "test_modulus"]
 
 [[flow.outputs]]
 id = "pairvector"
@@ -106,7 +99,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/linear-congruential/algorithm.rhai"
 digest = "sha256:86ef74d322a7543fdd7d94930e5ddf359d4baad48866028c2e3b701e4d9ddd6d"
-contract_digest = "sha256:386736262b93763981c671a9bf08860acdce99c254ae0df0b85a4fefa4aa3cb4"
+contract_digest = "sha256:feaf340877855757d683ca1e42d08f61dc0498519aea2b5e477fbddb7fa602ea"
 check = true
 
 [[capability.params]]

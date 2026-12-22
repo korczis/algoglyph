@@ -67,7 +67,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.NQueens
       title: n queens, the reference cases stated to Lean
-      statement: solutions {n} = {solutions} ∧ firstSolution {n} = [{first}]
+      statement: solutions {n} = {solutions} ∧ firstSolution {n} = {first}
       proof: by decide +kernel
   cases: cases.json
   walk:

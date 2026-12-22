@@ -81,7 +81,7 @@ contract:
       file: cases.lean
       namespace: ExchangeSort
       title: 'Exchange sort, the reference cases stated to Lean'
-      statement: 'exchangeSort [{keys}] = [{sorted}]'
+      statement: 'exchangeSort {keys} = {sorted}'
       proof: 'by apply exchangeSort_eq <;> decide'
   cases: cases.json
   walk:

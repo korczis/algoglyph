@@ -153,7 +153,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:4003f056e1b5292d0708936a8efed205642cc0303a0ddd77b04b3449146f05b2` |
+| Contract | version 1, `sha256:0b22b62c076ff84a54e5ab664b578a15f1ea2704d989da1e012cd50e91209863` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/comb-sort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

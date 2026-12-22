@@ -36,7 +36,7 @@
           "file": "cases.lean",
           "namespace": "Algoglyph.CountingSort",
           "title": "Key-indexed counting, the reference cases stated to Lean",
-          "statement": "csort {range} [{keys}] = [{sorted}]",
+          "statement": "csort {range} {keys} = {sorted}",
           "proof": "by decide +kernel"
         }
       },
@@ -227,12 +227,12 @@
     },
     "complexity": "n + R operations for keys in 0..R−1"
   },
-  "declarations_digest": "sha256:c4854d806faa9755cd30bc613194e44373bcd7d31987fab160a9bbbce519b064",
+  "declarations_digest": "sha256:49da160da37dd1ff8e4d98e010d810e99387687e59620584b364f42bcf41d449",
   "sources": {
-    "entry": "sha256:736d559f35f3e61f137075c5f0f1f985cdd0a3be46f7897563d733a0252e6b60",
+    "entry": "sha256:78e701a147fdf096f4313b06096d6e138d1143251ce40136ba0223cda556df9d",
     "rhai": "sha256:9251366deabd35d02c24653e0ab7aab086bc514d4712901574e4f9763829638f",
     "cases": "sha256:a60af2b74ac3e4cdc9137a18b6a4a8a6911c4c7d7709ef449ea5b2ab230ddb80",
-    "readme": "sha256:736d559f35f3e61f137075c5f0f1f985cdd0a3be46f7897563d733a0252e6b60",
+    "readme": "sha256:78e701a147fdf096f4313b06096d6e138d1143251ce40136ba0223cda556df9d",
     "lean": "sha256:b9c635f753bc5eaf8390075b28f419ff3bebc821aa09285bc11b83b91f46a74b"
   },
   "versions": {
@@ -287,8 +287,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:c4854d806faa9755cd30bc613194e44373bcd7d31987fab160a9bbbce519b064"
+      "digest": "sha256:49da160da37dd1ff8e4d98e010d810e99387687e59620584b364f42bcf41d449"
     }
   ],
-  "digest": "sha256:e0fd69b84c704f16c4b3dc0ddb59b18bb4975ef91d5b9082143efe53e3472a0a"
+  "digest": "sha256:0f4dd5908efc20c7b4c01988f609a2e4a8a892f3a3f403926c2bd019b7ce183e"
 }

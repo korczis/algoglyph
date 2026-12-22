@@ -70,7 +70,7 @@ Seznam vrcholu je hotový, když na něj přijde řada, protože každá hrana d
 |---|---|
 | `acyclic` | ano, nebo ne |
 | `carried` | celé číslo |
-| `cycle` | [undefined] |
+| `cycle` | seznam celých čísel |
 | `edges` | celé číslo |
 | `edges_examined` | celé číslo |
 | `events` | [undefined] |
@@ -171,11 +171,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:37fa2a4b32f9790422b670a766ed55fe7464b5f9eaf3d2a83afa8a2aa3276129` |
+| Kontrakt | verze 1, `sha256:add7b03f6dc4dd0507889f21bb8c549d4c04b2c8dd197d636f6c84c74568dadc` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/dag-path-labels/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:903a71a9053914c32ad56612b968ed9542552f5d12bf7541b9a1f4df9994bc57` |
+| Balíček | `sha256:76e2527390cd87b0acda1eec4aa06a0f72b3d887f7fc166a38e68b2aea1b4411` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

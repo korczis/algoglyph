@@ -75,7 +75,7 @@ contract:
       file: cases.lean
       namespace: BubbleSort
       title: 'Bubble sort, the reference cases stated to Lean'
-      statement: 'bubbleSort [{keys}] = [{sorted}]'
+      statement: 'bubbleSort {keys} = {sorted}'
       proof: 'by apply bubbleSort_eq <;> decide'
   cases: cases.json
   walk:

@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/graham-scan/algorithm.rhai"
 digest = "sha256:60f4b4196c4666ada52760e44e7d4f02626813b637f4a6998bc3260222905bc3"
-contract_digest = "sha256:f690df2fab628d7df6a2778ca251e571745b7d7264b1895896e8c5c65fe7494d"
+contract_digest = "sha256:2c57479b303e1acda930ab7df07b1bb144c41749dc377500a7402fcf62fb0fb1"
 check = true
 
 [[capability.params]]

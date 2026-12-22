@@ -36,7 +36,7 @@
           "file": "cases.lean",
           "namespace": "LibrarySort",
           "title": "Library sort, the reference cases stated to Lean",
-          "statement": "librarySort [{keys}] = [{sorted}]",
+          "statement": "librarySort {keys} = {sorted}",
           "proof": "by apply librarySort_eq_of <;> decide +kernel"
         }
       },
@@ -177,12 +177,12 @@
     },
     "complexity": "n log n with high probability; extra space (1 + ε) n"
   },
-  "declarations_digest": "sha256:415112694426a1d76c8672e44ce8093973ac852ff87b45f36f1aeb92617aa895",
+  "declarations_digest": "sha256:88b29e614c21ac81642fb3da74cc44b4ea6726c0fd1778be4e965fd36f0b59af",
   "sources": {
-    "entry": "sha256:0933758e334e5d4cdbe12889787a18009a2d282c79eb4471b1418d16723e0ed5",
+    "entry": "sha256:ac80974373fea7bec7fb7dac0e171127474e61482c2f9f5b8b43ac7b75c4fb8e",
     "rhai": "sha256:2b4df3ce3cbe9973c4720726bfefa87fd99d92d7bfb48f17468a021609a23d2d",
     "cases": "sha256:c7705f98d8119ce14df93893c7c25c659d5629596919bef954eb9685233d3290",
-    "readme": "sha256:0933758e334e5d4cdbe12889787a18009a2d282c79eb4471b1418d16723e0ed5",
+    "readme": "sha256:ac80974373fea7bec7fb7dac0e171127474e61482c2f9f5b8b43ac7b75c4fb8e",
     "lean": "sha256:a97cfd154977ba84a9dc9648956bc99cc6492df3fea09bc8e1c69350cd9bfd24"
   },
   "versions": {
@@ -237,8 +237,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:415112694426a1d76c8672e44ce8093973ac852ff87b45f36f1aeb92617aa895"
+      "digest": "sha256:88b29e614c21ac81642fb3da74cc44b4ea6726c0fd1778be4e965fd36f0b59af"
     }
   ],
-  "digest": "sha256:35e4eb8a7ee256c25db385e1e9e61aef1320e504f580c85e31955d273392b7b8"
+  "digest": "sha256:e62e2b79f418e9f763d5506dafffaeb6d64431efd948a2fc1d636ffa5d4784fd"
 }
