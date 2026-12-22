@@ -203,3 +203,78 @@ Errors in degrees, by clip, scored frames only:
 While saving the first pass, the annotator typed wrong coordinates for several clips, noticed it,
 restored the recorded marks and checked them again. This was before any model ran on the frames, and
 the marks in `movenet-arm-trial.json` are the same before and after the models' readings were added.
+
+## Second trial: Thunder on fresh clips
+
+The owner chose Thunder on 2026-12-22, provided it passes the same mark on clips the first trial did
+not use (ADR 0037). This part was written before any of its frames was annotated and before any
+model ran on its clips. **Thunder** is the model on trial, set up as the first trial ran it: 256
+pixels, TensorFlow.js 4.22.0, WASM, one thread, the library's detector and crop, smoothing off.
+The views, the annotation rules, the metric, the pass mark and the definition of inconclusive are
+those above, unchanged, with Thunder in Lightning's place.
+
+**Clips.** Twenty-one segments of adults from Wikimedia Commons, chosen from contact sheets: ten from
+the side (six in the first trial) and eleven from closer (five). As far as the eye can tell, no
+person appears twice or was in the first trial. Two uploaders recur with other people: 헬스티비
+from the first trial, and Lordylove with five signers here. There is no further-away view this time.
+
+| Clip | View | Arm | Segment | Darker skin | What it shows | Author, licence |
+| --- | --- | --- | --- | --- | --- | --- |
+| [hcb][hcb2] | side | right | 0–7 s | yes | barber cutting hair, sleeveless, indoors, one of two people | Blackgirlmighty, CC0 |
+| [trc][trc2] | side | right | 18–38 s | yes | weaving at a loom, sleeveless, outdoors, hard shade, moving phone; a second person behind at first | Mwintirew, CC BY-SA 4.0 |
+| [pop][pop2] | side | left | 4–24 s | yes | throwing a pot, long sleeves, bent forward | Alvin Ategyeka, CC BY-SA 4.0 |
+| [mah][mah2] | side | left | 0–2.8 s | unclear | pounding grain, long sleeves, whole body, strong colour filter; the clip is that short | Suzeen Simon, CC BY-SA 4.0 |
+| [tog][tog2] | side | left | 0.2–7 s | yes | weaving at a loom, short sleeves; cropped to one of several people | Ubkoumbogny, CC BY-SA 4.0 |
+| [act][act2] | side | right | 59–72 s | no | push-up drill at full speed, whole body, white studio, one camera cut | Army Combat Fitness Test, public domain |
+| [fbr][fbr2] | side | left | 0–5 s | no | barbell row, bent forward, sleeveless, caption over the picture | FitnessScape, CC BY 3.0 |
+| [tbr][tbr2] | side | right | 71–76.9 s | no | T-bar row, bent forward, sleeveless | FitnessScape, CC BY 3.0 |
+| [yog][yog2] | side | right | 377–402 s | no | standing back and forward bend, hands on the hips, sleeveless | 헬스티비, CC BY 3.0 |
+| [drb][drb2] | side | right | 26–41 s | no | drumming, long sleeves, warm dim light | Drummergirl3, CC BY-SA 3.0 |
+| [say][say2] | closer | right | 10–30 s | yes | signing, seated, short sleeves, upright picture | Sayvhior, CC BY-SA 4.0 |
+| [uni][uni2] | closer | right | 5–25 s | yes | signing, short sleeves, striped shirt | Lordylove, CC BY-SA 4.0 |
+| [rel][rel2] | closer | right | 5–25 s | yes | signing, sleeveless, outdoors | Lordylove, CC BY-SA 4.0 |
+| [gha][gha2] | closer | right | 5–25 s | yes | signing, seated, yellow shirt, green cloth | Lordylove, CC BY-SA 4.0 |
+| [prl][prl2] | closer | right | 5–25 s | yes | signing, white T-shirt, dim | Lordylove, CC BY-SA 4.0 |
+| [lor][lor2] | closer | right | 5–25 s | yes | signing, dark polo, cut at the thighs | Lordylove, CC BY-SA 4.0 |
+| [kas][kas2] | closer | right | 4–24 s | yes | playing a gourd rattle, bare arms, dark with coloured light, moving camera | Joy Agyepong, CC BY-SA 4.0 |
+| [ffsb][ffsb2] | closer | right | 2–22 s | no | signing, dark long sleeves, green cloth | FFSB, CC BY 3.0 |
+| [dci][dci2] | closer | right | 10–30 s | no | signing, blue polo, black cloth, dull colours | Tyler Hetu, CC BY 3.0 |
+| [cam][cam2] | closer | right | 81–101 s | no | signing, blue long sleeves, kitchen, captions | USDAFoodSafety, public domain |
+| [psc][psc2] | closer | right | 97–117 s | no | signing, dark sleeves to the forearm, plain cloth | CDC, public domain |
+
+**Frames.** Ten per clip, evenly spaced from one second after the start to the last frame: 210.
+
+**Darker skin.** The column was filled by eye from the contact sheets, before annotating, only to
+report a separate figure: eleven clips, four from the side and seven from closer. It is not a
+measured skin tone and says nothing else about a person. `mah` is unclear because of its colour
+filter and is counted with the others. The separate figure is reported and is not part of the mark.
+In the side view it rests on four people, so it can show a gross failure and no more.
+
+**Looked at and left out before annotating.** People who may be minors (several school sign-language
+clips, deleted at once); people or uploaders who could be the same person as in the first trial;
+arms mostly outside the picture; and a chest press where the nearer arm points at the camera.
+
+**Speed**, reported and not part of the mark: Thunder's time per frame in Chrome on WASM and on
+WebGL on one Mac, with the machine's load noted.
+
+[hcb2]: https://commons.wikimedia.org/wiki/File:Hair_cutting_in_Botswana.webm
+[trc2]: https://commons.wikimedia.org/wiki/File:Traditional_Costume.webm
+[pop2]: https://commons.wikimedia.org/wiki/File:Pottery_on_porters_wheel.webm
+[mah2]: https://commons.wikimedia.org/wiki/File:Mahangu_pounding_Namibia.webm
+[tog2]: https://commons.wikimedia.org/wiki/File:Tissage_de_pagnes_au_Togo.webm
+[act2]: https://commons.wikimedia.org/wiki/File:Conditioning_Drill-_Eight_Count_T_Push-Up.webm
+[fbr2]: https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm
+[tbr2]: https://commons.wikimedia.org/wiki/File:How_to_do_a_T-Bar_Row_in_strength_training_workouts.webm
+[yog2]: https://commons.wikimedia.org/wiki/File:3%ED%9A%8C%28%EC%9A%94%EA%B0%80%29_%EC%9A%94%EA%B8%B0%EB%8B%88_%EC%9D%B4%EC%A7%80%EC%95%A0by%ED%97%AC%EC%8A%A4TV.webm
+[drb2]: https://commons.wikimedia.org/wiki/File:Drumming_Basics.ogv
+[say2]: https://commons.wikimedia.org/wiki/File:%E2%80%98The_Lord%E2%80%99s_Prayer%E2%80%99_in_Nigerian_Sign_Language.webm
+[uni2]: https://commons.wikimedia.org/wiki/File:Ghanaian_Sign_Language_-_Universities_in_Ghana.webm
+[rel2]: https://commons.wikimedia.org/wiki/File:Ghanaian_Sign_Language_-_Religion_in_Ghana.webm
+[gha2]: https://commons.wikimedia.org/wiki/File:Ghanaian_Sign_Language_-_Ghana.webm
+[prl2]: https://commons.wikimedia.org/wiki/File:Ghanaian_Sign_Language_-_Ghana_premier_league.webm
+[lor2]: https://commons.wikimedia.org/wiki/File:Ghanaian_Sign_Language_-_Women_in_Ghana.webm
+[kas2]: https://commons.wikimedia.org/wiki/File:Kasae_Drumming.webm
+[ffsb2]: https://commons.wikimedia.org/wiki/File:FFSb_-_Corona_LSFB.webm
+[dci2]: https://commons.wikimedia.org/wiki/File:Deaf_culture_intro.webm
+[cam2]: https://commons.wikimedia.org/wiki/File:%28ASL%29_-_Campylobacter_2011.webm
+[psc2]: https://commons.wikimedia.org/wiki/File:ASL_Video_Series-_Parents_Supporting_Children.webm
