@@ -61,6 +61,7 @@ export function judge(obs, want) {
   need(after?.epistemic === 'not-verified', `a run that violates the contract is labelled ${after?.epistemic}`);
   need(obs.draft?.saved === true, 'the edited draft was not saved in localStorage');
   need(obs.draft?.restored === 'restored' && obs.draft?.sourceEdited === true, 'the draft was not restored after a reload');
+  need(obs.draft?.unchanged === true, 'restoring the draft wrote it back without an edit');
   need(obs.draft?.restoredRun === 'violated', `the restored draft, run, gave ${obs.draft?.restoredRun}: it is not the edited script`);
   need(obs.live?.fresh === 'true' && obs.live?.verdict === 'ok' && obs.live?.frames === want.probes, 'Live did not recompute the restored script by itself');
   const lie = obs.lie;
@@ -146,7 +147,6 @@ async function walk(p, ctx, id) {
   if (!plan.walk) throw new Error(`${id}: the contract declares no walk`);
   if (!plan.lie) throw new Error(`${id}: pedagogy.exercises needs a variant that rewrites check()`);
   const linear = applyMutations(original, [plan.walk.edit]);
-  const marker = plan.walk.edit.replace;
   await replaceSource(p, linear);
   await waitFresh(p, 'false');
   const stale = await snap(p);
@@ -156,17 +156,25 @@ async function walk(p, ctx, id) {
   obs.editRun = await snap(p);
   if (ctx.shots) await p.screenshot({ path: `${ctx.shots}/contract-${id}-edited.png` }).catch(() => undefined);
 
-  // the draft: saved after the edit, restored after a reload
-  await p.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('algoglyph:draft:')), null, { timeout: 10000 }).catch(() => undefined);
-  obs.draft = { saved: await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('algoglyph:draft:'))) };
+  // Wait for this package and the exact edit. Another tab's draft is not evidence.
+  const compiled = JSON.parse(readFileSync(`algorithms/${id}/contract.json`, 'utf8'));
+  const key = `algoglyph:draft:${id}:v${compiled.version}`;
+  const readDraft = () => p.evaluate((k) => localStorage.getItem(k), key);
+  await p.waitForFunction(({ k, source }) => {
+    const raw = localStorage.getItem(k);
+    return raw && JSON.parse(raw).source === source;
+  }, { k: key, source: linear }, { timeout: 10000 });
+  const saved = await readDraft();
+  obs.draft = { saved: Boolean(saved) };
   await p.reload({ waitUntil: 'load' });
   await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
-  obs.draft.restored = await p.locator('[data-contract-draft]').getAttribute('data-contract-draft');
-  // the editor shows only the lines in view, so the edit is proved by the stored draft and by running the restored script
-  obs.draft.sourceEdited = await p.evaluate((m) => Object.entries(localStorage).some(([k, v]) => k.startsWith('algoglyph:draft:') && v.includes(m)), marker.split('\n')[0].trim());
   await p.click('[data-contract-run]');
   await waitFresh(p);
   obs.draft.restoredRun = (await snap(p)).verdict;
+  const reloaded = await readDraft();
+  obs.draft.restored = await p.locator('[data-contract-draft]').getAttribute('data-contract-draft');
+  obs.draft.sourceEdited = Boolean(reloaded && JSON.parse(reloaded).source === linear);
+  obs.draft.unchanged = reloaded === saved;
 
   // Live: back to the repository's script; Run is never pressed
   await p.click('[data-contract-mode-button="live"]');
@@ -233,7 +241,7 @@ async function walk(p, ctx, id) {
   p.off('request', onRequest);
 
   const file = JSON.parse(readFileSync(`algorithms/${id}/cases.json`, 'utf8'));
-  const want = { cases: file.cases.length, refusals: (file.refused ?? []).length, probes, lean: Boolean(JSON.parse(readFileSync(`algorithms/${id}/contract.json`, 'utf8')).declarations.contract.formal.lean), plantViolates: [plan.walk.editViolates], editLabel: plan.walk.editLabel, stepWord: plan.walk.stepWord, lieViolates: plan.walk.lieViolates };
+  const want = { cases: file.cases.length, refusals: (file.refused ?? []).length, probes, lean: Boolean(compiled.declarations.contract.formal.lean), plantViolates: [plan.walk.editViolates], editLabel: plan.walk.editLabel, stepWord: plan.walk.stepWord, lieViolates: plan.walk.lieViolates };
   for (const m of judge(obs, want)) fail(where, m);
 }
 
