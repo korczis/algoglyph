@@ -4,6 +4,7 @@
 import type p5 from 'p5';
 import type { PaceDecl, PaceReport } from './pace';
 import type { DataTable } from './data';
+import type { ArmInput, ArmView } from './pose/arm';
 import type { Palette, RGB } from './palette';
 
 /** 'three' draws with three.js through src/core/three-view.ts onto a 2D canvas. */
@@ -122,6 +123,12 @@ export interface PlateContext {
    */
   data?(id: string): DataTable | null;
   /**
+   * The reader's arm as the camera shows it (ADR 0037), for a plate that declares `arm`. The page
+   * starts the camera, on a press only; a plate reads and never asks. Absent where no camera can
+   * be (thumbnails, the cards of a wall, claims, pacing).
+   */
+  arm?(): ArmView;
+  /**
    * Publish what the finished run answers to the plate's `predict` questions; null withdraws
    * it. Absent where nobody guesses (thumbnails, claims, pacing).
    */
@@ -184,6 +191,11 @@ export interface PlateCode {
    * the shared parser then validates like a file. The frame itself is never kept.
    */
   camera?: CameraInput;
+  /**
+   * The plate reads an arm from the live camera (#72, #71; src/core/pose/): the page then offers
+   * the camera, and sets `param` to `value` while it is on.
+   */
+  arm?: ArmInput;
   create(p: p5, ctx: PlateContext): Sim;
 }
 

@@ -4,6 +4,7 @@
 import p5 from './p5';
 import { GROUNDS, palette as lookupPalette } from './palette';
 import type { DataTable } from './data';
+import type { ArmView } from './pose/arm';
 import type { Chart, Outcome, Params, Plate, PlateContext, Sim, Stat, Theme } from './plate';
 import { RESET_BURST_FRAMES, shouldRun } from './loop';
 import { mulberry32 } from './random';
@@ -23,6 +24,8 @@ export interface MountOptions {
   data?: (id: string) => DataTable | null;
   /** An input the reader made on the canvas, as its declared text (PlateContext.offer). */
   onOffer?: (id: string, text: string | null) => void;
+  /** The arm the page's camera reads (PlateContext.arm). */
+  arm?: () => ArmView;
   /** Fill the host as it is sized (a card of the running wall) instead of the plate's aspect. */
   fit?: boolean;
   /** Pixel density; the device's, at most 2, by default. */
@@ -155,6 +158,7 @@ export class Stage {
           opts.onStats, opts.onChart, opts.data, opts.onOutcome,
           opts.interactive === false ? undefined : opts.onOffer),
         ...(opts.interactive === false ? { interactive: false } : {}),
+        ...(opts.arm ? { arm: opts.arm } : {}),
       };
       const sim = plate.create(p, ctx);
       this.sim = sim;

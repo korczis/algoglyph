@@ -20,6 +20,9 @@ import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
 import { DataStore, readFile } from './core/upload';
 import { cameraNote, grabFrame, type CameraState } from './core/camera';
+import { ARM_OFF, type ArmChoice, type ArmInput } from './core/pose/arm';
+import { downloadText, POSE_DIR } from './core/pose/files';
+import { ArmCamera, armNote, cameraOn, isTrouble, type ArmState } from './core/pose/session';
 import { ThumbQueue } from './core/thumbs';
 import type { Stage } from './core/stage';
 import type { Wall } from './core/wall';
@@ -84,6 +87,8 @@ let placeKey = '';
 addEventListener('scroll', () => { if (placeKey) places.set(placeKey, scrollY); }, { passive: true });
 // a reader's own data for the plate shown (ADR 0010): in memory only, never in Alpine's proxies
 let store: DataStore | null = null;
+/** The camera a reader started on the plate shown (src/core/pose/session.ts). */
+let armCamera: ArmCamera | null = null;
 // the flow editor (docs/rfc/0001-typed-reactive-dag.md): loaded with the first visit, never proxied
 let studio: Studio | null = null;
 /** The query the editor last wrote to the address bar: a route with it is the editor's own. */
@@ -601,6 +606,18 @@ Alpine.data('app', () => ({
   cameraState: 'idle' as CameraState,
   /** What the data card says of the camera now (src/core/camera.ts cameraNote). */
   cameraText: '',
+  /** How the plate shown reads the reader's arm (ADR 0037), or null when it does not. */
+  armInput: null as ArmInput | null,
+  armState: 'off' as ArmState,
+  armText: '',
+  /** The share of the pose model that has arrived, in per cent. */
+  armPart: 0,
+  /** The arm the reader wants read; it stays in this tab. */
+  armChoice: 'auto' as ArmChoice,
+  armSize: downloadText(),
+  armLicence: `${import.meta.env.BASE_URL}${POSE_DIR}LICENSE.txt`,
+  armCredits: `${import.meta.env.BASE_URL}${POSE_DIR}NOTICE.txt`,
+  cameraOn, isTrouble,
   keys: [
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
     ['S', 'Save PNG'], ['F', 'Full screen'], ['← →', 'Previous / next live plate'], ['G', 'Collection'],
@@ -837,6 +854,8 @@ Alpine.data('app', () => ({
       const host = certHost;
       this.$nextTick(() => openCertLabs(host));
     }
+    // a reader's camera belongs to the plate it was started on; that plate is going, so it is not remounted
+    if (r.view !== 'plate' || r.id !== this.currentId) { this.armState = 'off'; this.stopArm(); }
     syncWingViewer(r.view === 'browse' && !r.facet && !r.collection ? r.wing ?? '' : '');
     if (r.view !== 'flow') closeStudio();
     // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)
@@ -1125,6 +1144,8 @@ Alpine.data('app', () => ({
         this.cameraFor = view === 'plate' ? p.camera?.data ?? '' : '';
         this.cameraState = 'idle';
         this.cameraText = '';
+        this.armInput = view === 'plate' ? p.arm ?? null : null;
+        this.armState = 'off';
         store?.fromLink(dataTokens(pendingQuery));
         this.params = { ...defaults(p), ...this.base(), ...parseShared(p.params, pendingQuery).params };
         this.settleData();
@@ -1187,6 +1208,9 @@ Alpine.data('app', () => ({
     if (plateCode.predict?.length) this.paused = !this.playNext;
     this.playNext = false;
     this.outcome = null;
+    // another input was picked (by the select, a link, the defaults): the camera has no reader left
+    const arm = plateCode.arm;
+    if (arm && this.armState === 'on' && this.params[arm.param] !== arm.value) this.stopArm();
     this.runStarted = !this.paused;
     const mountedId = this.currentId;
     const mountedView = this.view;
@@ -1206,12 +1230,15 @@ Alpine.data('app', () => ({
       },
       data: (id) => store?.table(id) ?? null,
       onOffer: (id, text) => this.offerData(id, text),
+      ...(plateCode.arm ? { arm: () => armCamera?.view() ?? ARM_OFF } : {}),
     });
     this.canReset = stage.canReset();
   },
 
   changed(d: ParamDef) {
     if (store && d.kind === 'select') this.syncData();
+    // a chart of the seeded arm says nothing of the reader's own
+    if (d.key === this.armInput?.param) this.resetChart();
     if (d.rebuild) void this.mount();
   },
 
@@ -1307,6 +1334,44 @@ Alpine.data('app', () => ({
     // a table the parser refuses (it never should: the plate writes it) shows its errors as a file's would
     if (store.set(id, parseData(s.decl, t.csv, 'csv'), 'camera', t.summary)) this.useData(id); else this.syncData();
   },
+  /**
+   * On the reader's press only: switch the camera on and let the plate read their arm from it
+   * (src/core/pose/session.ts). The plate moves to its camera input once the model reads, and back
+   * to its default input when the camera goes off, whoever switched it off.
+   */
+  startArm() {
+    const video = document.querySelector<HTMLVideoElement>('[data-arm-video]');
+    if (!this.armInput || !video) return;
+    this.armPart = 0;
+    armCamera = new ArmCamera({
+      video,
+      base: new URL(`${import.meta.env.BASE_URL}${POSE_DIR}`, location.href.split('#')[0]).href,
+      choice: () => this.armChoice,
+      onProgress: (part) => { this.armPart = Math.round(100 * part); },
+      onState: (state, detail) => {
+        const was = this.armState;
+        this.armState = state;
+        this.armText = armNote(state, detail);
+        if (state === 'on' || was === 'on') this.pickArm(state === 'on');
+      },
+    });
+    void armCamera.start();
+  },
+  /** Put the plate on its camera input, or back on its default one, and start it afresh. */
+  pickArm(on: boolean) {
+    const arm = plateCode?.arm;
+    const def = plateCode?.params.find((d) => d.key === arm?.param);
+    if (!arm || !def) return;
+    if (on) this.params[arm.param] = arm.value;
+    else if (this.params[arm.param] === arm.value) this.params[arm.param] = def.value;
+    else return; // the plate is already on another input, and mounted on it
+    // a chart of the input that was, and a pause the reader's press overrules
+    this.resetChart();
+    if (on) { this.paused = false; this.bring('#stage-card'); }
+    this.writeHash();
+    void this.mount();
+  },
+  stopArm() { armCamera?.stop(); },
   clearData(id: string) {
     if (this.dropData(id)) void this.mount();
   },

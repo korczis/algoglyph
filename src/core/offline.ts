@@ -13,10 +13,11 @@ export const FALLBACK = 'index.html';
  * Folders the worker caches when they are first read, not when it installs: the sources of every
  * plate (ADR 0019, scripts/lib/vite-sources.mjs) are megabytes that only the IDE reads, and so are
  * Mermaid's chunks (scripts/lib/vite-diagrams.mjs DIAGRAMS_DIR), which only a document with a
- * diagram reads; a visit pays for the files it opens and a file once opened works offline
- * (cache-first).
+ * diagram reads, and so is the camera's pose model (src/core/pose/files.ts POSE_DIR, ADR 0037), which
+ * only a press of a camera button reads; a visit pays for the files it opens and a file once opened
+ * works offline (cache-first).
  */
-export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/'];
+export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
 export const NETWORK_FIRST: readonly string[] = ['revision.txt', 'capabilities.json'];
 

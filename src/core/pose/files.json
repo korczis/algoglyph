@@ -1,0 +1,11 @@
+[
+  {"path": "tf-core.min.js", "bytes": 294062, "gzip": 82872, "sha256": "0924438788ff7da57b14d0f7c45a05d81611a5a4b52653da6d065e86d348757c"},
+  {"path": "tf-converter.min.js", "bytes": 322585, "gzip": 76593, "sha256": "0cf35a2982b637997e8cae097c991c0123b7d5393b3d45730aa732b907c6cd1b"},
+  {"path": "tf-backend-wasm.min.js", "bytes": 149861, "gzip": 34578, "sha256": "691bbec0ef8b5a7f17f212e9c5d85832030f90d030b46e99acb4dea1fb16f009"},
+  {"path": "tfjs-backend-wasm-simd.wasm", "bytes": 424594, "gzip": 136006, "sha256": "77ebb28a6d34f371dbbf2086b7f2de8994acd8ea5a3cf1fa24d2c26c840cac7b"},
+  {"path": "movenet-thunder/model.json", "bytes": 168151, "gzip": 7354, "sha256": "957721af760b24a1abc93ce5d42caf0cb7795723ab873d3791f5f42f5cb8c7ca"},
+  {"path": "movenet-thunder/group1-shard1of3.bin", "bytes": 4194304, "gzip": 3874691, "sha256": "58dd47fd600a4849c342ce14e2ec32102744ca3d5f7fd9e6888d284f7f922cba"},
+  {"path": "movenet-thunder/group1-shard2of3.bin", "bytes": 4194304, "gzip": 3885350, "sha256": "08da980bc00886854f29b49b9c14528cd41626c0498c67b450de394713f1d0bc"},
+  {"path": "movenet-thunder/group1-shard3of3.bin", "bytes": 4088504, "gzip": 3803163, "sha256": "c1c6b712e33456aa95aa556b6425528d04fe8730ce9b92de38ec58e947fede34"},
+  {"path": "tfjs-backend-wasm.wasm", "bytes": 311123, "gzip": 117204, "sha256": "70a5d516060464e5269f01c74bac1772d6b8ab6cb612acf16b5cdaf61f78d892"}
+]
