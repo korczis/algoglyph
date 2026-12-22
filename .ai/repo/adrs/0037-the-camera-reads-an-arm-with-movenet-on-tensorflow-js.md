@@ -49,10 +49,10 @@ metrics and devices, so they do not compare across rows; "Measured here" does.
 | | MoveNet Lightning (Thunder), TensorFlow.js 4.22.0 | MediaPipe Pose Landmarker lite (full), tasks-vision 0.10.35 | The same models, tasks-vision 1.0.0 to 1.5.0 | RTMPose-t, ONNX Runtime Web 1.31.1 | MediaPipe Hand Landmarker |
 | --- | --- | --- | --- | --- | --- |
 | Shoulder, elbow, wrist | yes, [17 points][mn-card] | yes, [33 points][mp-card] | yes | yes, [COCO points][rtm] | no: [21 hand points][hand-doc], the wrist only |
-| Code licence | Apache-2.0 ([tfjs][tfjs]) | Apache-2.0 ([npm][mp-npm]); the package has no licence or notice file, and a user [asks about MPL-licensed Eigen inside][mp-eigen], unanswered | Apache-2.0; 1.5.0 ships LICENSE and NOTICE | MIT ([ORT][ort]), Apache-2.0 ([MMPose][mmpose]) | as MediaPipe |
+| Code licence | Apache-2.0 ([tfjs][tfjs]) | Apache-2.0 ([npm][mp-npm]); the package has no licence or notice file, and a user [asks about MPL-licensed Eigen inside][mp-eigen], with no specific answer | Apache-2.0; 1.5.0 ships LICENSE and NOTICE | MIT ([ORT][ort]), Apache-2.0 ([MMPose][mmpose]) | as MediaPipe |
 | Weights licence | Apache-2.0 ([model card][mn-card], [model page][mn-kaggle]) | Apache-2.0 ([model card][mp-card]; [a maintainer, for the full bundle][mp-6306]) | the same files | repository Apache-2.0; no separate statement for the weights found. The person detector it is paired with is trained on [Human-Art, offered for non-commercial use][humanart] | Apache-2.0 ([model card][hand-card]) |
 | Use the authors exclude | [surveillance, identity recognition, several people][mn-card] | [the same, plus life-critical decisions, a hidden head, over 4 m away][mp-card] | the same | none found | [surveillance, identity, gloves, held objects][hand-card] |
-| Sends anything | no request seen; the only addresses in its code are model hosts, not used with own files | no request seen | **yes: usage metrics to `odml.pa.googleapis.com`, [no opt-out planned][mp-6291], and the developer must [obtain the reader's consent][mp-privacy]** | no telemetry address in the bundle | as its runtime version |
+| Sends anything | no request seen; the only addresses in the three packages are documentation and licence links | no request seen | **yes: usage metrics to `odml.pa.googleapis.com`, [no opt-out planned][mp-6291], and the developer must [obtain the reader's consent][mp-privacy]** | no telemetry address in the bundle | as its runtime version |
 | Download | Lightning 6,009,331 / 4,655,664; Thunder 13,836,365 / 11,900,767 ([runtime][tfwasm], [weights][mn-kaggle]) | lite 17,390,400 / 8,346,951; full 21,010,852 / 11,746,356 ([runtime][mp-npm], [lite][mp-lite], [full][mp-full]) | lite with 1.5.0: 20,085,134 / 8,902,614 | 28,277,679 / about 16.3 MB, without the detector (20,283,006 raw) ([model][rtm-t], [detector][yolox]) | with 0.10.35: 19,431,759 / 9,205,041 ([model][hand-task]) |
 | Needs | WASM (SIMD, or a slower build without), or WebGL, or WebGPU; threads optional | WASM (SIMD and non-SIMD builds), WebGL for the GPU delegate; ran without threads | as 0.10.35; from 1.2.2 the package has no non-SIMD build | WASM SIMD; without isolation it sets one thread; WebGPU in a larger build | as MediaPipe |
 | Self-hosted | all files; ran here so | all files; ran here so | all files, but the metrics call stays | all files | all files |
@@ -94,11 +94,13 @@ the best time shift, so it leaves out delay.
   100° they read 94.3° and 104.4°.
 - WebGL in software, as a CI runner without a GPU has it, took 160 ms a frame or more. WASM is the
   back end for tests.
-- The first WebGL start took up to 18 s, later ones under 1 s. WASM started in under 0.5 s.
+- The first WebGL start took up to 18 s, later ones under 1 s. MoveNet on WASM started in
+  under 0.5 s.
 
-## Decision (proposed)
+## Decision
 
-Both plates use **MoveNet SinglePose Lightning on TensorFlow.js 4.22.0 with its WASM back end**
+Proposed, and not in force until the owner accepts it. Both plates use **MoveNet SinglePose
+Lightning on TensorFlow.js 4.22.0 with its WASM back end**
 (`tfjs-core`, `tfjs-converter`, `tfjs-backend-wasm`), every file served from the site and pinned by
 SHA-256. It is the smallest download, code and weights are both Apache-2.0, it has no metrics, and
 its card names our case: one person 3 to 6 feet from a webcam. `joint-angle` reads one arm's
@@ -113,7 +115,7 @@ the second changes this decision and comes back to the owner.
 - **MediaPipe on the current release.** It reports usage to Google and requires the reader's consent.
   Blocking or patching the call out works, but must be redone at every upgrade.
 - **MediaPipe pinned at 0.10.35.** No metrics, and the better close-up reading here. But it is
-  1.8 times the download, will get no fix without the metrics, and has an open notice question.
+  1.8 times the compressed download, will get no fix without the metrics, and has an open notice question.
 - **RTMPose on ONNX Runtime Web.** Over three times the download, and its usual detector comes from
   data offered for non-commercial use.
 - **The hand model.** It has no elbow, so `joint-angle` would need a second model.
