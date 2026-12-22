@@ -5153,7 +5153,9 @@ Markdown whose cells compute in the page, on the same registry compiled to one W
 (ADR 0015). Every capability is a Smart Cell whose controls and views are derived from its
 contract; a change makes exactly the cells that read it stale; results say whether they were
 computed or cached; branches run in their own workers; a document shared as a GitHub Gist opens
-pinned to its revision and digest and runs nothing until its reader trusts it. Start with the
+pinned to its revision and digest and runs nothing until its reader trusts it; one written
+against another lab build says so and still runs. Stored results stay within 50 MB, least recently
+used out first, and a draft is never removed (ADR 0036). Start with the
 [Pathfinding Laboratory](https://korczis.github.io/algoglyph/#/book/pathfinding-laboratory) and
 its verification runbook. An algorithm that needs no Rust is one Rhai file,
 `algorithms/<name>/algorithm.rhai`; its card and every interface are derived from it
@@ -5198,10 +5200,10 @@ min_cutoff and Left and Right nudge beta; the same trail is filtered again at on
 stay in the page. The browser gate's `live` section drives every entry tagged `live-input` with
 real pointer moves and keys.
 
-**Delivery.** Every push to `main` runs `.github/workflows/pages.yml` on the self-hosted runner
-`lundra-algoglyph` (ADR 0003): the full CI (`ci.yml`), then the deploy to GitHub Pages, then
-`verify.yml`, which polls the live `revision.txt` until production serves that commit. Pull
-request CI stays on GitHub-hosted runners. The same steps by hand, through the gh CLI:
+**Delivery.** Every push to `main` runs `.github/workflows/pages.yml` on
+GitHub-hosted runners (ADR 0003, amended 2026-12-22): the full CI (`ci.yml`) in the same parts as
+a pull request, then the deploy to GitHub Pages, then `verify.yml`, which polls the live
+`revision.txt` until production serves that commit. The same steps by hand, through the gh CLI:
 
 ```sh
 npm run deploy:validate   # ci.yml on the current branch

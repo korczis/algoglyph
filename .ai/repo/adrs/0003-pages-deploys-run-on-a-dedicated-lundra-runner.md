@@ -57,3 +57,25 @@ validate, verify, continue".
   jobs at most). algoglyph's jobs are Node builds and a headless browser, about 1 GB of disk
   in `home-algoglyph` and `runner-algoglyph/_work`; check `df` there before blaming a failure.
 - Removing the runner: `sudo ./svc.sh uninstall` and `./config.sh remove` in its directory.
+
+## Amendment, 2026-12-22: main's CI and deploy run on GitHub-hosted runners
+
+The browser gate has grown to 8 parts and the doctrine gate to 16. On `lundra-algoglyph`, one
+runner, each ran as a single part and was stopped at its 90-minute limit (run 50900000780), so no
+run of `pages.yml` could deploy and production moved only through `pages-fast.yml`, which runs no
+gate. The owner was asked via AskUserQuestion (session `950977e0-c06a-4222-b5df-0a30d753f1e6`),
+verbatim:
+
+> The full Pages run (the deploy of record, with all gates) can no longer pass: on the single
+> self-hosted runner lundra-algoglyph (ADR 0003) the browser and doctrine gates run as one part
+> each and hit the 90-minute limit. Production moves only through 'Pages (fast)', which runs no
+> gates. How should main be deployed?
+>
+> Options: "Hosted runners (Recommended)", "Keep lundra, trust the PR", "Keep lundra, raise
+> limits".
+
+Answer, verbatim: "Hosted runners (Recommended)".
+
+`pages.yml` therefore passes no runner: CI, the deploy and the production check run on
+GitHub-hosted runners, in the same parts as a pull request. The cost is 24 more hosted jobs per
+merge. The `runner` input of `ci.yml` and `verify.yml` stays for a run dispatched by hand.

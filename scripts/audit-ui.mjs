@@ -64,6 +64,8 @@
 //     and one plate per wing, their code-and-docs bar against the build's record (an MCP link per
 //     tool, or "Not callable via MCP yet"), the docs rendered, the IDE's files highlighted with the
 //     derived provenance and the repository's bytes, a Rhai package run equal to its tool's fixture
+//   - the livebooks (scripts/lib/audit-book.mjs, ADR 0036): a lock of another lab build is said, with
+//     both digests, until it is updated; stored results stay within 50 MB and no draft is removed
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
@@ -99,6 +101,7 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
+import { auditLock, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
@@ -1154,7 +1157,8 @@ try {
       // the livebooks (ADR 0015): the Pathfinding Laboratory computed on the real lab module in a
       // worker, its stale propagation, its re-evaluation, reload from IndexedDB, evaluation with the
       // network off, the keyboard, the runbook's approval gate and report, a derived Smart Cell,
-      // and a gist import that runs nothing until trusted and refuses a link whose digest differs
+      // a gist import that runs nothing until trusted and refuses a link whose digest differs, and
+      // the notice of a lock of another lab build and the size of the store (scripts/lib/audit-book.mjs)
       lap(label, 'book');
       if (alone('book', label)) {
         const where = `${label} book`;
@@ -1228,7 +1232,8 @@ try {
           if (!(await until(() => [...document.querySelectorAll('[data-cell]')].every((c) => ['ready', 'not_evaluated'].includes(c.dataset.status)), null, 30000))) fail(where, 'Reset kept results');
           // Source, Apply: a document with a package, its Smart Cell, and a link that must not survive
           await bp.goto(`${base}#/book/new`, { waitUntil: 'load' });
-          await until(() => document.querySelector('[data-source-toggle]'), null, 30000);
+          // the document before it has the same toolbar until the route changes: wait for this one
+          await until(() => document.querySelector('#book-title')?.textContent === 'A new livebook' && document.querySelector('[data-source-toggle]'), null, 30000);
           await bp.click('[data-source-toggle]');
           await bp.fill('[data-source] textarea', [
             '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Packaged', '',
@@ -1296,8 +1301,11 @@ try {
           if (!(await cellsAre('evaluated'))) fail(where, 'a trusted import did not evaluate');
           await bp.unroute('https://api.github.com/gists/**');
         } catch (e) {
-          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+          // with what it waited for: a bare timeout names no step
+          fail(where, `stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
         }
+        await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
+        if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));
         await bc.close();
       }
       lap(label, 'flow');

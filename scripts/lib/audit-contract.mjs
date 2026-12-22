@@ -31,6 +31,12 @@ const FILE = (id) => `algorithms/${id}/algorithm.rhai`;
 /** The contracted algorithms the gate walks: derived from the catalogue entries that declare one. */
 export const contractSample = (root = process.cwd()) => contractedIds(root);
 
+/** Whether a caption tells step `k`: "Probe 2 of 4", or "Start 1 (2 of 11)" where the word counts places. */
+const tells = (text = '', word = '', k = 0) => {
+  const place = /(\d[\d,]*) of [\d,]+/.exec(text)?.[1].replaceAll(',', '');
+  return text.includes(word) && (place === undefined ? text.includes(`${word} ${k}`) : Number(place) === k);
+};
+
 /**
  * Judge what the browser showed: `obs` is the observations of one walk, `want` what the repository
  * says (the broken variant's expected violations, the probes of the reference run). Returns the
@@ -67,10 +73,11 @@ export function judge(obs, want) {
   need(lie?.own === 'passed', `the rewritten check() did not pass itself (${lie?.own})`);
   need(lie?.verdict === 'violated', 'a check() rewritten to return true made the broken variant pass the oracle');
   for (const p of want.lieViolates ?? []) need((lie?.violations ?? []).includes(p), `the oracle did not name ${p} for the broken variant`);
-  need(obs.step?.shown === 2 && (obs.step?.caption ?? '').includes(`${want.stepWord ?? ''} 2`), `Step at 2 shows ${obs.step?.shown} steps (${obs.step?.caption})`);
-  const mute = (obs.captions ?? []).filter((c) => c.shown !== c.step || !c.text.includes(`${want.stepWord ?? ''} ${c.step}`) || /undefined|NaN/.test(c.text));
+  const at = Math.min(2, want.probes); // a run of one step has no second
+  need(obs.step?.shown === at && tells(obs.step?.caption, want.stepWord, at), `Step at ${at} shows ${obs.step?.shown} steps (${obs.step?.caption})`);
+  const mute = (obs.captions ?? []).filter((c) => c.shown !== c.step || !tells(c.text, want.stepWord, c.step) || /undefined|NaN/.test(c.text));
   need(obs.captions?.length > 0 && mute.length === 0, `${mute.length} of ${obs.captions?.length ?? 0} steps are not told by their caption (step ${mute[0]?.step} shows ${mute[0]?.shown}: ${mute[0]?.text})`);
-  need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes('step=2'), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
+  need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes(`step=${at}`), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
   need(obs.draft?.discarded === true, 'discarding the draft did not clear it');
   need(obs.draft?.leftTheBrowser === false, 'a request left the browser while a draft was kept');
   const cs = obs.cases;
@@ -205,13 +212,15 @@ async function walk(p, ctx, id) {
   await waitFresh(p);
   obs.lie = await snap(p);
 
-  // Step: back to the real script, seek the trace the script emitted
-  await p.click('[data-contract-reset]');
+  // Step: back to the real script and the example, seek the trace the script emitted. Reset keeps
+  // the input, and an exercise may have set its own, whose run can be a single step.
+  await p.click('[data-contract-discard]');
   await p.click('[data-contract-mode-button="step"]');
   await p.click('[data-contract-run]');
   await waitFresh(p);
-  await p.locator('[data-contract-step]').fill('2');
-  await p.waitForFunction(() => document.querySelector('[data-contract-svg]')?.dataset.contractShown === '2', null, { timeout: 10000 }).catch(() => undefined);
+  const second = String(Math.min(2, probes));
+  await p.locator('[data-contract-step]').fill(second);
+  await p.waitForFunction((k) => document.querySelector('[data-contract-svg]')?.dataset.contractShown === k, second, { timeout: 10000 }).catch(() => undefined);
   const st = await snap(p);
   obs.step = { shown: st.shown, caption: st.caption, hash: await p.evaluate(() => location.hash) };
   obs.captions = await everyCaption(p);

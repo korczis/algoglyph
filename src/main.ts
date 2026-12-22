@@ -75,6 +75,13 @@ let stage: Stage | null = null;
 let plateCode: Plate | null = null;
 // the query of the route being loaded, applied once the plate's controls are known
 let pendingQuery = '';
+/** The list the browse view shows ('' on another page), undefined before the first route. */
+let browseList: string | undefined;
+/** Where the reader stood in each list of this visit, by its history entry. The browser restores a
+ *  place before the list is drawn, so coming back from a short page would land at the top. */
+const places = new Map<string, number>();
+let placeKey = '';
+addEventListener('scroll', () => { if (placeKey) places.set(placeKey, scrollY); }, { passive: true });
 // a reader's own data for the plate shown (ADR 0010): in memory only, never in Alpine's proxies
 let store: DataStore | null = null;
 // the flow editor (docs/rfc/0001-typed-reactive-dag.md): loaded with the first visit, never proxied
@@ -405,7 +412,7 @@ function openCertLabs(host: HTMLElement): void {
     if (certHost !== host || !host.isConnected) return;
     certLabs = mountLabs(host, {
       data: { labs: CERT_LABS, evidence: evidence.default as never }, query: hashQuery(),
-      writeLink: (q) => history.replaceState(null, '', `#/?${q}`),
+      writeLink: (q) => history.replaceState(history.state, '', `#/?${q}`),
     });
   };
   if (new URLSearchParams(hashQuery()).has(LAB_PARAMS.lab)) {
@@ -812,6 +819,12 @@ Alpine.data('app', () => ({
     hashWriter.cancel();
     closeDrawer();
     const r = parseRoute(location.hash);
+    // another list opens at its top, however far down the page the link was; Back and Forward come to
+    // an entry this page has already marked, and return to the place the reader left
+    const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';
+    const moved = browseList !== undefined && list !== browseList;
+    browseList = list;
+    placeKey = '';
     // a facet is a browse view of its own; every other route leaves it
     this.facetId = r.facet ?? '';
     // the wall runs only on its own route: a plate, a lab or another page owns the main thread
@@ -1007,6 +1020,16 @@ Alpine.data('app', () => ({
       return;
     }
     if (r.view === 'browse') {
+      const seen: string | undefined = history.state?.seen;
+      const top = seen ? places.get(seen) : 0;
+      if (moved && top !== undefined) {
+        // x-show reveals in the next frame (in a hidden tab, the next task); until then the page is too
+        // short to scroll. This is queued after it, so it runs in that same frame.
+        const revealed = document.visibilityState === 'visible' ? requestAnimationFrame : setTimeout;
+        this.$nextTick(() => revealed(() => window.scrollTo({ top })));
+      }
+      placeKey = seen ?? crypto.randomUUID();
+      history.replaceState({ ...history.state, seen: placeKey }, '');
       stage?.unmount();
       plateCode = null;
       store = null;

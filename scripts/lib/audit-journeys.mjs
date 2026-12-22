@@ -26,12 +26,13 @@ function state() {
 }
 
 /** What a journey's two ends say is wrong with it. */
-export function judge(before, after, direct) {
+export function judge(before, after, direct, back) {
   const out = [];
   if (!moved(before, after)) out.push('leads nowhere: the address and the view stayed as they were');
   else if (!after.headings.length) out.push(`leads to ${after.route || 'the landing'}, which shows no heading`);
   else if (!after.next) out.push(`leads to ${after.route || 'the landing'}, which offers no next step`);
   if (direct.landing || !direct.headings.length) out.push('its link, opened in a tab of its own, does not lead past the landing');
+  if (back && (!back.landing || (before.scroll > 400 && back.scroll < 40))) out.push('Back does not return to where the card was on the landing');
   return out;
 }
 
@@ -59,10 +60,15 @@ async function walk(p, base, key, press) {
   if (press) await card().click();
   else { await card().focus(); await p.keyboard.press('Enter'); }
   const after = await settled(p, (s) => moved(before, s) && s.headings.length > 0);
+  let back;
+  if (after.route !== before.route) {
+    await p.goBack();
+    back = await settled(p, (s) => s.landing && (before.scroll <= 400 || s.scroll >= 40));
+  }
   const tab = await p.context().newPage();
   try {
     await tab.goto(new URL(href || '#', base).href, { waitUntil: 'load' });
-    return judge(before, after, await settled(tab, (s) => !s.landing && s.headings.length > 0));
+    return judge(before, after, await settled(tab, (s) => !s.landing && s.headings.length > 0), back);
   } finally {
     await tab.close();
   }

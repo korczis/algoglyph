@@ -157,6 +157,12 @@ export function lockOf(doc: Doc, manifest: Manifest, lab?: string): Lock {
   return { ...(lab ? { lab } : {}), capabilities: caps };
 }
 
+/** Both lab builds of a document written against another one than this, or null when its lock
+ * names this build or none. Such a document runs; it is said, not refused (ADR 0036). */
+export function otherLab(lock: Lock, labDigest: string): { locked: string; build: string } | null {
+  return lock.lab && lock.lab !== labDigest ? { locked: String(lock.lab), build: labDigest } : null;
+}
+
 type Listener = (id: string | null) => void;
 
 export class Session {

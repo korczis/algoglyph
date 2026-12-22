@@ -16,3 +16,13 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 panic = "abort"
+
+# The CLI and the lab load every package and run its examples at each start, through the Rhai
+# interpreter. Unoptimised, one start took 37 s on a hosted runner with 69 packages, and the
+# contract proof alone starts the CLI 430 times (run 51007683891 hit its 150-minute limit). The
+# overflow checks and debug assertions of a dev build stay on.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

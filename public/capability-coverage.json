@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 117,
+     "n": 118,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -2984,12 +2984,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
       "test/controls-hamilton-path.test.ts",
-      "test/rhai-graphs-batch-01.test.ts"
+      "test/graph-layout.test.ts"
      ]
     },
     "docs": {
@@ -5335,12 +5335,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 7,
+     "n": 8,
      "d": 1,
      "evidence": [
+      "test/contract-audit.test.ts",
       "test/esoteric-claims.test.ts",
-      "test/esoteric-settle.test.ts",
-      "test/sorting-bounds-esoteric.test.ts"
+      "test/esoteric-settle.test.ts"
      ]
     },
     "docs": {
@@ -5648,12 +5648,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
+      "test/graph-layout.test.ts",
       "test/relations.test.ts",
-      "test/strings-bounds.test.ts",
-      "algorithms/union-find-entity-merge/tests/union-find-entity-merge-package.test.ts"
+      "test/strings-bounds.test.ts"
      ]
     },
     "docs": {
@@ -5945,7 +5945,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 670,
+     "n": 673,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6479,7 +6479,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 227,
+     "n": 228,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6552,7 +6552,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 343,
+     "n": 347,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
