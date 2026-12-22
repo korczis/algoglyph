@@ -146,6 +146,10 @@ větší stažení po stisku tlačítka a jen asi 12 snímků za sekundu, na tel
 So both plates use **Thunder** in Lightning's place, once it passes the same mark on clips the first
 trial did not use. Nothing is built before that.
 
+**Thunder passed on 2026-12-22**, on 21 fresh clips: side 4.0° at the median and 10.5° at the 90th
+percentile, closer 4.2° and 10.3° (same document, second trial). On this Mac it took 90 ms a frame on
+WASM and 11 ms on WebGL. No phone was measured.
+
 ## Alternatives rejected
 
 - **MediaPipe on the current release.** It reports usage to Google and requires the reader's consent.

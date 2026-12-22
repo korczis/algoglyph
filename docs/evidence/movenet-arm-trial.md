@@ -299,3 +299,99 @@ Done on 2026-12-22, before any model ran on these clips. All marks, first and re
   it is not fully blind, and it does not show an error made the same way twice.
 - **Most arms in the closer view are nearly closed**: 71 of 108 angles are under 30°. That is how
   people sign, and it leaves the open elbow to the side view.
+
+### Results of the second trial
+
+Run on 2026-12-22, after the annotations were committed. **Verdict: Thunder passes.** It meets all
+four conditions in both views.
+
+| Thunder | Mark | Side (10 clips, 94 frames) | Closer (11 clips, 108 frames) |
+| --- | --- | --- | --- |
+| Median error | ≤ 10° | 4.0° | 4.2° |
+| 90th percentile | ≤ 20° | 10.5° | 10.3° |
+| No angle | ≤ 10 % | 1 % (1 frame) | 1 % (1 frame) |
+| Right direction | ≥ 90 % | 96 % (22 of 23) | 100 % (34 of 34) |
+
+**It is firm by the protocol's rule**: 87 % of the 2000 draws pass, and the rule asks for 80 %.
+Closer passes in every draw. The side view fails in 13 % of them, on the direction, which rests
+on 23 pairs.
+
+Errors in degrees, by clip, scored frames only:
+
+| View or clip | Frames | Median / p90 | Largest | No angle | Right direction |
+| --- | --- | --- | --- | --- | --- |
+| **side** | 94 | **4.0 / 10.5** | 29.4 | 1 | 22 of 23 |
+| `hcb` | 10 | 5.7 / 8.9 | 10.7 | 0 | no pair |
+| `trc` | 5 | 7.2 / 7.3 | 7.4 | 0 | 1 of 1 |
+| `pop` | 10 | 2.1 / 8.6 | 9.6 | 1 | no pair |
+| `mah` | 9 | 8.2 / 22.0 | 29.4 | 0 | 5 of 5 |
+| `tog` | 10 | 3.3 / 12.2 | 15.8 | 0 | 1 of 1 |
+| `act` | 10 | 4.6 / 7.3 | 8.4 | 0 | 2 of 2 |
+| `fbr` | 10 | 4.0 / 5.6 | 7.3 | 0 | 6 of 6 |
+| `tbr` | 10 | 3.8 / 8.8 | 10.7 | 0 | 6 of 6 |
+| `yog` | 10 | 6.1 / 12.9 | 24.9 | 0 | 1 of 2 |
+| `drb` | 10 | 0.8 / 3.4 | 6.8 | 0 | no pair |
+| **closer** | 108 | **4.2 / 10.3** | 23.4 | 1 | 34 of 34 |
+| `say` | 10 | 4.2 / 8.9 | 9.9 | 0 | 3 of 3 |
+| `uni` | 10 | 3.7 / 7.3 | 8.4 | 0 | 3 of 3 |
+| `rel` | 10 | 3.3 / 8.7 | 13.7 | 1 | 4 of 4 |
+| `gha` | 10 | 2.7 / 5.4 | 6.6 | 0 | 2 of 2 |
+| `prl` | 10 | 4.4 / 8.8 | 10.2 | 0 | no pair |
+| `lor` | 10 | 6.4 / 11.9 | 14.4 | 0 | 5 of 5 |
+| `kas` | 8 | 8.8 / 17.4 | 23.4 | 0 | 1 of 1 |
+| `ffsb` | 10 | 4.7 / 10.6 | 10.8 | 0 | 6 of 6 |
+| `dci` | 10 | 3.6 / 5.1 | 6.8 | 0 | 3 of 3 |
+| `cam` | 10 | 5.6 / 8.9 | 10.7 | 0 | 5 of 5 |
+| `psc` | 10 | 3.7 / 9.2 | 13.0 | 0 | 2 of 2 |
+
+- **Four frames are off by more than 20°**: two in `mah` (29° and 20°), one in `yog` (25°) and one in
+  `kas` (23°). `mah` alone would miss the 90th percentile. There the forearm is raised in front of
+  the shoulder, and Thunder reads the elbow as almost shut (1° and 13° where the marks say 31° and 33°).
+- **The one wrong direction** is in `yog`, bending far back: the elbow opens from 95° to 120° and the
+  reading closes from 102° to 95°.
+- **The corrected `yog` mark does not decide anything.** With the mark from before the check, the
+  side view reads 4.0° / 9.4° and 22 of 23.
+
+**Adults with darker skin**, reported and not part of the mark:
+
+| View | Group | Clips | Frames | Median / p90 | No angle | Right direction |
+| --- | --- | --- | --- | --- | --- | --- |
+| side | darker skin | 4 | 35 | 4.7 / 9.3 | 1 | 2 of 2 |
+| side | the others | 6 | 59 | 4.0 / 10.8 | 0 | 20 of 21 |
+| closer | darker skin | 7 | 68 | 4.2 / 10.8 | 1 | 18 of 18 |
+| closer | the others | 4 | 40 | 4.1 / 9.0 | 0 | 16 of 16 |
+
+No gross failure shows. Both frames without an angle are in this group (`pop`, `rel`), which is too
+few to mean anything. The groups also differ in light, clothes and movement, so the small
+differences between the rows cannot be put down to skin.
+
+### Time per frame
+
+Thunder with the library's detector, in Chrome for Testing 161 (headless mode, the real GPU) on an
+Apple M5 Pro with 18 cores. One frame is: draw it, read the pose, get the points back. Three clips,
+twice per backend in alternating order, 1200 frames each after 30 warm-up frames.
+
+| Backend | Median | 95th percentile | First frame |
+| --- | --- | --- | --- |
+| WASM, one thread | 90 ms | 94 ms | 0.15–0.19 s |
+| WebGL | 11 ms | 13 ms | 0.6–4.4 s |
+
+**The machine was busy**: load averages between 77 and 107, from other work. An idle Mac may be faster.
+On WASM that is about 11 frames a second, on WebGL more than a camera's 30. WebGL's first frame
+compiles its shaders, so a reader waits up to a few seconds once. On 180 frames both backends gave the
+same points to within 0.02 pixels, so the verdict, measured on WASM, should hold on WebGL.
+The timed part covers neither the camera nor the plate's own drawing.
+
+### What the second trial does not show
+
+- **At most 21 more people**, and ten frames of one clip are not independent. The side view has 23
+  pairs for the direction, 12 of them from two gym rows by one uploader.
+- **Skin tone**: four people from the side with two pairs is still too little to compare. The group
+  was sorted by eye. Five of the seven closer clips come from one uploader.
+- **An open elbow seen from closer**: only 6 of 108 angles there are over 90°.
+- **Arms pointing at the camera**: no frame met the 35 % rule, so this trial says nothing about them.
+  `mah` hints that an arm folded in front of the shoulder reads badly.
+- **No phone and no live camera.** The clips are recorded 480-pixel video, and the times are of one
+  fast Mac. A phone's GPU and heat are unmeasured.
+- **Annotation error is part of every figure** (1.5° at the median, 7.7° at the 90th percentile), from
+  one annotator that is an AI agent. The angle is the one in the picture, not in space.
