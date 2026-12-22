@@ -1,0 +1,483 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "interval-cover",
+  "note": "Reference cases written apart from algorithm.rhai: each answer comes from counting the elementary segments of the window per arrival (src/contract/interval-cover.mjs), checked against every half-integer point of the window where it is small, and the reach from sorting every interval by start and sweeping once. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "out-of-order",
+      "why": "the first interval waits until the second and third reach it",
+      "input": {
+        "lo": 0,
+        "hi": 10,
+        "intervals": [
+          [
+            6,
+            9
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            8,
+            10
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 3,
+        "reach": 10
+      }
+    },
+    {
+      "id": "touching",
+      "why": "two closed intervals that only meet at 5 cover the window",
+      "input": {
+        "lo": 0,
+        "hi": 10,
+        "intervals": [
+          [
+            5,
+            10
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 1,
+        "reach": 10
+      }
+    },
+    {
+      "id": "gap",
+      "why": "the open gap between 4 and 5 is never closed",
+      "input": {
+        "lo": 0,
+        "hi": 10,
+        "intervals": [
+          [
+            0,
+            4
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            -3,
+            2
+          ],
+          [
+            9,
+            12
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "covered": false,
+        "first_covered": -1,
+        "reach": 4
+      }
+    },
+    {
+      "id": "at-once",
+      "why": "one wide interval covers at once; later ones change nothing",
+      "input": {
+        "lo": -5,
+        "hi": 5,
+        "intervals": [
+          [
+            -10,
+            10
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            20,
+            30
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "covered": true,
+        "first_covered": 0,
+        "reach": 10
+      }
+    },
+    {
+      "id": "cascade",
+      "why": "four waiting intervals absorbed in one arrival",
+      "input": {
+        "lo": 0,
+        "hi": 8,
+        "intervals": [
+          [
+            7,
+            8
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 4,
+        "reach": 8
+      }
+    },
+    {
+      "id": "nothing-yet",
+      "why": "no interval has arrived: the window is not covered",
+      "input": {
+        "lo": 3,
+        "hi": 4,
+        "intervals": []
+      },
+      "expect": {
+        "answers": [],
+        "covered": false,
+        "first_covered": -1,
+        "reach": 3
+      }
+    },
+    {
+      "id": "point-intervals",
+      "why": "intervals of one point cover no stretch of the window",
+      "input": {
+        "lo": 0,
+        "hi": 2,
+        "intervals": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 4,
+        "reach": 2
+      }
+    },
+    {
+      "id": "same-start",
+      "why": "two waiting intervals with one start keep the longer end",
+      "input": {
+        "lo": 0,
+        "hi": 9,
+        "intervals": [
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            9
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 2,
+        "reach": 9
+      }
+    },
+    {
+      "id": "negative-window",
+      "why": "a window below zero, entered from before lo",
+      "input": {
+        "lo": -20,
+        "hi": -10,
+        "intervals": [
+          [
+            -15,
+            -10
+          ],
+          [
+            -30,
+            -16
+          ],
+          [
+            -16,
+            -15
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 2,
+        "reach": -10
+      }
+    },
+    {
+      "id": "past-hi",
+      "why": "an interval starting past hi waits and still extends the reach once it is reached",
+      "input": {
+        "lo": 0,
+        "hi": 10,
+        "intervals": [
+          [
+            12,
+            15
+          ],
+          [
+            0,
+            13
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 1,
+        "reach": 15
+      }
+    },
+    {
+      "id": "missing-start",
+      "why": "everything after lo is there, but lo itself is not until the last arrival",
+      "input": {
+        "lo": 0,
+        "hi": 6,
+        "intervals": [
+          [
+            1,
+            6
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 2,
+        "reach": 6
+      }
+    },
+    {
+      "id": "far-ends",
+      "why": "the declared bounds of the ends",
+      "input": {
+        "lo": -1000000000000,
+        "hi": 1000000000000,
+        "intervals": [
+          [
+            0,
+            1000000000000
+          ],
+          [
+            -1000000000000,
+            -1
+          ],
+          [
+            -1,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "answers": [
+          false,
+          false,
+          true
+        ],
+        "covered": true,
+        "first_covered": 2,
+        "reach": 1000000000000
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "empty-window",
+      "why": "lo = hi leaves nothing to cover",
+      "validator": "window-in-range",
+      "input": {
+        "lo": 5,
+        "hi": 5,
+        "intervals": [
+          [
+            0,
+            9
+          ]
+        ]
+      }
+    },
+    {
+      "id": "reversed-window",
+      "why": "lo past hi",
+      "validator": "window-in-range",
+      "input": {
+        "lo": 9,
+        "hi": 2,
+        "intervals": []
+      }
+    },
+    {
+      "id": "lo-past-the-bound",
+      "why": "an end beyond ±10^12",
+      "validator": "window-in-range",
+      "input": {
+        "lo": -1000000000001,
+        "hi": 0,
+        "intervals": []
+      }
+    },
+    {
+      "id": "reversed-interval",
+      "why": "an interval that ends before it starts",
+      "validator": "intervals-well-formed",
+      "input": {
+        "lo": 0,
+        "hi": 10,
+        "intervals": [
+          [
+            0,
+            4
+          ],
+          [
+            7,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "not-a-pair",
+      "why": "an interval of one number",
+      "validator": "intervals-well-formed",
+      "input": {
+        "lo": 0,
+        "hi": 10,
+        "intervals": [
+          [
+            0,
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "end-past-the-bound",
+      "why": "an interval end beyond ±10^12",
+      "validator": "intervals-well-formed",
+      "input": {
+        "lo": 0,
+        "hi": 10,
+        "intervals": [
+          [
+            0,
+            1000000000001
+          ]
+        ]
+      }
+    }
+  ]
+}

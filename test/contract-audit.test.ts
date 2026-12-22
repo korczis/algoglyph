@@ -19,6 +19,7 @@ const good = () => ({
   live: snap(),
   lie: snap({ own: 'passed', verdict: 'violated', violations: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'], epistemic: 'not-verified' }),
   step: { shown: 2, caption: 'Probe 2 of 4: the interval 8..14', hash: '#/ide/binary-search?mode=step&step=2' },
+  captions: [1, 2, 3, 4].map((k) => ({ step: k, shown: k, text: `Probe ${k} of 4: the interval` })),
   max: { filled: true, stillInIde: true },
   cases: {
     summary: 'ok',
@@ -40,6 +41,19 @@ describe('the browser gate judge', () => {
     o.epistemicText = 'Proved (Lean)';
     expect(judge(o, { ...want, lean: false }).join()).toMatch(/conformance testing only/);
   });
+  it('reads a caption that counts places from 0, and a run of one step', () => {
+    const o = good();
+    o.captions = [0, 1, 2, 3].map((k) => ({ step: k + 1, shown: k + 1, text: `Start ${k} (${k + 1} of 4), key 9` }));
+    o.step.caption = 'Start 1 (2 of 4), key 9';
+    expect(judge(o, { ...want, stepWord: 'Start' })).toEqual([]);
+    o.captions[2].text = 'Start 3 (4 of 4), key 9';
+    expect(judge(o, { ...want, stepWord: 'Start' }).join()).toMatch(/1 of 4 steps are not told/);
+    const one = good();
+    one.run.frames = 1; one.live.frames = 1;
+    one.captions = [{ step: 1, shown: 1, text: 'Swap 1 of 1: call 4' }];
+    one.step = { shown: 1, caption: 'Swap 1 of 1: call 4', hash: '#/ide/stooge-sort?mode=step&step=1' };
+    expect(judge(one, { ...want, probes: 1, stepWord: 'Swap' })).toEqual([]);
+  });
   const cases: [string, (o: Obs) => void, RegExp][] = [
     ['a stale result shown as new', (o) => { o.edit = { staleBeforeRun: false, previewFreshBeforeRun: 'true' }; }, /stale result is shown as new/],
     ['a preview that stays fresh after an edit', (o) => { o.edit.previewFreshBeforeRun = 'true'; }, /preview still claims/],
@@ -59,6 +73,10 @@ describe('the browser gate judge', () => {
     ['a draft that left the machine', (o) => { o.draft.leftTheBrowser = true; }, /left the browser/],
     ['Live that needs Run', (o) => { o.live.fresh = 'false'; }, /Live did not recompute/],
     ['Step that does not seek', (o) => { o.step.shown = 4; }, /Step at 2/],
+    ['a step whose caption tells another step', (o) => { o.captions[2].text = 'Probe 2 of 4: the interval'; }, /1 of 4 steps are not told .*step 3 shows 3/],
+    ['a caption with a hole in it', (o) => { o.captions[3].text = 'Probe 4 of 4: vertex undefined'; }, /1 of 4 steps are not told/],
+    ['a step the picture does not follow', (o) => { o.captions[1].shown = 1; }, /step 2 shows 1/],
+    ['a trace whose captions were never read', (o) => { o.captions = []; }, /0 of 0 steps/],
     ['a URL that forgets the probe', (o) => { o.step.hash = '#/ide/binary-search'; }, /URL does not hold/],
     ['a maximise that does not fill', (o) => { o.max.filled = false; }, /Maximise did not fill/],
     ['no panel', (o) => { o.panel = false; }, /no contract panel/],

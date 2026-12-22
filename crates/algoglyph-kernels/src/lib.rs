@@ -6,10 +6,18 @@
 //! wants one takes it alone: with `default-features = false, features = ["one-euro"]` only the
 //! filter compiles, with no dependency and no export.
 
+#[cfg(feature = "civil")]
+pub mod civil;
 #[cfg(feature = "contract")]
 pub mod contract;
+#[cfg(feature = "dominators")]
+pub mod dominators;
+#[cfg(feature = "cover")]
+pub mod cover;
 #[cfg(feature = "dsp")]
 pub mod dsp;
+#[cfg(feature = "path-labels")]
+pub mod path_labels;
 #[cfg(feature = "one-euro")]
 pub mod filter;
 #[cfg(feature = "fluids")]

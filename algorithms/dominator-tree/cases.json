@@ -1,0 +1,439 @@
+{
+ "schema": "algoglyph.cases/v1",
+ "id": "dominator-tree",
+ "note": "Reference cases written apart from algorithm.rhai: each immediate dominator is what taking vertices out gives, and the order and the edges examined are the documented search's. The contract gate checks each against those definitions; the tests run the package on them.",
+ "cases": [
+  {
+   "id": "reference-graph",
+   "why": "Lengauer and Tarjan's kind of example: 13 vertices, 21 edges, a cycle back to the root and paths that meet again",
+   "input": {
+    "vertices": 13,
+    "root": 0,
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      3,
+      6
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      4,
+      12
+     ],
+     [
+      5,
+      8
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      7,
+      10
+     ],
+     [
+      8,
+      5
+     ],
+     [
+      8,
+      11
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      10,
+      9
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      11,
+      9
+     ],
+     [
+      12,
+      8
+     ]
+    ]
+   },
+   "expect": {
+    "idom": [
+     -1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3,
+     3,
+     0,
+     0,
+     7,
+     0,
+     4
+    ],
+    "reachable": 13,
+    "order": [
+     0,
+     1,
+     4,
+     12,
+     8,
+     5,
+     11,
+     9,
+     2,
+     3,
+     6,
+     7,
+     10
+    ],
+    "edges_examined": 21
+   }
+  },
+  {
+   "id": "single-vertex",
+   "why": "the smallest request: the root alone, which has no dominator",
+   "input": {
+    "vertices": 1,
+    "root": 0,
+    "edges": []
+   },
+   "expect": {
+    "idom": [
+     -1
+    ],
+    "reachable": 1,
+    "order": [
+     0
+    ],
+    "edges_examined": 0
+   }
+  },
+  {
+   "id": "a-chain",
+   "why": "a chain: each vertex is dominated by the one before it",
+   "input": {
+    "vertices": 5,
+    "root": 0,
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   "expect": {
+    "idom": [
+     -1,
+     0,
+     1,
+     2,
+     3
+    ],
+    "reachable": 5,
+    "order": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "edges_examined": 4
+   }
+  },
+  {
+   "id": "diamond",
+   "why": "a diamond: both sides reach 3, so only the root dominates it",
+   "input": {
+    "vertices": 4,
+    "root": 0,
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "expect": {
+    "idom": [
+     -1,
+     0,
+     0,
+     0
+    ],
+    "reachable": 4,
+    "order": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "edges_examined": 4
+   }
+  },
+  {
+   "id": "unreached",
+   "why": "vertices the root does not reach have no number and no dominator; 2 \u2192 3 \u2192 1 does not make 1 depend on them",
+   "input": {
+    "vertices": 5,
+    "root": 0,
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   },
+   "expect": {
+    "idom": [
+     -1,
+     0,
+     -1,
+     -1,
+     -1
+    ],
+    "reachable": 2,
+    "order": [
+     0,
+     1
+    ],
+    "edges_examined": 1
+   }
+  },
+  {
+   "id": "root-not-0",
+   "why": "the root need not be vertex 0, and an edge back into it changes nothing",
+   "input": {
+    "vertices": 4,
+    "root": 2,
+    "edges": [
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "expect": {
+    "idom": [
+     2,
+     0,
+     -1,
+     2
+    ],
+    "reachable": 4,
+    "order": [
+     2,
+     0,
+     1,
+     3
+    ],
+    "edges_examined": 5
+   }
+  },
+  {
+   "id": "loops-and-repeats",
+   "why": "a self-loop and a repeated edge are followed like any other and change no dominator",
+   "input": {
+    "vertices": 4,
+    "root": 0,
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "expect": {
+    "idom": [
+     -1,
+     0,
+     1,
+     2
+    ],
+    "reachable": 4,
+    "order": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "edges_examined": 7
+   }
+  },
+  {
+   "id": "semidominator-is-not-idom",
+   "why": "5 is reached from 1 and around 1 from 4, so its semidominator 1 is not its dominator 0: the last pass corrects it",
+   "input": {
+    "vertices": 6,
+    "root": 0,
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      1,
+      5
+     ]
+    ]
+   },
+   "expect": {
+    "idom": [
+     -1,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "reachable": 6,
+    "order": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     4
+    ],
+    "edges_examined": 7
+   }
+  }
+ ]
+}

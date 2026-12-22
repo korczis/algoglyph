@@ -1,0 +1,213 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "knuth-morris-pratt",
+  "note": "Reference cases written apart from algorithm.rhai: the matches are those of a naive scan of every shift, pi is the longest proper border of every prefix found by trying every length, and the comparisons come from a reference KMP with 0-based while loops, all in src/contract/knuth-morris-pratt.mjs, never by running the script. The contract gate checks them against the oracle; the tests, the Lean case theorems and the MCP proof use them.",
+  "cases": [
+    {
+      "id": "reference-request",
+      "why": "the package's example: overlapping candidates, every slide keeps a border",
+      "input": {
+        "text": "abababcabababcababcababababc",
+        "pattern": "ababc"
+      },
+      "expect": {
+        "matches": [
+          2,
+          9,
+          14,
+          23
+        ],
+        "count": 4,
+        "pi": [
+          0,
+          0,
+          1,
+          2,
+          0
+        ],
+        "comparisons": 37,
+        "prefix_comparisons": 5,
+        "search_comparisons": 32
+      }
+    },
+    {
+      "id": "overlapping-matches",
+      "why": "every shift of a run matches: after a match the pattern keeps its border of m - 1",
+      "input": {
+        "text": "aaaaaa",
+        "pattern": "aa"
+      },
+      "expect": {
+        "matches": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "count": 5,
+        "pi": [
+          0,
+          1
+        ],
+        "comparisons": 7,
+        "prefix_comparisons": 1,
+        "search_comparisons": 6
+      }
+    },
+    {
+      "id": "no-match",
+      "why": "a pattern that does not occur: n comparisons in the search, no slide",
+      "input": {
+        "text": "the cat sat",
+        "pattern": "dog"
+      },
+      "expect": {
+        "matches": [],
+        "count": 0,
+        "pi": [
+          0,
+          0,
+          0
+        ],
+        "comparisons": 13,
+        "prefix_comparisons": 2,
+        "search_comparisons": 11
+      }
+    },
+    {
+      "id": "whole-text",
+      "why": "the pattern is the whole text",
+      "input": {
+        "text": "abc",
+        "pattern": "abc"
+      },
+      "expect": {
+        "matches": [
+          0
+        ],
+        "count": 1,
+        "pi": [
+          0,
+          0,
+          0
+        ],
+        "comparisons": 5,
+        "prefix_comparisons": 2,
+        "search_comparisons": 3
+      }
+    },
+    {
+      "id": "pattern-longer-than-text",
+      "why": "no shift fits: no match, the text is still read once",
+      "input": {
+        "text": "ab",
+        "pattern": "abc"
+      },
+      "expect": {
+        "matches": [],
+        "count": 0,
+        "pi": [
+          0,
+          0,
+          0
+        ],
+        "comparisons": 4,
+        "prefix_comparisons": 2,
+        "search_comparisons": 2
+      }
+    },
+    {
+      "id": "empty-text",
+      "why": "an empty text: no comparison in the search",
+      "input": {
+        "text": "",
+        "pattern": "a"
+      },
+      "expect": {
+        "matches": [],
+        "count": 0,
+        "pi": [
+          0
+        ],
+        "comparisons": 0,
+        "prefix_comparisons": 0,
+        "search_comparisons": 0
+      }
+    },
+    {
+      "id": "repetitive-text",
+      "why": "a run of a with one b at the end: brute force would compare about n m times, KMP stays below 2n",
+      "input": {
+        "text": "aaaaaaaaaaaaaaaaaaab",
+        "pattern": "aaab"
+      },
+      "expect": {
+        "matches": [
+          16
+        ],
+        "count": 1,
+        "pi": [
+          0,
+          1,
+          2,
+          0
+        ],
+        "comparisons": 41,
+        "prefix_comparisons": 5,
+        "search_comparisons": 36
+      }
+    },
+    {
+      "id": "border-rich-pattern",
+      "why": "a pattern with nested borders: pi is 0, 1, 0, 1, 2, 3",
+      "input": {
+        "text": "aabaabaaabaabaab",
+        "pattern": "aabaab"
+      },
+      "expect": {
+        "matches": [
+          0,
+          7,
+          10
+        ],
+        "count": 3,
+        "pi": [
+          0,
+          1,
+          0,
+          1,
+          2,
+          3
+        ],
+        "comparisons": 24,
+        "prefix_comparisons": 6,
+        "search_comparisons": 18
+      }
+    },
+    {
+      "id": "unicode-characters",
+      "why": "characters outside ASCII are compared as characters",
+      "input": {
+        "text": "žluťoučký kůň úpěl, kůň kůň",
+        "pattern": "kůň"
+      },
+      "expect": {
+        "matches": [
+          10,
+          20,
+          24
+        ],
+        "count": 3,
+        "pi": [
+          0,
+          0,
+          0
+        ],
+        "comparisons": 30,
+        "prefix_comparisons": 2,
+        "search_comparisons": 28
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 //! run the built-in checks, then every Rhai check the policy does not exempt for the path.
 
 use fancy_regex::Regex;
-use serde_yaml::Value;
+use serde_json::Value;
 
 use super::{Finding, Policy};
 use crate::catalogue::Model;
@@ -105,7 +105,7 @@ impl<'a> Gate<'a> {
     /// A plan object that is closed (completed, or verified by evidence pinned to a commit) is a
     /// record of what was true then: its text is history, not a claim about now.
     fn closed_record(&self, text: &str) -> bool {
-        let Ok(Value::Mapping(doc)) = serde_yaml::from_str::<Value>(text) else {
+        let Ok(Value::Object(doc)) = crate::yaml::from_str::<Value>(text) else {
             return false;
         };
         if self
@@ -117,7 +117,7 @@ impl<'a> Gate<'a> {
             return true;
         }
         match doc.get("evidence") {
-            Some(Value::Sequence(list)) => list
+            Some(Value::Array(list)) => list
                 .iter()
                 .any(|e| truthy(Some(e)) && truthy(e.get("commit"))),
             _ => false,

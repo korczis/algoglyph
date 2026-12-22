@@ -1,0 +1,150 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "longest-common-subsequence",
+  "note": "Reference cases written apart from algorithm.rhai: each length comes from a two-row dynamic programme in src/contract/longest-common-subsequence.mjs (and, for the short pairs, agrees with a brute force over the subsets of the shorter string in the tests), each witness from a traceback written in the generator by the documented rule (diagonal on a match, otherwise up when the cell above is at least the one to the left), and the matching cells are counted pair by pair; nothing here comes from running the script. The contract gate checks them against the oracle; the tests, the Lean case theorems and the MCP proof use them.",
+  "cases": [
+    {
+      "id": "both-empty",
+      "why": "two empty strings: an empty table corner, length 0",
+      "input": {
+        "a": "",
+        "b": ""
+      },
+      "expect": {
+        "length": 0,
+        "lcs": "",
+        "matching_cells": 0
+      }
+    },
+    {
+      "id": "first-empty",
+      "why": "an empty first string has no common subsequence with anything",
+      "input": {
+        "a": "",
+        "b": "ABC"
+      },
+      "expect": {
+        "length": 0,
+        "lcs": "",
+        "matching_cells": 0
+      }
+    },
+    {
+      "id": "disjoint-alphabets",
+      "why": "no character in common: every cell is 0",
+      "input": {
+        "a": "abc",
+        "b": "xyz"
+      },
+      "expect": {
+        "length": 0,
+        "lcs": "",
+        "matching_cells": 0
+      }
+    },
+    {
+      "id": "identical",
+      "why": "a string with itself: the whole string, n diagonal steps",
+      "input": {
+        "a": "banana",
+        "b": "banana"
+      },
+      "expect": {
+        "length": 6,
+        "lcs": "banana",
+        "matching_cells": 14
+      }
+    },
+    {
+      "id": "clrs-example",
+      "why": "the textbook pair (Cormen et al.): length 4, several witnesses exist and the tie rule picks one",
+      "input": {
+        "a": "ABCBDAB",
+        "b": "BDCABA"
+      },
+      "expect": {
+        "length": 4,
+        "lcs": "BCBA",
+        "matching_cells": 12
+      }
+    },
+    {
+      "id": "aggtab",
+      "why": "a classic pair: GTAB is the only common subsequence of length 4",
+      "input": {
+        "a": "AGGTAB",
+        "b": "GXTXAYB"
+      },
+      "expect": {
+        "length": 4,
+        "lcs": "GTAB",
+        "matching_cells": 6
+      }
+    },
+    {
+      "id": "one-character",
+      "why": "one shared character among others",
+      "input": {
+        "a": "x",
+        "b": "axb"
+      },
+      "expect": {
+        "length": 1,
+        "lcs": "x",
+        "matching_cells": 1
+      }
+    },
+    {
+      "id": "reversed",
+      "why": "a string and its reverse share a palindromic subsequence only",
+      "input": {
+        "a": "abcde",
+        "b": "edcba"
+      },
+      "expect": {
+        "length": 1,
+        "lcs": "a",
+        "matching_cells": 5
+      }
+    },
+    {
+      "id": "code-points",
+      "why": "characters are Unicode code points, as to_chars() reads them, so a háček or an acute accent counts as one character",
+      "input": {
+        "a": "příliš žluťoučký",
+        "b": "kůň úpěl ďábelské ódy"
+      },
+      "expect": {
+        "length": 5,
+        "lcs": "pl lk",
+        "matching_cells": 10
+      }
+    },
+    {
+      "id": "dna-twenty",
+      "why": "two seeded strings of 20 bases",
+      "input": {
+        "a": "AGAGCACATTCAATTACTTG",
+        "b": "GACTGCCATACGAAAAGCGT"
+      },
+      "expect": {
+        "length": 13,
+        "lcs": "GAGCCATCAAACT",
+        "matching_cells": 102
+      }
+    },
+    {
+      "id": "dna-at-the-limit",
+      "why": "two seeded strings of 64 bases, the declared limit",
+      "input": {
+        "a": "CCACATTCGCAGGAGGCTGGTCGTAAAGAACAAGGAGAGCTACTTAAGGGGCCACAAGAAGCCC",
+        "b": "ATGCTGAAACTACGTTCTAGTTAATCCGCCGATAAAGAGGAACCAGACCCACTGTGTCGACAAA"
+      },
+      "expect": {
+        "length": 37,
+        "lcs": "CCACTTCGAAGCCGTAAAGAACAGACACTTGGACAAA",
+        "matching_cells": 1069
+      }
+    }
+  ]
+}

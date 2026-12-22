@@ -89,7 +89,7 @@ impl Policy {
         let path = root.join("config/derived-facts.yaml");
         let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut policy: Policy =
-            serde_yaml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+            crate::yaml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         policy.include = globs(&policy.files.include)?;
         policy.exclude = globs(&policy.files.exclude)?;
         policy.exempt_paths = policy
@@ -131,7 +131,7 @@ impl Policy {
 
 #[cfg(test)]
 mod tests {
-    use super::glob;
+    use super::{glob, Policy};
 
     #[test]
     fn globs_match_like_the_node_gate() {
@@ -143,5 +143,18 @@ mod tests {
         assert!(glob(".ai/repo/adrs/**")
             .unwrap()
             .is_match(".ai/repo/adrs/0001-x.md"));
+    }
+
+    #[test]
+    fn a_malformed_policy_is_refused_by_file_and_place() {
+        let root = std::env::temp_dir().join(format!("algoglyph-policy-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(root.join("config/derived-facts.yaml"), "nouns: 5\n").unwrap();
+        let error = Policy::load(&root).unwrap_err();
+        assert!(
+            error.contains("derived-facts.yaml: ") && error.contains("line 1, column 8"),
+            "{error}"
+        );
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }

@@ -23,6 +23,68 @@ pedagogy:
   - See a small modulus such as 13 produce spurious hash hits and the comparisons they cost.
   misconceptions:
   - A hash match is not a match; the characters are always compared before one is reported.
+  exercises:
+  - id: count-the-spurious-hits
+    prompt: Before you run it, predict how many of the windows that hash like "been" modulo 13 are real matches; then run it and read every hit row, its comparisons and whether it matched.
+    input: { text: 'it has not been easy, but it has been worth it: we have been here before', pattern: been, radix: 256, modulus: 13 }
+  - id: trust-the-hash
+    prompt: Break the confirmation so every hash hit is reported as a match without comparing its characters, then run it and read which properties the independent oracle names.
+    input: { text: 'it has not been easy, but it has been worth it: we have been here before', pattern: been, radix: 256, modulus: 13 }
+    mutations:
+    - { find: "for j in 0..m {\n                    c += 1;", replace: "for j in 0..0 {\n                    c += 1;" }
+    violates: [rabin-karp-matches-naive, rabin-karp-hits-replay]
+  - id: roll-the-wrong-character
+    prompt: Break the roll so the entering character's value is counted one too high. Run it and read which property names the window hashes; then check whether a match was lost.
+    input: { text: 'it has not been easy, but it has been worth it: we have been here before', pattern: been, radix: 256, modulus: 1000003 }
+    mutations:
+    - { find: 'ht = (ht * r + t[s + m - 1].to_int()) % q;', replace: 'ht = (ht * r + t[s + m - 1].to_int() + 1) % q;' }
+    violates: [rabin-karp-hashes-are-horner, rabin-karp-matches-naive]
+  - id: forget-a-slide-update
+    prompt: Leave the slide's hash update out of the count. The matches are still right; run it and read which count the oracle refuses.
+    input: { text: abracadabra, pattern: abra, radix: 256, modulus: 101 }
+    mutations:
+    - { find: "                updates += 1;\n            }\n            windows.push(ht);", replace: "            }\n            windows.push(ht);" }
+    violates: [rabin-karp-updates-are-n-plus-m]
+  - id: check-lies
+    prompt: The same unconfirmed hits with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { text: 'it has not been easy, but it has been worth it: we have been here before', pattern: been, radix: 256, modulus: 13 }
+    mutations:
+    - { find: "for j in 0..m {\n                    c += 1;", replace: "for j in 0..0 {\n                    c += 1;" }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [rabin-karp-matches-naive, rabin-karp-hits-replay]
+interaction: Choose the input and how long the text and the pattern are, and the radix R; every window's hash rolls one position at a time, and a window whose hash equals the pattern's is compared character by character, counting the hash updates, the hits and the spurious ones.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: rabin-karp-request, statement: 'text has at most 2048 characters, pattern 1 to 64, radix is an integer from 2 to 1024 and modulus an integer from 2 to 1000003, the package''s declared limits.' }
+  oracle: rabin-karp-reference
+  properties:
+  - rabin-karp-matches-naive
+  - rabin-karp-hashes-are-horner
+  - rabin-karp-hits-replay
+  - rabin-karp-updates-are-n-plus-m
+  trace:
+    path: hits
+    adapter: rabin-karp-hits
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for its own model over code points, that the hash with a reduction at every step is the window's value reduced once and that the hits confirmed character by character are exactly the matches of a naive scan, and states each reference case to Lean, rolled hashes included; nothing proves that algorithm.rhai computes that model, that rolling is correct in general, or its counts.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.RabinKarp
+      title: Rabin–Karp, the reference cases stated to Lean
+      statement: 'rkMatches {radix} {modulus} (codes "{text}") (codes "{pattern}") = {matches} ∧ (rkHits {radix} {modulus} (codes "{text}") (codes "{pattern}")).length = {hash_hits} ∧ rollHashes {radix} {modulus} (codes "{text}") (codes "{pattern}").length = windowHashes {radix} {modulus} (codes "{text}") (codes "{pattern}").length'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'ht = (ht * r + t[s + m - 1].to_int()) % q;', replace: 'ht = (ht * r + t[s + m - 1].to_int() + 1) % q;' }
+    editViolates: rabin-karp-hashes-are-horner
+    editLabel: the window hashes
+    stepWord: Hit
+    lieViolates: [rabin-karp-matches-naive, rabin-karp-hits-replay]
 algorithm:
   paradigm: search
 bounds:

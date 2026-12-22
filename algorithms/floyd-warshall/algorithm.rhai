@@ -31,6 +31,10 @@ fn meta() {
                 help: "directed edges [from, to, weight], |weight| ≤ 1,000,000",
             },
         },
+        examples: #{
+            // the edges run one way, so no path leads back and those distances are null
+            unreachable: #{ vertices: 3, edges: [[0, 1, 4], [1, 2, -1]] },
+        },
     }
 }
 

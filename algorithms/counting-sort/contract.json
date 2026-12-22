@@ -1,0 +1,294 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "counting-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "counting-sort-keys-in-range",
+          "statement": "range is an integer from 1 to 1024 and keys a list of at most 4096 integers, each from 0 to range − 1, the package's declared limits."
+        }
+      ],
+      "oracle": "counting-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "counting-sort-counts-tally",
+        "counting-sort-starts-prefix-sums",
+        "counting-sort-placements-stable",
+        "counting-sort-work-closed-form"
+      ],
+      "trace": {
+        "path": "placed",
+        "adapter": "counting-sort-placements"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of key-indexed counting, one run per key value as long as that value's count, is ascending, keeps every key value's count and is a permutation of any input whose keys lie below the range, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its start positions, its placements (stability) or its write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.CountingSort",
+          "title": "Key-indexed counting, the reference cases stated to Lean",
+          "statement": "csort {range} {keys} = {sorted}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "aux[to] = k;",
+          "replace": "aux[to] = k + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Placement",
+        "lieViolates": [
+          "sorted-is-permutation",
+          "counting-sort-placements-stable"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read the counters on any input of n keys: no comparison, n Auxiliary writes for the distribution and n Array writes for the copy back, 512 of each at 512 keys.",
+        "Explain how the counts, turned into start positions, send every key straight to its own slot of the auxiliary row.",
+        "Explain why the drawn cost does not change with the order of the keys, and where the key range R enters: in the count table, which the plate neither draws nor counts."
+      ],
+      "misconceptions": [
+        "Counting sort compares keys to find their places; the comparison counter stays at zero on every input, because a key's value is its address."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-counts",
+          "prompt": "Before you run it, write down the count table and the start positions of the fourteen keys below; then run it and read every placement row against your start positions.",
+          "input": {
+            "range": 6,
+            "keys": [
+              3,
+              0,
+              4,
+              1,
+              5,
+              2,
+              0,
+              5,
+              3,
+              2,
+              4,
+              1,
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the distribution so each key is written to its slot changed by one, then run it and read which properties the independent oracle names.",
+          "input": {
+            "range": 6,
+            "keys": [
+              3,
+              0,
+              4,
+              1,
+              5,
+              2,
+              0,
+              5,
+              3,
+              2,
+              4,
+              1,
+              3,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "aux[to] = k;",
+              "replace": "aux[to] = k + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation",
+            "agrees-with-reference-sort",
+            "counting-sort-placements-stable"
+          ]
+        },
+        {
+          "id": "distribute-from-the-back",
+          "prompt": "Distribute the keys from the last one to the first, still sending each to the next free slot of its key. The result is still sorted; run it and read which property the oracle refuses, and why integers alone would never show it.",
+          "input": {
+            "range": 3,
+            "keys": [
+              2,
+              1,
+              2,
+              0,
+              1,
+              2,
+              0,
+              1,
+              2
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let k = a[i];",
+              "replace": "let k = a[n - 1 - i];"
+            },
+            {
+              "find": "placed.push(#{ from: i,",
+              "replace": "placed.push(#{ from: n - 1 - i,"
+            }
+          ],
+          "violates": [
+            "counting-sort-placements-stable"
+          ]
+        },
+        {
+          "id": "count-the-table",
+          "prompt": "Report the count table's updates as auxiliary writes too, as if every key value cost a write. Run it and read which closed form the oracle holds the counters to.",
+          "input": {
+            "range": 6,
+            "keys": [
+              3,
+              0,
+              4,
+              1,
+              5,
+              2,
+              0,
+              5,
+              3,
+              2,
+              4,
+              1,
+              3,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "aux_writes: n,",
+              "replace": "aux_writes: n + r,"
+            }
+          ],
+          "violates": [
+            "counting-sort-work-closed-form"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken distribution with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "range": 6,
+            "keys": [
+              3,
+              0,
+              4,
+              1,
+              5,
+              2,
+              0,
+              5,
+              3,
+              2,
+              4,
+              1,
+              3,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "aux[to] = k;",
+              "replace": "aux[to] = k + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation",
+            "agrees-with-reference-sort",
+            "counting-sort-placements-stable"
+          ]
+        }
+      ]
+    },
+    "complexity": "n + R operations for keys in 0..R−1"
+  },
+  "declarations_digest": "sha256:49da160da37dd1ff8e4d98e010d810e99387687e59620584b364f42bcf41d449",
+  "sources": {
+    "entry": "sha256:78e701a147fdf096f4313b06096d6e138d1143251ce40136ba0223cda556df9d",
+    "rhai": "sha256:9251366deabd35d02c24653e0ab7aab086bc514d4712901574e4f9763829638f",
+    "cases": "sha256:a60af2b74ac3e4cdc9137a18b6a4a8a6911c4c7d7709ef449ea5b2ab230ddb80",
+    "readme": "sha256:78e701a147fdf096f4313b06096d6e138d1143251ce40136ba0223cda556df9d",
+    "lean": "sha256:b9c635f753bc5eaf8390075b28f419ff3bebc821aa09285bc11b83b91f46a74b"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:d79a90cffa11f7e1d0a70b48b188957176f1dceb4ca43dfe4552617ae04d244b"
+    }
+  },
+  "registry": {
+    "validators": [
+      "counting-sort-keys-in-range"
+    ],
+    "oracle": "counting-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "counting-sort-counts-tally",
+      "counting-sort-starts-prefix-sums",
+      "counting-sort-placements-stable",
+      "counting-sort-work-closed-form"
+    ],
+    "adapter": "counting-sort-placements"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/counting-sort/algorithm.lean",
+      "digest": "sha256:b9c635f753bc5eaf8390075b28f419ff3bebc821aa09285bc11b83b91f46a74b",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:49da160da37dd1ff8e4d98e010d810e99387687e59620584b364f42bcf41d449"
+    }
+  ],
+  "digest": "sha256:0f4dd5908efc20c7b4c01988f609a2e4a8a892f3a3f403926c2bd019b7ce183e"
+}

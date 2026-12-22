@@ -1,0 +1,232 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "odd-even-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "odd-even-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "odd-even-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "odd-even-exchanges-are-inversions",
+        "odd-even-writes-are-two-per-exchange",
+        "odd-even-comparisons-per-round-pair",
+        "odd-even-rounds-replay",
+        "odd-even-last-exchange-within-n",
+        "odd-even-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "odd-even-rounds"
+      },
+      "formal": {
+        "relation_to_rhai": "none",
+        "scope": "algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (OddEvenSort.oddEvenSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[i + 1] = t;",
+          "replace": "a[i + 1] = a[i];"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Round",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Count the Rounds readout: every exchange falls within the first n rounds, and the run stops after at most 2⌈n/2⌉ + 2.",
+        "Read the Array writes as twice the inversions, as in bubble sort.",
+        "See Already sorted end after two rounds and n − 1 comparisons."
+      ],
+      "misconceptions": [
+        "Parallel rounds make the total work smaller; on one processor it stays quadratic, and only the rounds are few."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-rounds",
+          "prompt": "Before you run it on eight keys in reverse order, predict the comparisons of an odd and an even round together and the total exchanges. Then run it and read every round of the trace.",
+          "input": {
+            "keys": [
+              8,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[i + 1] = t;",
+              "replace": "a[i + 1] = a[i];"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "even-round-first",
+          "prompt": "Make every pair of rounds start with the even pairs. The output is still sorted; run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "for start in [1, 0] {",
+              "replace": "for start in [0, 1] {"
+            }
+          ],
+          "violates": [
+            "odd-even-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken variant with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[i + 1] = t;",
+              "replace": "a[i + 1] = a[i];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n best, n² average and worst; extra space 1"
+  },
+  "declarations_digest": "sha256:615d36d88e08b12bca21f062c363f0ca60a37eefecebb8679c2e778505a7ce27",
+  "sources": {
+    "entry": "sha256:ffffda051c2adbb5e9c52c67d8e45eb3ab787c14ec33f392b80c9e5d86a704f9",
+    "rhai": "sha256:197ee318de748e2d227749092051dbe721f07577461387f5076ef5b8e7d2f9d5",
+    "cases": "sha256:5c11d4eba7bbad56f5c3b6b0f2d7a7b2fab858171b2f585021c3f21e8a188038",
+    "readme": "sha256:ffffda051c2adbb5e9c52c67d8e45eb3ab787c14ec33f392b80c9e5d86a704f9",
+    "lean": null
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:cf0289705d77bee66192c4f93b076be6f71836cf9ddf8b459307863d6e10e198"
+    }
+  },
+  "registry": {
+    "validators": [
+      "odd-even-keys-are-integers-256"
+    ],
+    "oracle": "odd-even-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "odd-even-exchanges-are-inversions",
+      "odd-even-writes-are-two-per-exchange",
+      "odd-even-comparisons-per-round-pair",
+      "odd-even-rounds-replay",
+      "odd-even-last-exchange-within-n",
+      "odd-even-rows-consistent"
+    ],
+    "adapter": "odd-even-rounds"
+  },
+  "evidence": {
+    "lean": null,
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 1,
+      "name": "none",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "none",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:615d36d88e08b12bca21f062c363f0ca60a37eefecebb8679c2e778505a7ce27"
+    }
+  ],
+  "digest": "sha256:5b48b921577a7bcb3789951bb93daa97c4bc4a93165bc4943621c1dda26e9423"
+}

@@ -1,0 +1,73 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "huffman-coding"
+title = "Huffman coding"
+status = "live"
+engine = "tree"
+taxonomy = "strings/compression"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field message (string) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.huffman-coding"
+tool = "algoglyph_huffman-coding"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/huffman-coding/algorithm.rhai"
+digest = "sha256:094c1df9fd79a269fd6bf2f21b288e8df4fc3eebe8cf049f9542275d60a8108b"
+contract_digest = "sha256:19c9f0078bb0a1ecbae037b253c45fd8be76fe64c2557f3a3ca130e384f24531"
+check = true
+
+[[capability.params]]
+default = "feedbackhelm"
+help = "a text over the symbols to encode and decode, at most 1,000 characters; empty for one symbol"
+label = "Message"
+path = "message"
+type = "string"
+
+[[capability.params]]
+default = "abcdefghijklmn"
+help = "the alphabet, 1 to 64 different characters, one per weight"
+label = "Symbols"
+path = "symbols"
+type = "string"
+
+[[capability.params]]
+default = [125, 200, 71, 111, 91, 1000, 250, 100, 500, 83, 77, 333, 167, 143]
+help = "how often each symbol occurs, in the order of symbols, each an integer from 1 to 10,000,000,000,000"
+label = "Weights"
+max_items = 64
+path = "weights"
+type = "json"
+
+[[capability.views]]
+keys = ["bits", "comparisons", "decoded", "encoded_length", "longest_code", "message_bits", "total_weight"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["code", "length", "symbol", "weight"]
+key = "codes"
+kind = "table"
+
+[[capability.views]]
+columns = ["left", "right", "weight"]
+key = "merges"
+kind = "table"

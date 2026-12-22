@@ -1,0 +1,237 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "pair-insertion-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "pair-insertion-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "pair-insertion-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "pair-insertion-pairs-are-half",
+        "pair-insertion-comparisons-predicted",
+        "pair-insertion-writes-predicted",
+        "pair-insertion-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "pair-insertion-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of pair insertion sort returns an ascending permutation of its input with the same count of every key, and states each reference case to Lean as the model's output; nothing proves that algorithm.rhai computes that model, nor its pair, comparison and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "PairInsertionSort",
+          "title": "Pair insertion sort, the reference cases stated to Lean",
+          "statement": "pairInsertionSort {keys} = {sorted}",
+          "proof": "by apply pairInsertionSort_eq_of <;> decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[k + 1] = small;",
+          "replace": "a[k + 1] = small + 1;"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Insertion",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Watch the larger key of each pair shift the run two places at once, then the smaller one continue one place at a time.",
+        "Count 3⌊(n − 1)/2⌋ comparisons, one more for even n, and 2⌊(n − 1)/2⌋ array writes on Already sorted: each pair is ordered, then both keys are written back.",
+        "Compare the writes with insertion sort on the same keys in the lab."
+      ],
+      "misconceptions": [
+        "Pair insertion is stable like straight insertion; an equal pair comes out reversed."
+      ],
+      "exercises": [
+        {
+          "id": "count-the-sorted-case",
+          "prompt": "Before you run it, predict the pairs, comparisons and writes on eight keys that are already in order; then run it and read every row of the trace.",
+          "input": {
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the drop of the smaller key so it is written back changed, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[k + 1] = small;",
+              "replace": "a[k + 1] = small + 1;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "larger-key-passes-equal-keys",
+          "prompt": "Let the larger key of each pair move past equal keys too. The output is still sorted; run it and read which counts the independent oracle refuses.",
+          "input": {
+            "keys": [
+              3,
+              1,
+              3,
+              2,
+              1,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if !(big < a[k]) {",
+              "replace": "if !(big <= a[k]) {"
+            }
+          ],
+          "violates": [
+            "pair-insertion-comparisons-predicted",
+            "pair-insertion-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken drop with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[k + 1] = small;",
+              "replace": "a[k + 1] = small + 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n best, n² average and worst; extra space 1"
+  },
+  "declarations_digest": "sha256:695d3cf705643cdd0a29678003559681e9a611fbd94d140763c67ec515cc2a0b",
+  "sources": {
+    "entry": "sha256:d911593524aadc2b7be59dd75a611c78afbfea79b47222d433f9b2e7b081c74e",
+    "rhai": "sha256:f24535a3e65ba3121f76d07a27e7b09817175681b1c11d7e08c399f05ab5825e",
+    "cases": "sha256:870811cd7ce54a50acbe0a83c4043b5aa9cc225ef287502a0a13714aa200234a",
+    "readme": "sha256:d911593524aadc2b7be59dd75a611c78afbfea79b47222d433f9b2e7b081c74e",
+    "lean": "sha256:dc487ce4b3ac427b4ddd32ad0afd192be41f717cad24763bea5574b417a794c2"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:bc046d1917e7197c85626aa772a6640f81115731668650c4c6ed1f033e4451c7"
+    }
+  },
+  "registry": {
+    "validators": [
+      "pair-insertion-keys-are-integers-256"
+    ],
+    "oracle": "pair-insertion-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "pair-insertion-pairs-are-half",
+      "pair-insertion-comparisons-predicted",
+      "pair-insertion-writes-predicted",
+      "pair-insertion-rows-consistent"
+    ],
+    "adapter": "pair-insertion-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/pair-insertion-sort/algorithm.lean",
+      "digest": "sha256:dc487ce4b3ac427b4ddd32ad0afd192be41f717cad24763bea5574b417a794c2",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 12 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:695d3cf705643cdd0a29678003559681e9a611fbd94d140763c67ec515cc2a0b"
+    }
+  ],
+  "digest": "sha256:7eda20614e744507399c096dae26ee816e8be85912bd05b98232004b675185a7"
+}

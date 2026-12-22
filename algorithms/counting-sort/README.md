@@ -24,6 +24,72 @@ pedagogy:
   - 'Explain why the drawn cost does not change with the order of the keys, and where the key range R enters: in the count table, which the plate neither draws nor counts.'
   misconceptions:
   - 'Counting sort compares keys to find their places; the comparison counter stays at zero on every input, because a key''s value is its address.'
+  exercises:
+  - id: predict-the-counts
+    prompt: Before you run it, write down the count table and the start positions of the fourteen keys below; then run it and read every placement row against your start positions.
+    input: { range: 6, keys: [3, 0, 4, 1, 5, 2, 0, 5, 3, 2, 4, 1, 3, 3] }
+  - id: lose-the-key
+    prompt: Break the distribution so each key is written to its slot changed by one, then run it and read which properties the independent oracle names.
+    input: { range: 6, keys: [3, 0, 4, 1, 5, 2, 0, 5, 3, 2, 4, 1, 3, 3] }
+    mutations:
+    - { find: 'aux[to] = k;', replace: 'aux[to] = k + 1;' }
+    violates: [sorted-is-permutation, agrees-with-reference-sort, counting-sort-placements-stable]
+  - id: distribute-from-the-back
+    prompt: Distribute the keys from the last one to the first, still sending each to the next free slot of its key. The result is still sorted; run it and read which property the oracle refuses, and why integers alone would never show it.
+    input: { range: 3, keys: [2, 1, 2, 0, 1, 2, 0, 1, 2] }
+    mutations:
+    - { find: 'let k = a[i];', replace: 'let k = a[n - 1 - i];' }
+    - { find: 'placed.push(#{ from: i,', replace: 'placed.push(#{ from: n - 1 - i,' }
+    violates: [counting-sort-placements-stable]
+  - id: count-the-table
+    prompt: Report the count table's updates as auxiliary writes too, as if every key value cost a write. Run it and read which closed form the oracle holds the counters to.
+    input: { range: 6, keys: [3, 0, 4, 1, 5, 2, 0, 5, 3, 2, 4, 1, 3, 3] }
+    mutations:
+    - { find: 'aux_writes: n,', replace: 'aux_writes: n + r,' }
+    violates: [counting-sort-work-closed-form]
+  - id: check-lies
+    prompt: The same broken distribution with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { range: 6, keys: [3, 0, 4, 1, 5, 2, 0, 5, 3, 2, 4, 1, 3, 3] }
+    mutations:
+    - { find: 'aux[to] = k;', replace: 'aux[to] = k + 1;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation, agrees-with-reference-sort, counting-sort-placements-stable]
+interaction: Choose the input shape and how many keys; the bars show each key sent straight to the next free slot of its own value in the auxiliary row, then the row copied back, with the array writes and auxiliary writes counted live and the comparison counter at zero.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: counting-sort-keys-in-range, statement: 'range is an integer from 1 to 1024 and keys a list of at most 4096 integers, each from 0 to range − 1, the package''s declared limits.' }
+  oracle: counting-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - counting-sort-counts-tally
+  - counting-sort-starts-prefix-sums
+  - counting-sort-placements-stable
+  - counting-sort-work-closed-form
+  trace:
+    path: placed
+    adapter: counting-sort-placements
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of key-indexed counting, one run per key value as long as that value's count, is ascending, keeps every key value's count and is a permutation of any input whose keys lie below the range, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its start positions, its placements (stability) or its write counts.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.CountingSort
+      title: Key-indexed counting, the reference cases stated to Lean
+      statement: csort {range} {keys} = {sorted}
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'aux[to] = k;', replace: 'aux[to] = k + 1;' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Placement
+    lieViolates: [sorted-is-permutation, counting-sort-placements-stable]
 algorithm:
   properties:
     in_place: false

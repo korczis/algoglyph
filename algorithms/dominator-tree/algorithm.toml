@@ -1,0 +1,96 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "dominator-tree"
+title = "Dominator tree (Lengauer–Tarjan)"
+status = "live"
+engine = "custom"
+taxonomy = "graphs/digraphs"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = false
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.dominator-tree"
+tool = "algoglyph_dominator-tree"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/dominator-tree/algorithm.rhai"
+digest = "sha256:bfb635052b40e1da39e57d776f9cb56ad3716691bd61b852702df634ddffe662"
+contract_digest = "sha256:bfe97ba852bd556d97ac239ff06b01f97b0d83a6c98756777d3109b48c8ac504"
+check = true
+
+[[capability.params]]
+default = [[0, 1], [0, 2], [0, 3], [1, 4], [2, 1], [2, 4], [2, 5], [3, 6], [3, 7], [4, 12], [5, 8], [6, 9], [7, 9], [7, 10], [8, 5], [8, 11], [9, 11], [10, 9], [11, 0], [11, 9], [12, 8]]
+help = "directed edges [from, to]"
+label = "Edges"
+max_items = 1000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "the vertex every path starts from"
+label = "Root"
+max = 199
+min = 0
+path = "root"
+type = "integer"
+
+[[capability.params]]
+default = 13
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 200
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["edges", "edges_examined", "reachable", "root", "vertices"]
+kind = "readouts"
+
+[[capability.views]]
+key = "depth"
+kind = "chart"
+
+[[capability.views]]
+columns = ["event", "number", "parent", "vertex", "semi", "idom"]
+key = "events"
+kind = "table"
+
+[[capability.views]]
+key = "idom"
+kind = "chart"
+
+[[capability.views]]
+key = "number"
+kind = "chart"
+
+[[capability.views]]
+key = "order"
+kind = "chart"
+
+[[capability.views]]
+key = "parent"
+kind = "chart"
+
+[[capability.views]]
+key = "semi"
+kind = "chart"

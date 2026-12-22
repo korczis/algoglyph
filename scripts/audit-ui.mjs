@@ -28,6 +28,10 @@
 //     (the old outcome and guess cleared), runs again without a guess, resets the run, restores
 //     the default scenario, and its shared link, opened again, restores the scenario and the same
 //     outcome; axe passes in the guess and the outcome states
+//   - a browse page (scripts/lib/audit-browse.mjs): on the derived shelf, the header's stats say the
+//     catalogue's counts, one lab spans the row, every card's complexity badges keep its words, a
+//     card runs under the pointer and on Run, Run all opens the running view, no sidebar title is
+//     cut and the colour scheme follows the theme; axe and overflow on both views
 //   - Home and Collection (scripts/lib/audit-home.mjs): Home is the sidebar's first link and current
 //     at #/; Collection opens #/collection, every entry without the hero, and is then current
 //   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the wing
@@ -36,6 +40,9 @@
 //     pointer, Space or Run, moves between cards by arrows, opens a wing's full view whose address
 //     survives a reload and which Escape closes, and mounts paused under reduced motion; the
 //     demo's answer is the fixture's text, the demo button opens its plate
+//   - the landing's journeys (scripts/lib/audit-journeys.mjs): every "Where to start" card, read from
+//     the page, leads by keyboard or press to a place with a heading and a next step, and its plain
+//     link leads past the landing; planted broken journeys are refused
 //   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
 //     intents planned, run and exported, every shown node, binding and value equal to the export
 //     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
@@ -60,6 +67,11 @@
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
+//   - update (scripts/lib/audit-update.mjs, issue #108): build A, then build B on the same server;
+//     one reload of a reader's tab puts B's worker in control of every tab, its MCP route answering
+//     with B's revision and card from B's cache, the tab reloading itself once and tools/list
+//     answering 200 (a planted B that ignores the page must stay
+//     waiting); a lost lazy chunk reloads a page once and never in a loop
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.
 //
@@ -87,6 +99,7 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
+import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
@@ -95,12 +108,14 @@ import { auditSources } from './lib/audit-sources.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
+import { auditJourneys, journeysControl } from './lib/audit-journeys.mjs';
 import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineControl } from './lib/audit-doctrine.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
 import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
+import { auditUpdate } from './lib/audit-update.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
@@ -116,10 +131,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,browse,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -548,6 +563,12 @@ try {
       }
 
       lap(label, 'facets');
+      // a node's page as a reader meets it: header stats, lab, cards running on hover and on Run,
+      // the running view, the sidebar's titles and colour scheme (scripts/lib/audit-browse.mjs)
+      if (section('browse') && first) {
+        await auditBrowse({ page, context, base, label, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
+      }
+
       // the facets (catalogue/facets.yaml): each linked from the sidebar and shown on the landing
       // page, and its page at #/<id> shows exactly its live entries, audited for overflow and axe
       for (const f of (alone('facets', label) ? model.facets : [])) {
@@ -1689,6 +1710,11 @@ try {
         if (srv.listening) srv.close();
       }
       lap(label, 'live');
+      // update (issue #108): a returning reader's reload of a new build is answered by the new
+      // build's worker; once per run, its own contexts and server (scripts/lib/audit-update.mjs)
+      if (section('update') && first && theme === 'dark' && !desktop) {
+        await auditUpdate({ browser, serve: serveDist, dist: DIST, label, page, fail, log, width: w, height: h, theme });
+      }
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {
         await guarded(`${label} live`, () => auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop }));
@@ -1712,6 +1738,11 @@ try {
         await guarded(`${label} landing`, () => auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model }));
       }
       lap(label, 'doctrine');
+      // every "Where to start" card leads somewhere that leads on (scripts/lib/audit-journeys.mjs, I018)
+      if (section('journeys') && first) {
+        if (theme === 'dark' && desktop) await journeysControl(context, fail);
+        await auditJourneys({ context, base, label, page, fail, log, width: w });
+      }
       // the doctrine section (rule project.doctrine-gate): every route the site's links reach, judged
       // for motion, 3D, target size, labels, dead links and axe; a planted page proves it refuses
       if (section('doctrine')) {

@@ -30,8 +30,8 @@ const unb64url = (code) => {
 };
 
 /**
- * A port's type. A result's scalar leaf is described as its type or null (one sample cannot prove a
- * field is never absent), so a nullable leaf types as its non-null type and fits that input.
+ * A port's type. A result's leaf is described as its type or null where an example holds null there, so a
+ * nullable leaf types as its non-null type and fits that input.
  */
 const portType = (p) => (Array.isArray(p?.type) ? p.type.filter((t) => t !== 'null').join('|') || 'null' : p?.type ?? 'any');
 
