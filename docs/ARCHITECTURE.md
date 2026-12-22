@@ -1098,12 +1098,30 @@ the page's thread never computes; Cancel ends the workers. Results are kept by f
 reopened as cached; a document never carries a result. An imported gist runs nothing until its
 reader trusts it, and a runbook's approval lives only in the tab.
 
+**A lock of another lab build** (ADR 0036). An exported document's lock names the lab it was
+written against (`lock.lab`). When that is not this build's lab, the document runs and a notice
+gives both digests; a lock with no `lab`, or with this build's, shows none. "Update lock", in the
+notice or the toolbar, accepts this build's contracts and lab and is kept in the draft like any
+other edit. A cell pinned to a contract this build does not have stays blocked until then.
+
+**What the browser keeps** (ADR 0036, `src/livebook/store.ts`). Stored results take at most 50 MB
+(`RESULTS_LIMIT`, measured as the bytes of their JSON). A write that passes it removes the least
+recently used results first; reading a result counts as a use, and one bigger than the bound is
+not stored. A draft is never removed: eviction opens only the `results` store. Each result's size
+and last use are kept beside it under `use:<fingerprint>`, so the database stays at version 1 and
+a tab of an older build still opens it; a result an older build stored is measured on the next
+write and goes first, unless it was read since. A store that fails or is full stops no run. When
+it refuses a draft, the stored results give way and the draft is written again; if it is still
+refused, the page says so and asks the reader to export it.
+
 The demonstration is `livebooks/pathfinding-laboratory.livemd` (Dijkstra against A*, checked by
 the breadth-first-search package, with two branches) and its runbook
 `livebooks/pathfinding-verification.livemd`. `test/livebook.test.ts` runs both on the real lab
 module in Node; the browser gate's `book` section (`--only book`) runs them in Chromium: evaluate,
 stale and re-evaluate, reload from IndexedDB, re-evaluate offline, the keyboard, the runbook's
-approval, a Smart Cell, and a gist that is refused on a wrong digest and previewed until trusted.
+approval, a Smart Cell, a gist that is refused on a wrong digest and previewed until trusted, the
+lock notice, and the store's bound, its drafts and its refusals (`scripts/lib/audit-book.mjs`;
+`test/livebook-store.test.ts` tests the same policy in Node).
 A cold reload works offline as well: see [Offline](#offline).
 
 ## Offline
