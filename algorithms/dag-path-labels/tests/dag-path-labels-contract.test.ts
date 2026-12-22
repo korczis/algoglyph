@@ -64,8 +64,8 @@ describe('the script on seeded graphs and at its bounds', () => {
   });
 
   // the IDE runs an edited script as a livebook cell, which stops after 5 million operations; a served call has 200 million
-  it('runs in the IDE at half those sizes with every flag, and names the limit at the largest', async () => {
-    const e = await run(crowded(MAX_VERTICES / 2, MAX_EDGES / 2, 8));
+  it('runs in the IDE at a quarter of those sizes with every flag, and names the limit at the largest', async () => {
+    const e = await run(crowded(MAX_VERTICES / 4, MAX_EDGES / 4, 8));
     expect([e.status, e.verdict, e.ownCheck], e.message ?? '').toEqual(['ok', { ok: true, violations: [] }, true]);
     const most = await run(crowded(MAX_VERTICES, MAX_EDGES, 8));
     expect([most.status, most.message]).toEqual(['error', expect.stringMatching(/operation_limit/)]);

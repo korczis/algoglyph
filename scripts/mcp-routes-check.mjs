@@ -76,6 +76,9 @@ if (!base) {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     createReadStream(file).pipe(res);
   });
+  // the native runs below hold this process longer than Node's 5 s idle limit, and the next fetch
+  // would reuse a connection the server had closed (ECONNRESET)
+  server.keepAliveTimeout = 0;
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}/`;
 }
