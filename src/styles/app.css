@@ -369,6 +369,19 @@
 .ag-json .cm-activeLine, .ag-json .cm-activeLineGutter { background: color-mix(in oklab, var(--sh-border) 45%, transparent); }
 .ag-json .cm-cursor { border-left-color: var(--sh-fg); }
 .ag-json .cm-foldPlaceholder { background: var(--sh-bar); border-color: var(--sh-border); color: var(--sh-fg); }
+/* what a tool's input schema refuses, and what it offers (src/ui/schema-editor.ts) */
+.ag-json .ag-json-refused { text-decoration: underline wavy var(--color-red-600); text-underline-offset: 3px; background: color-mix(in oklab, var(--color-red-500) 14%, transparent); }
+.ag-json .cm-tooltip { background: var(--sh-bg); color: var(--sh-fg); border: 1px solid var(--sh-border); max-width: calc(100vw - 2rem); }
+.ag-json .cm-tooltip.cm-tooltip-autocomplete > ul { max-width: calc(100vw - 2rem); font-family: var(--font-mono); }
+.ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.5rem; }
+.ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--color-primary-700); color: var(--color-white); }
+.ag-json .cm-completionLabel { flex-shrink: 0; }
+.ag-json .cm-completionDetail { margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-style: normal; font-size: 0.75rem; }
+@media (max-width: 40rem) {
+  .ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li { min-height: 2.75rem; }
+  /* beside the list there is no room: a field's description would cover the choices a finger wants */
+  .ag-json .cm-completionInfo { display: none; }
+}
 .ag-json .cm-selectionBackground, .ag-json .cm-focused .cm-selectionBackground { background: color-mix(in oklab, var(--color-primary-400) 35%, transparent) !important; }
 .ag-json-tree { max-height: var(--jv-max, 24rem); background: var(--sh-bg); }
 .ag-json[data-fill] .cm-editor, .ag-json[data-fill] .ag-json-tree { max-height: none; height: 100%; }
