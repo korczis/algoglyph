@@ -125,6 +125,31 @@ Lightning's close-up error is its weak point. The build therefore starts with a 
 (below) with a pass mark set beforehand. If it fails, the result goes back to the owner with the
 candidates: Thunder on the same runtime, then MediaPipe lite on 0.10.35.
 
+### After the trial, 2026-12-22
+
+Lightning missed the pass mark from the side ([the trial](../../../docs/evidence/movenet-arm-trial.md)).
+The owner was asked via AskUserQuestion (session `950977e0-c06a-4222-b5df-0a30d753f1e6`), verbatim:
+
+> Zkouška modelu pro kameru (#71, #72): MoveNet Lightning při pohledu z boku neprošel. 90 % chyb se
+> mělo vejít do 20°, vyšlo 22,9°; směr pohybu určil správně v 83 % případů místo 90 %. Zblízka
+> prošel. Větší sourozenec Thunder na stejných snímcích splnil všechno (12,8° a 100 %), ale stahuje
+> 11,9 MB místo 4,7 MB a na tomto Macu trvá asi 85 ms na snímek. Vzorek je malý: nejvýš 15 lidí. Jak
+> dál?
+>
+> Options: "Thunder, ověřit na nových klipech (Recommended)", "Lightning s vyhlazováním", "Kameru
+> teď nestavět".
+
+Answer, verbatim: "Thunder, ověřit na nových klipech (Recommended)", described as: "Stejný runtime i
+licence. Nejdřív ho zkusím na čerstvých záběrech se stejnou hranicí, teprve potom stavím. Cena:
+větší stažení po stisku tlačítka a jen asi 12 snímků za sekundu, na telefonu možná méně."
+
+So both plates use **Thunder** in Lightning's place, once it passes the same mark on clips the first
+trial did not use. Nothing is built before that.
+
+**Thunder passed on 2026-12-22**, on 21 fresh clips: side 4.0° at the median and 10.5° at the 90th
+percentile, closer 4.2° and 10.3° (same document, second trial). On this Mac it took 90 ms a frame on
+WASM and 11 ms on WebGL. No phone was measured.
+
 ## Alternatives rejected
 
 - **MediaPipe on the current release.** It reports usage to Google and requires the reader's consent.
@@ -176,6 +201,8 @@ candidates: Thunder on the same runtime, then MediaPipe lite on 0.10.35.
 3. A camera that stays on until the reader stops it or leaves.
 4. About 6 MB of third-party binaries served by the site under Apache-2.0.
 5. A trial on real arms before the plates are built, with a pass mark set beforehand.
+   Its protocol and results are in [docs/evidence/movenet-arm-trial.md][trial].
+   Run on 2026-12-22: Lightning missed the mark from the side; Thunder met it on the same frames.
 
 ## Not verified
 
@@ -189,6 +216,7 @@ candidates: Thunder on the same runtime, then MediaPipe lite on 0.10.35.
 - Whether MediaPipe 0.10.35 carries metrics in another form. None showed in its code or in the runs,
   and [a maintainer said in June 2026][mp-6306] that the web package had none.
 
+[trial]: ../../../docs/evidence/movenet-arm-trial.md
 [mn-card]: https://storage.googleapis.com/movenet/MoveNet.SinglePose%20Model%20Card.pdf
 [mn-kaggle]: https://www.kaggle.com/models/google/movenet
 [mn-speed]: https://github.com/tensorflow/tfjs-models/blob/master/pose-detection/src/movenet/README.md
