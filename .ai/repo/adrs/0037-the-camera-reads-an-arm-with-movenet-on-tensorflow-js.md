@@ -176,6 +176,7 @@ candidates: Thunder on the same runtime, then MediaPipe lite on 0.10.35.
 3. A camera that stays on until the reader stops it or leaves.
 4. About 6 MB of third-party binaries served by the site under Apache-2.0.
 5. A trial on real arms before the plates are built, with a pass mark set beforehand.
+   Its protocol and results are in [docs/evidence/movenet-arm-trial.md][trial].
 
 ## Not verified
 
@@ -189,6 +190,7 @@ candidates: Thunder on the same runtime, then MediaPipe lite on 0.10.35.
 - Whether MediaPipe 0.10.35 carries metrics in another form. None showed in its code or in the runs,
   and [a maintainer said in June 2026][mp-6306] that the web package had none.
 
+[trial]: ../../../docs/evidence/movenet-arm-trial.md
 [mn-card]: https://storage.googleapis.com/movenet/MoveNet.SinglePose%20Model%20Card.pdf
 [mn-kaggle]: https://www.kaggle.com/models/google/movenet
 [mn-speed]: https://github.com/tensorflow/tfjs-models/blob/master/pose-detection/src/movenet/README.md
