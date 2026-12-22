@@ -278,3 +278,24 @@ WebGL on one Mac, with the machine's load noted.
 [dci2]: https://commons.wikimedia.org/wiki/File:Deaf_culture_intro.webm
 [cam2]: https://commons.wikimedia.org/wiki/File:%28ASL%29_-_Campylobacter_2011.webm
 [psc2]: https://commons.wikimedia.org/wiki/File:ASL_Video_Series-_Parents_Supporting_Children.webm
+
+### Annotation of the second trial
+
+Done on 2026-12-22, before any model ran on these clips. All marks, first and repeated, are in
+[movenet-arm-trial-2.json](movenet-arm-trial-2.json).
+
+- **Left out: 8 of 210 frames.** `trc` 5 and `kas` 2: elbow or wrist outside the picture or hidden.
+  `mah` 1: hidden joints.
+- **Foreshortened: none** by the 35 % rule.
+- **Left to score: 94 frames of 10 clips from the side, 108 of 11 closer.** With darker skin: 35
+  frames of 4 clips from the side, 68 of 7 closer.
+- **Annotation error.** On the 42 repeated frames the median difference is **1.5°**, the 90th
+  percentile 7.7°, the largest 19.8° (`tog`, whose sleeve hides the elbow). By view: side 2.4°
+  (n = 20), closer 1.4° (n = 22). The median is under 5°, so the trial may decide.
+- **Corrected in the check: 3 frames**, `rel` (its fourth), `gha` (sixth) and `yog` (second). Only
+  `yog` moved by more than a degree, from 152° to 170°: the elbow had been put on a fold of the
+  shoulder. The figures for the annotation error are the same with the marks before the check.
+- The repeat came before the check this time, but in the same sitting as part of the first pass, so
+  it is not fully blind, and it does not show an error made the same way twice.
+- **Most arms in the closer view are nearly closed**: 71 of 108 angles are under 30°. That is how
+  people sign, and it leaves the open elbow to the side view.
