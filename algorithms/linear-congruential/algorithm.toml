@@ -54,7 +54,7 @@ kind = "range"
 min = 1
 max = 2147483647
 step = 1
-value = 65539
+value = 1365
 
 [[flow.params]]
 key = "c"
@@ -63,7 +63,7 @@ kind = "range"
 min = 0
 max = 2147483647
 step = 1
-value = 0
+value = 1
 
 [[flow.params]]
 key = "count"
@@ -81,7 +81,7 @@ kind = "range"
 min = 2
 max = 2147483648
 step = 1
-value = 2147483648
+value = 65536
 
 [[flow.params]]
 key = "seed"
@@ -98,12 +98,12 @@ tool = "algoglyph_linear-congruential"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/linear-congruential/algorithm.rhai"
-digest = "sha256:86ef74d322a7543fdd7d94930e5ddf359d4baad48866028c2e3b701e4d9ddd6d"
-contract_digest = "sha256:feaf340877855757d683ca1e42d08f61dc0498519aea2b5e477fbddb7fa602ea"
+digest = "sha256:f08bb00a57215386cf8d7d0c8ff8afb707d1bf7ef7d42486b131e796fbdf9bca"
+contract_digest = "sha256:64b7d55e2029658a684b20b6f9d056970e13401f8e5ab4c06afe363af4360c44"
 check = true
 
 [[capability.params]]
-default = 65539
+default = 1365
 help = "the multiplier, prime to m"
 label = "A"
 max = 2147483647
@@ -112,7 +112,7 @@ path = "a"
 type = "integer"
 
 [[capability.params]]
-default = 0
+default = 1
 help = "the increment, below m"
 label = "C"
 max = 2147483647
@@ -130,7 +130,7 @@ path = "count"
 type = "integer"
 
 [[capability.params]]
-default = 2147483648
+default = 65536
 help = "the modulus, at most 2^31"
 label = "M"
 max = 2147483648

@@ -16395,10 +16395,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:feaf340877855757d683ca1e42d08f61dc0498519aea2b5e477fbddb7fa602ea",
+        "contract_digest": "sha256:64b7d55e2029658a684b20b6f9d056970e13401f8e5ab4c06afe363af4360c44",
         "origin": {
           "check": true,
-          "digest": "sha256:86ef74d322a7543fdd7d94930e5ddf359d4baad48866028c2e3b701e4d9ddd6d",
+          "digest": "sha256:f08bb00a57215386cf8d7d0c8ff8afb707d1bf7ef7d42486b131e796fbdf9bca",
           "entry": "linear-congruential",
           "kind": "rhai",
           "package": "linear-congruential",
@@ -16406,7 +16406,7 @@
         },
         "params": [
           {
-            "default": 65539,
+            "default": 1365,
             "help": "the multiplier, prime to m",
             "label": "A",
             "max": 2147483647,
@@ -16415,7 +16415,7 @@
             "type": "integer"
           },
           {
-            "default": 0,
+            "default": 1,
             "help": "the increment, below m",
             "label": "C",
             "max": 2147483647,
@@ -16433,7 +16433,7 @@
             "type": "integer"
           },
           {
-            "default": 2147483648,
+            "default": 65536,
             "help": "the modulus, at most 2^31",
             "label": "M",
             "max": 2147483648,
@@ -16559,10 +16559,10 @@
       "examples": [
         {
           "input": {
-            "a": 65539,
-            "c": 0,
+            "a": 1365,
+            "c": 1,
             "count": 4096,
-            "m": 2147483648,
+            "m": 65536,
             "seed": 4242
           },
           "name": "reference"
@@ -16579,13 +16579,13 @@
         },
         {
           "input": {
-            "a": 1365,
-            "c": 1,
+            "a": 65539,
+            "c": 0,
             "count": 4096,
-            "m": 65536,
+            "m": 2147483648,
             "seed": 4242
           },
-          "name": "small"
+          "name": "randu"
         },
         {
           "input": {
