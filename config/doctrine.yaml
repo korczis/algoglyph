@@ -40,22 +40,37 @@ requires:
     pattern: 'dark:bg-gray-800'
     why: the page is built from Flowbite's Tailwind component classes
 
-# One component per pattern: the distinct utility signatures (colour, padding, radius, border) of
-# every <button> and every card in index.html, counted. A signature is a variant; the count may only
-# fall. Lower `max` in the change that unifies two variants into one component class.
+# One component class per role (src/styles/app.css, which says what each role is for): the distinct
+# looks of every button and every card in index.html, counted. A look is the component classes plus
+# any look utility (colour, padding, radius, border, height) written beside them. An element counts
+# by its tag, by carrying a component class, or by looking like one without it (`lookalike`). The
+# ceiling equals the count (the negative control refuses one more), so it may only fall.
 ratchets:
+  # primary, secondary, each also in lg (landing call to action) and sm (inside a card); soft, icon,
+  # segment, pill, link
   - id: button-variants
     file: index.html
     element: button
-    class_prefixes: ['bg-', 'text-xs', 'text-sm', 'text-base', 'px-', 'py-', 'p-', 'rounded', 'border', 'hover:bg']
-    max: 17
+    component: btn-
+    not_component: [btn-group]
+    lookalike:
+      - { element: a, has: [rounded-lg, font-medium] }
+      - { element: a, has: [rounded-s-lg] }
+      - { element: a, has: [rounded-e-lg] }
+    class_prefixes: ['bg-', 'text-xs', 'text-sm', 'text-base', 'px-', 'py-', 'p-', 'sm:p', 'min-h-', 'rounded', 'border', 'hover:bg']
+    max: 11
     why: one button style per role; a new variant is a new component, not a new class list
+  # card, link, flush, planned, inset, well
   - id: card-variants
     file: index.html
-    element: 'div|article|a'
-    must_have: ['rounded-lg', 'shadow']
-    class_prefixes: ['p-', 'sm:p-', 'bg-', 'rounded', 'shadow', 'border']
-    max: 25
+    component: card-
+    lookalike:
+      - { element: 'div|article|a|section|figure|li|header|footer', has: [card] }
+      - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, shadow] }
+      - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, bg-white, shadow-sm] }
+      - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, border, border-gray-200] }
+    class_prefixes: ['card', 'p-', 'px-', 'py-', 'sm:p', 'md:p', 'lg:p', 'xl:p', 'bg-', 'rounded', 'shadow', 'border', 'hover:bg', 'hover:shadow']
+    max: 6
     why: one card style per role; a new variant is a new component, not a new class list
 
 # Known violations being removed by a branch in flight. Printed on every run; remove the entry in
