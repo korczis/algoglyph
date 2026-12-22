@@ -111,7 +111,9 @@ import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
+import { toolName } from './lib/algorithm-tools.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { labTools } from './lib/lab-tools.mjs';
 import { auditInstall } from './lib/audit-install.mjs';
 import { auditJourneys, journeysControl } from './lib/audit-journeys.mjs';
 import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineControl } from './lib/audit-doctrine.mjs';
@@ -357,7 +359,10 @@ if (errors.length) {
 }
 const live = model.entries.filter((e) => e.status === 'live');
 // the ide section's plates: every Rhai package's plate and one per wing (scripts/lib/audit-ide.mjs)
-const IDE_DERIVED = ideSample(live, JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities);
+const CAPABILITIES = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities;
+const IDE_DERIVED = ideSample(live, CAPABILITIES);
+// the MCP tool of each comparison lab one runs (ADR 0038), which the lab's page links
+const labToolOf = new Map([...labTools(model.labs, CAPABILITIES).tools].flatMap(([lab, ids]) => ids.map((id) => [lab, toolName(id)])));
 const IDE_ONLY = opt('--ide-sample', '').split(',').filter(Boolean);
 for (const id of IDE_ONLY) {
   if (!IDE_DERIVED.includes(id)) { console.error(`audit-ui: --ide-sample ${id}: not in the derived sample ${IDE_DERIVED.join(',')}`); process.exit(2); }
@@ -1121,6 +1126,20 @@ try {
         await readout(p, where, url);
         await overflow(p, where);
         if (i === 0) await axe(p, where);
+        // the lab says how to call it: its tool, through the bar the plates use, or that it has none
+        const bar = await p.locator('[data-code-docs] [data-code-docs-link]:visible').evaluateAll((els) => els.map((x) => ({ kind: x.dataset.codeDocsLink, href: x.getAttribute('href'), title: x.title })));
+        const tool = labToolOf.get(l.id);
+        const want = tool ? { kind: 'mcp', href: `#/mcp?tool=${tool}` } : { kind: 'mcp-none', href: null };
+        if (bar.length !== 1 || bar[0].kind !== want.kind || bar[0].href !== want.href) fail(where, `the bar is ${JSON.stringify(bar)}, not ${JSON.stringify(want)}`);
+        else if (!tool && !bar[0].title.startsWith('TypeScript only: ')) fail(where, `the lab gives no reason: ${bar[0].title}`);
+        else if (tool) {
+          await p.click('[data-code-docs] [data-code-docs-link="mcp"]');
+          // no worker answers in this context, so the tool's choice is judged by the ide section
+          const opened = await p.waitForFunction((h) => location.hash === h && document.querySelector('[data-mcp-tool]'), want.href, { timeout: READOUT_MS }).then(() => true, () => false);
+          if (!opened) fail(where, `its MCP link did not open ${tool}`);
+          await p.goto(url, { waitUntil: 'load' });
+          await readout(p, where, url);
+        }
         if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `lab-${theme}-${l.id}.png`), fullPage: false });
       }
 

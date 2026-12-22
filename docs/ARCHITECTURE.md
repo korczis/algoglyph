@@ -173,6 +173,17 @@ A lab gives each kernel the same input and the same operation budget per frame, 
 when they finish, and measures each one's work for n = 16 … 512, one size per frame, fitting the
 growth exponent by least squares on a log–log scale.
 
+Some labs can also be called (ADR 0038), as `algoglyph.lab.sorting` (the Sorting lab: up to 512 keys,
+any of its entries) and `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
+cells, a start and a goal). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
+already compiles, or the entries' own Rhai packages, and answers one envelope: a run per entry with
+its status, work and measures, and the ranking by work. A run whose kernel counts otherwise than the
+plate's says so (`counts_as_plate`, `differs`). `scripts/labs.mjs` derives which kernel stands for
+which entry (`crates/algoglyph-runtime/data/labs.json`) from the catalogue and
+`config/callable-labs.yaml`. Every other lab has an entry that exists only in TypeScript, listed in
+`config/lab-mcp-reasons.txt` and checked by `scripts/capability-matrix.mjs`. A lab's page links its
+tool, or says it has none and why, in the bar the plates use (`labBar` in `src/ide/links.ts`).
+
 ### Charts beside the plate
 
 Every chart a plate or lab publishes sits where the reader puts it (`src/core/layout.ts`):

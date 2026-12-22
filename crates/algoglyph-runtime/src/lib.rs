@@ -31,6 +31,7 @@ pub mod contract;
 pub mod dsp;
 #[cfg(feature = "hosts")]
 pub mod http;
+pub mod labs;
 pub mod maze;
 pub mod mcp;
 pub mod one_euro;
@@ -184,6 +185,7 @@ impl Registry {
         r.register(Box::new(maze::Generate));
         dsp::register(&mut r);
         sources::register(&mut r);
+        labs::register(&mut r);
         r
     }
 

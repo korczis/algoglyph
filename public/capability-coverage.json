@@ -26,7 +26,7 @@
   },
   "mcp": {
    "state": "VERIFIED",
-   "holds": "the capability is in the registry with an example the MCP proof runs"
+   "holds": "the capability is in the registry with an example the MCP proof runs, or a capability of the registry runs the lab (cell.origin.lab); a lab without one has its reason in config/lab-mcp-reasons.txt"
   },
   "api": {
    "state": "DECLARED",
@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 180,
+     "n": 182,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 118,
+     "n": 120,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -1016,12 +1016,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 6,
      "d": 1,
      "evidence": [
+      "test/lab-sorting.test.ts",
       "test/relations.test.ts",
-      "test/u-graph/breadth-first-search.test.ts",
-      "algorithms/breadth-first-search/tests/breadth-first-search-readouts.test.ts"
+      "test/u-graph/breadth-first-search.test.ts"
      ]
     },
     "docs": {
@@ -1963,12 +1963,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 5,
      "d": 1,
      "evidence": [
+      "test/lab-sorting.test.ts",
       "test/rhai-graphs-batch-01.test.ts",
-      "test/u-graph/depth-first-search.test.ts",
-      "algorithms/depth-first-search/tests/depth-first-search-readouts.test.ts"
+      "test/u-graph/depth-first-search.test.ts"
      ]
     },
     "docs": {
@@ -2905,12 +2905,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/geometry-bounds.test.ts",
       "test/geometry-circle-input.test.ts",
-      "test/support/hull-oracle.ts"
+      "test/lab-tools.test.ts"
      ]
     },
     "docs": {
@@ -3063,7 +3063,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 12,
+     "n": 15,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -3299,12 +3299,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 9,
+     "n": 11,
      "d": 1,
      "evidence": [
       "test/kernels-array.test.ts",
-      "test/rhai-sorting-batch-01.test.ts",
-      "test/sorting-bounds-elementary.test.ts"
+      "test/lab-sorting.test.ts",
+      "test/rhai-sorting-batch-01.test.ts"
      ]
     },
     "docs": {
@@ -4556,7 +4556,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 34,
+     "n": 36,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4790,12 +4790,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 8,
      "d": 1,
      "evidence": [
       "test/kernels-array.test.ts",
-      "test/rhai-sorting-batch-01.test.ts",
-      "test/sorting-bounds-elementary.test.ts"
+      "test/lab-sorting.test.ts",
+      "test/rhai-sorting-batch-01.test.ts"
      ]
     },
     "docs": {
@@ -5726,7 +5726,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 180,
+     "n": 182,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -5872,7 +5872,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 189,
+     "n": 191,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5945,7 +5945,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 673,
+     "n": 677,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6479,7 +6479,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 228,
+     "n": 231,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6552,7 +6552,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 347,
+     "n": 350,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -6619,21 +6619,29 @@
    }
   },
   {
-   "id": "lab.sorting",
-   "kind": "lab",
+   "id": "algoglyph.lab.sorting",
+   "kind": "capability",
    "title": "Sorting lab",
    "cells": {
     "tests": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 117,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "test/algorithms.test.ts",
+      "test/budget-isolation.test.ts",
+      "test/controls-pareto-front.test.ts"
+     ]
     },
     "docs": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 38,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "README.md",
+      "docs/ALGORITHM-SCHEMA.md",
+      "docs/ARCHITECTURE.md"
+     ]
     },
     "route": {
      "ok": true,
@@ -6652,16 +6660,176 @@
      ]
     },
     "mcp": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 2,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "public/capabilities.json"
+     ]
     },
     "api": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.lab.graph-search",
+   "kind": "capability",
+   "title": "Graph search lab",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/ide-sources.test.ts",
+      "test/lab-sorting.test.ts",
+      "crates/algoglyph-runtime/src/labs/graph_search.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "algorithms/breadth-first-search/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "index.html"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 0,
+     "d": 65536,
+     "evidence": [
+      "test/budget/labs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "lab.sorting",
+   "kind": "lab",
+   "title": "Sorting lab",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "test/lab-sorting.test.ts",
+      "test/lab-tools.test.ts",
+      "crates/algoglyph-runtime/src/labs/sorting.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "docs/ARCHITECTURE.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/labs.yaml"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
     },
     "landing": {
      "ok": true,
@@ -6722,13 +6890,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: adaptive-quadrature, simpson-quadrature. Both take a function to integrate, and the plates' integrands are TypeScript; a package needs them named and written once in Rhai first."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: adaptive-quadrature, simpson-quadrature. Both take a function to integrate, and the plates' integrands are TypeScript; a package needs them named and written once in Rhai first."
     },
     "landing": {
      "ok": true,
@@ -6789,13 +6963,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: cubic-splines, polynomial-interpolation. The sampled functions and both interpolants live in the numeric engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: cubic-splines, polynomial-interpolation. The sampled functions and both interpolants live in the numeric engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -6856,13 +7036,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: knapsack-dp, matrix-chain, optimal-bst. Only the longest common subsequence has a package, and the four tables take four different problems, so a tool also needs an input that sets one size for each."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: knapsack-dp, matrix-chain, optimal-bst. Only the longest common subsequence has a package, and the four tables take four different problems, so a tool also needs an input that sets one size for each."
     },
     "landing": {
      "ok": true,
@@ -6923,13 +7109,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: double-hashing, dynamic-hash-table, linear-probing, separate-chaining, extendible-hashing. The tables and their probe counts live in the hash engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: double-hashing, dynamic-hash-table, linear-probing, separate-chaining, extendible-hashing. The tables and their probe counts live in the hash engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -6990,13 +7182,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: bst-search-insert, bst-root-insertion, avl-tree, randomized-bst, red-black-tree, splay-tree, two-three-four-tree, b-tree. The trees and their step counts live in the tree engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: bst-search-insert, bst-root-insertion, avl-tree, randomized-bst, red-black-tree, splay-tree, two-three-four-tree, b-tree. The trees and their step counts live in the tree engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -7057,13 +7255,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: quick-find, quick-union, union-by-rank, weighted-quick-union, path-compression. The union-find package that exists merges entities and counts no array accesses, so it stands for none of them."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: quick-find, quick-union, union-by-rank, weighted-quick-union, path-compression. The union-find package that exists merges entities and counts no array accesses, so it stands for none of them."
     },
     "landing": {
      "ok": true,
@@ -7124,13 +7328,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: particle-swarm, simulated-annealing. Both draw from the page's generator over landscapes written in TypeScript; a package needs the landscapes and a seeded generator in Rhai."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: particle-swarm, simulated-annealing. Both draw from the page's generator over landscapes written in TypeScript; a package needs the landscapes and a seeded generator in Rhai."
     },
     "landing": {
      "ok": true,
@@ -7193,13 +7403,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: bootstrap-ci, conformal-intervals. Both repeat a sampled experiment with the page's generator; a package needs that sampling in Rhai."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: bootstrap-ci, conformal-intervals. Both repeat a sampled experiment with the page's generator; a package needs that sampling in Rhai."
     },
     "landing": {
      "ok": true,
@@ -7229,16 +7445,20 @@
    "title": "Graph search lab",
    "cells": {
     "tests": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "crates/algoglyph-runtime/src/labs/graph_search.rs"
+     ]
     },
     "docs": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "docs/ARCHITECTURE.md"
+     ]
     },
     "route": {
      "ok": true,
@@ -7257,16 +7477,20 @@
      ]
     },
     "mcp": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 2,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "public/capabilities.json"
+     ]
     },
     "api": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "public/capabilities.json"
+     ]
     },
     "landing": {
      "ok": true,
@@ -7327,13 +7551,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: dag-shortest-paths. The other three have packages, each a tool of its own; the lab becomes callable with this one's package."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: dag-shortest-paths. The other three have packages, each a tool of its own; the lab becomes callable with this one's package."
     },
     "landing": {
      "ok": true,
@@ -7394,13 +7624,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: boruvka-mst, kruskal-mst, prim-mst. All three run only in the graph engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: boruvka-mst, kruskal-mst, prim-mst. All three run only in the graph engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -7461,13 +7697,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: ford-fulkerson, preflow-push, edmonds-karp. All three run only in the graph engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: ford-fulkerson, preflow-push, edmonds-karp. All three run only in the graph engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -7528,13 +7770,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: kosaraju-scc, tarjan-scc. Both run only in the graph engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: kosaraju-scc, tarjan-scc. Both run only in the graph engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -7595,13 +7843,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: label-propagation, louvain-leiden. Both run only in the graph engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: label-propagation, louvain-leiden. Both run only in the graph engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -7662,13 +7916,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: brandes-betweenness, centrality-comparison, pagerank, personalised-pagerank. All four run only in the graph engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: brandes-betweenness, centrality-comparison, pagerank, personalised-pagerank. All four run only in the graph engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -7729,13 +7989,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: boyer-moore, brute-force-search. Knuth-Morris-Pratt and Rabin-Karp have packages, each a tool of its own; the lab becomes callable with these two."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: boyer-moore, brute-force-search. Knuth-Morris-Pratt and Rabin-Karp have packages, each a tool of its own; the lab becomes callable with these two."
     },
     "landing": {
      "ok": true,
@@ -7796,13 +8062,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: jaro-winkler, levenshtein-matrix, trigram-similarity. All three run only in the string engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: jaro-winkler, levenshtein-matrix, trigram-similarity. All three run only in the string engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -7863,13 +8135,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: daubechies-dwt, fft-butterfly, hilbert-analytic, stft-spectrogram. All four run only in the signal engine's kernels."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: daubechies-dwt, fft-butterfly, hilbert-analytic, stft-spectrogram. All four run only in the signal engine's kernels."
     },
     "landing": {
      "ok": true,
@@ -7930,13 +8208,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: interior-elimination, quickhull. Gift wrapping and the Graham scan have packages, each a tool of its own; the lab becomes callable with these two."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: interior-elimination, quickhull. Gift wrapping and the Graham scan have packages, each a tool of its own; the lab becomes callable with these two."
     },
     "landing": {
      "ok": true,
@@ -7997,13 +8281,19 @@
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: anti-entropy, crdt-convergence, raft-election. The simulated network with its delays and losses is TypeScript, and every protocol runs on it."
     },
     "api": {
      "ok": false,
      "n": 0,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "config/lab-mcp-reasons.txt"
+     ],
+     "note": "TypeScript only: anti-entropy, crdt-convergence, raft-election. The simulated network with its delays and losses is TypeScript, and every protocol runs on it."
     },
     "landing": {
      "ok": true,
@@ -14702,35 +14992,35 @@
   }
  ],
  "gaps": {
-  "tests": 20,
-  "docs": 21,
+  "tests": 18,
+  "docs": 19,
   "route": 9,
   "ui": 18,
-  "mcp": 21,
-  "api": 21,
+  "mcp": 19,
+  "api": 19,
   "landing": 9,
   "perf": 9,
   "mcp-tool": 68
  },
  "applicable": {
-  "tests": 105,
-  "docs": 105,
-  "route": 105,
-  "ui": 105,
-  "mcp": 105,
-  "api": 105,
-  "landing": 105,
-  "perf": 105,
+  "tests": 107,
+  "docs": 107,
+  "route": 107,
+  "ui": 107,
+  "mcp": 107,
+  "api": 107,
+  "landing": 107,
+  "perf": 107,
   "mcp-tool": 139
  },
  "ceilings": {
   "tests": {
-   "max": 20,
-   "reason": "no lab names a per-lab test file yet; the matrix counts each until it has one"
+   "max": 18,
+   "reason": "labs no test file names; the matrix counts each until it has one"
   },
   "docs": {
-   "max": 21,
-   "reason": "labs are documented by their summary only; a Markdown page per lab closes this"
+   "max": 19,
+   "reason": "labs documented by their summary only; docs/ARCHITECTURE.md describes the callable ones"
   },
   "route": {
    "max": 9,
@@ -14741,11 +15031,11 @@
    "reason": "live entries declare no `interaction`: the owner asks every plate to say how it is driven"
   },
   "mcp": {
-   "max": 21,
-   "reason": "labs are browser-only: no lab is a registry capability yet (issue filed)"
+   "max": 19,
+   "reason": "labs with an entry that exists only in TypeScript; each has its line in config/lab-mcp-reasons.txt, which names those entries, and a lab leaves the list when a capability runs all of them (issue #68, ADR 0038)"
   },
   "api": {
-   "max": 21,
+   "max": 19,
    "reason": "labs have no JSON API: same cause as mcp"
   },
   "perf": {

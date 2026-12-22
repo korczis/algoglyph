@@ -2,7 +2,7 @@
 // derived per plate, every name that has a page linked, and Markdown rendered with them.
 import { describe, expect, it } from 'vitest';
 import {
-  anchor, codeDocsBar, docsFile, ideHref, linker, nameIndex, NO_TOOL, REPO, resolveDocLink, SITE, toolHref,
+  anchor, codeDocsBar, docsFile, ideHref, labBar, linker, nameIndex, NO_TOOL, REPO, resolveDocLink, SITE, toolHref,
 } from '../src/ide/links';
 import { diagramHtml, relationsDiagram, renderMarkdown, slugger, splitFront } from '../src/ide/markdown';
 import { docNames, PLANTED } from '../scripts/lib/audit-docs.mjs';
@@ -29,6 +29,14 @@ describe('the code-and-docs bar', () => {
     const [none] = codeDocsBar('mandelbrot', facts);
     expect(none).toEqual({ kind: 'mcp-none', label: NO_TOOL, href: '', title: expect.stringContaining('No MCP tool') });
     expect(NO_TOOL).toBe('Not callable via MCP yet');
+  });
+
+  it('links a comparison lab\'s tool with the same component, or states the reason it has none', () => {
+    const withLabs = { ...facts, labs: { tools: { sorting: ['algoglyph_lab_sorting'] }, reasons: { 'shapes-lab': 'TypeScript only: quickhull.' } } };
+    expect(labBar('sorting', withLabs)).toEqual([
+      { kind: 'mcp', label: 'MCP tool', href: '#/mcp?tool=algoglyph_lab_sorting', title: 'Call the MCP tool algoglyph_lab_sorting on #/mcp' }]);
+    expect(labBar('shapes-lab', withLabs)).toEqual([{ kind: 'mcp-none', label: NO_TOOL, href: '', title: 'TypeScript only: quickhull.' }]);
+    expect(labBar('shapes-lab', facts)[0].title).toBe('No MCP tool runs this lab yet');
   });
 
   it('encodes what it puts in a route', () => {

@@ -1,0 +1,661 @@
+{
+ "generator": "node scripts/labs.mjs",
+ "labs": [
+  {
+   "id": "sorting",
+   "title": "Sorting lab",
+   "members": [
+    {
+     "entry": "binary-insertion-sort",
+     "title": "Binary insertion sort",
+     "kernel": "binary-insertion-sort"
+    },
+    {
+     "entry": "bubble-sort",
+     "title": "Bubble sort",
+     "kernel": "optimized-bubble-sort",
+     "differs": "the compiled kernel also ends each pass at the last exchange of the one before; the plate's only stops after a pass without exchanges"
+    },
+    {
+     "entry": "circle-sort",
+     "title": "Circle sort",
+     "kernel": "circle-sort"
+    },
+    {
+     "entry": "shaker-sort",
+     "title": "Cocktail shaker sort",
+     "kernel": "cocktail-shaker-sort"
+    },
+    {
+     "entry": "comb-sort",
+     "title": "Comb sort",
+     "kernel": "comb-sort"
+    },
+    {
+     "entry": "cycle-sort",
+     "title": "Cycle sort",
+     "kernel": "cycle-sort"
+    },
+    {
+     "entry": "double-selection-sort",
+     "title": "Double selection sort",
+     "kernel": "double-selection-sort"
+    },
+    {
+     "entry": "exchange-sort",
+     "title": "Exchange sort",
+     "kernel": "exchange-sort"
+    },
+    {
+     "entry": "gnome-sort",
+     "title": "Gnome sort",
+     "kernel": "gnome-sort"
+    },
+    {
+     "entry": "insertion-sort",
+     "title": "Insertion sort",
+     "kernel": "insertion-sort"
+    },
+    {
+     "entry": "library-sort",
+     "title": "Library sort",
+     "kernel": "library-sort"
+    },
+    {
+     "entry": "odd-even-sort",
+     "title": "Odd-even transposition sort",
+     "kernel": "odd-even-sort"
+    },
+    {
+     "entry": "pair-insertion-sort",
+     "title": "Pair insertion sort",
+     "kernel": "pair-insertion-sort"
+    },
+    {
+     "entry": "selection-sort",
+     "title": "Selection sort",
+     "kernel": "selection-sort"
+    },
+    {
+     "entry": "shellsort-knuth",
+     "title": "Shellsort, 3h + 1 increments",
+     "kernel": "shellsort",
+     "options": {
+      "k": 2
+     }
+    },
+    {
+     "entry": "shellsort-sedgewick",
+     "title": "Shellsort, Sedgewick increments",
+     "kernel": "shellsort",
+     "options": {
+      "k": 3
+     }
+    },
+    {
+     "entry": "two-way-insertion-sort",
+     "title": "Two-way insertion sort",
+     "kernel": "two-way-insertion-sort"
+    },
+    {
+     "entry": "avl-tree-sort",
+     "title": "AVL tree sort",
+     "kernel": "avl-tree-sort"
+    },
+    {
+     "entry": "cartesian-tree-sort",
+     "title": "Cartesian tree sort",
+     "kernel": "cartesian-tree-sort"
+    },
+    {
+     "entry": "patience-sorting",
+     "title": "Patience sorting",
+     "kernel": "patience-sorting"
+    },
+    {
+     "entry": "splaysort",
+     "title": "Splaysort",
+     "kernel": "splaysort"
+    },
+    {
+     "entry": "tree-sort",
+     "title": "Tree sort",
+     "kernel": "tree-sort"
+    },
+    {
+     "entry": "blockquicksort",
+     "title": "BlockQuicksort",
+     "kernel": "blockquicksort"
+    },
+    {
+     "entry": "ipnsort",
+     "title": "ipnsort",
+     "kernel": "ipnsort"
+    },
+    {
+     "entry": "pdqsort",
+     "title": "Pattern-defeating quicksort",
+     "kernel": "pdqsort"
+    },
+    {
+     "entry": "proportion-extend-sort",
+     "title": "Proportion extend sort",
+     "kernel": "proportion-extend-sort"
+    },
+    {
+     "entry": "quicksort",
+     "title": "Quicksort",
+     "kernel": "quicksort",
+     "differs": "the compiled kernel partitions around the middle key with Hoare's scheme; the plate's around the last key"
+    },
+    {
+     "entry": "dual-pivot-quicksort",
+     "title": "Quicksort, dual pivot",
+     "kernel": "dual-pivot-quicksort"
+    },
+    {
+     "entry": "quicksort-median-of-three",
+     "title": "Quicksort, median-of-three with cutoff",
+     "kernel": "quicksort-median-of-three"
+    },
+    {
+     "entry": "multi-pivot-quicksort",
+     "title": "Quicksort, multi-pivot",
+     "kernel": "multi-pivot-quicksort"
+    },
+    {
+     "entry": "randomized-quicksort",
+     "title": "Quicksort, random pivot",
+     "kernel": "randomized-quicksort"
+    },
+    {
+     "entry": "quicksort-three-way",
+     "title": "Quicksort, three-way partitioning",
+     "kernel": "three-way-quicksort",
+     "differs": "the compiled kernel picks a random pivot for each partition; the plate's a fixed one"
+    },
+    {
+     "entry": "adaptiveshiverssort",
+     "title": "Adaptive ShiversSort",
+     "kernel": "adaptiveshiverssort"
+    },
+    {
+     "entry": "block-merge-sort",
+     "title": "Block merge sort",
+     "kernel": "block-merge-sort"
+    },
+    {
+     "entry": "driftsort",
+     "title": "Driftsort",
+     "kernel": "driftsort"
+    },
+    {
+     "entry": "glidesort",
+     "title": "Glidesort",
+     "kernel": "glidesort"
+    },
+    {
+     "entry": "grailsort",
+     "title": "GrailSort",
+     "kernel": "grailsort"
+    },
+    {
+     "entry": "mergesort-bottom-up",
+     "title": "Mergesort, bottom-up",
+     "kernel": "bottom-up-merge-sort"
+    },
+    {
+     "entry": "in-place-merge-sort",
+     "title": "Mergesort, in place",
+     "kernel": "in-place-merge-sort"
+    },
+    {
+     "entry": "k-way-merge-sort",
+     "title": "Mergesort, k-way",
+     "kernel": "k-way-merge-sort"
+    },
+    {
+     "entry": "mergesort-top-down",
+     "title": "Mergesort, top-down",
+     "kernel": "merge-sort",
+     "differs": "the compiled kernel gives the odd key of a split to the right half"
+    },
+    {
+     "entry": "mergesort-natural",
+     "title": "Natural mergesort",
+     "kernel": "natural-merge-sort",
+     "differs": "the compiled kernel copies only the smaller run of a merge; the plate's merges through a full auxiliary copy"
+    },
+    {
+     "entry": "peeksort",
+     "title": "Peeksort",
+     "kernel": "peeksort"
+    },
+    {
+     "entry": "powersort",
+     "title": "Powersort",
+     "kernel": "powersort"
+    },
+    {
+     "entry": "quadsort",
+     "title": "Quadsort",
+     "kernel": "quadsort"
+    },
+    {
+     "entry": "shiverssort",
+     "title": "ShiversSort",
+     "kernel": "shiverssort"
+    },
+    {
+     "entry": "strand-sort",
+     "title": "Strand sort",
+     "kernel": "strand-sort"
+    },
+    {
+     "entry": "symmerge-based-sort",
+     "title": "SymMerge sort",
+     "kernel": "symmerge-based-sort"
+    },
+    {
+     "entry": "timsort",
+     "title": "Timsort",
+     "kernel": "timsort"
+    },
+    {
+     "entry": "wikisort",
+     "title": "WikiSort",
+     "kernel": "wikisort"
+    },
+    {
+     "entry": "bottom-up-heapsort",
+     "title": "Bottom-up heapsort",
+     "kernel": "bottom-up-heapsort"
+    },
+    {
+     "entry": "d-ary-heapsort",
+     "title": "d-ary heapsort",
+     "kernel": "d-ary-heapsort"
+    },
+    {
+     "entry": "heapsort",
+     "title": "Heapsort",
+     "kernel": "heapsort"
+    },
+    {
+     "entry": "poplar-sort",
+     "title": "Poplar sort",
+     "kernel": "poplar-sort"
+    },
+    {
+     "entry": "smoothsort",
+     "title": "Smoothsort",
+     "kernel": "smoothsort"
+    },
+    {
+     "entry": "tournament-sort",
+     "title": "Tournament sort",
+     "kernel": "tournament-sort"
+    },
+    {
+     "entry": "weak-heapsort",
+     "title": "Weak-heapsort",
+     "kernel": "weak-heapsort"
+    },
+    {
+     "entry": "american-flag-sort",
+     "title": "American flag sort",
+     "kernel": "american-flag-sort"
+    },
+    {
+     "entry": "binary-quicksort",
+     "title": "Binary quicksort",
+     "kernel": "radix-exchange-sort"
+    },
+    {
+     "entry": "burstsort",
+     "title": "Burstsort",
+     "kernel": "burstsort"
+    },
+    {
+     "entry": "counting-sort",
+     "title": "Key-indexed counting",
+     "kernel": "counting-sort",
+     "differs": "the same comparisons and array writes; the compiled kernel also counts the writes to its count table"
+    },
+    {
+     "entry": "kirkpatrick-reisch-sort",
+     "title": "Kirkpatrick–Reisch sort",
+     "kernel": "kirkpatrick-reisch-sort"
+    },
+    {
+     "entry": "lsd-radix-sort",
+     "title": "LSD radix sort",
+     "kernel": "lsd-radix-sort",
+     "options": {
+      "base": 4
+     },
+     "differs": "the compiled kernel skips a pass in which every key has the same digit; the plate's runs every pass up to the largest key's top digit"
+    },
+    {
+     "entry": "msd-radix-sort",
+     "title": "MSD radix sort",
+     "kernel": "msd-radix-sort",
+     "differs": "the compiled kernel finishes ranges of at most 15 keys by insertion sort; the plate's recurses to the last digit"
+    },
+    {
+     "entry": "postman-sort",
+     "title": "Postman's sort",
+     "kernel": "postman-sort"
+    },
+    {
+     "entry": "skasort",
+     "title": "Ska sort",
+     "kernel": "skasort"
+    },
+    {
+     "entry": "spreadsort",
+     "title": "Spreadsort",
+     "kernel": "spreadsort"
+    },
+    {
+     "entry": "address-calculation-sort",
+     "title": "Address calculation sort",
+     "kernel": "address-calculation-sort"
+    },
+    {
+     "entry": "bucket-sort",
+     "title": "Bucket sort",
+     "kernel": "bucket-sort"
+    },
+    {
+     "entry": "flashsort",
+     "title": "Flashsort",
+     "kernel": "flashsort"
+    },
+    {
+     "entry": "interpolation-sort",
+     "title": "Interpolation sort",
+     "kernel": "interpolation-sort"
+    },
+    {
+     "entry": "learnedsort",
+     "title": "LearnedSort",
+     "kernel": "learnedsort"
+    },
+    {
+     "entry": "pigeonhole-sort",
+     "title": "Pigeonhole sort",
+     "kernel": "pigeonhole-sort"
+    },
+    {
+     "entry": "proxmap-sort",
+     "title": "ProxmapSort",
+     "kernel": "proxmap-sort"
+    },
+    {
+     "entry": "blitsort",
+     "title": "Blitsort",
+     "kernel": "blitsort"
+    },
+    {
+     "entry": "crumsort",
+     "title": "Crumsort",
+     "kernel": "crumsort"
+    },
+    {
+     "entry": "fluxsort",
+     "title": "Fluxsort",
+     "kernel": "fluxsort"
+    },
+    {
+     "entry": "introsort",
+     "title": "Introsort",
+     "kernel": "introsort"
+    },
+    {
+     "entry": "ford-johnson",
+     "title": "Merge insertion (Ford–Johnson)",
+     "kernel": "ford-johnson"
+    },
+    {
+     "entry": "octosort",
+     "title": "Octosort",
+     "kernel": "octosort"
+    },
+    {
+     "entry": "quickxsort",
+     "title": "QuickXsort",
+     "kernel": "quickxsort"
+    },
+    {
+     "entry": "weavesort",
+     "title": "Weave merge sort",
+     "kernel": "weavesort"
+    },
+    {
+     "entry": "wolfsort",
+     "title": "Wolfsort",
+     "kernel": "wolfsort"
+    },
+    {
+     "entry": "aks-sorting-network",
+     "title": "AKS sorting network",
+     "kernel": "aks-sorting-network"
+    },
+    {
+     "entry": "batcher-merge-exchange",
+     "title": "Batcher's merge exchange",
+     "kernel": "batchers-odd-even-merge-sort"
+    },
+    {
+     "entry": "bitonic-sort",
+     "title": "Bitonic sort",
+     "kernel": "bitonic-sort"
+    },
+    {
+     "entry": "gpu-bitonic-sort",
+     "title": "Bitonic sort on a GPU",
+     "kernel": "gpu-bitonic-sort"
+    },
+    {
+     "entry": "columnsort",
+     "title": "Columnsort",
+     "kernel": "columnsort"
+    },
+    {
+     "entry": "perfect-shuffle-merge",
+     "title": "Merging with perfect shuffles",
+     "kernel": "perfect-shuffle-merge"
+    },
+    {
+     "entry": "pairwise-sorting-network",
+     "title": "Pairwise sorting network",
+     "kernel": "pairwise-sorting-network"
+    },
+    {
+     "entry": "shear-sort",
+     "title": "Shearsort",
+     "kernel": "shear-sort"
+    },
+    {
+     "entry": "simd-sorting-network",
+     "title": "SIMD sorting network",
+     "kernel": "simd-sorting-network"
+    },
+    {
+     "entry": "zig-zag-sort",
+     "title": "Zig-zag sort",
+     "kernel": "zig-zag-sort"
+    },
+    {
+     "entry": "parallel-counting-sort",
+     "title": "Counting sort, parallel",
+     "kernel": "parallel-counting-sort"
+    },
+    {
+     "entry": "enumeration-sort",
+     "title": "Enumeration sort",
+     "kernel": "enumeration-sort"
+    },
+    {
+     "entry": "ips4o",
+     "title": "In-place parallel super scalar samplesort (IPS⁴o)",
+     "kernel": "ips4o"
+    },
+    {
+     "entry": "gpu-merge-sort",
+     "title": "Mergesort on a GPU",
+     "kernel": "gpu-merge-sort"
+    },
+    {
+     "entry": "parallel-merge-sort",
+     "title": "Mergesort, parallel",
+     "kernel": "parallel-merge-sort"
+    },
+    {
+     "entry": "psrs",
+     "title": "Parallel sorting by regular sampling",
+     "kernel": "psrs"
+    },
+    {
+     "entry": "ps4o",
+     "title": "Parallel super scalar samplesort (PS⁴o)",
+     "kernel": "ps4o"
+    },
+    {
+     "entry": "parallel-quicksort",
+     "title": "Quicksort, parallel",
+     "kernel": "parallel-quicksort"
+    },
+    {
+     "entry": "gpu-radix-sort",
+     "title": "Radix sort on a GPU",
+     "kernel": "gpu-radix-sort"
+    },
+    {
+     "entry": "parallel-radix-sort",
+     "title": "Radix sort, parallel",
+     "kernel": "parallel-radix-sort"
+    },
+    {
+     "entry": "samplesort",
+     "title": "Samplesort",
+     "kernel": "samplesort"
+    },
+    {
+     "entry": "parallel-samplesort",
+     "title": "Samplesort, parallel",
+     "kernel": "parallel-samplesort"
+    },
+    {
+     "entry": "mapreduce-sort",
+     "title": "Sorting with MapReduce",
+     "kernel": "mapreduce-sort"
+    },
+    {
+     "entry": "terasort",
+     "title": "TeraSort",
+     "kernel": "terasort"
+    },
+    {
+     "entry": "buffer-tree-sort",
+     "title": "Buffer tree sort",
+     "kernel": "buffer-tree-sort"
+    },
+    {
+     "entry": "cascade-merge-sort",
+     "title": "Cascade merge",
+     "kernel": "cascade-merge-sort"
+    },
+    {
+     "entry": "external-bucket-sort",
+     "title": "External bucket sort",
+     "kernel": "external-bucket-sort"
+    },
+    {
+     "entry": "external-merge-sort",
+     "title": "External mergesort",
+     "kernel": "external-merge-sort"
+    },
+    {
+     "entry": "external-quicksort",
+     "title": "External quicksort",
+     "kernel": "external-quicksort"
+    },
+    {
+     "entry": "external-radix-sort",
+     "title": "External radix sort",
+     "kernel": "external-radix-sort"
+    },
+    {
+     "entry": "external-samplesort",
+     "title": "External samplesort",
+     "kernel": "external-samplesort"
+    },
+    {
+     "entry": "funnel-sort",
+     "title": "Funnelsort",
+     "kernel": "funnel-sort"
+    },
+    {
+     "entry": "oscillating-merge-sort",
+     "title": "Oscillating merge",
+     "kernel": "oscillating-merge-sort"
+    },
+    {
+     "entry": "polyphase-merge-sort",
+     "title": "Polyphase merge",
+     "kernel": "polyphase-merge-sort"
+    },
+    {
+     "entry": "tape-merge-sort",
+     "title": "Tape mergesort",
+     "kernel": "tape-merge-sort"
+    },
+    {
+     "entry": "two-phase-multiway-merge-sort",
+     "title": "Two-phase multiway mergesort",
+     "kernel": "two-phase-multiway-merge-sort"
+    },
+    {
+     "entry": "bead-sort",
+     "title": "Bead sort",
+     "kernel": "bead-sort"
+    },
+    {
+     "entry": "pancake-sort",
+     "title": "Pancake sort",
+     "kernel": "pancake-sort"
+    },
+    {
+     "entry": "spaghetti-sort",
+     "title": "Spaghetti sort",
+     "kernel": "spaghetti-sort"
+    },
+    {
+     "entry": "tag-sort",
+     "title": "Tag sort",
+     "kernel": "tag-sort"
+    }
+   ]
+  },
+  {
+   "id": "graph-search",
+   "title": "Graph search lab",
+   "members": [
+    {
+     "entry": "breadth-first-search",
+     "title": "Breadth-first search",
+     "kernel": "breadth-first-search",
+     "differs": "the plate counts every scan, discovery and write over its whole graph; this run is the algorithm package on a grid, counted in cells visited until the goal"
+    },
+    {
+     "entry": "depth-first-search",
+     "title": "Depth-first search",
+     "kernel": "depth-first-search",
+     "differs": "the plate counts every scan, discovery and write over its whole graph; this run is the algorithm package on a grid, counted in cells visited until the goal"
+    }
+   ]
+  }
+ ]
+}

@@ -182,6 +182,7 @@ jobs:
           node scripts/check-doctrine.mjs --negative-control
       - name: Capability coverage matrix (tests, docs, route, UI, MCP, API, landing, an MCP tool per algorithm folder; planted gaps refused)
         run: |
+          node scripts/labs.mjs --check
           node scripts/capability-matrix.mjs --check
           node scripts/capability-matrix.mjs --negative-control
       # The CLI's tests include its equivalence with the Node facts gate (needs npm ci, done above).
