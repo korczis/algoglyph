@@ -2984,12 +2984,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/controls-critical-path.test.ts",
       "test/controls-hamilton-path.test.ts",
-      "test/rhai-graphs-batch-01.test.ts"
+      "test/graph-layout.test.ts"
      ]
     },
     "docs": {
@@ -6552,7 +6552,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 343,
+     "n": 344,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
