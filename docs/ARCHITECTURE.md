@@ -479,6 +479,14 @@ reproduces them byte for byte (`test/workflow.test.ts`), the official MCP SDK do
 (`examples/workflow/mcp-client.mjs`), and the browser gate compares the screen and its export
 with them (`scripts/lib/audit-workflow.mjs`).
 
+**The request as JSON.** "Edit the request as JSON" opens what the form asks the planner, as
+`algoglyph_workflow_plan` takes it, in the schema-driven editor ([JSON views](#json-views)), whose
+code loads only then. An edit is planned as it stands: the form follows it where it has a field
+(mode, start, target, a fixture, a CSV), and a typed graph or an unknown fixture shows as "Written
+in the request (JSON)". A request the schema refuses is not planned and Run waits; a change of the
+form takes the request back. The link carries the form's fields as before, never the JSON, and over
+a graph typed there no vertex, as over a CSV; the export leaves that graph out unless asked.
+
 #### Workflow over MCP (Claude Code)
 
 The install channel above registers the same tools with one line, without a checkout. From a
@@ -587,7 +595,8 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   every option against its source in Chromium with WebMCP and without it, locally and on production.
 - **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
-  tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
+  tool's examples from its file, and sends `tools/call` with the reader's JSON arguments, completed
+  and checked by the tool's `inputSchema` as they are typed ([JSON views](#json-views)); it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
   WebMCP section and the sidebar link it.
 
@@ -835,6 +844,20 @@ mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Le
   opens); a refused lab input; the workflow inspector; a livebook's value view, JSON cells and
   JSON parameters; the IDE's JSON files (JSON view or Source, the bytes) and Run input. Nothing is
   cut for display any more: a large value is shown whole, CodeMirror and the tree render lazily.
+- **Arguments by the tool's own schema.** The `#/mcp` arguments and the `#/workflow` request are that
+  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). The
+  schema is the server's: `tools/list` gives it on `#/mcp`, `mcp/tools/algoglyph_workflow_plan.json`
+  on `#/workflow`. Typing, Ctrl-Space or the Suggest button offers the names an object may still
+  have (what tells a union apart first, then the required ones), and the default and the constants
+  of a value; a name is written with its colon, its commas and a start (its default, or an empty
+  text, object or list with the caret inside). What the schema refuses is underlined at its place
+  and listed below in words, each entry leading to it. The editor advises and never stops a call:
+  the tool judges, and a refusal beyond the schema (an unknown vertex) is the tool's own answer. A
+  tool with no usable schema gets the plain editor, which says so. `test/schema-model.test.ts` sends
+  thousands of changed requests over every published schema to the lab module and refuses a mark on
+  a request the tool takes, or a request refused for its shape that the editor leaves unmarked; it
+  also refuses a schema keyword the editor does not read. `scripts/lib/audit-schema-editor.mjs`
+  drives both editors by keyboard and by touch, and proves each check on a page without a schema.
 - **The palette** is the shell's (`.ag-json` shares `.ag-shell`'s variables), so a view follows
   the theme of the shell or page around it.
 - **Enforced.** `test/ui-shell-boundary.test.ts` refuses JSON shown as a static block

@@ -42,6 +42,11 @@ theme only, and nothing runs in it.
   remembered global switch with a view's own switch winning, editable inputs that stay inputs; a
   JSON value is never cut for display. JSON shown as a static block (`codeBlock`,
   `codeBlockHtml` or `codeLinesHtml` with `json`) outside the shell is refused.
+- **A tool's arguments follow its schema** (korczis/algoglyph#55). Where a reader edits a tool's
+  arguments (`#/mcp`, `#/workflow`), completion and marks are derived by `src/ui/schema-model.ts`
+  from the `inputSchema` the server publishes, never from a list typed for a tool. A mark agrees
+  with the tool's own refusal; the editor never stops a call; a tool with no usable schema gets the
+  plain editor, which says so.
 - **Exemptions** are `{path, what, count, because}` in `test/ui-shell-boundary.test.ts`, printed
   on every run; a finding beyond an exemption's count is refused.
 
@@ -65,6 +70,10 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
   document, with negative cases; `node scripts/audit-ui.mjs --only json`
   (`scripts/lib/audit-json.mjs`): the JSON view on the landing, `#/mcp`, the workflow inspector, a
   livebook and the IDE, by keyboard and pointer, at 390 and 1440 px in both themes.
+- `test/schema-model.test.ts`: every published schema, judged against the real tools in the lab
+  module, with negative controls; the `json` and `workflow` sections
+  (`scripts/lib/audit-schema-editor.mjs`): both editors by keyboard and by touch, and each check
+  refused on a page whose schema was taken away.
 - `node scripts/audit-ui.mjs --only ide` (in `scripts/verify-all.sh` and CI's browser gate,
   `--url https://korczis.github.io/algoglyph/` after a deploy): the shell on every sampled Rhai
   plate's page, in the IDE and on the MCP page, at 390 and 1440 px in both themes, as

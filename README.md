@@ -5143,8 +5143,9 @@ on production after it (ADR 0016, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#we
 **MCP routes on a static site.** Every browser, with no flag: the build publishes the server card
 (`.well-known/mcp.json`), `mcp/tools.json` and one file per tool, derived from the registry, and
 the service worker answers `POST mcp` with the lab module, byte for byte what
-`algoglyph capabilities mcp` answers. The `#/mcp` page calls any tool through it and shows the
-request, the response and its time. `scripts/mcp-routes-check.mjs` proves the files and the route in
+`algoglyph capabilities mcp` answers. The `#/mcp` page calls any tool through it, completes and
+checks the arguments by the tool's own `inputSchema`, and shows the request, the response and its
+time. `scripts/mcp-routes-check.mjs` proves the files and the route in
 Chromium before every deploy and on production after it (ADR 0018,
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#mcp-routes)).
 
@@ -5181,7 +5182,8 @@ output and replaced by the next deploy. Production builds only; `npm run dev` ne
 **From intent to result.** `#/workflow` reads a sentence ("Najdi nejlevnější cestu z A do B",
 "Compare Dijkstra and A* from A to B"), derives a plan of declared steps from the facts of the
 data (a sample map, or your own CSV, where every row is a directed edge), draws the DAG, runs it
-in your browser and exports the plan with its run. The same `search`, `interpret`, `plan` and
+in your browser and exports the plan with its run. The request can be edited as JSON, completed and
+checked by the plan tool's own `inputSchema`. The same `search`, `interpret`, `plan` and
 `run` are MCP tools of `algoglyph capabilities mcp`, so Claude Code gets the same plan identity,
 cost and expansions ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#workflow-intent--plan--run)).
 
@@ -5262,6 +5264,7 @@ and refuses `completed` until it exits 0.
 | MCP routes: the derived files, `POST mcp` in the service worker, the `#/mcp` page, the browser check | `src/mcp-routes/`, `src/sw.ts`, `scripts/lib/vite-mcp-routes.mjs`, `scripts/mcp-routes-check.mjs` |
 | Flow studio: typed graph, runtime, the studio and its derived panes, its browser checks (files, export, full screen, pan, types), the design references | `src/flow/`, `scripts/lib/audit-flow-studio.mjs`, `scripts/lib/audit-flow-files.mjs`, `scripts/lib/audit-flow-types.mjs`, `docs/design/flow/` |
 | JSON views: Compact, Pretty and Tree on every JSON surface, the navbar's switch, the browser check | `src/ui/json-view.ts`, `src/ui/json-model.ts`, `src/ui/json-paths.ts`, `scripts/lib/audit-json.mjs` |
+| Arguments completed and checked by a tool's own input schema (`#/mcp`, `#/workflow`), the browser check | `src/ui/schema-editor.ts`, `src/ui/schema-model.ts`, `scripts/lib/audit-schema-editor.mjs` |
 | Browser gate (axe WCAG 2.2 AA, console, overflow, every plate; `--url` judges production) | `scripts/audit-ui.mjs` |
 | UI doctrine: no autoplay, no CSS 3D, 24 px targets, named controls, no dead link, one UI kit, component-variant ratchets; the browser half walks every route the site links | `scripts/check-doctrine.mjs`, `scripts/lib/audit-doctrine.mjs`, `config/doctrine.yaml` |
 | Capability coverage matrix (tests, docs, route, UI, MCP, API, landing and performance per capability and lab, an MCP tool per algorithm folder or its written reason, each an epistemic state with numerator, denominator and evidence; the landing column is held for a tool by the derived **Try it over MCP** facet) | `scripts/capability-matrix.mjs`, `scripts/lib/algorithm-tools.mjs`, `config/capability-coverage.yaml`, `config/algorithm-mcp-reasons.txt`, `docs/CAPABILITY-COVERAGE.md`, `public/capability-coverage.json`, the `#/coverage` page `src/capability-coverage/` |

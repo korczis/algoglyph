@@ -4,9 +4,11 @@
 // exported plan and run, the plan identities compared with the native fixtures (the MCP server's
 // outputs, crates/algoglyph-kernels/fixtures/workflow), a reader's CSV with a negative weight
 // refused with its line and nothing sent off the page, a stale result cleared on an edit, and the
-// route opened directly. axe and overflow in every state shown.
+// route opened directly. Then the request edited as JSON, completed and checked by the plan tool's
+// own input schema (scripts/lib/audit-schema-editor.mjs, #55). axe and overflow in every state shown.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { auditRequest } from './audit-schema-editor.mjs';
 
 const FIX = 'crates/algoglyph-kernels/fixtures/workflow';
 const native = (name) => JSON.parse(readFileSync(`${FIX}/${name}.json`, 'utf8')).result;
@@ -72,7 +74,7 @@ async function runAndCompare(p, where, fail, name, expect) {
   return { s, plan, out };
 }
 
-export async function auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots }) {
+export async function auditWorkflow({ browser, context, base, label, desktop, theme, page, fail, axe, overflow, log, shots }) {
   const where = `${label} workflow`;
   log(where);
   const p = await page(context, where);
@@ -145,4 +147,17 @@ export async function auditWorkflow({ context, base, label, desktop, theme, page
   const direct = await shown(d);
   if (direct.renderer !== 'comparison' || direct.identity !== native('compare.plan').identity) fail(`${where} direct`, `opened directly: ${direct.renderer} ${direct.identity}`);
   await d.close();
+
+  // a phone's editor is driven by touch, in a context of its own
+  const width = desktop ? 1440 : 390;
+  const touch = desktop ? null : await browser.newContext({ viewport: { width, height: 844 }, colorScheme: theme, serviceWorkers: 'block', hasTouch: true });
+  await touch?.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+  try {
+    await auditRequest({
+      page: (at) => page(touch ?? context, at), base, where: `${where} request`, fail, axe, overflow, touch: !desktop, whole: desktop && theme === 'dark',
+      shot: shots ? (q, name) => q.screenshot({ path: join(shots, `${name}-${theme}-${width}.png`) }) : null,
+    });
+  } finally {
+    await touch?.close();
+  }
 }
