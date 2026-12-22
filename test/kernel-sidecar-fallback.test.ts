@@ -283,3 +283,27 @@ describe('sidecar fallback: with no sidecar file', () => {
       .toThrow('fixture-wasm-sort: no src/kernels/array/fixture-wasm-sort.ts');
   });
 });
+
+describe('array kernels in algorithm folders', () => {
+  function withArray(root: string, id: string) {
+    const dir = join(root, 'algorithms', id, 'plate');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'array.ts'), 'export const kernel = {};\n');
+  }
+
+  it('refuses a second kernel under the old path', () => {
+    const root = tree((dir) => withArray(dir, 'fixture-file-sort'));
+    expect(load(root).errors.join('\n')).toContain('another implementation already plays');
+  });
+
+  it('refuses a catalogue engine that cannot run the folder kernel', () => {
+    const root = tree((dir) => {
+      const id = 'fixture-other';
+      withArray(dir, id);
+      const entry = readFileSync(join(dir, 'catalogue/entries/fixture-file-sort.md'), 'utf8');
+      writeFileSync(join(dir, 'catalogue/entries', id + '.md'),
+        entry.replaceAll('fixture-file-sort', id).replace('engine: array', 'engine: numeric'));
+    });
+    expect(load(root).errors.join('\n')).toContain('entry names engine numeric');
+  });
+});

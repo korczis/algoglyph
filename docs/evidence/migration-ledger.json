@@ -677,6 +677,11 @@
       ]
     },
     {
+      "id": "floyd-rivest-selection",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "floyd-warshall",
       "state": "migrating",
       "blockers": [
@@ -872,6 +877,11 @@
       ]
     },
     {
+      "id": "introselect",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "kepler-orbits",
       "state": "migrating",
       "blockers": [
@@ -999,6 +1009,11 @@
           "why": "no declared trace adapter"
         }
       ]
+    },
+    {
+      "id": "median-of-medians",
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "n-queens",
@@ -1158,6 +1173,11 @@
           "why": "no declared trace adapter"
         }
       ]
+    },
+    {
+      "id": "partial-quicksort",
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "poisson-grid",
@@ -1886,5 +1906,5 @@
       "zig-zag-sort"
     ]
   },
-  "plannedCount": 1771
+  "plannedCount": 1767
 }

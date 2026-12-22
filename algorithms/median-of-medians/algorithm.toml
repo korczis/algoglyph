@@ -1,0 +1,96 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "median-of-medians"
+title = "Median of medians"
+status = "live"
+engine = "array"
+taxonomy = "sorting/selection"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["value"]
+
+[[flow.outputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "k"
+label = "K"
+kind = "range"
+min = 0
+max = 127
+step = 1
+value = 7
+
+[capability]
+id = "algoglyph.median-of-medians"
+tool = "algoglyph_median-of-medians"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/median-of-medians/algorithm.rhai"
+digest = "sha256:ca6d6cac38dbf0b4f518033cb6b675d3f0ef387a28198be575f8437a2241b27a"
+contract_digest = "sha256:f12db69fe8477c21d5d3a6997b64197f38c96ac89b8096a63c9a9c20db317d17"
+check = true
+
+[[capability.params]]
+default = 7
+help = "Zero-based rank, smaller than the list length"
+label = "K"
+max = 127
+min = 0
+path = "k"
+type = "integer"
+
+[[capability.params]]
+default = [19, 3, 5, 9, 1, 8, 7, 4, 12, 0, 3, 5, 2, 10, 4, 5, 6, 11]
+help = "A nonempty list of integer keys"
+label = "Keys"
+max_items = 128
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["value"]
+kind = "readouts"
+
+[[capability.views]]
+key = "keys"
+kind = "chart"
+
+[[capability.views]]
+columns = ["gt", "hi", "lo", "lt", "phase", "pivot"]
+key = "steps"
+kind = "table"

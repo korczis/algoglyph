@@ -10,9 +10,15 @@ import { input, inversions, SHAPES, trace, type ArrayKernel } from '../src/engin
 
 const modules = import.meta.glob<ArrayKernel>('../src/kernels/array/[!_]*.ts', { import: 'kernel', eager: true });
 const live = ENTRIES.filter((e) => e.engine === 'array' && e.status === 'live');
-const kernelOf = (id: string) => modules[`../src/kernels/array/${id}.ts`];
+const folders = import.meta.glob<ArrayKernel>('../algorithms/*/plate/array.ts',
+  { import: 'kernel', eager: true });
+const kernelOf = (id: string) =>
+  folders[`../algorithms/${id}/plate/array.ts`] ?? modules[`../src/kernels/array/${id}.ts`];
 const SIZES = [0, 1, 2, 3, 7, 16, 61, 128];
-const files = Object.keys(modules).map((f) => f.replace(/^.*\/(.*)\.ts$/, '$1')).sort();
+const files = [
+  ...Object.keys(modules).map((f) => f.replace(/^.*\/(.*)\.ts$/, '$1')),
+  ...Object.keys(folders).map((f) => f.split('/').at(-3)!),
+].sort();
 
 // The array records of every sidecar, read here from the files themselves, not from the
 // catalogue's own reader, so the two can disagree.

@@ -9219,6 +9219,309 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:b685ca72c4b4eed3f5780bb079e48acd8e16775fd7f84e53c80b0a03c25aa75f",
+        "origin": {
+          "check": true,
+          "digest": "sha256:3195f64a7704e61d1678cae4141f5e69944ad4cc7a26e68f1deaf46f708cd021",
+          "entry": "floyd-rivest-selection",
+          "kind": "rhai",
+          "package": "floyd-rivest-selection",
+          "path": "algorithms/floyd-rivest-selection/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 7,
+            "help": "Zero-based rank, smaller than the list length",
+            "label": "K",
+            "max": 127,
+            "min": 0,
+            "path": "k",
+            "type": "integer"
+          },
+          {
+            "default": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ],
+            "help": "A nonempty list of integer keys",
+            "label": "Keys",
+            "max_items": 128,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "value"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "keys",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "gt",
+              "hi",
+              "lo",
+              "lt",
+              "phase",
+              "pivot"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "k": 7,
+            "keys": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.floyd-rivest-selection",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "k": {
+            "description": "Zero-based rank, smaller than the list length",
+            "maximum": 127,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "keys": {
+            "description": "A nonempty list of integer keys",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 128,
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "keys"
+        ],
+        "title": "Floyd–Rivest selection request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "keys": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "gt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "hi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lo": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "phase": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pivot": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "gt",
+                "hi",
+                "lo",
+                "lt",
+                "phase",
+                "pivot"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "keys",
+          "steps",
+          "value"
+        ],
+        "title": "Floyd–Rivest selection result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Select a rank using a smaller sample to steer the pivot.",
+      "title": "Floyd–Rivest selection"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:b9d63bb1d1b20641c93a1e32936034ac35c280e7cee5727ba24dacefd4699ea0",
         "origin": {
           "check": true,
@@ -11393,6 +11696,309 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:6706070fc8d90a8c63aad7e9bb74a9b16bf20c785e65d6566784e85ca10e3472",
+        "origin": {
+          "check": true,
+          "digest": "sha256:edddf08e8b43b1a131606c15c47249f13a38003ab4f8ca9649890fafa6c5ae63",
+          "entry": "introselect",
+          "kind": "rhai",
+          "package": "introselect",
+          "path": "algorithms/introselect/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 7,
+            "help": "Zero-based rank, smaller than the list length",
+            "label": "K",
+            "max": 127,
+            "min": 0,
+            "path": "k",
+            "type": "integer"
+          },
+          {
+            "default": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ],
+            "help": "A nonempty list of integer keys",
+            "label": "Keys",
+            "max_items": 128,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "value"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "keys",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "gt",
+              "hi",
+              "lo",
+              "lt",
+              "phase",
+              "pivot"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "k": 7,
+            "keys": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.introselect",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "k": {
+            "description": "Zero-based rank, smaller than the list length",
+            "maximum": 127,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "keys": {
+            "description": "A nonempty list of integer keys",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 128,
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "keys"
+        ],
+        "title": "Introselect request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "keys": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "gt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "hi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lo": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "phase": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pivot": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "gt",
+                "hi",
+                "lo",
+                "lt",
+                "phase",
+                "pivot"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "keys",
+          "steps",
+          "value"
+        ],
+        "title": "Introselect result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Start with quickselect and switch pivots when scans get expensive.",
+      "title": "Introselect"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:41d77ab475755550b8923c5b0a8d41236b62126a3879b544b5cfb310b03c4c8e",
         "origin": {
           "check": true,
@@ -12442,6 +13048,309 @@
       },
       "summary": "The longest sequence of characters both strings contain in the same order, not necessarily side by side: fill a table over every pair of prefixes, then read one such sequence back from its corner.",
       "title": "Longest common subsequence"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:f12db69fe8477c21d5d3a6997b64197f38c96ac89b8096a63c9a9c20db317d17",
+        "origin": {
+          "check": true,
+          "digest": "sha256:ca6d6cac38dbf0b4f518033cb6b675d3f0ef387a28198be575f8437a2241b27a",
+          "entry": "median-of-medians",
+          "kind": "rhai",
+          "package": "median-of-medians",
+          "path": "algorithms/median-of-medians/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 7,
+            "help": "Zero-based rank, smaller than the list length",
+            "label": "K",
+            "max": 127,
+            "min": 0,
+            "path": "k",
+            "type": "integer"
+          },
+          {
+            "default": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ],
+            "help": "A nonempty list of integer keys",
+            "label": "Keys",
+            "max_items": 128,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "value"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "keys",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "gt",
+              "hi",
+              "lo",
+              "lt",
+              "phase",
+              "pivot"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "k": 7,
+            "keys": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.median-of-medians",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "k": {
+            "description": "Zero-based rank, smaller than the list length",
+            "maximum": 127,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "keys": {
+            "description": "A nonempty list of integer keys",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 128,
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "keys"
+        ],
+        "title": "Median of medians request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "keys": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "gt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "hi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lo": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "phase": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pivot": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "gt",
+                "hi",
+                "lo",
+                "lt",
+                "phase",
+                "pivot"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "keys",
+          "steps",
+          "value"
+        ],
+        "title": "Median of medians result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Select a rank with a pivot chosen from groups of five.",
+      "title": "Median of medians"
     },
     {
       "catalogue": [],
@@ -14079,6 +14988,309 @@
       },
       "summary": "Sort a list of integer keys by inserting them two at a time, as Java's dual-pivot quicksort does on small ranges: order the pair, move the larger key into place shifting the sorted keys two positions right, then continue from there with the smaller key shifting by one, so the keys both pass move once. An odd last key is inserted alone.",
       "title": "Pair insertion sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:23ab66f2bd603fe648f5c7e53aff7300a06bf24ae72e8207c8a0ac3055322fb2",
+        "origin": {
+          "check": true,
+          "digest": "sha256:0ef09e114510f7ebb2d1f490b8a05187484a608d16d40fa49eb48b7c34c7ebad",
+          "entry": "partial-quicksort",
+          "kind": "rhai",
+          "package": "partial-quicksort",
+          "path": "algorithms/partial-quicksort/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 7,
+            "help": "Zero-based rank, smaller than the list length",
+            "label": "K",
+            "max": 127,
+            "min": 0,
+            "path": "k",
+            "type": "integer"
+          },
+          {
+            "default": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ],
+            "help": "A nonempty list of integer keys",
+            "label": "Keys",
+            "max_items": 128,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "value"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "keys",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "gt",
+              "hi",
+              "lo",
+              "lt",
+              "phase",
+              "pivot"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "k": 7,
+            "keys": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.partial-quicksort",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "k": {
+            "description": "Zero-based rank, smaller than the list length",
+            "maximum": 127,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "keys": {
+            "description": "A nonempty list of integer keys",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 128,
+            "type": "array"
+          }
+        },
+        "required": [
+          "k",
+          "keys"
+        ],
+        "title": "Partial quicksort request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "keys": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "gt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "hi": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lo": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "phase": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pivot": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "gt",
+                "hi",
+                "lo",
+                "lt",
+                "phase",
+                "pivot"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "keys",
+          "steps",
+          "value"
+        ],
+        "title": "Partial quicksort result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Order the smallest k + 1 keys and leave the larger suffix unconstrained.",
+      "title": "Partial quicksort"
     },
     {
       "catalogue": [],

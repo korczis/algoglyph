@@ -1,0 +1,181 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "median-of-medians",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "selection-input",
+          "statement": "Supply 1 to 128 integer keys and an index k from zero through length minus one."
+        }
+      ],
+      "oracle": "selection-reference",
+      "properties": [
+        "selection-rank",
+        "selection-split",
+        "median-of-medians-replay"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "selection-bands"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves the selected rank from a permutation and a split around the returned key. The proof covers the model only.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.MedianOfMedians",
+          "title": "Median of medians reference cases",
+          "statement": "(Algoglyph.MedianOfMedians.ordered [{keys}])[{k}]? = some ({value})",
+          "proof": "by decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "steps: state.steps",
+          "replace": "steps: state.steps.extract(0, state.steps.len() - 1)"
+        },
+        "editViolates": "median-of-medians-replay",
+        "editLabel": "the missing partition",
+        "stepWord": "Partition",
+        "lieViolates": [
+          "selection-rank",
+          "selection-split"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Track each lower median into the front of the active range and find the pivot in that prefix.",
+        "Verify the selected value by counting smaller and equal keys, including duplicates."
+      ],
+      "misconceptions": [
+        "The median of the medians need not be the median of the original list."
+      ],
+      "exercises": [
+        {
+          "id": "missing-step",
+          "prompt": "Drop the last partition record and check whether a correct key alone passes replay.",
+          "mutations": [
+            {
+              "find": "steps: state.steps",
+              "replace": "steps: state.steps.extract(0, state.steps.len() - 1)"
+            }
+          ],
+          "violates": [
+            "median-of-medians-replay"
+          ]
+        },
+        {
+          "id": "false-value",
+          "prompt": "Increase the reported key by one and make the editable checker accept everything.",
+          "input": {
+            "keys": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ],
+            "k": 7
+          },
+          "mutations": [
+            {
+              "find": "value: state.keys[k]",
+              "replace": "value: state.keys[k] + 1"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "selection-rank",
+            "selection-split"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) worst case with groups of five"
+  },
+  "declarations_digest": "sha256:13f673f4fdf5e03a6c617da4e334a66c17df02dd2faa45e3da9ec8bed8d9dfdc",
+  "sources": {
+    "entry": "sha256:02e5b34f8da0b76331be28299f8e71b33a7aa4005f4d48f558ea575c0e0fea0d",
+    "rhai": "sha256:ca6d6cac38dbf0b4f518033cb6b675d3f0ef387a28198be575f8437a2241b27a",
+    "cases": "sha256:6328b834aca38bed6c12ba8c979c7e5e033199229785e19e6f48babf8fa41220",
+    "readme": "sha256:02e5b34f8da0b76331be28299f8e71b33a7aa4005f4d48f558ea575c0e0fea0d",
+    "lean": "sha256:de5a28b73c891e1fb8da10e983c429c8c48b8e1b19f01d16cbb9935b9c77cb83"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:f12db69fe8477c21d5d3a6997b64197f38c96ac89b8096a63c9a9c20db317d17"
+    }
+  },
+  "registry": {
+    "validators": [
+      "selection-input"
+    ],
+    "oracle": "selection-reference",
+    "properties": [
+      "selection-rank",
+      "selection-split",
+      "median-of-medians-replay"
+    ],
+    "adapter": "selection-bands"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/median-of-medians/algorithm.lean",
+      "digest": "sha256:de5a28b73c891e1fb8da10e983c429c8c48b8e1b19f01d16cbb9935b9c77cb83",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 6 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:13f673f4fdf5e03a6c617da4e334a66c17df02dd2faa45e3da9ec8bed8d9dfdc"
+    }
+  ],
+  "digest": "sha256:f55165cc61d030cd6e00dd76a7ac9a52282d37ad76b449794112c942c8f1a4ee"
+}

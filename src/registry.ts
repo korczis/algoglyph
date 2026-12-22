@@ -1,5 +1,6 @@
 // The registry is discovered, never listed (ADR 0004 §3): a bespoke plate is
-// src/plates/<id>/plate.ts, an engine-driven one is src/kernels/<engine>/<id>.ts, and the
+// algorithms/<id>/plate/plate.ts, an array kernel algorithms/<id>/plate/array.ts. Legacy
+// implementations live in src/plates/<id> and src/kernels/<engine>/<id>.ts. The
 // catalogue entry of the same id says which. An array entry with no kernel file may instead be
 // mapped by a catalogue/<family>-sidecar.yaml to a compiled kernel, which the adapter
 // src/kernels/<family>-wasm/index.ts plays; the catalogue resolves the mapping (model.sidecar).
@@ -34,7 +35,10 @@ const PLATES = {
   ...import.meta.glob<PlateCode>('./plates/*/plate.ts', { import: 'default' }),
   ...import.meta.glob<PlateCode>('../algorithms/*/plate/plate.ts', { import: 'default' }),
 };
-const KERNELS = import.meta.glob<unknown>('./kernels/*/[!_]*.ts', { import: 'kernel' });
+const KERNELS = {
+  ...import.meta.glob<unknown>('./kernels/*/[!_]*.ts', { import: 'kernel' }),
+  ...import.meta.glob<ArrayKernel>('../algorithms/*/plate/array.ts', { import: 'kernel' }),
+};
 const ENGINES = import.meta.glob<Engine>('./engines/*/index.ts', { import: 'engine' });
 // A glob, not a literal import(): each adapter becomes its own lazy chunk, and the bundle
 // builds while no adapter exists.
@@ -66,7 +70,8 @@ async function engine(id: string): Promise<Engine> {
 export function kernelLoader(
   e: Pick<Entry, 'id' | 'engine'>, s: KernelSources = SOURCES,
 ): Load<unknown> {
-  const file: Load<unknown> | undefined = s.kernels[`./kernels/${e.engine}/${e.id}.ts`];
+  const local = s.kernels[`../algorithms/${e.id}/plate/${e.engine}.ts`];
+  const file = local ?? s.kernels[`./kernels/${e.engine}/${e.id}.ts`];
   const b: Backing | undefined = s.backing[e.id];
   if (file !== undefined && b !== undefined) {
     throw new Error(

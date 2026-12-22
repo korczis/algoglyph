@@ -22,7 +22,7 @@ import { loadFigures } from './figures.mjs';
 import { INVENTORY_DIR, loadInventories } from './source-inventory.mjs';
 import { check, loadSchema } from './schema.mjs';
 import { entryTools } from './algorithm-tools.mjs';
-import { folderEntries, folderPlates, withoutRegion } from './folders.mjs';
+import { folderEntries, folderIds, folderPlates, withoutRegion } from './folders.mjs';
 import { loadShape, wingSizeErrors } from './shape.mjs';
 
 /** Lean 4 source without its comments (line `--`, nested block `/- -/`, doc comments included). */
@@ -267,6 +267,14 @@ export function discoverCode(root, errors = []) {
     && !adapters.has(f))) {
     for (const f of list(join(root, 'src/kernels', engine), (_, f) => f.endsWith('.ts')
       && !f.startsWith('_'))) kernels.push({ engine, id: basename(f, '.ts') });
+  }
+  for (const id of folderIds(root)) {
+    const file = `algorithms/${id}/plate/array.ts`;
+    if (!existsSync(join(root, file))) continue;
+    if (kernels.some((k) => k.id === id) || plates.includes(id)) {
+      errors.push(`${file}: another implementation already plays ${id}`);
+    }
+    kernels.push({ engine: 'array', id });
   }
   const engines = list(join(root, 'src/engines'), (p) => statSync(p).isDirectory()
     && existsSync(join(p, 'index.ts')));

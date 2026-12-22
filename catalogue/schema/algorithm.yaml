@@ -49,10 +49,10 @@ parts:
   plate:
     path: plate
     kind: dir
-    match: [plate.ts]
+    match: [plate.ts, array.ts]
     implementation: true
     legacy: ['src/plates/{id}/', 'src/kernels/{engine}/{id}.ts']
-    doc: The TypeScript plate (plate.ts and the modules it alone imports), found by src/registry.ts. An engine kernel still lives in src/kernels/<engine>/<id>.ts and is reported scattered until the engine harnesses read kernels from the folders.
+    doc: The TypeScript plate (plate.ts) or instrumented array kernel (array.ts) and its private modules. The registry loads both lazily. Legacy kernels under src/kernels remain scattered until migrated.
   rust:
     path: rust
     kind: dir
