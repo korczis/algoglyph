@@ -8,7 +8,7 @@ import {
   cycle, diagnosticity, inconsistency, inconsistencyByRow, placeLabel, rank, standing, synthetic,
   type Matrix, type Rating,
 }
-  from '../src/plates/ach-matrix/ach';
+  from '../algorithms/ach-matrix/plate/ach';
 import { machine, sortExternally } from '../src/plates/balanced-multiway-merge/merge';
 import { chartGate } from '../src/plates/_shared/publish';
 import { ProbeMap } from '../src/plates/_shared/sorted-search/probe-map';
@@ -662,7 +662,7 @@ describe('chart gate and restarts', () => {
   });
 
   it('a looped ACH case survives a change of size without a remount and clears its chart', async () => {
-    const code = (await import('../src/plates/ach-matrix/plate')).default;
+    const code = (await import('../algorithms/ach-matrix/plate/plate')).default;
     const { sim, params, charts } = mount(code, { e: 12, h: 5, pace: PACING.pace.max, loop: true });
     for (let f = 0; f < 40; f++) sim.draw();
     params.e = 3;

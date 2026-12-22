@@ -851,6 +851,7 @@ export const UNCERTIFIED = {
   'algoglyph_sieve-of-eratosthenes': { status: 'candidate', certificate: 'each listed number passes trial division, and each unlisted one up to n carries a factor' },
   'algoglyph_n-queens': { status: 'candidate', certificate: 'a placement in which no two queens share a row, column or diagonal; "none" is not certifiable and is checked by count' },
   'algoglyph_longest-common-subsequence': { status: 'candidate', certificate: 'the subsequence is common to both strings; optimality needs the DP table, which the answer can carry' },
+  'algoglyph_ach-matrix': { status: 'candidate', certificate: 'each score rebuilt from its own column of the matrix, each position and place the number of hypotheses that beat it pairwise, so equal scores share a place' },
   'algoglyph_bayes-update': { status: 'none', reason: 'a numerical posterior on a grid: checked against closed-form Beta moments in the kernel tests, not by a certificate' },
   'algoglyph_filter_one-euro': { status: 'none', reason: 'a signal filter: its output is defined by the recurrence itself, so a check would re-run it' },
   'algoglyph_one-euro-filter': { status: 'candidate', certificate: 'every output is the weighted sum of the samples accepted so far, with weights recomputed from the clock and the speeds; the contract\'s oracle (src/contract/one-euro-filter.mjs) already judges it so' },

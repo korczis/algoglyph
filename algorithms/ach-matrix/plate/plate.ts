@@ -1,8 +1,8 @@
-import { HOLD_FRAMES, Pacer, paceParam } from '../../core/pace';
-import { mix, paletteParam, ramp } from '../../core/palette';
-import { bool, num, type PlateCode } from '../../core/plate';
-import { mulberry32 } from '../../core/random';
-import { chartGate } from '../_shared/publish';
+import { HOLD_FRAMES, Pacer, paceParam } from '../../../src/core/pace';
+import { mix, paletteParam, ramp } from '../../../src/core/palette';
+import { bool, num, type PlateCode } from '../../../src/core/plate';
+import { mulberry32 } from '../../../src/core/random';
+import { chartGate } from '../../../src/plates/_shared/publish';
 import {
   BLAND, cycle, diagnosticity, inconsistency, inconsistencyByRow, placeLabel, rank, RATING_LABEL,
   standing, synthetic, type Matrix,
