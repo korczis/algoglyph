@@ -100,6 +100,25 @@ plate, not a clinical standard.
 With so few people, the trial can find a gross failure on one clip. It cannot compare skin tones,
 and will not claim to.
 
+## Annotation
+
+Done on 2026-12-22, before any model ran on these clips. All marks, first and repeated, are in
+[movenet-arm-trial.json](movenet-arm-trial.json).
+
+- **Correction to the clip table.** `yoga` is listed with the left arm. She faces right in the
+  picture, so the nearer arm is her right one, and the right arm is what was marked and is read.
+- **Left out: 19 of 150 frames.** Wrist or arm outside the picture: `dumb` 6, `yoga` 5, `ez` 1,
+  `lor` 1. Elbow cut by the lower edge: `nam` 4. Hidden elbow or shoulder: `sof` 1, `press` 1.
+- **Foreshortened: 8 more** (`dumb` 2, `ez` 2, `press` 2, `hak` 2).
+- **Left to score: 44 frames of 6 clips from the side, 42 of 5 closer, 37 of 4 further.** Above the
+  minimum of four clips and 30 frames.
+- **Annotation error.** On the 27 repeated frames that are scored, the median difference is
+  **3.0°**, the 90th percentile 5.4°, the largest 29° (`lat`, where the upper arm is 20 pixels
+  long). By view: side 3.7° (n = 11), closer 1.7° (n = 8), further 2.8° (n = 8). One repeated frame
+  was later left out and two are foreshortened. The median is under 5°, so the trial may decide.
+- The repeat was made in the same sitting as the check of the first marks, so it is not fully blind,
+  and one annotator cannot show an error it makes the same way twice.
+
 ## Results
 
 Not run yet.
