@@ -139,8 +139,11 @@ describe('install channel: the host on its own', () => {
 
   it('fails its self-test when an answer differs from the manifest or a reply is missing', async () => {
     const wrong = structuredClone(manifest);
-    wrong.self_test[3].reply = { sha256: '0'.repeat(64), bytes: 1 };
-    expect(await selfTest(join(dir, HOST_FILE), wrong)).toEqual([`${wrong.self_test[3].what}: the reply differs from the manifest's`]);
+    const call = wrong.self_test.find((item) => item.what.startsWith('tools/call '))!;
+    call.reply = { sha256: '0'.repeat(64), bytes: 1 };
+    expect(await selfTest(join(dir, HOST_FILE), wrong)).toEqual([
+      `${call.what}: the reply differs from the manifest's`,
+    ]);
     const more = structuredClone(manifest);
     more.self_test.push({ what: 'ping', line: '', reply: { sha256: '0'.repeat(64), bytes: 1 } });
     expect(await selfTest(join(dir, HOST_FILE), more)).toEqual([
@@ -196,7 +199,8 @@ describe('install channel: the line, end to end', () => {
 
   it('registers nothing when the installed host fails its self-test', async () => {
     const wrong = structuredClone(manifest);
-    wrong.self_test[2].reply = { sha256: '0'.repeat(64), bytes: 1 };
+    const list = wrong.self_test.find((item) => item.what === 'tools/list')!;
+    list.reply = { sha256: '0'.repeat(64), bytes: 1 };
     const { run, calls } = await attempt({ ...files, 'mcp/manifest.json': Buffer.from(JSON.stringify(wrong)), [LAB_URL]: LAB }, true);
     expect(run.status).toBe(1);
     expect(run.stderr).toContain('failed its self-test');

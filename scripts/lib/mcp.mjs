@@ -43,7 +43,7 @@ function decode(name) {
     const encoded = name.slice(9, -2);
     const raw = atob(encoded);
     if (btoa(raw) !== encoded) return null;
-    return new TextDecoder('utf-8', { fatal: true }).decode(
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
       Uint8Array.from(raw, c => c.charCodeAt(0)));
   } catch {
     return null;
@@ -51,8 +51,9 @@ function decode(name) {
 }
 
 function nameOf(message) {
-  if (message.method === 'resources/read') return message.params?.uri;
-  if (['tools/call', 'prompts/get'].includes(message.method)) return message.params?.name;
+  // Only unnamed methods may omit Mcp-Name. A missing required body field is invalid.
+  if (message.method === 'resources/read') return message.params?.uri ?? null;
+  if (['tools/call', 'prompts/get'].includes(message.method)) return message.params?.name ?? null;
 }
 
 export function headers(message) {

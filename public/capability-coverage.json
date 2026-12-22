@@ -4914,7 +4914,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 331,
+     "n": 332,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",

@@ -29,7 +29,7 @@ describe('the algorithm tool protocol', () => {
   });
 
   it('compares the decoded header with the exact body value', () => {
-    for (const name of ['algoglyph_x', ' padded ', '=?base64?Zg==?=', 'číslo', 'x\ny']) {
+    for (const name of ['algoglyph_x', ' padded ', '=?base64?Zg==?=', 'číslo', '\ufeffa', 'x\ny']) {
       const m = request(1, 'tools/call', { name });
       const h = new Headers(headers(m));
       expect(mirrored(m, h)).toBe(true);
@@ -37,6 +37,10 @@ describe('the algorithm tool protocol', () => {
         h.set('Mcp-Name', wrong);
         expect(mirrored(m, h)).toBe(false);
       }
+    }
+    for (const method of ['tools/call', 'resources/read', 'prompts/get']) {
+      const missing = request(1, method);
+      expect(mirrored(missing, new Headers(headers(missing)))).toBe(false);
     }
     const read = request(1, 'resources/read', { uri: 'urn:test' });
     expect(headers(read)['Mcp-Name']).toBe('urn:test');
