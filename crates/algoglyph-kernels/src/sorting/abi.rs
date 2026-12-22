@@ -1,5 +1,5 @@
-//! The sorting kernels' C ABI, on `wasm32-unknown-unknown` only. No binding generator and no
-//! JSON: the caller writes the keys into a buffer the module owns, runs a kernel by index, and
+//! The sorting kernels' C ABI, on `wasm32-unknown-unknown` only, behind the feature
+//! `sorting-abi`. No binding generator and no JSON: the caller writes the keys into a buffer the module owns, runs a kernel by index, and
 //! reads the result through views onto the module's memory. Every pointer stays valid until
 //! the next `ag_sort_input`, `ag_sort_edges`, `ag_sort_run` or `ag_sort_release`.
 //!
