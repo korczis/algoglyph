@@ -348,6 +348,10 @@ async function tryIt(p, ctx, id, rec, whole) {
   if (whole && doc?.blocks) {
     // a block's own Copy copies its code, the line numbers left out: a fence, or the front matter
     // unfolded when the docs have no fence (quicksort's have none)
+    // a Mermaid fence shows as a block until its diagram takes its place, so the blocks are counted
+    // once every diagram is drawn or refused; one that never settles is a failure of its own
+    const settled = await p.waitForFunction((s) => !document.querySelector(`${s} [data-shell-doc] :is([data-mermaid="pending"], [data-mermaid="drawing"])`), sh, { timeout: 30000 }).then(() => true, () => false);
+    if (!settled) fail(where, 'a Mermaid diagram in the docs tab was not drawn in 30 s');
     await p.evaluate(() => navigator.clipboard.writeText(''));
     if (!(await p.locator(`${sh} [data-shell-doc] [data-shell-block]:visible`).count())) await p.click(`${sh} [data-shell-front] > summary`);
     const block = p.locator(`${sh} [data-shell-doc] [data-shell-block]:visible`).first();
