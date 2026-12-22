@@ -67,6 +67,7 @@ describe('the selection map', () => {
     expect(svg).toContain('M400 0V48');
     expect(svg).toContain('x="320" y="25" width="320" height="18"');
     expect(svg).toContain('data-contract-generic-trace');
+    expect(svg).toContain('tabular-nums');
     expect(svg).not.toContain('<bad>');
     expect(view.caption(bands, 0, 'run')).toContain('2–3 equal the pivot 4');
   });

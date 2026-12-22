@@ -68,9 +68,12 @@ export const ORACLES = {
       return { ...c, expect: { ...c.expect, ...change } };
     },
     matchesCase(c, out) {
-      if (c.expect.value !== out.value) return 'Wrong key';
-      if (c.expect.prefix?.some((x, i) => x !== out.keys[i])) return 'Wrong prefix';
-      return null;
+      if (c.expect.value !== out?.value) return 'Wrong key';
+      const { prefix } = c.expect;
+      if (prefix === undefined) return null;
+      const matches = Array.isArray(prefix) && prefix.length === c.input.k + 1 &&
+        Array.isArray(out?.keys) && prefix.every((x, i) => x === out.keys[i]);
+      return matches ? null : 'Wrong prefix';
     },
   },
 };
