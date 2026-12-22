@@ -2,7 +2,7 @@
 // what catalogue/inputs.json says a plate takes, done by a real pointer and real keys in the built
 // page. The plates are read from the records, never listed:
 //   - every plate that takes an input on its picture or from a device, each input in the setting it
-//     needs: a press or a drag at points all over the picture, a wheel and a drag that turn a view,
+//     needs: a press or a drag at points all over the picture, a drag that turns a view (its wheel zoom is not tried),
 //     a passing pointer, the keys it keeps (which must not leave the plate), a gamepad (the page's
 //     own answer to navigator.getGamepads: a machine has none), the microphone (the page asks for
 //     it; the draw section plays it a tone), a camera (its button is offered; the camera section
