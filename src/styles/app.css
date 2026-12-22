@@ -74,6 +74,53 @@
   }
 }
 
+/* One class per role for every button and card in index.html (issue #74, rule project.doctrine-gate).
+   The look lives here and only here; the markup adds layout (margin, order, width, position) and
+   nothing else. config/doctrine.yaml counts the roles in use, so a look written in the markup or a
+   new role is refused until the ceiling is argued up. In the components layer, so a layout utility
+   (hidden, absolute, mt-3) wins. Every button is 44 px high on a phone.
+
+   btn-primary    the one action a block is for            btn-secondary  every other action
+   btn-soft       a way on to related reading              btn-icon       an icon alone, no frame
+   btn-segment    one of a joined set, inside btn-group    btn-pill       one of a set that wraps, so
+   btn-link       an action inside a line of text                         its members cannot be joined
+   Sizes of the first two: btn-lg is the landing's call to action, btn-sm sits inside a card.
+
+   card           content on the page's ground             card-link      the whole card leads somewhere
+   card-flush     content to the edge: a picture, the      card-planned   card-flush for an entry that has
+                  stage, a dialog's own header                            no plate yet: dashed, no shadow
+   card-inset     a bordered item inside a card            card-well      a grey figure or quote in a card */
+@layer components {
+  .btn-primary, .btn-secondary, .btn-soft {
+    @apply inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-center border border-transparent rounded-lg max-sm:min-h-11 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply text-white bg-primary-700 hover:bg-primary-800 focus:ring-primary-300 dark:focus:ring-primary-800; }
+  .btn-secondary { @apply text-gray-900 bg-white border-gray-300 hover:bg-gray-100 hover:text-primary-700 focus:ring-gray-200 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700; }
+  .btn-soft { @apply text-primary-700 bg-primary-50 hover:bg-primary-100 focus:ring-primary-300 dark:text-primary-300 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-primary-800; }
+  .btn-lg { @apply px-5 py-3 text-base; }
+  .btn-sm { @apply py-1 sm:min-h-8; }
+
+  .btn-icon { @apply inline-flex items-center justify-center p-2.5 text-gray-500 rounded-lg max-sm:min-w-11 max-sm:min-h-11 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600; }
+  .btn-link { @apply min-w-6 min-h-6 font-medium text-left underline text-primary-700 hover:no-underline dark:text-primary-400; }
+
+  /* the chosen member is the one its own aria-pressed or aria-current says */
+  .btn-segment, .btn-pill { @apply inline-flex items-center justify-center px-3 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 max-sm:min-h-11 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:outline-none focus:ring-2 focus:ring-primary-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-white dark:text-gray-300 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:disabled:text-gray-400 dark:disabled:hover:bg-gray-800; }
+  .btn-segment { @apply py-2 grow sm:grow-0 not-first-of-type:border-l-0 first-of-type:rounded-s-lg last-of-type:rounded-e-lg; }
+  .btn-pill { @apply py-1.5 rounded-full; }
+  .btn-segment, .btn-pill {
+    &:is([aria-pressed='true'], [aria-current='true']) { @apply text-primary-700 bg-gray-100 dark:text-white dark:bg-gray-700; }
+  }
+  .btn-group { @apply inline-flex rounded-lg shadow-sm; }
+
+  .card { @apply p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800; }
+  .card-link { @apply p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-lg focus-within:outline-none focus-within:ring-4 focus-within:ring-primary-300 dark:bg-gray-800 dark:border-gray-700 dark:focus-within:ring-primary-800; }
+  .card-flush { @apply overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700; }
+  a.card-flush { @apply hover:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800; }
+  .card-planned { @apply overflow-hidden bg-gray-50 border-2 border-gray-300 border-dashed rounded-lg dark:bg-gray-900 dark:border-gray-600; }
+  .card-inset { @apply p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-700; }
+  .card-well { @apply p-3 rounded-lg bg-gray-50 dark:bg-gray-700; }
+}
+
 /* the stage reserves its height before p5 mounts, so nothing below it jumps */
 .stage {
   min-height: 12rem;
@@ -163,6 +210,7 @@
 .dark .plate-view[data-layout='over'] .chart-panel {
   background-color: rgb(30 41 57 / 0.88);
 }
+.plate-view[data-layout='over'] .plate-charts > header { padding: 0.25rem 0.75rem; }
 .plate-view[data-layout='over'] .chart-panel { margin-top: 0.5rem; padding: 0.75rem; }
 .plate-view[data-layout='over'] .plate-charts [data-chart] { height: 11rem; }
 .plate-view[data-layout='over'] .chart-panel h2 { font-size: 1rem; }
@@ -375,6 +423,19 @@
 .ag-json .cm-activeLine, .ag-json .cm-activeLineGutter { background: color-mix(in oklab, var(--sh-border) 45%, transparent); }
 .ag-json .cm-cursor { border-left-color: var(--sh-fg); }
 .ag-json .cm-foldPlaceholder { background: var(--sh-bar); border-color: var(--sh-border); color: var(--sh-fg); }
+/* what a tool's input schema refuses, and what it offers (src/ui/schema-editor.ts) */
+.ag-json .ag-json-refused { text-decoration: underline wavy var(--color-red-600); text-underline-offset: 3px; background: color-mix(in oklab, var(--color-red-500) 14%, transparent); }
+.ag-json .cm-tooltip { background: var(--sh-bg); color: var(--sh-fg); border: 1px solid var(--sh-border); max-width: calc(100vw - 2rem); }
+.ag-json .cm-tooltip.cm-tooltip-autocomplete > ul { max-width: calc(100vw - 2rem); font-family: var(--font-mono); }
+.ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.5rem; }
+.ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--color-primary-700); color: var(--color-white); }
+.ag-json .cm-completionLabel { flex-shrink: 0; }
+.ag-json .cm-completionDetail { margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-style: normal; font-size: 0.75rem; }
+@media (max-width: 40rem) {
+  .ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li { min-height: 2.75rem; }
+  /* beside the list there is no room: a field's description would cover the choices a finger wants */
+  .ag-json .cm-completionInfo { display: none; }
+}
 .ag-json .cm-selectionBackground, .ag-json .cm-focused .cm-selectionBackground { background: color-mix(in oklab, var(--color-primary-400) 35%, transparent) !important; }
 .ag-json-tree { max-height: var(--jv-max, 24rem); background: var(--sh-bg); }
 .ag-json[data-fill] .cm-editor, .ag-json[data-fill] .ag-json-tree { max-height: none; height: 100%; }
@@ -415,9 +476,10 @@ body.studio-open [data-flow-shell] { position: fixed; inset: 0; z-index: 40; }
 
 /* WCAG 2.5.8 target size (rule project.doctrine-gate): a link or button is at least 24 px tall, and a
    range input's 8 px track gets padding so its row is 24 px while the drawn track stays 8 px. The
-   review of 2026-12-10 measured 20 px chips, trails and tool links on every plate page. */
-a[href]:not(.sr-only),
-button:not(.sr-only),
+   review of 2026-12-10 measured 20 px chips, trails and tool links on every plate page. A btn-*
+   role states its own height; this rule is unlayered and would win over it. */
+a[href]:not(.sr-only, [class*='btn-']),
+button:not(.sr-only, [class*='btn-']),
 .ag-shell-input {
   min-height: 24px;
 }

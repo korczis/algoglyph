@@ -46,7 +46,9 @@
 //   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
 //     intents planned, run and exported, every shown node, binding and value equal to the export
 //     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
-//     and no request off the page, a stale result cleared, the route opened directly
+//     and no request off the page, a stale result cleared, the route opened directly; the request
+//     edited as JSON and, in the json section, the #/mcp arguments, each completed and marked by the
+//     tool's own input schema (scripts/lib/audit-schema-editor.mjs)
 //   - every game (a live entry tagged `game`) is played, in the dark theme at both widths: drawn
 //     by three.js, started by a key on the desktop and by a press on the canvas on a phone, its keys never taken by
 //     the page's shortcuts (R reseeds, D restores the defaults, arrows change the plate), every
@@ -1745,7 +1747,7 @@ try {
       }
       lap(label, 'workflow');
       if (alone('workflow', label)) {
-        await guarded(`${label} workflow`, () => auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS }));
+        await guarded(`${label} workflow`, () => auditWorkflow({ browser, context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS }));
       }
       lap(label, 'install');
       if (alone('install', label)) {
@@ -1801,7 +1803,7 @@ try {
       lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)
       if (alone('json', label)) {
-        await guarded(`${label} json`, () => auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE }));
+        await guarded(`${label} json`, () => auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE, shots: SHOTS }));
       }
       lap(label, '');
       await context.close();

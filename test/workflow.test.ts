@@ -8,10 +8,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { respond } from '../src/core/capability';
 import { parseRoute } from '../src/core/route';
-import { call, PREFIX, type Catalogue, type Comparison, type Plan, type RunResult } from '../src/workflow/api';
+import { call, PREFIX, toolOf, type Op, type Catalogue, type Comparison, type Plan, type RunResult } from '../src/workflow/api';
 import { createClient } from '../src/workflow/client';
 import {
-  activeExample, bindingKey, exportDoc, exportInput, graphModel, inspect, linkQuery, readQuery, resultView, Tickets, typeLabel,
+  activeExample, bindingKey, exportDoc, exportInput, formInput, graphModel, inspect, linkQuery, readQuery, REQUEST_INPUT, requestOf, resultView,
+  Tickets, typeLabel,
 } from '../src/workflow/model';
 
 const FIX = 'crates/algoglyph-kernels/fixtures/workflow';
@@ -223,6 +224,36 @@ describe('the screen model', () => {
     expect(q).toBe('mode=compare_expansions&input=csv');
     expect(decodeURIComponent(q)).not.toMatch(/Praha|Brno|cestu/);
     expect(readQuery(q)).toEqual({ mode: 'compare_expansions', input: 'csv', text: undefined, start: undefined, target: undefined, example: undefined });
+  });
+
+  it('reads the request a reader wrote as JSON, filling what the planner would, and names the form\'s input for it', () => {
+    const input = { kind: 'fixture' as const, id: 'sample-map' };
+    const intent = { goal: 'shortest_path', start: 'A', target: 'B' };
+    const r = requestOf({ intent, input })!;
+    expect(r).toEqual({ intent: { ...intent, compare_expansions: false, heuristic: 'auto' }, input });
+    // as the planner fills it: the plan's own intent
+    expect(ok(call('plan', { intent, input } as never)).intent).toEqual(r.intent);
+    expect(requestOf({ intent: { ...intent, compare_expansions: true, heuristic: 'zero' }, input })!.intent).toMatchObject({ compare_expansions: true, heuristic: 'zero' });
+    for (const bad of [undefined, null, 3, {}, { intent }, { input }, { intent: 'x', input }, { intent, input: 'x' }]) expect(requestOf(bad)).toBeNull();
+    expect(formInput(input, cat)).toBe('sample-map');
+    expect(formInput({ kind: 'csv', text: '' }, cat)).toBe('csv');
+    for (const none of [{ kind: 'fixture' as const, id: 'gone' }, { kind: 'graph' as const, graph: { edges: [] } }]) expect(formInput(none, cat)).toBe(REQUEST_INPUT);
+    // the tool that takes it is one the server publishes
+    const ids = new Set(JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities.map((c: { id: string }) => c.id.replaceAll('.', '_')));
+    for (const op of Object.keys(PREFIX) as Op[]) expect(ids).toContain(toolOf(op));
+  });
+
+  it('writes nothing of a graph typed as JSON into the link or, unasked, the export', () => {
+    const q = linkQuery({ text: 'z Praha do Brno', mode: 'shortest_path', start: 'Praha', target: 'Brno', input: REQUEST_INPUT });
+    expect(q).toBe('mode=shortest_path&input=request');
+    const input = { kind: 'graph' as const, graph: { edges: [{ from: 'Praha', to: 'Brno', cost: 2 }, { from: 'Ostrava', to: 'Brno', cost: 1 }] } };
+    const plan = ok(call('plan', { intent: { goal: 'shortest_path', start: 'Praha', target: 'Brno', compare_expansions: false, heuristic: 'auto' }, input }));
+    const run = runOf(plan, input);
+    const meta = { run_id: 'r', started_at: '2026-01-01T00:00:00Z', duration_ms: 1, where: 'worker' };
+    const kept = JSON.stringify(exportDoc(plan, input, run, meta, false));
+    expect(kept).not.toContain('Ostrava');
+    expect(kept).toContain('replaced by {\\"kind\\":\\"graph\\"');
+    expect(JSON.stringify(exportDoc(plan, input, run, meta, true))).toContain('Ostrava');
   });
 
   it('exports no row and no vertex off the answer when the CSV is not embedded (review of #19)', () => {

@@ -2,7 +2,7 @@
 // nothing else: the DAG's layers and bindings, a node's real inputs and outputs, the result's
 // view chosen by its type's renderer, the export, the active example, and which answer may still
 // be shown. Pure: no DOM, no network, no storage; test/workflow.test.ts runs every function here.
-import type { Binding, Catalogue, InputSource, Intent, Plan, RunResult, StepDecl, TypeDecl } from './api';
+import type { Binding, Catalogue, InputSource, Intent, Plan, Requests, RunResult, StepDecl, TypeDecl } from './api';
 
 export const EXPORT_FORMAT = 'algoglyph.workflow-export/v1';
 export const INPUT_NODE = 'input';
@@ -124,14 +124,34 @@ export function resultView(cat: Catalogue, type: string, value: unknown): Result
   return { renderer: 'generic', label: t.label, fields };
 }
 
-/** The input as an export carries it: a fixture by reference, a reader's CSV embedded or not. */
+/** The input select's value while the input comes from the request's JSON, as the form has no field for it. */
+export const REQUEST_INPUT = 'request';
+
+/**
+ * The planner's request a reader wrote as JSON (algoglyph_workflow_plan's arguments), what the
+ * intent may leave out filled as the planner fills it; null when it has no intent or no input.
+ */
+export function requestOf(v: unknown): Requests['plan'] | null {
+  const { intent, input } = (v ?? {}) as Partial<Requests['plan']>;
+  if (!intent || typeof intent !== 'object' || !input || typeof input !== 'object') return null;
+  return { intent: { ...intent, compare_expansions: intent.compare_expansions ?? false, heuristic: intent.heuristic ?? 'auto' }, input };
+}
+
+/** Which of the form's inputs a request's input is: a fixture it lists, the CSV box, or neither. */
+export const formInput = (input: InputSource, cat: Catalogue): string => (input.kind === 'csv' ? 'csv'
+  : input.kind === 'fixture' && cat.fixtures.some((f) => f.id === input.id) ? input.id : REQUEST_INPUT);
+
+/** The input as an export carries it: a fixture by reference, a reader's CSV or graph embedded or not. */
 export function exportInput(input: InputSource, plan: Plan, embed: boolean): unknown {
-  if (input.kind !== 'csv' || embed) return input;
+  if (input.kind === 'fixture' || embed) return input;
+  const csv = input.kind === 'csv';
   return {
     kind: 'reference',
     sha256: plan.input.sha256,
     edges: plan.input.edges,
-    note: 'the CSV is not embedded. Its SHA-256 is of the text without a leading byte-order mark and with CRLF as LF. To reproduce, replace this input with {"kind":"csv","text":<the same file>}.',
+    note: csv
+      ? 'the CSV is not embedded. Its SHA-256 is of the text without a leading byte-order mark and with CRLF as LF. To reproduce, replace this input with {"kind":"csv","text":<the same file>}.'
+      : 'the graph is not embedded. Its SHA-256 is of its JSON. To reproduce, replace this input with {"kind":"graph","graph":<the same graph>}.',
   };
 }
 
@@ -143,11 +163,11 @@ export interface RunMeta { run_id: string; started_at: string; duration_ms: numb
  * metadata, and its output. The output reports every intermediate graph by digest and counts.
  */
 export function exportDoc(plan: Plan, input: InputSource, run: RunResult, meta: RunMeta, embed: boolean) {
-  const reference = input.kind === 'csv' && !embed;
+  const reference = input.kind !== 'fixture' && !embed;
   return {
     format: EXPORT_FORMAT,
     reproduce: reference
-      ? 'call algoglyph.workflow.run with `request`, its input replaced by {"kind":"csv","text":<the same file>}'
+      ? `call algoglyph.workflow.run with \`request\`, its input replaced by ${input.kind === 'csv' ? '{"kind":"csv","text":<the same file>}' : '{"kind":"graph","graph":<the same graph>}'}`
       : 'call algoglyph.workflow.run with `request` (the MCP tool algoglyph_workflow_run, or the page)',
     request: { plan, input: exportInput(input, plan, embed) },
     run: meta,
@@ -192,13 +212,13 @@ export class Tickets {
 
 /** The query a link carries: the intent text, the mode, the endpoints and a fixture; never a CSV. */
 /**
- * The link of the screen's state. Over a reader's own CSV it carries only the mode and that the
+ * The link of the screen's state. Over a reader's own CSV or graph it carries only the mode and that the
  * input is the reader's: the intent text and the endpoints name the reader's vertices, and a URL
  * travels (history, referrers, shared links), so none of them is written (project.user-data-stays-local).
  */
 export function linkQuery(s: { text: string; mode: string; start: string; target: string; input: string }): string {
   const q = new URLSearchParams();
-  const own = s.input === 'csv';
+  const own = s.input === 'csv' || s.input === REQUEST_INPUT;
   if (!own) q.set('text', s.text);
   if (s.mode !== 'auto') q.set('mode', s.mode);
   if (!own && s.start) q.set('start', s.start);
