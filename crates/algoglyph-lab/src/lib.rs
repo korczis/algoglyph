@@ -58,11 +58,12 @@ fn error(code: &str, reason: &str, message: impl Into<String>) -> InvokeError {
 /// One lab: a registry that grows by what is installed into it.
 pub struct Lab {
     reg: Registry,
+    mcp: mcp::Session,
 }
 
 impl Default for Lab {
     fn default() -> Self {
-        Lab { reg: Registry::builtin() }
+        Lab { reg: Registry::builtin(), mcp: mcp::Session::default() }
     }
 }
 
@@ -137,7 +138,10 @@ impl Lab {
                 Ok(json!({ "descriptor": d, "cell": cell::card(c) }))
             }
             Request::Views { value } => Ok(Value::Array(cell::views(&value))),
-            Request::Mcp { line } => Ok(json!({ "reply": mcp::reply(&self.reg, &line) })),
+            Request::Mcp { line } => {
+                let reply = mcp::reply(&self.reg, &line, &mut self.mcp);
+                Ok(json!({ "reply": reply }))
+            }
         }
     }
 
@@ -254,6 +258,7 @@ mod tests {
     #[test]
     fn an_mcp_line_gets_the_native_servers_reply_byte_for_byte() {
         let reg = Registry::builtin();
+        let mut session = mcp::Session::default();
         let reference = algoglyph_runtime::pathfinding::REFERENCE;
         let lines = [
             r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}"#.to_string(),
@@ -267,7 +272,8 @@ mod tests {
         for line in &lines {
             let got = ask(&mut lab, json!({ "op": "mcp", "line": line }));
             assert_eq!(got["ok"], true, "{line}");
-            assert_eq!(got["result"]["reply"].as_str().map(str::to_owned), mcp::reply(&reg, line), "{line}");
+            let expected = mcp::reply(&reg, line, &mut session);
+            assert_eq!(got["result"]["reply"].as_str().map(str::to_owned), expected, "{line}");
         }
     }
 

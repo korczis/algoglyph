@@ -81,9 +81,12 @@ describe('install channel: what the build publishes', () => {
       { name: LAB_FILE, url: LAB_URL, sha256: sha256(LAB), size: LAB.length },
     ]);
     expect(manifest.tools).toEqual(capabilities.capabilities.map((c: { id: string }) => c.id.replaceAll('.', '_')));
-    expect(manifest.self_test.map((s) => s.what)).toEqual(['initialize', 'notifications/initialized', 'tools/list', `tools/call ${SELF_TEST_CAPABILITY.replaceAll('.', '_')}`]);
-    expect(manifest.self_test[1].reply).toBeNull();
-    expect(selfTestSession(manifest).expected).toHaveLength(3);
+    expect(manifest.self_test.map((s) => s.what)).toEqual([
+      'server/discover', 'tools/list', `tools/call ${SELF_TEST_CAPABILITY.replaceAll('.', '_')}`,
+      'initialize', 'notifications/initialized',
+    ]);
+    expect(manifest.self_test[4].reply).toBeNull();
+    expect(selfTestSession(manifest).expected).toHaveLength(4);
   });
 
   it('writes install.sh from the template with every value derived and none left over', () => {
@@ -140,7 +143,9 @@ describe('install channel: the host on its own', () => {
     expect(await selfTest(join(dir, HOST_FILE), wrong)).toEqual([`${wrong.self_test[3].what}: the reply differs from the manifest's`]);
     const more = structuredClone(manifest);
     more.self_test.push({ what: 'ping', line: '', reply: { sha256: '0'.repeat(64), bytes: 1 } });
-    expect(await selfTest(join(dir, HOST_FILE), more)).toEqual(['the server answered 3 of 4 requests']);
+    expect(await selfTest(join(dir, HOST_FILE), more)).toEqual([
+      'the server answered 4 of 5 requests',
+    ]);
     const failing = spawnSync(process.execPath, [join(dir, HOST_FILE), '--self-test', join(dir, 'wrong.json')], { encoding: 'utf8' });
     expect(failing.status).not.toBe(0);
     writeFileSync(join(dir, 'wrong.json'), JSON.stringify(wrong));

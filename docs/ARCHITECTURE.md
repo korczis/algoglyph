@@ -30,7 +30,7 @@ Browser agents reach the tools through WebMCP, Chrome's proposed web standard fo
 offer tools to agents (<https://developer.chrome.com/docs/ai/webmcp>: an origin trial from Chrome
 149, `chrome://flags/#enable-webmcp-testing` on a developer's machine, DevTools and the Model
 Context Tool Inspector extension to debug it). Every other client speaks the Model Context
-Protocol (<https://modelcontextprotocol.io/specification/2025-06-18>) to the same server: Claude
+Protocol (<https://modelcontextprotocol.io/specification/2026-07-28>) to the same server: Claude
 Code through the install channel, any HTTP client through the MCP routes.
 
 The stages' facts (crate names, module names, tool count, deploy workflows) are never typed in a
@@ -313,8 +313,8 @@ Code with one line, shown on the home page, on the workflow screen and in the RE
 curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
 ```
 
-- **One protocol, in Rust.** `algoglyph_runtime::mcp::reply(registry, line)` answers one line of
-  the stdio transport with the line the native server writes; `mcp::serve` writes exactly it.
+- **One protocol, in Rust.** The lab and `mcp::serve` call the same Rust function,
+  `algoglyph_runtime::mcp::reply(registry, line, session)`, for each line of stdio.
   The lab module (`crates/algoglyph-lab`, the whole registry in wasm) answers it as the op
   `{"op":"mcp","line":…}`. `src/core/capability-host.ts` (`CapabilityHost`: `reply`, `tools`,
   `call`) wraps the lab's exports and is pure, so the Node host and the page's WebMCP share it and
@@ -532,6 +532,18 @@ Proved against the native server, never against the page's own code:
 
 ### MCP routes
 
+A client may call an algorithm immediately. Every modern request carries
+`io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` in
+`params._meta`. The server replies with `resultType` and its identity in `result._meta`.
+`server/discover` reports supported revisions and capabilities. An unsupported revision gets
+`-32022` with the requested and supported versions. Older clients can still negotiate
+`2025-06-18` with `initialize` in their own stdio process.
+
+The worker checks the same-origin request and the HTTP headers `MCP-Protocol-Version`,
+`Mcp-Method` and, on a tool call, `Mcp-Name` against the message before invoking the lab.
+A header mismatch gets HTTP 400 and `-32020`. See the
+[transport binding](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
+
 ADR 0018. The static site is an MCP server at a URL, in every browser and with no flag. GitHub
 Pages runs no server, so the routes are two halves, both derived from the registry and answered
 by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`):
@@ -547,8 +559,8 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
 
 - **Derived at build time.** `scripts/lib/vite-mcp-routes.mjs` finds the lab module among the
   bundle's assets (the one the page, the install channel and the worker use), asks it
-  `initialize` and `tools/list`, takes each capability's examples from its own manifest and writes
-  the files through `src/mcp-routes/routes.ts`. It runs before the offline plugin, so every route
+  `server/discover` and `tools/list`, reads the examples from the manifest and writes the
+  files through `src/mcp-routes/routes.ts`. It runs before the offline plugin, so every route
   file is in the precache. A capability added to the registry is a route with no change here.
 - **Answered in the worker.** The worker loads the lab module from this build's cache on the first
   MCP request and keeps it; a module that cannot load is a 503 JSON-RPC error, one that traps is a
@@ -567,7 +579,7 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
   every option against its source in Chromium with WebMCP and without it, locally and on production.
 - **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
-  control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
+  control the tab, sends `server/discover` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
   WebMCP section and the sidebar link it.
@@ -583,7 +595,7 @@ Proved against the native server:
   `--native target/debug/algoglyph`: CI's validate job and `npm run verify`) and on production
   (`--url`: the Verify production job). Every route file reproduces, byte for byte, from the lab
   module and revision the site serves; tools.json and every example reply are the reference's
-  bytes; in the browser, once the worker controls the page, `POST mcp` answers `initialize`,
+  bytes. In a controlled page the worker answers `server/discover`, `initialize`,
   `ping`, `tools/list`, every example of every capability, the kernels' fixtures, an invalid
   request, an unknown tool and a parse error with the reference's line, byte for byte, under the
   worker's header; `GET mcp` gives the card; the `#/mcp` page lists every tool and calls one, with

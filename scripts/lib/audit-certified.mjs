@@ -8,6 +8,7 @@
 // committed evidence's; the evidence figures shown are the committed file's; and the round trip
 // landing → lab → plate → the plate's "Certified answers" link → lab holds. Against production
 // (--url) the same checks prove the deployed build serves the labs and certifies them.
+import { CAPABILITIES, INFO, PROTOCOL, VERSION } from './mcp.mjs';
 import { readFileSync } from 'node:fs';
 import { loadLabs } from './certified-labs-data.mjs';
 
@@ -58,6 +59,12 @@ export async function auditCertified({ browser, context, base, label, page, fail
       const req = await p.locator('[data-lab-request]').getAttribute('data-json') ?? '', res = await p.locator('[data-lab-response]').getAttribute('data-json') ?? '';
       if (!req.includes('"tools/call"') || !req.includes(l.tool)) fail(where, `${l.id}: the wire's request is not a tools/call of ${l.tool}`);
       if (!res.includes('"jsonrpc"') || !res.includes('"result"')) fail(where, `${l.id}: the wire's response is not a JSON-RPC result`);
+      const meta = JSON.parse(req).params?._meta;
+      const result = JSON.parse(res).result;
+      if (meta?.[VERSION] !== PROTOCOL || !meta[CAPABILITIES] ||
+          result?.resultType !== 'complete' || !result._meta?.[INFO]?.name) {
+        fail(where, l.id + ': missing MCP metadata on the wire');
+      }
       const via = await p.locator('[data-labs-root]').getAttribute('data-via');
       if (!via) fail(where, `${l.id}: nothing says who answered`);
       if (!(await p.locator('[data-lab-table] tbody tr').count())) fail(where, `${l.id}: the certificate shows no checked rows`);

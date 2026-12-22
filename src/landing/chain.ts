@@ -5,10 +5,11 @@
 // the README's derived region (scripts/build-readme.mjs), the home page (src/main.ts, through the
 // build's __ALGOGLYPH_CHAIN__) and the check (checkChain) read one model.
 
+import { PROTOCOL } from '../../scripts/lib/mcp.mjs';
 /** Chrome's documentation of WebMCP, the browser API the derived Pages register their tools with. */
 export const WEBMCP_DOCS = 'https://developer.chrome.com/docs/ai/webmcp';
 /** The MCP revision the server and its routes speak (src/mcp-routes/routes.ts PROTOCOL). */
-export const MCP_SPEC = 'https://modelcontextprotocol.io/specification/2025-06-18';
+export const MCP_SPEC = 'https://modelcontextprotocol.io/specification/' + PROTOCOL;
 /** Where the architecture says how the chain works. */
 export const CHAIN_DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain';
 

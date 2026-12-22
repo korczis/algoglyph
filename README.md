@@ -100,7 +100,7 @@ flowchart LR
 
 A browser agent finds the tools through [WebMCP](https://developer.chrome.com/docs/ai/webmcp), Chrome's proposed web standard
 for pages that offer tools to agents; every other client speaks the
-[Model Context Protocol](https://modelcontextprotocol.io/specification/2025-06-18) to the same server. [How the chain works](https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain).
+[Model Context Protocol](https://modelcontextprotocol.io/specification/2026-07-28) to the same server. [How the chain works](https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain).
 
 **Answers that carry their proof.** Every answer of `algoglyph_graph_dijkstra`, `algoglyph_dijkstra`, `algoglyph_topological-sort`, `algoglyph_euclid-gcd`, `algoglyph_dynamic-time-warping`, `algoglyph_bin-packing`, `algoglyph_poisson-grid`, `algoglyph_kepler-orbits` is checked by a certificate a short checker verifies, predicted exactly from the documented strategy, and its forged answers are refused, on every commit; 43 more tools have a certificate named and every other tool says why it has none ([rule](.ai/repo/rules/project/mcp-answers-certified.v1.md)).
 <!-- algoglyph:derived:end chain -->
@@ -155,7 +155,7 @@ The site publishes the same server as files and answers it at `POST https://korc
 [`.well-known/mcp.json`](https://korczis.github.io/algoglyph/.well-known/mcp.json), the `tools/list` result at [`mcp/tools.json`](https://korczis.github.io/algoglyph/mcp/tools.json)
 and one file per tool under `mcp/tools/`, each with an example call and the server's reply,
 all derived from the registry when the site is built. In a page of the site, the service worker
-answers a JSON-RPC `initialize`, `tools/list` or `tools/call` POSTed there with the lab module, the
+answers `server/discover`, `tools/list` and `tools/call` POSTs with the lab module, the
 native server compiled to wasm, so nothing leaves the browser. GitHub Pages runs no server: a client
 outside the browser uses the line above. [The connection screen](https://korczis.github.io/algoglyph/#/mcp) shows each way in
 (stdio, `POST mcp`, WebMCP) with its state in your browser, and calls a tool live.

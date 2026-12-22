@@ -24,6 +24,7 @@
 //   - the #/mcp page, driven by clicks: it lists every tool, loads a tool's examples, calls it and
 //     edited arguments through the route, and shows the reference's reply, ran locally.
 // Exit 1 on any finding, 2 on bad use. AUDIT_CHANNEL names a browser channel as for audit-ui.mjs.
+import { discovery, headers, LEGACY } from './lib/mcp.mjs';
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -161,7 +162,7 @@ const toolsLine = await reference(rpc(2, 'tools/list'));
 check(served[TOOLS_FILE] === `${rawResult(toolsLine, 2)}\n`, `${TOOLS_FILE}: not the reference's tools/list result, byte for byte`);
 const tools = JSON.parse(rawResult(toolsLine, 2)).tools;
 const card = JSON.parse(served[CARD_FILE] ?? '{}');
-const init = JSON.parse(rawResult(await reference(rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'check', version: '1' } })), 1));
+const init = discovery(JSON.parse(rawResult(await reference(rpc(1, 'server/discover')), 1)));
 check(card.schema === ROUTES_SCHEMA, `${CARD_FILE}: schema ${card.schema}`);
 check(card.name === init.serverInfo.name && card.version === init.serverInfo.version && card.protocolVersion === init.protocolVersion,
   `${CARD_FILE}: names ${card.name} ${card.version} ${card.protocolVersion}; the server is ${init.serverInfo.name} ${init.serverInfo.version} ${init.protocolVersion}`);
@@ -189,7 +190,14 @@ log(`static: ${Object.keys(want).length} files (card, server.json, tools.json, $
 // --- the dynamic route, in a browser ----------------------------------------------------------------
 const fixture = (path) => JSON.parse(readFileSync(`crates/algoglyph-kernels/fixtures/${path}`, 'utf8'));
 const requests = [
-  ['initialize', rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'mcp-routes-check', version: '1' } })],
+  ['server/discover', rpc(1, 'server/discover')],
+  ['initialize', JSON.stringify({
+    jsonrpc: '2.0', id: 4, method: 'initialize',
+    params: {
+      protocolVersion: LEGACY, capabilities: {},
+      clientInfo: { name: 'mcp-routes-check', version: '1' },
+    },
+  })],
   ['notifications/initialized', JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })],
   ['ping', rpc(2, 'ping')],
   ['tools/list', rpc(3, 'tools/list')],
@@ -217,8 +225,14 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(120_000);
   let expect405 = false;
+  let expectedBadRequests = 0;
   page.on('console', (m) => {
     // the 405s this check asks for below are the browser's to log, not the site's errors
+    if (expectedBadRequests > 0 && m.type() === 'error' &&
+        m.text().includes('400') && m.location().url === base + MCP_ENDPOINT) {
+      expectedBadRequests--;
+      return;
+    }
     if (m.type() === 'error' && !(expect405 && m.text().includes('405'))) fail(`console error: ${m.text()}`);
   });
   page.on('pageerror', (e) => fail(`page error: ${e.message}`));
@@ -229,15 +243,23 @@ try {
   const script = await page.evaluate(() => navigator.serviceWorker.controller.scriptURL);
   check(script === `${base}sw.js`, `the page is controlled by ${script}`);
 
+  expectedBadRequests = 2; // The unknown tool and the malformed JSON below.
   const answers = await page.evaluate(async ({ url, lines, header }) => {
     const out = [];
-    for (const body of lines) {
+    for (const [body, headers] of lines) {
       const t0 = performance.now();
-      const res = await fetch(url, { method: 'POST', body, headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' } });
+      const res = await fetch(url, { method: 'POST', body, headers });
       out.push({ status: res.status, text: await res.text(), by: res.headers.get(header) ?? '', ms: performance.now() - t0 });
     }
     return out;
-  }, { url: `${base}${MCP_ENDPOINT}`, lines: requests.map(([, l]) => l), header: ANSWERED_BY });
+  }, { url: `${base}${MCP_ENDPOINT}`, lines: requests.map(([, body]) => {
+    if (body === 'not json') return [body, { 'content-type': 'application/json' }];
+    const message = JSON.parse(body);
+    return [body, message.params?._meta ? headers(message) : {
+      'content-type': 'application/json', 'MCP-Protocol-Version': LEGACY,
+    }];
+  }), header: ANSWERED_BY });
+  expectedBadRequests = 0;
   let equal = 0;
   let accepted = 0;
   let ms = 0;
@@ -250,8 +272,10 @@ try {
       check(a.status === 202 && a.text === '', `POST ${what}: ${a.status} '${a.text.slice(0, 80)}', a notification gets 202 and no body`);
       if (a.status === 202) accepted++;
     } else {
-      check(a.status === 200 && a.text === ref, `POST ${what}: not the reference's line, byte for byte (${a.status}, ${a.text.slice(0, 160)})`);
-      if (a.status === 200 && a.text === ref) equal++;
+      const expected = ['an unknown tool', 'a parse error'].includes(what) ? 400 : 200;
+      check(a.status === expected && a.text === ref,
+        `POST ${what}: HTTP ${a.status}, expected ${expected}. Reply: ${a.text.slice(0, 160)}`);
+      if (a.status === expected && a.text === ref) equal++;
     }
   }
   log(`dynamic: POST ${MCP_ENDPOINT} answered ${requests.length} requests in the service worker, ${equal} replies byte-equal to the reference, ${accepted} notification accepted (202), ${(ms / requests.length).toFixed(1)} ms each on average`);

@@ -5,6 +5,7 @@
 // answer (algoglyph_runtime::mcp::reply, compiled into the lab module) to a request this module
 // writes, so the routes are derived from the registry and change only when it does. Pure: the
 // build (scripts/lib/vite-mcp-routes.mjs) and test/mcp-routes.test.ts pass the host in.
+import { discovery, request } from '../../scripts/lib/mcp.mjs';
 import type { McpTool } from '../core/capability-host';
 
 /** The shape of the server card; a reader refuses any other. */
@@ -26,9 +27,11 @@ export const PAGE_ROUTE = '#/mcp';
 /** The response header that names who answered a request at the dynamic route. */
 export const ANSWERED_BY = 'x-algoglyph-mcp';
 /** The protocol revision the routes ask for; the server answers with its own. */
-export const PROTOCOL = '2025-06-18';
+export { PROTOCOL } from '../../scripts/lib/mcp.mjs';
 /** The methods the native server answers (the rest are its JSON-RPC errors). */
-export const METHODS: readonly string[] = ['initialize', 'notifications/initialized', 'ping', 'tools/list', 'tools/call'];
+export const METHODS: readonly string[] = [
+  'server/discover', 'initialize', 'notifications/initialized', 'ping', 'tools/list', 'tools/call',
+];
 /** Where the architecture says how the routes work. */
 export const ROUTES_DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes';
 
@@ -37,7 +40,7 @@ export const toolFile = (name: string): string => `${TOOLS_DIR}/${name}.json`;
 
 /** One line of the stdio transport. */
 export function rpc(id: number, method: string, params?: unknown): string {
-  return JSON.stringify({ jsonrpc: '2.0', id, method, ...(params === undefined ? {} : { params }) });
+  return JSON.stringify(request(id, method, params));
 }
 
 /**
@@ -99,9 +102,7 @@ export interface ServerCard {
 
 /** The tools/list result and the server's identity, as the server gives them. */
 export function serverFacts(server: LineServer): { name: string; version: string; protocolVersion: string; toolsRaw: string; tools: McpTool[] } {
-  const init = JSON.parse(rawResult(server.reply(rpc(1, 'initialize', {
-    protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'algoglyph-routes', version: '1' },
-  })), 1)) as { protocolVersion: string; serverInfo: { name: string; version: string } };
+  const init = discovery(JSON.parse(rawResult(server.reply(rpc(1, 'server/discover')), 1)));
   const toolsRaw = rawResult(server.reply(rpc(2, 'tools/list')), 2);
   const tools = (JSON.parse(toolsRaw) as { tools: McpTool[] }).tools;
   return { name: init.serverInfo.name, version: init.serverInfo.version, protocolVersion: init.protocolVersion, toolsRaw, tools };
