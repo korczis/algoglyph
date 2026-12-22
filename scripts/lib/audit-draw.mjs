@@ -36,11 +36,11 @@ export function toneWav(dir, seconds = 4) {
 }
 
 /** The value of the readout `label` on the page, or null. */
-const stat = (p, l) => p.evaluate((l) => [...document.querySelectorAll('#main dl > div')]
+const stat = (p, l) => p.evaluate((l) => [...document.querySelectorAll('#main dl [data-readout]')]
   .find((r) => r.querySelector('dt')?.textContent === l)?.querySelector('dd')?.textContent ?? null, l);
 
 /** Wait until the readout `label` matches `re` (absent: matches ''), true when it did. */
-const statIs = (p, l, re, ms) => p.waitForFunction(([l, src, flags]) => new RegExp(src, flags).test([...document.querySelectorAll('#main dl > div')]
+const statIs = (p, l, re, ms) => p.waitForFunction(([l, src, flags]) => new RegExp(src, flags).test([...document.querySelectorAll('#main dl [data-readout]')]
   .find((r) => r.querySelector('dt')?.textContent === l)?.querySelector('dd')?.textContent ?? ''), [l, re.source, re.flags],
 { timeout: ms, polling: 100 }).then(() => true, () => false);
 
@@ -234,7 +234,7 @@ async function hear({ context, base, label, page, fail, log, readoutMs }) {
   const hz = (raw) => (/kHz$/.test(raw) ? Number.parseFloat(raw) * 1000 : Number.parseFloat(raw));
   const bin = fs / 64;
   await p.waitForFunction(([tone, width]) => {
-    const raw = [...document.querySelectorAll('#main dl > div')]
+    const raw = [...document.querySelectorAll('#main dl [data-readout]')]
       .find((r) => r.querySelector('dt')?.textContent === 'Peak frequency (measured)')?.querySelector('dd')?.textContent ?? '';
     if (raw) window.__heardPeak = raw;
     const v = /kHz$/.test(raw) ? Number.parseFloat(raw) * 1000 : Number.parseFloat(raw);

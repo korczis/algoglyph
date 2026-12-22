@@ -19,11 +19,12 @@ cell missing and nobody could say how many (review 2026-12-10).
 
 # Required behaviour
 
-- Rows and cells are derived; the only typed numbers are the ceilings in `config/coverage.yaml`,
+- Rows and cells are derived; the only typed numbers are the ceilings in `config/capability-coverage.yaml`,
   each with the reason the remaining gaps are open.
 - A ceiling only falls. A new capability or lab arrives with every cell, or the ceiling is raised
   in a change that says why (an issue, not silence).
 - Rows and columns are data (`rows` and `columns` of the config, each column a `state` and a `source` kind); a new source kind (the contract and proof maturity of the universal algorithm contract) is a kind in the script and a line in the config, not a second matrix.
+- The matrix also counts every live plate without an `interaction`, with or without a capability, against the ceiling `plates.interaction`; what each plate takes is derived for all of them (rule `project.catalogue-integrity`).
 - Latency is never stored (it depends on load); the performance column holds load-independent measures: the main-thread budget suite covering the row and the bytes its folder ships to the main thread: the plate module and every module it imports from the folder, eager files and the `.rhai`, derived from the site's `import.meta.glob` patterns (`scripts/lib/shipped-bytes.mjs`, `test/shipped-bytes.test.ts`, and a planted oversized plate module in `--negative-control`); README, i18n, tests and lazy JSON data never count.
 - **Every algorithm folder can be tried over MCP, or says why not.** The `algorithms` row source
   has one row per folder (ADR 0021). Its `mcp-tool` cell holds when a served capability belongs to

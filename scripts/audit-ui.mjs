@@ -19,6 +19,10 @@
 //   - every routed figure page (ADR 0009) mounts its plate with its setup, opens on its canonical
 //     link (the seed alone: the setup is the link's base), keeps a seed it is given and shows one
 //     card per figure claim, and the figure collection and chapter indexes pass axe
+//   - what each plate takes (scripts/lib/audit-inputs.mjs, #69; dark desktop): every plate's page says
+//     its record of catalogue/inputs.json; every input a plate takes on its picture or from a device
+//     is made and changes the run; per engine, one plate without any: its controls change the run,
+//     and a press and a drag change nothing
 //   - every documented field an entry declares is on its page (dark desktop pass, every plate):
 //     its objectives, prerequisites, paradigm, bounds model and difficulty, and one card per
 //     claim (ADR 0007; that a claim's readout exists is test/claims.test.ts's to prove)
@@ -115,6 +119,7 @@ import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { saidInputs } from '../src/core/inputs.ts';
 import { auditInstall } from './lib/audit-install.mjs';
 import { auditJourneys, journeysControl } from './lib/audit-journeys.mjs';
 import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineControl } from './lib/audit-doctrine.mjs';
@@ -125,6 +130,7 @@ import { auditArm } from './lib/audit-arm.mjs';
 import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
 import { auditUpdate } from './lib/audit-update.mjs';
+import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
@@ -140,10 +146,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live,inputs: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live', 'inputs'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -485,6 +491,8 @@ async function documented(p, where, e) {
       model: document.querySelector('[data-doc="bounds-model"]')?.textContent?.trim() ?? '',
       difficulty: document.querySelector('[data-doc="difficulty"]')?.textContent?.trim() ?? '',
       claims: all('[data-doc="claim"]').length,
+      inputs: all('[data-inputs] [data-input]').map((d) => `${d.querySelector('dt')?.textContent}: ${d.querySelector('dd')?.textContent}`),
+      interaction: document.querySelector('[data-interaction]')?.textContent ?? '',
     };
   });
   const want = (n, what) => fail(where, `the entry declares ${what}, the page shows ${n}`);
@@ -496,6 +504,9 @@ async function documented(p, where, e) {
   if (e.pedagogy?.difficulty && seen.difficulty !== e.pedagogy.difficulty) want(`"${seen.difficulty}"`, `difficulty ${e.pedagogy.difficulty}`);
   if (e.algorithm?.paradigm && seen.paradigm !== e.algorithm.paradigm) want(`"${seen.paradigm}"`, `paradigm ${e.algorithm.paradigm}`);
   if (e.bounds?.model && !seen.model.includes(e.bounds.model)) want(`"${seen.model}"`, `bounds counting ${e.bounds.model}`);
+  const takes = saidInputs(e.inputs, e.data.map((d) => d.title)).map((s) => `${s.label}: ${s.text}`);
+  if (seen.inputs.join('|') !== takes.join('|')) want(`"${seen.inputs.join('; ')}"`, `"${takes.join('; ')}"`);
+  if (seen.interaction !== e.interaction) want(`"${seen.interaction}"`, `the interaction "${e.interaction}"`);
   if (seen.claims !== e.claims.length) want(seen.claims, `${e.claims.length} claim(s)`);
   // that each claim's readout exists is test/claims.test.ts's to prove: it runs the plate until its
   // readouts settle, where this page is read at its first readout, before a run's later phases
@@ -1061,7 +1072,7 @@ try {
         // a reader looks back at the plate to see it run: a plate scrolled out of view is paused
         // (src/core/stage.ts), and filling the form scrolled it away
         await p.locator('#stage').scrollIntoViewIfNeeded();
-        const ran = await p.waitForFunction(() => [...document.querySelectorAll('#main dl > div')]
+        const ran = await p.waitForFunction(() => [...document.querySelectorAll('#main dl [data-readout]')]
           .some((r) => r.querySelector('dt')?.textContent === 'Input' && /^your data/.test(r.querySelector('dd')?.textContent ?? '')),
         null, { timeout: READOUT_MS, polling: 200 }).then(() => true, () => false);
         if (!ran) fail(where, 'the plate did not report running on the attached data');
@@ -1097,7 +1108,7 @@ try {
             .then(() => true, () => false);
           if (!told) fail(where, 'opening a digest-only link did not say which file it was made with');
           await readout(p, where, reopen);
-          const mine = await p.evaluate(() => [...document.querySelectorAll('#main dl > div')]
+          const mine = await p.evaluate(() => [...document.querySelectorAll('#main dl [data-readout]')]
             .some((r) => r.querySelector('dt')?.textContent === 'Input' && /^your data/.test(r.querySelector('dd')?.textContent ?? '')));
           if (mine) fail(where, 'a digest-only link ran on data it does not carry');
         }
@@ -1732,6 +1743,11 @@ try {
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {
         await guarded(`${label} live`, () => auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop }));
+      }
+      lap(label, 'inputs');
+      // what every plate says it takes, done by a real pointer and real keys (scripts/lib/audit-inputs.mjs, #69)
+      if (section('inputs') && theme === 'dark' && desktop) {
+        await guarded(`${label} inputs`, () => auditInputs({ browser, base, label, page, fail, log, entries: model.entries, share, viewport: { width: w, height: h }, theme, readoutMs: READOUT_MS }));
       }
       lap(label, 'camera');
       // a camera frame for a plate's declared input (#70): Chromium's fake device in every pass,

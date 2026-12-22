@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { OPEN_GOALS_FILE, proofs, TOOLCHAIN_FILE } from './lib/lean.mjs';
 // plain TypeScript without imports, which Node runs as it is: one source for the site's URL and the line
+import { shortInputs } from '../src/core/inputs.ts';
 import { SITE } from '../src/core/site.ts';
 import { installLine, NODE_MAJOR, SERVER_NAME, uninstallLine } from '../src/mcp/manifest.ts';
 import { CARD_FILE, MCP_ENDPOINT, PAGE_ROUTE, TOOLS_DIR, TOOLS_FILE } from '../src/mcp-routes/routes.ts';
@@ -87,7 +88,8 @@ function gridCell(model, e) {
   out.push(`<b><a href="${link(e)}">${e.no} · ${html(e.title)}</a></b><br>`);
   out.push(`${html(e.summary)}<br>`);
   out.push(`<sub>${metaParts(model, e).map(html).join(' · ')}</sub>`);
-  if (e.interaction) out.push(`<br><sub>Pointer: ${html(e.interaction)}</sub>`);
+  // what the plate takes is derived by running it (catalogue/inputs.json); what that does is the entry's
+  if (e.inputs) out.push(`<br><sub>Takes: ${html(shortInputs(e.inputs, e.data.map((d) => d.title)))}${e.interaction ? `<br>${html(e.interaction)}` : ''}</sub>`);
   out.push('</td>');
   return out.join('\n');
 }

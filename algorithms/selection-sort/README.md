@@ -14,6 +14,7 @@ tags:
   - quadratic
   - in-place
 complexity: n²/2 compares, n − 1 exchanges
+interaction: 'The Input menu changes how many exchanges are made (Already sorted needs none) and never how many comparisons: those depend on the Keys slider alone.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

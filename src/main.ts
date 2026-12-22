@@ -11,6 +11,7 @@ import { factCards, facts, pick, spread } from './core/facts';
 import {
   defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
 } from './core/plate';
+import { saidInputs, type Said } from './core/inputs';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
@@ -727,6 +728,8 @@ Alpine.data('app', () => ({
   linkGroups(e: Entry) { return linkGroups(e); },
   prose(text: string) { return prose(text); },
   entryOf(id: string): Entry | undefined { return entry(id); },
+  /** What the plate's picture takes, in a reader's words (src/core/inputs.ts, #69). */
+  inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title)) : []; },
   /** True keys of a properties map, as badge labels. */
   traits(e: Entry): { label: string; on: boolean }[] {
     const p = e.algorithm?.properties ?? {};

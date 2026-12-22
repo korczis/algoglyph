@@ -15,6 +15,7 @@ tags:
   - complex numbers
   - signal processing
 complexity: O(N²) DFT once, O(terms) per frame
+interaction: 'Drag on the picture to draw a closed curve of your own, and the circles trace it. With the keys, the arrows move the pen (Shift: farther), Enter or Space adds a point, Backspace removes the last and Home centres the pen; Delete or Escape brings back the curve chosen in the Curve menu. The Terms slider sets how many circles are summed: the more, the closer the trail runs to the faint target curve.'
 motivation: A closed curve is a sum of circles, and a known curve says in closed form how large each one is; the chain shows the series, and the readouts check it.
 relations:
   - type: related_to
