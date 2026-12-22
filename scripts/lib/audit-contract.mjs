@@ -68,6 +68,8 @@ export function judge(obs, want) {
   need(lie?.verdict === 'violated', 'a check() rewritten to return true made the broken variant pass the oracle');
   for (const p of want.lieViolates ?? []) need((lie?.violations ?? []).includes(p), `the oracle did not name ${p} for the broken variant`);
   need(obs.step?.shown === 2 && (obs.step?.caption ?? '').includes(`${want.stepWord ?? ''} 2`), `Step at 2 shows ${obs.step?.shown} steps (${obs.step?.caption})`);
+  const mute = (obs.captions ?? []).filter((c) => c.shown !== c.step || !c.text.includes(`${want.stepWord ?? ''} ${c.step}`) || /undefined|NaN/.test(c.text));
+  need(obs.captions?.length > 0 && mute.length === 0, `${mute.length} of ${obs.captions?.length ?? 0} steps are not told by their caption (step ${mute[0]?.step} shows ${mute[0]?.shown}: ${mute[0]?.text})`);
   need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes('step=2'), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
   need(obs.draft?.discarded === true, 'discarding the draft did not clear it');
   need(obs.draft?.leftTheBrowser === false, 'a request left the browser while a draft was kept');
@@ -115,6 +117,28 @@ const open = async (p, base, id, theme) => {
 };
 
 /** Walk one contracted algorithm whole, in the dark desktop pass. */
+/**
+ * Seeks the trace step by step and reads each caption: a view words its events differently (a visit,
+ * a semidominator, an immediate dominator), so a caption read at one step proves one wording only.
+ * A long trace is read at STEPS places spread over it, its last step among them.
+ */
+const STEPS = 60;
+async function everyCaption(p) {
+  return p.evaluate((most) => {
+    const slider = document.querySelector('[data-contract-step]');
+    const n = Number(slider.max), at = new Set();
+    for (let i = 1; i <= Math.min(n, most); i++) at.add(n <= most ? i : Math.round((i * n) / most));
+    const back = slider.value, out = [];
+    const seek = (v) => { slider.value = String(v); slider.dispatchEvent(new Event('input', { bubbles: true })); };
+    for (const k of at) {
+      seek(k);
+      out.push({ step: k, shown: Number(document.querySelector('[data-contract-svg]')?.dataset.contractShown), text: document.querySelector('[data-contract-caption]')?.textContent ?? '' });
+    }
+    seek(back);
+    return out;
+  }, STEPS);
+}
+
 async function walk(p, ctx, id) {
   const { base, fail } = ctx;
   const where = `${ctx.label} contract ${id}`;
@@ -190,6 +214,7 @@ async function walk(p, ctx, id) {
   await p.waitForFunction(() => document.querySelector('[data-contract-svg]')?.dataset.contractShown === '2', null, { timeout: 10000 }).catch(() => undefined);
   const st = await snap(p);
   obs.step = { shown: st.shown, caption: st.caption, hash: await p.evaluate(() => location.hash) };
+  obs.captions = await everyCaption(p);
   await ctx.axe(p, `${where} step`);
   await ctx.overflow(p, `${where} step`);
 
