@@ -16,8 +16,8 @@
 //! in double precision.
 
 fn example() {
-    // RANDU, from the plate's default seed 4242
-    #{ a: 65539, c: 0, m: 2147483648, seed: 4242, count: 4096 }
+    // Hull–Dobell at 2^16: c = 1 and a − 1 = 1,364 = 4 · 341, so the period is the full 65,536
+    #{ a: 1365, c: 1, m: 65536, seed: 4242, count: 4096 }
 }
 
 fn meta() {
@@ -33,8 +33,8 @@ fn meta() {
         examples: #{
             // Hull–Dobell: c = 187 prime to 256 and 4 | a − 1 = 136, so the period is the full 256
             toy: #{ a: 137, c: 187, m: 256, seed: 4242, count: 256 },
-            // the same conditions at 2^16: c = 1 and a − 1 = 1,364 = 4 · 341, period 65,536
-            small: #{ a: 1365, c: 1, m: 65536, seed: 4242, count: 4096 },
+            // RANDU, whose cycle is longer than the search for the period
+            randu: #{ a: 65539, c: 0, m: 2147483648, seed: 4242, count: 4096 },
             // the minimal standard generator, prime modulus 2^31 − 1
             minstd: #{ a: 16807, c: 0, m: 2147483647, seed: 4242, count: 4096 },
         },

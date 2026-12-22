@@ -50,9 +50,12 @@ function inspectPage({ minPx, live, quiet, settle, watch, motion }) {
   }
   if (!motion) return new Promise((done) => setTimeout(() => done(out), settle));
   return new Promise((done) => {
-    // two windows: a page still hydrating moves once; content that advances by itself moves in both
+    // two windows: a page still hydrating moves once; content that advances by itself moves in both.
+    // What moved in both is watched for a third: one late burst across the first two's boundary (a
+    // livebook cell becoming ready on a slow runner, run 51073939984) ends there, real motion does not
     let windowNo = 0;
-    const moved = [new Map(), new Map()];
+    const moved = [new Map(), new Map(), new Map()];
+    const finish = (found) => { obs.disconnect(); done([...out, ...found.map(([, m]) => ({ check: 'auto-motion', ...m }))]); };
     const obs = new MutationObserver((records) => {
       for (const r of records) {
         const t = r.target.nodeType === 1 ? r.target : r.target.parentElement;
@@ -70,8 +73,10 @@ function inspectPage({ minPx, live, quiet, settle, watch, motion }) {
       setTimeout(() => {
         windowNo = 1;
         setTimeout(() => {
-          obs.disconnect();
-          done([...out, ...[...moved[1]].filter(([k]) => moved[0].has(k)).map(([, m]) => ({ check: 'auto-motion', ...m }))]);
+          const suspects = [...moved[1]].filter(([k]) => moved[0].has(k));
+          if (!suspects.length) { finish([]); return; }
+          windowNo = 2;
+          setTimeout(() => finish(suspects.filter(([k]) => moved[2].has(k))), watch / 2);
         }, watch / 2);
       }, watch / 2);
     }, settle);
@@ -125,10 +130,11 @@ const SELF_BAD = `<!doctype html><title>x</title><body><main>
 <button style="width:10px;height:10px"></button><a href="#">go</a><p id=m>0</p>
 <script>setInterval(()=>{document.getElementById('m').textContent=Date.now()},300)</script></main></body>`;
 const SELF_GOOD = `<!doctype html><title>x</title><body><main><button style="width:40px;height:40px" aria-label="ok">x</button>
-<canvas id=c width=20 height=20></canvas>
-<script>setInterval(()=>{const c=document.getElementById('c');c.width=c.width+0;c.getContext('2d').fillRect(0,0,5,5)},100)</script></main></body>`;
+<canvas id=c width=20 height=20></canvas><p id=h>0</p><p id=w data-thumb-wait>rendering…</p>
+<script>setInterval(()=>{const w=document.getElementById('w');w.hidden=!w.hidden},200);const h=setInterval(()=>{document.getElementById('h').textContent=Date.now()},50);setTimeout(()=>clearInterval(h),1300);setInterval(()=>{const c=document.getElementById('c');c.width=c.width+0;c.getContext('2d').fillRect(0,0,5,5)},100)</script></main></body>`;
 
-/** A page with every defect must be refused for each check, and a clean one with a live canvas pass. */
+/** A page with every defect must be refused for each check, and a clean one with a live canvas and one
+ *  burst of late loading across the first two windows pass. */
 export async function negativeControl(context, fail) {
   const quick = { ...config, exemptions: [], settle_ms: 200, watch_ms: 1500 };
   const p = await context.newPage();

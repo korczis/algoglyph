@@ -59,26 +59,26 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 
 | Parameter | Type | Default | Range |
 |---|---|---|---|
-| `a` | integer | 65539 | 1 to 2147483647 |
-| `c` | integer | 0 | 0 to 2147483647 |
+| `a` | integer | 1365 | 1 to 2147483647 |
+| `c` | integer | 1 | 0 to 2147483647 |
 | `count` | integer | 4096 | 2 to 65536 |
-| `m` | integer | 2147483648 | 2 to 2147483648 |
+| `m` | integer | 65536 | 2 to 2147483648 |
 | `seed` | integer | 4242 | 0 to 2147483647 |
 
 ## Result of the reference request
 
 | Field | Value |
 |---|---|
-| `chi_square` | 12.6484375 |
-| `normal` | [9, -6, 1] |
-| `nu2_squared` | 536936458 |
+| `chi_square` | 19.296875 |
+| `normal` | [1, 6, 9] |
+| `nu2_squared` | 2560 |
 | `nu3_squared` | 118 |
-| `pair_vector` | [-16387, -16383] |
-| `period` | null |
-| `serial_correlation` | 0.013691219405789901 |
-| `start` | 4243 |
-| `test_modulus` | 536870912 |
-| `values` | [278081977, 1668453675, 1065533313, 2114535043, … 4096 items] |
+| `pair_vector` | [16, 48] |
+| `period` | 65536 |
+| `serial_correlation` | 0.004479495750583165 |
+| `start` | 4242 |
+| `test_modulus` | 65536 |
+| `values` | [23163, 29144, 1209, 11886, … 4096 items] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 
@@ -99,7 +99,7 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 |---|---|
 | Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.linear-congruential) |
 | Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/linear-congruential) |
-| CLI | `echo '{"a":65539,"c":0,"count":4096,"m":2147483648,"seed":4242}' \| just capabilities invoke algoglyph.linear-congruential -` |
+| CLI | `echo '{"a":1365,"c":1,"count":4096,"m":65536,"seed":4242}' \| just capabilities invoke algoglyph.linear-congruential -` |
 | Rhai | `linear_congruential(#{ … })` or `invoke("algoglyph.linear-congruential", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.linear-congruential/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_linear-congruential` of `algoglyph capabilities mcp` |

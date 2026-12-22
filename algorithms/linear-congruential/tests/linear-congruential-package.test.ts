@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { chiSquare, serialCorrelation } from '../../../src/kernels/numeric/_random';
 import { GENERATORS, period, spectral2, spectral3, stream } from '../../../src/kernels/numeric/linear-congruential';
-import { checks, example, runChecked } from '../../../test/support/package';
+import { checks, runChecked } from '../../../test/support/package';
 
 const SEED = 4242;
 
@@ -44,8 +44,8 @@ describe('linear-congruential (algorithm.rhai)', () => {
   });
 
   it('RANDU\'s triples lie on the planes 9x − 6y + z ≡ 0, the shortest dual vector of length √118', async () => {
-    const req = await example('linear-congruential');
-    const out = await runChecked('linear-congruential', req);
+    const { a, c, m } = GENERATORS.randu;
+    const out = await runChecked('linear-congruential', { a, c, m, seed: SEED, count: 4096 });
     const xs = [out.start as number, ...(out.values as number[])].map(BigInt);
     for (let i = 0; i + 2 < xs.length; i++) expect((9n * xs[i] - 6n * xs[i + 1] + xs[i + 2]) % 2n ** 31n).toBe(0n);
     expect(out.nu3_squared).toBe(118);

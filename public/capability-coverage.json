@@ -3770,12 +3770,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "test/engine-numeric.test.ts",
-      "test/kernels-numeric.test.ts",
-      "algorithms/linear-congruential/tests/linear-congruential-package.test.ts"
+      "test/ide-examples.test.ts",
+      "test/kernels-numeric.test.ts"
      ]
     },
     "docs": {
@@ -3830,7 +3830,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 13321,
+     "n": 13340,
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
@@ -5945,7 +5945,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 672,
+     "n": 673,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
