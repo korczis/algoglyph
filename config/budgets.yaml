@@ -77,6 +77,8 @@ browser:
     layout: [77, 120, 17, 120]
     offline: [143, 56, 143, 56]
     camera: [6, 37, 12, 7]
+    # arm: a full pass measured on a developer's machine at load 90 (2026-12-22), until a hosted run logs it
+    arm: [90, 480, 90, 105]
     workflow: [122, 64, 30, 35]
     install: [14, 15, 18, 15]
     landing: [165, 126, 161, 126]

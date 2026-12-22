@@ -55,6 +55,9 @@
 //     raced, and full screen giving the canvas more room
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
+//   - a reader's arm by the live camera (scripts/lib/audit-arm.mjs, ADR 0037): nothing of the model
+//     before the press, only the site's files after it, the angle against a drawn clip's true one,
+//     an empty scene without one, every track ended on every way out, and each camera state
 //   - every contracted algorithm's IDE panel (scripts/lib/audit-contract.mjs, ADR 0031): edit, run,
 //     live, step, the independent oracle, a stale result refused, the draft kept locally
 //   - every package with bilingual documents (scripts/lib/audit-i18n.mjs, rule
@@ -116,6 +119,7 @@ import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineContr
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
+import { auditArm } from './lib/audit-arm.mjs';
 import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
 import { auditUpdate } from './lib/audit-update.mjs';
@@ -134,10 +138,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,browse,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -392,7 +396,7 @@ const passLabel = (theme, w) => `${theme} ${w}px`;
 // The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
 // placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
 // (config/budgets.yaml browser.solo_s), so no part carries them all.
-const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'contract', 'i18n', 'json'];
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'contract', 'i18n', 'json'];
 const SOLO_S = BROWSER.solo_s ?? {};
 const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
 const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
@@ -1732,6 +1736,12 @@ try {
       // the denied, missing, unsupported, dark and silent cameras in the dark desktop one
       if (alone('camera', label)) {
         await guarded(`${label} camera`, () => auditCamera({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS }));
+      }
+      lap(label, 'arm');
+      // a plate that reads the reader's arm from the live camera (ADR 0037, #72, #71): a clip the
+      // section draws, played as Chromium's camera; every state and way out in the dark desktop pass
+      if (alone('arm', label)) {
+        await guarded(`${label} arm`, () => auditArm({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS, shots: SHOTS }));
       }
       lap(label, 'workflow');
       if (alone('workflow', label)) {
