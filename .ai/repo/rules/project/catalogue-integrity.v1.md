@@ -32,6 +32,14 @@ keeps private names and locators out of it.
   (`~/.config/algoglyph/private-terms`, or `$ALGOGLYPH_PRIVATE_TERMS`) adds names locally.
 - A bespoke plate's drawing mode is read from its `plate.ts`, never authored in its entry; an
   entry that states another mode is refused.
+- What a plate takes from its reader is derived, never authored: `npm run inputs` runs every live
+  plate and writes `catalogue/inputs.json` (its controls, and each input that changes the run: a
+  press, a drag, an orbit, a passing pointer, the keys, a gamepad, the microphone, a camera frame).
+  A plate that takes otherwise than its record, handles a gesture that changes nothing, or declares
+  a control none of its code reads is refused by its file. An entry's `interaction` says what a
+  reader sees change; it is written after reading the plate, never from a template, and one that
+  disagrees with the record is refused. The live plates still without a sentence are counted against
+  a ceiling that only falls (`plates` in `config/capability-coverage.yaml`).
 - A section across the wings is a facet of `catalogue/facets.yaml` (id, title, summary, and
   either a tag with an optional mode, or `from:` a derived source; a facet with neither or both is
   refused): a tag facet's members are the entries carrying its tag, never a list, and a derived
@@ -68,6 +76,6 @@ exits 1 on stale README regions. Each blocks `npm run verify` and CI.
 
 `npm run catalogue -- --check` and `node scripts/build-readme.mjs --check`, both in
 `scripts/verify-all.sh` and `.github/workflows/ci.yml`; `test/registry.test.ts` checks
-numbering, the taxonomy roll-up and that every live entry loads; `test/sources.test.ts` holds the inventory refusals, the derived citations and that every link of the Sources view resolves, the runtime's own tests (`cargo test -p algoglyph-runtime`, including a `tools/call` over MCP) hold the tools, and the browser gate's `sources` section (`scripts/audit-ui.mjs`) proves the landing section, the API file, the page, its filters and the entry pages' citation links; `test/catalogue-shape.test.ts` holds the wing bounds and the batch plan; `test/facets.test.ts` holds
+numbering, the taxonomy roll-up and that every live entry loads; `test/sources.test.ts` holds the inventory refusals, the derived citations and that every link of the Sources view resolves, the runtime's own tests (`cargo test -p algoglyph-runtime`, including a `tools/call` over MCP) hold the tools, and the browser gate's `sources` section (`scripts/audit-ui.mjs`) proves the landing section, the API file, the page, its filters and the entry pages' citation links; `test/catalogue-shape.test.ts` holds the wing bounds and the batch plan; `test/inputs.test.ts` holds each plate's record of its inputs and the refusals of a sentence that disagrees, and the browser gate's `inputs` section (`scripts/lib/audit-inputs.mjs`) makes each input in a real page; `test/facets.test.ts` holds
 the facet refusals, the derived mode and the `#/3d` route, and the browser gate's `facets`
 section (`scripts/audit-ui.mjs`) proves each facet's sidebar link, landing section and page.

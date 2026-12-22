@@ -652,10 +652,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/bayes-update/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -966,10 +968,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/binary-search/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2385,10 +2389,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/euclid-gcd/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -2619,10 +2625,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/floyd-warshall/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -3326,10 +3334,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/insertion-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -4583,10 +4593,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/quicksort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -4817,10 +4829,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/selection-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -5285,10 +5299,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "catalogue/entries/sort-tapestry.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -5519,10 +5535,12 @@
      ]
     },
     "ui": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
-     "evidence": []
+     "evidence": [
+      "algorithms/topological-sort/README.md"
+     ]
     },
     "mcp": {
      "ok": true,
@@ -5872,7 +5890,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 191,
+     "n": 192,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5945,7 +5963,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 674,
+     "n": 676,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5955,7 +5973,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 260,
+     "n": 261,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6479,7 +6497,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 228,
+     "n": 230,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6552,7 +6570,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 347,
+     "n": 349,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -14705,7 +14723,7 @@
   "tests": 20,
   "docs": 21,
   "route": 9,
-  "ui": 18,
+  "ui": 9,
   "mcp": 21,
   "api": 21,
   "landing": 9,
@@ -14737,8 +14755,8 @@
    "reason": "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate"
   },
   "ui": {
-   "max": 18,
-   "reason": "live entries declare no `interaction`: the owner asks every plate to say how it is driven"
+   "max": 9,
+   "reason": "capabilities with no plate to drive: the universal contract, the four workflow tools, graph import, graph A* and the Sources tools (sources_list, sources_get)"
   },
   "mcp": {
    "max": 21,
@@ -14760,5 +14778,10 @@
    "max": 68,
    "reason": "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel; batch 1 of the folder migration adds ten existing algorithms as rows, 59 to 69, whose gap was there before the move and only now is measured); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)"
   }
+ },
+ "plates": {
+  "live": 454,
+  "without_interaction": 274,
+  "ceiling": 274
  }
 }

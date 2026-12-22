@@ -25,7 +25,9 @@ export function catalogue() {
       if (errors.length) {
         this.error(`catalogue: ${errors.length} error(s)\n  ${errors.join('\n  ')}`);
       }
-      return `export default ${JSON.stringify(model)};`;
+      // a plate's controls travel with its code, so the page's copy of the model leaves their list out
+      const entries = model.entries.map((e) => (e.inputs ? { ...e, inputs: { ...e.inputs, controls: undefined } } : e));
+      return `export default ${JSON.stringify({ ...model, entries })};`;
     },
     // the machine-readable surfaces of the same model: catalogue.json and graph.json
     generateBundle() {

@@ -19,6 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml, stringify } from 'yaml';
 import { ENGINES, loadCatalogue } from './lib/catalogue.mjs';
+import { DERIVE, INPUTS_FILE } from './lib/inputs.mjs';
 import { derivePlan, fullyBacked, rhaiBacked } from './lib/plan.mjs';
 import { RUNTIME_FILE, sourcesJson } from './lib/sources-api.mjs';
 
@@ -39,6 +40,12 @@ function load() {
     die(1, `${r.errors.length} error(s)`);
   }
   return r.model;
+}
+/** An entry that says otherwise than its plate does (scripts/lib/inputs.mjs, #69), by file. */
+function heldToPlates() {
+  const { inputErrors } = loadCatalogue(ROOT);
+  for (const e of inputErrors) console.error(`  ${e}`);
+  if (inputErrors.length) die(1, `${inputErrors.length} disagreement(s) with ${INPUTS_FILE}`);
 }
 
 // ---- the derived plan ---------------------------------------------------------------------
@@ -84,6 +91,7 @@ function planFiles(model) {
 // ---- verbs --------------------------------------------------------------------------------
 if (verb === 'validate') {
   const model = load();
+  heldToPlates();
   const live = model.entries.filter((e) => e.status === 'live').length;
   let stale = 0;
   if (flag('--check')) {
@@ -176,6 +184,7 @@ if (verb === 'validate') {
         ? `import type { ArrayKernel, ArrayOps } from '../../engines/array/trace';\n\n// ${title}\nexport const kernel: ArrayKernel = {\n  run(a: ArrayOps) {\n    void a;\n  },\n};\n`
         : `// ${title}: implement the ${engine} contract here (src/engines/${engine}).\nexport const kernel = {};\n`);
       console.log(`catalogue: wrote ${k.slice(ROOT.length + 1)}`);
+      console.log(`catalogue: once the kernel draws, ${DERIVE} records what the plate takes`);
     }
   }
 } else if (verb === 'sources') {

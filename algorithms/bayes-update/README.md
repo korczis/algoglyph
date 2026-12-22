@@ -11,6 +11,7 @@ tags:
   - posterior
   - evidence
 complexity: "one pass over the grid per observation"
+interaction: 'The True rate slider moves the dashed line the evidence is drawn from, and the Observations slider sets how much of it arrives. The Prior menu picks the belief it starts from, which fades as observations add up; the Credible level menu widens or narrows the shaded interval, and the Grid cells menu sets how finely the rate is cut.'
 related:
   - noisy-or
   - dempster-shafer

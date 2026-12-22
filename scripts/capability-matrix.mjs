@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { folderTools, judgeFolders, overCeilings, parseReasons } from './lib/algorithm-tools.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { silent } from './lib/inputs.mjs';
 import { folderGlobs, shippedBytes, shippedFiles } from './lib/shipped-bytes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -176,7 +177,7 @@ export function build({ derived = true } = {}) {
   const gaps = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => r.cells[c].ok === false).map((r) => r.id)]));
   const applicable = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => r.cells[c].ok !== null).length]));
   return { rows, gaps, applicable, folders, plates: { live: model.entries.filter((e) => e.status === 'live').length,
-    withCapability: model.entries.filter((e) => e.status === 'live' && e.capability).length } };
+    withCapability: model.entries.filter((e) => e.status === 'live' && e.capability).length, silent: silent(model.entries) } };
 }
 
 /** The row kinds in the order the sources list them, each with its heading. */
@@ -221,6 +222,8 @@ because it depends on load; the browser gate measures it live.
 
 Rows: ${rows.length} (${kindsOf(rows).map((k) => `of kind ${k}: ${rows.filter((r) => r.kind === k).length}`).join('; ')}). Live plates: ${plates.live}, with a capability: ${plates.withCapability}.
 
+Of the live plates above, ${plates.live - plates.silent.length} say in their entry what their inputs change (\`interaction\`); what each one takes is derived for all of them (\`catalogue/inputs.json\`). Without a sentence: ${plates.silent.length}, ceiling ${cfg.plates.interaction.max}.
+
 | column | state | holds for | gaps | ceiling | a cell holds when |
 |---|---|---|---|---|---|
 ${sum}
@@ -256,6 +259,10 @@ export function svg({ rows }) {
 /** The columns whose gaps exceed their ceiling. */
 export const over = (gaps, ceilings) => overCeilings(COLUMNS, gaps, ceilings);
 
+/** The refusal of live plates without a sentence past their ceiling, or null. */
+export const silentRefusal = (ids, max) => (ids.length > max
+  ? `${ids.length} live plates have no \`interaction\`, ceiling ${max}: say in the entry what its inputs change (${ids.slice(0, 6).join(', ')}${ids.length > 6 ? ', ...' : ''})` : null);
+
 /** The refusals of the algorithm folders' reasons: data errors, missing reasons and stale reasons. */
 export const folderRefusals = (fm) => [
   ...fm.errors,
@@ -272,6 +279,9 @@ function negativeControl(m) {
     expect(over(m.gaps, tight).includes(c), `a new gap in ${c} refused`, `a new gap in ${c} was not refused`);
   }
   expect(!over(m.gaps, Object.fromEntries(COLUMNS.map((k) => [k, { max: m.gaps[k].length }]))).length, 'the current matrix passes', 'the current matrix was refused');
+  const quiet = m.plates.silent;
+  expect(silentRefusal([...quiet, 'planted-plate'], quiet.length) !== null && silentRefusal(quiet, quiet.length) === null,
+    'one more live plate without a sentence refused', 'a live plate without a sentence was not refused');
   // the derived facet (from: served-tools) is what holds the landing cells of the tools' entries
   const bare = build({ derived: false });
   expect(bare.gaps.landing.length > cfg.ceilings.landing.max,
@@ -321,7 +331,7 @@ function negativeControl(m) {
 function main() {
   const m = build();
   const outs = {
-    'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), not_applicable: cfg.not_applicable ?? [], rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])), applicable: m.applicable, ceilings: cfg.ceilings }, null, 1)}\n`,
+    'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), not_applicable: cfg.not_applicable ?? [], rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])), applicable: m.applicable, ceilings: cfg.ceilings, plates: { live: m.plates.live, without_interaction: m.plates.silent.length, ceiling: cfg.plates.interaction.max } }, null, 1)}\n`,
     'docs/CAPABILITY-COVERAGE.md': markdown(m),
     'docs/capability-coverage.svg': svg(m),
   };
@@ -332,6 +342,9 @@ function main() {
     console.log(`coverage: ${c.padEnd(8)} ${String(n).padStart(3)} gap(s) of ${m.applicable[c]} (ceiling ${cfg.ceilings[c].max}; ${cfg.ceilings[c].reason})`);
     if (CHECK && n > cfg.ceilings[c].max) { console.error(`FAIL ${c}: ${n} gaps, ceiling ${cfg.ceilings[c].max}: ${m.gaps[c].slice(0, 6).join(', ')}${n > 6 ? ', ...' : ''}`); bad++; }
   }
+  console.log(`coverage: plates   ${String(m.plates.silent.length).padStart(3)} of ${m.plates.live} live without a sentence (ceiling ${cfg.plates.interaction.max}; ${cfg.plates.interaction.reason})`);
+  const quiet = silentRefusal(m.plates.silent, cfg.plates.interaction.max);
+  if (quiet) { console.error(`${CHECK ? 'FAIL' : 'WARN'} ${quiet}`); if (CHECK) bad++; }
   for (const n of cfg.not_applicable ?? []) console.log(`coverage: not applicable to ${n.rows.join(', ')} rows: ${n.columns.join(', ')}: ${n.reason}`);
   // every run prints why each folder without a tool has none
   for (const u of m.folders.uncovered) console.log(`coverage: mcp-tool  ${u.folder}: ${u.reason ?? 'NO REASON'}`);

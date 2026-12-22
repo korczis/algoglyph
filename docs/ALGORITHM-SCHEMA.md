@@ -124,7 +124,7 @@ and `just algo sync` writes the derived manifest.
 | `sources[].purpose` | enum |  |  |
 | `tags` | list | yes | Search terms. |
 | `complexity` | string |  | One line of cost |
-| `interaction` | string |  | What the pointer does. |
+| `interaction` | string |  | What a reader sees each input change, in this plate's own words. The inputs themselves are derived by running the plate (catalogue/inputs.json, `npm run inputs`), and a sentence that disagrees with them is refused. |
 | `motivation` | string |  | Why it is in the collection |
 | `capability` | string |  | The id of the runtime capability the plate computes with (public/capabilities.json, crates/algoglyph-runtime); the manifest must list this entry back. |
 | `order` | integer |  | Position within its shelf. |

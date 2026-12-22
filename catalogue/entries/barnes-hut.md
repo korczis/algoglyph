@@ -9,6 +9,7 @@ tags:
   - gravity
   - approximation
 complexity: O(N log N) per step, leapfrog KDK
+interaction: 'The Opening angle θ slider acts on the running simulation: at 0 every pair is summed, and as it rises more of the stars count as single masses, so the interactions per body fall and the force error grows. The Show tree toggle draws or hides the quadtree. The Initial condition menu and the Bodies slider start again.'
 experiments:
   - id: exact
     title: Direct summation

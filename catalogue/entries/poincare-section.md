@@ -14,6 +14,7 @@ tags:
   - orbits
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: 'linear in the integration time'
+interaction: 'The Energy E slider raises the orbits towards escape, and the closed curves of the section break up into scattered points. The Coupling λ slider ties the two oscillators together: at 0 every orbit stays on a closed curve. The Orbits slider sets how many are cut.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate
