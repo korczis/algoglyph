@@ -3045,7 +3045,7 @@ Moving poles and zeros on the z-plane and watching the frequency response follow
 <b><a href="https://korczis.github.io/algoglyph/#/p/one-euro-filter">1115 · The One Euro filter</a></b><br>
 A noisy pointer smoothed by a low-pass whose cutoff rises with its speed: steady while it rests, quick when it moves.<br>
 <sub>Filters · O(1) per sample: two first-order low-passes · filters, low-pass, smoothing, jitter, lag, live-input</sub>
-<br><sub>Pointer: Input picks the recording or your own pointer. Live, the picture follows the pointer (a mouse, a pen or a finger) and the filter runs on it every frame; click the picture or Tab to it, then Up and Down nudge min_cutoff and Left and Right nudge beta, and the whole trail is filtered again at the new values.</sub>
+<br><sub>Pointer: Input picks the recording, your own pointer or, once you press “Use your camera”, your wrist. Live, the picture follows the pointer (a mouse, a pen or a finger) and the filter runs on it every frame; click the picture or Tab to it, then Up and Down nudge min_cutoff and Left and Right nudge beta, and the whole trail is filtered again at the new values.</sub>
 </td>
 </tr>
 <tr>
@@ -4839,7 +4839,7 @@ A surface given by a formula for its distance, stepped along by that distance: e
 <b><a href="https://korczis.github.io/algoglyph/#/p/joint-angle">2075 · A joint angle from three noisy landmarks</a></b><br>
 The angle at an elbow measured, frame after frame, from three tracked landmarks that each carry a few pixels of noise: what the noise does to the angle, why a straight arm never reads straight, and why a body turned from the camera reads a different angle altogether.<br>
 <sub>Joints and landmarks · O(1) a frame, one atan2 of a cross and a dot product · human motion, pose estimation, joint angle, error propagation, foreshortening, landmarks, seeded</sub>
-<br><sub>Pointer: The sliders set the elbow's angle, the noise on every landmark, the two limb lengths as the picture shows them and how far the arm is turned from the camera; drag on the arm to bend it. Every change starts a new run of 600 frames.</sub>
+<br><sub>Pointer: The sliders set the elbow's angle, the noise on every landmark, the two limb lengths as the picture shows them and how far the arm is turned from the camera; drag on the arm to bend it. Every change starts a new run of 600 frames. Or press “Use your camera” and bend your own elbow; the camera stays on until you stop it, leave the plate or hide the tab.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/forward-kinematics-of-a-limb">2078 · Forward kinematics of a limb</a></b><br>
@@ -5199,6 +5199,14 @@ and jitter measured from the reader's own moves. Click the picture, then Up and 
 min_cutoff and Left and Right nudge beta; the same trail is filtered again at once. The samples
 stay in the page. The browser gate's `live` section drives every entry tagged `live-input` with
 real pointer moves and keys.
+
+**Your own arm, by camera.** `#/p/joint-angle` reads the angle of the reader's own elbow and
+`#/p/one-euro-filter` filters their wrist, from a camera that starts only on their press and stays
+on until they stop it, leave the plate or hide the tab. The pose model, MoveNet SinglePose Thunder
+on TensorFlow.js (Apache-2.0), is served by the site and runs in the page: no frame is stored or
+sent, and no point enters a link. The angle is the picture's, not the joint's, and not a medical
+measurement; when the model is not sure of a point, there is none
+([ADR 0037](.ai/repo/adrs/0037-the-camera-reads-an-arm-with-movenet-on-tensorflow-js.md)).
 
 **Delivery.** Every push to `main` runs `.github/workflows/pages.yml` on
 GitHub-hosted runners (ADR 0003, amended 2026-12-22): the full CI (`ci.yml`) in the same parts as

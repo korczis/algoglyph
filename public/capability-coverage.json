@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 145,
+     "n": 147,
      "d": 1,
      "evidence": [
       "README.md",
@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 14,
+     "n": 15,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -220,7 +220,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 35348,
+     "n": 38222,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -4163,12 +4163,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
-      "crates/algoglyph-cli/tests/capabilities.rs",
-      "crates/algoglyph-runtime/src/one_euro.rs"
+      "test/pose.test.ts",
+      "crates/algoglyph-cli/tests/capabilities.rs"
      ]
     },
     "docs": {
@@ -4223,7 +4223,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 35348,
+     "n": 38222,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -5736,12 +5736,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 88,
+     "n": 89,
      "d": 1,
      "evidence": [
       "README.md",
       "docs/ARCHITECTURE.md",
-      "docs/design/flow/README.md"
+      "docs/evidence/movenet-arm-trial.md"
      ]
     },
     "route": {
@@ -5945,7 +5945,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 672,
+     "n": 673,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5955,7 +5955,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 259,
+     "n": 260,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6479,7 +6479,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 227,
+     "n": 228,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6489,7 +6489,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 148,
+     "n": 149,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6552,7 +6552,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 346,
+     "n": 348,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -6562,7 +6562,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 142,
+     "n": 143,
      "d": 1,
      "evidence": [
       "README.md",

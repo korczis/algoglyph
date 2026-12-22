@@ -114,6 +114,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
 | a derived section across the wings | a `facets.yaml` facet with `from:` instead of a tag (`served-tools`; a facet with neither, or both, is refused) | `served-tools`: every live entry a served MCP tool belongs to, by the link of the capability matrix's `mcp-tool` column (`scripts/lib/algorithm-tools.mjs` `entryTools`: a Rhai package's `cell.origin.path`, a Rust kernel's `catalogue`), shown as **Try it over MCP** at `#/try-mcp`, in the sidebar and on the landing page, each card linking its plate and its tool at `#/mcp?tool=<name>`; it holds the matrix's `landing` cell of every capability with a live entry; `test/facets.test.ts`, the browser gate's `facets` section (every member's plate and tool link) |
 | a live input | a select param `input` whose option the plate reads with its own listeners on its canvas (`algorithms/one-euro-filter/plate/live.ts`: the pointer polled once a frame, the arrows while the canvas has focus, every attribute put back in `dispose`); thumbnails and wall cards replay the recording | the entry's tag `live-input`; the browser gate's `live` section drives it with real pointer moves and keys and refuses any request the input makes |
+| an input from the live camera | an `ArmInput` in the plate (`arm`), a select option it names, `ctx.arm()` read in `draw`; thumbnails and wall cards replay the seeded input | the plate's code; the browser gate's `arm` section finds the plates there |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
@@ -961,6 +962,22 @@ mean colour as a spectrum of three bands with that colour. The browser gate's ca
 (`scripts/lib/audit-camera.mjs`, `--only camera`) derives the plates from their code and takes a
 frame from Chromium's fake device, then checks a denied prompt, a missing camera, a page without
 the API, a black frame and a camera that sends nothing.
+
+A plate may also read the reader's arm from a live camera (`arm: { param, value, note }`,
+`src/core/plate.ts`, `src/core/pose/`; ADR 0037, korczis/algoglyph#72 and #71). The page then shows a
+camera card whose button names the download, a sum over `src/core/pose/files.json`. Only that press
+asks for the camera, and only a camera that shows a picture asks for the model: MoveNet SinglePose
+Thunder and TensorFlow.js with its WASM back end, unmodified copies in `public/pose/`, pinned by
+SHA-256 and left out of the offline precache (`LAZY`). `session.ts` hands one frame at a time to
+`worker.ts` with the crop the previous frame gave (`crop.ts`, a port of the library's own), and the
+plate reads the last arm through `ctx.arm()`: it never asks for a camera itself. Stop, another
+input, leaving the plate, a hidden tab, an unplugged or silent camera and a worker that fails each
+end every track, the worker and the preview, and put the plate back on its default input. Under a
+score of 0.3 no angle is shown. `joint-angle` reads the elbow, `one-euro-filter` the wrist;
+thumbnails, claims and pacing keep the seeded input. The browser gate's arm section
+(`scripts/lib/audit-arm.mjs`, `--only arm`) draws a clip of a person whose elbow holds known angles,
+plays it as Chromium's camera and judges the angles read, the requests made, the tracks ended and
+each camera state.
 
 A plate may also offer `reset()` on its `Sim`. The stage then shows "Reset view" (key V), which
 returns to the starting view without a rebuild. On a paused plate the stage runs a short burst

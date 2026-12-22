@@ -164,7 +164,8 @@ WASM and 11 ms on WebGL. No phone was measured.
 ## Consequences
 
 - **Bytes.** Nothing of the model or runtime loads before the reader presses the camera button; then
-  about 4.7 MB, or about 5.0 MB if Pages does not compress the weights. The button names the size.
+  about 12 MB compressed with Thunder (13.8 MB raw). The button names the size, a sum over the pinned
+  files (`src/core/pose/files.json`).
   The folder joins `LAZY` in `src/core/offline.ts`, so the offline precache leaves it out.
 - **Privacy.** The camera stays on while the plate reads it, unlike today's single frame. The page
   says so and offers a stop. Leaving the plate or hiding the tab stops every track. Frames are never
@@ -178,6 +179,18 @@ WASM and 11 ms on WebGL. No phone was measured.
 - **Licence.** The site ships the Apache-2.0 text and names the model and its authors.
 - **Upkeep.** TensorFlow.js moves slowly. The weights are also published for TFLite, so another
   runtime can take over.
+
+### As built, 2026-12-22
+
+- The files are in `public/pose/`, 14.1 MB of them with the build for browsers without WebAssembly
+  SIMD, which others never load. GitHub Pages serves `.bin` with `content-encoding: gzip`, read that
+  day from three such files of a public project site.
+- The camera's life is `src/core/pose/session.ts`, inference `worker.ts`, the crop `crop.ts`, checked
+  against numbers the library's own code gave (`test/fixtures/pose/crop.json`).
+- New pictures are counted with `requestVideoFrameCallback`. In Chromium a camera stream's
+  `currentTime` runs on after the picture freezes, so the clock alone would call a frozen camera live.
+- The gate is `scripts/lib/audit-arm.mjs`. The drawn person has a shirt front and hands: without them
+  the model's scores hung around the threshold.
 
 ### How it is tested
 
@@ -209,7 +222,6 @@ WASM and 11 ms on WebGL. No phone was measured.
 - Accuracy on a real arm, in poor light, on varied skin tones and clothing. Lightning's card gives a
   lower COCO score for darker skin (60.5 against 74.4); on fitness images the gap is 89.1 to 92.9.
 - Speed on a phone, Firefox, and a real Safari with a real camera. WebKit read a canvas stream.
-- Whether Pages compresses `.bin` files. It compresses `.wasm`.
 - Whether each model's training images allow this use. The licences above are what the publishers
   state for the weights; this is no legal advice.
 - RTMPose, LiteRT.js and the hand model were measured by size only, never run.
