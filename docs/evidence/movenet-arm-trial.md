@@ -197,3 +197,9 @@ Errors in degrees, by clip, scored frames only:
 [libras]: https://commons.wikimedia.org/wiki/File:Entenda_o_que_%C3%A9_o_projeto_Libras_Gov.webm
 [eet]: https://commons.wikimedia.org/wiki/File:WIKITONGUES-_Eetu_signing_Finnish_Sign_Language.webm
 [hak]: https://commons.wikimedia.org/wiki/File:WIKITONGUES-_H%C3%A5kan_signing_Finland-Swedish_Sign_Language.webm
+
+## A slip while saving the marks
+
+While saving the first pass, the annotator typed wrong coordinates for several clips, noticed it,
+restored the recorded marks and checked them again. This was before any model ran on the frames, and
+the marks in `movenet-arm-trial.json` are the same before and after the models' readings were added.
