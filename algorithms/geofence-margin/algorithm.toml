@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/geofence-margin/algorithm.rhai"
 digest = "sha256:e4a00dc44bcff88761d2161ca8c3b340289d5fbebf7f88bf1338794305d136f1"
-contract_digest = "sha256:66ed3c7fc6a81914402d91dd36ab72b6e39e2a3e7890fdfdb2759edb420aa8d1"
+contract_digest = "sha256:211806b77ea7c0131ee85dc7d2a7eabc1a870f1e704a469124c67c9921ada318"
 check = true
 
 [[capability.params]]

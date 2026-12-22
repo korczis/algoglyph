@@ -156,7 +156,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:ca83abdd62bdd8d0411476ed17d86fe9c15ed935e5dd17937d0b802eaeadbe11` |
+| Kontrakt | verze 1, `sha256:c4723ffd2f153d302ddd1bb9c34c8f9692e0c66d0b4956b7037666d873dde03f` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/avl-tree-sort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

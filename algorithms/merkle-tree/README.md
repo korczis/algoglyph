@@ -83,3 +83,58 @@ Replica B repairs its copy of A's blocks top-down: it asks for the root, and whe
 Hashes are SHA-256 of one 32-byte block. A leaf hashes a tagged record with its index; a parent hashes the first 128 bits of each child's digest side by side, so it fits one block, at the cost of collision resistance: a 128-bit digest resists collisions to about 2^64 work, not 2^128. The harness checks the digests against an independent SHA-256, that changing any leaf moves the root, and that every inclusion proof verifies.
 
 A's log is a hash chain: each link hashes the previous link with its payload, and A reports every new head to an auditor, which anchors it. Editing one entry breaks the next recomputation, found at that entry. Editing it and recomputing every later link leaves a chain that is consistent on its own, which the anchored heads expose: the auditor's earlier digest no longer matches.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `blocks` | json | [[2348084964, 1196615638, 3999632104, 2178503905, 2872380842, 1236430774], [1115355685, 1724097787, 1478131505, 2524250870, 3140510815, 3240356459], [2609655636, 4269880394, 1447969846, 3226386556, 3693093960, 861206457], [2758302108, 459627985, 803512410, 959747220, 529953577, 903422367], … 8 items] | at most 64 items |
+| `copy` | json | [[2348084964, 1196615638, 3999632104, 2178503905, 2872380842, 1236430774], [1115355685, 1724097787, 1478131505, 2524250870, 3140510815, 3240356459], [2609655636, 3733009482, 1447969846, 3226386556, 3693093960, 861206457], [2758302108, 459627985, 803512410, 959747220, 528905001, 903422367], … 8 items] | at most 64 items |
+| `entry` | integer | 4 | 0 to 63 |
+| `log` | json | [[3445088502, 3707544242, 3237646333, 3043470786], [1810792879, 2836046431, 1795144964, 706558498], [4288709211, 1175100250, 2356516611, 3815050972], [2743126649, 1365648352, 3217269042, 38992753], [3703915610, 2970505568, 2274613792, 170670536], [3272980113, 3573433349, 3725542622, 4113217390]] | at most 64 items |
+| `tamper` | string | "rewrite" | one of ["edit", "rewrite", "none"] |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `all_digests` | 15 |
+| `compared` | 7 |
+| `copy_root` | "64275041a4dab052e8a88e1cecf259d6871285aa5f717fe4eef9a1ddee78d575" |
+| `depth` | 3 |
+| `found` | 4 |
+| `found_alone` | -1 |
+| `heads` | ["dda2df5986e774ab71bb10d3bb624be360870b77dfdc05da212af3b356586ae4", "90e43bb1327f9b5f4d7cb4856e6d8b885f5c171ef02ef707303e6a08cb955aea", "b7076bc8c2a22ae8ed1027076553aff57c05720c39d3667a78e0dd8a9cf7d348", "f4a13a768d930272232d11736d0e805cfee89e50a17d1b528bce4ac56dfa9454", "27690e3830ddf2a04529eea53f324ade884acec82898c85a1ce8d6754667072a", "4a1e65044423c01e9eeaa380cf1b673ccf5c322badd122a532522bd207d1869c"] |
+| `proofs` | [["10721b84224131ae64e30f4ff6baefdc02ef2f7d697dd8f2472b6282133a6a1e", "769c01208492e3804085084a018347288e9ea11eaab9f34e31fef3809d47ae71", "b2ae06c75eb2c655b5f6d753918857cf4997e74ae96e6e7b497b9508d8e5550d"], ["beca7d924a0f68ace9898dcb759161b07f129178b8bde6d2f548d7c39d0498b1", "769c01208492e3804085084a018347288e9ea11eaab9f34e31fef3809d47ae71", "b2ae06c75eb2c655b5f6d753918857cf4997e74ae96e6e7b497b9508d8e5550d"], ["842440254f6e6f11116c28eab5b7b5f2e1b5e49d5fa0ecd68353419d93b13f36", "40740a9fa5ea145b78f10a4c24d020f4545e52f2be221f216835e0e4c24cd7d1", "b2ae06c75eb2c655b5f6d753918857cf4997e74ae96e6e7b497b9508d8e5550d"], ["b126243dd87332c53a3e05c5d026685ddc95dcc3fe0bbb904bb70aa6e51dd1ab", "40740a9fa5ea145b78f10a4c24d020f4545e52f2be221f216835e0e4c24cd7d1", "b2ae06c75eb2c655b5f6d753918857cf4997e74ae96e6e7b497b9508d8e5550d"], … 8 items] |
+| `repaired_root` | "9277fa64e18836e94831aa1ce3c07c86fd6aa82500f3d881bb80350106bb1275" |
+| `root` | "9277fa64e18836e94831aa1ce3c07c86fd6aa82500f3d881bb80350106bb1275" |
+| `transferred` | [2, 3] |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `all_digests`, `compared`, `copy_root`, `depth`, `found`, `found_alone`, `repaired_root`, `root`
+- a list of `heads`
+- a chart of `transferred`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.merkle-tree) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/merkle-tree) |
+| CLI | `echo '{"blocks":[[2348084964,1196615638,3999632104,2178503905,2872380842,1236430774],[1115355685,1724097787,1478131505,2524250870,3140510815,3240356459],[2609655636,4269880394,1447969846,3226386556,3693093960,861206457],[2758302108,459627985,803512410,959747220,529953577,903422367],[537477716,846053021,1943470223,1843543193,2430221272,2112725615],[3966354653,1551164886,536085504,3669314544,344105213,2834821888],[2938099130,1345902723,3648125612,101660044,4274963538,433318463],[2098610515,2580041637,3330148263,2035817838,3074396819,2630016948]],"copy":[[2348084964,1196615638,3999632104,2178503905,2872380842,1236430774],[1115355685,1724097787,1478131505,2524250870,3140510815,3240356459],[2609655636,3733009482,1447969846,3226386556,3693093960,861206457],[2758302108,459627985,803512410,959747220,528905001,903422367],[537477716,846053021,1943470223,1843543193,2430221272,2112725615],[3966354653,1551164886,536085504,3669314544,344105213,2834821888],[2938099130,1345902723,3648125612,101660044,4274963538,433318463],[2098610515,2580041637,3330148263,2035817838,3074396819,2630016948]],"entry":4,"log":[[3445088502,3707544242,3237646333,3043470786],[1810792879,2836046431,1795144964,706558498],[4288709211,1175100250,2356516611,3815050972],[2743126649,1365648352,3217269042,38992753],[3703915610,2970505568,2274613792,170670536],[3272980113,3573433349,3725542622,4113217390]],"tamper":"rewrite"}' \| just capabilities invoke algoglyph.merkle-tree -` |
+| Rhai | `merkle_tree(#{ … })` or `invoke("algoglyph.merkle-tree", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.merkle-tree/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_merkle-tree` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

@@ -151,7 +151,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:34f009f63c6622b67a1096fefbaef2d1bef687a22d19f2c85e5ca1fd8ebb858c` |
+| Contract | version 1, `sha256:0102bde1b566ef1968fcb84b93380d3b32d4ebac53f7c576e9442b9632293067` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |

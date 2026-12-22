@@ -37,3 +37,56 @@ Each vertex is a record, labelled with its name on small inputs; the outer ring 
 Lower the threshold and recall rises while precision tends to fall, as noisy names chain records of different entities together through intermediate matches; raise it and duplicates stay apart.
 
 **Data.** The plate merges records whose names are alike and scores the clusters against the entity each record truly belongs to; an edge list carries neither the names nor the true entities, so its precision and recall would have nothing to be measured against.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `entities` | json | [0, 1, 2, 3, … 14 items] | at most 200 items |
+| `pairs` | json | [[0, 5], [0, 6], [0, 7], [0, 9], … 20 items] | at most 4000 items |
+| `similarity` | json | [0.55, 0.55, 0.5, 0.75, … 20 items] | at most 4000 items |
+| `threshold` | number | 0.45 | 0.0 to 1.0 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `alike` | 20 |
+| `both` | 17 |
+| `comp` | [0, 1, 2, 3, … 14 items] |
+| `matches` | 8 |
+| `merges` | [5, 9, 3, 8, … 7 items] |
+| `precision` | 1.0 |
+| `recall` | 0.85 |
+| `resolved` | 7 |
+| `scans` | 20 |
+| `together` | 17 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `alike`, `both`, `matches`, `precision`, `recall`, `resolved`, `scans`, `together`
+- a chart of `comp`
+- a chart of `merges`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.union-find-entity-merge) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/union-find-entity-merge) |
+| CLI | `echo '{"entities":[0,1,2,3,4,0,0,0,2,0,3,4,0,2],"pairs":[[0,5],[0,6],[0,7],[0,9],[0,12],[2,8],[2,13],[3,10],[4,11],[5,6],[5,7],[5,9],[5,12],[6,7],[6,9],[6,12],[7,9],[7,12],[8,13],[9,12]],"similarity":[0.55,0.55,0.5,0.75,0.5,1.0,0.27,0.38,0.67,1.0,0.31,0.43,0.21,0.31,0.43,0.21,0.4,0.38,0.27,0.4],"threshold":0.45}' \| just capabilities invoke algoglyph.union-find-entity-merge -` |
+| Rhai | `union_find_entity_merge(#{ … })` or `invoke("algoglyph.union-find-entity-merge", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.union-find-entity-merge/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_union-find-entity-merge` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

@@ -155,7 +155,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:f8da27137030e0b5851114b6d222712430e0fb13fb3b80cb8905766a9ec5aaa4` |
+| Contract | version 1, `sha256:4b0ca005de84fc2f6a0968fdc35874ad4220609467a0a59254ab969d27ce9d11` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/bubble-sort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

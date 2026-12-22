@@ -146,7 +146,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:5aba26b4af88810a62d9c1b3088b4b43305cc53b5ccd1e35f15980848534b070` |
+| Kontrakt | verze 1, `sha256:0a0150d84b21cf78e18d67910ca70a4812eabb1dc86b40de920b975a9b625cb6` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/civil-days/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

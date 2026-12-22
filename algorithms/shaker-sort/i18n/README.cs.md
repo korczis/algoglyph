@@ -129,7 +129,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:35e97d64901dbadb2724158f6b2bce6f0f814ddd6ec905284811acfd02016e8d` |
+| Kontrakt | verze 1, `sha256:d8d4e066fc856072cd7420247ff61146eaab5a7b61f3935a6b0c1f966857c0cd` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/shaker-sort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

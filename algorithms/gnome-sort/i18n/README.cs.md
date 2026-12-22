@@ -128,7 +128,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:af274aa76e2b6ffb300fb26efcaaf6c8a97dfbcedf7ce541ee0d8e38fc473ea9` |
+| Kontrakt | verze 1, `sha256:a1a1e9aa781c5599a768654607196d3e42ef018a61f5b5b437bab1e99c9dbce3` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/gnome-sort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

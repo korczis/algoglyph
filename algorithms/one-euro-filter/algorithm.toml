@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/one-euro-filter/algorithm.rhai"
 digest = "sha256:a0d1cd4e38a434278051f05ad43395fcd3b04bc376a0620cc725c86d4fef933b"
-contract_digest = "sha256:3f6211a68c4dfe3a0f798768282829bc3fcb614ac0225d4b993a96d6d5e3c5c3"
+contract_digest = "sha256:220bd77e8ce52692d0a135d21e277ec46cebfbfacca4700f3691b23bfda0b9fb"
 check = true
 
 [[capability.params]]

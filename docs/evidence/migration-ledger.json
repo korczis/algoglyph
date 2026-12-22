@@ -2,6 +2,42 @@
   "schema": "algoglyph.migration-ledger/v1",
   "packages": [
     {
+      "id": "ach-matrix",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
       "id": "additive-congruential",
       "state": "migrating",
       "blockers": [
@@ -650,6 +686,42 @@
       ]
     },
     {
+      "id": "huffman-coding",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
       "id": "insertion-sort",
       "state": "migrated",
       "blockers": []
@@ -756,6 +828,42 @@
       "id": "longest-common-subsequence",
       "state": "migrated",
       "blockers": []
+    },
+    {
+      "id": "merkle-tree",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
     },
     {
       "id": "n-queens",
@@ -1059,13 +1167,48 @@
       "id": "two-way-insertion-sort",
       "state": "migrated",
       "blockers": []
+    },
+    {
+      "id": "union-find-entity-merge",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
     }
   ],
   "legacyLive": {
-    "count": 389,
+    "count": 385,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
-      "ach-matrix",
       "action-plan",
       "adaptive-quadrature",
       "adaptiveshiverssort",
@@ -1211,7 +1354,6 @@
       "haversine-hhi",
       "hegselmann-krause",
       "hilbert-analytic",
-      "huffman-coding",
       "human-pointing",
       "hurst-dfa",
       "ico-check-digit",
@@ -1272,7 +1414,6 @@
       "mergesort-bottom-up",
       "mergesort-natural",
       "mergesort-top-down",
-      "merkle-tree",
       "min-cost-flow",
       "minhash-lsh",
       "minkowski-diagram",
@@ -1431,7 +1572,6 @@
       "two-slit-classical",
       "two-three-four-tree",
       "union-by-rank",
-      "union-find-entity-merge",
       "var-cvar",
       "vector-algebra",
       "vector-calculus",

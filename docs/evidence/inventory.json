@@ -18,52 +18,52 @@
   ],
   "summary": {
     "package": {
-      "total": 65,
+      "total": 69,
       "dimensions": {
         "catalogue": {
-          "real": 65,
+          "real": 69,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 65,
+          "real": 69,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
           "real": 43,
-          "partial": 22,
+          "partial": 26,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
           "real": 43,
           "partial": 0,
-          "missing": 22,
+          "missing": 26,
           "n/a": 0
         },
         "lean": {
-          "real": 56,
+          "real": 60,
           "partial": 2,
           "missing": 7,
           "n/a": 0
         },
         "tests": {
           "real": 43,
-          "partial": 22,
+          "partial": 26,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
           "real": 43,
-          "partial": 17,
+          "partial": 21,
           "missing": 5,
           "n/a": 0
         },
         "doc-en": {
-          "real": 65,
+          "real": 69,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -71,35 +71,35 @@
         "doc-cs": {
           "real": 43,
           "partial": 0,
-          "missing": 22,
+          "missing": 26,
           "n/a": 0
         },
         "trace": {
           "real": 43,
           "partial": 0,
-          "missing": 22,
+          "missing": 26,
           "n/a": 0
         },
         "visualization": {
           "real": 1,
-          "partial": 64,
+          "partial": 68,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 65,
+          "real": 69,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 65,
+          "real": 69,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 65,
+          "real": 69,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -107,10 +107,10 @@
       }
     },
     "legacy-live": {
-      "total": 389,
+      "total": 385,
       "dimensions": {
         "catalogue": {
-          "real": 389,
+          "real": 385,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -118,60 +118,60 @@
         "rhai": {
           "real": 0,
           "partial": 0,
-          "missing": 389,
+          "missing": 385,
           "n/a": 0
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 389
+          "n/a": 385
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 389
+          "n/a": 385
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 389
+          "n/a": 385
         },
         "tests": {
           "real": 43,
           "partial": 0,
-          "missing": 346,
+          "missing": 342,
           "n/a": 0
         },
         "pedagogy": {
           "real": 0,
-          "partial": 369,
+          "partial": 365,
           "missing": 20,
           "n/a": 0
         },
         "doc-en": {
           "real": 0,
-          "partial": 389,
+          "partial": 385,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 389,
+          "missing": 385,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 389
+          "n/a": 385
         },
         "visualization": {
-          "real": 43,
-          "partial": 346,
+          "real": 42,
+          "partial": 343,
           "missing": 0,
           "n/a": 0
         },
@@ -179,19 +179,19 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 389
+          "n/a": 385
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 389
+          "n/a": 385
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 389
+          "n/a": 385
         }
       }
     },
@@ -286,7 +286,6 @@
     }
   },
   "legacyLive": [
-    "ach-matrix",
     "action-plan",
     "adaptive-quadrature",
     "adaptiveshiverssort",
@@ -432,7 +431,6 @@
     "haversine-hhi",
     "hegselmann-krause",
     "hilbert-analytic",
-    "huffman-coding",
     "human-pointing",
     "hurst-dfa",
     "ico-check-digit",
@@ -493,7 +491,6 @@
     "mergesort-bottom-up",
     "mergesort-natural",
     "mergesort-top-down",
-    "merkle-tree",
     "min-cost-flow",
     "minhash-lsh",
     "minkowski-diagram",
@@ -652,7 +649,6 @@
     "two-slit-classical",
     "two-three-four-tree",
     "union-by-rank",
-    "union-find-entity-merge",
     "var-cvar",
     "vector-algebra",
     "vector-calculus",
@@ -677,6 +673,69 @@
     "zig-zag-sort"
   ],
   "items": [
+    {
+      "id": "ach-matrix",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "inference/belief",
+      "path": "algorithms/ach-matrix",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 17 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.ach-matrix (ADR 0015)"
+        }
+      }
+    },
     {
       "id": "additive-congruential",
       "class": "package",
@@ -2917,6 +2976,69 @@
       }
     },
     {
+      "id": "huffman-coding",
+      "class": "package",
+      "engine": "tree",
+      "entryStatus": "live",
+      "taxonomy": "strings/compression",
+      "path": "algorithms/huffman-coding",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 17 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.huffman-coding (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "insertion-sort",
       "class": "package",
       "engine": "array",
@@ -3408,6 +3530,69 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.longest-common-subsequence (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "merkle-tree",
+      "class": "package",
+      "engine": "systems",
+      "entryStatus": "live",
+      "taxonomy": "systems/integrity",
+      "path": "algorithms/merkle-tree",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.merkle-tree (ADR 0015)"
         }
       }
     },
@@ -4714,6 +4899,69 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.two-way-insertion-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "union-find-entity-merge",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "strings/similarity",
+      "path": "algorithms/union-find-entity-merge",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 14 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.union-find-entity-merge (ADR 0015)"
         }
       }
     }

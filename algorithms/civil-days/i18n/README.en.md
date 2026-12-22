@@ -147,7 +147,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:5aba26b4af88810a62d9c1b3088b4b43305cc53b5ccd1e35f15980848534b070` |
+| Contract | version 1, `sha256:0a0150d84b21cf78e18d67910ca70a4812eabb1dc86b40de920b975a9b625cb6` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/civil-days/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

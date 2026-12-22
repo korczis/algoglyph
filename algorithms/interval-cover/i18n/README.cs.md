@@ -58,7 +58,7 @@ Jeden řádek `steps` na interval: co udělal (behind, extends nebo waits), dosa
 | `covered` | ano, nebo ne |
 | `first_covered` | celé číslo |
 | `reach` | celé číslo |
-| `steps` | [undefined] |
+| `steps` | seznam záznamů (a, absorbed, action, b, covered, index, reach, reach_before, waiting) |
 
 ## Složitost
 
@@ -148,7 +148,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:01f47b221b6d42a678364c0ad81086ec5eb2196c70803d6d9138940410a279a0` |
+| Kontrakt | verze 1, `sha256:5c03c75356c2ba5cd26812a8828b73ecbf939d1aa3d1edbe3ed646a89f95446b` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/interval-cover/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

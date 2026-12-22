@@ -66,7 +66,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/kepler-orbits/algorithm.rhai"
 digest = "sha256:c01605945ccd0ecbf6db24df444a95efe297dc2d7c9d31e0d5a9665b23a38309"
-contract_digest = "sha256:21239960f9466518b82088ec5bec3efbac724d737547542048d18e41a19f0342"
+contract_digest = "sha256:41d77ab475755550b8923c5b0a8d41236b62126a3879b544b5cfb310b03c4c8e"
 check = true
 
 [[capability.params]]

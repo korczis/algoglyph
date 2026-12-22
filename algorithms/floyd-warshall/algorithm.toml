@@ -32,8 +32,8 @@ tool = "algoglyph_floyd-warshall"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/floyd-warshall/algorithm.rhai"
-digest = "sha256:94e934156624ee71026aeab3b52859dca86aa79c4d87922bd0a16c0a21e7f4fa"
-contract_digest = "sha256:f0a5c31edba04c214796c29bb502b49bfae0ca276dbb646772462b0dfd6ba800"
+digest = "sha256:9d75ad270ad7dde38d30fafa402b80480107478958bc44017c6d85d5cae88527"
+contract_digest = "sha256:b9d63bb1d1b20641c93a1e32936034ac35c280e7cee5727ba24dacefd4699ea0"
 check = true
 
 [[capability.params]]

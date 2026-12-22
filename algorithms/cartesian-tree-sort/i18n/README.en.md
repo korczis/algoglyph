@@ -161,7 +161,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:6ed6e7a154b2815b8dbe426c1586ebf070e086f0ce1a8938e15991e67d9c2ae6` |
+| Contract | version 1, `sha256:9ad45f20c9ae6289ea60c86a1c82ce27d2a1fd1f061d31e7c709e1c396627417` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/cartesian-tree-sort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

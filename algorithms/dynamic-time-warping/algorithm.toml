@@ -63,7 +63,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/dynamic-time-warping/algorithm.rhai"
 digest = "sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab"
-contract_digest = "sha256:00cb0515331fc078fd9310573377dc40b69b11c1f42f8247c3a17f11732120c0"
+contract_digest = "sha256:906e06034891c48902490b6b8d28cd31accb3297b7488c63a4ba1998e4091486"
 check = true
 
 [[capability.params]]

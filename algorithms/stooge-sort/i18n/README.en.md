@@ -154,7 +154,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:93eaad70915d12660cf402a2af23816da754cfff46bc7587088f8078c4c5c0f0` |
+| Contract | version 1, `sha256:a385898fc1216f1c795bafb49f9897001123ae754af9a1814f2c35908c6f7ffe` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/stooge-sort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

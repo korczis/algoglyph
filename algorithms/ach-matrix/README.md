@@ -69,3 +69,57 @@ Evidence runs down the rows and hypotheses across the columns; each cell says wh
 A hypothesis's score here is a weighted count of the cells against it: I counts 1 and II counts 2, times the item's weight for credibility and relevance (0.5, 1 or 1.5, a choice of this plate). The shortest bar marks the least contradicted hypothesis, a candidate to test further rather than a conclusion, and hypotheses with equal scores are reported as tied rather than ordered.
 
 The case is synthetic. One hypothesis is chosen as true; each item mostly fits it, contradicts it with the chosen chance, and rates the others at random, and some items fit everything alike. The readouts report where the true hypothesis ranks once all evidence is weighed, and the chart shows every hypothesis's score as items are added.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `cells` | json | [[0, 1, 0, -1], [1, 1, 2, -1], [-1, 0, -1, -1], [-2, -1, 1, 0], … 12 items] | at most 100 items |
+| `weights` | json | [0.5, 1, 1.5, 0.5, … 12 items] | at most 100 items |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `diagnosticity` | [2, 3, 1, 3, … 12 items] |
+| `hypotheses` | 4 |
+| `inconsistency` | [9.0, 7.5, 1.5, 6.0] |
+| `items` | 12 |
+| `lead` | 4.5 |
+| `least_contradicted` | [2] |
+| `place` | [4, 3, 1, 2] |
+| `ranking` | [2, 3, 1, 0] |
+| `rated_alike` | 1 |
+| `running` | [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.5], [0.0, 0.0, 0.0, 1.5], [1.5, 0.0, 1.5, 3.0], … 13 items] |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `hypotheses`, `items`, `lead`, `rated_alike`
+- a chart of `diagnosticity`
+- a chart of `inconsistency`
+- a chart of `place`
+- a chart of `ranking`
+- a grid of `running`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.ach-matrix) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/ach-matrix) |
+| CLI | `echo '{"cells":[[0,1,0,-1],[1,1,2,-1],[-1,0,-1,-1],[-2,-1,1,0],[-1,-2,0,0],[1,-2,0,-1],[-1,1,2,-1],[-2,-1,0,1],[-1,1,2,1],[1,-1,2,-1],[1,1,1,1],[1,1,1,0]],"weights":[0.5,1,1.5,0.5,1,1.5,1,1.5,1.5,0.5,1.5,0.5]}' \| just capabilities invoke algoglyph.ach-matrix -` |
+| Rhai | `ach_matrix(#{ … })` or `invoke("algoglyph.ach-matrix", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.ach-matrix/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_ach-matrix` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

@@ -58,7 +58,7 @@ One row of `steps` per interval: what it did (behind, extends or waits), the rea
 | `covered` | yes or no |
 | `first_covered` | integer |
 | `reach` | integer |
-| `steps` | [undefined] |
+| `steps` | list of records (a, absorbed, action, b, covered, index, reach, reach_before, waiting) |
 
 ## Complexity
 
@@ -149,7 +149,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:01f47b221b6d42a678364c0ad81086ec5eb2196c70803d6d9138940410a279a0` |
+| Contract | version 1, `sha256:5c03c75356c2ba5cd26812a8828b73ecbf939d1aa3d1edbe3ed646a89f95446b` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/interval-cover/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
