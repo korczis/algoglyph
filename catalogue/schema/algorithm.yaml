@@ -136,7 +136,7 @@ fields:
           type: map
           fields:
             id: { type: string, required: true, doc: "The port's id (letters and digits, src/flow/graph.ts)." }
-            from: { type: string, doc: "The request field it fills, when the id had to drop characters." }
+            from: { type: string, doc: "The request field it fills when the unique port id differs." }
             label: { type: string, required: true }
             kind: { type: enum, required: true, values: [series, points, table, record] }
             unit: { type: string }
@@ -149,7 +149,7 @@ fields:
           type: map
           fields:
             id: { type: string, required: true, doc: "The port's id: the result field it carries, or readouts for every numeric scalar." }
-            from: { type: string, doc: "The result field, when the id had to drop characters." }
+            from: { type: string, doc: "The result field it carries when the unique port id differs." }
             label: { type: string, required: true }
             kind: { type: enum, required: true, values: [series, points, table, record] }
             unit: { type: string }

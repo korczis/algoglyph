@@ -2092,9 +2092,10 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
+      "test/certified-labs.test.ts",
       "algorithms/floyd-rivest-selection/tests/floyd-rivest-selection.test.ts"
      ]
     },
@@ -2150,7 +2151,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 6156,
+     "n": 6171,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -2634,9 +2635,10 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
+      "test/certified-labs.test.ts",
       "algorithms/introselect/tests/introselect.test.ts"
      ]
     },
@@ -2692,7 +2694,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5873,
+     "n": 5888,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3018,9 +3020,10 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
+      "test/certified-labs.test.ts",
       "algorithms/median-of-medians/tests/median-of-medians.test.ts"
      ]
     },
@@ -3076,7 +3079,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5017,
+     "n": 5032,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
@@ -3480,9 +3483,10 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
+      "test/certified-labs.test.ts",
       "algorithms/partial-quicksort/tests/partial-quicksort.test.ts"
      ]
     },
@@ -3538,7 +3542,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 5049,
+     "n": 5064,
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"

@@ -48,9 +48,19 @@ const words = (k) => k.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase()
 /** A schema's type; a nullable result leaf ({"type": ["integer", "null"]}) reads as its non-null type. */
 const typeOf = (s) => (Array.isArray(s?.type) ? s.type.find((t) => t !== 'null') : s?.type);
 const numeric = (s) => typeOf(s) === 'integer' || typeOf(s) === 'number';
-/** A port id the flow accepts (src/flow/graph.ts: a letter, then letters and digits, at most 16). */
-const portId = (k) => k.replace(/[^a-z0-9]/g, '').slice(0, 16);
-const port = (k, rest) => ({ id: portId(k), ...(portId(k) !== k ? { from: k } : {}), ...rest });
+// The graph uses a single namespace for both ends of a block. Keep the original API field
+// in 'from' whenever normalisation, truncation or a collision changes its port id.
+function seriesPort(used, key, rest) {
+  const clean = key.replace(/[^a-z0-9]/g, '');
+  const stem = (/^[a-z]/.test(clean) ? clean : 'p' + clean).slice(0, 16);
+  let id = stem;
+  for (let n = 2; used.has(id); n++) {
+    const suffix = String(n);
+    id = stem.slice(0, 16 - suffix.length) + suffix;
+  }
+  used.add(id);
+  return { id, ...(id !== key ? { from: key } : {}), ...rest };
+}
 const describe = (s) => (s?.type === 'array' ? `a list of ${s.items?.type ?? 'values'}` : s?.type ?? 'a value');
 
 /**
@@ -66,6 +76,9 @@ export function inferFlow(cap) {
   const props = cap.input_schema?.properties ?? {};
   const required = new Set(cap.input_schema?.required ?? []);
   const card = new Map((cap.cell?.params ?? []).map((p) => [p.path, p]));
+  const out = cap.output_schema?.properties ?? {};
+  const scalars = Object.keys(out).filter((k) => numeric(out[k]));
+  const used = new Set(scalars.length ? ['readouts'] : []);
   const inputs = [];
   const params = [];
   for (const [k, s] of Object.entries(props)) {
@@ -74,7 +87,7 @@ export function inferFlow(cap) {
     const min = p.min ?? s.minimum;
     const max = p.max ?? s.maximum;
     if (s.type === 'array' && numeric(s.items)) {
-      inputs.push(port(k, { label, kind: 'series', unit: '1', index: '1', required: false }));
+      inputs.push(seriesPort(used, k, { label, kind: 'series', unit: '1', index: '1', required: false }));
     } else if (numeric(s) && Number.isFinite(min) && Number.isFinite(max)) {
       const step = p.step ?? (s.type === 'integer' ? 1 : (max - min) / 1000);
       params.push({ key: k, label, kind: 'range', min, max, step, value: p.default ?? min });
@@ -87,12 +100,10 @@ export function inferFlow(cap) {
       return { block: false, reason: `the request field ${k} (${describe(s)}) has no flow port or parameter yet` };
     }
   }
-  const out = cap.output_schema?.properties ?? {};
-  const scalars = Object.keys(out).filter((k) => numeric(out[k]));
   const outputs = [
     ...(scalars.length ? [{ id: 'readouts', label: 'Readouts', kind: 'record', fields: scalars }] : []),
     ...Object.keys(out).filter((k) => out[k].type === 'array' && numeric(out[k].items))
-      .map((k) => port(k, { label: words(k), kind: 'series', unit: '1', index: '1' })),
+      .map((k) => seriesPort(used, k, { label: words(k), kind: 'series', unit: '1', index: '1' })),
   ];
   if (!outputs.length) return { block: false, reason: 'the result has no numeric field for a port' };
   return { block: true, inputs, outputs, params };

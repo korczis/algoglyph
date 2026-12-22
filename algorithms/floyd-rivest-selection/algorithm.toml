@@ -40,7 +40,8 @@ kind = "record"
 fields = ["value"]
 
 [[flow.outputs]]
-id = "keys"
+id = "keys2"
+from = "keys"
 label = "Keys"
 kind = "series"
 unit = "1"

@@ -68,7 +68,7 @@ and `just algo sync` writes the derived manifest.
 | `flow.reason` | string |  | Why it is not a block, naming the field the flow cannot carry. |
 | `flow.inputs` | list |  | Typed input ports (src/flow/types.ts PortType). A package names no units yet, so a port carries the unit 1. |
 | `flow.inputs[].id` | string | yes | The port's id (letters and digits, src/flow/graph.ts). |
-| `flow.inputs[].from` | string |  | The request field it fills, when the id had to drop characters. |
+| `flow.inputs[].from` | string |  | The request field it fills when the unique port id differs. |
 | `flow.inputs[].label` | string | yes |  |
 | `flow.inputs[].kind` | enum (series, points, table, record) | yes |  |
 | `flow.inputs[].unit` | string |  |  |
@@ -76,7 +76,7 @@ and `just algo sync` writes the derived manifest.
 | `flow.inputs[].required` | boolean |  | Unconnected, the block sends the reference request's value. |
 | `flow.outputs` | list |  | Typed output ports. |
 | `flow.outputs[].id` | string | yes | The port's id: the result field it carries, or readouts for every numeric scalar. |
-| `flow.outputs[].from` | string |  | The result field, when the id had to drop characters. |
+| `flow.outputs[].from` | string |  | The result field it carries when the unique port id differs. |
 | `flow.outputs[].label` | string | yes |  |
 | `flow.outputs[].kind` | enum (series, points, table, record) | yes |  |
 | `flow.outputs[].unit` | string |  |  |
