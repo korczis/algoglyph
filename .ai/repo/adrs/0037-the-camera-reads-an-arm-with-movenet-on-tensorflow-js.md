@@ -125,6 +125,27 @@ Lightning's close-up error is its weak point. The build therefore starts with a 
 (below) with a pass mark set beforehand. If it fails, the result goes back to the owner with the
 candidates: Thunder on the same runtime, then MediaPipe lite on 0.10.35.
 
+### After the trial, 2026-12-22
+
+Lightning missed the pass mark from the side ([the trial](../../../docs/evidence/movenet-arm-trial.md)).
+The owner was asked via AskUserQuestion (session `950977e0-c06a-4222-b5df-0a30d753f1e6`), verbatim:
+
+> Zkouška modelu pro kameru (#71, #72): MoveNet Lightning při pohledu z boku neprošel. 90 % chyb se
+> mělo vejít do 20°, vyšlo 22,9°; směr pohybu určil správně v 83 % případů místo 90 %. Zblízka
+> prošel. Větší sourozenec Thunder na stejných snímcích splnil všechno (12,8° a 100 %), ale stahuje
+> 11,9 MB místo 4,7 MB a na tomto Macu trvá asi 85 ms na snímek. Vzorek je malý: nejvýš 15 lidí. Jak
+> dál?
+>
+> Options: "Thunder, ověřit na nových klipech (Recommended)", "Lightning s vyhlazováním", "Kameru
+> teď nestavět".
+
+Answer, verbatim: "Thunder, ověřit na nových klipech (Recommended)", described as: "Stejný runtime i
+licence. Nejdřív ho zkusím na čerstvých záběrech se stejnou hranicí, teprve potom stavím. Cena:
+větší stažení po stisku tlačítka a jen asi 12 snímků za sekundu, na telefonu možná méně."
+
+So both plates use **Thunder** in Lightning's place, once it passes the same mark on clips the first
+trial did not use. Nothing is built before that.
+
 ## Alternatives rejected
 
 - **MediaPipe on the current release.** It reports usage to Google and requires the reader's consent.
