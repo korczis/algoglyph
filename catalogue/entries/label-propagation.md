@@ -15,6 +15,7 @@ tags:
   - label propagation
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(E) per round"
+interaction: 'The Input menu picks the graph and the Vertices slider its size. Every vertex starts with its own colour and takes the commonest one among its neighbours until a round changes nothing; the rings show the groups the graph was made with.'
 related:
   - louvain-leiden
 schema: algoglyph.entry/v2

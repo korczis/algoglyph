@@ -18,6 +18,7 @@ tags:
   - adaptive
   - branchless
 complexity: n best, n log n average and worst; extra space n
+interaction: 'The Input menu decides whether merges are needed: Already sorted passes untouched, and from 32 keys up Reversed is turned over as one piece. On Random permutation the Keys slider sets how many rounds of merges go through the swap row.'
 related:
   - mergesort-bottom-up
   - timsort

@@ -12,6 +12,7 @@ tags:
   - sorted array
   - interpolation
 complexity: 'about lg lg n probes on uniformly spread keys, O(n) in the worst case'
+interaction: 'The Key values menu sets how the keys are spread: evenly spaced ones are found at the first probe, while on a log scale the guesses land far off and the map of probes grows deeper. The Keys slider sets the length of the array, and the Share of searches for a present key slider how often the key is there.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

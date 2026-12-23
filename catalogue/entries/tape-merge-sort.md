@@ -23,6 +23,7 @@ tags:
   - merging
   - tapes
 complexity: n log n comparisons in every case; about log₂ r passes for r initial runs; extra space n on tapes
+interaction: 'The Memory M slider sets the length of the first sorted runs on tape A: with more memory there are fewer runs, and fewer rounds of dealing them to tapes B and C and merging them back.'
 related:
   - balanced-multiway-merge
   - external-merge-sort

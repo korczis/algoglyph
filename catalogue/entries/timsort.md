@@ -23,6 +23,7 @@ tags:
   - runs
   - galloping
 complexity: n best, n log n average and worst; extra space n
+interaction: 'The Input menu sets the runs: Already sorted is one, Reversed is one after it is turned over, and Organ pipe is two joined by one merge. The Keys slider has to reach 64 before Random permutation gives runs to merge; below that it is one binary insertion sort.'
 related:
   - adaptiveshiverssort
   - binary-insertion-sort

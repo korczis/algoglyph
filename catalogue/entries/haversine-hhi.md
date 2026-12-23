@@ -12,6 +12,7 @@ tags:
   - herfindahl
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: "O(n) haversine evaluations, then O(n) per ring"
+interaction: 'The Firm size spread σ slider goes from equal firms at 0 to a few large ones, and the concentration rises with it. The Competitors slider sets how many are on the map; they light up as the growing circle takes them in.'
 related:
   - map-projections
   - h3-hex-binning

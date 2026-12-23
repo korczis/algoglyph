@@ -14,6 +14,7 @@ tags:
   - dfs
   - reverse graph
 complexity: "O(V + E)"
+interaction: 'The Input menu picks the graph and the Vertices slider its size: one search runs over the reversed edges, and a second along them colours the components. On the directed graph with cycles the Two-way edges (share) slider merges them, and at 1 one component is left.'
 related:
   - tarjan-scc
   - transitive-closure

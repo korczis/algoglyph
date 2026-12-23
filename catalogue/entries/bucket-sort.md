@@ -19,6 +19,7 @@ tags:
   - buckets
   - insertion sort
 complexity: n + k best and average, n² worst; extra space n + k
+interaction: 'The Input menu decides how full the buckets get: a permutation gives each bucket one key and needs no comparison, while Few distinct keys piles them into a few buckets that insertion sort must order. The row under the bars shows the buckets side by side.'
 related:
   - counting-sort
 schema: algoglyph.entry/v2

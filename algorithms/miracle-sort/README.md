@@ -17,6 +17,7 @@ tags:
   - in-place
   - non-terminating
 complexity: n best, unbounded average and worst; extra space 1
+interaction: 'The Wait between checks slider sets how long the plate pauses before it sweeps the bars again and stops at the same descent, since nothing is ever written. Already sorted on the Input menu passes the first check and ends the run.'
 related:
   - bogosort
 schema: algoglyph.entry/v2

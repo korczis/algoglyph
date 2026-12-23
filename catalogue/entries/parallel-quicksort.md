@@ -17,6 +17,7 @@ tags:
   - in-place
   - quicksort
 complexity: n log n best, n log n average, n² worst; extra space log n
+interaction: 'Each segment of the array gets a lane and each level a round, with the current partition shaded. Few distinct keys on the Input menu ends in a few rounds, because keys equal to the pivot are finished; a permutation usually needs more.'
 related:
   - parallel-merge-sort
   - parallel-samplesort

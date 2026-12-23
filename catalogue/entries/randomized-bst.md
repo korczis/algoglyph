@@ -14,6 +14,7 @@ tags:
   - balanced trees
   - root insertion
 complexity: about 1.39 lg n expected compares per search, whatever the input order
+interaction: 'The Input menu changes the order the keys arrive in, but even Ascending keys give the shape of a random tree, because a new key may take the root of any subtree it passes. The Keys slider sets how many are inserted and the Share deleted slider how many are removed after the searches.'
 related:
   - splay-tree
 schema: algoglyph.entry/v2

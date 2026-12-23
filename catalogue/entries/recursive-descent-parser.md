@@ -12,6 +12,7 @@ tags:
   - grammars
   - recursion
 complexity: "O(n) for n tokens: the grammar needs one token of lookahead and never backtracks"
+interaction: 'The Operands slider sets how many numbers the expression holds. The call stack rises and falls as the tokens are read, and rises further inside parentheses.'
 related:
   - postfix-evaluation
 relations:

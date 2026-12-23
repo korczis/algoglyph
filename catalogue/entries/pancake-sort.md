@@ -22,6 +22,7 @@ tags:
   - in-place
   - prefix reversal
 complexity: at most 2n − 3 flips; n² comparisons and moves in every case; extra space 1
+interaction: 'The shaded stretch is the part of the stack being flipped. On the Input menu, Reversed is put right by one flip and Already sorted by none, though the search for the largest key costs the same comparisons every time.'
 related:
   - double-selection-sort
   - selection-sort

@@ -14,6 +14,7 @@ tags:
   - lagrange
   - runge
 complexity: 'O(n²) for the divided differences, O(n) per evaluation'
+interaction: 'The Nodes menu places the points evenly or by Chebyshev''s rule, and one is added at each step. The Function menu picks the curve: on the Runge one even spacing makes the ends swing out, and Chebyshev points keep them down.'
 claims:
   - id: runge-equal-spacing-diverges
     statement: >-

@@ -16,6 +16,7 @@ tags:
   - timers
   - concurrency
 complexity: n log n + max in every case; extra space n
+interaction: 'The Keys slider sets the number of threads, one lane each, and the longest sleep. The Input menu changes which thread wakes when: with Few distinct keys whole groups wake on the same tick, and the bars are always written from left to right.'
 related:
   - bead-sort
   - counting-sort

@@ -12,6 +12,7 @@ tags:
   - parallelism
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: "O(V + E)"
+interaction: 'The Input menu picks the graph and the Vertices slider its size. Every vertex with no incoming edge left is removed at once, and each wave gets its own colour.'
 related:
   - topological-sort
   - sugiyama-layout

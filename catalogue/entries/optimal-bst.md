@@ -13,6 +13,7 @@ tags:
   - dynamic programming
   - search trees
 complexity: "Θ(n³) time, Θ(n²) space (Knuth's monotone-root bound gives Θ(n²))"
+interaction: 'The Keys slider sets how many keys the tree holds and with it the size of the triangular table. Each cell tries every key of its range as the root, and the cells outlined at the end are the subtrees of the cheapest tree.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

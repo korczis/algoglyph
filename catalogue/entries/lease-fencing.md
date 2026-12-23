@@ -12,6 +12,7 @@ tags:
   - leader election
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(1) per grant and per write
+interaction: 'Turn the Storage checks fencing tokens toggle off and a worker that wakes after its lease has run out can still write over a newer one. The Chance of a long pause per write slider makes such late writes more common, and the Lease time to live slider sets how soon a lease runs out.'
 related:
   - raft-election
 schema: algoglyph.entry/v2

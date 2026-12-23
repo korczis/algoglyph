@@ -20,6 +20,7 @@ tags:
   - in-place
   - blocks
 complexity: n log n in every case; extra space 1
+interaction: 'On the Input menu, Random permutation makes the plate gather distinct keys at the front as tags and a buffer, then merge in blocks through them. Few distinct keys offers too few tags, so it merges by rotation instead; Already sorted moves nothing.'
 related:
   - in-place-merge-sort
 schema: algoglyph.entry/v2

@@ -14,6 +14,7 @@ tags:
   - chaining
   - symbol table
 complexity: O(1 + α) expected comparisons per operation, O(n) in the worst case
+interaction: 'The Fill to load factor (percent) slider sets the mean height of the columns, and it can pass 100 because a chain holds any number of keys. The Keys menu’s Adversarial choice piles the keys on a few chains, fewer still as the Adversarial shared bits slider rises, and the Keys inserted slider sets how many there are.'
 related:
   - linear-probing
 schema: algoglyph.entry/v2

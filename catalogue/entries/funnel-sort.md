@@ -21,6 +21,7 @@ tags:
   - merging
   - cache-oblivious
 complexity: n log n comparisons in every case; O((n/B) log_{M/B}(n/B)) block transfers under a tall cache; extra space n
+interaction: 'The Keys slider sets how many segments the shaded range is split into and how large the funnel buffers under the bars become. The Input menu changes the swaps in the short segments; the merging through the buffers moves as many keys either way.'
 related:
   - external-merge-sort
   - k-way-merge-sort

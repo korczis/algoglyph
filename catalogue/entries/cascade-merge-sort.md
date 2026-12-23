@@ -21,6 +21,7 @@ tags:
   - merging
   - tapes
 complexity: n log n comparisons in every case; extra space n on tapes
+interaction: 'The Keys slider sets how many sorted runs are dealt to three of the four tapes under the bars. As tapes run empty, a pass goes from three-way merges down to two-way merges and a plain copy; the Input menu changes the comparisons but not this pattern.'
 related:
   - balanced-multiway-merge
   - external-merge-sort

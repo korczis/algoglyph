@@ -12,6 +12,7 @@ tags:
   - priority queue
   - runs
 complexity: lg M compares per key; runs of expected length 2M on random input
+interaction: 'The Memory M slider sets how many keys the heap holds, and a larger heap writes longer runs. On the Input menu, Ascending gives one single run, while Descending ends every run after as many keys as the heap holds.'
 related:
   - binary-heap
   - heapsort

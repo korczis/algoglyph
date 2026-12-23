@@ -15,6 +15,7 @@ tags:
   - low link
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(V + E)"
+interaction: 'The Input menu picks the graph and the Vertices slider its size; one depth-first search colours each component as it leaves the stack. On the directed graph with cycles the Two-way edges (share) slider merges them, and at 1 one component is left.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: advanced

@@ -21,6 +21,7 @@ tags:
   - priority queue
   - in-place
 complexity: n log n in every case; extra space 1
+interaction: 'The Arity d slider sets how many children each heap node has: a larger d makes the heap shallower, so keys are swapped fewer times, but each level compares more children to find the largest.'
 related:
   - binary-heap
   - bottom-up-heapsort

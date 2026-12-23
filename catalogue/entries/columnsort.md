@@ -18,6 +18,7 @@ tags:
   - parallel
   - matrix
 complexity: n log n in every case; extra space n
+interaction: 'The Keys slider sets the shape of the matrix that the bars are cut into; each column is a lane sorted on its own, and between the rounds the columns are transposed or shifted. The Input menu changes how many bars each sort has to rewrite.'
 related:
   - aks-sorting-network
   - bitonic-sort

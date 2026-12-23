@@ -13,7 +13,8 @@ export const kernel: StringKernel<'records', Candidates> = {
   params: [
     { kind: 'select', key: 'method', label: 'Method', value: 'sorted', rebuild: true,
       options: [{ value: 'sorted', label: 'Sorted neighbourhood' }, { value: 'blocking', label: 'Standard blocking' }] },
-    { kind: 'range', key: 'window', label: 'Window w', min: 2, max: 12, step: 1, value: 4, rebuild: true },
+    { kind: 'range', key: 'window', label: 'Window w', min: 2, max: 12, step: 1, value: 4, rebuild: true,
+      when: { key: 'method', values: ['sorted'] } },
     { kind: 'range', key: 'prefix', label: 'Surname letters in the key', min: 1, max: 6, step: 1, value: 3, rebuild: true,
       when: { key: 'method', values: ['blocking'] } },
   ],

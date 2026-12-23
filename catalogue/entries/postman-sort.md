@@ -17,6 +17,7 @@ tags:
   - non-comparison
   - msd
 complexity: c·n in every case, c depending on the key length and the number of buckets; extra space n
+interaction: 'The keys go into buckets by their decimal digits, the leading digit first. The Keys slider adds digits, and with them passes through the buckets row; Few distinct keys on the Input menu needs a single pass.'
 related:
   - bucket-sort
   - burstsort

@@ -21,6 +21,7 @@ tags:
   - splitters
   - sampling
 complexity: n log n comparisons in every case; log_{M/B}(N/B) passes with balanced buckets; extra space n
+interaction: 'The Input menu decides how the bucket files fill: sampled splitters keep them roughly even on any permutation, while Few distinct keys puts many keys in buckets equal to a splitter, which are finished at once. The Keys slider adds levels of splitting.'
 related:
   - external-merge-sort
   - external-quicksort

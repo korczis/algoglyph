@@ -18,6 +18,7 @@ tags:
   - multiway
   - priority queue
 complexity: n log n in every case; extra space n
+interaction: 'The Ways k slider sets how many parts each shaded range is split into and merged from: a larger k needs fewer levels, and the heads row under the bars grows by one bar for each part.'
 related:
   - balanced-multiway-merge
   - binary-heap

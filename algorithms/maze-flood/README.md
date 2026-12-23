@@ -9,6 +9,7 @@ tags:
   - spanning tree
   - BFS
 complexity: O(cells) carve, O(cells) BFS
+interaction: 'The Generator menu carves the maze by a recursive backtracker, with long corridors, or by Prim''s rule, with many short dead ends. The Cell size slider sets how fine it is; the flood from the middle then colours every cell by its distance.'
 related:
   - breadth-first-search
 sources:

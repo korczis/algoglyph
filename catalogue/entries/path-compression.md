@@ -13,6 +13,7 @@ tags:
   - union-find
   - amortised
 complexity: O(m α(n)) array accesses for m operations
+interaction: 'The Input menu and the Unions per site slider set which sites are joined and how often, and the Sites slider how many there are; Chain and Balanced always join every site. Each find hangs all the sites on its path straight from the root, so later finds from any of them are short.'
 relations:
   - { type: improves_on, target: weighted-quick-union, reason: "Flattening every path a find walks makes later finds almost constant." }
 schema: algoglyph.entry/v2

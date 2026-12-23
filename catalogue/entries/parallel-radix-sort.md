@@ -25,6 +25,7 @@ tags:
   - radix
   - prefix sums
 complexity: d (n + k) in every case; extra space n + p k
+interaction: 'The Radix b slider sets how many values a digit can take, so a larger b sorts in fewer passes through the output row. The Processors p slider sets the lanes that count and move the digits.'
 related:
   - lsd-radix-sort
   - msd-radix-sort

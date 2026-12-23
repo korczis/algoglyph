@@ -14,6 +14,7 @@ tags:
   - high-water marks
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(r + d) per session for r replicas and d missing writes
+interaction: 'The Partition mid-run toggle cuts the replicas into two halves, and the Partition heals at slider sets when they can talk again. The Message loss slider and the Max message delay slider slow the exchange; the count of missing writes falls to none once writes stop and the halves are joined.'
 related:
   - crdt-convergence
 schema: algoglyph.entry/v2

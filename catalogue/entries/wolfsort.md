@@ -20,6 +20,7 @@ tags:
   - adaptive
   - buckets
 complexity: n best, n log n average and worst; extra space n
+interaction: 'The Keys slider switches the method: from 256 keys the plate spreads them over buckets in the row under the bars and sorts each bucket, below that it partitions them as fluxsort does.'
 related:
   - bucket-sort
   - fluxsort

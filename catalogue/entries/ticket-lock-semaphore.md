@@ -12,6 +12,7 @@ tags:
   - fairness
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(1) per acquire; a waiter spins once per poll
+interaction: 'The Heavy-work slots slider sets how many workers may do heavy work at once. The Spin poll interval slider sets how often a waiting worker looks at the counter: a longer one makes fewer reads, but the lock is taken later after it is free.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

@@ -22,6 +22,7 @@ tags:
   - tapes
   - read backwards
 complexity: n log n comparisons in every case; extra space n on tapes
+interaction: 'The Keys slider sets how many memory loads are read. Watch the shaded load move on only part of the way before a merge joins the last runs on the work tapes, so reading and merging alternate instead of following each other.'
 related:
   - balanced-multiway-merge
   - cascade-merge-sort

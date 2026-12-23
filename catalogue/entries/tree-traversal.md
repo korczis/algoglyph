@@ -14,6 +14,7 @@ tags:
   - postorder
   - level order
 complexity: "linear: each order visits every node once"
+interaction: 'The Input menu sets the order the keys arrive in and so the shape of the tree, and the Keys slider its size. Once the tree is built, the strip below it fills in preorder, inorder, postorder and level order; the inorder part always climbs from the smallest key to the largest.'
 relations:
   - { type: uses, target: bst-search-insert, reason: "The tree is grown by plain search-tree insertion, then traversed." }
 schema: algoglyph.entry/v2

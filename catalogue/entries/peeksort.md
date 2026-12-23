@@ -20,6 +20,7 @@ tags:
   - adaptive
   - runs
 complexity: n best, n log n average and worst; extra space n
+interaction: 'Each shaded range is split at the run boundary nearest its middle. On the Input menu, Organ pipe splits at its peak and Already sorted ends without a write, while Reversed has no ascending run to use and is merged all the way down.'
 related:
   - adaptiveshiverssort
   - mergesort-natural

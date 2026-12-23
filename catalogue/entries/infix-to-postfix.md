@@ -12,6 +12,7 @@ tags:
   - expressions
   - parsing
 complexity: "O(n) for n tokens: each operator is pushed and popped once"
+interaction: 'The Operands slider sets how many numbers the infix expression holds. Each number goes straight to the postfix line, while operators and opening parentheses wait on the stack until a later token, or the end of the input, pops them.'
 related:
   - postfix-evaluation
 schema: algoglyph.entry/v2

@@ -14,6 +14,7 @@ tags:
   - fuzzy matching
 motivation: Resolving one company or person across noisy public registries needs it.
 complexity: "O(|a| · |b|) comparisons in the worst case, O(|a| · window) as written"
+interaction: 'The Prefix scale slider sets how much a shared beginning adds, and the Boost above slider how alike the names must already be to earn it; both change the score, not the matches drawn. The Input menu and the Name length at least slider pick the two names.'
 related:
   - levenshtein-matrix
   - trigram-similarity

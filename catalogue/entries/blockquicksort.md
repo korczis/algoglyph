@@ -22,6 +22,7 @@ tags:
   - in-place
   - branch prediction
 complexity: n log n best, n log n average, n² worst; extra space log n
+interaction: 'Raise the Keys slider above 256 to see the block partition: the positions of misplaced keys fill the row under the bars before the swaps are made. With fewer keys the plate partitions key by key.'
 related:
   - quicksort
 schema: algoglyph.entry/v2

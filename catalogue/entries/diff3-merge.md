@@ -12,6 +12,7 @@ tags:
   - conflicts
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: "O((N + M) D) for the two diffs, then linear in the lines"
+interaction: 'The Lines per edit slider sets how often each side changes the ancestor: with fewer lines per edit, more changes meet and end between conflict markers. The Lines slider sets the length of the ancestor.'
 related:
   - myers-diff
 schema: algoglyph.entry/v2

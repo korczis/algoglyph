@@ -20,6 +20,7 @@ tags:
   - stable
   - non-comparison
 complexity: n·k digit operations for k digits in every case; 2kN/B block transfers; extra space n
+interaction: 'The Radix b slider sets the number of bucket files: a larger b means more files under the bars but fewer passes over the keys. The Input menu matters only for Few distinct keys, whose small range often takes fewer passes.'
 related:
   - external-merge-sort
   - lsd-radix-sort

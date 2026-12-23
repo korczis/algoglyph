@@ -18,6 +18,7 @@ tags:
   - in-place
   - rotations
 complexity: n log n best, n log² n average and worst; extra space log n
+interaction: 'The merges use rotations alone, so no second row appears under the bars. The Input menu sets the work: Already sorted swaps nothing, Random permutation and Reversed keep rotating inside the shaded range, and the Keys slider adds rounds of merging.'
 related:
   - block-merge-sort
   - in-place-merge-sort

@@ -15,6 +15,7 @@ tags:
   - shuffle
   - oblivious
 complexity: O(n log² n) compare-exchanges, fixed in advance
+interaction: 'The Keys slider sets how many times the keys are unshuffled into even and odd halves and shuffled back, which is what makes ordered bars look ragged in the middle of a merge. The Input menu changes only the exchanges between neighbours.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: advanced

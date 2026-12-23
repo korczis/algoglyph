@@ -13,6 +13,7 @@ tags:
   - rotations
   - height
 complexity: height below 1.44 lg n; lg n per insert and search
+interaction: 'The Input menu sets the order the keys arrive in and the Keys slider how many there are. A node whose two sides differ in height by two is repaired with rotations on the way back up, so even Ascending keys give a shallow tree.'
 related:
   - red-black-tree
   - bst-rotations

@@ -10,6 +10,7 @@ tags:
   - belief functions
   - plausibility
 complexity: "quadratic in the number of focal sets per combination"
+interaction: 'The Sources slider sets how many bodies of evidence are combined, one at a time. The Least mass on Θ per source slider sets how much each of them must leave undecided: more tends to leave longer bars from belief to plausibility, and at 0 two sources can contradict each other totally, which stops the run.'
 motivation: Link analysis in investigations and due diligence leans on it.
 schema: algoglyph.entry/v2
 pedagogy:

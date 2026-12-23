@@ -15,6 +15,7 @@ tags:
   - median of three
   - insertion cutoff
 complexity: about 1.19 n lg n compares on average
+interaction: 'The Input menu tests the pivot, the median of the first, middle and last key of the shaded range, so Already sorted splits evenly. Short ranges are left as they are until one insertion pass at the end.'
 related:
   - quicksort
   - insertion-sort

@@ -18,6 +18,7 @@ tags:
   - in-place
   - interpolation
 complexity: n on uniformly spread keys, n² worst; extra space m class counters
+interaction: 'The Input menu changes little here, because keys are thrown into classes by value in any order and a last insertion sort tidies each class. The Keys slider sets the number of classes, a little under half the number of keys.'
 related:
   - american-flag-sort
   - bucket-sort

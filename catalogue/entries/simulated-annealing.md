@@ -13,6 +13,7 @@ tags:
   - annealing
   - metropolis
 complexity: "one objective evaluation per proposal"
+interaction: 'The Landscape menu picks the surface and the Evaluation budget slider the length of the walk. The Final temperature slider sets how cold it ends: low, it stops climbing and only descends; high, it is still wandering at the end.'
 related:
   - particle-swarm
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.

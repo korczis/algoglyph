@@ -11,6 +11,7 @@ tags:
   - compression
   - dictionary
 complexity: "O(n) dictionary lookups for n characters"
+interaction: 'The Code width menu sets how many phrases the dictionary can hold; once it is full, no new ones are learned. The Input menu picks the text, where Repeated phrases are soon sent as long phrases under one code, and the Characters slider its length: at 9 bits a long text fills the dictionary early.'
 related:
   - run-length-encoding
   - huffman-coding

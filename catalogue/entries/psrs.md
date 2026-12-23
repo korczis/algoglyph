@@ -17,6 +17,7 @@ tags:
   - regular sampling
   - multiway merge
 complexity: n log n in every case; extra space n
+interaction: 'The Processors p slider cuts the bars into that many blocks, each sorted in place by its own lane. Pivots taken from the sorted blocks then decide which pieces each processor receives in the lower row and merges.'
 related:
   - parallel-samplesort
   - samplesort

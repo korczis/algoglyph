@@ -14,6 +14,7 @@ tags:
   - adaptive
   - recursion
 complexity: 'evaluations grow where the integrand is hard, not with the length of the interval'
+interaction: 'The Integrand menu picks the curve. The Tolerance slider asks for a smaller error, and the intervals split further where a parabola fits the curve badly.'
 related:
   - simpson-quadrature
 claims:

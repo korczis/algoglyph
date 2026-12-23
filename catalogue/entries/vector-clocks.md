@@ -12,6 +12,7 @@ tags:
   - concurrency
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(n) per event and per message for n workers
+interaction: 'The Workers slider sets the number of lanes and of counters in every label. The Local steps slider sets how many events stay on their lane: the more there are, the fewer messages order them and the more pairs are concurrent.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

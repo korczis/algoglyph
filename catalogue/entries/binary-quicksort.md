@@ -16,6 +16,7 @@ tags:
   - non-comparison
   - in-place
 complexity: about n lg n bit examinations
+interaction: 'The Keys slider sets how many bits the largest key has, and so how deep the shaded partitions go, one bit per level. The Input menu changes the swaps; no two keys are ever compared.'
 related:
   - quicksort
   - msd-radix-sort

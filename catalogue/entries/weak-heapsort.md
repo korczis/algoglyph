@@ -21,6 +21,7 @@ tags:
   - priority queue
   - comparison-efficient
 complexity: n log n in every case; extra space n bits
+interaction: 'The Keys slider sets the size of the heap and of the row of reverse bits under it, one bit for each bar. The Input menu changes which bits are set when the heap is built, and barely changes the comparisons.'
 related:
   - bottom-up-heapsort
   - heapsort

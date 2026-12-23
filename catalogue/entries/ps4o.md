@@ -22,6 +22,7 @@ tags:
   - samplesort
   - branchless
 complexity: n log n expected in every case; extra space n
+interaction: 'The Processors p slider sets how many stripes of the array are classified side by side, one lane each, before the keys go through the temporary array into their shaded buckets. Up to 32 keys no buckets are made and insertion sort does it all.'
 related:
   - ips4o
   - parallel-samplesort

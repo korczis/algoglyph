@@ -19,6 +19,7 @@ tags:
   - gpu
   - merging
 complexity: n log n in every case; extra space n
+interaction: 'The Keys slider sets how many 32-key tiles are sorted in the shared memory row, and so how many rounds of merging follow. In each round the threads take equal slices of the output, shown as lanes, before the bars are rewritten.'
 related:
   - gpu-bitonic-sort
   - gpu-radix-sort

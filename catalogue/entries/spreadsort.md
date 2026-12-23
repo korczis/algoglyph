@@ -17,6 +17,7 @@ tags:
   - in-place
   - hybrid
 complexity: linear on well-spread keys; worst case the better of n log n and n log(b/s + s) for b-bit keys; extra space proportional to the key length
+interaction: 'The Input menu decides whether the bins are used at all: Already sorted ends after the search for the smallest and largest key. Any other order is swapped into bins across that range, and short bins are finished by comparisons.'
 motivation: Boost.Sort ships it as integer_sort, float_sort and string_sort, drop-in alternatives to std::sort.
 related:
   - american-flag-sort

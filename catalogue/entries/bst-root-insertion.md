@@ -13,6 +13,7 @@ tags:
   - binary search tree
   - rotations
 complexity: the comparisons of a plain insertion plus one rotation per level climbed
+interaction: 'Every new key is rotated up to the root, so the latest one is always on top. The Input menu sets the order the keys arrive in, with Ascending or Descending leaving a single path, and the Keys slider how many there are.'
 related:
   - randomized-bst
   - bst-rotations

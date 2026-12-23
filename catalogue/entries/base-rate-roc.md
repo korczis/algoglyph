@@ -11,6 +11,7 @@ tags:
   - roc
   - false alarms
 complexity: "n log n to sort the scores for the full curve"
+interaction: 'The Base rate of positives slider changes what share of the alarms are real without changing the detector. The Separation d'' slider pulls the two histograms apart and bows the ROC curve, the Alarm threshold slider sets where the sweep comes to rest, and the Population slider how many cases are scored.'
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 schema: algoglyph.entry/v2
 pedagogy:

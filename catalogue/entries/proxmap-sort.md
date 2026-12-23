@@ -18,6 +18,7 @@ tags:
   - stable
   - prefix sums
 complexity: n on uniformly spread keys, n² worst; extra space n
+interaction: 'The Input menu shapes the hits row under the bars: a permutation gives every subarray one key, Few distinct keys gives a few long subarrays where equal keys are compared on the way in. The Keys slider sets how many subarrays there are.'
 related:
   - bucket-sort
   - flashsort

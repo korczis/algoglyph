@@ -13,6 +13,7 @@ tags:
   - splines
   - interpolation
 complexity: 'O(n) to build (one tridiagonal solve), O(log n) per evaluation'
+interaction: 'The Function menu picks the curve to follow. One knot is added at each step: the pieces close in on the curve on the left, and their second derivative is on the right.'
 related:
   - polynomial-interpolation
 claims:

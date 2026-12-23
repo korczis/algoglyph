@@ -11,6 +11,7 @@ tags:
   - recursion
   - divide and conquer
 complexity: '2ⁿ − 1 marks; the recursive versions make 2ⁿ⁺¹ − 1 calls at depth at most n'
+interaction: 'The Height of the longest mark slider sets how many times the ruler is halved; one more about doubles the marks. The Drawing order menu leaves the finished ruler as it is and changes when each mark appears: from left to right, each mark before its two halves, or all the short ones first.'
 related:
   - towers-of-hanoi
 schema: algoglyph.entry/v2

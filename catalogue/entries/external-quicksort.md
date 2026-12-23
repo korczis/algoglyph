@@ -21,6 +21,7 @@ tags:
   - partitioning
   - quicksort
 complexity: n log n comparisons on average, n² worst; about log₂(N/M) passes; extra space n
+interaction: 'The Input menu decides how often the middle group held in memory changes: on Already sorted and Reversed it swaps keys in and out far more than on Random permutation. The shaded part is read from both ends, and smaller and larger keys are written outside the group.'
 related:
   - external-merge-sort
   - quicksort

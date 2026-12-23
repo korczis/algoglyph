@@ -11,6 +11,7 @@ tags:
   - exhaustive search
   - permutations
 complexity: 'n! permutations, one exchange each; amortised O(1) work per step for Heap''s method, O(n) for Johnson–Trotter as written'
+interaction: 'Each column is one permutation, and the Items slider sets how many items it holds, so one item more multiplies the columns. The Method menu chooses between exchanging any pair and exchanging neighbours only; where the cells are large enough, a line joins the two that were exchanged.'
 related:
   - n-queens
 schema: algoglyph.entry/v2

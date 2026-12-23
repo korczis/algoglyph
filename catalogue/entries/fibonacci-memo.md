@@ -12,6 +12,7 @@ tags:
   - memoisation
   - recursion
 complexity: "exponential calls naive (about φ^n), linear calls memoised"
+interaction: 'The n slider sets which Fibonacci number is asked for. In the top row the naive recursion calls the same arguments again and again and the bars under its cells grow; in the bottom row each cell is computed once and only read after that.'
 related:
   - knapsack-dp
 schema: algoglyph.entry/v2

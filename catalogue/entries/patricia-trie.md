@@ -12,6 +12,7 @@ tags:
   - trie
   - radix search
 complexity: about lg n bit tests and one full comparison per search
+interaction: 'The Extra key bits slider widens the keys, yet the tree keeps one node per key; the number beside a node is the bit it tests, and the curved links lead back to a key that ends a search. The Input menu picks random, ascending or clustered keys, and the Keys slider how many.'
 related:
   - digital-search-tree
 schema: algoglyph.entry/v2

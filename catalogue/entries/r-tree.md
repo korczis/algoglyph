@@ -12,6 +12,7 @@ tags:
   - bounding boxes
 motivation: Crisis maps and geospatial analysis are built from it.
 complexity: "O(log n) height; insertion visits one path, a quadratic split costs O(M²)"
+interaction: 'The Entries per node slider sets how many entries a box may hold before it splits, and the Minimum fill slider how uneven that split may be. The Query size slider sets the rectangle searched at the end.'
 related:
   - grid-method
 schema: algoglyph.entry/v2

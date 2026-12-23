@@ -20,6 +20,7 @@ tags:
   - introspection
   - worst-case guarantee
 complexity: n log n in every case; extra space log n
+interaction: 'The Input menu tests the pivots: Already sorted splits evenly without a swap, Organ pipe gives lopsided shaded ranges and more comparisons. Short ranges are left out of order until one insertion pass at the end sweeps the whole array.'
 motivation: The C++ standard library's std::sort is this kind of hybrid of quicksort, insertion sort and heapsort.
 related:
   - blockquicksort

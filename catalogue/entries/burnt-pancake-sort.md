@@ -17,6 +17,7 @@ tags:
   - prefix reversal
   - signed permutation
 complexity: at most 3n flips for the simple method; n² moves in every case; extra space 1
+interaction: 'The Burnt sides at the start menu sets which way up the pancakes begin, and the Input menu their order. Each stack is flipped from the top until it is in order with every dark side down, and the chart adds its number of flips.'
 related:
   - pancake-sort
   - selection-sort

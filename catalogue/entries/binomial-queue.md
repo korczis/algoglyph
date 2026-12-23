@@ -12,6 +12,7 @@ tags:
   - binomial trees
   - mergeable
 complexity: lg n per insert, remove-max and join
+interaction: 'The Keys slider sets the trees you see at the turn from inserting to removing: one for each 1 in the binary form of the number of keys. The Input menu changes which root wins when two equal trees are linked.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

@@ -21,6 +21,7 @@ tags:
   - merging
   - runs
 complexity: n log n comparisons in every case; about 4N/B block transfers when N ≤ M²/B; extra space n
+interaction: 'The Keys slider sets both the memory load that is shaded, read and sorted, and the number of sorted sublists on disk. One merge then draws on all of them through the small input buffers under the bars, so there are always two passes.'
 related:
   - balanced-multiway-merge
   - external-merge-sort

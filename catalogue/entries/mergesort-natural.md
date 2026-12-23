@@ -16,6 +16,7 @@ tags:
   - adaptive
   - runs
 complexity: linear on sorted input, n lg n at worst
+interaction: 'The Input menu sets the runs to be merged: Already sorted ends after one scan, Organ pipe starts with a long rising run, and Reversed has runs of a single key, so it needs the most passes.'
 related:
   - mergesort-bottom-up
 schema: algoglyph.entry/v2

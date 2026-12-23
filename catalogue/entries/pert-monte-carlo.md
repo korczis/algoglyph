@@ -11,6 +11,7 @@ tags:
   - beta distribution
   - schedules
 complexity: "linear in tasks and dependencies per run"
+interaction: 'A larger PERT weight λ holds every task closer to its most likely duration and narrows the histogram of project lengths; at 0 each duration is uniform over its range. The Simulated projects slider sets how many runs fill the histogram and colour the tasks by how often they are critical.'
 related:
   - var-cvar
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.

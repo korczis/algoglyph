@@ -23,6 +23,7 @@ tags:
   - in-place
   - buffer
 complexity: n log n in every case; extra space 1
+interaction: 'The Input menu changes the merges but saves few of the swaps: even Already sorted moves nearly every bar, because the unsorted rest of the array serves as the work area. The Keys slider sets how many times the shaded part is halved.'
 related:
   - mergesort-top-down
 schema: algoglyph.entry/v2

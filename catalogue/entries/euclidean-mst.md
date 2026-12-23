@@ -12,6 +12,7 @@ tags:
   - geometry
   - delaunay
 complexity: "O(n²) here (Bowyer–Watson insertion); O(n log n) with a faster triangulation"
+interaction: 'The Vertices slider sets how many points are joined. Their Delaunay edges appear first, and the tree then takes the shortest ones that join two fragments.'
 related:
   - kruskal-mst
 relations:

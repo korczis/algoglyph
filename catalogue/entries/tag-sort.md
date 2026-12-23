@@ -17,6 +17,7 @@ tags:
   - indirect sorting
   - permutation
 complexity: n log n comparisons with a comparison sort on the tags; at most n plus the number of cycles record moves; extra space n
+interaction: 'The bars stand still while their tags are sorted, and are moved only in the last phase. The Input menu sets how far they travel then: Already sorted moves none, Nearly sorted only the few that are out of place.'
 related:
   - counting-sort
   - cycle-sort

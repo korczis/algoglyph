@@ -12,6 +12,7 @@ tags:
   - optimisation
   - swarm
 complexity: "swarm size evaluations per iteration"
+interaction: 'The Landscape menu picks the surface to search. The Particles slider shares the Evaluation budget among more searchers, so each takes fewer steps; one dot shows the best of a random search with the same budget.'
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 claims:
   - id: swarm-reaches-the-minimum-rastrigin

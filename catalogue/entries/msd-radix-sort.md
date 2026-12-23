@@ -16,6 +16,7 @@ tags:
   - digits
   - recursive
 complexity: about n log_R n digit examinations
+interaction: 'The Keys slider sets how many base-4 digits there are to split on: the first pass shades the whole array, the later ones only a bin. Few distinct keys on the Input menu soon leaves bins of equal keys with little to rearrange.'
 related:
   - lsd-radix-sort
   - three-way-radix-quicksort
