@@ -246,7 +246,8 @@ async function walk(p, ctx, id) {
   await replaceSource(p, linear);
   await p.evaluate(() => { location.hash = '#/'; });
   await p.waitForFunction(() => !document.querySelector('[data-ide-contract]'), null, { timeout: 30000 });
-  obs.draft.keptOnLeave = await p.evaluate((m) => Object.entries(localStorage).some(([k, v]) => k.startsWith('algoglyph:draft:') && v.includes(m)), marker.split('\n')[0].trim());
+  const left = await readDraft();
+  obs.draft.keptOnLeave = Boolean(left && JSON.parse(left).source === linear);
   await p.evaluate((h) => { location.hash = h; }, here);
   await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
 
