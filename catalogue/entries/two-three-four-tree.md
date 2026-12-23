@@ -14,6 +14,7 @@ tags:
   - 2-3-4
   - split
 complexity: between log4 n and lg n levels; every leaf at the same depth
+interaction: 'The Input menu sets the order the keys arrive in and the Keys slider how many there are. A node with three keys splits when an insertion meets it on the way down, so every leaf stays on the same level in any order.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

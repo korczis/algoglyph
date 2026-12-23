@@ -14,6 +14,7 @@ tags:
   - resizing
   - amortised
 complexity: O(1) amortised expected per operation
+interaction: 'The Grow past load menu sets how full the table gets before it doubles, and the Shrink below load menu how empty before it halves; 1/4 takes effect only when it grows at 3/4. The Keys inserted slider sets how far the table grows and the Keys deleted at the end (percent) slider how far it can shrink again.'
 related:
   - linear-probing
 schema: algoglyph.entry/v2

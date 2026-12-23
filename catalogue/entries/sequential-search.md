@@ -11,6 +11,7 @@ tags:
   - search
   - symbol table
 complexity: 'O(n) per search; a hit costs its position, a miss the whole list'
+interaction: 'The After a hit menu decides whether a found key stays, jumps to the front or moves one place forward; the last two let the tall bars of popular keys drift to the front. The Popularity skew (Zipf exponent) slider sets how unequal the demand is, and the Share of searches for a present key slider how often a search must not scan the whole list in vain.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

@@ -12,6 +12,7 @@ tags:
   - transliteration
 motivation: Resolving one company or person across noisy public registries needs it.
 complexity: "O(n) in the length of the name"
+interaction: 'The Input menu picks the names, surnames as spelt abroad, people, companies or a mix, and the Names slider how many are coded. The lit letters are the ones the current rule reads, and the primary and alternate keys grow below them.'
 related:
   - name-normalisation
   - jaro-winkler

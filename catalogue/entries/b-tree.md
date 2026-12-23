@@ -14,6 +14,7 @@ tags:
   - external search
   - pages
 complexity: about log_t n pages per search, each searched in lg t comparisons
+interaction: 'The Minimum degree t slider sets how many keys a node may hold, up to 2t − 1: a larger t makes the tree wider and flatter. The Keys slider sets how many keys arrive and the Input menu in what order; a full node splits when an insertion meets it on the way down.'
 related:
   - two-three-four-tree
 schema: algoglyph.entry/v2

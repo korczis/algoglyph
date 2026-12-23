@@ -11,6 +11,7 @@ tags:
   - likelihood ratios
 motivation: Resolving one company or person across noisy public registries needs it.
 complexity: "O(n² f) field comparisons for n records and f fields, then O(n² f) per EM iteration"
+interaction: 'The Fields compared menu sets which fields count towards a match, one row of the table each, and the weights in the table settle with every EM pass. The People slider sets how many people the records describe, and the pairs grow with the square of the records.'
 related:
   - jaro-winkler
 schema: algoglyph.entry/v2

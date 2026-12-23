@@ -12,6 +12,7 @@ tags:
   - radix search
   - bits
 complexity: about lg n bit tests per search on random keys, at most the key width
+interaction: 'The Input menu chooses the keys: Clustered ones share their leading bits, so long single paths form before they part. The Extra key bits slider widens the keys, which lengthens those shared paths, and the Keys slider sets how many are stored.'
 related:
   - digital-search-tree
   - patricia-trie

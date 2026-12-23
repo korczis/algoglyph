@@ -14,6 +14,7 @@ tags:
   - jaccard
 motivation: Resolving one company or person across noisy public registries needs it.
 complexity: "O(|a| + |b|) trigrams and set lookups"
+interaction: 'The Input menu and the Name length at least slider pick a name and its misspelt copy. Lines join the three-letter slices the two share, and in a longer name one slip touches a smaller part of them.'
 related:
   - levenshtein-matrix
   - minhash-lsh

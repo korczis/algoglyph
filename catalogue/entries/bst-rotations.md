@@ -12,6 +12,7 @@ tags:
   - rotations
   - rebalancing
 complexity: one rotation changes two links in constant time and keeps the in-order
+interaction: 'The Input menu sets the shape the tree starts from, a single path for Ascending keys, and the Keys slider its size. After a round of searches, rotations bring the median of every subtree to its root, and the same searches run again on the balanced tree.'
 related:
   - red-black-tree
 schema: algoglyph.entry/v2

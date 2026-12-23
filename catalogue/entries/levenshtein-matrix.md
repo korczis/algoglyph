@@ -17,6 +17,7 @@ related:
   - longest-common-subsequence
   - myers-diff
 complexity: "O(|a| · |b|) time and cells"
+interaction: 'The Substitution cost menu sets the price of replacing a letter: at 2 it costs as much as a deletion and an insertion, and the distance in the last cell can only grow. The Input menu and the Name length at least slider pick the two names and so the size of the table.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

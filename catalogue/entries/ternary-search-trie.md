@@ -12,6 +12,7 @@ tags:
   - strings
   - ternary
 complexity: character comparisons in proportion to the key length plus lg n on random input
+interaction: 'The Input menu sets the shape: Alphabetical order strings the letters at each position into one-sided chains, and Many shared prefixes puts the words on a few common stems. The Alphabet size R slider sets how many letters compete at each position and the Words slider how many words are stored; a filled node ends a word.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

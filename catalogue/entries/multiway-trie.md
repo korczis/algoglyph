@@ -12,6 +12,7 @@ tags:
   - strings
   - r-way
 complexity: one character test per character of the key; R links per node
+interaction: 'The Alphabet size R slider sets how many letters the words use, and more letters spread the trie wider. The Input menu’s Many shared prefixes builds the words on a few common stems, the Words slider sets how many are stored, and a filled node marks the end of a word.'
 related:
   - ternary-search-trie
   - binary-trie

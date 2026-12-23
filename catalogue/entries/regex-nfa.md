@@ -12,6 +12,7 @@ tags:
   - automata
   - nfa
 complexity: "O(m n) for a pattern of length m and a text of length n"
+interaction: 'The Pattern nesting slider sets how deeply groups, alternatives and repeats may nest, which usually makes the automaton longer. The Text length slider sets how many characters are read, and the lit states are all those the text so far can have reached.'
 related:
   - knuth-morris-pratt
 schema: algoglyph.entry/v2
