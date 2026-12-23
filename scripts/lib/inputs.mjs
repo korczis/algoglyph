@@ -24,6 +24,7 @@ const NAMED = {
   gamepad: { any: /\bgamepad/i, claims: /\bgamepad/i },
   microphone: { any: /\bmicrophone/i, claims: /\bmicrophone/i },
   camera: { any: /\bcamera\b/i, claims: /\bcamera frame\b/i },
+  arm: { any: /\byour camera\b/i, claims: /\buse your camera\b/i },
 };
 /** What proves a word: orbiting is a drag as well. */
 const PROOF = { drag: ['drag', 'orbit'] };

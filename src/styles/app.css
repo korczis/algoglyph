@@ -146,6 +146,12 @@
 .plate-view > :not(.plate-main):not(.plate-charts):not(.plate-side) { grid-column: 1 / -1; }
 .plate-charts .chart-panel:first-of-type { margin-top: 0; }
 
+/* one column, a camera input and no chart: the charts' empty row would take the article, and a
+   phone's reader would lose the readouts and the camera under it */
+@media (max-width: 1279px) {
+  .plate-view.plate-no-charts { grid-template-areas: 'main' 'side'; }
+}
+
 /* narrow beside: the charts come straight under the canvas, compact */
 .plate-view[data-layout='beside'] .plate-charts [data-chart] { height: 13rem; }
 

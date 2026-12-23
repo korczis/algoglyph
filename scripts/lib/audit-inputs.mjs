@@ -150,6 +150,9 @@ export async function auditInputs({ browser, base, label, page, fail, log, entri
           } else if (kind === 'camera') {
             await run(e, set, n);
             if (!(await p.locator('[data-camera] button').first().isVisible())) fail(where, `takes a camera frame for ${camera}, and no button offers it`);
+          } else if (kind === 'arm') {
+            await run(e, set, n);
+            if (!(await p.locator('[data-arm-start]').isVisible())) fail(where, 'reads the live camera, and no button starts it');
           } else {
             const key = JSON.stringify([set, n]);
             if (!plain.has(key)) plain.set(key, await untouched(where, e, set, n));

@@ -142,6 +142,12 @@ describe('a sentence that disagrees with its plate is refused', () => {
     expect(sentenceErrors('Drag to orbit, scroll to zoom.', takes([]))).toHaveLength(2);
     expect(sentenceErrors('Click a cell, or use the arrows.', takes(['press']))).toEqual(['interaction says "the arrows", but its plate takes no keys']);
   });
+  it('tells the live camera from one camera frame', () => {
+    const says = 'Or press "Use your camera" and bend your elbow.';
+    expect(sentenceErrors(says, takes(['arm']))).toEqual([]);
+    expect(sentenceErrors(says, takes([]))).toEqual(['interaction says "Use your camera", but its plate takes no arm']);
+    expect(sentenceErrors('The Input menu picks the order.', takes(['arm']))).toEqual([expect.stringContaining('its plate takes arm (your arm, from your press until you stop it)')]);
+  });
   it('refuses a control the plate does not have, and one of another kind', () => {
     expect(namedControls('The Input menu picks the order; the Keys slider sets how many.').map((c: { label: string; kind: string }) => [c.label, c.kind])).toEqual([['Input', 'select'], ['Keys', 'range']]);
     expect(sentenceErrors('The Depth slider sets the depth.', takes([]))).toEqual([expect.stringContaining('names the Depth slider, and its plate has no such control (it has Keys, Input)')]);

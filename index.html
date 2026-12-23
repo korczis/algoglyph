@@ -1246,7 +1246,7 @@
 
         <!-- A running plate or lab -->
         <!-- The plate's grid: canvas, charts and readouts; where the charts sit is the reader's choice (layout, src/core/layout.ts) -->
-        <div x-show="!(current && current.status === 'planned')" id="plate-view" class="grid grid-cols-1 gap-4 plate-view" :data-layout="layout">
+        <div x-show="!(current && current.status === 'planned')" id="plate-view" class="grid grid-cols-1 gap-4 plate-view" :class="armInput && !charts.length && 'plate-no-charts'" :data-layout="layout">
           <div id="plate-main" class="min-w-0 plate-main">
             <!-- A plate that asks for a guess (its predict): guess, run, compare, change; guesses stay in this tab -->
             <section x-show="view === 'plate' && predictQs.length" x-cloak data-predict class="card mb-4" aria-labelledby="predict-title">
@@ -1287,6 +1287,11 @@
             </section>
             <div id="stage-card" class="card-flush">
               <div id="stage" class="w-full stage bg-gray-950"></div>
+              <!-- the camera's sign, by the picture it draws and in full screen too -->
+              <div x-show="cameraOn(armState)" x-cloak class="flex items-center justify-between gap-2 px-4 py-2 border-t border-gray-200 dark:border-gray-700" data-arm-sign>
+                <span class="inline-flex items-center gap-2 text-sm font-medium text-red-700 dark:text-red-400"><span class="w-2.5 h-2.5 rounded-full bg-red-600 dark:bg-red-500"></span>Camera on</span>
+                <button type="button" @click="stopArm()" class="btn-secondary btn-lg">Stop the camera</button>
+              </div>
               <!-- What the picture takes from its reader, derived by running the plate (catalogue/inputs.json, #69), then the entry's own words on what that does -->
               <template x-if="current && current.inputs">
                 <section class="px-4 py-3 text-sm border-t border-gray-200 dark:border-gray-700" aria-label="What the picture takes" data-inputs>
@@ -1410,6 +1415,38 @@
               </div>
               <p x-show="dataTravels" x-cloak data-data-travels class="mt-2 text-sm font-medium text-yellow-800 dark:text-yellow-300">A copied link carries your data.</p>
             </div>
+
+            <!-- The reader's arm by the live camera (ADR 0037): only on this press; on until stopped, nothing kept or sent -->
+            <template x-if="view === 'plate' && armInput">
+              <section class="card" aria-labelledby="arm-title" data-arm>
+                <h2 id="arm-title" class="mb-2 text-xl font-bold leading-none text-gray-900 dark:text-white">Your arm, by camera</h2>
+                <p class="mb-3 text-sm text-gray-600 dark:text-gray-300">Show one arm from the side, or your head, trunk and arms. A pose model finds the shoulder, elbow and wrist on this device: no picture is stored or sent, and no point enters a link.</p>
+                <p class="mb-3 text-sm text-gray-600 dark:text-gray-300" x-text="armInput && armInput.note" data-arm-note></p>
+                <div class="flex flex-wrap items-end gap-3">
+                  <button type="button" x-show="!cameraOn(armState)" @click="startArm()" :disabled="armState === 'asking'" class="btn-primary btn-lg" data-arm-start>
+                    <svg class="w-4 h-4 me-2 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span x-text="'Use your camera (' + armSize + ')'"></span>
+                  </button>
+                  <button type="button" x-show="cameraOn(armState)" @click="stopArm()" class="btn-secondary btn-lg" data-arm-stop>Stop the camera</button>
+                  <div>
+                    <label for="arm-choice" class="block mb-1 text-sm font-medium text-gray-900 dark:text-white">Arm to read</label>
+                    <select id="arm-choice" x-model="armChoice" class="min-h-11 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full py-2.5 ps-2.5 pe-8 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                      <option value="auto">The one seen better</option>
+                      <option value="left">My left arm</option>
+                      <option value="right">My right arm</option>
+                    </select>
+                  </div>
+                </div>
+                <div x-show="armText" class="p-4 mt-3 text-sm rounded-lg" :class="isTrouble(armState) ? 'text-red-800 bg-red-50 dark:bg-gray-700 dark:text-red-300' : armState === 'on' ? 'text-green-800 bg-green-50 dark:bg-gray-700 dark:text-green-300' : 'text-blue-800 bg-blue-50 dark:bg-gray-700 dark:text-blue-300'" :role="isTrouble(armState) ? 'alert' : 'status'" :data-arm-state="armState" x-text="armText"></div>
+                <div x-show="armState === 'loading'" class="mt-3">
+                  <div class="w-full h-2.5 bg-gray-200 rounded-full dark:bg-gray-700" role="progressbar" aria-label="Pose model loaded" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="armPart">
+                    <div class="h-2.5 rounded-full bg-primary-600" :style="'width:' + armPart + '%'"></div>
+                  </div>
+                </div>
+                <video x-show="cameraOn(armState)" muted playsinline class="w-full mt-3 bg-gray-900 rounded-lg -scale-x-100" aria-label="Your camera, mirrored; the picture stays on this device" data-arm-video></video>
+                <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">The first press downloads the model: MoveNet SinglePose Thunder by Google, on TensorFlow.js. <a :href="armLicence" target="_blank" rel="noopener" class="font-medium underline text-primary-700 dark:text-primary-400">Apache-2.0</a>, <a :href="armCredits" target="_blank" rel="noopener" class="font-medium underline text-primary-700 dark:text-primary-400">authors and sources</a>.</p>
+              </section>
+            </template>
 
             <div class="card">
               <h2 class="mb-4 text-xl font-bold leading-none text-gray-900 dark:text-white">Parameters</h2>

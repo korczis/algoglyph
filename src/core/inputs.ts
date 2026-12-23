@@ -5,7 +5,7 @@
 // No imports: Node runs this file as it is (scripts/lib/inputs.mjs, scripts/build-readme.mjs).
 
 /** The inputs a plate may take on its picture or from a device, in the order they are said. */
-export const INPUT_KINDS = ['press', 'drag', 'orbit', 'move', 'keys', 'gamepad', 'microphone', 'camera'] as const;
+export const INPUT_KINDS = ['press', 'drag', 'orbit', 'move', 'keys', 'gamepad', 'microphone', 'camera', 'arm'] as const;
 export type InputKind = typeof INPUT_KINDS[number];
 export type ControlKind = 'range' | 'select' | 'toggle';
 export interface Control { key: string; label: string; kind: ControlKind }
@@ -42,6 +42,7 @@ const WORDS: Record<InputKind, [string, string]> = {
   gamepad: ['Gamepad', 'a connected gamepad'],
   microphone: ['Microphone', 'sound, after the browser asks you'],
   camera: ['Camera', 'one frame, after the browser asks you'],
+  arm: ['Live camera', 'your arm, from your press until you stop it'],
 };
 
 const KEY_NAMES: Record<string, string> = {

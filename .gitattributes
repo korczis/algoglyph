@@ -6,6 +6,12 @@
 *.gif binary
 *.woff2 binary
 
+# the camera's model and runtime (ADR 0037), pinned by SHA-256: no line ending is ever changed
+public/pose/** -text linguist-vendored
+public/pose/*.js -diff
+public/pose/*.wasm binary
+public/pose/**/*.bin binary
+
 package-lock.json linguist-generated
 AGENTS.md linguist-generated
 CLAUDE.md linguist-generated

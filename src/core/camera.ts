@@ -36,7 +36,7 @@ export function refusal(err: unknown): Frame & { ok: false } {
 }
 
 /** Resolve once the video has a frame to draw, or reject after `ms`. */
-function firstFrame(video: HTMLVideoElement, ms: number): Promise<void> {
+export function firstFrame(video: HTMLVideoElement, ms: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('the camera sent no frame')), ms);
     const ready = () => {

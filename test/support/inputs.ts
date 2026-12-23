@@ -7,7 +7,7 @@
 //   move        a pointer that only passes over the picture
 //   orbit       p5's orbitControl: a drag turns the view, a wheel zooms it
 //   keys        the keys a plate keeps from the page (preventDefault), by their KeyboardEvent.code
-//   microphone  the browser is asked for sound; camera: the plate reads a camera frame
+//   microphone  the browser is asked for sound; camera: the plate reads a camera frame; arm: it reads the live camera (ADR 0037)
 // An input that only some settings take carries the first such setting in `at`.
 // The clock is a counter, so a run sliced by time is the same run every time.
 import { INPUT_KINDS, type InputKind, type Inputs } from '../../src/core/inputs';
@@ -348,6 +348,7 @@ export function deriveInputs(plate: PlateCode, unanswered: Set<string> = new Set
     const pointer = taken.has('drag') || taken.has('move');
     for (const k of open) if (k === 'press' ? !taken.has('drag') : !pointer) unanswered.add(k);
     if (plate.camera) taken.add('camera');
+    if (plate.arm) taken.add('arm');
     return {
       controls: plate.params.map(({ key, label, kind }) => ({ key, label, kind })),
       takes: INPUT_KINDS.filter((k) => taken.has(k)),
