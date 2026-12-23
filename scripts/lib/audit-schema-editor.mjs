@@ -4,6 +4,9 @@
 // tool's published file (mcp/tools/<name>.json), never typed here. `probe` drives one editor by
 // keyboard, or by touch on a phone, and returns what it found wrong; `control` runs the same probe
 // on a page whose schema, colours and keys were taken away, where every one of its checks must fail.
+// The field around it (src/ui/schema-field.ts): its code comes only when the reader is near it, what
+// was typed before stays, a finger and a phone's eye can use it (`sizes`), and where its code does
+// not load a textarea does the same work and says so (`plain`).
 import { readFileSync } from 'node:fs';
 
 /** The findings `probe` can return: the control must return each. */
@@ -104,6 +107,49 @@ export const plant = (p) => p.addInitScript(() => {
   addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>.cm-content * { color: inherit !important }</style>'));
 });
 
+const isEditorCode = (url) => /\/schema-editor-[^/]*\.js$/.test(new URL(url).pathname);
+
+/** On a phone: every control under `root` at least 44 px each way, the typed text and the choices at least 16 px. */
+export const sizes = (p, root) => p.evaluate((r) => {
+  const out = [];
+  for (const b of document.querySelectorAll(`${r} button, ${r} input, ${r} .cm-tooltip-autocomplete [role=option]`)) {
+    const { width, height } = b.getBoundingClientRect();
+    if (width && height && (width < 43.5 || height < 43.5)) out.push(`${b.textContent || b.getAttribute('aria-label')} is ${Math.round(width)}x${Math.round(height)} px`);
+  }
+  for (const s of ['.cm-content', '.cm-tooltip-autocomplete [role=option]', 'textarea', '[data-json-search]', '[data-schema-status]', '[data-schema-problem]']) {
+    const e = document.querySelector(`${r} ${s}`);
+    if (e && parseFloat(getComputedStyle(e).fontSize) < 16) out.push(`${s} is ${getComputedStyle(e).fontSize}`);
+  }
+  return out;
+}, root);
+
+/** `sizes` finds nothing here, and finds both kinds once the phone's rules are undone (the control). */
+async function phone(p, root, where, fail) {
+  for (const x of await sizes(p, root)) fail(where, `on a phone ${x}`);
+  const style = await p.addStyleTag({ content: `${root} button { min-height: 0 !important; height: 28px !important } ${root} .cm-editor { font-size: 13px !important }` });
+  const undone = await sizes(p, root);
+  if (!undone.some((x) => /x28 px$/.test(x)) || !undone.some((x) => /is 13px$/.test(x))) fail(where, `the control: 28 px buttons and a 13 px text pass on a phone: ${undone}`);
+  await style.evaluate((e) => e.remove());
+}
+
+/** A tab that already reloaded once for a lost chunk (src/core/offline.ts reloadOnStaleChunk): the next loss is the page's to handle. */
+const reloaded = (p) => p.addInitScript(() => sessionStorage.setItem('algoglyph-stale-chunk-reload', String(Date.now())));
+
+/** The field where its code did not load: a textarea under the same hook, which says so and names what does not parse. */
+async function plain(p, { root, content, where, fail, axe, overflow, shot, name }) {
+  await p.locator(root).scrollIntoViewIfNeeded();
+  if (!(await p.locator(`${root} [data-schema-field="failed"]`).waitFor({ timeout: 30000 }).then(() => true, () => false))) { fail(where, 'the field does not say its editor did not load'); return false; }
+  if ((await p.locator(content).evaluate((e) => e.tagName)) !== 'TEXTAREA') fail(where, 'without the editor\'s code there is no textarea');
+  const note = () => p.textContent(`${root} [data-schema-field-note]`);
+  if (!/did not load/.test(await note())) fail(where, `without the editor's code the field says ${await note()}`);
+  await p.fill(content, '{"text": ');
+  if (!/Not JSON yet/.test(await note()) || (await p.getAttribute(content, 'aria-invalid')) !== 'true') fail(where, `a text that does not parse: ${await note()}`);
+  await axe(p, `${where} textarea`);
+  await overflow(p, `${where} textarea`);
+  await shot?.(p, name);
+  return true;
+}
+
 /** What the probe did not refuse on the planted page: each is a check that proves nothing. */
 export const missed = (found) => FINDINGS.filter((f) => !found.has(f));
 
@@ -129,15 +175,27 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
     },
   });
   const go = async (q) => {
+    // away first, at its top: the route opened twice is the page as it stands, scrolled to its editor
+    await q.goto(`${base}#/`, { waitUntil: 'load' });
+    await q.evaluate(() => scrollTo(0, 0));
     await q.goto(`${base}#/mcp?tool=${INTERPRET}`, { waitUntil: 'load' });
     await q.waitForFunction((t) => document.querySelector('[data-mcp-tool]')?.value === t && document.querySelector('[data-mcp-example]'), INTERPRET, { timeout: 60000 });
   };
   await go(p);
   await p.selectOption('#json-mode', 'pretty');
+  // the editor comes when the reader does; what was typed into the textarea before is kept, caret and all
+  await p.evaluate(() => scrollTo(0, 0));
+  if ((await p.locator(content).evaluate((e) => e.tagName)) !== 'TEXTAREA') fail(where, 'the editor is built while the reader is far from it');
+  await p.locator(content).evaluate((e) => { e.focus({ preventScroll: true }); e.setSelectionRange(1, 1); });
+  await p.keyboard.type(' ');
+  await p.locator(`${root} [data-schema-editor]`).waitFor({ timeout: 30000 });
+  await p.keyboard.type(' ');
+  if (!(await text(p, content)).startsWith('{  ')) fail(where, `typing across the editor's arrival wrote ${(await text(p, content)).slice(0, 20)}`);
+  await p.click('[data-mcp-example]');
   await p.locator(root).scrollIntoViewIfNeeded();
   const found = await probe(p, {
     ...task(p),
-    open: async () => { await axe(p, `${where} choices`); await overflow(p, `${where} choices`); await shot?.(p, 'mcp-choices'); },
+    open: async () => { await axe(p, `${where} choices`); await overflow(p, `${where} choices`); if (touch) await phone(p, root, where, fail); await shot?.(p, 'mcp-choices'); },
   });
   for (const [k, v] of found) fail(where, `${k}: ${v}`);
 
@@ -146,6 +204,7 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
   await p.waitForFunction((r) => document.querySelectorAll(`${r} [data-schema-problem]`).length === 3, root, { timeout: 10000 }).catch(() => fail(where, 'three refused fields are not three problems'));
   await axe(p, `${where} problems`);
   await overflow(p, `${where} problems`);
+  if (touch) await phone(p, root, `${where} problems`, fail);
   await shot?.(p, 'mcp-problems');
   const before = await p.getAttribute(res, 'data-json');
   await p[touch ? 'tap' : 'click']('[data-mcp-call]');
@@ -177,8 +236,9 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
   // every check above fails there
   const c = await plantedPage();
   await go(c);
-  const plain = `${root} [data-schema-status]`;
-  if ((await c.getAttribute(plain, 'data-schema-status')) !== 'plain' || !/No usable input schema/.test(await c.textContent(plain))) fail(where, `without a schema the editor says: ${await c.textContent(plain)}`);
+  await c.locator(root).scrollIntoViewIfNeeded();
+  const said = `${root} [data-schema-status]`;
+  if ((await c.getAttribute(said, 'data-schema-status')) !== 'plain' || !/No usable input schema/.test(await c.textContent(said))) fail(where, `without a schema the editor says: ${await c.textContent(said)}`);
   if (await c.locator(`${root} [data-schema-suggest]`).isVisible()) fail(where, 'without a schema the editor still offers Suggest');
   await axe(c, `${where} plain`);
   const none = missed(await probe(c, task(c, 1500)));
@@ -186,6 +246,35 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
   await c.click('[data-mcp-call]');
   await c.waitForFunction((s) => /"mode"/.test(document.querySelector(s)?.getAttribute('data-json') ?? ''), req, { timeout: 60000 }).catch(() => fail(where, 'without a schema the button calls nothing'));
   await c.close();
+
+  // the editor's code gone (the worker's copy of it broken): the textarea edits and calls the same
+  const swap = (q, broken) => q.evaluate(async (off) => {
+    const kept = window.__kept ??= [];
+    if (!off) { for (const [cache, req, res] of kept) await cache.put(req, res); return kept.length; }
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      for (const req of await cache.keys()) {
+        if (!/\/schema-editor-[^/]*\.js$/.test(new URL(req.url).pathname)) continue;
+        kept.push([cache, req, await cache.match(req)]);
+        await cache.put(req, new Response('throw new Error("planted")', { headers: { 'content-type': 'text/javascript' } }));
+      }
+    }
+    return kept.length;
+  }, broken);
+  if (!(await swap(p, true))) fail(where, 'the worker holds no copy of the editor\'s code to break');
+  const t = await plantedPage(false);
+  await reloaded(t);
+  await go(t);
+  if (await plain(t, { root, content, where: `${where} without its code`, fail, axe, overflow, shot, name: 'mcp-plain' })) {
+    await t.click('[data-mcp-call]');
+    await t.locator('[data-mcp-error]').getByText('The arguments are not JSON').waitFor({ timeout: 10000 }).catch(() => fail(where, 'the textarea\'s broken JSON is not refused by name'));
+    await t.click('[data-mcp-example]');
+    await t.press(content, 'ControlOrMeta+Enter');
+    await t.waitForFunction(({ s, w }) => document.querySelector(s)?.getAttribute('data-json')?.includes(w), { s: req, w: JSON.stringify(sample.text) }, { timeout: 60000 })
+      .catch(() => fail(where, 'Ctrl/Cmd-Enter in the textarea calls nothing'));
+  }
+  await t.close();
+  await swap(p, false);
 }
 
 const PLAN = 'algoglyph_workflow_plan';
@@ -218,7 +307,7 @@ export async function auditRequest({ page, base, where, fail, axe, overflow, tou
   const loaded = [];
   p.on('response', (r) => { if (/\.js$/.test(new URL(r.url()).pathname)) loaded.push(new URL(r.url()).pathname); });
   await go(p);
-  const editorCode = () => loaded.some((f) => /\/schema-editor-[^/]*\.js$/.test(f));
+  const editorCode = () => loaded.some((f) => isEditorCode(`http://x${f}`));
   if (editorCode()) fail(where, 'the editor\'s code came with the page');
   if (await p.locator(root).evaluate((e) => e.childElementCount)) fail(where, 'the editor is built before it is opened');
   await show(p);
@@ -229,7 +318,7 @@ export async function auditRequest({ page, base, where, fail, axe, overflow, tou
   if (sorted(await request(p)) !== sorted(native)) fail(where, `the form's request is shown as ${JSON.stringify(await request(p))}`);
   const found = await probe(p, {
     ...task(p),
-    open: async () => { await axe(p, `${where} choices`); await overflow(p, `${where} choices`); await shot?.(p, 'workflow-choices'); },
+    open: async () => { await axe(p, `${where} choices`); await overflow(p, `${where} choices`); if (touch) await phone(p, root, where, fail); await shot?.(p, 'workflow-choices'); },
   });
   for (const [k, v] of found) fail(where, `${k}: ${v}`);
   // the edit is what ran, and the form followed it; the link carries the form's fields
@@ -263,12 +352,21 @@ export async function auditRequest({ page, base, where, fail, axe, overflow, tou
     await p.keyboard.press('Escape');
   }
 
-  // refused: no plan, Run waits, and it is said
+  // a mark is advice: a request the schema refuses and the planner takes (its intent as a list,
+  // which the kernel reads in order) is marked, planned and run
+  await type(p, content, JSON.stringify({ intent: ['shortest_path', 'A', 'F', false, 'auto'], input: sample.input }));
+  await phase(p, 'planned').catch(() => fail(where, 'a request the planner takes is stopped by the schema\'s mark'));
+  if (!(await p.locator(`${root} [data-schema-problem]`).count())) fail(where, 'an intent that is a list is not marked');
+  await p.click('#wf-run');
+  await phase(p, 'done').catch(() => fail(where, 'a marked request the planner took does not run'));
+
+  // refused by the planner, in its own words: no plan, Run waits
   await type(p, content, '{"intent": {"goal": "shortest_path", "start": 1, "way": 2}, "input": {"kind": "file"}}');
   await phase(p, 'error');
   f = await form();
   if (f.run) fail(where, 'Run is enabled on a refused request');
-  if (!/the note under it says why/.test(await p.textContent('[data-wf-status]'))) fail(where, `a refused request says ${await p.textContent('[data-wf-status]')}`);
+  if (!/unknown variant `file`/.test(await p.textContent('[data-wf-error]')) || !/unknown variant `file`/.test(await p.textContent('[data-wf-status]'))) fail(where, `the planner's refusal is shown as ${await p.textContent('[data-wf-error]')}`);
+  if (touch) await phone(p, root, `${where} problems`, fail);
   await axe(p, `${where} problems`);
   await overflow(p, `${where} problems`);
   await shot?.(p, 'workflow-problems');
@@ -322,5 +420,23 @@ export async function auditRequest({ page, base, where, fail, axe, overflow, tou
   await phase(c, 'error');
   await type(c, content, JSON.stringify(sample));
   await phase(c, 'planned');
+  // JSON that is no object asks nobody
+  await type(c, content, '[1]');
+  await phase(c, 'error');
+  if (!/not a JSON object yet/.test(await c.textContent('[data-wf-understood]'))) fail(where, `a list as the request says ${await c.textContent('[data-wf-understood]')}`);
   await c.close();
+
+  // the editor's code gone: the textarea plans and runs the same
+  const t = await page(`${where} without its code`);
+  await reloaded(t);
+  await t.route((url) => isEditorCode(url.href), (r) => r.fulfill({ contentType: 'text/javascript', body: 'throw new Error("planted")' }));
+  await go(t);
+  await t.click('[data-wf-request] > summary');
+  if (await plain(t, { root, content, where: `${where} without its code`, fail, axe, overflow, shot, name: 'workflow-plain' })) {
+    await phase(t, 'error');
+    await t.fill(content, JSON.stringify(sample));
+    await t.press(content, 'ControlOrMeta+Enter');
+    await phase(t, 'done').catch(() => fail(where, 'Ctrl/Cmd-Enter in the textarea runs nothing'));
+  }
+  await t.close();
 }

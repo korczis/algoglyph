@@ -45,8 +45,10 @@ theme only, and nothing runs in it.
 - **A tool's arguments follow its schema** (korczis/algoglyph#55). Where a reader edits a tool's
   arguments (`#/mcp`, `#/workflow`), completion and marks are derived by `src/ui/schema-model.ts`
   from the `inputSchema` the server publishes, never from a list typed for a tool. A mark agrees
-  with the tool's own refusal; the editor never stops a call; a tool with no usable schema gets the
-  plain editor, which says so.
+  with the tool's own refusal; the editor never stops a call, and a marked request the tool takes is
+  answered; a tool with no usable schema gets the plain editor, which says so. The editor's code
+  loads when the reader comes to the field (`src/ui/schema-field.ts`), and where it does not load a
+  textarea does the same work. On a phone its text is 16 px and its controls 44 px.
 - **Exemptions** are `{path, what, count, because}` in `test/ui-shell-boundary.test.ts`, printed
   on every run; a finding beyond an exemption's count is refused.
 
@@ -72,8 +74,9 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
   livebook and the IDE, by keyboard and pointer, at 390 and 1440 px in both themes.
 - `test/schema-model.test.ts`: every published schema, judged against the real tools in the lab
   module, with negative controls; the `json` and `workflow` sections
-  (`scripts/lib/audit-schema-editor.mjs`): both editors by keyboard and by touch, and each check
-  refused on a page whose schema was taken away.
+  (`scripts/lib/audit-schema-editor.mjs`): both editors by keyboard and by touch, each check
+  refused on a page whose schema was taken away, the phone's sizes refused once its rules are undone,
+  and the textarea on a page whose editor code is broken.
 - `node scripts/audit-ui.mjs --only ide` (in `scripts/verify-all.sh` and CI's browser gate,
   `--url https://korczis.github.io/algoglyph/` after a deploy): the shell on every sampled Rhai
   plate's page, in the IDE and on the MCP page, at 390 and 1440 px in both themes, as

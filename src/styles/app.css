@@ -431,7 +431,12 @@
 .ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--color-primary-700); color: var(--color-white); }
 .ag-json .cm-completionLabel { flex-shrink: 0; }
 .ag-json .cm-completionDetail { margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-style: normal; font-size: 0.75rem; }
+/* on a phone a tool's arguments are typed at 16 px (a smaller field makes iOS zoom the page) and
+   every control around them takes a finger */
 @media (max-width: 40rem) {
+  [data-schema-editor] .cm-editor, [data-schema-field] textarea, [data-schema-editor] [data-json-search],
+  .ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li, [data-schema-status], [data-schema-problem], [data-schema-field-note] { font-size: 1rem; }
+  [data-schema-editor] button[type], [data-schema-editor] [data-json-search] { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; }
   .ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li { min-height: 2.75rem; }
   /* beside the list there is no room: a field's description would cover the choices a finger wants */
   .ag-json .cm-completionInfo { display: none; }

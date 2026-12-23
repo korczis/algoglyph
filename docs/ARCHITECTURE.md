@@ -889,19 +889,24 @@ mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Le
   JSON parameters; the IDE's JSON files (JSON view or Source, the bytes) and Run input. Nothing is
   cut for display any more: a large value is shown whole, CodeMirror and the tree render lazily.
 - **Arguments by the tool's own schema.** The `#/mcp` arguments and the `#/workflow` request are that
-  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). The
+  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). Both pages
+  mount `src/ui/schema-field.ts`: a textarea that the editor replaces, text, focus and caret kept,
+  when the reader comes near it, so its code is not part of either page's load; where that code does
+  not load the textarea stays, says so, and calls and runs the same. The
   schema is the server's: `tools/list` gives it on `#/mcp`, `mcp/tools/algoglyph_workflow_plan.json`
   on `#/workflow`. Typing, Ctrl-Space or the Suggest button offers the names an object may still
   have (what tells a union apart first, then the required ones), and the default and the constants
   of a value; a name is written with its colon, its commas and a start (its default, or an empty
   text, object or list with the caret inside). What the schema refuses is underlined at its place
   and listed below in words, each entry leading to it. The editor advises and never stops a call:
-  the tool judges, and a refusal beyond the schema (an unknown vertex) is the tool's own answer. A
+  the tool judges, its refusal is shown in its own words, and `#/workflow` plans a marked request the
+  planner takes. On a phone the text is 16 px and every control 44 px. A
   tool with no usable schema gets the plain editor, which says so. `test/schema-model.test.ts` sends
   thousands of changed requests over every published schema to the lab module and refuses a mark on
   a request the tool takes, or a request refused for its shape that the editor leaves unmarked; it
   also refuses a schema keyword the editor does not read. `scripts/lib/audit-schema-editor.mjs`
-  drives both editors by keyboard and by touch, and proves each check on a page without a schema.
+  drives both editors by keyboard and by touch, proves each check on a page without a schema, and
+  drives the textarea on a page whose editor code is broken.
 - **The palette** is the shell's (`.ag-json` shares `.ag-shell`'s variables), so a view follows
   the theme of the shell or page around it.
 - **Enforced.** `test/ui-shell-boundary.test.ts` refuses JSON shown as a static block
