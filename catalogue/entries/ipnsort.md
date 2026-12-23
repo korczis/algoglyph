@@ -19,6 +19,7 @@ tags:
   - adaptive
   - hybrid
 complexity: n best, n log n average and worst; extra space log n
+interaction: 'From 24 keys up, choose Already sorted on the Input menu and the first scan ends the run without a move; Reversed is turned over in one sweep of swaps. The other orders go on to quicksort, whose partitioned range is shaded.'
 motivation: Rust's slice::sort_unstable is based on it since Rust 1.81.
 related:
   - blockquicksort

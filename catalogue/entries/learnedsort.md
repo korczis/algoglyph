@@ -18,6 +18,7 @@ tags:
   - learned model
   - cdf
 complexity: linear on keys the model fits well; no worst case is given (insertion repair makes it n² if the model is badly wrong); extra space n
+interaction: 'The Input menu shows how well the model guesses: it is fitted to the sample row, sends each key to a bucket, and an insertion sort corrects the rest. Reversed leaves more to correct than Already sorted.'
 related:
   - bucket-sort
   - flashsort

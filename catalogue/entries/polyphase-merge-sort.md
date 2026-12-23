@@ -20,6 +20,7 @@ tags:
   - tapes
   - fibonacci
 complexity: n log n comparisons in every case; extra space n on tapes
+interaction: 'The Keys slider sets how many sorted runs are spread unevenly over two of the three tapes under the bars. Each phase merges onto the empty tape until another runs out and takes its place; the bars are rewritten only at the end.'
 related:
   - balanced-multiway-merge
   - external-merge-sort

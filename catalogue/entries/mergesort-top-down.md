@@ -16,6 +16,7 @@ tags:
   - divide and conquer
   - auxiliary memory
 complexity: at most n lg n compares, n extra space
+interaction: 'The Keys slider sets how deep the shaded range is halved before the merges begin, always finishing the left half first. The Input menu changes the comparisons but not the writes, since every merge copies its range through the lower row.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

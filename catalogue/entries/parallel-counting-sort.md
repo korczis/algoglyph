@@ -21,6 +21,7 @@ tags:
   - counting
   - prefix sums
 complexity: n + k in every case; extra space n + p k
+interaction: 'The Processors p slider sets how many blocks are counted at the same time, each in its lane; the second round places the keys in the output row and copies them back. The Input menu changes nothing in the counts, as no two keys are compared.'
 related:
   - bucket-sort
   - counting-sort

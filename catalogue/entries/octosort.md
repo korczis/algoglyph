@@ -19,6 +19,7 @@ tags:
   - adaptive
   - block merge
 complexity: n best, n log n average and worst; extra space 1
+interaction: 'The Keys slider sets how many sorted runs of 32 are merged through the swap row; two runs that are both longer than that row are first cut by rotations, so this starts above 96 keys. Already sorted on the Input menu skips every merge.'
 related:
   - blitsort
   - block-merge-sort

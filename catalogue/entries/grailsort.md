@@ -18,6 +18,7 @@ tags:
   - in-place
   - blocks
 complexity: n log n in every case; extra space 1
+interaction: 'The Input menu decides the method: with enough distinct keys a buffer at the front is collected first and the merges swap through it, while Few distinct keys falls back to merging by rotations. Already sorted still pays for moving the buffer.'
 related:
   - block-merge-sort
   - in-place-merge-sort

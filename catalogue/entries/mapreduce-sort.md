@@ -18,6 +18,7 @@ tags:
   - parallel
   - mapreduce
 complexity: n log n in every case; extra space n
+interaction: 'The Processors p slider sets the map and reduce tasks: the keys are divided into that many equal ranges of value, each gathered in the row under the bars and sorted alone. The Input menu changes how the ranges fill, as Few distinct keys has only a few values to share out.'
 related:
   - k-way-merge-sort
   - parallel-samplesort

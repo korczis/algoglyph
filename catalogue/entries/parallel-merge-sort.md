@@ -20,6 +20,7 @@ tags:
   - parallel
   - merging
 complexity: n log n in every case; extra space n
+interaction: 'The Processors p slider sets how many blocks are sorted at the same time and then merged in pairs, so more processors mean shorter blocks and more rounds of merging. Already sorted on the Input menu runs those rounds without a write.'
 related:
   - batcher-merge-exchange
   - k-way-merge-sort
