@@ -67,7 +67,7 @@ describe('the labs\' derived data', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-  }, 60000);
+  });
 });
 
 describe('a lab has a tool or a true reason', () => {

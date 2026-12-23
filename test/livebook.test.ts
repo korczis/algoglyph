@@ -4,7 +4,7 @@
 // Pathfinding Laboratory computes what the native kernel computes (its committed fixture), checked
 // by a third algorithm. Run with LIVEBOOK_WRITE=1 to rewrite the shipped documents' locks.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BOOKS, book } from '../src/livebook/books';
 import { cells, FormatError, parse, serialize, type Doc } from '../src/livebook/format';
 import { closure, downstream, fingerprints, graph, identifiers } from '../src/livebook/graph';
@@ -469,17 +469,20 @@ describe('review findings', () => {
   it('asks nothing of a lab that is still starting, and counts no start in a cell\'s time', async () => {
     const lab = starting();
     const s = session(ONE, { lab: () => lab.client });
+    // the clock is the test's own: it moves only while the lab starts
+    let clock = 0;
+    const read = vi.spyOn(performance, 'now').mockImplementation(() => clock);
     const run = s.evaluate(['a']);
-    const t0 = performance.now();
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((r) => setTimeout(r));
+    clock = 5000;
     expect(s.states.get('a')!.status).toBe('running');
     expect(lab.client.log).toEqual([]);
     lab.up();
     await run;
     const st = s.states.get('a')!;
     expect(st).toMatchObject({ status: 'evaluated', result: { value: 42 } });
-    // the 300 ms waited are in the whole and not in the cell's own time
-    expect(st.result!.ran.ms).toBeLessThanOrEqual(performance.now() - t0 - 290);
+    expect(st.result!.ran.ms).toBe(0);
+    read.mockRestore();
     s.close();
   });
 
