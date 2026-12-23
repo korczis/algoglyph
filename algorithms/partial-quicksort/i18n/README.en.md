@@ -116,7 +116,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:26e3283d3c5d06606238844096f24af09acfbda61a93446d1108f1ad1dfe2c63` |
+| Contract | version 2, `sha256:cd1e017b7de3e7546a5e57fbebecf33507efeda8b88741c109a97b4bc2119556` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/partial-quicksort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

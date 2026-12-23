@@ -69,7 +69,7 @@ claims:
     setup:
       params: { shape: sorted, n: 32, k: 50 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -91,7 +91,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.MedianOfMedians
       title: Median of medians reference cases
-      statement: '(Algoglyph.MedianOfMedians.ordered [{keys}])[{k}]? = some ({value})'
+      statement: '(Algoglyph.MedianOfMedians.ordered {keys})[{k}]? = some ({value})'
       proof: by decide
   cases: cases.json
   walk:

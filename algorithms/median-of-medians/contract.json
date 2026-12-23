@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "median-of-medians",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -32,7 +32,7 @@
           "file": "cases.lean",
           "namespace": "Algoglyph.MedianOfMedians",
           "title": "Median of medians reference cases",
-          "statement": "(Algoglyph.MedianOfMedians.ordered [{keys}])[{k}]? = some ({value})",
+          "statement": "(Algoglyph.MedianOfMedians.ordered {keys})[{k}]? = some ({value})",
           "proof": "by decide"
         }
       },
@@ -118,12 +118,12 @@
     },
     "complexity": "O(n) worst case with groups of five"
   },
-  "declarations_digest": "sha256:13f673f4fdf5e03a6c617da4e334a66c17df02dd2faa45e3da9ec8bed8d9dfdc",
+  "declarations_digest": "sha256:5af992a4a0e35629f5d15e81e9f3e35b08a6ff2a5d750d82d0e9bc41646f5b5d",
   "sources": {
-    "entry": "sha256:02e5b34f8da0b76331be28299f8e71b33a7aa4005f4d48f558ea575c0e0fea0d",
+    "entry": "sha256:23132840fab6fd76743be17ed372e03c45fd38b93c9ea19114e5e8e22ce0644a",
     "rhai": "sha256:ca6d6cac38dbf0b4f518033cb6b675d3f0ef387a28198be575f8437a2241b27a",
     "cases": "sha256:6328b834aca38bed6c12ba8c979c7e5e033199229785e19e6f48babf8fa41220",
-    "readme": "sha256:02e5b34f8da0b76331be28299f8e71b33a7aa4005f4d48f558ea575c0e0fea0d",
+    "readme": "sha256:23132840fab6fd76743be17ed372e03c45fd38b93c9ea19114e5e8e22ce0644a",
     "lean": "sha256:de5a28b73c891e1fb8da10e983c429c8c48b8e1b19f01d16cbb9935b9c77cb83"
   },
   "versions": {
@@ -175,7 +175,11 @@
     {
       "version": 1,
       "digest": "sha256:13f673f4fdf5e03a6c617da4e334a66c17df02dd2faa45e3da9ec8bed8d9dfdc"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:5af992a4a0e35629f5d15e81e9f3e35b08a6ff2a5d750d82d0e9bc41646f5b5d"
     }
   ],
-  "digest": "sha256:572c44e08fec083e62b8a7a2c5061bec3c67d28a92fa3febf8282e4eb6acd744"
+  "digest": "sha256:ff67556480e8676e1105a16251bf2f7a0c3d054462f85f9bc2922d7d09e7feb2"
 }
