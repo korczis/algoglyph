@@ -104,7 +104,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     const users = Object.keys(files).filter((p) => p !== 'src/ui/json-view.ts' && /\b(new JsonView|mountJsonView)\s*\(|import\('\.\/ui\/json-view'\)/.test(files[p])).sort();
     expect(users).toEqual([
       'src/ide/page.ts', 'src/landing/labs/mount.ts', 'src/livebook/smart.ts', 'src/livebook/view.ts', 'src/livebook/views.ts',
-      'src/main.ts', 'src/mcp-routes/page.ts', 'src/ui/shell.ts', 'src/workflow/screen.ts',
+      'src/main.ts', 'src/ui/schema-editor.ts', 'src/ui/shell.ts', 'src/workflow/screen.ts',
     ]);
     // no JSON is cut short for display any more: the views render it whole, lazily
     for (const p of users) expect(files[p]).not.toMatch(/more characters/);

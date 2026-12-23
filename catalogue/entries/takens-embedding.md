@@ -12,6 +12,7 @@ tags:
   - false nearest neighbours
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: 'O(N²) per dimension for the false-neighbour search over N vectors'
+interaction: 'The Observed signal menu picks the one series that is seen. The Lorenz signal and the two sines unfold into a shape within a few delays; the white noise never does, and its false neighbours stay high.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

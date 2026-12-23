@@ -276,7 +276,14 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     window.clearTimeout(draftTimer);
     draftTimer = window.setTimeout(saveDraft, DRAFT_DELAY_MS);
   }
+  function cancelDraft(): boolean {
+    const waiting = draftTimer !== undefined;
+    window.clearTimeout(draftTimer);
+    draftTimer = undefined;
+    return waiting;
+  }
   function saveDraft() {
+    draftTimer = undefined;
     const source = host.source();
     const original = host.original();
     if (source === original && JSON.stringify(input) === JSON.stringify(exampleInput)) { store.clear(key); draftNote.dataset.contractDraft = 'none'; draftNote.textContent = 'No local draft: the script is the repository\'s.'; return; }
@@ -392,6 +399,8 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     if (draft && (draft.source !== host.original() || draft.input !== JSON.stringify(exampleInput))) {
       try { setInput(JSON.parse(draft.input)); } catch { /* the draft's input is unreadable: keep the example */ }
       if (draft.source !== host.source()) host.setSource(draft.source);
+      // putting the draft back is not an edit: nothing to save, and the note stays
+      cancelDraft();
       draftNote.dataset.contractDraft = 'restored';
       draftNote.textContent = 'Draft restored from this browser (never uploaded).';
     } else {
@@ -414,6 +423,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     run,
     maximised: () => state.max,
     restore: () => setMax(false),
-    destroy() { window.clearTimeout(liveTimer); window.clearTimeout(draftTimer); stopPlay(); seq++; el.remove(); },
+    // an edit made just before the reader leaves is kept too
+    destroy() { window.clearTimeout(liveTimer); if (cancelDraft()) saveDraft(); stopPlay(); seq++; el.remove(); },
   };
 }

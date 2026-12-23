@@ -79,7 +79,7 @@ could only be learned by reading the repository.
   browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) runs in verify and in CI before
   every deploy, and against production with `--url`; its negative control on a planted defect (a
   changed source byte, a missing tool file) is part of the evidence.
-- Later slices: editable input editors on `#/workflow`, `#/mcp` and livebooks (#55), the bar on
+- Later slices: editable input editors on livebooks (#55), the bar on
   the catalogue cards (a card is one link today), and Lean 4 proofs when the repository has some.
 - ADR 0024 (2026-12-09) makes every code and Markdown surface, this IDE's run output and its
   rendered documents' code blocks included, one reused terminal shell (`src/ui/shell.ts`), with a
@@ -91,3 +91,7 @@ could only be learned by reading the repository.
   page. Mermaid is the one diagram library; it is not a second Markdown library (ADR 0024).
   Its chunks, megabytes, are written under `assets/diagrams/` and kept out of the offline
   precache like `sources/` (`scripts/lib/vite-diagrams.mjs`, `LAZY`).
+- 2026-12-22 (#55): the `#/mcp` arguments and the `#/workflow` request are edited in the JSON view
+  (ADR 0024) with completion and marks derived from the tool's published `inputSchema`
+  (`src/ui/schema-editor.ts`). No library was added: CodeMirror's completion was already here, and a
+  mark is a decoration of its view. The editor advises and the tool stays the only judge.

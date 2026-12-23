@@ -124,7 +124,7 @@ pub fn run(action: &Action) -> Result<ExitCode, String> {
         }
         Action::Http { addr } => {
             http::serve(&reg, addr, |bound| {
-                eprintln!("algoglyph: serving {} capabilities on http://{bound} (local host)", reg.descriptors().len());
+                eprintln!("algoglyph: serving {} capabilities on http://{bound} (local host)", reg.ids().count());
             })?;
         }
         Action::Mcp => {

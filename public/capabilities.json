@@ -33076,6 +33076,1200 @@
       },
       "summary": "One cited work: its chapters and sections, each algorithm with the catalogue entry that holds it and whether that entry is live, optionally one chapter or one lifecycle.",
       "title": "One cited work, chapter by chapter"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:9739f6b260f32dfb57670b72e1ebd832187b9a5f0bbe1b6b0faf2929e9089b2e",
+        "origin": {
+          "crate": "algoglyph-runtime",
+          "kind": "rust",
+          "lab": "sorting",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": [
+              "quicksort",
+              "dual-pivot-quicksort",
+              "multi-pivot-quicksort",
+              "quicksort-median-of-three"
+            ],
+            "help": "Only these entries of the lab, by catalogue id; every entry when absent.",
+            "label": "Entries",
+            "path": "entries",
+            "type": "json"
+          },
+          {
+            "default": [
+              22,
+              7,
+              41,
+              7,
+              63,
+              18,
+              35,
+              2,
+              50,
+              29,
+              11,
+              47,
+              5,
+              38,
+              26,
+              14
+            ],
+            "help": "The keys to sort, 1 to 512 integers between -1000000 and 1000000.",
+            "label": "Keys",
+            "max_items": 512,
+            "path": "keys",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "contract_version",
+              "input.inversions",
+              "input.keys",
+              "lab",
+              "work_unit"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "input.sorted",
+            "kind": "chart"
+          },
+          {
+            "key": "ranking",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "counts_as_plate",
+              "differs",
+              "entry",
+              "kernel",
+              "note",
+              "status",
+              "title",
+              "work"
+            ],
+            "key": "runs",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "empty_keys"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "key_out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "empty_entries"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_entry"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "duplicate_entry"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_keys"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "entries": [
+              "quicksort",
+              "dual-pivot-quicksort",
+              "multi-pivot-quicksort",
+              "quicksort-median-of-three"
+            ],
+            "keys": [
+              22,
+              7,
+              41,
+              7,
+              63,
+              18,
+              35,
+              2,
+              50,
+              29,
+              11,
+              47,
+              5,
+              38,
+              26,
+              14
+            ]
+          },
+          "name": "four-quicksorts"
+        },
+        {
+          "input": {
+            "keys": [
+              22,
+              7,
+              41,
+              7,
+              63,
+              18,
+              35,
+              2,
+              50,
+              29,
+              11,
+              47,
+              5,
+              38,
+              26,
+              14
+            ]
+          },
+          "name": "whole-lab"
+        }
+      ],
+      "id": "algoglyph.lab.sorting",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The keys every sort of the lab is given.",
+        "properties": {
+          "contract_version": {
+            "description": "The contract version the caller was written for; the current one when absent.",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "entries": {
+            "description": "Only these entries of the lab, by catalogue id; every entry when absent.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "keys": {
+            "description": "The keys to sort, 1 to 512 integers between -1000000 and 1000000.",
+            "items": {
+              "maximum": 1000000,
+              "minimum": -1000000,
+              "type": "integer"
+            },
+            "maxItems": 512,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "SortingLabRequest",
+        "type": "object"
+      },
+      "limits": {
+        "entries": [
+          "binary-insertion-sort",
+          "bubble-sort",
+          "circle-sort",
+          "shaker-sort",
+          "comb-sort",
+          "cycle-sort",
+          "double-selection-sort",
+          "exchange-sort",
+          "gnome-sort",
+          "insertion-sort",
+          "library-sort",
+          "odd-even-sort",
+          "pair-insertion-sort",
+          "selection-sort",
+          "shellsort-knuth",
+          "shellsort-sedgewick",
+          "two-way-insertion-sort",
+          "avl-tree-sort",
+          "cartesian-tree-sort",
+          "patience-sorting",
+          "splaysort",
+          "tree-sort",
+          "blockquicksort",
+          "ipnsort",
+          "pdqsort",
+          "proportion-extend-sort",
+          "quicksort",
+          "dual-pivot-quicksort",
+          "quicksort-median-of-three",
+          "multi-pivot-quicksort",
+          "randomized-quicksort",
+          "quicksort-three-way",
+          "adaptiveshiverssort",
+          "block-merge-sort",
+          "driftsort",
+          "glidesort",
+          "grailsort",
+          "mergesort-bottom-up",
+          "in-place-merge-sort",
+          "k-way-merge-sort",
+          "mergesort-top-down",
+          "mergesort-natural",
+          "peeksort",
+          "powersort",
+          "quadsort",
+          "shiverssort",
+          "strand-sort",
+          "symmerge-based-sort",
+          "timsort",
+          "wikisort",
+          "bottom-up-heapsort",
+          "d-ary-heapsort",
+          "heapsort",
+          "poplar-sort",
+          "smoothsort",
+          "tournament-sort",
+          "weak-heapsort",
+          "american-flag-sort",
+          "binary-quicksort",
+          "burstsort",
+          "counting-sort",
+          "kirkpatrick-reisch-sort",
+          "lsd-radix-sort",
+          "msd-radix-sort",
+          "postman-sort",
+          "skasort",
+          "spreadsort",
+          "address-calculation-sort",
+          "bucket-sort",
+          "flashsort",
+          "interpolation-sort",
+          "learnedsort",
+          "pigeonhole-sort",
+          "proxmap-sort",
+          "blitsort",
+          "crumsort",
+          "fluxsort",
+          "introsort",
+          "ford-johnson",
+          "octosort",
+          "quickxsort",
+          "weavesort",
+          "wolfsort",
+          "aks-sorting-network",
+          "batcher-merge-exchange",
+          "bitonic-sort",
+          "gpu-bitonic-sort",
+          "columnsort",
+          "perfect-shuffle-merge",
+          "pairwise-sorting-network",
+          "shear-sort",
+          "simd-sorting-network",
+          "zig-zag-sort",
+          "parallel-counting-sort",
+          "enumeration-sort",
+          "ips4o",
+          "gpu-merge-sort",
+          "parallel-merge-sort",
+          "psrs",
+          "ps4o",
+          "parallel-quicksort",
+          "gpu-radix-sort",
+          "parallel-radix-sort",
+          "samplesort",
+          "parallel-samplesort",
+          "mapreduce-sort",
+          "terasort",
+          "buffer-tree-sort",
+          "cascade-merge-sort",
+          "external-bucket-sort",
+          "external-merge-sort",
+          "external-quicksort",
+          "external-radix-sort",
+          "external-samplesort",
+          "funnel-sort",
+          "oscillating-merge-sort",
+          "polyphase-merge-sort",
+          "tape-merge-sort",
+          "two-phase-multiway-merge-sort",
+          "bead-sort",
+          "pancake-sort",
+          "spaghetti-sort",
+          "tag-sort"
+        ],
+        "max_key": 1000000,
+        "max_keys": 512,
+        "max_request_bytes": 1048576,
+        "max_steps_per_run": 4000000
+      },
+      "output_schema": {
+        "$defs": {
+          "LabRunStatus": {
+            "oneOf": [
+              {
+                "const": "finished",
+                "description": "It answered, and the lab checked the answer.",
+                "type": "string"
+              },
+              {
+                "const": "unsorted",
+                "description": "It ended with a wrong answer: a defect of the kernel, never ranked.",
+                "type": "string"
+              },
+              {
+                "const": "truncated",
+                "description": "The step limit ended it first.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported",
+                "description": "The input is outside the algorithm's domain.",
+                "type": "string"
+              }
+            ]
+          },
+          "LabRun_SortingMeasures": {
+            "properties": {
+              "counts_as_plate": {
+                "description": "Whether the entry's plate counts the same on the same input.",
+                "type": "boolean"
+              },
+              "differs": {
+                "description": "Why it does not.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "entry": {
+                "description": "The catalogue entry (`#/p/<entry>`).",
+                "type": "string"
+              },
+              "kernel": {
+                "description": "What ran: a compiled kernel's id, or an algorithm package's name.",
+                "type": "string"
+              },
+              "measures": {
+                "$ref": "#/$defs/SortingMeasures"
+              },
+              "note": {
+                "description": "Why the run did not finish, in the kernel's words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "$ref": "#/$defs/LabRunStatus"
+              },
+              "title": {
+                "type": "string"
+              },
+              "work": {
+                "description": "The work counted, in `work_unit`.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "entry",
+              "title",
+              "kernel",
+              "status",
+              "work",
+              "measures",
+              "counts_as_plate"
+            ],
+            "type": "object"
+          },
+          "SortingInput": {
+            "properties": {
+              "inversions": {
+                "description": "Pairs of keys out of order: the disorder an adaptive sort feels.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "keys": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sorted": {
+                "description": "The keys in ascending order: the output of every finished run.",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "keys",
+              "inversions",
+              "sorted"
+            ],
+            "type": "object"
+          },
+          "SortingMeasures": {
+            "description": "What one sort did, as its kernel counted it.",
+            "properties": {
+              "aux_peak": {
+                "description": "The most keys auxiliary structures held at once.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "aux_writes": {
+                "description": "Keys stored into auxiliary structures.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "comparisons": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rounds": {
+                "description": "Parallel rounds, network layers or passes; 0 for a sequential sort.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "swaps": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "writes": {
+                "description": "Array writes outside swaps.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "comparisons",
+              "swaps",
+              "writes",
+              "aux_writes",
+              "aux_peak",
+              "rounds"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "What a lab answers: `S` is what the input is and every run agrees on, `M` one run's measures.",
+        "properties": {
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/SortingInput"
+          },
+          "lab": {
+            "description": "The lab's id (`#/lab/<lab>`).",
+            "type": "string"
+          },
+          "ranking": {
+            "description": "The entries whose run finished, least work first; equal work keeps the lab's order.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "runs": {
+            "description": "One run per entry asked for, in the lab's order.",
+            "items": {
+              "$ref": "#/$defs/LabRun_SortingMeasures"
+            },
+            "type": "array"
+          },
+          "work_unit": {
+            "description": "What one unit of `work` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_version",
+          "lab",
+          "work_unit",
+          "input",
+          "runs",
+          "ranking"
+        ],
+        "title": "LabResult_SortingInput_SortingMeasures",
+        "type": "object"
+      },
+      "rules": {
+        "fairness": "every run gets its own copy of the same keys in the same order",
+        "finished": "a run is finished only when its output is the keys in ascending order, compared with a sort made apart from it",
+        "kernels": "each entry runs the compiled kernel that stands for it; counts_as_plate is false, with the reason in differs, where the entry's plate counts otherwise",
+        "randomness": "a randomised sort draws from a seed derived from the keys, the one the site's plates use, so the same keys give the same counts",
+        "work": "key comparisons + array writes + 2 per swap + auxiliary writes"
+      },
+      "summary": "Run every sort of the site's Sorting lab, or the ones named, on the same integer keys; return each one's comparisons, swaps, writes and auxiliary space, and their ranking by work.",
+      "title": "Sorting lab"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:4130e055566f07e5f89a88dd7010c610e0b874325d71c5bfa00616737a2c1057",
+        "origin": {
+          "crate": "algoglyph-runtime",
+          "kind": "rust",
+          "lab": "graph-search",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": [
+              18,
+              6
+            ],
+            "label": "Goal",
+            "max_items": 65536,
+            "path": "goal",
+            "type": "point"
+          },
+          {
+            "default": 13,
+            "label": "Height",
+            "max": 64,
+            "min": 1,
+            "path": "grid.height",
+            "type": "integer"
+          },
+          {
+            "default": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                1
+              ],
+              [
+                10,
+                3
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                5
+              ],
+              [
+                10,
+                6
+              ],
+              [
+                10,
+                7
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                9
+              ],
+              [
+                10,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                10,
+                12
+              ]
+            ],
+            "label": "Walls",
+            "max_items": 4096,
+            "path": "grid.walls",
+            "type": "json"
+          },
+          {
+            "default": 21,
+            "label": "Width",
+            "max": 64,
+            "min": 1,
+            "path": "grid.width",
+            "type": "integer"
+          },
+          {
+            "default": [
+              2,
+              6
+            ],
+            "label": "Start",
+            "max_items": 65536,
+            "path": "start",
+            "type": "point"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "contract_version",
+              "input.cells",
+              "input.reachable",
+              "lab",
+              "work_unit"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "ranking",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "counts_as_plate",
+              "differs",
+              "entry",
+              "kernel",
+              "note",
+              "status",
+              "title",
+              "work"
+            ],
+            "key": "runs",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_cells"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "goal": [
+              18,
+              6
+            ],
+            "grid": {
+              "height": 13,
+              "walls": [
+                [
+                  10,
+                  0
+                ],
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  10,
+                  6
+                ],
+                [
+                  10,
+                  7
+                ],
+                [
+                  10,
+                  8
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  10,
+                  10
+                ],
+                [
+                  10,
+                  11
+                ],
+                [
+                  10,
+                  12
+                ]
+              ],
+              "width": 21
+            },
+            "start": [
+              2,
+              6
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "goal": [
+              18,
+              6
+            ],
+            "grid": {
+              "height": 13,
+              "walls": [
+                [
+                  10,
+                  0
+                ],
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  10,
+                  6
+                ],
+                [
+                  10,
+                  7
+                ],
+                [
+                  10,
+                  8
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  10,
+                  10
+                ],
+                [
+                  10,
+                  11
+                ],
+                [
+                  10,
+                  12
+                ],
+                [
+                  10,
+                  2
+                ]
+              ],
+              "width": 21
+            },
+            "start": [
+              2,
+              6
+            ]
+          },
+          "name": "reference-no-path"
+        }
+      ],
+      "id": "algoglyph.lab.graph-search",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "goal": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 65536,
+            "type": "array"
+          },
+          "grid": {
+            "additionalProperties": false,
+            "properties": {
+              "height": {
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "walls": {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "maxItems": 65536,
+                  "type": "array"
+                },
+                "maxItems": 4096,
+                "type": "array"
+              },
+              "width": {
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "height",
+              "walls",
+              "width"
+            ],
+            "type": "object"
+          },
+          "start": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 65536,
+            "type": "array"
+          }
+        },
+        "required": [
+          "goal",
+          "grid",
+          "start"
+        ],
+        "title": "Breadth-first search on a grid request",
+        "type": "object"
+      },
+      "limits": {
+        "breadth-first-search": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        },
+        "max_cells": 300
+      },
+      "output_schema": {
+        "$defs": {
+          "GridGraph": {
+            "properties": {
+              "cells": {
+                "description": "Open cells.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reachable": {
+                "description": "Open cells the start reaches, itself included.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cells",
+              "reachable"
+            ],
+            "type": "object"
+          },
+          "LabRunStatus": {
+            "oneOf": [
+              {
+                "const": "finished",
+                "description": "It answered, and the lab checked the answer.",
+                "type": "string"
+              },
+              {
+                "const": "unsorted",
+                "description": "It ended with a wrong answer: a defect of the kernel, never ranked.",
+                "type": "string"
+              },
+              {
+                "const": "truncated",
+                "description": "The step limit ended it first.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported",
+                "description": "The input is outside the algorithm's domain.",
+                "type": "string"
+              }
+            ]
+          },
+          "LabRun_SearchMeasures": {
+            "properties": {
+              "counts_as_plate": {
+                "description": "Whether the entry's plate counts the same on the same input.",
+                "type": "boolean"
+              },
+              "differs": {
+                "description": "Why it does not.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "entry": {
+                "description": "The catalogue entry (`#/p/<entry>`).",
+                "type": "string"
+              },
+              "kernel": {
+                "description": "What ran: a compiled kernel's id, or an algorithm package's name.",
+                "type": "string"
+              },
+              "measures": {
+                "$ref": "#/$defs/SearchMeasures"
+              },
+              "note": {
+                "description": "Why the run did not finish, in the kernel's words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "$ref": "#/$defs/LabRunStatus"
+              },
+              "title": {
+                "type": "string"
+              },
+              "work": {
+                "description": "The work counted, in `work_unit`.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "entry",
+              "title",
+              "kernel",
+              "status",
+              "work",
+              "measures",
+              "counts_as_plate"
+            ],
+            "type": "object"
+          },
+          "SearchMeasures": {
+            "properties": {
+              "found": {
+                "description": "Whether the search reached the goal.",
+                "type": "boolean"
+              },
+              "path": {
+                "description": "The path's cells as [x, y], from start to goal; empty when there is none.",
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "path_length": {
+                "description": "Moves on its path; null when there is none.",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "found",
+              "path"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "What a lab answers: `S` is what the input is and every run agrees on, `M` one run's measures.",
+        "properties": {
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/GridGraph"
+          },
+          "lab": {
+            "description": "The lab's id (`#/lab/<lab>`).",
+            "type": "string"
+          },
+          "ranking": {
+            "description": "The entries whose run finished, least work first; equal work keeps the lab's order.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "runs": {
+            "description": "One run per entry asked for, in the lab's order.",
+            "items": {
+              "$ref": "#/$defs/LabRun_SearchMeasures"
+            },
+            "type": "array"
+          },
+          "work_unit": {
+            "description": "What one unit of `work` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_version",
+          "lab",
+          "work_unit",
+          "input",
+          "runs",
+          "ranking"
+        ],
+        "title": "LabResult_GridGraph_SearchMeasures",
+        "type": "object"
+      },
+      "rules": {
+        "graph": "the grid's open cells, each joined to its open neighbours right, down, left and up, tried in that order",
+        "kernels": "each entry's own algorithm package runs unedited; the depth-first package walks the whole graph, and its work is read from the time it entered the goal",
+        "paths": "the breadth-first path is a shortest one; the depth-first path is the one its walk was on when it entered the goal",
+        "work": "cells visited up to and including the goal, or every reachable cell when there is no path"
+      },
+      "summary": "Run breadth-first and depth-first search from the same start to the same goal of one grid; return the cells each visits, the path each finds and its length.",
+      "title": "Graph search lab"
     }
   ],
   "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",

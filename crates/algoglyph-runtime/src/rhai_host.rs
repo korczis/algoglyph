@@ -75,12 +75,12 @@ pub fn engine(reg: Arc<Registry>) -> Engine {
     {
         let reg = reg.clone();
         engine.register_fn("capabilities", move || -> rhai::Array {
-            reg.descriptors().into_iter().map(|d| Dynamic::from(d.id)).collect()
+            reg.ids().map(|id| Dynamic::from(id.to_string())).collect()
         });
     }
-    for d in reg.descriptors() {
-        let name = crate::tool_name(d.id.strip_prefix("algoglyph.").unwrap_or(&d.id)).replace('-', "_");
-        let (reg, id, calls) = (reg.clone(), d.id.clone(), calls.clone());
+    for id in reg.ids() {
+        let name = crate::tool_name(id.strip_prefix("algoglyph.").unwrap_or(id)).replace('-', "_");
+        let (reg, id, calls) = (reg.clone(), id.to_string(), calls.clone());
         engine.register_fn(name, move |input: Dynamic| run(&reg, &calls, &id, input));
     }
     engine

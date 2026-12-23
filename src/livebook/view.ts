@@ -12,9 +12,10 @@
 import { BTN, BTN_PRIMARY, CARD, h, INPUT, LABEL } from '../core/dom';
 import type { Theme } from '../core/plate';
 import { BOOKS, book } from './books';
-import { workerClient, type LabClient } from './client';
+import { workerClient, type LabClient, type LabState } from './client';
 import { cells, FormatError, parse, pretty, serialize, slug, type Cell, type Doc, type Section } from './format';
 import { digestText, fetchGist, gistRoute, parseGistRef } from './gist';
+import { buildManifest, staticManifest } from './manifest';
 import { prose } from './prose';
 import { reportMarkdown, runRunbook, type RunbookReport } from './runbook';
 import { lockOf, otherLab, Session, STATUS_WORDS, type CapabilityCard, type CellState, type Manifest, type Status } from './session';
@@ -41,6 +42,13 @@ const BADGE: Record<Status, string> = {
   blocked: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
   failed: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
   cancelled: 'bg-gray-200 text-gray-900 dark:bg-gray-600 dark:text-gray-100',
+};
+/** The lab beside its digest, and what a cell that has no result says of it until it can compute. */
+const LAB: Record<LabState, { badge: string; words: string; cell: string }> = {
+  starting: { badge: BADGE.running, words: 'Lab starting', cell: 'the lab is starting' },
+  ready: { badge: BADGE.evaluated, words: 'Lab ready', cell: '' },
+  failed: { badge: BADGE.failed, words: 'Lab did not start', cell: 'the lab did not start' },
+  stopped: { badge: BADGE.cancelled, words: 'Lab stopped', cell: 'the lab starts with the next evaluation' },
 };
 const PILL = 'inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded';
 const ALERT: Record<'info' | 'warn' | 'error' | 'ok', string> = {
@@ -124,13 +132,6 @@ Write prose here; every cell below runs in this browser.
 #{ divides_both: numbers.a % gcd.gcd == 0 && numbers.b % gcd.gcd == 0 }
 \`\`\`
 `;
-
-async function staticManifest(): Promise<Manifest> {
-  const res = await fetch(`${import.meta.env.BASE_URL}capabilities.json`);
-  if (!res.ok) throw new Error(`capabilities.json: ${res.status}`);
-  return res.json() as Promise<Manifest>;
-}
-
 
 /** The Academy: each idea in a sentence or two, and the place in a shipped document that shows it
  * working. The audit opens every link and refuses one whose section does not exist. */
@@ -285,6 +286,19 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
   let session: Session | null = null;
   let closed = false;
   let offTheme = () => {};
+  // the lab starts while the document is read; only an evaluation waits for it. Once one worker
+  // has answered, the module is known to work, and a later worker's start is not news
+  let lab: LabState = 'starting';
+  let labWhy = '';
+  let onLab = () => {};
+  const client = () => workerClient((state, why) => {
+    if (lab === 'ready') return;
+    lab = state;
+    labWhy = why;
+    onLab();
+  });
+  /** The worker started with the page, until the session takes it for its first lane. */
+  let spare: LabClient | null = null;
   const { root, body } = shell([['Collection', '#/'], ['Livebooks', '#/book'], ['…']]);
   host.replaceChildren(root);
   body.append(h('p', { class: 'text-gray-600 dark:text-gray-400', role: 'status' }, 'Opening…'));
@@ -299,16 +313,23 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       return;
     }
     if (closed) return;
-    let first: LabClient | null = workerClient();
-    const env = await first.ask({ op: 'manifest' });
-    if (closed) { first.close(); return; }
-    if (!env.ok) {
-      body.replaceChildren(alert('error', `The lab did not start: ${env.error.message}`));
-      return;
+    const first = client();
+    spare = first;
+    void first.ready();
+    let manifest = await buildManifest();
+    if (closed) return;
+    if (!manifest) {
+      const env = await first.ask({ op: 'manifest' });
+      if (closed) return;
+      if (!env.ok) {
+        body.replaceChildren(alert('error', `The lab did not start: ${env.error.message}`));
+        return;
+      }
+      manifest = env.result as Manifest;
     }
     session = new Session(o.doc, {
-      lab: () => { const c = first ?? workerClient(); first = null; return c; },
-      manifest: env.result as Manifest, labDigest: LAB_DIGEST, cache: idbCache, trusted: o.trusted,
+      lab: () => { const c = spare ?? client(); spare = null; return c; },
+      manifest, labDigest: LAB_DIGEST, cache: idbCache, trusted: o.trusted,
       books: (id) => book(id)?.text,
     });
     render(o, session);
@@ -323,6 +344,14 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     const doc = () => s.doc;
     const status = h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', role: 'status', 'data-book-status': '' });
     const banners = h('div', {});
+    const labBadge = h('span', { role: 'status' });
+    const labNote = h('div', { 'data-lab-note': '' });
+    const showLab = () => {
+      labBadge.className = `${PILL} ${LAB[lab].badge}`;
+      labBadge.textContent = LAB[lab].words;
+      labBadge.dataset.labState = lab;
+      labNote.replaceChildren(...(lab === 'failed' ? [alert('error', h('strong', {}, 'The lab did not start: '), `${labWhy}. The document can be read; evaluating a cell starts the lab again.`)] : []));
+    };
     const draftNote = h('div', {});
     const cellViews = new Map<string, { badge: HTMLElement; origin: HTMLElement; reason: HTMLElement; out: HTMLElement; prov: HTMLElement; card: HTMLElement; editors: HTMLElement[] }>();
 
@@ -580,7 +609,9 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       v.card.dataset.status = st.status;
       v.badge.className = `${PILL} ${BADGE[st.status]}`;
       v.badge.textContent = STATUS_WORDS[st.status];
-      v.origin.textContent = st.result && st.origin ? `${st.origin === 'cache' ? 'cached' : 'computed'} · ${st.result.ran.ms} ms` : '';
+      const waits = st.status === 'running' || (!st.result && ['ready', 'not_evaluated'].includes(st.status));
+      v.origin.textContent = waits && LAB[lab].cell ? LAB[lab].cell
+        : st.result && st.origin ? `${st.origin === 'cache' ? 'cached' : 'computed'} · ${st.result.ran.ms} ms` : '';
       // a result for another fingerprint is labelled whatever the state (blocked, running, cancelled)
       const old = !!st.result && st.result.fp !== s.fps.get(id);
       const why = st.status === 'stale' || (old && st.status !== 'failed') ? alert('warn', `${st.status === 'stale' ? 'Stale' : `${STATUS_WORDS[st.status]}, with a stale result`}: the result below is for an earlier definition or input. It is not evidence until evaluated again.${st.reason && st.status !== 'stale' ? ` (${st.reason})` : ''}`)
@@ -634,14 +665,16 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     body.replaceChildren(
       h('div', { class: 'flex flex-wrap items-center gap-2 mb-2' },
         h('span', { class: `${PILL} ${d0.kind === 'runbook' ? BADGE.blocked : BADGE.ready}` }, d0.kind === 'runbook' ? 'Runbook' : 'Livebook'),
-        h('code', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `lab ${LAB_DIGEST.slice(7, 19)}`)),
+        h('code', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `lab ${LAB_DIGEST.slice(7, 19)}`), labBadge),
       h('h1', { id: 'book-title', class: 'mb-3 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white' }, d0.title),
-      banners, lockNote, draftNote, tools, shareBox, sourceBox, reportBox, status,
+      labNote, banners, lockNote, draftNote, tools, shareBox, sourceBox, reportBox, status,
       h('div', { class: 'flex gap-8 mt-4' }, outline, h('div', { class: 'flex-1 min-w-0 space-y-6' }, prose(d0.intro), sectionsBox)),
     );
     trustBanner();
     showLock();
+    showLab();
     mountCells();
+    onLab = () => { showLab(); redrawAll(false); };
     const target = new URLSearchParams(opts.query).get('section');
     if (target) requestAnimationFrame(() => document.getElementById(`sec-${target}`)?.scrollIntoView());
     const onTheme = () => { theme = opts.theme(); redrawAll(true); };
@@ -661,6 +694,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       offTheme();
       session?.close();
       session = null;
+      spare?.close();
       host.replaceChildren();
     },
   };

@@ -17,10 +17,10 @@ lto = true
 codegen-units = 1
 panic = "abort"
 
-# The CLI and the lab load every package and run its examples at each start, through the Rhai
-# interpreter. Unoptimised, one start took 37 s on a hosted runner with 69 packages, and the
-# contract proof alone starts the CLI 430 times (run 51007683891 hit its 150-minute limit). The
-# overflow checks and debug assertions of a dev build stay on.
+# Loading a package runs its examples through the Rhai interpreter. Unoptimised, loading all of them
+# took 37 s on a hosted runner with 69 packages (run 51007683891), when every start of the CLI did
+# so; what asks for every descriptor (the export, `tools/list`) still does. The overflow checks and
+# debug assertions of a dev build stay on.
 [profile.dev]
 opt-level = 1
 

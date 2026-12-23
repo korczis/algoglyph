@@ -3,6 +3,7 @@
 // nothing in the interface is written by hand (ADR 0004).
 import type { Claim } from './claims';
 import type { DataDecl } from './data';
+import type { Inputs } from './inputs';
 import model from 'virtual:catalogue';
 
 export type Status = 'live' | 'planned';
@@ -26,7 +27,10 @@ export interface Entry {
   sources: Cite[];
   tags: string[];
   complexity: string;
+  /** What a reader sees an input change; the inputs themselves are `inputs`. */
   interaction: string;
+  /** What the plate takes, derived by running it (catalogue/inputs.json, #69); null for a planned one. */
+  inputs: Inputs | null;
   motivation: string;
   /** The runtime capability the plate computes with (crates/algoglyph-runtime), or null. */
   capability: string | null;

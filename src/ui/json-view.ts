@@ -48,6 +48,8 @@ export interface JsonViewOptions {
   onChange?(text: string): void;
   /** Ctrl/Cmd-Enter in the editor. */
   onRun?(): void;
+  /** More of the editor for an input (completion and marks: src/ui/schema-editor.ts). */
+  extensions?: Extension[];
   /** Offer Maximize (the dialog's own view does not). */
   maximize?: boolean;
   /** The editor's and the tree's height cap (CSS length). */
@@ -122,6 +124,7 @@ export class JsonView {
         if (u.docChanged) { if (!this.writing) this.reparse(true); if (this.ready) o.onChange?.(u.state.doc.toString()); }
         if (u.selectionSet || u.docChanged) this.cursorPath();
       }),
+      ...(o.extensions ?? []),
     ];
     // a read-only view keeps its caret, so the reader moves through it and sees each value's path
     if (!o.editable) exts.push(EditorState.readOnly.of(true));

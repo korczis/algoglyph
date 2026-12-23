@@ -78,6 +78,7 @@ export function judge(obs, want) {
   const mute = (obs.captions ?? []).filter((c) => c.shown !== c.step || !tells(c.text, want.stepWord, c.step) || /undefined|NaN/.test(c.text));
   need(obs.captions?.length > 0 && mute.length === 0, `${mute.length} of ${obs.captions?.length ?? 0} steps are not told by their caption (step ${mute[0]?.step} shows ${mute[0]?.shown}: ${mute[0]?.text})`);
   need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes(`step=${at}`), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
+  need(obs.draft?.keptOnLeave === true, 'an edit made just before the page was left is not in the draft');
   need(obs.draft?.discarded === true, 'discarding the draft did not clear it');
   need(obs.draft?.leftTheBrowser === false, 'a request left the browser while a draft was kept');
   const cs = obs.cases;
@@ -192,6 +193,8 @@ async function walk(p, ctx, id) {
   obs.draft = { saved: await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('algoglyph:draft:'))) };
   await p.reload({ waitUntil: 'load' });
   await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  // past the delay of a save: the note that a draft was restored stays until the next edit
+  await p.waitForTimeout(800);
   obs.draft.restored = await p.locator('[data-contract-draft]').getAttribute('data-contract-draft');
   // the editor shows only the lines in view, so the edit is proved by the stored draft and by running the restored script
   obs.draft.sourceEdited = await p.evaluate((m) => Object.entries(localStorage).some(([k, v]) => k.startsWith('algoglyph:draft:') && v.includes(m)), marker.split('\n')[0].trim());
@@ -226,6 +229,18 @@ async function walk(p, ctx, id) {
   obs.captions = await everyCaption(p);
   await ctx.axe(p, `${where} step`);
   await ctx.overflow(p, `${where} step`);
+
+  // an edit, and the page left at once: the edit is in the draft
+  const here = await p.evaluate(() => {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('algoglyph:draft:')) localStorage.removeItem(k);
+    return location.hash;
+  });
+  await replaceSource(p, linear);
+  await p.evaluate(() => { location.hash = '#/'; });
+  await p.waitForFunction(() => !document.querySelector('[data-ide-contract]'), null, { timeout: 30000 });
+  obs.draft.keptOnLeave = await p.evaluate((m) => Object.entries(localStorage).some(([k, v]) => k.startsWith('algoglyph:draft:') && v.includes(m)), marker.split('\n')[0].trim());
+  await p.evaluate((h) => { location.hash = h; }, here);
+  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
 
   // discard the draft
   await replaceSource(p, linear);

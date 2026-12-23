@@ -154,7 +154,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   const wireHost = h('div', { class: 'min-w-0', 'data-lab-wire': '' });
   const chartEl = h('div', { class: 'w-full h-72 min-w-0', 'data-lab-chart': '', role: 'img', 'aria-label': 'Evidence chart' });
   const chartTitle = h('h3', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' });
-  const api = h('p', { class: MUTED, 'data-lab-api': '' });
+  const api = h('p', { class: `${MUTED} break-words`, 'data-lab-api': '' });
   const links = h('ul', { class: 'flex flex-wrap gap-x-4 gap-y-2 text-sm', 'data-lab-links': '' });
 
   // ---- the property test: seeds 1..N in this browser, one SHA-256 against the committed evidence ----

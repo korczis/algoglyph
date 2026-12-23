@@ -1,8 +1,11 @@
 // The livebook's edges: gist references and reads (pinned revision, digest, size, raw files) and
-// the worker client (answers by id, cancel, a trap ending the worker, a worker error).
+// the worker client (answers by id, cancel, a trap ending the worker, a worker error, what it says of its
+// start), and the manifest read before the lab has started.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { digestText, fetchGist, gistRoute, MAX_BYTES, parseGistRef } from '../src/livebook/gist';
-import { workerClient } from '../src/livebook/client';
+import { workerClient, type LabState } from '../src/livebook/client';
+import { buildManifest, staticManifest } from '../src/livebook/manifest';
 
 const ID = 'aa11bb22cc33dd44ee55ff6677889900';
 const REV = '0123456789abcdef0123456789abcdef01234567';
@@ -105,5 +108,69 @@ describe('the worker client', () => {
     FakeWorker.made[0].onerror?.({ preventDefault: () => { prevented = true; } });
     expect(await p).toMatchObject({ ok: false, error: { reason: 'lab_failed' } });
     expect(prevented).toBe(true);
+  });
+
+  /** A client, every state it said, and its newest worker. */
+  const watched = () => {
+    vi.stubGlobal('Worker', FakeWorker);
+    const said: [LabState, string][] = [];
+    const c = workerClient((state, why) => said.push([state, why]));
+    return { c, said, worker: () => FakeWorker.made[FakeWorker.made.length - 1] };
+  };
+
+  it('says it is starting, then ready with the first answer, and starts one worker for both', async () => {
+    const { c, said, worker } = watched();
+    const up = c.ready();
+    expect(c.ready()).toBe(up);
+    void c.ask({ op: 'manifest' });
+    expect(FakeWorker.made.length).toBe(1);
+    expect(worker().posted.length).toBe(2);
+    expect(said).toEqual([['starting', '']]);
+    worker().answer({ id: worker().posted[0].id, envelope: { ok: true, result: [] } });
+    worker().answer({ id: worker().posted[1].id, envelope: { ok: true, result: {} } });
+    expect(await up).toEqual({ ok: true, result: [] });
+    expect(said).toEqual([['starting', ''], ['ready', '']]);
+    // a lab that has answered did start, whatever ends it later
+    c.cancel();
+    expect(said.length).toBe(2);
+  });
+
+  it('says why a start failed or was cancelled, and the next ready() starts a fresh worker', async () => {
+    const { c, said, worker } = watched();
+    const first = c.ready();
+    worker().answer({ id: worker().posted[0].id, failed: 'bad module', trap: true });
+    expect(await first).toMatchObject({ ok: false, error: { reason: 'lab_failed' } });
+    const second = c.ready();
+    worker().onerror?.({ preventDefault: () => undefined });
+    expect(await second).toMatchObject({ ok: false, error: { reason: 'lab_failed' } });
+    const third = c.ready();
+    c.cancel();
+    expect(await third).toMatchObject({ ok: false, error: { code: 'cancelled' } });
+    // with no worker there is no start to end
+    c.cancel();
+    expect(FakeWorker.made.length).toBe(3);
+    expect(said).toEqual([['starting', ''], ['failed', 'bad module'], ['starting', ''], ['failed', 'its worker did not load'], ['starting', ''], ['stopped', '']]);
+  });
+});
+
+describe('the manifest read before the lab has started', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const text = readFileSync('public/capabilities.json', 'utf8');
+  const serve = (body: string, status = 200) => vi.stubGlobal('fetch', async () => new Response(body, { status }));
+
+  it('is the served file when that is this build\'s, byte for byte', async () => {
+    serve(text);
+    expect(await buildManifest()).toEqual(JSON.parse(text));
+    expect(await staticManifest()).toEqual(JSON.parse(text));
+  });
+
+  it('is left to the lab when another build\'s is served, or none', async () => {
+    serve(`${text} `);
+    expect(await buildManifest()).toBeNull();
+    serve('gone', 404);
+    expect(await buildManifest()).toBeNull();
+    await expect(staticManifest()).rejects.toThrow('capabilities.json: 404');
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    expect(await buildManifest()).toBeNull();
   });
 });

@@ -7,13 +7,17 @@
 //   - #/mcp (its own context, the service worker answering): the arguments are an editable view
 //     (Compact is one line, Pretty breaks it, JSON that does not parse is named and the mode kept),
 //     an example and Call fill the request and response views, the path of a value inside
-//     result.content[0].text is shown through ⟨JSON⟩, the prompt's output is a view too;
+//     result.content[0].text is shown through ⟨JSON⟩, the prompt's output is a view too; then the
+//     arguments by the tool's own input schema (scripts/lib/audit-schema-editor.mjs, #55);
 //   - axe and no horizontal overflow wherever a view is open.
 // The dark desktop pass also walks the tree by keyboard (arrows, Home, End, Enter revealing the
 // node in Pretty with its path and its value selected), search, depth, fold and unfold, Copy path
 // and Copy JSON, Maximize with Escape (focus returned), the tree's pages past 100 children, and the
 // views of the workflow inspector, a livebook's input cell, value and Smart Cell JSON parameter,
 // and the IDE's JSON file (JSON view and Source) and Run input (Escape closing only the dialog).
+import { join } from 'node:path';
+import { auditArguments, plant } from './audit-schema-editor.mjs';
+
 const enc = encodeURIComponent;
 const KEY = 'algoglyph-json-mode';
 const fixture = JSON.parse((await import('node:fs')).readFileSync('crates/algoglyph-kernels/fixtures/pathfinding/reference.json', 'utf8'));
@@ -22,7 +26,7 @@ const mode = (p, sel) => p.getAttribute(sel, 'data-json-mode');
 const path = (p, sel) => p.locator(`${sel} [data-json-path]`).first().textContent();
 const lines = (p, sel) => p.locator(`${sel} .cm-line`).count();
 
-export async function auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width, sample }) {
+export async function auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width, sample, shots }) {
   const whole = theme === 'dark' && width >= 1024;
   const where = `${label} json`;
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
@@ -38,7 +42,7 @@ export async function auditJson({ browser, context, base, label, page, fail, axe
     fail(where, `stopped: ${e.message.split('\n')[0]}`);
   }
   await p.close();
-  await mcp({ browser, base, page, where: `${where} mcp`, fail, axe, overflow, theme, width });
+  await mcp({ browser, base, page, where: `${where} mcp`, fail, axe, overflow, theme, width, whole, shots });
   log(`json ${label}: landing, #/mcp${whole ? ', tree keys, workflow, livebook and IDE' : ''}`);
 }
 
@@ -271,8 +275,8 @@ async function ide(p, { base, where, fail, sample }) {
   await p.waitForFunction(() => !document.querySelector('[data-ide]'), null, { timeout: 10000 }).catch(() => fail(where, 'the second Escape did not leave the IDE'));
 }
 
-async function mcp({ browser, base, page, where, fail, axe, overflow, theme, width }) {
-  const c = await browser.newContext({ viewport: { width, height: width < 1024 ? 844 : 900 }, colorScheme: theme, serviceWorkers: 'allow' });
+async function mcp({ browser, base, page, where, fail, axe, overflow, theme, width, whole, shots }) {
+  const c = await browser.newContext({ viewport: { width, height: width < 1024 ? 844 : 900 }, colorScheme: theme, serviceWorkers: 'allow', hasTouch: width < 1024 });
   await c.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
   const tool = 'algoglyph_euclid-gcd';
   try {
@@ -346,6 +350,12 @@ async function mcp({ browser, base, page, where, fail, axe, overflow, theme, wid
     if (!(await p.locator(`${shell}[data-max]`).count())) fail(where, 'Escape on the maximized response also restored the shell');
     await p.keyboard.press('Escape');
     if (await p.locator(`${shell}[data-max]`).count()) fail(where, 'the second Escape did not restore the shell');
+    // the arguments completed and checked by the chosen tool's own input schema (#55)
+    await auditArguments({
+      p, base, where: `${where} arguments`, fail, axe, overflow, touch: width < 1024, whole,
+      plantedPage: async () => { const q = await page(c, `${where} control`); await plant(q); return q; },
+      shot: shots ? (q, name) => q.screenshot({ path: join(shots, `${name}-${theme}-${width}.png`) }) : null,
+    });
     await p.goto(`${base}#/`, { waitUntil: 'load' });
   } catch (e) {
     fail(where, `stopped: ${e.message.split('\n')[0]}`);

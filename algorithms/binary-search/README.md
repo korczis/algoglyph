@@ -12,6 +12,7 @@ tags:
   - sorted array
   - divide and conquer
 complexity: 'at most ⌊lg n⌋ + 1 probes'
+interaction: 'The Keys slider sets the length of the array, and with it the most probes a search may take. The Share of searches for a present key slider sets how often the key is there to be found: at 0 every search runs until its interval is empty.'
 related:
   - interpolation-search
   - sequential-search
