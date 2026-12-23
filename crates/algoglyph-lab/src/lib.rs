@@ -17,9 +17,11 @@
 //!   { "op": "describe", "name", "source" }            a package read, not installed: { descriptor, cell }
 //!   { "op": "install", "name", "source" }             the same, then registered as user.<name>
 //!   { "op": "views", "value" }                        the views a value's shape asks for
-//!   { "op": "mcp", "line" }                           { reply }: the line `algoglyph capabilities
+//!   { "op": "mcp", "line", "legacy" }                 { reply }: the line `algoglyph capabilities
 //!                                                     mcp` writes for this one (null for none),
-//!                                                     from the same code (algoglyph_runtime::mcp)
+//!                                                     from the same code (algoglyph_runtime::mcp).
+//!                                                     `legacy` is the era of one HTTP request;
+//!                                                     without it the lab is one stdio session
 //! ```
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
@@ -44,7 +46,7 @@ enum Request {
     Describe { name: String, source: String },
     Install { name: String, source: String },
     Views { value: Value },
-    Mcp { line: String },
+    Mcp { line: String, #[serde(default)] legacy: Option<bool> },
 }
 
 fn yes() -> bool {
@@ -58,11 +60,12 @@ fn error(code: &str, reason: &str, message: impl Into<String>) -> InvokeError {
 /// One lab: a registry that grows by what is installed into it.
 pub struct Lab {
     reg: Registry,
+    mcp: mcp::Session,
 }
 
 impl Default for Lab {
     fn default() -> Self {
-        Lab { reg: Registry::builtin() }
+        Lab { reg: Registry::builtin(), mcp: mcp::Session::default() }
     }
 }
 
@@ -137,7 +140,13 @@ impl Lab {
                 Ok(json!({ "descriptor": d, "cell": cell::card(c) }))
             }
             Request::Views { value } => Ok(Value::Array(cell::views(&value))),
-            Request::Mcp { line } => Ok(json!({ "reply": mcp::reply(&self.reg, &line) })),
+            Request::Mcp { line, legacy } => {
+                // stdio remembers its handshake; an HTTP request names its own era
+                let mut own = legacy.map(mcp::Session::request);
+                let session = own.as_mut().unwrap_or(&mut self.mcp);
+                let reply = mcp::reply(&self.reg, &line, session);
+                Ok(json!({ "reply": reply }))
+            }
         }
     }
 
@@ -254,6 +263,7 @@ mod tests {
     #[test]
     fn an_mcp_line_gets_the_native_servers_reply_byte_for_byte() {
         let reg = Registry::builtin();
+        let mut session = mcp::Session::default();
         let reference = algoglyph_runtime::pathfinding::REFERENCE;
         let lines = [
             r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}"#.to_string(),
@@ -267,7 +277,16 @@ mod tests {
         for line in &lines {
             let got = ask(&mut lab, json!({ "op": "mcp", "line": line }));
             assert_eq!(got["ok"], true, "{line}");
-            assert_eq!(got["result"]["reply"].as_str().map(str::to_owned), mcp::reply(&reg, line), "{line}");
+            let expected = mcp::reply(&reg, line, &mut session);
+            assert_eq!(got["result"]["reply"].as_str().map(str::to_owned), expected, "{line}");
+        }
+        // one HTTP request names its era, whatever this lab was asked before
+        let mut fresh = Lab::default();
+        for (lab, legacy) in [(&mut fresh, true), (&mut lab, false)] {
+            let got = ask(lab, json!({ "op": "mcp", "line": lines[2], "legacy": legacy }));
+            let expected = mcp::reply(&reg, &lines[2], &mut mcp::Session::request(legacy));
+            assert_eq!(got["result"]["reply"].as_str().map(str::to_owned), expected);
+            assert_eq!(expected.unwrap().contains("\"tools\""), legacy);
         }
     }
 

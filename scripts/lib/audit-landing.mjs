@@ -67,6 +67,15 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
       if (!m || +m[1] > +m[2]) fail(where, `a sidebar count chip says "${c}", not live / catalogued`);
     }
 
+    // the callable figure: the served-tools facet's members of the live entries, leading to their page
+    const callable = model.facets.find((f) => f.from === 'served-tools');
+    const live = model.entries.filter((e) => e.status === 'live').length;
+    const fact = p.locator('[data-fact="callable"]');
+    const shown = (await fact.innerText()).replace(/\s+/g, ' ');
+    if (!shown.includes(`${callable.entries.length} `) || !shown.includes(`of ${live} live`)) fail(where, `the callable card says "${shown}", not ${callable.entries.length} of ${live}`);
+    const to = await fact.locator('a').getAttribute('href');
+    if (to !== `#/${callable.id}`) fail(where, `the callable card opens ${to}, not #/${callable.id}`);
+
     // the wing gallery: every wing at once, nothing moving unprompted, keys, pointer, full view
     // (scripts/lib/audit-wing-gallery.mjs)
     const n = await auditWingGallery({ p, model, where: `${where} wing gallery`, fail, axe, overflow, base });

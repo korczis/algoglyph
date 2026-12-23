@@ -4,6 +4,7 @@
 // algoglyph-kernels/fixtures), the published manifest (public/capabilities.json) and, where it is
 // built (CI builds it before this suite), the native `algoglyph capabilities mcp` itself, compared
 // line for line, byte for byte.
+import { request } from '../scripts/lib/mcp.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -84,11 +85,18 @@ describe('capability host', () => {
     const host = new CapabilityHost(fresh());
     expect(host.reply('   ')).toBeNull();
     expect(host.reply('{"jsonrpc":"2.0","method":"notifications/initialized"}')).toBeNull();
-    expect(host.reply('{"jsonrpc":"2.0","id":9,"method":"ping"}')).toBe('{"id":9,"jsonrpc":"2.0","result":{}}');
+    const ping = '{"jsonrpc":"2.0","id":9,"method":"ping"}';
+    expect(host.reply(ping)).toBe('{"id":9,"jsonrpc":"2.0","result":{}}');
+    const list = '{"jsonrpc":"2.0","id":9,"method":"tools/list"}';
+    expect(JSON.parse(host.reply(list)!).error.code).toBe(-32602);
+    expect(JSON.parse(host.reply(list, true)!).result.tools.length).toBeGreaterThan(0);
+    expect(host.discover().protocolVersion).toBe('2026-07-28');
     const bad = JSON.parse(host.reply('{nope') as string);
     expect([bad.id, bad.error.code]).toEqual([null, -32700]);
     const init = host.initialize();
     expect(init.protocolVersion).toBe('2025-06-18');
+    expect(host.reply(list)).toBe(host.reply(list, true));
+    expect(JSON.parse(host.reply(list, false)!).error.code).toBe(-32602);
     expect(init.serverInfo.name).toBe('algoglyph');
   });
 
@@ -119,7 +127,9 @@ describe('capability host', () => {
       '{nope',
       '',
       ...manifest.capabilities.map((c: { id: string; examples: { input: unknown }[] }, i: number) =>
-        JSON.stringify({ jsonrpc: '2.0', id: 100 + i, method: 'tools/call', params: { name: c.id.replaceAll('.', '_'), arguments: c.examples[0]?.input ?? {} } })),
+        JSON.stringify(request(100 + i, 'tools/call', {
+          name: c.id.replaceAll('.', '_'), arguments: c.examples[0]?.input ?? {},
+        }))),
     ];
     const run = spawnSync(NATIVE, ['capabilities', 'mcp'], { input: lines.map((l) => `${l}\n`).join(''), maxBuffer: 1 << 28 });
     expect(run.status).toBe(0);

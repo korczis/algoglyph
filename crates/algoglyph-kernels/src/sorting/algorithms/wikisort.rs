@@ -1,6 +1,7 @@
 //! WikiSort (McFadden, github.com/BonzaiThePenguin/WikiSort, public domain; an implementation
 //! of Kim & Kutzner 2008, "Ratio Based Stable In-Place Merging"). A bottom-up merge sort with
-//! a fixed cache of 512 items (O(1) memory): groups of 16 are insertion-sorted, then every
+//! a fixed cache of 512 items (O(1) memory; option `k` sets another size): groups of 16 are
+//! insertion-sorted, then every
 //! level merges pairs of runs A and B. A pair already in order is skipped, a reversed pair is
 //! rotated; when A fits the cache, A is copied there (aux `cache`) and merged forward; larger
 //! runs use block merging: A is cut into blocks of √n tagged by distinct values, the blocks
@@ -22,9 +23,14 @@ pub const META: Meta = Meta {
     kind: Kind::Comparison,
 };
 
+/// The default of option `k`, the cache in items.
 const CACHE_SIZE: usize = 512;
 
-pub fn sort(t: &mut Tracer, v: &mut Vec<Item>, _opt: &Options) -> Outcome {
-    super::block_merge_sort::block_sort(t, v, CACHE_SIZE);
+pub fn sort(t: &mut Tracer, v: &mut Vec<Item>, opt: &Options) -> Outcome {
+    let cache = match opt.k {
+        0 => CACHE_SIZE,
+        k => k as usize,
+    };
+    super::block_merge_sort::block_sort(t, v, cache);
     Outcome::Sorted
 }

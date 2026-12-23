@@ -8,13 +8,17 @@
 //   node scripts/capability-matrix.mjs --check   fail when a written file is stale, when a column has
 //                                              more gaps than its ceiling in config/capability-coverage.yaml,
 //                                              or when an algorithm folder's or a lab's MCP reason is missing or stale
+//   node scripts/capability-matrix.mjs --callable [--base <rev>]   fail when fewer live entries are
+//                                              callable as an MCP tool than at <rev> (default: the
+//                                              merge base with origin/main); exit 2 without a base
 //   node scripts/capability-matrix.mjs --negative-control   prove each of those refusals on planted data
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { folderTools, judgeFolders, overCeilings, parseReasons } from './lib/algorithm-tools.mjs';
+import { entryTools, folderTools, judgeFolders, overCeilings, parseReasons, toolName } from './lib/algorithm-tools.mjs';
+import { callableAt, callableOf, callableRefusal, defaultBase } from './lib/callable.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { judgeLabs, labTools, typescriptOnly } from './lib/lab-tools.mjs';
 import { silent } from './lib/inputs.mjs';
@@ -196,7 +200,7 @@ export function build({ derived = true } = {}) {
   const gaps = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => r.cells[c].ok === false).map((r) => r.id)]));
   const applicable = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => r.cells[c].ok !== null).length]));
   return { rows, gaps, applicable, folders, labs, plates: { live: model.entries.filter((e) => e.status === 'live').length,
-    withCapability: model.entries.filter((e) => e.status === 'live' && e.capability).length, silent: silent(model.entries) } };
+    callable: callableOf(model).ids, silent: silent(model.entries) } };
 }
 
 /** The row kinds in the order the sources list them, each with its heading. */
@@ -239,7 +243,7 @@ because it depends on load; the browser gate measures it live.
 
 ![coverage matrix](capability-coverage.svg)
 
-Rows: ${rows.length} (${kindsOf(rows).map((k) => `of kind ${k}: ${rows.filter((r) => r.kind === k).length}`).join('; ')}). Live plates: ${plates.live}, with a capability: ${plates.withCapability}.
+Rows: ${rows.length} (${kindsOf(rows).map((k) => `of kind ${k}: ${rows.filter((r) => r.kind === k).length}`).join('; ')}). Live plates: ${plates.live}, callable as an MCP tool of their own: ${plates.callable.length} (the facet \`served-tools\`, \`#/try-mcp\`).
 
 Of the live plates above, ${plates.live - plates.silent.length} say in their entry what their inputs change (\`interaction\`); what each one takes is derived for all of them (\`catalogue/inputs.json\`). Without a sentence: ${plates.silent.length}, ceiling ${cfg.plates.interaction.max}.
 
@@ -301,6 +305,17 @@ function negativeControl(m) {
   const quiet = m.plates.silent;
   expect(silentRefusal([...quiet, 'planted-plate'], quiet.length) !== null && silentRefusal(quiet, quiet.length) === null,
     'one more live plate without a sentence refused', 'a live plate without a sentence was not refused');
+  // the callable figure: a tool gone from the registry lowers it and is refused by name; no fall passes
+  {
+    const { callable } = m.plates;
+    const caps = JSON.parse(read(join(ROOT, 'public/capabilities.json'))).capabilities;
+    const held = entryTools(callable, caps);
+    const lost = callable.find((id) => held.get(id).length === 1);
+    const fewer = [...entryTools(callable, caps.filter((c) => toolName(c.id) !== held.get(lost)[0])).keys()];
+    expect(callableRefusal(fewer, callable)?.includes(lost), 'a live entry that lost its tool refused', 'a live entry that lost its tool was not refused');
+    expect(callableRefusal(callable, callable) === null && callableRefusal(callable, fewer) === null,
+      'the same and a higher callable figure pass', 'a callable figure that did not fall was refused');
+  }
   // the derived facet (from: served-tools) is what holds the landing cells of the tools' entries
   const bare = build({ derived: false });
   expect(bare.gaps.landing.length > cfg.ceilings.landing.max,
@@ -362,7 +377,28 @@ function negativeControl(m) {
   return wrong;
 }
 
+/** The callable gate: today's tree against the commit it starts from. Exit 0, 1 a fall, 2 no readable base. */
+function callableGate() {
+  const at = process.argv.indexOf('--base');
+  try {
+    const { errors, model } = loadCatalogue(ROOT);
+    if (errors.length) throw new Error(`the catalogue has ${errors.length} error(s)`);
+    const rev = at > 0 ? process.argv[at + 1] : defaultBase(ROOT);
+    if (!rev) throw new Error('--base needs a revision');
+    const { ids, live } = callableOf(model);
+    const base = callableAt(ROOT, rev);
+    console.log(`callable: ${ids.length} of ${live} live entries as an MCP tool of their own; ${base.length} at the base ${rev.slice(0, 12)}`);
+    const refusal = callableRefusal(ids, base);
+    if (refusal) console.error(`FAIL callable: ${refusal}`);
+    return refusal ? 1 : 0;
+  } catch (e) {
+    console.error(`callable: ${e.message}`);
+    return 2;
+  }
+}
+
 function main() {
+  if (process.argv.includes('--callable')) process.exit(callableGate());
   const m = build();
   const outs = {
     'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), not_applicable: cfg.not_applicable ?? [], rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])), applicable: m.applicable, ceilings: cfg.ceilings, plates: { live: m.plates.live, without_interaction: m.plates.silent.length, ceiling: cfg.plates.interaction.max } }, null, 1)}\n`,

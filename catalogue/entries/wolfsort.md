@@ -20,7 +20,7 @@ tags:
   - adaptive
   - buckets
 complexity: n best, n log n average and worst; extra space n
-interaction: 'The Keys slider switches the method: from 256 keys the plate spreads them over buckets in the row under the bars and sorts each bucket, below that it partitions them as fluxsort does.'
+interaction: 'Buckets from sets the smallest array that is spread over buckets, in the row under the bars, each of which is then sorted; a smaller array is partitioned as fluxsort does. The plate opens with 32, so its first run fills buckets; at 256, the full size, the Keys slider must reach 256 before it does.'
 related:
   - bucket-sort
   - fluxsort
@@ -34,7 +34,7 @@ pedagogy:
   objectives:
   - 'Run Already sorted at 512 keys: 32 buckets of 16 keys, each finished by a binary insertion of 38 comparisons, 1,216 in all, with n array writes and n auxiliary writes for the distribution.'
   - 'Compare Random permutation at 512 keys with fluxsort: 1,417 comparisons against 4,528, fewer than a third.'
-  - 'Below 256 keys, on any input not already in order, read fluxsort''s counts without its first scan: the same writes, and fewer comparisons by the scan''s.'
+  - 'With Buckets from at 256, below 256 keys, on any input not already in order, read fluxsort''s counts without its first scan: the same writes, and fewer comparisons by the scan''s.'
   misconceptions:
   - 'A bucket distribution needs comparisons to place the keys; wolfsort computes each key''s bucket from its offset between the minimum and the maximum, so on Already sorted at 512 keys every comparison is one of the buckets'' binary insertions.'
 algorithm:
@@ -43,7 +43,7 @@ algorithm:
     in_place: false
 bounds:
   model: 'comparisons (inside the buckets; the distribution compares nothing), array writes (the distributed keys written back, then fluxsort''s copies and shifts) and auxiliary writes (the bucket strips and fluxsort''s buffer, each cell that changes)'
-  average: 'below 256 keys fluxsort''s counts less the comparisons of its first scan; from 256 keys up to the plate''s 512, on a permutation of 1..n, ⌊n/16⌋ buckets of at most 24 keys each finished by a binary insertion sort, after n array writes and n auxiliary writes for the distribution'
+  average: 'with the full-size threshold of 256: below 256 keys fluxsort''s counts less the comparisons of its first scan; from 256 keys up to the plate''s 512, on a permutation of 1..n, ⌊n/16⌋ buckets of at most 24 keys each finished by a binary insertion sort, after n array writes and n auxiliary writes for the distribution'
 claims:
   - id: sorted-is-bucket-insertions
     statement: >-
@@ -58,6 +58,6 @@ Distribute the keys into buckets by value, about sixteen keys per bucket, and so
 
 The author's argument for the mix: an adaptive mergesort is fast on ordered data but cannot partition well, a bucket sort partitions fast but ignores order. A first scan finds the smallest and the largest key, and each key's bucket is computed from its offset between them, so the distribution needs no comparisons, which is why the author files it among the radix sorts, although the Fluxsort that finishes the buckets compares keys.
 
-Bucket sorts degrade when keys pile into a few buckets. In the author's repository keys that overflow their bucket are copied back into the input, in the manner of dropsort, sorted with Fluxsort and merged in at the end, so a crowded bucket costs comparisons rather than quadratic time. The kernel has no overflow path: from 256 keys on it takes n/16 buckets, at most 256, and a crowded bucket is simply a larger Fluxsort. Start with Random permutation at n = 256, where a permutation of 1..n puts 16 keys into every bucket and a binary insertion finishes each, then try Few distinct keys, which crowds them into four.
+Bucket sorts degrade when keys pile into a few buckets. In the author's repository keys that overflow their bucket are copied back into the input, in the manner of dropsort, sorted with Fluxsort and merged in at the end, so a crowded bucket costs comparisons rather than quadratic time. The kernel has no overflow path: from 256 keys on (from 32 as the plate opens, so that a small array shows them) it takes n/16 buckets, at most 256, and a crowded bucket is simply a larger Fluxsort. Start with Random permutation at n = 256, where a permutation of 1..n puts 16 keys into every bucket and a binary insertion finishes each, then try Few distinct keys, which crowds them into four.
 
 It is a proof of concept that sorts non-negative integers only, and the bounds come from the author's repository, not from a peer-reviewed analysis.

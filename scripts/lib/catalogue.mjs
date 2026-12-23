@@ -182,7 +182,7 @@ export function readSidecars(root, errors = []) {
       }
       records.push({ id: r.id, kernel: r.kernel, engine: r.engine, existing: r.existing === true,
         inPlace: typeof r.in_place === 'boolean' ? r.in_place : undefined,
-        maxN: r.max_n, maxNOf: r.max_n_of, options: r.options,
+        maxN: r.max_n, maxNOf: r.max_n_of, options: r.options, auxScale: r.aux_scale,
         meta: kernels.get(r.kernel), manifest, sidecar: file, adapter });
     }
   }
@@ -190,15 +190,18 @@ export function readSidecars(root, errors = []) {
 }
 
 /** The keys of one sidecar option, all of them; any other key is refused. */
-export const OPTION_KEYS = ['name', 'label', 'min', 'max', 'step', 'default', 'unit'];
+export const OPTION_KEYS = ['name', 'label', 'min', 'max', 'step', 'default', 'own', 'unit'];
 /** An option's values are the u32 words the kernel reads (abi.rs ag_sort_options). */
 const U32_MAX = 2 ** 32 - 1;
 
 /**
  * A record's `options`, validated: the constants of its kernel a plate may tune, each a slider
- * `{ name, label, min, max, step, default, unit? }`. Every name is one the kernel's manifest
+ * `{ name, label, min, max, step, default, own?, unit? }`. Every name is one the kernel's manifest
  * says it reads (derived from its source by build.rs), every number a whole u32, the default on
- * the slider's grid. Returns the options to ship (none when any is wrong) and pushes the errors.
+ * the slider's grid. `own` is the kernel's own value where the plate opens at another, so that the
+ * method shows at a size a plate can play: also on the grid, never the default, and named by the
+ * label, so the plate always says its constant is not the full-size one. Returns the options to
+ * ship (none when any is wrong) and pushes the errors.
  */
 export function sidecarOptions(raw, reads, what, errors) {
   if (raw === undefined) return [];
@@ -237,9 +240,17 @@ export function sidecarOptions(raw, reads, what, errors) {
       errors.push(`${at}: default ${o.default} lies outside ${o.min}..${o.max}`);
     } else if ((o.default - o.min) % o.step) {
       errors.push(`${at}: default ${o.default} is off the slider's grid (${o.min} + a multiple of ${o.step})`);
+    } else if (o.own !== undefined) {
+      if (!Number.isInteger(o.own) || o.own < o.min || o.own > o.max || (o.own - o.min) % o.step) {
+        errors.push(`${at}: own ${o.own} is not a value of the slider ${o.min}..${o.max} by ${o.step}`);
+      } else if (o.own === o.default) {
+        errors.push(`${at}: own ${o.own} is the default; name it only when the plate opens at another value`);
+      } else if (!new RegExp(`(^|\\D)${o.own}(\\D|$)`).test(String(o.label))) {
+        errors.push(`${at}: opens at ${o.default}, but its label does not say the kernel's own value ${o.own}`);
+      }
     }
     out.push({ name: o.name, label: o.label, min: o.min, max: o.max, step: o.step, default: o.default,
-      ...(o.unit !== undefined ? { unit: o.unit } : {}) });
+      ...(o.own !== undefined ? { own: o.own } : {}), ...(o.unit !== undefined ? { unit: o.unit } : {}) });
   }
   return errors.length > before ? [] : out;
 }
@@ -664,6 +675,10 @@ export function loadCatalogue(root, { code = true } = {}) {
         errors.push(`${what}: options on a record whose kernel does not play its entry `
           + `(${r.existing ? "existing: its entry's own code plays" : `engine ${r.engine} has no adapter`})`);
       }
+      // aux_scale: own, when the auxiliary row holds no keys (bits, positions), so it has its own scale
+      if (r.auxScale !== undefined && (r.auxScale !== 'own' || !plays)) {
+        errors.push(`${what}: aux_scale is only ever own, on a record whose kernel plays its entry`);
+      }
       r.opts = plays ? sidecarOptions(r.options, r.meta.options ?? [], what, errors) : [];
       if (r.inPlace !== undefined && r.inPlace !== r.meta.in_place) {
         errors.push(`${what}: in_place ${r.inPlace}, but the kernel declares in_place ${r.meta.in_place}`);
@@ -704,6 +719,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       } else if (!prev) {
         backed.set(e.id, { sidecar: r.sidecar, adapter: r.adapter, kernel: r.kernel,
           ...(Number.isInteger(r.maxN) ? { maxN: r.maxN } : {}),
+          ...(r.auxScale === 'own' ? { auxOwnScale: true } : {}),
           ...(r.opts.length ? { options: r.opts } : {}) });
       }
     }
