@@ -121,7 +121,7 @@ describe('the gate on this repository', () => {
     const gone = run({}, '--base', 'no-such-rev');
     expect(gone.code).toBe(2);
     expect(gone.err).toContain('cannot be read');
-  }, 60_000);
+  });
 
   it('states the figure and what it means in the README region', () => {
     const readme = readFileSync('README.md', 'utf8');
