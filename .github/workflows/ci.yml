@@ -14,6 +14,11 @@ on:
   # skips on it (`if` at the top of each), so it needs no runner, which a cleanup job would.
   pull_request:
     types: [opened, synchronize, reopened, closed]
+  # The merge queue (ADR 0035): main's ruleset merges a pull request only after these checks pass
+  # on the queue's merge of it with main and every pull request ahead of it, so packages land in
+  # waves without each rebasing on the last. Every job runs here as on a pull request.
+  merge_group:
+    types: [checks_requested]
   # manual "validate": gh workflow run ci.yml --ref <branch>  (scripts/deploy.sh validate)
   workflow_dispatch:
     inputs:
@@ -68,8 +73,8 @@ jobs:
           fetch-depth: 0
       - name: Lint commit subjects
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
           head="${PR_HEAD:-$GITHUB_SHA}"
@@ -174,6 +179,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+      # Rule project.trunk-derived (ADR 0035): a package pull request carries no output every
+      # package changes (config/trunk-derived.yaml), so two of them never conflict on one. Judged
+      # against the base side of the merge GitHub built (its first parent), not the event's
+      # base.sha, which can be older than the merge.
+      - name: A pull request carries no trunk-owned output (rule project.trunk-derived)
+        if: github.event_name == 'pull_request'
+        run: |
+          base="$(git cat-file -p HEAD | awk '/^parent /{print $2; exit}')"
+          git fetch --no-tags --depth=1 origin "$base"
+          node scripts/trunk-derived.mjs --carried --base "$base" --branch "$GITHUB_HEAD_REF"
+      # Every build derives the trunk-owned outputs before the gates that read them and before
+      # the site build, so each gate judges (and the site serves) the derivation of this tree; main's
+      # committed copies are refreshed by a derive pull request (.github/workflows/trunk-derive.yml).
+      - name: Trunk-owned outputs derived for this build (planted defects refused)
+        run: |
+          node scripts/trunk-derived.mjs --write
+          node scripts/trunk-derived.mjs --negative-control
       - name: Derived facts (no hand-typed counts, plate numbers or dangling links)
         run: node scripts/check-facts.mjs
       - name: UI doctrine (no autoplay, no CSS 3D, no dead link, one UI kit; planted defects refused)
@@ -452,7 +474,7 @@ jobs:
           merge-multiple: true
       - name: Every changed line of src/ ran in the browser gate
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           if [ -z "$BASE" ] || [ "$BASE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             BASE=$(git merge-base origin/main HEAD)

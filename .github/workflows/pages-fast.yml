@@ -39,6 +39,9 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Build the wasm modules
         run: scripts/wasm.sh --build
+      # the site serves the coverage matrix of this commit, not main's last derive (ADR 0035)
+      - name: Derive the trunk-owned outputs
+        run: node scripts/trunk-derived.mjs --write
       - name: Build the site (stamps dist/revision.txt with the commit)
         run: npx vite build
       - name: The build carries this commit and the install channel

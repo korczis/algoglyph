@@ -36,6 +36,12 @@ at the commit that introduces it.
 - What the gate looks for, what counts as a record and every exemption (each with its reason)
   live in `config/derived-facts.yaml`, never in code.
 
+- The README's derived regions (and the figure `scripts/build-readme.mjs` writes with them) are
+  trunk-owned (rule `project.trunk-derived`, ADR 0035): every CI build regenerates them before
+  this gate, so it judges the facts of the derivation; a package pull request carries none of
+  them, and a derive pull request refreshes main's copies. The authored text around them stays
+  every pull request's to change.
+
 # Failure behaviour
 
 `node scripts/check-facts.mjs` exits 1 and names each finding with its check, file and line;

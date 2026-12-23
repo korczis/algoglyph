@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 150,
+     "n": 149,
      "d": 1,
      "evidence": [
       "README.md",
@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 15,
+     "n": 14,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -220,7 +220,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 38222,
+     "n": 35348,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -4407,12 +4407,12 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 7,
+     "n": 6,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
-      "test/pose.test.ts",
-      "crates/algoglyph-cli/tests/capabilities.rs"
+      "crates/algoglyph-cli/tests/capabilities.rs",
+      "crates/algoglyph-runtime/src/one_euro.rs"
      ]
     },
     "docs": {
@@ -4467,7 +4467,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 38222,
+     "n": 35348,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -6275,7 +6275,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 684,
+     "n": 683,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6809,7 +6809,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 234,
+     "n": 233,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6882,7 +6882,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 355,
+     "n": 353,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",

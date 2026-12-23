@@ -3318,7 +3318,7 @@ Moving poles and zeros on the z-plane and watching the frequency response follow
 <b><a href="https://korczis.github.io/algoglyph/#/p/one-euro-filter">1115 · The One Euro filter</a></b><br>
 A noisy pointer smoothed by a low-pass whose cutoff rises with its speed: steady while it rests, quick when it moves.<br>
 <sub>Filters · O(1) per sample: two first-order low-passes · filters, low-pass, smoothing, jitter, lag, live-input</sub>
-<br><sub>Takes: press, drag, pointer, keys, live camera, 8 controls<br>Input picks the recording, your own pointer or, once you press “Use your camera”, your wrist. Live, the picture follows the pointer (a mouse, a pen or a finger) and the filter runs on it every frame; click the picture or Tab to it, then Up and Down nudge min_cutoff and Left and Right nudge beta, and the whole trail is filtered again at the new values.</sub>
+<br><sub>Takes: press, drag, pointer, keys, 8 controls<br>Input picks the recording or your own pointer. Live, the picture follows the pointer (a mouse, a pen or a finger) and the filter runs on it every frame; click the picture or Tab to it, then Up and Down nudge min_cutoff and Left and Right nudge beta, and the whole trail is filtered again at the new values.</sub>
 </td>
 </tr>
 <tr>
@@ -5161,7 +5161,7 @@ A surface given by a formula for its distance, stepped along by that distance: e
 <b><a href="https://korczis.github.io/algoglyph/#/p/joint-angle">2075 · A joint angle from three noisy landmarks</a></b><br>
 The angle at an elbow measured, frame after frame, from three tracked landmarks that each carry a few pixels of noise: what the noise does to the angle, why a straight arm never reads straight, and why a body turned from the camera reads a different angle altogether.<br>
 <sub>Joints and landmarks · O(1) a frame, one atan2 of a cross and a dot product · human motion, pose estimation, joint angle, error propagation, foreshortening, landmarks, seeded</sub>
-<br><sub>Takes: press, drag, live camera, 8 controls<br>The sliders set the elbow's angle, the noise on every landmark, the two limb lengths as the picture shows them and how far the arm is turned from the camera; drag on the arm to bend it. Every change starts a new run of 600 frames. Or press “Use your camera” and bend your own elbow; the camera stays on until you stop it, leave the plate or hide the tab.</sub>
+<br><sub>Takes: press, drag, 7 controls<br>The sliders set the elbow's angle, the noise on every landmark, the two limb lengths as the picture shows them and how far the arm is turned from the camera; drag on the arm to bend it. Every change starts a new run of 600 frames.</sub>
 </td>
 <td width="50%" valign="top">
 <b><a href="https://korczis.github.io/algoglyph/#/p/forward-kinematics-of-a-limb">2078 · Forward kinematics of a limb</a></b><br>

@@ -7,12 +7,12 @@ if ! command -v majordomus >/dev/null 2>&1; then
 fi
 MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?
 # rules project.derived-facts and project.catalogue-integrity: no hand-typed count, plate number
-# or dangling link, and no stale derived file (README regions, plan), reaches a commit
-# (Pages run 43111588061 failed on a README a commit had left stale)
+# or dangling link, and no stale derived plan, reaches a commit. The README's derived regions are
+# trunk-owned (rule project.trunk-derived, ADR 0035): a package commit leaves them as main has them,
+# CI derives them in every build, and a derive pull request refreshes main's copy.
 if [ -f scripts/check-facts.mjs ] && [ -d node_modules/yaml ]; then
   node scripts/check-facts.mjs >/dev/null || { node scripts/check-facts.mjs; exit 1; }
   node scripts/catalogue.mjs --check >/dev/null || { node scripts/catalogue.mjs --check; exit 1; }
-  node scripts/build-readme.mjs --check >/dev/null || { node scripts/build-readme.mjs --check; exit 1; }
 fi
 # rule project.lean-proofs: a staged proof, lakefile or pin passes the pinned compiler's check,
 # the sorry/admit/axiom scan and the header check before it is committed (the build runs in verify)
