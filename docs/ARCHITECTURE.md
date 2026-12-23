@@ -181,6 +181,17 @@ A lab gives each kernel the same input and the same operation budget per frame, 
 when they finish, and measures each one's work for n = 16 … 512, one size per frame, fitting the
 growth exponent by least squares on a log–log scale.
 
+Some labs can also be called (ADR 0038), as `algoglyph.lab.sorting` (the Sorting lab: up to 512 keys,
+any of its entries) and `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
+cells, a start and a goal). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
+already compiles, or the entries' own Rhai packages, and answers one envelope: a run per entry with
+its status, work and measures, and the ranking by work. A run whose kernel counts otherwise than the
+plate's says so (`counts_as_plate`, `differs`). `scripts/labs.mjs` derives which kernel stands for
+which entry (`crates/algoglyph-runtime/data/labs.json`) from the catalogue and
+`config/callable-labs.yaml`. Every other lab has an entry that exists only in TypeScript, listed in
+`config/lab-mcp-reasons.txt` and checked by `scripts/capability-matrix.mjs`. A lab's page links its
+tool, or says it has none and why, in the bar the plates use (`labBar` in `src/ide/links.ts`).
+
 ### Charts beside the plate
 
 Every chart a plate or lab publishes sits where the reader puts it (`src/core/layout.ts`):
@@ -1128,14 +1139,26 @@ gist.ts     gist import pinned by revision and digest               drafts
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
 views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
-view.ts     the pages, a projection of the session
+view.ts     the pages, a projection of the session      manifest.ts the build's manifest, read before
+                                                                   the lab has started
 ```
 
 The lab is `crates/algoglyph-lab`: the whole registry (Rust capabilities and algorithm packages)
 and the Rhai engine compiled to one WebAssembly module with no imports, answering `manifest`,
 `invoke`, `eval`, `describe`, `install` and `views` through one JSON call. Its SHA-256, written by
-`scripts/wasm.sh`, is the environment every result records. The module is about 3.6 MB (0.9 MB
-gzipped) and loads only on `#/book` routes.
+`scripts/wasm.sh`, is the environment every result records. It loads only on the pages that compute
+with it.
+
+**A livebook opens before its lab has started** (issue #157). The page draws the document from the
+published `capabilities.json` and starts the lab beside it; only an evaluation waits. It takes that
+file only when its SHA-256 is the one this build was made with (`src/livebook/manifest.ts`), since
+the network may already serve a newer deploy's to a page the offline cache answered; otherwise it
+asks the lab. The badge beside the lab's digest says whether the lab is starting, ready, stopped or
+did not start, a cell with no result says the same, and a lab that did not start leaves the document
+readable and is started again by the next evaluation. A cell's time does not count the lab's start.
+The start itself is short because a package loads (compiles, and runs its examples) when it is first
+asked for (`script::Packaged`), not when the registry is built; what asks for every descriptor
+(`manifest`, MCP `tools/list`) still loads them all.
 
 Everything below the page runs without a DOM. A cell's fingerprint hashes its definition, its
 capability pin, the lab digest and the fingerprints of what it reads; a change makes exactly that
@@ -1167,7 +1190,8 @@ the breadth-first-search package, with two branches) and its runbook
 module in Node; the browser gate's `book` section (`--only book`) runs them in Chromium: evaluate,
 stale and re-evaluate, reload from IndexedDB, re-evaluate offline, the keyboard, the runbook's
 approval, a Smart Cell, a gist that is refused on a wrong digest and previewed until trusted, the
-lock notice, and the store's bound, its drafts and its refusals (`scripts/lib/audit-book.mjs`;
+lock notice, a lab module held back, broken and beside another build's manifest, and the store's
+bound, its drafts and its refusals (`scripts/lib/audit-book.mjs`;
 `test/livebook-store.test.ts` tests the same policy in Node).
 A cold reload works offline as well: see [Offline](#offline).
 

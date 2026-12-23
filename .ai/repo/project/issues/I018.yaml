@@ -19,3 +19,25 @@ validation:
 evidence_required:
   - "verified"
 created_at: "2026-12-18"
+started_at: 2026-12-22T23:56:19Z
+started_event: sha256:e8a42b18e2e9a524d85b72c09e4e024b7c62553485a318cc105a895d388b4a1f
+updated_at: 2026-12-23T00:04:52Z
+verified_at: 2026-12-22T23:58:18Z
+verified_event: sha256:14427f5ae8e374768752e39b343159e07989a7a67dd346e7226b6b4e1a604e8d
+completed_at: 2026-12-23T00:04:52Z
+completed_event: sha256:7584c05994419e2d2ab2a2765a72e112343088a79d0199644f411c45bcb35836
+evidence:
+  - covers: "verified"
+    type: ci
+    command: "CI / Validate and build on main"
+    result: "success on abfdcb33, 2026-12-22T23:49:55Z; the browser sections run in other jobs, see the next record"
+    artifact: "https://github.com/korczis/algoglyph/actions/runs/51179108975/job/158068621617"
+    commit: abfdcb33907987cf6b37d410394ee9163ffd84e8
+    recorded_at: 2026-12-23T00:01:19Z
+  - covers: "verified"
+    type: test
+    command: "node scripts/audit-ui.mjs --url https://korczis.github.io/algoglyph/ --only landing,book,journeys"
+    result: "production on abfdcb33, 2026-12-23: the journeys section reported no failure in dark and light at 390 and 1440 px; the run itself exited 1 on 30 livebook checks of a later change and 1 landing gallery check"
+    artifact: "https://korczis.github.io/algoglyph/revision.txt"
+    commit: abfdcb33907987cf6b37d410394ee9163ffd84e8
+    recorded_at: 2026-12-23T00:02:14Z

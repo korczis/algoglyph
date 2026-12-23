@@ -3,7 +3,8 @@
 // what each one is), sources/files/<path> (each repository file the manifest names, byte for
 // byte), sources/wasm/<module>.<prefix>.wat (each wasm module's exports, read from its bytes),
 // sources/names.json (the ADRs and rules a rendered document links) and the virtual module
-// `virtual:code-docs` (each plate's MCP tools and docs, for the plate page's code-and-docs bar).
+// `virtual:code-docs` (each plate's MCP tools and docs, and each comparison lab's tool or the reason
+// it has none, for the page's code-and-docs bar).
 // Nothing is listed here: the catalogue, the import graphs, capabilities.json, the wasm modules
 // and the tracked tree say it all. The dev server answers the same paths from the working tree.
 // scripts/check-code-docs.mjs holds the built files to the repository.
@@ -14,7 +15,9 @@ import { join } from 'node:path';
 import { buildManifest, FILES_DIR, MANIFEST_FILE, plateFile, plateSources } from '../../src/ide/sources.ts';
 import { NAMES_FILE_PATH } from '../../src/ide/model.ts';
 import { wasmExports, watListing } from '../../src/ide/wasm-abi.ts';
+import { parseReasons, toolName } from './algorithm-tools.mjs';
 import { loadCatalogue } from './catalogue.mjs';
+import { labTools } from './lab-tools.mjs';
 
 const ID = 'virtual:code-docs';
 const RESOLVED = `\0${ID}`;
@@ -87,24 +90,35 @@ export function sourcesBuild({ root, revision, wasm, tools }) {
   const built = buildManifest({
     revision, entries: model.entries, sidecar: model.sidecar ?? {}, capabilities, tools, wasm: exports, tree, sha256, listing: watListing,
   });
-  return { ...built, tree, names: names(root, files) };
+  return { ...built, tree, names: names(root, files), labs: labFacts(root, model, capabilities, tools) };
+}
+
+/** The emitted tool of each comparison lab one runs, and the written reason of each lab without one. */
+function labFacts(root, model, capabilities, emitted) {
+  const { tools } = labTools(model.labs, capabilities);
+  const { reasons } = parseReasons(readFileSync(join(root, 'config/lab-mcp-reasons.txt'), 'utf8'));
+  return {
+    tools: Object.fromEntries([...tools].map(([lab, ids]) => [lab, ids.map(toolName).filter((t) => emitted.has(t))]).filter(([, t]) => t.length)),
+    reasons: Object.fromEntries(reasons),
+  };
 }
 
 /**
  * What the plate page's bar needs before any fetch (src/ide/links.ts CodeDocsFacts): the tools of
  * each plate a tool covers, the docs file of each plate whose docs are not its entry, and the Rhai
- * package of each plate one computes.
+ * package of each plate one computes; and the tool or the reason of each comparison lab.
  */
-export function codeDocsFacts(manifest) {
+export function codeDocsFacts({ manifest, labs }) {
   const plates = Object.values(manifest.plates);
   return {
     tools: Object.fromEntries(plates.filter((p) => p.tools.length).map((p) => [p.id, p.tools.map((t) => t.name)])),
     docs: Object.fromEntries(plates.filter((p) => p.docs !== `catalogue/entries/${p.id}.md`).map((p) => [p.id, p.docs])),
     // the plates a Rhai package computes: the page's "try it" shell (src/ide/try.ts, ADR 0024)
     rhai: Object.fromEntries(plates.filter((p) => p.rhai).map((p) => [p.id, p.rhai])),
+    labs,
   };
 }
-export const codeDocsModule = (manifest) => `export default ${JSON.stringify(codeDocsFacts(manifest))};`;
+export const codeDocsModule = (built) => `export default ${JSON.stringify(codeDocsFacts(built))};`;
 
 const wasmFiles = (root) => Object.fromEntries(['algoglyph_kernels.wasm', 'algoglyph_lab.wasm']
   .filter((f) => existsSync(join(root, 'src/wasm', f)))
@@ -134,7 +148,7 @@ export function sources({ revision }) {
     },
     load(id) {
       if (id !== RESOLVED) return null;
-      return codeDocsModule(build().manifest);
+      return codeDocsModule(build());
     },
     generateBundle(_options, bundle) {
       // the tool files the MCP routes plugin emitted in this same hook, before this one

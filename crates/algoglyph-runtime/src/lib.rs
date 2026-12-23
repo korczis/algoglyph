@@ -31,6 +31,7 @@ pub mod contract;
 pub mod dsp;
 #[cfg(feature = "hosts")]
 pub mod http;
+pub mod labs;
 pub mod maze;
 pub mod mcp;
 pub mod one_euro;
@@ -161,7 +162,15 @@ pub trait Capability: Send + Sync {
 /// The capabilities of this runtime. Cloning shares the capabilities themselves.
 #[derive(Clone)]
 pub struct Registry {
-    items: Vec<Arc<dyn Capability>>,
+    items: Vec<Item>,
+}
+
+/// A capability beside its id, so that finding one by id asks no other for its descriptor (which
+/// would derive every schema, and load every package).
+#[derive(Clone)]
+struct Item {
+    id: String,
+    capability: Arc<dyn Capability>,
 }
 
 impl Registry {
@@ -169,29 +178,34 @@ impl Registry {
         Registry { items: Vec::new() }
     }
 
-    /// Every capability this build serves.
+    /// Every capability this build serves. A package is loaded when it is first asked for
+    /// ([`script::Packaged`]): loading runs its examples, and doing that for all of them took most
+    /// of the browser lab's start (issue #157). [`Registry::manifest`] and
+    /// [`Registry::descriptors`] ask for all, so the export refuses an invalid package by name.
     pub fn builtin() -> Self {
         let mut r = Registry::empty();
         r.register(Box::new(pathfinding::Compare));
         r.register(Box::new(one_euro::OneEuro));
         r.register(Box::new(contract::Contracts));
         for (name, source) in script::packages() {
-            let c = script::ScriptCapability::new(script::BUILTIN_PREFIX, name, source)
-                .unwrap_or_else(|e| panic!("algorithms/{name}/{}: {e}", script::SOURCE_FILE));
-            r.register(Box::new(c));
+            r.push(format!("{}{name}", script::BUILTIN_PREFIX), Arc::new(script::Packaged::new(name, source)));
         }
         workflow::register(&mut r);
         r.register(Box::new(maze::Generate));
         dsp::register(&mut r);
         sources::register(&mut r);
+        labs::register(&mut r);
         r
     }
 
     /// Add a capability; an id registered twice is a programming error.
     pub fn register(&mut self, c: Box<dyn Capability>) {
-        let id = c.descriptor().id;
+        self.push(c.descriptor().id, Arc::from(c));
+    }
+
+    fn push(&mut self, id: String, capability: Arc<dyn Capability>) {
         assert!(self.get(&id).is_none(), "capability '{id}' registered twice");
-        self.items.push(Arc::from(c));
+        self.items.push(Item { id, capability });
     }
 
     /// Add an algorithm package given at run time (the browser's lab: a file, a paste, a Gist),
@@ -216,16 +230,26 @@ impl Registry {
                 message: format!("'{}' is installed with another source; pick another name", d.id),
             });
         }
-        self.items.push(Arc::new(c));
+        self.push(d.id.clone(), Arc::new(c));
         Ok(d)
     }
 
     pub fn get(&self, id: &str) -> Option<&dyn Capability> {
-        self.items.iter().find(|c| c.descriptor().id == id).map(|c| c.as_ref())
+        self.shared(id).map(|c| c.as_ref())
+    }
+
+    /// The capability itself, for one that runs another.
+    pub(crate) fn shared(&self, id: &str) -> Option<&Arc<dyn Capability>> {
+        self.items.iter().find(|i| i.id == id).map(|i| &i.capability)
+    }
+
+    /// Every registered id, in the registry's order; loads no package.
+    pub fn ids(&self) -> impl Iterator<Item = &str> {
+        self.items.iter().map(|i| i.id.as_str())
     }
 
     pub fn descriptors(&self) -> Vec<Descriptor> {
-        self.items.iter().map(|c| c.descriptor()).collect()
+        self.items.iter().map(|i| i.capability.descriptor()).collect()
     }
 
     pub fn invoke(&self, id: &str, input: &str) -> Result<Value, InvokeError> {
@@ -241,9 +265,10 @@ impl Registry {
         let capabilities: Vec<Value> = self
             .items
             .iter()
-            .map(|c| {
+            .map(|i| {
+                let c = i.capability.as_ref();
                 let mut v = serde_json::to_value(c.descriptor()).expect("a descriptor serialises");
-                v["cell"] = cell::card(c.as_ref());
+                v["cell"] = cell::card(c);
                 v
             })
             .collect();
@@ -323,6 +348,16 @@ mod tests {
     fn the_registry_refuses_an_unknown_id_by_name() {
         let e = Registry::builtin().invoke("algoglyph.nothing", "{}").unwrap_err();
         assert_eq!((e.code.as_str(), e.reason.as_str()), ("unknown_capability", "unknown_capability"));
+    }
+
+    #[test]
+    fn an_id_is_found_in_the_registrys_order_and_is_its_descriptors() {
+        let r = Registry::builtin();
+        let ids: Vec<&str> = r.ids().collect();
+        assert_eq!(ids, r.descriptors().iter().map(|d| d.id.as_str()).collect::<Vec<_>>());
+        for id in ids {
+            assert_eq!(r.get(id).unwrap().descriptor().id, id);
+        }
     }
 
     #[test]

@@ -46,7 +46,7 @@ import type { McpPage } from './mcp-routes/page';
 import type { IdePage } from './ide/page';
 import type { Shell } from './ui/shell';
 import codeDocs from 'virtual:code-docs';
-import { codeDocsBar, toolHref, type BarLink } from './ide/links';
+import { codeDocsBar, labBar, toolHref, type BarLink } from './ide/links';
 import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from './mcp-routes/routes';
 import { builtChain, chainStages, WEBMCP_DOCS } from './landing/chain';
 import { builtLabs, labHref, labsOfComparison, labsOfPlate, PARAMS as LAB_PARAMS } from './landing/labs/links';
@@ -694,8 +694,9 @@ Alpine.data('app', () => ({
     return this.view === 'figure' ? { ...(this.currentFigure?.figure.setup ?? {}) } : {};
   },
   get currentLab(): Lab | undefined { return this.view === 'lab' ? findLab(this.currentId) : undefined; },
-  /** A live plate's code-and-docs bar (src/ide/links.ts): its MCP tools, its docs, its IDE. */
+  /** A live plate's code-and-docs bar (src/ide/links.ts): its MCP tools, its docs, its IDE; a lab's is its tool. */
   get codeBar(): BarLink[] {
+    if (this.currentLab) return labBar(this.currentLab.id, codeDocs);
     const e = this.view === 'plate' ? entry(this.currentId) : undefined;
     return e?.status === 'live' ? codeDocsBar(e.id, codeDocs) : [];
   },

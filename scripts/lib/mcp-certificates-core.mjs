@@ -654,11 +654,124 @@ const graphOrReason = (req) => {
   try { return { req: asGraphRequest(req) }; } catch (e) { return { reason: e instanceof Error ? e.message : String(e) }; }
 };
 
+// The certificate is the permutation split around position k (MedianOfMedians.check_sound).
+// For a prefix the left segment must also be ordered (PartialQuicksort.check_sound).
+export function selectionErrors({ keys, k }, answer, prefix) {
+  const a = answer?.keys;
+  if (!Array.isArray(a) || a.length !== keys.length) return ['wrong number of keys'];
+  const reasons = [];
+  if (a[k] !== answer.value) reasons.push('wrong value at rank');
+  const counts = new Map();
+  for (const x of keys) counts.set(x, (counts.get(x) ?? 0) + 1);
+  for (const [i, x] of a.entries()) {
+    if (!counts.get(x)) return [...reasons, 'changed key multiplicity'];
+    counts.set(x, counts.get(x) - 1);
+    if ((i < k && x > a[k]) || (i > k && x < a[k])) reasons.push('key on wrong side');
+    if (prefix && i > 0 && i <= k && a[i - 1] > x) reasons.push('unordered prefix');
+  }
+  return reasons;
+}
+
+// Predict the exact partition history apart from either implementation. Group sorting uses
+// the platform sort. Sample size and bias use direct roots, with an integer cube correction.
+function predictSelection({ keys, k }, strategy) {
+  const a = keys.slice();
+  const steps = [];
+  const swap = (i, j) => { [a[i], a[j]] = [a[j], a[i]]; };
+  function visit(lo, hi, rank, mode, credit = 0) {
+    if (hi <= lo) return;
+    const n = hi - lo + 1;
+    if (mode === 'quick' && n > credit) mode = 'groups';
+    let phase = mode;
+    let at = rank;
+    if (mode === 'prefix') at = (lo + hi) >> 1;
+    if (mode === 'quick') at = hi;
+    if (mode === 'groups') {
+      const count = Math.ceil(n / 5);
+      for (let j = 0; j < count; j++) {
+        const first = lo + 5 * j;
+        const group = a.slice(first, Math.min(first + 5, hi + 1)).sort((x, y) => x - y);
+        a.splice(first, group.length, ...group);
+        swap(first + ((group.length - 1) >> 1), lo + j);
+      }
+      at = lo + ((count - 1) >> 1);
+      visit(lo, lo + count - 1, at, 'groups');
+    }
+    if (mode === 'sample') {
+      if (n <= 16) phase = 'direct';
+      else {
+        const s = Math.floor(Math.cbrt(n * n) + 1e-10);
+        const gap = Math.floor(Math.sqrt(s * Math.ceil(Math.log2(n))) / 2);
+        const i = rank - lo + 1;
+        const shift = Math.floor(i * s / n) + Math.sign(n - 2 * i) * gap;
+        const left = Math.max(lo, rank - s + 1, rank - Math.max(0, shift));
+        visit(left, Math.min(left + s - 1, hi), rank, mode);
+      }
+    }
+    const pivot = a[at];
+    let lt = lo;
+    let gt = hi;
+    for (let i = lo; i <= gt;) {
+      if (a[i] > pivot) swap(gt--, i);
+      else if (a[i] < pivot) swap(lt++, i++);
+      else i++;
+    }
+    steps.push({ phase, lo, hi, pivot, lt, gt });
+    if (mode === 'prefix' || rank < lt) visit(lo, lt - 1, rank, mode, credit - n);
+    if (rank > gt) visit(gt + 1, hi, rank, mode, credit - n);
+  }
+  visit(0, keys.length - 1, k, strategy, 2 * keys.length);
+  return { keys: a, steps };
+}
+
+function selectionTool(strategy) {
+  function predict(req, answer) {
+    const expected = predictSelection(req, strategy);
+    return Array.isArray(answer?.keys) && expected.keys.length === answer.keys.length
+      && expected.keys.every((x, i) => x === answer.keys[i]) && answer.value === expected.keys[req.k]
+      && Array.isArray(answer.steps) && expected.steps.length === answer.steps.length
+      && expected.steps.every((s, i) =>
+        Object.keys(s).every((key) => s[key] === answer.steps[i]?.[key]));
+  }
+  return {
+    gen(seed) {
+      const r = rng(seed);
+      const n = 2 + Math.floor(35 * r());
+      const keys = Array.from({ length: n }, () => Math.floor(19 * r()) - 9);
+      return { keys, k: Math.floor(r() * n) };
+    },
+    certify(req, a) {
+      const reasons = selectionErrors(req, a, strategy === 'prefix');
+      if (!predict(req, a)) reasons.push('partition replay disagrees');
+      return { ok: !reasons.length, reasons };
+    },
+    predict,
+    mutants(a, { k }) {
+      const keys = a.keys.slice();
+      keys[0]++;
+      const swapped = a.keys.slice();
+      [swapped[0], swapped[k]] = [swapped[k], swapped[0]];
+      return {
+        'wrong rank value': { ...a, value: a.value + 1 },
+        'changed key': { ...a, keys },
+        'missing key': { ...a, keys: a.keys.slice(1) },
+        'missing partition': { ...a, steps: a.steps.slice(1) },
+        'wrong band': { ...a, steps: a.steps.map((s) => ({ ...s, lt: s.lt + 1 })) },
+        ...(swapped[k] === a.value ? {} : { 'moved rank': { ...a, keys: swapped, value: swapped[k] } }),
+      };
+    },
+  };
+}
+
 /**
  * Every tool whose answers are certified: its name, a seeded generator, the certificate, the
  * exact prediction of its documented strategy, and the lies each checker must reject.
  */
 export const CERTIFIED = {
+  'algoglyph_floyd-rivest-selection': selectionTool('sample'),
+  'algoglyph_introselect': selectionTool('quick'),
+  'algoglyph_median-of-medians': selectionTool('groups'),
+  'algoglyph_partial-quicksort': selectionTool('prefix'),
   algoglyph_graph_dijkstra: {
     gen: randomShortestPath,
     certify: certifyShortestPath,
@@ -840,6 +953,8 @@ export const UNCERTIFIED = {
   'algoglyph_graham-scan': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; n − h pops' },
   'algoglyph_union-find-entity-merge': { status: 'candidate', certificate: 'the clusters are the pieces a breadth-first search finds over the matches, the merges a spanning forest of them, and every other match comes after all the merges on the path between its records' },
   algoglyph_graph_astar: { status: 'candidate', certificate: 'the same LP-dual potentials as Dijkstra: the path cost equals the lower bound' },
+  algoglyph_lab_sorting: { status: 'candidate', certificate: 'the one sorted output is ascending and a permutation of the keys, and the counts of the sorts whose cost is a closed form (insertion, selection, bubble) are that form; scripts/lib/lab-oracle.mjs already judges both' },
+  'algoglyph_lab_graph-search': { status: 'candidate', certificate: 'both paths step through open cells from start to goal, the breadth-first one as long as an independent search says, the depth-first one the recursive walk in the stated order; scripts/lib/lab-oracle.mjs already judges both' },
   algoglyph_pathfinding_compare: { status: 'candidate', certificate: 'grid paths checked against a breadth-first search in scripts/mcp-proof.mjs; not yet seeded' },
   'algoglyph_binary-search': { status: 'candidate', certificate: 'an index holding the key, or two neighbours that bracket it in the ascending list' },
   'algoglyph_geofence-margin': { status: 'candidate', certificate: 'the point of the nearest edge that attains the margin, no edge nearer, and for a polygon the winding number over integers whose parity is the sign; the contract oracle already judges all three' },

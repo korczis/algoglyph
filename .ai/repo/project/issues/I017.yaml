@@ -18,3 +18,18 @@ validation:
 evidence_required:
   - "verified"
 created_at: "2026-12-10"
+started_at: 2026-12-22T23:51:48Z
+started_event: sha256:a78c08ec80603bcc1aa0f38f76af46b503e354be1adce1890404935bd96a4df2
+updated_at: 2026-12-23T00:03:05Z
+verified_at: 2026-12-22T23:54:04Z
+verified_event: sha256:46c0b7c71dd5abe020a502adf1fa2b99a3c7aa18917cd9b5b267925abc6e5aea
+completed_at: 2026-12-23T00:03:05Z
+completed_event: sha256:c3ad3223452eb15ae00b58cfa52542342a35d3b8ee3622c9d5b07ecf9bbdd124
+evidence:
+  - covers: "verified"
+    type: ci
+    command: "CI / Validate and build on main"
+    result: "success on abfdcb33, 2026-12-22T23:49:55Z: Rust, unit tests, WebMCP, MCP routes and MCP proof steps passed"
+    artifact: "https://github.com/korczis/algoglyph/actions/runs/51179108975/job/158068621617"
+    commit: abfdcb33907987cf6b37d410394ee9163ffd84e8
+    recorded_at: 2026-12-23T00:00:20Z

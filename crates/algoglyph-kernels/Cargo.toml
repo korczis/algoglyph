@@ -16,11 +16,14 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "workflow", "maze", "dsp", "dsp-capability"]
+default = ["fluids", "sorting-abi", "pathfinding", "one-euro-capability", "workflow", "maze", "dsp", "dsp-capability"]
 # Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
 fluids = []
-# The sorting kernels (src/sorting/), ported from the sorting atlas.
+# The sorting kernels (src/sorting/), ported from the sorting atlas. No dependency and no export:
+# what the runtime's sorting lab takes.
 sorting = []
+# Their C ABI (src/sorting/abi.rs), which the page's sorting plates play.
+sorting-abi = ["sorting"]
 # The One Euro filter (src/filter/one_euro.rs) and nothing else: no dependency, no C ABI. What
 # another crate takes with default-features = false.
 one-euro = []

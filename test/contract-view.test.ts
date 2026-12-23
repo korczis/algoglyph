@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ADAPTERS } from '../src/contract/registry.mjs';
 import { caption, probeSvg } from '../src/contract/probe-view';
-import { genericView } from '../src/contract/views';
+import { genericView, viewFor } from '../src/contract/views';
 
 const steps = [
   { probe: 1, lo: 0, hi: 6, mid: 3, value: 7, went: 'right' },
@@ -51,5 +51,31 @@ describe('the generic trace view (an adapter with no view of its own)', () => {
   it('gives the trace\'s length outside Step', () => {
     expect(genericView.caption(trace, 2, 'run', 'Placement')).toBe('3 steps in the trace the script emitted.');
     expect(genericView.caption([{ a: 1 }], 0, 'live')).toBe('1 step in the trace the script emitted.');
+  });
+});
+
+describe('the selection map', () => {
+  const view = viewFor('selection-bands');
+  const input = { keys: [1, 4, 2, 4], k: 2 };
+  const bands = ADAPTERS['selection-bands'].frames([
+    { phase: 'direct', lo: 0, hi: 3, lt: 1, gt: 1, pivot: 2 },
+    { phase: '<bad>', lo: 2, hi: 3, lt: 2, gt: 3, pivot: 4 },
+  ]);
+
+  it('draws the inclusive equal band and the centre of the requested cell', () => {
+    const svg = view.svg(input, bands, 2);
+    expect(svg).toContain('M400 0V48');
+    expect(svg).toContain('x="320" y="25" width="320" height="18"');
+    expect(svg).toContain('data-contract-generic-trace');
+    expect(svg).toContain('tabular-nums');
+    expect(svg).not.toContain('<bad>');
+    expect(view.caption(bands, 0, 'run')).toContain('2–3 equal the pivot 4');
+  });
+
+  it('hides future partitions and describes the last visible one', () => {
+    expect(view.svg(input, bands, 1)).not.toContain('data-partition="2"');
+    expect(view.caption(bands, 1, 'step')).toContain('Partition 1 of 2 spans 0–3');
+    expect(view.caption(bands, 0, 'step')).toMatch(/No partition/);
+    expect(view.svg({ keys: [1], k: 0 }, [], 0)).toContain('No steps yet');
   });
 });

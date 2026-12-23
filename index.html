@@ -1118,7 +1118,7 @@
               </div>
             </div>
           </div>
-          <!-- A live plate's code and docs (src/ide, ADR 0019): its MCP tool, its rendered docs and its IDE, derived per plate -->
+          <!-- A live plate's code and docs (src/ide, ADR 0019): its MCP tool, its rendered docs and its IDE, derived per plate; a comparison lab's MCP tool (ADR 0038) -->
           <nav x-show="codeBar.length" x-cloak class="flex flex-wrap items-center gap-2 mt-3" aria-label="Code and docs" data-code-docs>
             <!-- not a button: it says that no tool exists, so it is dashed, cannot be pressed and carries no btn-* class -->
             <template x-for="l in codeBar.filter((x) => x.kind === 'mcp-none')" :key="'none'">

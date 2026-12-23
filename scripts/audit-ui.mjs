@@ -74,7 +74,8 @@
 //     tool, or "Not callable via MCP yet"), the docs rendered, the IDE's files highlighted with the
 //     derived provenance and the repository's bytes, a Rhai package run equal to its tool's fixture
 //   - the livebooks (scripts/lib/audit-book.mjs, ADR 0036): a lock of another lab build is said, with
-//     both digests, until it is updated; stored results stay within 50 MB and no draft is removed
+//     both digests, until it is updated; stored results stay within 50 MB and no draft is removed;
+//     the document is shown while its lab is held back, and when its lab does not start
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
@@ -110,7 +111,7 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
-import { auditLock, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditLeave, auditLock, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
@@ -118,7 +119,9 @@ import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
+import { toolName } from './lib/algorithm-tools.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { labTools } from './lib/lab-tools.mjs';
 import { saidInputs } from '../src/core/inputs.ts';
 import { auditInstall } from './lib/audit-install.mjs';
 import { auditJourneys, journeysControl } from './lib/audit-journeys.mjs';
@@ -343,7 +346,9 @@ async function page(context, label) {
 }
 
 async function axe(p, label) {
-  await p.addScriptTag({ content: AXE });
+  // once per document: a route change keeps the document, and every injected copy stays in its
+  // memory, which ended the tab of a long walk (V8 out of memory)
+  if (!(await p.evaluate(() => typeof window.axe?.run === 'function'))) await p.addScriptTag({ content: AXE });
   const result = await p.evaluate(async () => {
     // eslint-disable-next-line no-undef
     const r = await axe.run(document, {
@@ -367,7 +372,10 @@ if (errors.length) {
 }
 const live = model.entries.filter((e) => e.status === 'live');
 // the ide section's plates: every Rhai package's plate and one per wing (scripts/lib/audit-ide.mjs)
-const IDE_DERIVED = ideSample(live, JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities);
+const CAPABILITIES = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities;
+const IDE_DERIVED = ideSample(live, CAPABILITIES);
+// the MCP tool of each comparison lab one runs (ADR 0038), which the lab's page links
+const labToolOf = new Map([...labTools(model.labs, CAPABILITIES).tools].flatMap(([lab, ids]) => ids.map((id) => [lab, toolName(id)])));
 const IDE_ONLY = opt('--ide-sample', '').split(',').filter(Boolean);
 for (const id of IDE_ONLY) {
   if (!IDE_DERIVED.includes(id)) { console.error(`audit-ui: --ide-sample ${id}: not in the derived sample ${IDE_DERIVED.join(',')}`); process.exit(2); }
@@ -1136,6 +1144,20 @@ try {
         await readout(p, where, url);
         await overflow(p, where);
         if (i === 0) await axe(p, where);
+        // the lab says how to call it: its tool, through the bar the plates use, or that it has none
+        const bar = await p.locator('[data-code-docs] [data-code-docs-link]:visible').evaluateAll((els) => els.map((x) => ({ kind: x.dataset.codeDocsLink, href: x.getAttribute('href'), title: x.title })));
+        const tool = labToolOf.get(l.id);
+        const want = tool ? { kind: 'mcp', href: `#/mcp?tool=${tool}` } : { kind: 'mcp-none', href: null };
+        if (bar.length !== 1 || bar[0].kind !== want.kind || bar[0].href !== want.href) fail(where, `the bar is ${JSON.stringify(bar)}, not ${JSON.stringify(want)}`);
+        else if (!tool && !bar[0].title.startsWith('TypeScript only: ')) fail(where, `the lab gives no reason: ${bar[0].title}`);
+        else if (tool) {
+          await p.click('[data-code-docs] [data-code-docs-link="mcp"]');
+          // no worker answers in this context, so the tool's choice is judged by the ide section
+          const opened = await p.waitForFunction((h) => location.hash === h && document.querySelector('[data-mcp-tool]'), want.href, { timeout: READOUT_MS }).then(() => true, () => false);
+          if (!opened) fail(where, `its MCP link did not open ${tool}`);
+          await p.goto(url, { waitUntil: 'load' });
+          await readout(p, where, url);
+        }
         if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `lab-${theme}-${l.id}.png`), fullPage: false });
       }
 
@@ -1321,6 +1343,8 @@ try {
           // with what it waited for: a bare timeout names no step
           fail(where, `stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
         }
+        await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
+        await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));
         await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));
         await bc.close();

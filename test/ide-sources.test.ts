@@ -295,14 +295,18 @@ describe('the build plugin', () => {
   });
 
   it('hands the page the bar\'s facts: tools where a tool covers a plate, docs where they are not the entry', () => {
-    const facts = codeDocsFacts(built.manifest);
+    const facts = codeDocsFacts(built);
     for (const [id, tools] of Object.entries(facts.tools)) expect(tools).toEqual(built.manifest.plates[id].tools.map((t) => t.name));
     for (const [id, docs] of Object.entries(facts.docs)) expect(docs).not.toBe(`catalogue/entries/${id}.md`);
     // the try-it shell's packages: exactly the plates whose record names a Rhai package
     const withRhai = Object.values(built.manifest.plates).filter((p) => p.rhai);
     expect(withRhai.length).toBeGreaterThan(0);
     expect(facts.rhai).toEqual(Object.fromEntries(withRhai.map((p) => [p.id, p.rhai])));
-    expect(codeDocsModule(built.manifest)).toBe(`export default ${JSON.stringify(facts)};`);
+    // a comparison lab has the tool that runs it, or the reason it has none, never both
+    expect(facts.labs!.tools).toEqual({ sorting: ['algoglyph_lab_sorting'], 'graph-search': ['algoglyph_lab_graph-search'] });
+    expect(Object.keys(facts.labs!.reasons).filter((l) => facts.labs!.tools[l])).toEqual([]);
+    expect(Object.values(facts.labs!.reasons).every((t) => t.startsWith('TypeScript only: '))).toBe(true);
+    expect(codeDocsModule(built)).toBe(`export default ${JSON.stringify(facts)};`);
   });
 
   it('serves the virtual module, emits every file, refuses a tool the build lacks and answers the dev server', () => {
