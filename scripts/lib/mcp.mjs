@@ -5,6 +5,7 @@ export const LEGACY = '2025-06-18';
 export const VERSION = 'io.modelcontextprotocol/protocolVersion';
 export const CAPABILITIES = 'io.modelcontextprotocol/clientCapabilities';
 export const INFO = 'io.modelcontextprotocol/serverInfo';
+const CLIENT = 'io.modelcontextprotocol/clientInfo';
 
 export function request(id, method, params) {
   return {
@@ -15,7 +16,7 @@ export function request(id, method, params) {
         ...params?._meta,
         [VERSION]: PROTOCOL,
         [CAPABILITIES]: {},
-        'io.modelcontextprotocol/clientInfo': { name: 'algoglyph', version: '1' },
+        [CLIENT]: { name: 'algoglyph', version: '1' },
       },
     },
   };
@@ -38,6 +39,7 @@ function encode(name) {
 }
 
 function decode(name) {
+  if (name && !/^[\x20-\x7e]+$/.test(name)) return null;
   if (!name?.startsWith('=?base64?') || !name.endsWith('?=')) return name;
   try {
     const encoded = name.slice(9, -2);
@@ -65,6 +67,26 @@ export function headers(message) {
     'Mcp-Method': message.method,
     ...(typeof name === 'string' && { 'Mcp-Name': encode(name) }),
   };
+}
+
+const metaOf = (message) => message.params?._meta;
+
+/** Whether a message carries no part of the per-request metadata, as clients before 2026-07-28. */
+export function bare(message) {
+  const meta = metaOf(message);
+  return [VERSION, CAPABILITIES, CLIENT].every((key) => meta?.[key] === undefined);
+}
+
+/** The HTTP status of a reply. An error of the call itself stays in a 200, as the older revisions
+ *  answer every error and as clients expect; only a request the protocol refuses is a 4xx. */
+export function statusOf(code, message, legacy) {
+  if (code === undefined) return 200;
+  if (code === -32700 || code === -32600) return 400;
+  if (legacy) return 200;
+  if (code === -32601) return 404;
+  const capabilities = metaOf(message)?.[CAPABILITIES];
+  const complete = capabilities && typeof capabilities === 'object' && !Array.isArray(capabilities);
+  return code === -32602 && complete ? 200 : 400;
 }
 
 // Validate the routing envelope only. The runtime validates protocol fields and tool inputs.

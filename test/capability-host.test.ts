@@ -86,13 +86,17 @@ describe('capability host', () => {
     expect(host.reply('   ')).toBeNull();
     expect(host.reply('{"jsonrpc":"2.0","method":"notifications/initialized"}')).toBeNull();
     const ping = '{"jsonrpc":"2.0","id":9,"method":"ping"}';
-    expect(JSON.parse(host.reply(ping)!).error.code).toBe(-32602);
+    expect(host.reply(ping)).toBe('{"id":9,"jsonrpc":"2.0","result":{}}');
+    const list = '{"jsonrpc":"2.0","id":9,"method":"tools/list"}';
+    expect(JSON.parse(host.reply(list)!).error.code).toBe(-32602);
+    expect(JSON.parse(host.reply(list, true)!).result.tools.length).toBeGreaterThan(0);
     expect(host.discover().protocolVersion).toBe('2026-07-28');
     const bad = JSON.parse(host.reply('{nope') as string);
     expect([bad.id, bad.error.code]).toEqual([null, -32700]);
     const init = host.initialize();
     expect(init.protocolVersion).toBe('2025-06-18');
-    expect(host.reply(ping)).toBe('{"id":9,"jsonrpc":"2.0","result":{}}');
+    expect(host.reply(list)).toBe(host.reply(list, true));
+    expect(JSON.parse(host.reply(list, false)!).error.code).toBe(-32602);
     expect(init.serverInfo.name).toBe('algoglyph');
   });
 

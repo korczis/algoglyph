@@ -58,7 +58,8 @@ export function rawResult(line: string | null, id: number): string {
 
 /** What answers one line: the native server (CapabilityHost.reply). */
 export interface LineServer {
-  reply(line: string): string | null;
+  /** `legacy` is an HTTP request's own era; without it the handshake of the stdio session decides. */
+  reply(line: string, legacy?: boolean): string | null;
 }
 
 /** One example of a capability (its manifest's `examples`). */

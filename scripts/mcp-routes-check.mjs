@@ -18,13 +18,14 @@
 //     its lab module and every tool; .well-known/mcp.json and mcp/server.json are one file;
 //   - dynamic, in Chromium: once the service worker controls the page, POST <base>/mcp answers
 //     initialize, ping, tools/list, every example of every tool, the kernels' reference fixtures,
-//     an invalid request, an unknown tool and a parse error with the reference's line, byte for
+//     an invalid request, an unknown tool, a refused revision, a legacy client's messages (sent
+//     before its handshake) and a parse error with the reference's line, byte for
 //     byte, under the worker's x-algoglyph-mcp header; a notification gets 202 and no body;
 //     GET gives the card, a GET for an event stream and a DELETE get 405;
 //   - the #/mcp page, driven by clicks: it lists every tool, loads a tool's examples, calls it and
 //     edited arguments through the route, and shows the reference's reply, ran locally.
 // Exit 1 on any finding, 2 on bad use. AUDIT_CHANNEL names a browser channel as for audit-ui.mjs.
-import { discovery, headers, LEGACY } from './lib/mcp.mjs';
+import { discovery, headers, LEGACY, PROTOCOL, request } from './lib/mcp.mjs';
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -202,10 +203,14 @@ const requests = [
     },
   })],
   ['notifications/initialized', JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })],
-  ['ping', rpc(2, 'ping')],
   ['tools/list', rpc(3, 'tools/list')],
+  ['ping, which 2026-07-28 removed', rpc(5, 'ping'), 404],
+  ['an unsupported revision', rpc(6, 'tools/list').replaceAll(PROTOCOL, '1900-01-01'), 400],
+  ...[['ping'], ['tools/list'], ['tools/call', { name: 'algoglyph_euclid-gcd', arguments: { a: 1071, b: 462 } }],
+    ['tools/call', { name: 'algoglyph_no_such_tool', arguments: {} }]].map(([method, params], i) =>
+    [`a legacy ${method} ${params?.name ?? ''}`, JSON.stringify({ jsonrpc: '2.0', id: 7 + i, method, params })]),
 ];
-let id = 10;
+let id = 20;
 for (const c of manifest.capabilities) {
   for (const ex of c.examples ?? []) requests.push([`${c.id} example ${ex.name}`, rpc(id++, 'tools/call', { name: c.id.replaceAll('.', '_'), arguments: ex.input })]);
 }
@@ -218,7 +223,7 @@ requests.push(
   ['fir-design reference', rpc(id++, 'tools/call', { name: 'algoglyph_dsp_fir-design', arguments: fixture('dsp-fir-design/reference.json') })],
   ['an invalid request', rpc(id++, 'tools/call', { name: 'algoglyph_pathfinding_compare', arguments: { grid: 'x' } })],
   ['an unknown tool', rpc(id++, 'tools/call', { name: 'algoglyph_no_such_tool', arguments: {} })],
-  ['a parse error', 'not json'],
+  ['a parse error', 'not json', 400],
 );
 
 const channel = process.env.AUDIT_CHANNEL ?? '';
@@ -228,12 +233,12 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(120_000);
   let expect405 = false;
-  let expectedBadRequests = 0;
+  let expectedRefusals = 0;
   page.on('console', (m) => {
     // the 405s this check asks for below are the browser's to log, not the site's errors
-    if (expectedBadRequests > 0 && m.type() === 'error' &&
-        m.text().includes('400') && m.location().url === base + MCP_ENDPOINT) {
-      expectedBadRequests--;
+    if (expectedRefusals > 0 && m.type() === 'error' &&
+        /40[04]/.test(m.text()) && m.location().url === base + MCP_ENDPOINT) {
+      expectedRefusals--;
       return;
     }
     if (m.type() === 'error' && !(expect405 && m.text().includes('405'))) fail(`console error: ${m.text()}`);
@@ -246,7 +251,8 @@ try {
   const script = await page.evaluate(() => navigator.serviceWorker.controller.scriptURL);
   check(script === `${base}sw.js`, `the page is controlled by ${script}`);
 
-  expectedBadRequests = 2; // The unknown tool and the malformed JSON below.
+  expectedRefusals = requests.filter(([, , status]) => status).length;
+  // Sent last to first, so the legacy calls arrive before the handshake: HTTP keeps no session.
   const answers = await page.evaluate(async ({ url, lines, header }) => {
     const out = [];
     for (const [body, headers] of lines) {
@@ -255,18 +261,18 @@ try {
       out.push({ status: res.status, text: await res.text(), by: res.headers.get(header) ?? '', ms: performance.now() - t0 });
     }
     return out;
-  }, { url: `${base}${MCP_ENDPOINT}`, lines: requests.map(([, body]) => {
+  }, { url: `${base}${MCP_ENDPOINT}`, lines: requests.toReversed().map(([, body]) => {
     if (body === 'not json') return [body, { 'content-type': 'application/json' }];
     const message = JSON.parse(body);
     return [body, message.params?._meta ? headers(message) : {
       'content-type': 'application/json', 'MCP-Protocol-Version': LEGACY,
     }];
   }), header: ANSWERED_BY });
-  expectedBadRequests = 0;
+  answers.reverse();
   let equal = 0;
   let accepted = 0;
   let ms = 0;
-  for (const [i, [what, line]] of requests.entries()) {
+  for (const [i, [what, line, expected = 200]] of requests.entries()) {
     const a = answers[i];
     ms += a.ms;
     check(a.by.startsWith('service-worker') && a.by.includes(labPath), `POST ${what}: answered by '${a.by}', not the worker's lab module`);
@@ -275,13 +281,21 @@ try {
       check(a.status === 202 && a.text === '', `POST ${what}: ${a.status} '${a.text.slice(0, 80)}', a notification gets 202 and no body`);
       if (a.status === 202) accepted++;
     } else {
-      const expected = ['an unknown tool', 'a parse error'].includes(what) ? 400 : 200;
       check(a.status === expected && a.text === ref,
         `POST ${what}: HTTP ${a.status}, expected ${expected}. Reply: ${a.text.slice(0, 160)}`);
       if (a.status === expected && a.text === ref) equal++;
     }
   }
   log(`dynamic: POST ${MCP_ENDPOINT} answered ${requests.length} requests in the service worker, ${equal} replies byte-equal to the reference, ${accepted} notification accepted (202), ${(ms / requests.length).toFixed(1)} ms each on average`);
+
+  const mismatch = request(1, 'tools/call', { name: 'algoglyph_euclid-gcd', arguments: { a: 1, b: 1 } });
+  expectedRefusals++;
+  const crossed = await page.evaluate(async ({ url, body, h }) => {
+    const res = await fetch(url, { method: 'POST', body, headers: { ...h, 'Mcp-Name': 'algoglyph_quicksort' } });
+    return { status: res.status, code: (await res.json()).error?.code };
+  }, { url: `${base}${MCP_ENDPOINT}`, body: JSON.stringify(mismatch), h: headers(mismatch) });
+  check(crossed.status === 400 && crossed.code === -32020,
+    `POST with another Mcp-Name: HTTP ${crossed.status}, code ${crossed.code}, not 400 and -32020`);
 
   expect405 = true;
   const other = await page.evaluate(async ({ url, header }) => {

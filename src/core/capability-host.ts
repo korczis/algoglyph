@@ -78,10 +78,11 @@ export class CapabilityHost {
   /**
    * The line the native server writes for one line of the stdio transport, or null when it writes
    * none (a blank line, a notification). A line the lab cannot take (past its request cap) is a
-   * JSON-RPC error that names the lab's refusal.
+   * JSON-RPC error that names the lab's refusal. `legacy` is the era an HTTP request names for
+   * itself; without it the host is one stdio session, which remembers its handshake.
    */
-  reply(line: string): string | null {
-    const envelope = JSON.parse(this.ask(JSON.stringify({ op: 'mcp', line })));
+  reply(line: string, legacy?: boolean): string | null {
+    const envelope = JSON.parse(this.ask(JSON.stringify({ op: 'mcp', line, legacy })));
     if (envelope.ok) return envelope.result.reply as string | null;
     let id: unknown = null;
     try {

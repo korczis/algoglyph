@@ -17,9 +17,11 @@
 //!   { "op": "describe", "name", "source" }            a package read, not installed: { descriptor, cell }
 //!   { "op": "install", "name", "source" }             the same, then registered as user.<name>
 //!   { "op": "views", "value" }                        the views a value's shape asks for
-//!   { "op": "mcp", "line" }                           { reply }: the line `algoglyph capabilities
+//!   { "op": "mcp", "line", "legacy" }                 { reply }: the line `algoglyph capabilities
 //!                                                     mcp` writes for this one (null for none),
-//!                                                     from the same code (algoglyph_runtime::mcp)
+//!                                                     from the same code (algoglyph_runtime::mcp).
+//!                                                     `legacy` is the era of one HTTP request;
+//!                                                     without it the lab is one stdio session
 //! ```
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
@@ -44,7 +46,7 @@ enum Request {
     Describe { name: String, source: String },
     Install { name: String, source: String },
     Views { value: Value },
-    Mcp { line: String },
+    Mcp { line: String, #[serde(default)] legacy: Option<bool> },
 }
 
 fn yes() -> bool {
@@ -138,8 +140,11 @@ impl Lab {
                 Ok(json!({ "descriptor": d, "cell": cell::card(c) }))
             }
             Request::Views { value } => Ok(Value::Array(cell::views(&value))),
-            Request::Mcp { line } => {
-                let reply = mcp::reply(&self.reg, &line, &mut self.mcp);
+            Request::Mcp { line, legacy } => {
+                // stdio remembers its handshake; an HTTP request names its own era
+                let mut own = legacy.map(mcp::Session::request);
+                let session = own.as_mut().unwrap_or(&mut self.mcp);
+                let reply = mcp::reply(&self.reg, &line, session);
                 Ok(json!({ "reply": reply }))
             }
         }
@@ -274,6 +279,14 @@ mod tests {
             assert_eq!(got["ok"], true, "{line}");
             let expected = mcp::reply(&reg, line, &mut session);
             assert_eq!(got["result"]["reply"].as_str().map(str::to_owned), expected, "{line}");
+        }
+        // one HTTP request names its era, whatever this lab was asked before
+        let mut fresh = Lab::default();
+        for (lab, legacy) in [(&mut fresh, true), (&mut lab, false)] {
+            let got = ask(lab, json!({ "op": "mcp", "line": lines[2], "legacy": legacy }));
+            let expected = mcp::reply(&reg, &lines[2], &mut mcp::Session::request(legacy));
+            assert_eq!(got["result"]["reply"].as_str().map(str::to_owned), expected);
+            assert_eq!(expected.unwrap().contains("\"tools\""), legacy);
         }
     }
 

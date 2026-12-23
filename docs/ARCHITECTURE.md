@@ -589,12 +589,18 @@ A client may call an algorithm immediately. Every modern request carries
 `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` in
 `params._meta`. The server replies with `resultType` and its identity in `result._meta`.
 `server/discover` reports supported revisions and capabilities. An unsupported revision gets
-`-32022` with the requested and supported versions. Older clients can still negotiate
-`2025-06-18` with `initialize` in their own stdio process.
+`-32022` with the requested and supported versions. Discovery and the tool list carry `ttlMs`
+and `cacheScope`, so a client may keep them. Older clients can still negotiate `2025-06-18` with
+`initialize` in their own stdio process, and their replies keep that revision's shape. Without
+either, a request other than `ping` is refused with `-32602`.
 
 The worker checks the same-origin request and the HTTP headers `MCP-Protocol-Version`,
 `Mcp-Method` and, on a tool call, `Mcp-Name` against the message before invoking the lab.
-A header mismatch gets HTTP 400 and `-32020`. See the
+A header mismatch gets HTTP 400 and `-32020`, an unsupported revision or incomplete metadata 400,
+a method that is not served 404. An error of the call itself, such as an unknown tool, stays a
+JSON-RPC error in a 200. The worker keeps no session: a browser stops it when it is idle and every
+tab shares it. `MCP-Protocol-Version: 2025-06-18` alone marks a legacy request, and all its
+JSON-RPC errors stay in a 200. See the
 [transport binding](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
 
 ADR 0018. The static site is an MCP server at a URL, in every browser and with no flag. GitHub

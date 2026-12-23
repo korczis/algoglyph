@@ -38,6 +38,10 @@ describe('the algorithm tool protocol', () => {
         expect(mirrored(m, h)).toBe(false);
       }
     }
+    const latin = request(1, 'tools/call', { name: '\u00e9' });
+    const raw = new Headers({ ...headers(latin), 'Mcp-Name': '\u00e9' });
+    expect(raw.get('Mcp-Name')).toBe('\u00e9');
+    expect(mirrored(latin, raw)).toBe(false);
     for (const method of ['tools/call', 'resources/read', 'prompts/get']) {
       const missing = request(1, method);
       expect(mirrored(missing, new Headers(headers(missing)))).toBe(false);
@@ -74,9 +78,11 @@ describe('the algorithm tool protocol', () => {
     expect((await missing.json()).error.code).toBe(-32602);
     expect((await send({ ...good, origin: 'https://other.example' })).status).toBe(403);
     for (const body of [' ', '{\n', 'null', '[]']) expect((await send(good, body)).status).toBe(400);
+    const unnamed = await send(good, '{"jsonrpc":"2.0","id":8}');
+    expect(await unnamed.json()).toMatchObject({ id: 8, error: { code: -32600 } });
     expect(server).not.toHaveBeenCalled();
     const unknown = request(8, 'unknown');
     expect((await send(headers(unknown), JSON.stringify(unknown))).status).toBe(404);
-    expect(reply).toHaveBeenCalledExactlyOnceWith(JSON.stringify(unknown));
+    expect(reply).toHaveBeenCalledExactlyOnceWith(JSON.stringify(unknown), false);
   });
 });

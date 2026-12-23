@@ -14,4 +14,6 @@ export function discovery(result: unknown): {
   serverInfo: { name: string; version: string };
 };
 export function headers(message: unknown): Record<string, string>;
+export function bare(message: unknown): boolean;
+export function statusOf(code: number | undefined, message: unknown, legacy: boolean): number;
 export function mirrored(message: unknown, h: Headers): boolean;

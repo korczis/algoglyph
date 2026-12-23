@@ -136,7 +136,7 @@ const swLab = {};
 for (const [t, reqs] of Object.entries(labReqs)) {
   swLab[t] = [];
   for (const a of reqs) {
-    const r = await rpc({ jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: t, arguments: a } });
+    const r = await rpc(request(id++, 'tools/call', { name: t, arguments: a }));
     swLab[t].push(JSON.parse(r.text).result);
   }
 }

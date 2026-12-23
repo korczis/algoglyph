@@ -16,6 +16,9 @@ const LEGACY: &str = "2025-06-18";
 const VERSION: &str = "io.modelcontextprotocol/protocolVersion";
 const CAPABILITIES: &str = "io.modelcontextprotocol/clientCapabilities";
 const INFO: &str = "io.modelcontextprotocol/serverInfo";
+/// How long a client may keep discovery and the tool list. The registry of a running server is
+/// fixed; the site's next deploy replaces it, so the hint is minutes, not days.
+const TTL_MS: u64 = 300_000;
 
 type RpcError = (i64, String, Value);
 
@@ -75,6 +78,10 @@ fn dispatch(reg: &Registry, method: &str, params: &Value, legacy: bool) -> Resul
             "protocolVersion": LEGACY, "capabilities": capabilities, "serverInfo": server_info(),
         }));
     }
+    // 2026-07-28 removed ping, and an older client may send it before its handshake.
+    if method == "ping" && !modern {
+        return Ok(json!({}));
+    }
     let old_wire = legacy && !modern && method != "server/discover";
     if !old_wire {
         let invalid = || {
@@ -93,13 +100,16 @@ fn dispatch(reg: &Registry, method: &str, params: &Value, legacy: bool) -> Resul
         "server/discover" => json!({
             "supportedVersions": versions(), "capabilities": capabilities
         }),
-        "ping" => json!({}),
         "tools/list" => tools(reg),
         "tools/call" => call(reg, params)?,
         other => return Err((-32601, format!("method '{other}' is not served"), Value::Null)),
     };
     if !old_wire {
         result["resultType"] = json!("complete");
+        if matches!(method, "server/discover" | "tools/list") {
+            result["ttlMs"] = json!(TTL_MS);
+            result["cacheScope"] = json!("public");
+        }
         result["_meta"] = json!({ (INFO): server_info() });
     }
     Ok(result)
@@ -113,12 +123,17 @@ pub struct Session {
 }
 
 impl Session {
+    /// The era of one HTTP request, which its headers name: HTTP has no connection to remember it.
+    pub fn request(legacy: bool) -> Self {
+        Session { legacy }
+    }
+
     fn handle(&mut self, reg: &Registry, msg: &Value) -> Option<Value> {
         let method = msg.get("method").and_then(Value::as_str);
         let id = msg.get("id").cloned().unwrap_or(Value::Null);
-        if msg["jsonrpc"] != "2.0" || method.is_none()
-            || (msg.get("id").is_some() && !(id.is_string() || id.is_i64() || id.is_u64())) {
-            return Some(json!({ "jsonrpc": "2.0", "id": null,
+        let readable = id.is_string() || id.is_i64() || id.is_u64();
+        if msg["jsonrpc"] != "2.0" || method.is_none() || (msg.get("id").is_some() && !readable) {
+            return Some(json!({ "jsonrpc": "2.0", "id": if readable { id } else { Value::Null },
                 "error": { "code": -32600, "message": "Invalid Request" } }));
         }
         msg.get("id")?; // A notification never has a reply.
@@ -221,6 +236,11 @@ mod tests {
         assert_eq!(result["_meta"][INFO]["name"], "algoglyph");
         assert_eq!(result["capabilities"]["tools"]["listChanged"], false);
         assert_eq!(result["resultType"], "complete");
+        let list = &ask(request("l", "tools/list", json!({})))["result"];
+        for cacheable in [result, list] {
+            assert_eq!(cacheable["cacheScope"], "public");
+            assert!(cacheable["ttlMs"].as_u64().unwrap() > 0);
+        }
         let mut bad = discover.clone();
         bad["params"]["_meta"][VERSION] = json!("unknown");
         let out = ask(bad.clone());
@@ -235,20 +255,42 @@ mod tests {
         for id in [json!(null), json!(false), json!(1.5)] {
             let mut invalid = discover.clone();
             invalid["id"] = id;
-            assert_eq!(ask(invalid)["error"]["code"], -32600);
+            let out = ask(invalid);
+            assert_eq!((&out["error"]["code"], &out["id"]), (&json!(-32600), &Value::Null));
         }
-        assert_eq!(ask(request("x", "nope", json!({})))["error"]["code"], -32601);
+        let mut other = discover.clone();
+        other["jsonrpc"] = json!("1.0");
+        let out = ask(other);
+        assert_eq!((&out["error"]["code"], &out["id"]), (&json!(-32600), &json!("first")));
+        for method in ["nope", "ping", "initialize"] {
+            assert_eq!(ask(request("x", method, json!({})))["error"]["code"], -32601, "{method}");
+        }
         let out = session(&[
             json!({
                 "jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":LEGACY}
             }),
-            bad, discover, request("ping", "ping", json!({})),
+            bad, discover, request("list", "tools/list", json!({})),
             json!({"jsonrpc":"2.0","id":2,"method":"ping"}),
         ]);
         assert_eq!(out[1]["error"]["code"], -32022);
         assert_eq!(out[2]["result"], *result);
         assert_eq!(out[3]["result"]["resultType"], "complete");
         assert_eq!(out[4]["result"], json!({}));
+    }
+
+    #[test]
+    fn an_http_request_carries_its_own_era() {
+        let reg = Registry::builtin();
+        let list = r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#;
+        let ask = |legacy| -> Value {
+            serde_json::from_str(&reply(&reg, list, &mut Session::request(legacy)).unwrap()).unwrap()
+        };
+        let old = &ask(true)["result"];
+        assert!(old["tools"].is_array());
+        for modern in ["resultType", "_meta", "ttlMs", "cacheScope"] {
+            assert!(old.get(modern).is_none(), "{modern}");
+        }
+        assert_eq!(ask(false)["error"]["code"], -32602);
     }
 
     #[test]
@@ -280,7 +322,9 @@ mod tests {
         assert_eq!(line("  "), None, "a blank line is skipped");
         assert_eq!(line(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#), None);
         let ping = line(r#"{"jsonrpc":"2.0","id":7,"method":"ping"}"#).unwrap();
-        assert_eq!(serde_json::from_str::<Value>(&ping).unwrap()["error"]["code"], -32602);
+        assert_eq!(ping, r#"{"id":7,"jsonrpc":"2.0","result":{}}"#, "a ping may precede the handshake");
+        let list = line(r#"{"jsonrpc":"2.0","id":8,"method":"tools/list"}"#).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&list).unwrap()["error"]["code"], -32602);
         let bad: Value = serde_json::from_str(&line("{nope").unwrap()).unwrap();
         assert_eq!((bad["id"].clone(), bad["error"]["code"].clone()), (Value::Null, json!(-32700)));
         let mut out = Vec::new();
