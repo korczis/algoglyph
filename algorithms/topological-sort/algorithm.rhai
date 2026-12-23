@@ -30,6 +30,10 @@ fn meta() {
             vertices: #{ min: 1, max: 300, help: "the vertices are 0 to n − 1" },
             edges: #{ max_items: 3000, help: "directed edges [from, to]" },
         },
+        examples: #{
+            // 1, 2 and 3 close a cycle behind a tail, so there is no order
+            cycle: #{ vertices: 5, edges: [[0, 1], [1, 2], [2, 3], [3, 1], [3, 4]] },
+        },
     }
 }
 

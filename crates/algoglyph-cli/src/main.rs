@@ -13,6 +13,7 @@ mod jsre;
 mod maze;
 mod pathx;
 mod plugins;
+mod yaml;
 
 use std::process::ExitCode;
 

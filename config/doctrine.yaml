@@ -78,7 +78,9 @@ browser:
   # attributes whose change is a picture arriving, not content moving
   quiet_attributes: [src, srcset, data-loaded, data-thumb-state, width, height]
   # selectors whose own subtree is a simulator or a live readout: motion inside is the product
-  live_regions: ['canvas', '[aria-live]', '[data-readout]', '[data-live]', '[data-chart]', '[data-thumb]', '[data-stage]']
+  # [data-thumb-wait]: the card's "rendering…" note, which goes when its picture arrives; it stands
+  # beside [data-thumb], and two cards' notes look like one element moving (run 51073939984).
+  live_regions: ['canvas', '[aria-live]', '[data-readout]', '[data-live]', '[data-chart]', '[data-thumb]', '[data-thumb-wait]', '[data-stage]']
   # Known violations being removed by a branch in flight (printed on every run). None today: the
   # flow studio's scatter points take the pointer on a 25 px hit circle (issue #91).
   exemptions: []

@@ -5,7 +5,7 @@ kind: feature
 title: Production is proved to serve the commit that was pushed
 short_title: Verified delivery
 headline: A push to main is validated, deployed to GitHub Pages and then checked against what the live site actually serves.
-summary: pages.yml runs the CI gate, deploys the validated dist with actions/deploy-pages and runs verify.yml, which requires revision.txt on the live site to equal the pushed commit; the jobs run on the dedicated lundra-algoglyph runner.
+summary: pages.yml runs the CI gate, deploys the validated dist with actions/deploy-pages and runs verify.yml, which requires revision.txt on the live site to equal the pushed commit; the jobs run on GitHub-hosted runners.
 status: stable
 weight: 50
 domain: gallery

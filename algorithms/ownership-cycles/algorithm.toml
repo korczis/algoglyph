@@ -33,7 +33,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/ownership-cycles/algorithm.rhai"
 digest = "sha256:944ac3eed7ce55ce99594b9ae65fd03a8515786881385339e7f30d3bc92add4c"
-contract_digest = "sha256:5e9a5a7d4648c8c2dff02bcfc17fd9a8b44686627ad3407c0efc4d6fca0f2dfc"
+contract_digest = "sha256:e04abe96fbb7d2d482072a4872dc554bd413761be81b63208de8ac66c9099429"
 check = true
 
 [[capability.params]]

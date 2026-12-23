@@ -11,8 +11,8 @@ import { describe, expect, it } from 'vitest';
 import type { Params, RangeParam } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
 import { parse, serialise } from '../src/core/share';
-import { diagnosticity, inconsistency, standing, synthetic } from '../src/plates/ach-matrix/ach';
-import { achMatrix } from '../src/plates/ach-matrix/plate';
+import { diagnosticity, inconsistency, standing, synthetic } from '../algorithms/ach-matrix/plate/ach';
+import { achMatrix } from '../algorithms/ach-matrix/plate/plate';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
 

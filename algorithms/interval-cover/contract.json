@@ -1,0 +1,224 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "interval-cover",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "window-in-range",
+          "statement": "lo and hi are integers within ±10^12 and lo < hi: the window [lo, hi] is not empty."
+        },
+        {
+          "id": "intervals-well-formed",
+          "statement": "intervals is a list of at most 2000 pairs [a, b] of integers within ±10^12 with a ≤ b."
+        }
+      ],
+      "oracle": "interval-cover-reference",
+      "properties": [
+        "answers-by-segments",
+        "first-covered",
+        "reach-by-sorted-sweep",
+        "absorbed-once",
+        "cover-steps-replay"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "cover-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its model of the online prefix with a waiting list it searches rather than orders, that after any sequence of intervals the answer is true exactly when every half-integer point of [lo, hi] lies in one of them, and that the reach never shrinks, and states each reference case to Lean; nothing proves that algorithm.rhai, with its ordered list and binary search, computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.IntervalCover",
+          "title": "Does a union of intervals cover a window, the reference cases stated to Lean",
+          "statement": "answers ({lo}) ({hi}) (pairs {intervals}) = {answers} ∧ (run ({lo}) (pairs {intervals})).1 = ({reach})",
+          "proof": "by decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "while waiting.len() > 0 && waiting[0][0] <= reach {",
+          "replace": "while waiting.len() > 0 && waiting[0][0] < reach {"
+        },
+        "editViolates": "answers-by-segments",
+        "editLabel": "the absorb condition",
+        "stepWord": "Interval",
+        "lieViolates": [
+          "answers-by-segments"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Keep the covered prefix [lo, reach] and decide each arrival against it alone, behind it, extending it or waiting beyond it.",
+        "Absorb every waiting interval the prefix reaches, in order of start, so that each interval is absorbed once, whatever the order of arrival.",
+        "Read coverage of a window by closed intervals as coverage of every point of it, so that two intervals that only touch still cover."
+      ],
+      "misconceptions": [
+        "An interval that starts past the reach can be forgotten; it is needed the moment the reach gets to it.",
+        "Covering every integer of the window is enough; [0, 4] and [5, 10] hold every integer of [0, 10] and still leave the gap between 4 and 5.",
+        "The answer must be recomputed from all the intervals at each arrival; the prefix only grows, so the answer turns true once and stays true."
+      ],
+      "exercises": [
+        {
+          "id": "strict-absorb",
+          "prompt": "Absorb a waiting interval only when it starts strictly before the reach, then run the two intervals that touch at 5 and read which property the independent oracle names.",
+          "input": {
+            "lo": 0,
+            "hi": 10,
+            "intervals": [
+              [
+                5,
+                10
+              ],
+              [
+                0,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "while waiting.len() > 0 && waiting[0][0] <= reach {",
+              "replace": "while waiting.len() > 0 && waiting[0][0] < reach {"
+            }
+          ],
+          "violates": [
+            "answers-by-segments",
+            "reach-by-sorted-sweep"
+          ]
+        },
+        {
+          "id": "touching-waits",
+          "prompt": "Let an interval that starts exactly at the reach wait instead of extending. Every answer stays right; which property still refuses the run, and why does a right answer not prove a right trace?",
+          "input": {
+            "lo": 0,
+            "hi": 10,
+            "intervals": [
+              [
+                0,
+                5
+              ],
+              [
+                5,
+                10
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "} else if a <= reach {",
+              "replace": "} else if a < reach {"
+            }
+          ],
+          "violates": [
+            "cover-steps-replay"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The strict absorb again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "lo": 0,
+            "hi": 10,
+            "intervals": [
+              [
+                5,
+                10
+              ],
+              [
+                0,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "while waiting.len() > 0 && waiting[0][0] <= reach {",
+              "replace": "while waiting.len() > 0 && waiting[0][0] < reach {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "answers-by-segments"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n log n) comparisons over n arrivals, each interval placed by binary search and absorbed once; the ordered array moves O(n²) entries at worst, an ordered map (the Rust kernel's) none"
+  },
+  "declarations_digest": "sha256:9cb5d4fa531ff1ed9805fea0891515e107ef6c500c04bb071e3018f170128a0e",
+  "sources": {
+    "entry": "sha256:c9988f35b744c66a4ccc746bf9cd72a14134bff1ea7e7bc6657711f4eee400bb",
+    "rhai": "sha256:17a5d072f3c9852619af0d50e167d5c11d25ece0c6b56484da6514facb0fa9f0",
+    "cases": "sha256:6fd8ad07bbba027fbe8d4a4c5f577095608bf6c5ccc6d302e49fc8107f57436b",
+    "readme": "sha256:c9988f35b744c66a4ccc746bf9cd72a14134bff1ea7e7bc6657711f4eee400bb",
+    "lean": "sha256:ed6624676b75efc2ff9423ae677f0bca58e955635d222614b170568eb5de83f7"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:fc529890befcb774d3ff6a03cd7035c747336942009d1c52583687b493762b5a"
+    }
+  },
+  "registry": {
+    "validators": [
+      "window-in-range",
+      "intervals-well-formed"
+    ],
+    "oracle": "interval-cover-reference",
+    "properties": [
+      "answers-by-segments",
+      "first-covered",
+      "reach-by-sorted-sweep",
+      "absorbed-once",
+      "cover-steps-replay"
+    ],
+    "adapter": "cover-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/interval-cover/algorithm.lean",
+      "digest": "sha256:ed6624676b75efc2ff9423ae677f0bca58e955635d222614b170568eb5de83f7",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 12 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:9cb5d4fa531ff1ed9805fea0891515e107ef6c500c04bb071e3018f170128a0e"
+    }
+  ],
+  "digest": "sha256:5c03c75356c2ba5cd26812a8828b73ecbf939d1aa3d1edbe3ed646a89f95446b"
+}

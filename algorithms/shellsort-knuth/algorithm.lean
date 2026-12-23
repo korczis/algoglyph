@@ -16,6 +16,10 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `shellsortKnuth_perm`: the result is a permutation of the input.
 - `shellsortKnuth_count`: every key comes out exactly as often as it went in, the property
   `fn check` tests by tallying.
+- `shellsortKnuth_eq_of`: the result is the only ascending rearrangement of the input, so a reference
+  case is settled by deciding that its expected list is ascending and a permutation of its
+  input (`cases.lean` states every case of `cases.json` this way, never evaluating the
+  well-founded passes).
 
 Not proved:
 - That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
@@ -160,5 +164,13 @@ theorem shellsortKnuth_perm (l : List Nat) : (shellsortKnuth l).Perm l :=
 /-- What `fn check` asserts second: every key comes out exactly as often as it went in. -/
 theorem shellsortKnuth_count (l : List Nat) (x : Nat) : (shellsortKnuth l).count x = l.count x :=
   (shellsortKnuth_perm l).count_eq x
+
+/-- The result is the one ascending rearrangement of the input: any ascending `s` that is a
+permutation of `l` is it. The reference cases are proved through this theorem, by deciding the two
+hypotheses on concrete lists, never by evaluating the model. -/
+theorem shellsortKnuth_eq_of (l s : List Nat) (hs : s.Pairwise (· ≤ ·)) (hp : s.Perm l) :
+    shellsortKnuth l = s :=
+  List.Perm.eq_of_pairwise (fun _ _ _ _ h₁ h₂ => Nat.le_antisymm h₁ h₂)
+    (shellsortKnuth_sorted l) hs ((shellsortKnuth_perm l).trans hp.symm)
 
 end ShellsortKnuth

@@ -142,6 +142,16 @@ export async function auditI18n({ context, base, label, page, fail, axe, overflo
   const ids = optedIn(root);
   const p = await page(context, `${label} i18n`);
   const ctx = { base, label, fail, axe, overflow, shots };
+  // an editor has its accessible name when it appears, not only once its file has loaded: axe may
+  // look in between, and so may a screen reader
+  await p.addInitScript(() => {
+    window.__unnamed = 0;
+    new MutationObserver((records) => {
+      for (const n of records.flatMap((r) => [...r.addedNodes])) {
+        for (const e of n.querySelectorAll?.('.cm-content') ?? []) if (!e.getAttribute('aria-label')) window.__unnamed++;
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
   for (const id of ids) {
     try {
       const want = expected(root, id);
@@ -152,6 +162,8 @@ export async function auditI18n({ context, base, label, page, fail, axe, overflo
         await docIn(p, 'cs');
         // every editor on the page has its accessible name before axe looks (the previous route's editors are gone, the new one is named)
         await p.waitForFunction(() => [...document.querySelectorAll('.cm-content')].every((e) => e.getAttribute('aria-label') || e.getAttribute('aria-labelledby')), null, { timeout: 30000 });
+        const unnamed = await p.evaluate(() => { const n = window.__unnamed; window.__unnamed = 0; return n; });
+        if (unnamed) fail(`${label} i18n ${id}`, `${unnamed} editor(s) appeared without an accessible name`);
         await axe(p, `${label} i18n ${id} cs`);
         await overflow(p, `${label} i18n ${id} cs`);
       }

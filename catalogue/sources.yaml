@@ -2044,3 +2044,26 @@ sources:
     year: 2004
     kind: "paper"
     url: "https://www.cs.upc.edu/~conrado/research/reports/ALCOMFT-TR-03-50.pdf"
+  - id: lengauer-tarjan-1979
+    title: 'A Fast Algorithm for Finding Dominators in a Flowgraph (ACM Transactions on Programming Languages and Systems 1(1), 121–141)'
+    author: Thomas Lengauer, Robert Endre Tarjan
+    year: 1979
+    kind: paper
+    url: https://doi.org/10.1145/357062.357071
+  - id: mohri-2002
+    title: 'Semiring Frameworks and Algorithms for Shortest-Distance Problems (Journal of Automata, Languages and Combinatorics 7(3), 321–350)'
+    author: Mehryar Mohri
+    year: 2002
+    kind: paper
+  - id: hinnant-2013-date-algorithms
+    title: chrono-Compatible Low-Level Date Algorithms
+    author: Howard Hinnant
+    year: 2013
+    kind: web
+    url: https://howardhinnant.github.io/date_algorithms.html
+  - id: klee-1977-measure
+    title: 'Can the measure of ∪[a_i, b_i] be computed in less than O(n log n) steps? (The American Mathematical Monthly 84(4), 284–285)'
+    author: Victor Klee
+    year: 1977
+    kind: paper
+    url: https://doi.org/10.2307/2318871

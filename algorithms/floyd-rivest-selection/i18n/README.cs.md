@@ -117,7 +117,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:9d2a23bec6e0487da99e59f31b6e7c652258a019c2546bff04cddc96700de52c` |
+| Kontrakt | verze 1, `sha256:5b53807aaaea9570ec076de94164a053d6066e76e3d1e4730c11be970115a81e` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/floyd-rivest-selection/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

@@ -1,0 +1,213 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "sieve-of-eratosthenes",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "sieve-n-in-range",
+          "statement": "n is an integer from 2 to 200000, the package's declared bounds."
+        }
+      ],
+      "oracle": "sieve-reference",
+      "properties": [
+        "sieve-primes-by-trial-division",
+        "sieve-count-is-pi",
+        "sieve-pi-table",
+        "sieve-crossings-closed-form",
+        "sieve-crossing-rows"
+      ],
+      "trace": {
+        "path": "by_prime",
+        "adapter": "sieve-crossings"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of the sieve, which takes the first number left as a prime and strikes out its multiples, lists exactly the primes up to n by trial division, in strictly ascending order, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its crossings from p², their count or the table pi.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Sieve",
+          "title": "Sieve of Eratosthenes, the reference cases stated to Lean",
+          "statement": "(primesUpTo {n}).length = {count}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let m = p * p;",
+          "replace": "let m = 2 * p;"
+        },
+        "editViolates": "sieve-crossings-closed-form",
+        "editLabel": "the crossings from p²",
+        "stepWord": "Prime",
+        "lieViolates": [
+          "sieve-primes-by-trial-division",
+          "sieve-count-is-pi"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read Primes found and Crossings at N = 200: 46 primes and 232 crossings, more than the 153 composites, because a composite is crossed once by each prime factor whose square it reaches.",
+        "Explain why each prime p starts crossing at p², and why the sieve can stop once p² passes N.",
+        "Count the crossings of one prime as ⌊N/p⌋ − p + 1 and add them up over the primes up to √N."
+      ],
+      "misconceptions": [
+        "The sieve crosses every composite exactly once; a composite with several small prime factors is crossed once by each of them, which is the repeated work a linear sieve avoids."
+      ],
+      "exercises": [
+        {
+          "id": "count-the-crossings",
+          "prompt": "Before you run it, list the primes up to √100 and count the multiples each one crosses from its square to 100; then run it and read every crossing row against your counts.",
+          "input": {
+            "n": 100
+          }
+        },
+        {
+          "id": "start-at-twice-p",
+          "prompt": "Start each prime's crossing at 2p instead of p². The primes do not change; run it and read which counts the independent oracle refuses, and why the package's own check does not notice.",
+          "input": {
+            "n": 100
+          },
+          "mutations": [
+            {
+              "find": "let m = p * p;",
+              "replace": "let m = 2 * p;"
+            }
+          ],
+          "violates": [
+            "sieve-crossings-closed-form",
+            "sieve-crossing-rows"
+          ]
+        },
+        {
+          "id": "stop-before-n",
+          "prompt": "Stop each prime's crossing one short, before it reaches n itself. Run it on n = 100 and read which number survives as a false prime.",
+          "input": {
+            "n": 100
+          },
+          "mutations": [
+            {
+              "find": "while m <= n {",
+              "replace": "while m < n {"
+            }
+          ],
+          "violates": [
+            "sieve-primes-by-trial-division",
+            "sieve-count-is-pi",
+            "sieve-pi-table",
+            "sieve-crossings-closed-form"
+          ]
+        },
+        {
+          "id": "count-one-as-prime",
+          "prompt": "Let the running count of primes take 1 in as well. The list of primes is right; run it and read which table the oracle refuses.",
+          "input": {
+            "n": 30
+          },
+          "mutations": [
+            {
+              "find": "if x >= 2 && !composite[x] {",
+              "replace": "if x >= 1 && !composite[x] {"
+            }
+          ],
+          "violates": [
+            "sieve-pi-table"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Start the sieve at 3, so 2 never crosses anything, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "n": 100
+          },
+          "mutations": [
+            {
+              "find": "for p in 2..=n {",
+              "replace": "for p in 3..=n {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sieve-primes-by-trial-division",
+            "sieve-count-is-pi",
+            "sieve-pi-table"
+          ]
+        }
+      ]
+    },
+    "complexity": "Θ(N log log N) crossings"
+  },
+  "declarations_digest": "sha256:8c2b08ef391c1b9a6c0b9c0056bc3fe03dc039ff63d17b2bdb658e24ce7f6227",
+  "sources": {
+    "entry": "sha256:ca98c186631d001ac156664fe8a63619ac65cabdeafc5a393462ab92fd4baf6f",
+    "rhai": "sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931",
+    "cases": "sha256:c971aa6a9692697ad9b59eab181d7f86a159126dc26d9ebba27e66839e65b861",
+    "readme": "sha256:ca98c186631d001ac156664fe8a63619ac65cabdeafc5a393462ab92fd4baf6f",
+    "lean": "sha256:001555426c745f1002d715fcaa6308ecf862c48d5a06cfc76be38656c9422177"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:690acb345a5cf3f2c879fbaed47203ef976740c511f1fc962fba555a5e0373db"
+    }
+  },
+  "registry": {
+    "validators": [
+      "sieve-n-in-range"
+    ],
+    "oracle": "sieve-reference",
+    "properties": [
+      "sieve-primes-by-trial-division",
+      "sieve-count-is-pi",
+      "sieve-pi-table",
+      "sieve-crossings-closed-form",
+      "sieve-crossing-rows"
+    ],
+    "adapter": "sieve-crossings"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/sieve-of-eratosthenes/algorithm.lean",
+      "digest": "sha256:001555426c745f1002d715fcaa6308ecf862c48d5a06cfc76be38656c9422177",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:8c2b08ef391c1b9a6c0b9c0056bc3fe03dc039ff63d17b2bdb658e24ce7f6227"
+    }
+  ],
+  "digest": "sha256:e97e0b15d863833e813bb088dd0400f35cb48b4071e7eb5cb2a68b8d3431c3ba"
+}

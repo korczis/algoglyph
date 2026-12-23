@@ -17,6 +17,65 @@ pedagogy:
   objectives:
   - Place queens row by row and back up the moment one is attacked.
   - 'Count every solution, not just the first: 92 for eight queens.'
+  misconceptions:
+  - 'Backtracking stops at the first solution; this search runs to the end of the tree and counts every one, so the 8 x 8 board costs 15,720 tries whichever solution comes first.'
+  exercises:
+  - id: predict-the-four-board
+    prompt: Before you run it, find the solutions of the 4 x 4 board by hand, the first one a row-by-row, left-to-right search meets, and how many queens the last row takes; then run it and read the counts.
+    input: { n: 4 }
+  - id: forget-a-diagonal
+    prompt: Break the safety test so it forgets one of the two diagonals, then run it on eight queens and read which properties the independent oracle names.
+    input: { n: 8 }
+    mutations:
+    - { find: 'if !used[c] && !down[row + c] && !up[row - c + n - 1] {', replace: 'if !used[c] && !down[row + c] {' }
+    violates: [queens-count-matches-known, queens-first-is-first-solution, queens-placements-replay]
+  - id: double-the-backtracks
+    prompt: Count every backtrack twice. The solutions and the first board are still right and the package's own check passes; run it and read which identity the oracle refuses.
+    input: { n: 6 }
+    mutations:
+    - { find: 'backtracks += 1;', replace: 'backtracks += 2;' }
+    violates: [queens-tries-and-backtracks]
+  - id: check-lies
+    prompt: The same forgotten diagonal with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { n: 8 }
+    mutations:
+    - { find: 'if !used[c] && !down[row + c] && !up[row - c + n - 1] {', replace: 'if !used[c] && !down[row + c] {' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [queens-count-matches-known, queens-first-is-first-solution, queens-placements-replay]
+interaction: Choose the board size; the search places a queen row by row in the first free column, shades the squares it attacks and backs up when a row has no free square left, counting every solution to the end of the tree.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: queens-n-from-1-to-9, statement: 'n is an integer from 1 to 9, the package''s declared board sizes.' }
+  oracle: queens-reference
+  properties:
+  - queens-count-matches-known
+  - queens-first-is-first-solution
+  - queens-board-shows-first
+  - queens-placements-replay
+  - queens-tries-and-backtracks
+  trace:
+    path: placed_by_row
+    adapter: queens-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that every placement its own model of the search lists has n queens on the board with no two attacking, and states each reference case's count and first solution to Lean; nothing proves that algorithm.rhai computes that model, that the model lists every solution in general, or the search's other counts.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.NQueens
+      title: n queens, the reference cases stated to Lean
+      statement: solutions {n} = {solutions} ∧ firstSolution {n} = {first}
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'if !used[c] && !down[row + c] && !up[row - c + n - 1] {', replace: 'if !used[c] && !down[row + c] {' }
+    editViolates: queens-count-matches-known
+    editLabel: the number of solutions
+    stepWord: Row
+    lieViolates: [queens-count-matches-known, queens-first-is-first-solution]
 algorithm:
   paradigm: backtracking
 ---

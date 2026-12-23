@@ -24,3 +24,4 @@ and the workflows show when to apply them.
 | [`plan.md`](plan.md) | the repository has a plan under `../project/` and work is taken from it |
 | [`continuity.md`](continuity.md) | resuming after a session ended, or leaving work for one that has not begun |
 | [`catalogue-batch.md`](catalogue-batch.md) | a mesh worker builds one derived catalogue batch (`IC-*`, `IR-*`) to live and Rhai-backed (ADR 0020) |
+| [`contract-migration.md`](contract-migration.md) | a package in `algorithms/<id>/` is brought to the universal contract by the migration ledger (ADR 0032, phase E) |

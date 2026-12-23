@@ -25,6 +25,58 @@ pedagogy:
   - 'Watch Nearly sorted finish almost at once, since the work follows the inversions.'
   misconceptions:
   - 'Insertion sort is quadratic on every input; on nearly sorted input its work is close to linear.'
+  exercises:
+  - id: count-the-sorted-case
+    prompt: Before you run it, predict the comparisons, shifts and writes on eight keys that are already in order; then run it and read every row of the trace.
+    input: { keys: [1, 2, 3, 4, 5, 6, 7, 8] }
+  - id: lose-the-key
+    prompt: Break the drop so a moved key is written back changed, then run it and read which property the independent oracle names.
+    input: { keys: [5, 2, 9, 1, 5, 6, 3, 8, 7, 4] }
+    mutations:
+    - { find: 'a[j + 1] = key;', replace: 'a[j + 1] = key + 1;' }
+    violates: [sorted-is-permutation]
+  - id: equal-keys-pass
+    prompt: Make the slide pass equal keys by stopping only at a strictly smaller key. The output is still sorted; run it and read which counts the independent oracle refuses.
+    input: { keys: [3, 1, 3, 2, 1, 3] }
+    mutations:
+    - { find: 'if a[j] <= key {', replace: 'if a[j] < key {' }
+    violates: [shifts-equal-inversions, insertion-rows-consistent]
+  - id: check-lies
+    prompt: The same broken drop with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [5, 2, 9, 1, 5, 6, 3, 8, 7, 4] }
+    mutations:
+    - { find: 'a[j + 1] = key;', replace: 'a[j + 1] = key + 1;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [sorted-is-permutation]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: keys-are-integers-256, statement: 'keys is a list of at most 256 integers, the package''s declared limit.' }
+  oracle: insertion-sort-reference
+  properties:
+  - sorted-is-ascending
+  - sorted-is-permutation
+  - agrees-with-reference-sort
+  - shifts-equal-inversions
+  - comparisons-equal-inversions-plus-stops
+  - writes-equal-shifts-plus-moved
+  - insertion-rows-consistent
+  trace:
+    path: steps
+    adapter: insertion-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of insertion sort returns an ascending permutation of its input with the same length and the same count of every key; nothing proves that algorithm.rhai computes that model, nor its comparison, shift and write counts.
+  cases: cases.json
+  walk:
+    edit: { find: 'a[j + 1] = key;', replace: 'a[j + 1] = key + 1;' }
+    editViolates: sorted-is-permutation
+    editLabel: the multiset of keys
+    stepWord: Insertion
+    lieViolates: [sorted-is-permutation]
 algorithm:
   paradigm: incremental
   properties:

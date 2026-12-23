@@ -20,6 +20,65 @@ pedagogy:
   objectives:
   - Fill a table over the prefixes of two strings from three neighbours per cell.
   - Read one longest common subsequence back by a traceback from the corner.
+  misconceptions:
+  - The traceback finds the only longest common subsequence; there may be several of the same length, and the tie rule picks one.
+  exercises:
+  - id: predict-the-textbook-pair
+    prompt: Before you run it, fill the table of ABCBDAB against BDCABA by hand and predict the length and the witness the traceback reads back (up on a tie); then run it and compare every cell.
+    input: { a: ABCBDAB, b: BDCABA }
+  - id: take-the-smaller-neighbour
+    prompt: Break the table so a cell without a match takes the smaller of its two neighbours, then run it and read which properties the independent oracle names.
+    input: { a: ABCBDAB, b: BDCABA }
+    mutations:
+    - { find: 'table[i][j] = if up >= left { up } else { left };', replace: 'table[i][j] = if up >= left { left } else { up };' }
+    violates: [lcs-length-matches-reference, lcs-table-replays]
+  - id: left-on-a-tie
+    prompt: Make the traceback step left instead of up on a tie. The witness is still a longest common subsequence; run it and read which property the oracle refuses, and why the documented rule matters for a reproducible answer.
+    input: { a: ABCBDAB, b: BDCABA }
+    mutations:
+    - { find: '} else if table[i - 1][j] >= table[i][j - 1] {', replace: '} else if table[i - 1][j] > table[i][j - 1] {' }
+    violates: [lcs-path-replays]
+  - id: check-lies
+    prompt: The same broken table with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { a: ABCBDAB, b: BDCABA }
+    mutations:
+    - { find: 'table[i][j] = if up >= left { up } else { left };', replace: 'table[i][j] = if up >= left { left } else { up };' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [lcs-length-matches-reference, lcs-table-replays]
+interaction: Choose the length of the first string; the second is drawn from the same four letters A, C, G and T at about that length. The table fills cell by cell from its three neighbours, then the traceback walks back from the far corner and takes a letter on every diagonal step.
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: lcs-strings-at-most-64, statement: 'a and b are strings of at most 64 characters each, the package''s declared limit.' }
+  oracle: lcs-reference
+  properties:
+  - lcs-length-matches-reference
+  - lcs-witness-is-common
+  - lcs-table-replays
+  - lcs-path-replays
+  - lcs-cells-counted
+  trace:
+    path: path
+    adapter: lcs-traceback
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own recursive model returns a subsequence of both strings that no common subsequence is longer than, and states each reference case's length to Lean; nothing proves that algorithm.rhai computes that model, nor its table, its traceback or its counts.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.LongestCommonSubsequence
+      title: Longest common subsequence, the reference cases stated to Lean
+      statement: (lcs (chars "{a}") (chars "{b}")).length = {length}
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'table[i][j] = if up >= left { up } else { left };', replace: 'table[i][j] = if up >= left { left } else { up };' }
+    editViolates: lcs-length-matches-reference
+    editLabel: the length
+    stepWord: Traceback step
+    lieViolates: [lcs-length-matches-reference, lcs-table-replays]
 algorithm:
   paradigm: dynamic-programming
 bounds:

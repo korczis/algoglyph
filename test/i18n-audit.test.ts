@@ -6,6 +6,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { expected, judge } from '../scripts/lib/audit-i18n.mjs';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { optedIn, packages } from '../scripts/lib/i18n.mjs';
 
 const ROOT = resolve(__dirname, '..');
 const want = expected(ROOT, 'binary-search');
@@ -25,7 +27,10 @@ describe('the i18n walk', () => {
   it('reads what each locale must show from the model', () => {
     expect(want.cs.title).toBe('Binární vyhledávání');
     expect(want.en.title).toBe('Binary search');
-    expect(expected(ROOT, 'heapsort')).toBeNull();
+    // a package that has not opted in, found from the files rather than named (packages opt in over time)
+    const plain = (packages(ROOT) as string[]).find((id) => !(optedIn(ROOT) as string[]).includes(id));
+    expect(plain).toBeDefined();
+    expect(expected(ROOT, plain)).toBeNull();
   });
   it('passes a switch that kept everything', () => expect(judge(good(), want)).toEqual([]));
   const doctored: [string, (o: ReturnType<typeof good>) => void, RegExp][] = [

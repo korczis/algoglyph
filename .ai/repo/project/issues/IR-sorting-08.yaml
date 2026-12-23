@@ -6,7 +6,7 @@ title: "Sorting and selection: Rhai and Lean, batch 8"
 slug: sorting-and-selection-rhai-packages-batch-8
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: balanced-multiway-merge, burnt-pancake-sort, bogobogosort, bogosort, bozosort, miracle-sort, slowsort, stalin-sort, stooge-sort, worstsort."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: balanced-multiway-merge, burnt-pancake-sort, bogobogosort, bogosort, bozosort, miracle-sort, slowsort, stalin-sort, worstsort."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/balanced-multiway-merge
@@ -25,8 +25,6 @@ scope:
   - catalogue/entries/slowsort.md
   - algorithms/stalin-sort
   - catalogue/entries/stalin-sort.md
-  - algorithms/stooge-sort
-  - algorithms/stooge-sort/README.md
   - algorithms/worstsort
   - catalogue/entries/worstsort.md
 depends_on: []

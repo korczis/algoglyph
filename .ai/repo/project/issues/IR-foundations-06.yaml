@@ -6,15 +6,13 @@ title: "Foundations: Rhai and Lean, batch 6"
 slug: foundations-rhai-packages-batch-6
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: fibonacci-memo, knapsack-dp, longest-common-subsequence, matrix-chain."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: fibonacci-memo, knapsack-dp, matrix-chain."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/fibonacci-memo
   - catalogue/entries/fibonacci-memo.md
   - algorithms/knapsack-dp
   - catalogue/entries/knapsack-dp.md
-  - algorithms/longest-common-subsequence
-  - algorithms/longest-common-subsequence/README.md
   - algorithms/matrix-chain
   - catalogue/entries/matrix-chain.md
 depends_on: []

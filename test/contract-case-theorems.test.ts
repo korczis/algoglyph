@@ -1,0 +1,34 @@
+// The case-theorem statements (scripts/lib/contract.mjs): a reference case's values become Lean
+// terms in the declared template, a list as a list literal item by item, so a package whose input
+// is a list of intervals states its cases to Lean as well as one whose input is two numbers.
+import { describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { caseTheoremsSource, fill, leanTerm } from '../scripts/lib/contract.mjs';
+
+describe('case theorem statements', () => {
+  it('renders a scalar as its text and a list as a Lean list literal, nested', () => {
+    expect(leanTerm(7)).toBe('7');
+    expect(leanTerm(-3)).toBe('-3');
+    expect(leanTerm(false)).toBe('false');
+    expect(leanTerm([])).toBe('[]');
+    expect(leanTerm([[0, 4], [-3, 2]])).toBe('[[0, 4], [-3, 2]]');
+    expect(leanTerm([true, false])).toBe('[true, false]');
+  });
+
+  it('fills a template from the input, then from the expectation', () => {
+    const c = { input: { lo: -5, hi: 5, intervals: [[-10, 10]] }, expect: { answers: [true], reach: 10 } };
+    expect(fill('answers ({lo}) ({hi}) (pairs {intervals}) = {answers} ∧ r = ({reach})', c))
+      .toBe('answers (-5) (5) (pairs [[-10, 10]]) = [true] ∧ r = (10)');
+    expect(fill('euclid {a} {b} = {gcd}', { input: { a: 1071, b: 462 }, expect: { gcd: 21 } })).toBe('euclid 1071 462 = 21');
+  });
+
+  it('writes one theorem per case into the derived file', () => {
+    const ct = { namespace: 'Algoglyph.IntervalCover', title: 'T', statement: 'answers ({lo}) ({hi}) (pairs {intervals}) = {answers}', proof: 'by decide' };
+    const text = caseTheoremsSource('interval-cover', ct, [
+      { id: 'touching', input: { lo: 0, hi: 10, intervals: [[5, 10], [0, 5]] }, expect: { answers: [false, true] } },
+      { id: 'nothing-yet', input: { lo: 3, hi: 4, intervals: [] }, expect: { answers: [] } },
+    ]);
+    expect(text).toContain('theorem case_touching : answers (0) (10) (pairs [[5, 10], [0, 5]]) = [false, true] := by decide');
+    expect(text).toContain('theorem case_nothing_yet : answers (3) (4) (pairs []) = [] := by decide');
+  });
+});

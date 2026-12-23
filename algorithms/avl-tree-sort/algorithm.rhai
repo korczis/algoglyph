@@ -10,6 +10,10 @@
 //! every input, sorted or reversed included. Each node is one auxiliary write when it is created;
 //! the walk is n array writes. Equal keys go right, so the in-order walk keeps their order: the
 //! sort is stable.
+//!
+//! Each row of `steps` is one insertion: the key, the comparisons on its way down, the rotations
+//! that rebalanced the path back up (a double rotation counts two) and the height of the tree
+//! after it. The rows sum to the totals; below two keys no tree is built and there is no row.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -101,6 +105,7 @@ fn run(input) {
     let aux_writes = 0;
     let tree = #{ key: [], left: [], right: [], height: [], comparisons: 0, rotations: 0 };
     let root = -1;
+    let steps = [];
     if n >= 2 {
         for i in 0..n {
             tree.key.push(a[i]);
@@ -108,7 +113,16 @@ fn run(input) {
             tree.right.push(-1);
             tree.height.push(1);
             aux_writes += 1;
+            let c = tree.comparisons;
+            let r = tree.rotations;
             root = tree.insert(root, i);
+            steps.push(#{
+                step: i + 1,
+                key: a[i],
+                comparisons: tree.comparisons - c,
+                rotations: tree.rotations - r,
+                height: tree.height[root],
+            });
         }
         let stack = [];
         let cur = root;
@@ -134,6 +148,7 @@ fn run(input) {
         writes: writes,
         aux_writes: aux_writes,
         sorted: a,
+        steps: steps,
     }
 }
 

@@ -156,7 +156,7 @@ fn head(c: &ScriptCapability) -> String {
         "params": card["params"].as_array().map(|ps| ps.iter().map(|p| p["path"].clone()).collect::<Vec<_>>()).unwrap_or_default(),
         "views": views,
     });
-    let yaml = serde_yaml::to_string(&front).expect("front matter serialises");
+    let yaml = crate::yaml::to_string(&front).expect("front matter serialises");
     let mut s = String::new();
     s.push_str("---\n");
     s.push_str("# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.\n");

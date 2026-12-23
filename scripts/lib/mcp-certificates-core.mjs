@@ -175,6 +175,138 @@ export function randomDigraph(seed) {
   return { edges, vertices: n };
 }
 
+// ---------------------------------------------------------------- dominator tree -------------
+
+/** The vertices the root reaches once `gone` is taken out (-1: nothing taken out), by a plain search. */
+export function reachAvoiding(req, gone) {
+  const adj = Array.from({ length: req.vertices }, () => []);
+  for (const [u, v] of req.edges) adj[u].push(v);
+  const seen = new Array(req.vertices).fill(false);
+  if (req.root === gone) return seen;
+  seen[req.root] = true;
+  for (const todo = [req.root]; todo.length;) for (const v of adj[todo.pop()]) if (v !== gone && !seen[v]) { seen[v] = true; todo.push(v); }
+  return seen;
+}
+
+/**
+ * Dominance by its definition: d dominates w when the root no longer reaches w with d taken out.
+ * The strict dominators of a vertex form a chain, so its immediate dominator is the one that has
+ * the most strict dominators itself. -1 for the root and for a vertex the root does not reach.
+ */
+export function dominatorsByRemoval(req) {
+  const n = req.vertices, all = reachAvoiding(req, -1), without = Array.from({ length: n }, (_, d) => reachAvoiding(req, d));
+  const strict = Array.from({ length: n }, (_, w) => (all[w] && w !== req.root
+    ? [...Array(n).keys()].filter((d) => d !== w && !without[d][w]) : []));
+  const idom = strict.map((ds) => (ds.length ? ds.reduce((a, b) => (strict[b].length > strict[a].length ? b : a)) : -1));
+  return { reach: all, strict, idom };
+}
+
+/** One-sided: each idom is the dominator found by taking vertices out, and the reached count agrees. */
+export function certifyDominatorTree(req, a) {
+  const truth = dominatorsByRemoval(req), reasons = [];
+  if (!Array.isArray(a.idom) || a.idom.length !== req.vertices) return { ok: false, reasons: [`idom holds ${a.idom?.length} entries, the graph ${req.vertices} vertices`] };
+  truth.idom.forEach((d, w) => { if (a.idom[w] !== d) reasons.push(`idom[${w}] = ${a.idom[w]}, ${d < 0 ? 'which has none' : `taking vertices out finds ${d}`}`); });
+  const reached = truth.reach.filter(Boolean).length;
+  if (a.reachable !== reached) reasons.push(`reachable = ${a.reachable}, the root reaches ${reached}`);
+  return { ok: !reasons.length, reasons: [...new Set(reasons)].slice(0, 5) };
+}
+
+/** The documented search: from the root, each vertex's edges in input order, numbered on entry. */
+export function predictDominatorSearch(req) {
+  const n = req.vertices, adj = Array.from({ length: n }, () => []);
+  for (const [u, v] of req.edges) adj[u].push(v);
+  const number = new Array(n).fill(-1), parent = new Array(n).fill(-1), order = [req.root], next = new Array(n).fill(0);
+  number[req.root] = 0;
+  let examined = 0;
+  for (const path = [req.root]; path.length;) {
+    const u = path.at(-1);
+    if (next[u] === adj[u].length) { path.pop(); continue; }
+    const w = adj[u][next[u]++];
+    examined++;
+    if (number[w] < 0) { number[w] = order.length; parent[w] = u; order.push(w); path.push(w); }
+  }
+  return { order, number, parent, examined };
+}
+
+/** Flowgraphs from a root: a spine so most vertices are reached, extra edges anywhere, some vertices left out. */
+export function randomFlowgraph(seed) {
+  const r = rng(seed), n = 1 + Math.floor(r() * 40), perm = shuffle([...Array(n).keys()], r), edges = [];
+  // perm[0] is the root; the first `reached` vertices of perm hang from an earlier one
+  const reached = Math.max(1, Math.round(n * (0.6 + 0.4 * r())));
+  for (let i = 1; i < reached; i++) edges.push([perm[Math.floor(r() * i)], perm[i]]);
+  const extra = Math.floor(r() * n * 2);
+  for (let i = 0; i < extra; i++) edges.push([Math.floor(r() * n), Math.floor(r() * n)]);
+  return { vertices: n, root: perm[0], edges: shuffle(edges, r) };
+}
+
+// ---------------------------------------------------------------- paths by labels ------------
+
+/**
+ * One-sided, local: on an acyclic answer `order` starts at the source, lists distinct vertices and
+ * every edge out of a listed vertex points forward to a listed one; each vertex's list is what its
+ * incoming edges bring (the source also its empty path), in exact BigInt arithmetic capped at
+ * 2^53 − 1, which on an acyclic graph has one solution; unlisted vertices have nothing. A cycle
+ * answer must be edges of the graph, reached from the source.
+ */
+export function certifyPathLabels(req, a) {
+  const CAP = BigInt(Number.MAX_SAFE_INTEGER), n = req.vertices, reasons = [];
+  if (!Array.isArray(a.paths) || a.paths.length !== n) return { ok: false, reasons: [`paths holds ${a.paths?.length} lists, the graph ${n} vertices`] };
+  if (!a.acyclic) {
+    const c = a.cycle ?? [];
+    if (!c.length) return { ok: false, reasons: ['acyclic is false and no cycle is named'] };
+    c.forEach((v, i) => { if (!req.edges.some(([x, y]) => x === v && y === c[(i + 1) % c.length])) reasons.push(`no edge leads from ${v} to ${c[(i + 1) % c.length]}`); });
+    const seen = new Array(n).fill(false); seen[req.source] = true;
+    for (const todo = [req.source]; todo.length;) { const u = todo.pop(); for (const [x, y] of req.edges) if (x === u && !seen[y]) { seen[y] = true; todo.push(y); } }
+    if (!seen[c[0]]) reasons.push(`the cycle starts at ${c[0]}, which the source does not reach`);
+    return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+  }
+  const pos = new Array(n).fill(-1);
+  (a.order ?? []).forEach((v, i) => { if (pos[v] !== -1) reasons.push(`order lists ${v} twice`); pos[v] = i; });
+  if (a.order?.[0] !== req.source) reasons.push(`order starts at ${a.order?.[0]}, not at the source ${req.source}`);
+  const want = Array.from({ length: n }, () => new Map());
+  want[req.source].set(0, 1n);
+  for (const [u, v, l] of req.edges) {
+    if (pos[u] < 0) continue;
+    if (pos[v] <= pos[u]) { reasons.push(`the edge ${u} → ${v} does not point forward in order`); continue; }
+    for (const [f, c] of a.paths[u] ?? []) { const g = f | l; const s = (want[v].get(g) ?? 0n) + BigInt(c); want[v].set(g, s > CAP ? CAP : s); }
+  }
+  for (let v = 0; v < n; v++) {
+    const got = JSON.stringify(a.paths[v]);
+    const exp = pos[v] < 0 ? '[]' : JSON.stringify([...want[v]].sort((x, y) => x[0] - y[0]).map(([f, c]) => [f, Number(c)]));
+    if (got !== exp) reasons.push(`paths[${v}] is ${got}; its incoming edges bring ${exp}`);
+  }
+  return { ok: !reasons.length, reasons: [...new Set(reasons)].slice(0, 5) };
+}
+
+/** The documented search: from the source, each vertex's edges in input order; reverse finishing order, or the first cycle. */
+export function predictPathSearch(req) {
+  const n = req.vertices, out = Array.from({ length: n }, () => []);
+  for (const [u, v] of req.edges) out[u].push(v);
+  const state = new Array(n).fill(0), finished = [], next = new Array(n).fill(0);
+  let examined = 0, cycle = [];
+  state[req.source] = 1;
+  for (const path = [req.source]; path.length && !cycle.length;) {
+    const u = path.at(-1);
+    if (next[u] === out[u].length) { path.pop(); state[u] = 2; finished.push(u); continue; }
+    const w = out[u][next[u]++];
+    examined++;
+    if (state[w] === 0) { state[w] = 1; path.push(w); } else if (state[w] === 1) cycle = path.slice(path.indexOf(w));
+  }
+  return { order: cycle.length ? [] : finished.reverse(), cycle, examined };
+}
+
+/** Labelled graphs from a source: forward edges over a shuffled order (acyclic), one in eight with a back edge. */
+export function randomLabelledGraph(seed) {
+  const r = rng(seed), n = 1 + Math.floor(r() * 30), perm = shuffle([...Array(n).keys()], r), edges = [];
+  const m = Math.floor(r() * n * 2.5);
+  for (let i = 0; i < m; i++) {
+    const [a, b] = [Math.floor(r() * n), Math.floor(r() * n)];
+    if (a !== b) edges.push([perm[Math.min(a, b)], perm[Math.max(a, b)], r() < 0.3 ? 1 << Math.floor(r() * 4) : 0]);
+  }
+  if (n > 1 && r() < 0.125) edges.push([perm[n - 1], perm[0], 0]);
+  return { vertices: n, source: perm[Math.floor(r() * Math.min(n, 3))], edges: shuffle(edges, r) };
+}
+
 // ---------------------------------------------------------------- Euclid's gcd ----------------
 
 /**
@@ -677,6 +809,39 @@ export const CERTIFIED = {
       return m;
     },
   },
+  'algoglyph_dominator-tree': {
+    gen: randomFlowgraph,
+    certify: certifyDominatorTree,
+    predict: (req, a) => { const p = predictDominatorSearch(req); return `${p.order}` === `${a.order}` && p.examined === a.edges_examined; },
+    mutants: (a, req) => {
+      const m = { 'one more reached': { ...a, reachable: a.reachable + 1 } };
+      const w = a.idom.findIndex((d) => d >= 0);
+      if (w >= 0) {
+        m['a vertex its own dominator'] = { ...a, idom: a.idom.map((d, v) => (v === w ? w : d)) };
+        m['the root dominates nothing'] = { ...a, idom: a.idom.map((d, v) => (v === w ? -1 : d)) };
+      }
+      const deep = a.idom.findIndex((d) => d >= 0 && d !== req.root);
+      if (deep >= 0) m['skip a level'] = { ...a, idom: a.idom.map((d, v) => (v === deep ? a.idom[d] : d)) };
+      return m;
+    },
+  },
+  'algoglyph_dag-path-labels': {
+    gen: randomLabelledGraph,
+    certify: certifyPathLabels,
+    predict: (req, a) => { const p = predictPathSearch(req); return `${p.order}` === `${a.order}` && `${p.cycle}` === `${a.cycle}` && p.examined === a.edges_examined; },
+    mutants: (a, req) => {
+      const m = a.acyclic ? { 'one more path at the source': { ...a, paths: a.paths.map((l, v) => (v === req.source ? [[l[0][0], l[0][1] + 1], ...l.slice(1)] : l)) } } : {};
+      const v = a.paths.findIndex((l, w) => w !== req.source && l.length);
+      if (v >= 0) {
+        m['a vertex dropped'] = { ...a, paths: a.paths.map((l, w) => (w === v ? [] : l)) };
+        m['a path doubled'] = { ...a, paths: a.paths.map((l, w) => (w === v ? l.map(([f, c]) => [f, 2 * c]) : l)) };
+      }
+      const flagged = a.paths.findIndex((l) => l.some(([f]) => f > 0));
+      if (flagged >= 0) m['a flag forgotten'] = { ...a, paths: a.paths.map((l, w) => (w === flagged ? [[0, l.reduce((t, [, c]) => t + c, 0)]] : l)) };
+      if (!a.acyclic) m['the cycle reversed'] = { ...a, cycle: a.cycle.length > 2 ? [...a.cycle].reverse() : [...a.cycle, -1] };
+      return m;
+    },
+  },
   'algoglyph_euclid-gcd': {
     gen: randomPair,
     certify: certifyGcd,
@@ -773,10 +938,26 @@ export const UNCERTIFIED = {
   'algoglyph_euler-tour': { status: 'candidate', certificate: 'each edge of the start’s piece emitted exactly once, each joining the vertices around it, closed when every degree is even' },
   'algoglyph_hamilton-path': { status: 'candidate', certificate: 'a path that visits every vertex once along real edges; "none" is checked by a dynamic programme over vertex sets up to 14 vertices only' },
   'algoglyph_ownership-cycles': { status: 'candidate', certificate: 'each reported cycle is a closed chain of real holdings on distinct vertices, and Kahn’s peeling agrees with the verdict' },
+  'algoglyph_additive-congruential': { status: 'candidate', certificate: 'every number is the sum mod 2^30 of the two 24 and 55 places before it in the seeded table, and its lowest bit the xor of theirs' },
+  'algoglyph_linear-congruential': { status: 'candidate', certificate: 'the numbers follow x ← (ax + c) mod m, the period is the first return of the start, and each spectral vector solves its congruence with none shorter inside its length' },
+  'algoglyph_horner-evaluation': { status: 'candidate', certificate: 'each value equals the power sum Σ a_k·x^k, and the counts are n, 2n − 1 and n(n + 1)/2 multiplications' },
+  algoglyph_karatsuba: { status: 'candidate', certificate: 'the product equals the schoolbook convolution, 3^k multiplications and (19·3^k − 24n + 5)/2 additions, the carried integer checked modulo two primes' },
+  'algoglyph_roots-and-logarithms': { status: 'candidate', certificate: 'the reference root r satisfies r² ≤ a·S² < (r + 1)², Newton iterates never fall below it, bisection keeps lo² ≤ a·S², each ladder rung is the floor square root of the last times S' },
+  algoglyph_strassen: { status: 'candidate', certificate: 'the product equals the triple loop entry by entry, with 7^k multiplications and 6(7^k − 4^k) additions' },
+  'algoglyph_huffman-coding': { status: 'candidate', certificate: 'no code is a prefix of another, Kraft’s sum is exactly 1, the bits decode to the message, and the encoded length equals the sum of merge weights taken from two sorted queues, the least of any prefix code by Huffman’s theorem' },
+  'algoglyph_merkle-tree': { status: 'candidate', certificate: 'the root recomputed by recursion from the blocks, every inclusion proof climbed to it, the blocks sent exactly those that differ word by word, and each audit stopping at the entry tampered with' },
+  'algoglyph_ccw-intersection': { status: 'candidate', certificate: 'every pair decided again by solving for the meeting point in exact integer fractions; the listed pairs are exactly the meeting ones' },
+  'algoglyph_point-in-polygon': { status: 'candidate', certificate: 'each point off the boundary gets the parity of an upward ray, a ray in another direction; each count’s parity is its answer' },
+  'algoglyph_simple-closed-path': { status: 'candidate', certificate: 'the path visits every point once, and no two edges share a point but neighbours at their common vertex, each pair solved exactly' },
+  'algoglyph_gift-wrapping': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; h(n − 2) tests' },
+  'algoglyph_graham-scan': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; n − h pops' },
+  'algoglyph_union-find-entity-merge': { status: 'candidate', certificate: 'the clusters are the pieces a breadth-first search finds over the matches, the merges a spanning forest of them, and every other match comes after all the merges on the path between its records' },
   algoglyph_graph_astar: { status: 'candidate', certificate: 'the same LP-dual potentials as Dijkstra: the path cost equals the lower bound' },
   algoglyph_pathfinding_compare: { status: 'candidate', certificate: 'grid paths checked against a breadth-first search in scripts/mcp-proof.mjs; not yet seeded' },
   'algoglyph_binary-search': { status: 'candidate', certificate: 'an index holding the key, or two neighbours that bracket it in the ascending list' },
   'algoglyph_geofence-margin': { status: 'candidate', certificate: 'the point of the nearest edge that attains the margin, no edge nearer, and for a polygon the winding number over integers whose parity is the sign; the contract oracle already judges all three' },
+  'algoglyph_civil-days': { status: 'candidate', certificate: 'the day count by whole years and months from year 0, which shares no step with the eras, and the date the to-date row turns it back into' },
+  'algoglyph_interval-cover': { status: 'candidate', certificate: 'for a true answer, the intervals of a chain from lo to hi each starting within the one before; for a false one, the half-integer point just past the reach that no interval holds' },
   'algoglyph_counting-sort': { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
   algoglyph_heapsort: { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
   'algoglyph_insertion-sort': { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
@@ -786,6 +967,7 @@ export const UNCERTIFIED = {
   'algoglyph_sieve-of-eratosthenes': { status: 'candidate', certificate: 'each listed number passes trial division, and each unlisted one up to n carries a factor' },
   'algoglyph_n-queens': { status: 'candidate', certificate: 'a placement in which no two queens share a row, column or diagonal; "none" is not certifiable and is checked by count' },
   'algoglyph_longest-common-subsequence': { status: 'candidate', certificate: 'the subsequence is common to both strings; optimality needs the DP table, which the answer can carry' },
+  'algoglyph_ach-matrix': { status: 'candidate', certificate: 'each score rebuilt from its own column of the matrix, each position and place the number of hypotheses that beat it pairwise, so equal scores share a place' },
   'algoglyph_bayes-update': { status: 'none', reason: 'a numerical posterior on a grid: checked against closed-form Beta moments in the kernel tests, not by a certificate' },
   'algoglyph_filter_one-euro': { status: 'none', reason: 'a signal filter: its output is defined by the recurrence itself, so a check would re-run it' },
   'algoglyph_one-euro-filter': { status: 'candidate', certificate: 'every output is the weighted sum of the samples accepted so far, with weights recomputed from the clock and the speeds; the contract\'s oracle (src/contract/one-euro-filter.mjs) already judges it so' },

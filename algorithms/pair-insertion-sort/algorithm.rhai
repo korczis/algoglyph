@@ -8,6 +8,10 @@
 //! A comparison is the pair against itself or a key against a sorted one; a shift and a drop are
 //! one array write each. On sorted input every pair costs three comparisons and two writes. An
 //! equal pair is inserted in reversed order: the sort is unstable.
+//!
+//! Each row of `steps` is one insertion: of a pair, at the index of its first key, with the larger
+//! and the smaller key, or of the odd last key alone (`single`, both keys the same); with the
+//! comparisons and the writes it made. The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -28,9 +32,12 @@ fn run(input) {
     let comparisons = 0;
     let writes = 0;
     let pairs = 0;
+    let steps = [];
     if n >= 2 {
         let i = 1;
         while i + 1 < n {
+            let c0 = comparisons;
+            let w0 = writes;
             let big = a[i];
             let small = a[i + 1];
             comparisons += 1;
@@ -63,9 +70,12 @@ fn run(input) {
             a[k + 1] = small;
             writes += 1;
             pairs += 1;
+            steps.push(#{ step: pairs, at: i, big: big, small: small, comparisons: comparisons - c0, writes: writes - w0, single: false });
             i += 2;
         }
         if i < n {
+            let c0 = comparisons;
+            let w0 = writes;
             let last = a[i];
             let k = i;
             while k > 0 {
@@ -81,9 +91,17 @@ fn run(input) {
                 a[k] = last;
                 writes += 1;
             }
+            steps.push(#{ step: pairs + 1, at: i, big: last, small: last, comparisons: comparisons - c0, writes: writes - w0, single: true });
         }
     }
-    #{ n: n, pairs: pairs, comparisons: comparisons, writes: writes, sorted: a }
+    #{
+        n: n,
+        pairs: pairs,
+        comparisons: comparisons,
+        writes: writes,
+        sorted: a,
+        steps: steps,
+    }
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
