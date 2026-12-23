@@ -19,6 +19,7 @@ tags:
   - trie
   - cache-conscious
 complexity: proportional to n plus the distinguishing prefixes in practice (no proved bound), n·w worst for keys of w characters; extra space for the trie and containers
+interaction: 'The Keys slider decides whether the trie under the bars bursts: a container that passes 32 keys is split by the next byte. Below that everything stays in one container and is sorted by comparisons.'
 related:
   - american-flag-sort
   - msd-radix-sort

@@ -17,6 +17,7 @@ tags:
   - in-place
   - msd
 complexity: about n log_R n characters examined on random keys, n·w worst for w-byte keys; extra space w·R counters
+interaction: 'The Input menu sets how many swaps carry keys around their cycles into the shaded buckets: none on Already sorted, close to one per key on Random permutation. No row of buckets appears, because every key moves inside the array.'
 related:
   - binary-quicksort
   - lsd-radix-sort

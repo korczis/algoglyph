@@ -20,6 +20,7 @@ tags:
   - stable
   - ranking
 complexity: n² in every case; extra space n
+interaction: 'Nothing on the Input menu changes the cost, because each key is compared with all the others to count its rank. The bars wait through that round and are written in one go in the second, so only the Keys slider matters.'
 related:
   - counting-sort
   - selection-sort

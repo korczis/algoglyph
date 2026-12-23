@@ -18,6 +18,7 @@ tags:
   - randomized
   - shuffling
 complexity: n best, n·n! average, unbounded worst; extra space 1
+interaction: 'The Keys n slider multiplies the expected number of shuffles, the mark on the lower bar. Few distinct keys on the Input menu brings it down, and Already sorted passes the first check without a shuffle.'
 related:
   - permutation-generation
 schema: algoglyph.entry/v2

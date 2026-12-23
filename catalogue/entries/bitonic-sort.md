@@ -21,6 +21,7 @@ tags:
   - parallel
   - bitonic merge
 complexity: n log² n in every case; extra space 1
+interaction: 'The Keys slider alone fixes the comparators and their rounds; the Input menu only decides which of them exchange. At 64 keys Reversed makes every comparator swap its pair, and Already sorted swaps none at any size.'
 related:
   - batcher-merge-exchange
 schema: algoglyph.entry/v2

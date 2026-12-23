@@ -21,6 +21,7 @@ tags:
   - minimum comparisons
   - binary insertion
 complexity: n log n in every case; extra space n
+interaction: 'The bars stand still while the main chain grows in the row under them, and are rewritten at the end. The Input menu moves the comparisons only a little, since the insertion order is chosen to keep every binary search short.'
 related:
   - binary-insertion-sort
   - insertion-sort

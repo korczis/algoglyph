@@ -20,6 +20,7 @@ tags:
   - adaptive
   - branchless
 complexity: n best, n log n average and worst; extra space log n
+interaction: 'Raise the Keys slider above 64 to see the partition, which parks a few keys in the row under the bars and fills the gap from both ends. Up to 64 keys it is a plain insertion sort, and Reversed on the Input menu is its worst case.'
 related:
   - blockquicksort
   - fluxsort

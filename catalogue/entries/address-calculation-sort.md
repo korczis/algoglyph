@@ -21,6 +21,7 @@ tags:
   - buckets
   - history
 complexity: n on uniformly spread keys with a table to spare, n² worst; extra space n
+interaction: 'The Input menu shows what the computed address is worth: keys of a permutation land next to their place in the table row, while Few distinct keys crowds many of them on one address and each has to pass the ones already there.'
 related:
   - bucket-sort
   - insertion-sort

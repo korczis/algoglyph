@@ -16,6 +16,7 @@ tags:
   - oblivious
   - in-place
 complexity: O(n log² n) compare-exchanges, fixed in advance
+interaction: 'The schedule of compared pairs is fixed by the Keys slider, so the Input menu cannot change the comparisons, only how many pairs trade places. Already sorted runs the full schedule without a single swap.'
 related:
   - perfect-shuffle-merge
 schema: algoglyph.entry/v2

@@ -25,6 +25,7 @@ tags:
   - merging
   - runs
 complexity: n log n comparisons in every case; I/O optimal with (N/B) log_{M/B}(N/B) block transfers; extra space n
+interaction: 'The Memory M slider sets how many keys are sorted at a time, so a larger memory writes fewer runs. The Fan-in k slider sets how many of those runs one merge takes in, and both together set the number of passes on the timeline.'
 motivation: Databases sort query results, build indexes and run merge joins this way whenever the data outgrow memory.
 related:
   - balanced-multiway-merge
