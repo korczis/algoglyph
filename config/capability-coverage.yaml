@@ -98,6 +98,6 @@ ceilings:
 # Every live plate, not only those with a capability: how many entries do not yet say what their
 # inputs change (`interaction`). What a plate takes is derived for all of them (catalogue/inputs.json,
 # `npm run inputs`); the sentence is written after reading the plate, never from a template, so it
-# comes wing by wing. The number may only fall.
+# is part of taking a plate live. The number may only fall, and it is 0.
 plates:
-  interaction: { max: 274, reason: "each sentence is written from its plate's code; physics, dynamics, rendering and motion are complete" }
+  interaction: { max: 0, reason: "every live plate says what its inputs change; a new one says it when it goes live" }
