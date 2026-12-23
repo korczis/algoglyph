@@ -11,6 +11,7 @@ tags:
   - recursion
   - divide and conquer
 complexity: '2ⁿ − 1 moves, recursion depth n'
+interaction: 'The Discs slider sets the height of the tower. One disc more doubles the moves and adds one, and the readouts count how many of them the smallest and the largest disc make.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

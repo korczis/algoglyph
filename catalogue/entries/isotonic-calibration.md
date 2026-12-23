@@ -11,6 +11,7 @@ tags:
   - isotonic
   - reliability diagram
 complexity: "linear after sorting the scores"
+interaction: 'The Miscalibration menu picks how the scores mislead, which changes the dashed true curve; for overconfident scores the True-probability slope slider tilts it. The Training cases slider sets how many labels the stepped fit is pooled from.'
 related:
   - base-rate-roc
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.

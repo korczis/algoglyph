@@ -13,6 +13,7 @@ tags:
   - intervals
   - coverage
 complexity: "one sort of the calibration residuals"
+interaction: 'The Noise menu and the control Model: polynomial degree change the cases and how freely the curve bends to them; the band around it is as wide as the residuals of the Calibration cases ask for. The Nominal level shown menu widens or narrows that band, and test cases inside and outside it take different colours.'
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 schema: algoglyph.entry/v2
 pedagogy:

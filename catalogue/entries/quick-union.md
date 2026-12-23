@@ -13,6 +13,7 @@ tags:
   - union-find
   - forest
 complexity: proportional to the tree height per find, n in the worst case
+interaction: 'The Input menu decides how deep the trees grow: Chain hangs each root under the next site until all of them form one long path. The Sites slider sets how many sites there are and the Unions per site slider how many connections are made, though Chain and Balanced always join every site.'
 relations:
   - { type: variant_of, target: quick-find, reason: "Cheap unions, at the price of finds that climb a tree." }
 schema: algoglyph.entry/v2

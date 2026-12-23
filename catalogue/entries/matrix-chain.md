@@ -13,6 +13,7 @@ tags:
   - dynamic programming
   - parenthesisation
 complexity: "Θ(n³) time, Θ(n²) space"
+interaction: 'The Matrices slider sets the length of the chain and with it the size of the triangular table. Each cell tries every split of its part of the chain, with lines from the shorter parts it reads, and the cells outlined at the end are the parts the cheapest order multiplies.'
 related:
   - optimal-bst
 schema: algoglyph.entry/v2

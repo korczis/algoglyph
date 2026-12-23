@@ -11,6 +11,7 @@ tags:
   - tails
   - quantiles
 complexity: "n log n to sort the simulated losses"
+interaction: 'The Level menu moves the value-at-risk line and with it the shaded tail whose mean is the expected shortfall. The Loss model menu picks the losses: Degrees of freedom sets how heavy the portfolio’s tails are, Jump probability how often a normal loss jumps, and Simulated losses how many fill the histogram.'
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 schema: algoglyph.entry/v2
 pedagogy:
