@@ -12,6 +12,7 @@ tags:
   - noise
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(n²) with the linear-scan neighbourhoods used here; a spatial index brings each query down to its neighbours"
+interaction: 'The Radius eps slider sets the circle drawn round the current point, and a larger one merges clusters. The Core size minPts slider sets how many points that circle must hold, and a higher one leaves more of them as noise.'
 related:
   - k-means-plus-plus
   - grid-method

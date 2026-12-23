@@ -11,6 +11,7 @@ tags:
   - 1/f
   - filters
 complexity: 'O(n) to generate; O(n log M) for the Welch estimate'
+interaction: 'The Voss–McCartney rows slider sets how low in frequency the pink noise keeps its slope. The Brown noise leak a slider, lowered, lets the brown noise forget sooner, and its spectrum flattens at the low end.'
 motivation: Acoustic measurement and synthesis use it every day.
 related:
   - biquad-filters

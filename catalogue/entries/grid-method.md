@@ -12,6 +12,7 @@ tags:
   - grid
   - buckets
 complexity: "O(n) to build; a query costs the cells it overlaps plus the points in them"
+interaction: 'The Query size slider sets the rectangle, and only the cells it overlaps are opened. The Points per cell slider sets the size of those cells, on the points the Input menu and the Points slider set.'
 related:
   - kd-tree
   - h3-hex-binning

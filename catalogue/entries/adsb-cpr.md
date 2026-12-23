@@ -12,6 +12,7 @@ tags:
   - crc-24
   - aircraft
 complexity: 'O(1) per frame: a CRC over 88 bits and a few divisions'
+interaction: 'Lower the Receiver SNR slider and more bits arrive damaged: one is repaired, more drop the frame. The Seconds between even and odd slider spaces the reports along the track; from 4 up, a dropped frame leaves the next one without a partner recent enough to pair with.'
 motivation: Crisis maps and geospatial analysis are built from it.
 schema: algoglyph.entry/v2
 pedagogy:

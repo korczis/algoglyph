@@ -13,6 +13,7 @@ tags:
   - envelope
   - instantaneous frequency
 complexity: 'O(N log N): one forward and one inverse FFT'
+interaction: 'The AM depth slider sets how much the envelope swells and the FM deviation slider how far the frequency swings; each is drawn true and as measured. Turn the Carrier on a whole bin toggle off and errors show at the ends of the record.'
 motivation: Acoustic measurement and synthesis use it every day.
 related:
   - fm-synthesis

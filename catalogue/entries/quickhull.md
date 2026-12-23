@@ -13,6 +13,7 @@ tags:
   - convex hull
   - divide and conquer
 complexity: "O(n log n) expected, O(n²) worst case"
+interaction: 'The Input menu picks how the points lie and the Points slider how many there are. The farthest point from each side becomes a corner, and every point inside the new triangle is dropped.'
 related:
   - graham-scan
 schema: algoglyph.entry/v2

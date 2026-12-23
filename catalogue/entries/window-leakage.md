@@ -12,6 +12,7 @@ tags:
   - hann
   - blackman
 complexity: 'O(N log N) per spectrum'
+interaction: 'The Window menu trades a narrow peak for low side lobes. The Weak tone level slider and the Weak tone distance slider place a second tone beside the first, and it is lost where the leakage of the strong one lies above it.'
 motivation: Acoustic measurement and synthesis use it every day.
 related:
   - stft-spectrogram

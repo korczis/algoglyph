@@ -12,6 +12,7 @@ tags:
   - zeros
   - frequency response
 complexity: 'O(1) per sample: five multiplies'
+interaction: 'The Filter menu picks the section, and the Corner or centre slider and the Q slider move its poles: a higher Q brings them to the circle, sharpens the response and makes the impulse ring longer. The Peaking gain slider acts on the peaking filter only.'
 motivation: Acoustic measurement and synthesis use it every day.
 schema: algoglyph.entry/v2
 relations:
