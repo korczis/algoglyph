@@ -47,8 +47,6 @@ struct Measures {
 pub struct GraphSearch {
     breadth: Arc<dyn Capability>,
     depth: Arc<dyn Capability>,
-    /// The most vertices the depth-first package takes, read from its own schema.
-    max_cells: usize,
 }
 
 /// The grid of a request the breadth-first package has accepted.
@@ -105,11 +103,15 @@ impl GraphSearch {
     pub fn new(r: &Registry) -> Self {
         let package = |name: &str| {
             let id = format!("{}{name}", crate::script::BUILTIN_PREFIX);
-            r.items.iter().find(|c| c.descriptor().id == id).unwrap_or_else(|| panic!("no package '{id}'")).clone()
+            r.shared(&id).unwrap_or_else(|| panic!("no package '{id}'")).clone()
         };
-        let depth = package(DEPTH);
-        let max = depth.descriptor().input_schema["properties"]["vertices"]["maximum"].as_u64();
-        GraphSearch { breadth: package(BREADTH), depth, max_cells: max.expect("the package bounds its vertices") as usize }
+        GraphSearch { breadth: package(BREADTH), depth: package(DEPTH) }
+    }
+
+    /// The most vertices the depth-first package takes, read from its own schema.
+    fn max_cells(&self) -> usize {
+        let max = self.depth.descriptor().input_schema["properties"]["vertices"]["maximum"].as_u64();
+        max.expect("the package bounds its vertices") as usize
     }
 }
 
@@ -159,7 +161,7 @@ impl Capability for GraphSearch {
             input_schema: breadth.input_schema,
             output_schema: schema_of::<LabResult<Input, Measures>>(),
             error_schema: schema_of::<InvokeError>(),
-            limits: json!({ "max_cells": self.max_cells, "breadth-first-search": breadth.limits }),
+            limits: json!({ "max_cells": self.max_cells(), "breadth-first-search": breadth.limits }),
             rules: RULES.iter().map(|(k, v)| (k.to_string(), json!(v))).collect(),
             errors,
             examples: vec![
@@ -174,12 +176,13 @@ impl Capability for GraphSearch {
         let breadth = self.breadth.invoke(input)?;
         let req: Value = serde_json::from_str(input).expect("the package read it");
         let grid = Grid::of(&req);
-        if grid.cells.len() > self.max_cells {
+        let max_cells = self.max_cells();
+        if grid.cells.len() > max_cells {
             return Err(refuse(
                 "limit_exceeded",
                 "too_many_cells",
                 "grid",
-                format!("{} open cells; the depth-first package walks at most {}", grid.cells.len(), self.max_cells),
+                format!("{} open cells; the depth-first package walks at most {max_cells}", grid.cells.len()),
             ));
         }
         let vertex = |k: &str| grid.at(cell(&req[k])).expect("an accepted start and goal are open cells");

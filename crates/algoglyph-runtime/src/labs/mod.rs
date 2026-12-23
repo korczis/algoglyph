@@ -7,7 +7,7 @@
 //! `node scripts/labs.mjs` and held current by its `--check`; nothing here lists one. Each lab is
 //! a capability of its own because each family reads another input.
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -156,5 +156,6 @@ fn errors(reasons: &[(&str, &str)]) -> Value {
 pub fn register(r: &mut Registry) {
     r.register(Box::new(sorting::Sorting));
     let search = graph_search::GraphSearch::new(r);
-    r.register(Box::new(search));
+    // by its id: its descriptor reads both packages', which would load them here
+    r.push(graph_search::CAPABILITY_ID.into(), Arc::new(search));
 }

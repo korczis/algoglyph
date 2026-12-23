@@ -40,7 +40,7 @@ pub fn answer(reg: &Registry, method: &str, path: &str, body: &str) -> (u16, Val
     match (method, parts.as_slice()) {
         ("GET", []) => (200, json!({
             "service": "algoglyph runtime (local host)",
-            "capabilities": reg.descriptors().iter().map(|d| &d.id).collect::<Vec<_>>(),
+            "capabilities": reg.ids().collect::<Vec<_>>(),
             "endpoints": ["GET /capabilities", "GET /capabilities/<id>",
                 "POST /capabilities/<id>/invoke", "GET /openapi.json"],
         })),
