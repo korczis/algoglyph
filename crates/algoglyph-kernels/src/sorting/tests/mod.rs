@@ -103,6 +103,72 @@ fn every_kernels_options_are_the_tunable_fields_its_source_reads() {
     assert_eq!(engine::find("topological-sort").unwrap().reads, ["edges"]);
 }
 
+/// The labels a run records: its phases, range marks and auxiliary structures.
+fn labels(run: &engine::Run) -> BTreeSet<String> {
+    run.tracer
+        .steps()
+        .iter()
+        .filter_map(|s| match s {
+            Step::Phase { text } => Some(text.clone()),
+            Step::Mark { label, .. } => Some(label.clone()),
+            Step::AuxWrite { name, .. } => Some(name.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_smaller_threshold_shows_the_method_and_sorts_at_every_size() {
+    // option k scales the constant that hides each hybrid's own method on a small input: with it
+    // the method runs at 56 keys, without it nothing but the small-input path does
+    for (id, k, own) in [
+        ("crumsort", 32, "fulcrum"),
+        ("blockquicksort", 8, "offsetsL"),
+        ("wolfsort", 32, "distribute into buckets (stable)"),
+        ("wikisort", 16, "block merge"),
+    ] {
+        let e = engine::find(id).unwrap();
+        let opt = |k| Options { k, max_steps: 1_000_000, ..Options::default() };
+        let keys = || presets(56, 5).into_iter().find(|(n, _)| n.starts_with("random")).unwrap().1;
+        assert!(labels(&engine::run_entry(e, keys(), &opt(k))).contains(own), "{id} at k = {k}");
+        assert!(!labels(&engine::run_entry(e, keys(), &opt(0))).contains(own), "{id} at its own k");
+        // any k, also one below what the kernel can use, sorts (stably where declared)
+        for k in [1, 2, 3, 5, 8, 16, 31, 33, 100, u32::MAX] {
+            for n in [0usize, 1, 2, 3, 17, 33, 64, 129, 300] {
+                for (name, input) in presets(n, 3 + n as u64) {
+                    let mut want = input.clone();
+                    want.sort_by_key(|x| x.key);
+                    let got = engine::run_entry(e, input, &opt(k)).output;
+                    if e.meta.stable == Stability::Yes {
+                        assert_eq!(got, want, "{id} k {k} n {n} {name}");
+                    } else {
+                        assert!(got.iter().map(|x| x.key).eq(want.iter().map(|x| x.key)), "{id} k {k} n {n} {name}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn weak_heapsorts_live_bits_cost_one_write_per_flip_and_change_nothing_else() {
+    // option k = 1 redraws the reverse bits at every flip: the same keys, comparisons and
+    // exchanges (test/sorting-shows-its-method.test.ts replays the bits themselves)
+    let e = engine::find("weak-heapsort").unwrap();
+    for n in [2usize, 3, 17, 64] {
+        for (name, input) in presets(n, 11) {
+            let at = |k| engine::run_entry(e, input.clone(), &Options { k, ..Options::default() });
+            let (phase, live) = (at(0), at(1));
+            assert_eq!(live.output, phase.output);
+            let (a, b) = (phase.counts, live.counts);
+            assert_eq!((a.cmp, a.swap, a.write, a.read), (b.cmp, b.swap, b.write, b.read));
+            // n bits drawn once, then one write per join that exchanged; the n - 1 other
+            // exchanges move a maximum to its place
+            assert_eq!(b.aux_writes, b.swap + 1, "{name} n = {n}");
+        }
+    }
+}
+
 #[test]
 #[ignore = "writes the fixture; run with --ignored after changing a kernel or the tracer"]
 fn write_fixture() {

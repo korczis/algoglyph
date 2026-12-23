@@ -227,7 +227,7 @@ describe('sidecar fallback: what it refuses', () => {
 
     it('an unknown key, a missing label or name, a duplicate, a bad unit, a list that is not one', () => {
       expect(errs('{ name: k, label: "k", min: 2, max: 16, step: 1, default: 4, log: true }'))
-        .toEqual([`${at} k: unknown key log; an option has only name, label, min, max, step, default, unit`]);
+        .toEqual([`${at} k: unknown key log; an option has only name, label, min, max, step, default, own, unit`]);
       expect(errs('{ name: k, min: 2, max: 16, step: 1, default: 4 }')).toEqual([`${at} k: label required`]);
       expect(errs('{ label: "k", min: 2, max: 16, step: 1, default: 4 }')).toEqual([`${at} #1: name required`]);
       expect(errs(`${OPT}, ${OPT}`)).toEqual([`${at} k: declared twice`]);
@@ -238,9 +238,36 @@ describe('sidecar fallback: what it refuses', () => {
       expect(load(root).errors).toEqual([`${SIDECAR}: fixture-wasm-sort -> kernel fixture-wasm-kernel: options must be a list`]);
     });
 
+    it("the kernel's own value where the plate opens at another, which the label must say", () => {
+      const own = (label: string, value: string) =>
+        `{ name: k, label: "${label}", min: 2, max: 16, step: 2, default: 4, own: ${value} }`;
+      const { errors, model } = load(tree((r) => set(r, own('Block (16 at full size)', '16'))));
+      expect(errors).toEqual([]);
+      expect(model.sidecar['fixture-wasm-sort']).toHaveProperty('options', [
+        { name: 'k', label: 'Block (16 at full size)', min: 2, max: 16, step: 2, default: 4, own: 16 }]);
+      for (const bad of ['18', '0', '5', '7.5', 'x']) {
+        expect(errs(own('Block', bad)), bad).toEqual([`${at} k: own ${bad} is not a value of the slider 2..16 by 2`]);
+      }
+      expect(errs(own('Block 4', '4'))).toEqual([`${at} k: own 4 is the default; name it only when the plate opens at another value`]);
+      for (const label of ['Block', 'Block (160 at full size)']) {
+        expect(errs(own(label, '16')), label)
+          .toEqual([`${at} k: opens at 4, but its label does not say the kernel's own value 16`]);
+      }
+    });
+
     it('and any wrong option ships none of them', () => {
       const root = tree((r) => set(r, `${OPT}, { name: base, label: "b", min: 2, max: 16, step: 1, default: 10 }`));
       expect(load(root).model.sidecar['fixture-wasm-sort']).not.toHaveProperty('options');
+    });
+
+    it('an auxiliary row on its own scale, and any other aux_scale refused', () => {
+      const ok = load(tree((r) => set(r, OPT, ', aux_scale: own')));
+      expect(ok.errors).toEqual([]);
+      expect(ok.model.sidecar['fixture-wasm-sort']).toMatchObject({ auxOwnScale: true });
+      const said = 'aux_scale is only ever own, on a record whose kernel plays its entry';
+      expect(errs(OPT, ', aux_scale: keys')).toEqual([`${SIDECAR}: fixture-wasm-sort -> kernel fixture-wasm-kernel: ${said}`]);
+      const kept = tree((r) => append(r, '  - { id: fixture-kept-sort, kernel: fixture-wasm-kernel, engine: array, existing: true, aux_scale: own }'));
+      expect(load(kept).errors).toContain(`${SIDECAR}: fixture-kept-sort -> kernel fixture-wasm-kernel: ${said}`);
     });
 
     it('options on a record whose kernel does not play its entry', () => {

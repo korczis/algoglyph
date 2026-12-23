@@ -168,8 +168,15 @@ A compiled sorting kernel's constants (the fan-in k and memory M of an external 
 processors p of a parallel sort, a radix b, a heap's arity d) are tunable without a line of
 kernel-specific code. The Rust `Options` names them (`Options::TUNABLE`), `build.rs` derives
 from each plugin's source which ones it reads, and the manifest lists them per kernel. A sidecar
-record offers some of them as `options` (`{ name, label, min, max, step, default, unit? }`), which
-the catalogue gate checks against the manifest, the default being the kernel's own value. The
+record offers some of them as `options` (`{ name, label, min, max, step, default, own?, unit? }`), which
+the catalogue gate checks against the manifest, the default being the kernel's own value. Where
+the full-size constant would hide the method at a size a plate can show (BlockQuicksort's blocks
+of 128 keys), `own` names the kernel's value, the plate opens at another default and its label
+must say the own one; a lab, a growth curve or a flow, which sets no option, runs the kernel's
+own. `test/sorting-shows-its-method.test.ts` proves that each such plate runs its method as it
+opens, and that at the kernel's own value it does not. A record whose auxiliary structures hold no
+keys (reverse bits, positions in a block) says `aux_scale: own`, and the plate draws that row on
+its own scale (`ArrayKernel.auxOwnScale`). The
 adapter makes them the kernel's `ArrayKernel.options` and sends each value as the module's option
 word of that name (ABI 4, `ag_sort_options`), keyed into the trace cache; the array engine turns
 them into range controls beside the pace control, so a link carries them and the budget gate
