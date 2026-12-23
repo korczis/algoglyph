@@ -13,6 +13,8 @@ export interface Fact {
 
 export interface Facts {
   live: number;
+  /** Live entries whose own computation a served MCP tool answers: the `served-tools` facet's members. */
+  callable: number;
   planned: number;
   wings: number;
   shelves: number;
@@ -21,10 +23,11 @@ export interface Facts {
   sources: number;
 }
 
-export function facts(c: Pick<Catalogue, 'entries' | 'nodes' | 'labs' | 'sources'>): Facts {
+export function facts(c: Pick<Catalogue, 'entries' | 'nodes' | 'labs' | 'sources' | 'facets'>): Facts {
   const leaves = c.nodes.filter((n) => n.children.length === 0);
   return {
     live: c.entries.filter((e) => e.status === 'live').length,
+    callable: c.facets.find((f) => f.from === 'served-tools')?.entries.length ?? 0,
     planned: c.entries.filter((e) => e.status === 'planned').length,
     wings: c.nodes.filter((n) => n.depth === 1).length,
     shelves: leaves.length,
@@ -42,6 +45,8 @@ export function factCards(f: Facts, firstLab = ''): Fact[] {
   return [
     { key: 'live', value: f.live, label: plural(f.live, 'Live plate', 'Live plates'),
       detail: `${Math.round((100 * f.live) / Math.max(1, all))}% of ${all} catalogued`, href: '#/collection?status=live' },
+    { key: 'callable', value: f.callable, label: 'Callable over MCP',
+      detail: `of ${f.live} live: a served tool answers the plate's own computation`, href: '#/try-mcp' },
     { key: 'planned', value: f.planned, label: 'Planned', detail: 'catalogued, not yet running',
       href: '#/collection?status=planned' },
     { key: 'wings', value: f.wings, label: plural(f.wings, 'Wing', 'Wings'),
