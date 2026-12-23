@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { execSync } from 'node:child_process';
-import { readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -89,6 +90,8 @@ export default defineConfig({
   define: {
     __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()),
     __ALGOGLYPH_TEST_FILES__: JSON.stringify(testFiles()),
+    // the capability manifest this build serves, by digest (src/livebook/manifest.ts)
+    __ALGOGLYPH_MANIFEST__: JSON.stringify(`sha256:${createHash('sha256').update(readFileSync('public/capabilities.json')).digest('hex')}`),
     // the delivery chain's facts for the home page (src/landing/chain.ts, ADR 0025)
     __ALGOGLYPH_CHAIN__: JSON.stringify(chainFacts(process.cwd())),
     // the certified MCP tools and the named candidates (ADR 0026), for the home page's proof

@@ -71,7 +71,8 @@
 //     tool, or "Not callable via MCP yet"), the docs rendered, the IDE's files highlighted with the
 //     derived provenance and the repository's bytes, a Rhai package run equal to its tool's fixture
 //   - the livebooks (scripts/lib/audit-book.mjs, ADR 0036): a lock of another lab build is said, with
-//     both digests, until it is updated; stored results stay within 50 MB and no draft is removed
+//     both digests, until it is updated; stored results stay within 50 MB and no draft is removed;
+//     the document is shown while its lab is held back, and when its lab does not start
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
@@ -107,7 +108,7 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
-import { auditLock, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditLock, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
@@ -1336,6 +1337,7 @@ try {
           // with what it waited for: a bare timeout names no step
           fail(where, `stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
         }
+        await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));
         await bc.close();
