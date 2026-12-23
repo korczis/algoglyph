@@ -204,7 +204,6 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     }
     render();
   }
-  host.onSource(afterEdit);
 
   async function runCases() {
     cases ??= await loadCases(contract.id);
@@ -406,6 +405,9 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     } else {
       draftNote.textContent = 'No local draft: the script is the repository\'s.';
     }
+    // setSource dispatches editor changes synchronously. Listening during restoration
+    // would overwrite the draft timestamp and turn the restored notice into a save.
+    host.onSource(afterEdit);
     el.dataset.contractReady = 'true';
     render();
     if (state.mode !== 'run') void run();

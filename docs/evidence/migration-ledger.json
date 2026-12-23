@@ -486,6 +486,11 @@
       "blockers": []
     },
     {
+      "id": "floyd-rivest-selection",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "floyd-warshall",
       "state": "migrating",
       "blockers": [
@@ -732,6 +737,11 @@
       "blockers": []
     },
     {
+      "id": "introselect",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "karatsuba",
       "state": "migrating",
       "blockers": [
@@ -830,6 +840,11 @@
       "blockers": []
     },
     {
+      "id": "median-of-medians",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "merkle-tree",
       "state": "migrating",
       "blockers": [
@@ -924,6 +939,11 @@
     },
     {
       "id": "pair-insertion-sort",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "partial-quicksort",
       "state": "migrated",
       "blockers": []
     },
@@ -1596,5 +1616,5 @@
       "zig-zag-sort"
     ]
   },
-  "plannedCount": 1770
+  "plannedCount": 1766
 }

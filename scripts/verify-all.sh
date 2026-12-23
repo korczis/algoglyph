@@ -8,6 +8,11 @@ fast=0
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "trunk-owned outputs derived for this tree (ADR 0035; planted defects refused; never committed on a package branch)"
+# rule project.trunk-derived: the gates below judge the derivation, as CI does. The regenerated
+# files stay out of a package commit: node scripts/trunk-derived.mjs --restore puts main's back.
+node scripts/trunk-derived.mjs --write
+node scripts/trunk-derived.mjs --negative-control
 step "catalogue (schema, references, live and code agree, derived plan current)"
 node scripts/catalogue.mjs --check
 

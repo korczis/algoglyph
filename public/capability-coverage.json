@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 184,
+     "n": 185,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 146,
+     "n": 149,
      "d": 1,
      "evidence": [
       "README.md",
@@ -239,17 +239,17 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 120,
+     "n": 122,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
       "test/algo-nullable-flow.test.ts",
-      "test/capability-host.test.ts"
+      "test/array-folder-contract.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 170,
+     "n": 183,
      "d": 1,
      "evidence": [
       "README.md",
@@ -2592,6 +2592,84 @@
    }
   },
   {
+   "id": "algoglyph.floyd-rivest-selection",
+   "kind": "capability",
+   "title": "Floyd–Rivest selection",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "algorithms/floyd-rivest-selection/tests/floyd-rivest-selection.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/floyd-rivest-selection/README.md",
+      "algorithms/floyd-rivest-selection/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/floyd-rivest-selection/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/floyd-rivest-selection/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6171,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.floyd-warshall",
    "kind": "capability",
    "title": "Floyd–Warshall",
@@ -3459,6 +3537,84 @@
    }
   },
   {
+   "id": "algoglyph.introselect",
+   "kind": "capability",
+   "title": "Introselect",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "algorithms/introselect/tests/introselect.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/introselect/README.md",
+      "algorithms/introselect/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/introselect/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/introselect/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5888,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.karatsuba",
    "kind": "capability",
    "title": "Polynomial multiplication by divide and conquer",
@@ -3923,6 +4079,84 @@
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.median-of-medians",
+   "kind": "capability",
+   "title": "Median of medians",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "algorithms/median-of-medians/tests/median-of-medians.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/median-of-medians/README.md",
+      "algorithms/median-of-medians/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/median-of-medians/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/median-of-medians/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5032,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
      ]
     },
     "mcp-tool": {
@@ -4403,6 +4637,84 @@
    }
   },
   {
+   "id": "algoglyph.partial-quicksort",
+   "kind": "capability",
+   "title": "Partial quicksort",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "algorithms/partial-quicksort/tests/partial-quicksort.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "README.md",
+      "algorithms/partial-quicksort/README.md",
+      "algorithms/partial-quicksort/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/partial-quicksort/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/partial-quicksort/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5064,
+     "d": 65536,
+     "evidence": [
+      "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.point-in-polygon",
    "kind": "capability",
    "title": "Point in polygon",
@@ -4566,7 +4878,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 36,
+     "n": 37,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -4576,7 +4888,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 16,
+     "n": 24,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5744,7 +6056,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 185,
+     "n": 184,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -5827,7 +6139,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 89,
+     "n": 97,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5890,7 +6202,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 195,
+     "n": 194,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5900,7 +6212,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 95,
+     "n": 99,
      "d": 1,
      "evidence": [
       "README.md",
@@ -5963,7 +6275,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 680,
+     "n": 683,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -5973,7 +6285,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 261,
+     "n": 273,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6497,7 +6809,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 234,
+     "n": 233,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6507,7 +6819,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 149,
+     "n": 158,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6570,7 +6882,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 352,
+     "n": 353,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -6580,7 +6892,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 143,
+     "n": 148,
      "d": 1,
      "evidence": [
       "README.md",
@@ -6643,7 +6955,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 118,
+     "n": 117,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -6653,7 +6965,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 38,
+     "n": 42,
      "d": 1,
      "evidence": [
       "README.md",
@@ -10592,6 +10904,54 @@
    }
   },
   {
+   "id": "algorithms/floyd-rivest-selection",
+   "kind": "algorithm",
+   "title": "Floyd–Rivest selection",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/floyd-rivest-selection/algorithm.rhai"
+     ],
+     "note": "algoglyph.floyd-rivest-selection"
+    }
+   }
+  },
+  {
    "id": "algorithms/floyd-warshall",
    "kind": "algorithm",
    "title": "Floyd–Warshall",
@@ -11404,6 +11764,54 @@
       "algorithms/interval-cover/algorithm.rhai"
      ],
      "note": "algoglyph.interval-cover"
+    }
+   }
+  },
+  {
+   "id": "algorithms/introselect",
+   "kind": "algorithm",
+   "title": "Introselect",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/introselect/algorithm.rhai"
+     ],
+     "note": "algoglyph.introselect"
     }
    }
   },
@@ -12224,6 +12632,54 @@
    }
   },
   {
+   "id": "algorithms/median-of-medians",
+   "kind": "algorithm",
+   "title": "Median of medians",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/median-of-medians/algorithm.rhai"
+     ],
+     "note": "algoglyph.median-of-medians"
+    }
+   }
+  },
+  {
    "id": "algorithms/merkle-tree",
    "kind": "algorithm",
    "title": "Merkle tree and hash chain",
@@ -12605,6 +13061,54 @@
       "algorithms/pair-insertion-sort/algorithm.rhai"
      ],
      "note": "algoglyph.pair-insertion-sort"
+    }
+   }
+  },
+  {
+   "id": "algorithms/partial-quicksort",
+   "kind": "algorithm",
+   "title": "Partial quicksort",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/partial-quicksort/algorithm.rhai"
+     ],
+     "note": "algoglyph.partial-quicksort"
     }
    }
   },
@@ -15021,15 +15525,15 @@
   "mcp-tool": 68
  },
  "applicable": {
-  "tests": 107,
-  "docs": 107,
-  "route": 107,
-  "ui": 107,
-  "mcp": 107,
-  "api": 107,
-  "landing": 107,
-  "perf": 107,
-  "mcp-tool": 139
+  "tests": 111,
+  "docs": 111,
+  "route": 111,
+  "ui": 111,
+  "mcp": 111,
+  "api": 111,
+  "landing": 111,
+  "perf": 111,
+  "mcp-tool": 143
  },
  "ceilings": {
   "tests": {
@@ -15070,7 +15574,7 @@
   }
  },
  "plates": {
-  "live": 454,
+  "live": 458,
   "without_interaction": 274,
   "ceiling": 274
  }
