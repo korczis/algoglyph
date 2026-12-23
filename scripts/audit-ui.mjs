@@ -341,7 +341,9 @@ async function page(context, label) {
 }
 
 async function axe(p, label) {
-  await p.addScriptTag({ content: AXE });
+  // once per document: a route change keeps the document, and every injected copy stays in its
+  // memory, which ended the tab of a long walk (V8 out of memory)
+  if (!(await p.evaluate(() => typeof window.axe?.run === 'function'))) await p.addScriptTag({ content: AXE });
   const result = await p.evaluate(async () => {
     // eslint-disable-next-line no-undef
     const r = await axe.run(document, {
