@@ -1,4 +1,8 @@
 // Parts of the browser gate's `book` section (issue #28, ADR 0036), in every pass:
+//   auditProse   (issue #55) the prose of every shipped livebook is rendered by the one Markdown
+//                renderer and judged as the IDE's documents are (./audit-docs.mjs); a document from
+//                anyone draws its table and its diagram, links its names, and runs, fetches and
+//                links nothing it should not; the judge refuses the same prose left raw
 //   auditLeave   Revert and leave at once: the next page is not replaced by the one left
 //   auditLock    a document whose lock names another lab build runs and says so, with both digests,
 //                in axe and without overflow; a document with no lock, or with this build's, says
@@ -11,7 +15,9 @@
 //                lab is starting and evaluates once it has; another build's manifest is not
 //                believed; a module that does not start leaves the document readable and says so,
 //                and an evaluation starts it again
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { judgeDoc, settled } from './audit-docs.mjs';
 
 const OTHER = `sha256:${'ab12'.repeat(16)}`;
 const MB = 1_000_000;
@@ -44,6 +50,57 @@ async function apply(p, text) {
   if (!(await p.isVisible('[data-source] textarea'))) await p.click('[data-source-toggle]');
   await p.fill('[data-source] textarea', text);
   await p.click('[data-source] button:has-text("Apply")');
+}
+
+const PROSE = '[data-book-prose]';
+// in a section: Apply redraws the sections, not the text above them
+const ANYONES = [
+  '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Anyone\'s', '', '## Drawn', '',
+  'Heapsort beside **others**, called as `algoglyph_heapsort`; ADR 0024. <img src=x onerror="window.__ran=1"> [run](javascript:alert(1))', '',
+  '### A table', '', '| a | b |', '| - | - |', '| 1 | 2 |', '', '```mermaid', 'flowchart LR', '  a --> b', '```', '',
+  '![pixel](https://example.invalid/pixel.png)', '',
+].join('\n');
+
+export async function auditProse(p, { base, where, fail, until, axe, overflow, names, shot }) {
+  const at = `${where} prose`;
+  const judge = () => p.evaluate(judgeDoc, { sel: PROSE, names, self: '' });
+  // the names file is read after the first paint: a tool in a code span is linked from it
+  const linked = async () => {
+    if (!(await until((s) => [...document.querySelectorAll(s)].every((b) => b.dataset.bookProse === 'linked'), PROSE, 30000))) fail(at, 'the prose is not linked from the names file');
+    await settled(p, PROSE);
+  };
+  for (const id of readdirSync('livebooks').filter((f) => f.endsWith('.livemd')).map((f) => f.slice(0, -7))) {
+    await p.goto(`${base}#/book/${id}`, { waitUntil: 'load' });
+    if (!(await until((s) => document.querySelector(s), PROSE, 30000))) { fail(at, `${id} shows no prose`); continue; }
+    await linked();
+    for (const f of await judge()) fail(at, `livebooks/${id}.livemd: ${f.check}: ${f.what}`);
+  }
+  const away = [];
+  const watch = (r) => { if (/example\.invalid/.test(r.url())) away.push(r.url()); };
+  p.on('request', watch);
+  await openNew(p, base);
+  await apply(p, ANYONES);
+  await until((s) => document.querySelector(`${s} [data-mermaid="drawn"]`), PROSE, 30000);
+  await linked();
+  for (const f of await judge()) fail(at, `a planted document: ${f.check}: ${f.what}`);
+  const seen = await p.evaluate((s) => ({
+    names: document.querySelectorAll(`${s} [data-name-link]`).length,
+    cells: document.querySelectorAll(`${s} td`).length, imgs: document.querySelectorAll(`${s} img`).length, ran: window.__ran === 1,
+    hrefs: [...document.querySelectorAll(`${s} a`)].map((a) => a.getAttribute('href')).filter((x) => !/^(https?:\/\/|#\/)/.test(x)),
+  }), PROSE);
+  if (seen.cells !== 2) fail(at, `the planted table has ${seen.cells} cells, not 2`);
+  if (seen.imgs || seen.ran || seen.hrefs.length || away.length) fail(at, `a document from anyone reached further than its text: ${JSON.stringify({ ...seen, away })}`);
+  await axe(p, at);
+  await overflow(p, at);
+  if (seen.names < 3) fail(at, `the planted document shows ${seen.names} linked names, not its plate, tool and ADR`);
+  await p.locator(`${PROSE} td`).first().scrollIntoViewIfNeeded();
+  if (shot) await p.screenshot({ path: shot('prose') });
+  // the control: the same prose with its links and its rendering taken away is refused
+  await p.evaluate((s) => { for (const b of document.querySelectorAll(s)) b.textContent = `### Left raw\n${b.textContent}`; }, PROSE);
+  const found = new Set((await judge()).map((f) => f.check));
+  for (const c of ['raw-markdown', 'unlinked-name']) if (!found.has(c)) fail(at, `the control: prose left raw is not refused by ${c}`);
+  p.off('request', watch);
+  await p.click('[data-revert]');
 }
 
 /** Revert, then leave before the draft is gone: the page the reader went to stays. The delete's

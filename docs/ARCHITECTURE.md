@@ -737,7 +737,7 @@ and its sources, and every link and badge on the way is derived when the site is
   module's bytes by `src/ide/wasm-abi.ts` and written as a WAT listing), its Rhai package, its
   docs (the package README, else the catalogue entry) and the MCP tool files the bundle holds
   for it. It emits `sources/manifest.json`, `sources/plates/<id>.json` (what the IDE reads),
-  `sources/names.json` (the ADRs and rules a document may link) and the repository's bytes under
+  `sources/names.json` (the ADRs, rules and MCP tools a document may link) and the repository's bytes under
   `sources/files/`, and fails the build when a plate names a tool it did not emit. The
   `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`).
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
@@ -761,12 +761,15 @@ and its sources, and every link and badge on the way is derived when the site is
   (`nameIndex`, `linker`). A Mermaid fence is a diagram (`diagramHtml`), drawn by Mermaid in
   `src/ide/diagrams.ts` (imported only when a document has one, `securityLevel: 'strict'`, in
   the page's theme); the docs show the plate's relations as a derived figure (`relationsDiagram`)
-  whose nodes link to the related plates.
+  whose nodes link to the related plates. A livebook's prose goes through the same renderer
+  (`src/livebook/prose.ts`) as `untrusted`, since anyone may have written it: a link leads only to
+  http(s) or a route of the site, and an image is its alternative text, never fetched.
 - **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
   and runs against production with `--url`. Each document it opens is judged by
-  `scripts/lib/audit-docs.mjs` (no raw Markdown, every diagram drawn, every plate, ADR and rule
-  named linked), whose negative control refuses a planted page for each check.
+  `scripts/lib/audit-docs.mjs` (no raw Markdown, every diagram drawn, every plate, MCP tool,
+  ADR and rule named linked), whose negative control refuses a planted page for each check. The
+  `book` section judges the prose of every shipped livebook the same way.
 
 ### Proofs
 
@@ -1191,7 +1194,7 @@ lab.ts      the lab module's JSON ABI (ag_lab_*)        worker.ts   one lab per 
 client.ts   a worker per lane; cancel ends it           store.ts    IndexedDB: results by fingerprint,
 gist.ts     gist import pinned by revision and digest               drafts
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
-views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
+views.ts    outputs from inferred views, maps and       prose.ts    prose by the one renderer
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
 view.ts     the pages, a projection of the session      manifest.ts the build's manifest, read before
                                                                    the lab has started

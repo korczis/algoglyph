@@ -25,8 +25,10 @@ theme only, and nothing runs in it.
   `<pre>`, calls `highlightToHtml`, or renders Markdown for a reader (`renderDoc`); the grammars
   stay in `src/ide/languages.ts` and the renderer in `src/ide/markdown.ts`, whose fences are the
   shell's `codeBlockHtml`.
-- **No second library.** No highlighting or Markdown library beside `marked` and the CodeMirror
-  grammars, in `package.json` or imported in `src/`.
+- **No second library, no parser of its own.** No highlighting or Markdown library beside `marked`
+  and the CodeMirror grammars, in `package.json` or imported in `src/`, and no Markdown parser
+  written by hand. A livebook's prose is `renderDoc` too, as `untrusted`: no script, no image
+  fetched, links only to http(s) and the site's routes.
 - **Reused.** The IDE (`src/ide/page.ts`), the plate page (`src/ide/try.ts`), the MCP page
   (`src/mcp-routes/page.ts`) and the landing's certified labs (`src/landing/labs/mount.ts`, ADR
   0027) mount the shell; the livebooks, the workflow screen and the flow studio's type schema use
@@ -65,7 +67,7 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
 
 - `test/ui-shell-boundary.test.ts`: the scan of `src/` and `index.html`, the dependencies, the
   four mounts and the block's users, and the negative controls (a planted `<pre>`, highlighter,
-  renderer call, `marked` import, library import and an exemption exceeded are each refused).
+  renderer call, `marked` import, hand-written parser, library import and an exemption exceeded are each refused).
 - `test/ui-shell-model.test.ts`: the state in the link, the block, the links, the prompt's grammar
   and history, the status line, and the Lean 4 and shell grammars.
 - `test/ui-json-model.test.ts`: the JSON view's pure helpers and its paths in a CodeMirror
