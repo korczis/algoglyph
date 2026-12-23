@@ -63,7 +63,7 @@ contract_version = 1
 kind = "rhai"
 source = "algorithms/floyd-rivest-selection/algorithm.rhai"
 digest = "sha256:3195f64a7704e61d1678cae4141f5e69944ad4cc7a26e68f1deaf46f708cd021"
-contract_digest = "sha256:b685ca72c4b4eed3f5780bb079e48acd8e16775fd7f84e53c80b0a03c25aa75f"
+contract_digest = "sha256:aebbdc8546971ef7cd17341a0048e70a59188d37d896800e3a85cd945b50799e"
 check = true
 
 [[capability.params]]
