@@ -1,0 +1,189 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "partial-quicksort",
+  "cases": [
+    {
+      "id": "tied-middle",
+      "why": "The chosen key occurs three times.",
+      "input": {
+        "keys": [
+          19,
+          3,
+          5,
+          9,
+          1,
+          8,
+          7,
+          4,
+          12,
+          0,
+          3,
+          5,
+          2,
+          10,
+          4,
+          5,
+          6,
+          11
+        ],
+        "k": 7
+      },
+      "expect": {
+        "value": 5,
+        "prefix": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "singleton",
+      "why": "There is no partition to record.",
+      "input": {
+        "keys": [
+          -5
+        ],
+        "k": 0
+      },
+      "expect": {
+        "value": -5,
+        "prefix": [
+          -5
+        ]
+      }
+    },
+    {
+      "id": "minimum",
+      "why": "The first key can be negative.",
+      "input": {
+        "keys": [
+          6,
+          -7,
+          4,
+          -7,
+          0
+        ],
+        "k": 0
+      },
+      "expect": {
+        "value": -7,
+        "prefix": [
+          -7
+        ]
+      }
+    },
+    {
+      "id": "maximum",
+      "why": "The last rank requests every key for partial sorting.",
+      "input": {
+        "keys": [
+          5,
+          3,
+          -2,
+          3
+        ],
+        "k": 3
+      },
+      "expect": {
+        "value": 5,
+        "prefix": [
+          -2,
+          3,
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "id": "ties",
+      "why": "One band covers every rank.",
+      "input": {
+        "keys": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "k": 2
+      },
+      "expect": {
+        "value": 8,
+        "prefix": [
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "id": "ascending",
+      "why": "An edge pivot makes slow progress.",
+      "input": {
+        "keys": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "k": 4
+      },
+      "expect": {
+        "value": 5,
+        "prefix": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "empty",
+      "why": "An empty list has no rank.",
+      "input": {
+        "keys": [],
+        "k": 0
+      },
+      "validator": "selection-input"
+    },
+    {
+      "id": "past-end",
+      "why": "Indices are zero based.",
+      "input": {
+        "keys": [
+          1,
+          2
+        ],
+        "k": 2
+      },
+      "validator": "selection-input"
+    },
+    {
+      "id": "negative",
+      "why": "Negative ranks are invalid.",
+      "input": {
+        "keys": [
+          1,
+          2
+        ],
+        "k": -1
+      },
+      "validator": "selection-input"
+    }
+  ]
+}

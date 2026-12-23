@@ -20,7 +20,7 @@ and `just algo sync` writes the derived manifest.
 | contract | `contract.json` | optional |  | The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests. |
 | case_theorems | `cases.lean` | optional |  | The reference cases stated to Lean as one theorem each (ADR 0032, Lean maturity level 4), derived by `npm run contract` from cases.json when the contract declares formal.case_theorems; built by the Lean gate. Never edited. |
 | i18n | `i18n/` | optional |  | The bilingual documentation (rule project.bilingual-algorithm-docs, ADR 0032) - one authored file per locale (en.md, cs.md) and the derived README.<locale>.md pages, judged complete and fresh by scripts/i18n.mjs. |
-| plate | `plate/` | optional (one implementation part for live) | `src/plates/{id}/`, `src/kernels/{engine}/{id}.ts` | The TypeScript plate (plate.ts and the modules it alone imports), found by src/registry.ts. An engine kernel still lives in src/kernels/<engine>/<id>.ts and is reported scattered until the engine harnesses read kernels from the folders. |
+| plate | `plate/` | optional (one implementation part for live) | `src/plates/{id}/`, `src/kernels/{engine}/{id}.ts` | The TypeScript plate (plate.ts) or instrumented array kernel (array.ts) and its private modules. The registry loads both lazily. Legacy kernels under src/kernels remain scattered until migrated. |
 | rust | `rust/` | optional (one implementation part for live) | `crates/algoglyph-kernels/src/sorting/algorithms/{kernel}.rs` | The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders. |
 | tests | `tests/` | live | `test/{id}.test.ts`, `test/{id}-*.test.ts` | Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). |
 | benches | `benches/` | optional |  | Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits. |
@@ -68,7 +68,7 @@ and `just algo sync` writes the derived manifest.
 | `flow.reason` | string |  | Why it is not a block, naming the field the flow cannot carry. |
 | `flow.inputs` | list |  | Typed input ports (src/flow/types.ts PortType). A package names no units yet, so a port carries the unit 1. |
 | `flow.inputs[].id` | string | yes | The port's id (letters and digits, src/flow/graph.ts). |
-| `flow.inputs[].from` | string |  | The request field it fills, when the id had to drop characters. |
+| `flow.inputs[].from` | string |  | The request field it fills when the unique port id differs. |
 | `flow.inputs[].label` | string | yes |  |
 | `flow.inputs[].kind` | enum (series, points, table, record) | yes |  |
 | `flow.inputs[].unit` | string |  |  |
@@ -76,7 +76,7 @@ and `just algo sync` writes the derived manifest.
 | `flow.inputs[].required` | boolean |  | Unconnected, the block sends the reference request's value. |
 | `flow.outputs` | list |  | Typed output ports. |
 | `flow.outputs[].id` | string | yes | The port's id: the result field it carries, or readouts for every numeric scalar. |
-| `flow.outputs[].from` | string |  | The result field, when the id had to drop characters. |
+| `flow.outputs[].from` | string |  | The result field it carries when the unique port id differs. |
 | `flow.outputs[].label` | string | yes |  |
 | `flow.outputs[].kind` | enum (series, points, table, record) | yes |  |
 | `flow.outputs[].unit` | string |  |  |
@@ -100,7 +100,7 @@ and `just algo sync` writes the derived manifest.
 | `parts.contract` | boolean | yes | The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests. |
 | `parts.case_theorems` | boolean | yes | The reference cases stated to Lean as one theorem each (ADR 0032, Lean maturity level 4), derived by `npm run contract` from cases.json when the contract declares formal.case_theorems; built by the Lean gate. Never edited. |
 | `parts.i18n` | boolean | yes | The bilingual documentation (rule project.bilingual-algorithm-docs, ADR 0032) - one authored file per locale (en.md, cs.md) and the derived README.<locale>.md pages, judged complete and fresh by scripts/i18n.mjs. |
-| `parts.plate` | boolean | yes | The TypeScript plate (plate.ts and the modules it alone imports), found by src/registry.ts. An engine kernel still lives in src/kernels/<engine>/<id>.ts and is reported scattered until the engine harnesses read kernels from the folders. |
+| `parts.plate` | boolean | yes | The TypeScript plate (plate.ts) or instrumented array kernel (array.ts) and its private modules. The registry loads both lazily. Legacy kernels under src/kernels remain scattered until migrated. |
 | `parts.rust` | boolean | yes | The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders. |
 | `parts.tests` | boolean | yes | Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). |
 | `parts.benches` | boolean | yes | Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits. |

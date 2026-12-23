@@ -142,6 +142,26 @@ describe('a flow block inferred from a contract', () => {
     ]);
   });
 
+  it('keeps series ids unique across both ends and preserves the API fields', () => {
+    const list = { type: 'array', items: { type: 'integer' } };
+    const f = algo.inferFlow(cap(
+      { keys: list, readouts: list, abcdefghijklmnop1: list, '0': list, _: list },
+      { keys: list, key_s: list, abcdefghijklmnop2: list, value: { type: 'integer' } },
+    ));
+    const ids = [...f.inputs, ...f.outputs].map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[a-z][a-z0-9]{0,15}$/);
+    expect(f.inputs).toContainEqual(expect.objectContaining({ id: 'readouts2', from: 'readouts' }));
+    expect(f.outputs.slice(1).map(({ id, from }: { id: string; from: string }) => [id, from]))
+      .toEqual([['keys2', 'keys'], ['keys3', 'key_s'], ['abcdefghijklmno2', 'abcdefghijklmnop2']]);
+    const m = { id: 'example', title: 'Example', status: 'live', flow: f };
+    const out = outputs(m, { keys: [1, 2], key_s: [3] });
+    expect(out.keys2).toMatchObject({ values: Float64Array.of(1, 2) });
+    expect(out.keys3).toMatchObject({ values: Float64Array.of(3) });
+    expect(request(m, {}, { keys: out.keys2, readouts2: out.keys3 }))
+      .toEqual({ keys: [1, 2], readouts: [3] });
+  });
+
   it('is none for a required field the flow cannot carry, a result with no number, or no capability', () => {
     expect(algo.inferFlow(cap({ edges: { type: 'array', items: { type: 'object' } } }, { n: { type: 'integer' } }, [], ['edges'])))
       .toEqual({ block: false, reason: 'the request field edges (a list of object) has no flow port or parameter yet' });

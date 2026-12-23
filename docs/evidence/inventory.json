@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 69,
+      "total": 73,
       "dimensions": {
         "catalogue": {
-          "real": 69,
+          "real": 73,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 69,
+          "real": 73,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 43,
+          "real": 47,
           "partial": 26,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 43,
+          "real": 47,
           "partial": 0,
           "missing": 26,
           "n/a": 0
         },
         "lean": {
-          "real": 60,
+          "real": 64,
           "partial": 2,
           "missing": 7,
           "n/a": 0
         },
         "tests": {
-          "real": 43,
+          "real": 47,
           "partial": 26,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 43,
+          "real": 47,
           "partial": 21,
           "missing": 5,
           "n/a": 0
         },
         "doc-en": {
-          "real": 69,
+          "real": 73,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 43,
+          "real": 47,
           "partial": 0,
           "missing": 26,
           "n/a": 0
         },
         "trace": {
-          "real": 43,
+          "real": 47,
           "partial": 0,
           "missing": 26,
           "n/a": 0
         },
         "visualization": {
-          "real": 1,
+          "real": 5,
           "partial": 68,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 69,
+          "real": 73,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 69,
+          "real": 73,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 69,
+          "real": 73,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -196,10 +196,10 @@
       }
     },
     "legacy-planned": {
-      "total": 1770,
+      "total": 1766,
       "dimensions": {
         "catalogue": {
-          "real": 1770,
+          "real": 1766,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -208,79 +208,79 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "tests": {
           "real": 1,
           "partial": 0,
           "missing": 0,
-          "n/a": 1769
+          "n/a": 1765
         },
         "pedagogy": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "doc-en": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 1770,
+          "missing": 1766,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "visualization": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "smart-cell": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1770
+          "n/a": 1766
         }
       }
     }
@@ -2477,6 +2477,68 @@
       }
     },
     {
+      "id": "floyd-rivest-selection",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/selection",
+      "path": "algorithms/floyd-rivest-selection",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 2 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/floyd-rivest-selection/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/floyd-rivest-selection/plate/array.ts via the array engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.floyd-rivest-selection (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "floyd-warshall",
       "class": "package",
       "engine": "graph",
@@ -3163,6 +3225,68 @@
       }
     },
     {
+      "id": "introselect",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/selection",
+      "path": "algorithms/introselect",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 2 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/introselect/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/introselect/plate/array.ts via the array engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.introselect (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "karatsuba",
       "class": "package",
       "engine": "numeric",
@@ -3530,6 +3654,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.longest-common-subsequence (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "median-of-medians",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/selection",
+      "path": "algorithms/median-of-medians",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 4 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/median-of-medians/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/median-of-medians/plate/array.ts via the array engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.median-of-medians (ADR 0015)"
         }
       }
     },
@@ -3904,6 +4090,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.pair-insertion-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "partial-quicksort",
+      "class": "package",
+      "engine": "array",
+      "entryStatus": "live",
+      "taxonomy": "sorting/selection",
+      "path": "algorithms/partial-quicksort",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 1 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/partial-quicksort/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/partial-quicksort/plate/array.ts via the array engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.partial-quicksort (ADR 0015)"
         }
       }
     },
