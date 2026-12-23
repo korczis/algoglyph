@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "introselect",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -32,7 +32,7 @@
           "file": "cases.lean",
           "namespace": "Algoglyph.Introselect",
           "title": "Introselect reference cases",
-          "statement": "(Algoglyph.MedianOfMedians.ordered [{keys}])[{k}]? = some ({value})",
+          "statement": "(Algoglyph.MedianOfMedians.ordered {keys})[{k}]? = some ({value})",
           "proof": "by decide"
         }
       },
@@ -118,12 +118,12 @@
     },
     "complexity": "O(n) worst case with a cumulative scan budget"
   },
-  "declarations_digest": "sha256:67b090edd4e45aa0643b356a05f26f42cb5ce4037a81ed50704abd34e0bf512c",
+  "declarations_digest": "sha256:e1eb2b080f85e3f88316ea5de4929e5170036b6133d8f0a58ba46222542821e1",
   "sources": {
-    "entry": "sha256:d2159a0b751586c8b4b40e268f03ef38521ac60480a0f19e2ebfe82474431dbe",
+    "entry": "sha256:4ea52b627c7b6648ac059a4469dc1a646670b90e6f141bf513cf9a289066d7a0",
     "rhai": "sha256:edddf08e8b43b1a131606c15c47249f13a38003ab4f8ca9649890fafa6c5ae63",
     "cases": "sha256:89067bde2498e8617ab76b03720a936dff2a5729fee758723ed67bc62172bb65",
-    "readme": "sha256:d2159a0b751586c8b4b40e268f03ef38521ac60480a0f19e2ebfe82474431dbe",
+    "readme": "sha256:4ea52b627c7b6648ac059a4469dc1a646670b90e6f141bf513cf9a289066d7a0",
     "lean": "sha256:8ea91021528dee03765882b6658d3019318ad38d77675d84e4b52774659ea89a"
   },
   "versions": {
@@ -175,7 +175,11 @@
     {
       "version": 1,
       "digest": "sha256:67b090edd4e45aa0643b356a05f26f42cb5ce4037a81ed50704abd34e0bf512c"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:e1eb2b080f85e3f88316ea5de4929e5170036b6133d8f0a58ba46222542821e1"
     }
   ],
-  "digest": "sha256:b943996fb9cf4cf7950483176d1f9ab68bfc26194608e8cbede973d13654b95b"
+  "digest": "sha256:1f7e3e1028d0306bfc2672532e7e480343393cc899d7aacd7ebaf6545b48de3e"
 }

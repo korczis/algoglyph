@@ -68,7 +68,7 @@ claims:
     setup:
       params: { shape: sorted, n: 32, k: 50 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -91,7 +91,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.PartialQuicksort
       title: Partial quicksort reference cases
-      statement: '(Algoglyph.MedianOfMedians.ordered [{keys}]).take ({k} + 1) = [{prefix}]'
+      statement: '(Algoglyph.MedianOfMedians.ordered {keys}).take ({k} + 1) = {prefix}'
       proof: by decide
   cases: cases.json
   walk:

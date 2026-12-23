@@ -68,7 +68,7 @@ claims:
     setup:
       params: { shape: sorted, n: 32, k: 50 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -90,7 +90,7 @@ contract:
       file: cases.lean
       namespace: Algoglyph.FloydRivestSelection
       title: Floyd–Rivest selection reference cases
-      statement: '(Algoglyph.MedianOfMedians.ordered [{keys}])[{k}]? = some ({value})'
+      statement: '(Algoglyph.MedianOfMedians.ordered {keys})[{k}]? = some ({value})'
       proof: by decide
   cases: cases.json
   walk:
