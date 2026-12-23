@@ -264,6 +264,12 @@ jobs:
       # example and fixture byte-equal to the binary built above; the #/mcp page is driven by clicks.
       - name: MCP routes (scripts/mcp-routes-check.mjs)
         run: AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native target/debug/algoglyph
+      # rule project.site-files: derived from this build, every address resolves, planted defects
+      # refused; the 404 page opened in Chromium, served as Pages serves it (issue #159)
+      - name: robots.txt, sitemap.xml, llms.txt and 404.html (scripts/site-files-check.mjs)
+        run: |
+          node scripts/site-files-check.mjs --negative-control
+          AUDIT_CHANNEL='' node scripts/site-files-check.mjs --dist dist
       # one algorithm (pathfinding) through the native server and the page's service worker, each
       # path judged by an independent breadth-first search; a changed map must change the answer,
       # an oversized one must be refused, and a POST outside the browser must not be answered
