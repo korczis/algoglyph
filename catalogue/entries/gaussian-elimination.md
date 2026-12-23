@@ -11,6 +11,7 @@ tags:
   - linear systems
   - pivoting
 complexity: 'about n³/3 multiplications to triangularise, n²/2 to substitute back'
+interaction: 'The System menu gives a random system or one with a tiny first pivot, and the Unknowns slider its size. Turn the Partial pivoting toggle off on the tiny pivot and the entries blow up, and the error with them.'
 related:
   - least-squares
   - simplex-method

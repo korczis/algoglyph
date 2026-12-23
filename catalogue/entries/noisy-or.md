@@ -10,6 +10,7 @@ tags:
   - noisy-or
   - evidence fusion
 complexity: "linear in the number of causes"
+interaction: 'The Possible causes slider sets how many causes are listed, some of them absent, and the Leak (effect with no cause) slider the chance that the effect comes about without any. More Simulated cases narrow the band around the simulated frequency as it settles on the dashed noisy-OR value.'
 motivation: Resolving one company or person across noisy public registries needs it.
 schema: algoglyph.entry/v2
 pedagogy:

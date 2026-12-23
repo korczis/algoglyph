@@ -14,6 +14,7 @@ tags:
   - elections
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(n) messages per election round for n nodes
+interaction: 'The Election timeout up to slider sets the longest random wait before a node stands for leader: near 150 ms candidates collide and split the vote, and a long one leaves gaps without a leader. The Nodes slider sets how many votes make a majority, and the Partition mid-run toggle cuts some nodes off from it.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: advanced

@@ -11,6 +11,7 @@ tags:
   - autocorrelation
   - yin
 complexity: 'O(W · τmax) per frame'
+interaction: 'The Starting pitch slider, the Glide slider and the Vibrato depth slider shape the tone, and the track shows the detected pitch over the true one. The Threshold slider sets how deep a dip must be to count as the period; lower the SNR slider and the track breaks off the true line.'
 motivation: Acoustic measurement and synthesis use it every day.
 related:
   - xcorr-alignment

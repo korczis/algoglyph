@@ -14,6 +14,7 @@ tags:
   - greedy
   - union-find
 complexity: "O(E log E)"
+interaction: 'The Input menu picks the graph and the Vertices slider its size: edges are tried from the lightest up, each one taken gives two fragments one colour, and one that would close a cycle fades. On a grid or a small world the Largest edge weight slider sets the range of the weights.'
 related:
   - path-compression
   - prim-mst

@@ -13,6 +13,7 @@ tags:
   - convex hull
   - heuristic
 complexity: "O(n) to filter, then O(m log m) for the m survivors"
+interaction: 'The Extremes menu picks the shape drawn through the outermost points, and every point strictly inside it is dropped before the hull is built. The Input menu decides how much that saves: points on a circle leave almost nothing inside.'
 related:
   - graham-scan
   - quickhull

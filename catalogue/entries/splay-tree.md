@@ -14,6 +14,7 @@ tags:
   - self-adjusting
   - amortised
 complexity: amortised lg n per operation
+interaction: 'Every insertion and every search rotates the key it reaches up to the root, so the tree goes on changing shape during the searches. The Input menu sets the order the keys arrive in, with Ascending building a single path that the searches then fold, and the Keys slider how many there are.'
 related:
   - bst-root-insertion
 schema: algoglyph.entry/v2

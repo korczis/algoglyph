@@ -12,6 +12,7 @@ tags:
   - substitution
   - frequency analysis
 complexity: "O(n L_max) letter tallies for n letters and candidate key lengths up to L_max"
+interaction: 'The Longest key tried slider sets how many key lengths the attack measures, and a key longer than that cannot be found. A lower Take L within (share of best) accepts a shorter length that is nearly as good, and more Plaintext letters give every column more to count.'
 related:
   - entropy-map
 schema: algoglyph.entry/v2

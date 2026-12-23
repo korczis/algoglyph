@@ -12,6 +12,7 @@ tags:
   - candidate pairs
 motivation: Resolving one company or person across noisy public registries needs it.
 complexity: "O(n log n) to sort the keys, then O(n w) candidate pairs instead of n(n − 1)/2"
+interaction: 'With the Method menu on Sorted neighbourhood, the Window w slider sets how far down the sorted list each record is compared; on Standard blocking, the Surname letters in the key slider sets how much of the surname two records must share. The People slider sets how many people the records describe.'
 related:
   - fellegi-sunter
   - name-normalisation

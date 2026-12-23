@@ -12,6 +12,7 @@ tags:
   - priorities
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(n² + e) for n tasks and e precedence edges; no guarantee of optimality (the problem is NP-hard)
+interaction: 'The Resource units slider sets how many lanes there are, and the Largest task demand slider how many a task may hold at once. The Dependency chance slider makes more tasks wait for others, which opens gaps between the bars.'
 related:
   - critical-path
   - kahn-waves

@@ -14,6 +14,7 @@ tags:
   - ROI
   - OpenTTD
 complexity: per demand, Yen's k paths on a graph of places × modes; the portfolio a knapsack over the demands
+interaction: 'The Payback slider sets how long a line has to earn back its cost: the longer it is, the more lines pay and are drawn in colour. The Budget slider limits what may be built, with no limit at 0, and the Load factor slider sets how full the vehicles run.'
 related:
   - yen-k-shortest
   - knapsack-dp

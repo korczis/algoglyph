@@ -14,6 +14,7 @@ tags:
   - red-black
   - rotations
 complexity: height at most 2 lg n; lg n per insert and search
+interaction: 'The Input menu sets the order the keys arrive in and the Keys slider how many there are. Colour flips on the way down and rotations on the way up keep the red links in check, so even Ascending keys give a shallow tree.'
 related:
   - two-three-four-tree
 schema: algoglyph.entry/v2

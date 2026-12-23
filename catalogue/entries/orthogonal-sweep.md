@@ -12,6 +12,7 @@ tags:
   - intersection
   - bst
 complexity: "O(n log n + k) expected for k intersections, with an unbalanced search tree on random heights"
+interaction: 'The Segments slider sets how many there are and the Horizontal share slider how many of them lie flat. When the line meets a vertical segment, it finds the horizontal ones it cuts at that moment.'
 related:
   - bst-delete-join
 schema: algoglyph.entry/v2

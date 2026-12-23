@@ -13,6 +13,7 @@ tags:
   - cash flow
   - OpenTTD
 complexity: O(A + D + P) for A actions, D dependencies and P presses
+interaction: 'The Cash at the start slider and the Trains slider set how much the plan must borrow, and the Loan step slider in how many presses. The Months run before repaying slider sets what comes in before the loan is paid back; a plan that needs too large a loan is refused.'
 related:
   - kahn-waves
   - critical-path

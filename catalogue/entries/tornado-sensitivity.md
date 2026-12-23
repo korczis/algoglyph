@@ -10,6 +10,7 @@ tags:
   - sensitivity
   - one at a time
 complexity: "2d + 1 model evaluations for d inputs, 11d for the spider plot, plus the Monte Carlo runs"
+interaction: 'First each input moves alone from its low to its high value, and the widest swing goes on top. The Joint Monte Carlo runs slider then sets how many draws, with every input moving at once, fill the histogram; it leaves the bars of the tornado as they are.'
 related:
   - sobol-indices
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.

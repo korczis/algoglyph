@@ -11,6 +11,7 @@ tags:
   - gibbs
   - band limiting
 complexity: 'O(K · N) for K harmonics over N samples'
+interaction: 'The Waveform menu picks the shape and the Harmonics slider how many sines are added to reach it. The ripple beside a jump gets narrower but not lower, until the Lanczos σ factors toggle damps it; the triangle has no jump and no such ripple.'
 motivation: Acoustic measurement and synthesis use it every day.
 related:
   - fourier-epicycles

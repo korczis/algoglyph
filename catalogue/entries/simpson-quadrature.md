@@ -13,6 +13,7 @@ tags:
   - integration
   - quadrature
 complexity: 'n + 1 evaluations; error O(h²) for trapezoids, O(h⁴) for Simpson on smooth integrands'
+interaction: 'The Integrand menu picks the curve. The number of panels doubles at each step, with trapezoids on the left and parabolas on the right, and the chart compares how fast their errors fall.'
 claims:
   - id: simpson-is-exact-for-cubics
     statement: >-

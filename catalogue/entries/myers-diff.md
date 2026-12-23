@@ -12,6 +12,7 @@ tags:
   - shortest edit script
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: "O((N + M) D) time for versions of N and M tokens that differ by D edits"
+interaction: 'The Tokens per edit slider sets how much the new version differs: fewer tokens per edit take more rounds to reach the far corner. The Tokens slider sets the size of the grid, and the Input menu whether the tokens are letters or whole lines.'
 relations:
   - { type: compares_with, target: longest-common-subsequence, reason: "The longest common subsequence has (N + M − D)/2 tokens: the same answer by dynamic programming." }
 schema: algoglyph.entry/v2

@@ -11,6 +11,7 @@ tags:
   - linear programming
   - simplex
 complexity: 'exponential in the worst case, usually a small multiple of the number of constraints'
+interaction: 'The Constraints slider sets how many lines cut the region. The Entering variable menu picks the rule for the next step, Bland''s first improving variable or Dantzig''s largest coefficient, and with it the path from corner to corner.'
 claims:
   - id: objective-equals-vertex-enumeration
     statement: >-

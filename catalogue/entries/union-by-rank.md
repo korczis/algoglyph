@@ -11,6 +11,7 @@ tags:
   - union-find
   - balanced
 complexity: at most ⌊lg n⌋ links per find
+interaction: 'The Find menu decides whether each find also hangs the sites it passed straight from the root, which flattens the trees. The Input menu, the Sites slider and the Unions per site slider set what is joined; Balanced makes the tallest trees when finds only climb, and like Chain it always joins every site.'
 relations:
   - { type: variant_of, target: weighted-quick-union, reason: "Links by rank, a bound on height, instead of by size; both keep every find within lg n links." }
 sources:

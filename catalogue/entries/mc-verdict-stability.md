@@ -11,6 +11,7 @@ tags:
   - robustness
   - decisions
 complexity: "one pass over the evidence per run"
+interaction: 'The Prior log-odds slider shifts the whole histogram towards the threshold or away from it, and the shaded side is where the verdict flips. The Strength noise (× each item’s sd) slider sets how much each item wobbles, the Least item reliability slider how rarely one drops out, and the Evidence items slider how many there are.'
 related:
   - bayes-update
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.

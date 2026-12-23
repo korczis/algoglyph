@@ -80,6 +80,17 @@ describe('action-plan: the owner\'s example and the refusals', () => {
 });
 
 describe('action-plan: the plate\'s plan, the one its claims read', () => {
+  it('plans without a loan when the cash at the start covers everything', () => {
+    for (const [cash, borrows] of [[410_000, true], [420_000, false], [600_000, false]] as const) {
+      const d = demoPlan({ cash, step: 10_000, trains: 3, months: 12 });
+      expect(d.actions.some((a) => a.kind === 'borrow'), `cash ${cash}`).toBe(borrows);
+      const r = schedule(d.actions, { cash: d.cash, loan: 0 });
+      if (typeof r === 'string') throw new Error(r);
+      check(d.actions, d.cash, 0, r);
+      expect(r.final.loan).toBe(0);
+    }
+  });
+
   it('borrows, builds, runs and repays: 84 presses in 6 waves, ending with nothing owed', () => {
     const d = demoPlan({ cash: 100_000, step: 10_000, trains: 3, months: 12 });
     const r = schedule(d.actions, { cash: d.cash, loan: 0, maxLoan: 500_000 });

@@ -12,6 +12,7 @@ tags:
   - mod 11
 motivation: Resolving one company or person across noisy public registries needs it.
 complexity: "O(1) per number: seven multiplications and one remainder"
+interaction: 'The Share corrupted slider sets how many of the numbers get a wrong digit or two neighbours swapped, and the Numbers slider how many are checked. Most corrupted numbers fail against the computed check digit, but one can still pass.'
 related:
   - crc-division
 schema: algoglyph.entry/v2

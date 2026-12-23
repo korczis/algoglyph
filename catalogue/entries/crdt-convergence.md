@@ -14,6 +14,7 @@ tags:
   - partitions
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: merge O(size of state); state grows with tombstones
+interaction: 'The Partition mid-run toggle cuts the replicas into two halves, and the Partition heals at slider sets when they can talk again. The Writes stop at slider ends the updates: after both, gossip brings every replica to the same state, later when the Message loss slider is high.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: advanced

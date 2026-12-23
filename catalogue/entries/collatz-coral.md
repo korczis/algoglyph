@@ -9,6 +9,7 @@ tags:
   - turtle graphics
   - conjecture
 complexity: O(Σ stopping times)
+interaction: 'The Even turn slider and the Odd turn slider set how far a branch bends at each even and odd number, and the Step length slider how far it goes. The Orbits slider sets how many are drawn. The Count the steps from slider changes only a readout.'
 claims:
   - id: twenty-seven-takes-111-steps
     statement: >-

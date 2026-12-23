@@ -15,6 +15,7 @@ tags:
   - planning
   - OpenTTD
 complexity: O(S log S) in the states S = tiles × 4 headings × 3 motions × heights
+interaction: 'The Bridge cost per tile slider and the Tunnel cost per tile slider decide whether the track crosses the river and the ridge or goes round. The Cost of a 45° turn slider, raised, straightens it and the Cost of an incline slider keeps it off the slopes; the Forbid 90° turns toggle rules out the sharpest corners.'
 related:
   - pathfinding-terrain
   - dijkstra

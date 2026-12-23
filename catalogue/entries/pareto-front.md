@@ -12,6 +12,7 @@ tags:
   - skyline
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: 'O(n log n) for two criteria: one sort, one sweep'
+interaction: 'The Criteria menu sets whether the two scores are independent, rise together or trade off, which shortens or lengthens the front. The Spread across the diagonal slider loosens the correlated and the trade-off clouds, and the Options slider sets how many points are swept.'
 related:
   - topsis
   - simplex-method

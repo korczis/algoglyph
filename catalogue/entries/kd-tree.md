@@ -12,6 +12,7 @@ tags:
   - range search
   - nearest neighbour
 complexity: "O(log n) expected per insertion and per nearest-neighbour query on random points; a rectangle query visits O(√n + k) nodes when the tree is balanced"
+interaction: 'The Input menu and the Points slider set the points, which lines split in turn upright and flat. The Query size slider sets the rectangle searched next; the last search shrinks a circle until it reaches the nearest neighbour.'
 related:
   - r-tree
 schema: algoglyph.entry/v2

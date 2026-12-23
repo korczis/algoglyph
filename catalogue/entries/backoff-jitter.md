@@ -12,6 +12,7 @@ tags:
   - thundering herd
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(log(cap / base)) attempts to reach the cap
+interaction: 'The Clients per cohort slider and the Server capacity slider set how crowded each server is after its outage. The Backoff base slider and the Backoff cap slider space the retries out: one cohort comes back in waves, the other, with jitter, spreads over time.'
 related:
   - circuit-breaker
   - token-bucket

@@ -12,6 +12,7 @@ tags:
   - index
   - pages
 complexity: 'about lg(pages) index comparisons and one page read per search until overflow chains form'
+interaction: 'The Share of operations that insert slider sets how often new keys arrive, and the Load factor of each page slider how much room the pages have for them; past that, keys hang below in overflow pages. With Inserts crowd into one key range on, a narrow Hot range width piles them on a few pages, and searches there read more.'
 related:
   - b-tree
   - binary-search

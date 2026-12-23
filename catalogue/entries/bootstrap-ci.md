@@ -13,6 +13,7 @@ tags:
   - resampling
   - confidence
 complexity: "B n draws for B resamples of n points"
+interaction: 'The Population menu and the Skew (log-normal σ) slider set how lopsided the source is, and a larger Sample size narrows the spread of the resampled means. The Nominal level shown menu widens or narrows the shaded interval; the Repeated experiments slider sets how many fresh samples then test how often such an interval holds the population mean.'
 related:
   - conformal-intervals
 motivation: Coordinating many workers and machines without a shared clock depends on it.

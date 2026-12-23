@@ -11,6 +11,7 @@ tags:
   - bessel
   - operators
 complexity: 'O(N log N) per spectrum'
+interaction: 'The Largest modulation index β slider sets how far the run goes, and more sidebands rise as β grows. The Modulator menu sets the distance between them, and the Carrier slider moves them all; near either end some fold back into the spectrum.'
 motivation: Acoustic measurement and synthesis use it every day.
 schema: algoglyph.entry/v2
 pedagogy:

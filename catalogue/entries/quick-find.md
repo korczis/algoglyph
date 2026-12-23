@@ -13,6 +13,7 @@ tags:
   - union-find
   - connectivity
 complexity: "one array access per find, n per union: quadratic for n unions"
+interaction: 'The Sites slider sets the length of the array, which every union of two separate components scans from end to end. The Input menu and the Unions per site slider set which sites are joined and how often; Chain and Balanced always join every site, and after a union no tree is deeper than one link.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

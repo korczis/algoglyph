@@ -12,6 +12,7 @@ tags:
   - sliding window
 motivation: A staple of the reverse-engineering literature.
 complexity: "O(n) histogram updates for n bytes, whatever the window"
+interaction: 'The Window menu sets how many bytes each measurement covers, and so the most it can read: 6 bits per byte for 64 bytes, 8 for 256. The Step menu sets how far the window moves, so w/8 cuts the entropy strip into finer cells than w, and the Blocks of 256 bytes slider sets the length of the file.'
 related:
   - hash-avalanche
 schema: algoglyph.entry/v2

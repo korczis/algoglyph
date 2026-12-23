@@ -12,6 +12,7 @@ tags:
   - sources
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(N² s) for N documents of s shingles each"
+interaction: 'The Link at Jaccard slider sets how much two documents must share to be linked: at 0 all of them form one family, and near 1 only exact copies or stories with the same credit and headline are joined. The Shingle length (words) slider makes each edit count for more, and the Stories slider sets how many stories there are.'
 related:
   - union-find-entity-merge
 relations:

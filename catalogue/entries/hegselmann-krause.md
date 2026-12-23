@@ -10,6 +10,7 @@ tags:
   - opinion dynamics
   - polarisation
 complexity: "n log n per step with the opinions sorted"
+interaction: 'The Confidence bound ε slider sets how near two opinions must be for the agents to listen to each other: a wide bound draws the lines into one group, a narrow one leaves several. The Agents slider sets how many lines start out.'
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 schema: algoglyph.entry/v2
 pedagogy:

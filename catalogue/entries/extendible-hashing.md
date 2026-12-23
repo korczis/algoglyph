@@ -14,6 +14,7 @@ tags:
   - external search
   - directory
 complexity: one directory read and one page read per search; the directory grows faster than linearly
+interaction: 'The Keys per page slider sets how many keys a page holds before it splits: small pages split more often and lengthen the directory strip at the top. With Adversarial keys the Adversarial shared bits slider sets how many leading hash bits they all share, which doubles the directory again and again; deletions empty the pages without merging them.'
 related:
   - separate-chaining
 schema: algoglyph.entry/v2

@@ -11,6 +11,7 @@ tags:
   - regression
   - least squares
 complexity: 'O(m n²) for m samples and n coefficients by Householder QR'
+interaction: 'The degree of the polynomial rises at each step. The Noise σ slider scatters the samples and the Training samples slider sets how many there are: with few and noisy ones the training error keeps falling while the held-out error turns up again.'
 related:
   - polynomial-interpolation
 data:
