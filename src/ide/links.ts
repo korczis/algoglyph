@@ -19,6 +19,8 @@ export interface CodeDocsFacts {
   docs: Record<string, string>;
   /** A plate's Rhai package, when one computes it: the plate page's "try it" shell (ADR 0024). */
   rhai?: Record<string, string>;
+  /** The MCP tool of each comparison lab one runs, and the written reason of each lab without one (ADR 0038). */
+  labs?: { tools: Record<string, string[]>; reasons: Record<string, string> };
 }
 
 export interface BarLink {
@@ -44,6 +46,10 @@ export function ideHref(id: string, file?: string): string {
 /** The #/mcp page opened on one tool (src/mcp-routes/page.ts reads `tool`). */
 export const toolHref = (name: string): string => `#/mcp?tool=${encodeURIComponent(name)}`;
 
+const mcpLinks = (tools: readonly string[]): BarLink[] => tools.map((t) => ({
+  kind: 'mcp', label: tools.length > 1 ? `MCP: ${t}` : 'MCP tool', href: toolHref(t), title: `Call the MCP tool ${t} on #/mcp`,
+}));
+
 /**
  * A live plate's bar: one MCP link per tool that covers it (or the plain statement that none
  * does yet), its docs and its IDE.
@@ -52,13 +58,20 @@ export function codeDocsBar(id: string, facts: CodeDocsFacts): BarLink[] {
   const tools = facts.tools[id] ?? [];
   const docs = docsFile(id, facts);
   const mcp: BarLink[] = tools.length
-    ? tools.map((t) => ({ kind: 'mcp', label: tools.length > 1 ? `MCP: ${t}` : 'MCP tool', href: toolHref(t), title: `Call the MCP tool ${t} on #/mcp` }))
+    ? mcpLinks(tools)
     : [{ kind: 'mcp-none', label: NO_TOOL, href: '', title: 'No MCP tool computes this plate yet: it can be seen and run here, not called' }];
   return [
     ...mcp,
     { kind: 'docs', label: 'Docs', href: ideHref(id, docs), title: `Read ${docs}, rendered` },
     { kind: 'ide', label: 'Code', href: ideHref(id), title: 'Open the plate\'s sources in the IDE' },
   ];
+}
+
+/** A comparison lab's bar: its MCP tool, or the plain statement that none runs it, with the reason. */
+export function labBar(id: string, facts: CodeDocsFacts): BarLink[] {
+  const tools = facts.labs?.tools[id] ?? [];
+  return tools.length ? mcpLinks(tools)
+    : [{ kind: 'mcp-none', label: NO_TOOL, href: '', title: facts.labs?.reasons[id] ?? 'No MCP tool runs this lab yet' }];
 }
 
 export interface Name {

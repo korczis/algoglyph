@@ -11,6 +11,7 @@ tags:
   - lissajous
   - oscilloscope
 complexity: 'O(N log N) to read ratio and phase back'
+interaction: 'The x frequency a slider and the y frequency b slider set how often the figure touches each pair of sides. The Phase δ slider opens and closes it, the Phase drift slider makes it appear to turn, and the Noise slider roughens the line the ratio and the phase are read back from.'
 motivation: Acoustic measurement and synthesis use it every day.
 relations:
   - type: uses

@@ -12,6 +12,7 @@ tags:
   - Runge–Kutta
   - Hamiltonian
 complexity: RK4, O(pendulums) per step
+interaction: 'The Total offset menu sets how far apart the fan is released: the larger it is, the sooner it breaks up. The Release angle slider starts it again from another height. The Step size slider and the Gravity slider act on the running fan, and a smaller step keeps the energy drift down.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

@@ -21,6 +21,8 @@ rows:
     from: public/capabilities.json
   - kind: labs
     from: catalogue/labs.yaml
+    # why a lab no capability runs has none: checked against the catalogue on every run (ADR 0038)
+    reasons: config/lab-mcp-reasons.txt
   - kind: algorithms
     from: algorithms
 
@@ -50,7 +52,7 @@ columns:
   mcp:
     state: VERIFIED
     source: { kind: registry, field: examples, nonempty: true }
-    holds: the capability is in the registry with an example the MCP proof runs
+    holds: the capability is in the registry with an example the MCP proof runs, or a capability of the registry runs the lab (cell.origin.lab); a lab without one has its reason in config/lab-mcp-reasons.txt
   api:
     state: DECLARED
     source: { kind: registry, field: input_schema+output_schema }
@@ -83,12 +85,19 @@ not_applicable:
 # column, the reason says why the rest are open, and the same list is printed on every run. Lower a
 # ceiling in the change that closes a gap; a new row or a new gap past the ceiling fails the gate.
 ceilings:
-  tests: { max: 20, reason: "no lab names a per-lab test file yet; the matrix counts each until it has one" }
-  docs: { max: 21, reason: "labs are documented by their summary only; a Markdown page per lab closes this" }
+  tests: { max: 18, reason: "labs no test file names; the matrix counts each until it has one" }
+  docs: { max: 19, reason: "labs documented by their summary only; docs/ARCHITECTURE.md describes the callable ones" }
   route: { max: 9, reason: "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate" }
-  ui: { max: 18, reason: "live entries declare no `interaction`: the owner asks every plate to say how it is driven" }
-  mcp: { max: 21, reason: "labs are browser-only: no lab is a registry capability yet (issue filed)" }
-  api: { max: 21, reason: "labs have no JSON API: same cause as mcp" }
+  ui: { max: 9, reason: "capabilities with no plate to drive: the universal contract, the four workflow tools, graph import, graph A* and the Sources tools (sources_list, sources_get)" }
+  mcp: { max: 19, reason: "labs with an entry that exists only in TypeScript; each has its line in config/lab-mcp-reasons.txt, which names those entries, and a lab leaves the list when a capability runs all of them (issue #68, ADR 0038)" }
+  api: { max: 19, reason: "labs have no JSON API: same cause as mcp" }
   perf: { max: 9, reason: "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite" }
   landing: { max: 9, reason: "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate" }
   mcp-tool: { max: 68, reason: "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel; batch 1 of the folder migration adds ten existing algorithms as rows, 59 to 69, whose gap was there before the move and only now is measured); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)" }
+
+# Every live plate, not only those with a capability: how many entries do not yet say what their
+# inputs change (`interaction`). What a plate takes is derived for all of them (catalogue/inputs.json,
+# `npm run inputs`); the sentence is written after reading the plate, never from a template, so it
+# comes wing by wing. The number may only fall.
+plates:
+  interaction: { max: 274, reason: "each sentence is written from its plate's code; physics, dynamics, rendering and motion are complete" }

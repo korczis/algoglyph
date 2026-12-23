@@ -638,8 +638,9 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
             });
           }
         },
-        pressed(x, y) {
-          if (!kernel.pick || !proj) return;
+        // only a kernel that names what a press picks takes one (catalogue/inputs.json says which)
+        pressed: kernel.pick && ((x: number, y: number) => {
+          if (!proj) return;
           let best = -1; let bd = Infinity;
           for (let v = 0; v < g.n; v++) {
             const d = (proj.sx[v] - x) ** 2 + (proj.sy[v] - y) ** 2;
@@ -651,7 +652,7 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
           r = run();
           pacer.start();
           measured();
-        },
+        }),
         pace: () => pacer.report(r.done, ctx.params),
       };
     },

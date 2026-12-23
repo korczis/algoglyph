@@ -1,8 +1,8 @@
 //! Finds the algorithm packages: every `algorithms/<name>/algorithm.rhai` at the repository root
 //! is one, by its path alone (nothing lists them). Writes `algorithm_packages.rs`, a slice of
 //! `(name, source)` sorted by name, each source embedded with `include_str!` by absolute path, so
-//! adding a package never edits a shared file. `Registry::builtin` loads them and refuses an
-//! invalid one by name.
+//! adding a package never edits a shared file. `Registry::builtin` registers them; one
+//! that does not load is refused by name when it is first asked for.
 use std::env;
 use std::fs;
 use std::path::PathBuf;

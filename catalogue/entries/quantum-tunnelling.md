@@ -16,6 +16,7 @@ tags:
   - FFT
   - split-step
 complexity: Split-step Fourier, O(N log N) per step, N = 2048
+interaction: 'The Barrier height V₀ slider and the Barrier width a slider set what the packet runs into, the Momentum k₀ slider how fast it comes; each starts a new run, and the readouts split the probability into reflected, inside and transmitted. The Potential menu offers a single barrier, a pair with a well between them, or a step. The Colour by menu paints density or phase.'
 related:
   - ripple-tank
   - fft-butterfly

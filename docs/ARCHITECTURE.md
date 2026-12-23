@@ -90,6 +90,13 @@ The first paragraph is the summary (cards, search, social text).
 Every further paragraph is a reading note on the plate's page.
 ```
 
+What a plate takes (its controls, a press, a drag, an orbit, the keys, a gamepad, the microphone, a
+camera frame) is never written in its entry: `npm run inputs` runs every live plate headless
+(`test/support/inputs.ts`), once untouched and once given each input, and writes
+`catalogue/inputs.json`. The page shows it under the picture, `catalogue.json` serves it and the
+README lists it. `interaction` is the part no run can say, what a reader sees change; a sentence
+that names an input or a control the plate does not have, or leaves out one on its picture, is refused.
+
 `catalogue new` scaffolds the first five keys, `schema: algoglyph.entry/v2` and one tag: the
 shelf's id or title, lowercased, whichever more of the shelf's live entries carry (the title
 when they carry neither). `test/catalogue-new.test.ts` runs it in a temporary copy of the tree.
@@ -172,6 +179,17 @@ option corner.
 A lab gives each kernel the same input and the same operation budget per frame, ranks them by
 when they finish, and measures each one's work for n = 16 … 512, one size per frame, fitting the
 growth exponent by least squares on a log–log scale.
+
+Some labs can also be called (ADR 0038), as `algoglyph.lab.sorting` (the Sorting lab: up to 512 keys,
+any of its entries) and `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
+cells, a start and a goal). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
+already compiles, or the entries' own Rhai packages, and answers one envelope: a run per entry with
+its status, work and measures, and the ranking by work. A run whose kernel counts otherwise than the
+plate's says so (`counts_as_plate`, `differs`). `scripts/labs.mjs` derives which kernel stands for
+which entry (`crates/algoglyph-runtime/data/labs.json`) from the catalogue and
+`config/callable-labs.yaml`. Every other lab has an entry that exists only in TypeScript, listed in
+`config/lab-mcp-reasons.txt` and checked by `scripts/capability-matrix.mjs`. A lab's page links its
+tool, or says it has none and why, in the bar the plates use (`labBar` in `src/ide/links.ts`).
 
 ### Charts beside the plate
 
@@ -479,6 +497,14 @@ reproduces them byte for byte (`test/workflow.test.ts`), the official MCP SDK do
 (`examples/workflow/mcp-client.mjs`), and the browser gate compares the screen and its export
 with them (`scripts/lib/audit-workflow.mjs`).
 
+**The request as JSON.** "Edit the request as JSON" opens what the form asks the planner, as
+`algoglyph_workflow_plan` takes it, in the schema-driven editor ([JSON views](#json-views)), whose
+code loads only then. An edit is planned as it stands: the form follows it where it has a field
+(mode, start, target, a fixture, a CSV), and a typed graph or an unknown fixture shows as "Written
+in the request (JSON)". A request the schema refuses is not planned and Run waits; a change of the
+form takes the request back. The link carries the form's fields as before, never the JSON, and over
+a graph typed there no vertex, as over a CSV; the export leaves that graph out unless asked.
+
 #### Workflow over MCP (Claude Code)
 
 The install channel above registers the same tools with one line, without a checkout. From a
@@ -587,7 +613,8 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   every option against its source in Chromium with WebMCP and without it, locally and on production.
 - **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
-  tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
+  tool's examples from its file, and sends `tools/call` with the reader's JSON arguments, completed
+  and checked by the tool's `inputSchema` as they are typed ([JSON views](#json-views)); it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
   WebMCP section and the sidebar link it.
 
@@ -835,6 +862,20 @@ mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Le
   opens); a refused lab input; the workflow inspector; a livebook's value view, JSON cells and
   JSON parameters; the IDE's JSON files (JSON view or Source, the bytes) and Run input. Nothing is
   cut for display any more: a large value is shown whole, CodeMirror and the tree render lazily.
+- **Arguments by the tool's own schema.** The `#/mcp` arguments and the `#/workflow` request are that
+  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). The
+  schema is the server's: `tools/list` gives it on `#/mcp`, `mcp/tools/algoglyph_workflow_plan.json`
+  on `#/workflow`. Typing, Ctrl-Space or the Suggest button offers the names an object may still
+  have (what tells a union apart first, then the required ones), and the default and the constants
+  of a value; a name is written with its colon, its commas and a start (its default, or an empty
+  text, object or list with the caret inside). What the schema refuses is underlined at its place
+  and listed below in words, each entry leading to it. The editor advises and never stops a call:
+  the tool judges, and a refusal beyond the schema (an unknown vertex) is the tool's own answer. A
+  tool with no usable schema gets the plain editor, which says so. `test/schema-model.test.ts` sends
+  thousands of changed requests over every published schema to the lab module and refuses a mark on
+  a request the tool takes, or a request refused for its shape that the editor leaves unmarked; it
+  also refuses a schema keyword the editor does not read. `scripts/lib/audit-schema-editor.mjs`
+  drives both editors by keyboard and by touch, and proves each check on a page without a schema.
 - **The palette** is the shell's (`.ag-json` shares `.ag-shell`'s variables), so a view follows
   the theme of the shell or page around it.
 - **Enforced.** `test/ui-shell-boundary.test.ts` refuses JSON shown as a static block
@@ -1081,14 +1122,26 @@ gist.ts     gist import pinned by revision and digest               drafts
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
 views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
-view.ts     the pages, a projection of the session
+view.ts     the pages, a projection of the session      manifest.ts the build's manifest, read before
+                                                                   the lab has started
 ```
 
 The lab is `crates/algoglyph-lab`: the whole registry (Rust capabilities and algorithm packages)
 and the Rhai engine compiled to one WebAssembly module with no imports, answering `manifest`,
 `invoke`, `eval`, `describe`, `install` and `views` through one JSON call. Its SHA-256, written by
-`scripts/wasm.sh`, is the environment every result records. The module is about 3.6 MB (0.9 MB
-gzipped) and loads only on `#/book` routes.
+`scripts/wasm.sh`, is the environment every result records. It loads only on the pages that compute
+with it.
+
+**A livebook opens before its lab has started** (issue #157). The page draws the document from the
+published `capabilities.json` and starts the lab beside it; only an evaluation waits. It takes that
+file only when its SHA-256 is the one this build was made with (`src/livebook/manifest.ts`), since
+the network may already serve a newer deploy's to a page the offline cache answered; otherwise it
+asks the lab. The badge beside the lab's digest says whether the lab is starting, ready, stopped or
+did not start, a cell with no result says the same, and a lab that did not start leaves the document
+readable and is started again by the next evaluation. A cell's time does not count the lab's start.
+The start itself is short because a package loads (compiles, and runs its examples) when it is first
+asked for (`script::Packaged`), not when the registry is built; what asks for every descriptor
+(`manifest`, MCP `tools/list`) still loads them all.
 
 Everything below the page runs without a DOM. A cell's fingerprint hashes its definition, its
 capability pin, the lab digest and the fingerprints of what it reads; a change makes exactly that
@@ -1120,7 +1173,8 @@ the breadth-first-search package, with two branches) and its runbook
 module in Node; the browser gate's `book` section (`--only book`) runs them in Chromium: evaluate,
 stale and re-evaluate, reload from IndexedDB, re-evaluate offline, the keyboard, the runbook's
 approval, a Smart Cell, a gist that is refused on a wrong digest and previewed until trusted, the
-lock notice, and the store's bound, its drafts and its refusals (`scripts/lib/audit-book.mjs`;
+lock notice, a lab module held back, broken and beside another build's manifest, and the store's
+bound, its drafts and its refusals (`scripts/lib/audit-book.mjs`;
 `test/livebook-store.test.ts` tests the same policy in Node).
 A cold reload works offline as well: see [Offline](#offline).
 
@@ -1241,6 +1295,7 @@ just verify                        # everything CI runs, in CI's order
 | Rule | Checked by | Runs in |
 |------|------------|---------|
 | `project.catalogue-integrity` | `scripts/catalogue.mjs --check`, `build-readme.mjs --check`, the Vite plugin | verify, CI, every build |
+| what each plate takes (`project.catalogue-integrity`) | `test/inputs.test.ts`: every live plate run against its record in `catalogue/inputs.json`, a dead handler and an unread control refused, each refusal on a planted plate; `scripts/catalogue.mjs --check`: every sentence against the record; the browser gate's `inputs` section (`scripts/lib/audit-inputs.mjs`): every input made in a real page | verify, CI before every deploy |
 | `project.derived-facts` | `scripts/check-facts.mjs` (policy `config/derived-facts.yaml`), `test/derived-facts.test.ts`; its Rust port's equivalence, `crates/algoglyph-cli/tests/equivalence.rs` | pre-commit, verify, CI; the port in CI |
 | `project.viz-component-layer` | the live↔code check, `test/registry.test.ts`, the browser gate | verify, CI |
 | `project.no-fake-science` | the engine harness tests, `cargo test`, the wasm fixture test | verify, CI |

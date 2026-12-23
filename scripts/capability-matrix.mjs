@@ -7,7 +7,7 @@
 //                                              docs/capability-coverage.svg
 //   node scripts/capability-matrix.mjs --check   fail when a written file is stale, when a column has
 //                                              more gaps than its ceiling in config/capability-coverage.yaml,
-//                                              or when an algorithm folder's MCP reason is missing or stale
+//                                              or when an algorithm folder's or a lab's MCP reason is missing or stale
 //   node scripts/capability-matrix.mjs --negative-control   prove each of those refusals on planted data
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { folderTools, judgeFolders, overCeilings, parseReasons } from './lib/algorithm-tools.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { judgeLabs, labTools, typescriptOnly } from './lib/lab-tools.mjs';
+import { silent } from './lib/inputs.mjs';
 import { folderGlobs, shippedBytes, shippedFiles } from './lib/shipped-bytes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,8 +69,21 @@ function folderModel(model, capabilities) {
     ...judgeFolders(folders, tools, parsed.reasons) };
 }
 
+/**
+ * Which labs a served capability runs, the written reasons of the others and what is wrong with
+ * them (scripts/lib/lab-tools.mjs, ADR 0038).
+ */
+function labModel(model, capabilities) {
+  const file = cfg.rows.find((r) => r.kind === 'labs').reasons;
+  const { tools, errors } = labTools(model.labs, capabilities);
+  const parsed = parseReasons(read(join(ROOT, file)));
+  const only = (lab) => typescriptOnly(ROOT, model, lab);
+  return { labs: model.labs, tools, reasons: parsed.reasons, only, file,
+    refusals: [...errors, ...parsed.errors.map((e) => `${file} ${e}`), ...judgeLabs(model.labs, tools, parsed.reasons, only)] };
+}
+
 /** Sources of rows: each returns { id, kind, title, keys, entries, capability?, lab?, wing, bytes }. */
-function rowsOf(model, capabilities, fm) {
+function rowsOf(model, capabilities, fm, lm) {
   const byId = new Map(model.entries.map((e) => [e.id, e]));
   // the folder of a capability is the one whose tool it is, never a folder with a similar name
   const folderOf = new Map([...fm.tools].flatMap(([f, ts]) => ts.map((t) => [t.id, `algorithms/${f}`])));
@@ -79,12 +94,15 @@ function rowsOf(model, capabilities, fm) {
         const slug = c.id.replace(/^algoglyph\./, '');
         const ids = [...new Set([...(c.catalogue ?? []), slug.split('.').pop()])];
         const entries = ids.map((i) => byId.get(i)).filter(Boolean);
+        // a capability that runs a comparison lab has that lab's page, summary and budget suite
+        const lab = model.labs.find((l) => l.id === c.cell?.origin?.lab);
         out.push({ id: c.id, kind: 'capability', title: c.title, keys: [...ids.flatMap(spellings), c.id], entries,
-          capability: c, wing: entries[0]?.path?.[0] ?? null, folder: folderOf.get(c.id) ?? null });
+          capability: c, lab, wing: lab ? 'labs' : entries[0]?.path?.[0] ?? null, folder: folderOf.get(c.id) ?? null });
       }
     } else if (src.kind === 'labs') {
       for (const l of model.labs) {
-        out.push({ id: `lab.${l.id}`, kind: 'lab', title: l.title, keys: [`${l.id}-lab`, `lab/${l.id}`], entries: [], lab: l, wing: 'labs', folder: null });
+        out.push({ id: `lab.${l.id}`, kind: 'lab', title: l.title, keys: [`${l.id}-lab`, `lab/${l.id}`], entries: [], lab: l, wing: 'labs', folder: null,
+          capability: capabilities.find((c) => lm.tools.get(l.id).includes(c.id)) });
       }
     } else if (src.kind === 'algorithms') {
       for (const f of fm.folders) {
@@ -114,7 +132,7 @@ const kinds = {
     return cell(hits.length > 0, hits.length, 1, hits);
   },
   entries(row, col) {
-    if (row.kind === 'lab') {
+    if (row.lab) {
       const ok = col.source.field === 'status' || (row.lab.summary ?? '').trim() !== '';
       return cell(ok, ok ? 1 : 0, 1, ['catalogue/labs.yaml']);
     }
@@ -122,15 +140,15 @@ const kinds = {
     const hits = row.entries.filter((e) => (nonempty ? String(e[field] ?? '').trim() !== '' : e[field] === equals));
     return cell(hits.length > 0, hits.length, Math.max(row.entries.length, 1), hits.map((e) => entryFile(e.id)));
   },
-  registry(row, col) {
-    if (row.kind === 'lab') return cell(false, 0, 1);
+  registry(row, col, ctx) {
+    if (!row.capability) return cell(false, 0, 1, [ctx.labs.file], ctx.labs.reasons.get(row.lab.id) ?? 'no reason written');
     const fields = col.source.field.split('+');
     const ok = fields.every((f) => { const v = row.capability[f]; return Array.isArray(v) ? v.length > 0 : Boolean(v); });
     const n = fields.length === 1 && Array.isArray(row.capability[fields[0]]) ? row.capability[fields[0]].length : Number(ok);
     return cell(ok, n, 1, ok ? ['public/capabilities.json'] : []);
   },
   facet(row, col, ctx) {
-    if (row.kind === 'lab') return cell(ctx.labsListed, ctx.labsListed ? 1 : 0, 1, ['index.html']);
+    if (row.lab) return cell(ctx.labsListed, ctx.labsListed ? 1 : 0, 1, ['index.html']);
     const hits = row.entries.filter((e) => ctx.inFacet.has(e.id));
     return cell(hits.length > 0, hits.length, Math.max(row.entries.length, 1), ['catalogue/facets.yaml']);
   },
@@ -157,8 +175,10 @@ export function build({ derived = true } = {}) {
   if (errors.length) throw new Error(`the catalogue has ${errors.length} error(s)`);
   const capabilities = JSON.parse(read(join(ROOT, cfg.rows.find((r) => r.kind === 'capabilities').from))).capabilities;
   const folders = folderModel(model, capabilities);
+  const labs = labModel(model, capabilities);
   const ctx = {
     folders,
+    labs,
     corpora: corpora(),
     inFacet: new Set(model.facets.filter((f) => derived || !f.from).flatMap((f) => f.entries)),
     labsListed: /x-for="l in labs"/.test(read(join(ROOT, 'index.html'))),
@@ -166,7 +186,7 @@ export function build({ derived = true } = {}) {
     budgetTests: new Map(readdirSync(join(ROOT, 'test/budget')).filter((f) => f.endsWith('.test.ts'))
       .map((f) => [f.replace('.test.ts', ''), `test/budget/${f}`])),
   };
-  const rows = rowsOf(model, capabilities, folders).map((r) => ({
+  const rows = rowsOf(model, capabilities, folders, labs).map((r) => ({
     id: r.id, kind: r.kind, title: r.title,
     cells: Object.fromEntries(COLUMNS.map((c) => {
       const na = naIndex(r.kind, c);
@@ -175,8 +195,8 @@ export function build({ derived = true } = {}) {
   }));
   const gaps = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => r.cells[c].ok === false).map((r) => r.id)]));
   const applicable = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => r.cells[c].ok !== null).length]));
-  return { rows, gaps, applicable, folders, plates: { live: model.entries.filter((e) => e.status === 'live').length,
-    withCapability: model.entries.filter((e) => e.status === 'live' && e.capability).length } };
+  return { rows, gaps, applicable, folders, labs, plates: { live: model.entries.filter((e) => e.status === 'live').length,
+    withCapability: model.entries.filter((e) => e.status === 'live' && e.capability).length, silent: silent(model.entries) } };
 }
 
 /** The row kinds in the order the sources list them, each with its heading. */
@@ -221,6 +241,8 @@ because it depends on load; the browser gate measures it live.
 
 Rows: ${rows.length} (${kindsOf(rows).map((k) => `of kind ${k}: ${rows.filter((r) => r.kind === k).length}`).join('; ')}). Live plates: ${plates.live}, with a capability: ${plates.withCapability}.
 
+Of the live plates above, ${plates.live - plates.silent.length} say in their entry what their inputs change (\`interaction\`); what each one takes is derived for all of them (\`catalogue/inputs.json\`). Without a sentence: ${plates.silent.length}, ceiling ${cfg.plates.interaction.max}.
+
 | column | state | holds for | gaps | ceiling | a cell holds when |
 |---|---|---|---|---|---|
 ${sum}
@@ -256,6 +278,10 @@ export function svg({ rows }) {
 /** The columns whose gaps exceed their ceiling. */
 export const over = (gaps, ceilings) => overCeilings(COLUMNS, gaps, ceilings);
 
+/** The refusal of live plates without a sentence past their ceiling, or null. */
+export const silentRefusal = (ids, max) => (ids.length > max
+  ? `${ids.length} live plates have no \`interaction\`, ceiling ${max}: say in the entry what its inputs change (${ids.slice(0, 6).join(', ')}${ids.length > 6 ? ', ...' : ''})` : null);
+
 /** The refusals of the algorithm folders' reasons: data errors, missing reasons and stale reasons. */
 export const folderRefusals = (fm) => [
   ...fm.errors,
@@ -272,6 +298,9 @@ function negativeControl(m) {
     expect(over(m.gaps, tight).includes(c), `a new gap in ${c} refused`, `a new gap in ${c} was not refused`);
   }
   expect(!over(m.gaps, Object.fromEntries(COLUMNS.map((k) => [k, { max: m.gaps[k].length }]))).length, 'the current matrix passes', 'the current matrix was refused');
+  const quiet = m.plates.silent;
+  expect(silentRefusal([...quiet, 'planted-plate'], quiet.length) !== null && silentRefusal(quiet, quiet.length) === null,
+    'one more live plate without a sentence refused', 'a live plate without a sentence was not refused');
   // the derived facet (from: served-tools) is what holds the landing cells of the tools' entries
   const bare = build({ derived: false });
   expect(bare.gaps.landing.length > cfg.ceilings.landing.max,
@@ -315,13 +344,28 @@ function negativeControl(m) {
     expect(folderTools(fm.folders, caps, lying).errors.length > 0, 'a README naming a capability that does not name its folder refused',
       'a README naming a capability that does not name its folder was not refused');
   }
+  // the labs: today's reasons pass, and each planted defect is refused
+  const lm = m.labs;
+  const judged = (tools, reasons, labs = lm.labs) => judgeLabs(labs, tools, reasons, lm.only);
+  expect(lm.refusals.length === 0, 'every lab has a tool or a true reason', 'the current labs were refused');
+  const callable = [...lm.tools].find(([, t]) => t.length)[0];
+  const [reasoned, reason] = [...lm.reasons][0];
+  const without = new Map([...lm.reasons].filter(([l]) => l !== reasoned));
+  for (const [what, got, want] of [
+    ['a lab with no tool and no reason', judged(lm.tools, without), `the lab ${reasoned} has no MCP tool and no reason`],
+    ['a lab whose tool is gone, with no reason', judged(new Map([...lm.tools, [callable, []]]), lm.reasons), `the lab ${callable} has no MCP tool and no reason`],
+    ['a reason for a lab that has a tool', judged(lm.tools, new Map([...lm.reasons, [callable, reason]])), `stale reason for the lab ${callable}: it has a tool now`],
+    ['a reason for a lab that does not exist', judged(lm.tools, new Map([...lm.reasons, ['no-such-lab', reason]])), 'stale reason for the lab no-such-lab'],
+    ['a reason that does not list the entries it is about', judged(lm.tools, new Map([...lm.reasons, [reasoned, 'nobody asked']])), `the reason of the lab ${reasoned} is not`],
+    ['a reason that names an entry which has a package', judged(lm.tools, new Map([...lm.reasons, [reasoned, reason.replace('TypeScript only: ', 'TypeScript only: dijkstra, ')]])), `stale reason for the lab ${reasoned}: it lists dijkstra`],
+  ]) expect(got.some((e) => e.startsWith(want)), `${what} refused`, `${what} was not refused`);
   return wrong;
 }
 
 function main() {
   const m = build();
   const outs = {
-    'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), not_applicable: cfg.not_applicable ?? [], rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])), applicable: m.applicable, ceilings: cfg.ceilings }, null, 1)}\n`,
+    'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), not_applicable: cfg.not_applicable ?? [], rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])), applicable: m.applicable, ceilings: cfg.ceilings, plates: { live: m.plates.live, without_interaction: m.plates.silent.length, ceiling: cfg.plates.interaction.max } }, null, 1)}\n`,
     'docs/CAPABILITY-COVERAGE.md': markdown(m),
     'docs/capability-coverage.svg': svg(m),
   };
@@ -332,10 +376,14 @@ function main() {
     console.log(`coverage: ${c.padEnd(8)} ${String(n).padStart(3)} gap(s) of ${m.applicable[c]} (ceiling ${cfg.ceilings[c].max}; ${cfg.ceilings[c].reason})`);
     if (CHECK && n > cfg.ceilings[c].max) { console.error(`FAIL ${c}: ${n} gaps, ceiling ${cfg.ceilings[c].max}: ${m.gaps[c].slice(0, 6).join(', ')}${n > 6 ? ', ...' : ''}`); bad++; }
   }
+  console.log(`coverage: plates   ${String(m.plates.silent.length).padStart(3)} of ${m.plates.live} live without a sentence (ceiling ${cfg.plates.interaction.max}; ${cfg.plates.interaction.reason})`);
+  const quiet = silentRefusal(m.plates.silent, cfg.plates.interaction.max);
+  if (quiet) { console.error(`${CHECK ? 'FAIL' : 'WARN'} ${quiet}`); if (CHECK) bad++; }
   for (const n of cfg.not_applicable ?? []) console.log(`coverage: not applicable to ${n.rows.join(', ')} rows: ${n.columns.join(', ')}: ${n.reason}`);
   // every run prints why each folder without a tool has none
   for (const u of m.folders.uncovered) console.log(`coverage: mcp-tool  ${u.folder}: ${u.reason ?? 'NO REASON'}`);
-  for (const e of folderRefusals(m.folders)) { console.error(`${CHECK ? 'FAIL' : 'WARN'} ${e}`); if (CHECK) bad++; }
+  for (const [lab, reason] of m.labs.reasons) console.log(`coverage: lab       ${lab}: ${reason}`);
+  for (const e of [...folderRefusals(m.folders), ...m.labs.refusals]) { console.error(`${CHECK ? 'FAIL' : 'WARN'} ${e}`); if (CHECK) bad++; }
   for (const [f, t] of Object.entries(outs)) {
     const p = join(ROOT, f);
     if (CHECK) { if (!existsSync(p) || read(p) !== t) { console.error(`FAIL ${f} is stale; run node scripts/capability-matrix.mjs`); bad++; } } else writeFileSync(p, t);

@@ -16,6 +16,7 @@ tags:
   - adaptive
   - in-place
 complexity: about n²/4 compares on random keys, n on sorted
+interaction: 'The Input menu sets how far keys must travel: Already sorted leaves every key where it is after one comparison, Reversed carries each one past all the keys before it. The Keys slider sets how many bars there are.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

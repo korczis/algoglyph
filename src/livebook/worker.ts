@@ -5,6 +5,8 @@ import init from '../wasm/algoglyph_lab.wasm?init';
 import { labOf, type LabRequest } from './lab';
 
 const ready = init({}).then(labOf);
+// a module that does not start is answered to each request below; it is no uncaught error as well
+ready.catch(() => undefined);
 
 self.onmessage = async (ev: MessageEvent<{ id: number; req: LabRequest }>) => {
   const { id, req } = ev.data;

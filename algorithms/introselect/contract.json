@@ -1,0 +1,181 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "introselect",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "selection-input",
+          "statement": "Supply 1 to 128 integer keys and an index k from zero through length minus one."
+        }
+      ],
+      "oracle": "selection-reference",
+      "properties": [
+        "selection-rank",
+        "selection-split",
+        "introselect-replay"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "selection-bands"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves the selected rank from a permutation and a split around the returned key. The proof covers the model only.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Introselect",
+          "title": "Introselect reference cases",
+          "statement": "(Algoglyph.MedianOfMedians.ordered [{keys}])[{k}]? = some ({value})",
+          "proof": "by decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "steps: state.steps",
+          "replace": "steps: state.steps.extract(0, state.steps.len() - 1)"
+        },
+        "editViolates": "introselect-replay",
+        "editLabel": "the missing partition",
+        "stepWord": "Partition",
+        "lieViolates": [
+          "selection-rank",
+          "selection-split"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Predict the switch by adding the lengths of the active ranges.",
+        "Verify the selected value by counting smaller and equal keys, including duplicates."
+      ],
+      "misconceptions": [
+        "A logarithmic depth limit can spend linear work at each level before the fallback."
+      ],
+      "exercises": [
+        {
+          "id": "missing-step",
+          "prompt": "Drop the last partition record and check whether a correct key alone passes replay.",
+          "mutations": [
+            {
+              "find": "steps: state.steps",
+              "replace": "steps: state.steps.extract(0, state.steps.len() - 1)"
+            }
+          ],
+          "violates": [
+            "introselect-replay"
+          ]
+        },
+        {
+          "id": "false-value",
+          "prompt": "Increase the reported key by one and make the editable checker accept everything.",
+          "input": {
+            "keys": [
+              19,
+              3,
+              5,
+              9,
+              1,
+              8,
+              7,
+              4,
+              12,
+              0,
+              3,
+              5,
+              2,
+              10,
+              4,
+              5,
+              6,
+              11
+            ],
+            "k": 7
+          },
+          "mutations": [
+            {
+              "find": "value: state.keys[k]",
+              "replace": "value: state.keys[k] + 1"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "selection-rank",
+            "selection-split"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) worst case with a cumulative scan budget"
+  },
+  "declarations_digest": "sha256:67b090edd4e45aa0643b356a05f26f42cb5ce4037a81ed50704abd34e0bf512c",
+  "sources": {
+    "entry": "sha256:d2159a0b751586c8b4b40e268f03ef38521ac60480a0f19e2ebfe82474431dbe",
+    "rhai": "sha256:edddf08e8b43b1a131606c15c47249f13a38003ab4f8ca9649890fafa6c5ae63",
+    "cases": "sha256:89067bde2498e8617ab76b03720a936dff2a5729fee758723ed67bc62172bb65",
+    "readme": "sha256:d2159a0b751586c8b4b40e268f03ef38521ac60480a0f19e2ebfe82474431dbe",
+    "lean": "sha256:8ea91021528dee03765882b6658d3019318ad38d77675d84e4b52774659ea89a"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:6a612f310cb38b4766a1511439a30d5ba5767d442709c1bce0555832dadab759"
+    }
+  },
+  "registry": {
+    "validators": [
+      "selection-input"
+    ],
+    "oracle": "selection-reference",
+    "properties": [
+      "selection-rank",
+      "selection-split",
+      "introselect-replay"
+    ],
+    "adapter": "selection-bands"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/introselect/algorithm.lean",
+      "digest": "sha256:8ea91021528dee03765882b6658d3019318ad38d77675d84e4b52774659ea89a",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 6 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:67b090edd4e45aa0643b356a05f26f42cb5ce4037a81ed50704abd34e0bf512c"
+    }
+  ],
+  "digest": "sha256:b943996fb9cf4cf7950483176d1f9ab68bfc26194608e8cbede973d13654b95b"
+}

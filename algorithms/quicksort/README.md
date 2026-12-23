@@ -16,6 +16,7 @@ tags:
   - divide and conquer
   - in-place
 complexity: 1.39 n lg n compares on average, n²/2 worst case
+interaction: 'The Input menu decides how the partitions fall. The pivot is the rightmost key, so on Random permutation it lands anywhere in its range, while on Already sorted it is always the largest key left and each partition cuts off that key alone. The Keys slider sets how many bars there are.'
 schema: algoglyph.entry/v2
 aliases:
   - Partition-exchange sort

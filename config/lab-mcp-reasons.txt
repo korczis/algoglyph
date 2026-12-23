@@ -1,0 +1,27 @@
+# Why a comparison lab cannot be called over MCP (issue #68, ADR 0038). One line per lab of
+# catalogue/labs.yaml that no registry capability runs:
+#   <lab>: TypeScript only: <entry>, <entry>. <why, and what would close it>
+# The list after "TypeScript only:" is exactly the lab's live entries that have neither a Rhai
+# package (algorithms/<entry>/algorithm.rhai) nor a compiled kernel (catalogue/sorting-sidecar.yaml).
+# scripts/capability-matrix.mjs --check refuses a lab with no tool and no line, a line for a lab
+# that has a tool or is gone, and a list that is not the measured one, so a line goes stale with
+# the package that closes part of it.
+quadrature: TypeScript only: adaptive-quadrature, simpson-quadrature. Both take a function to integrate, and the plates' integrands are TypeScript; a package needs them named and written once in Rhai first.
+interpolation: TypeScript only: cubic-splines, polynomial-interpolation. The sampled functions and both interpolants live in the numeric engine's kernels.
+dynamic-programming: TypeScript only: knapsack-dp, matrix-chain, optimal-bst. Only the longest common subsequence has a package, and the four tables take four different problems, so a tool also needs an input that sets one size for each.
+hashing: TypeScript only: double-hashing, dynamic-hash-table, linear-probing, separate-chaining, extendible-hashing. The tables and their probe counts live in the hash engine's kernels.
+search-trees: TypeScript only: bst-search-insert, bst-root-insertion, avl-tree, randomized-bst, red-black-tree, splay-tree, two-three-four-tree, b-tree. The trees and their step counts live in the tree engine's kernels.
+union-find: TypeScript only: quick-find, quick-union, union-by-rank, weighted-quick-union, path-compression. The union-find package that exists merges entities and counts no array accesses, so it stands for none of them.
+stochastic-search: TypeScript only: particle-swarm, simulated-annealing. Both draw from the page's generator over landscapes written in TypeScript; a package needs the landscapes and a seeded generator in Rhai.
+uncertainty: TypeScript only: bootstrap-ci, conformal-intervals. Both repeat a sampled experiment with the page's generator; a package needs that sampling in Rhai.
+shortest-paths: TypeScript only: dag-shortest-paths. The other three have packages, each a tool of its own; the lab becomes callable with this one's package.
+spanning-trees: TypeScript only: boruvka-mst, kruskal-mst, prim-mst. All three run only in the graph engine's kernels.
+max-flow: TypeScript only: ford-fulkerson, preflow-push, edmonds-karp. All three run only in the graph engine's kernels.
+strong-components: TypeScript only: kosaraju-scc, tarjan-scc. Both run only in the graph engine's kernels.
+communities: TypeScript only: label-propagation, louvain-leiden. Both run only in the graph engine's kernels.
+centrality: TypeScript only: brandes-betweenness, centrality-comparison, pagerank, personalised-pagerank. All four run only in the graph engine's kernels.
+string-search: TypeScript only: boyer-moore, brute-force-search. Knuth-Morris-Pratt and Rabin-Karp have packages, each a tool of its own; the lab becomes callable with these two.
+name-similarity: TypeScript only: jaro-winkler, levenshtein-matrix, trigram-similarity. All three run only in the string engine's kernels.
+signal-transforms: TypeScript only: daubechies-dwt, fft-butterfly, hilbert-analytic, stft-spectrogram. All four run only in the signal engine's kernels.
+hulls: TypeScript only: interior-elimination, quickhull. Gift wrapping and the Graham scan have packages, each a tool of its own; the lab becomes callable with these two.
+replication: TypeScript only: anti-entropy, crdt-convergence, raft-election. The simulated network with its delays and losses is TypeScript, and every protocol runs on it.

@@ -18,9 +18,9 @@ default = ["hosts"]
 hosts = ["dep:tiny_http"]
 
 [dependencies]
-# Only the kernels behind capabilities: a sorting or fluids ABI never comes along into a module
-# that loads this crate (the browser's lab).
-algoglyph-kernels = { path = "../algoglyph-kernels", default-features = false, features = ["schema"] }
+# Only the kernels behind capabilities (the sorting ones behind algoglyph.lab.sorting): a sorting or
+# fluids ABI never comes along into a module that loads this crate (the browser's lab).
+algoglyph-kernels = { path = "../algoglyph-kernels", default-features = false, features = ["schema", "sorting"] }
 # Pinned exactly, as in algoglyph-cli: a script's language is part of the repository's contract.
 # Without its default runtime-rng: the hash seed is fixed at compile time, and the wasm32 build
 # (crates/algoglyph-lab) needs no random source from JavaScript.

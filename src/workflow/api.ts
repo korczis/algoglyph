@@ -10,6 +10,9 @@ export type Op = 'search' | 'interpret' | 'plan' | 'run';
 /** The wasm prefix of each capability (crates/algoglyph-kernels/src/workflow/abi.rs). */
 export const PREFIX: Record<Op, string> = { search: 'wfsearch', interpret: 'wfinterp', plan: 'wfplan', run: 'wfrun' };
 
+/** The MCP tool that is the same capability. */
+export const toolOf = (op: Op): string => `algoglyph_workflow_${op}`;
+
 export type Mode = 'auto' | 'shortest_path' | 'compare_expansions';
 export type Heuristic = 'auto' | 'zero' | 'informed';
 

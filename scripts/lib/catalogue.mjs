@@ -19,10 +19,11 @@ import { parse as parseYaml } from 'yaml';
 import { claimErrors } from './claims.mjs';
 import { dataErrors } from './data.mjs';
 import { loadFigures } from './figures.mjs';
+import { INPUTS_FILE, inputErrors, readInputs } from './inputs.mjs';
 import { INVENTORY_DIR, loadInventories } from './source-inventory.mjs';
 import { check, loadSchema } from './schema.mjs';
 import { entryTools } from './algorithm-tools.mjs';
-import { folderEntries, folderPlates, withoutRegion } from './folders.mjs';
+import { folderEntries, folderIds, folderPlates, withoutRegion } from './folders.mjs';
 import { loadShape, wingSizeErrors } from './shape.mjs';
 
 /** Lean 4 source without its comments (line `--`, nested block `/- -/`, doc comments included). */
@@ -267,6 +268,14 @@ export function discoverCode(root, errors = []) {
     && !adapters.has(f))) {
     for (const f of list(join(root, 'src/kernels', engine), (_, f) => f.endsWith('.ts')
       && !f.startsWith('_'))) kernels.push({ engine, id: basename(f, '.ts') });
+  }
+  for (const id of folderIds(root)) {
+    const file = `algorithms/${id}/plate/array.ts`;
+    if (!existsSync(join(root, file))) continue;
+    if (kernels.some((k) => k.id === id) || plates.includes(id)) {
+      errors.push(`${file}: another implementation already plays ${id}`);
+    }
+    kernels.push({ engine: 'array', id });
   }
   const engines = list(join(root, 'src/engines'), (p) => statSync(p).isDirectory()
     && existsSync(join(p, 'index.ts')));
@@ -813,8 +822,15 @@ export function loadCatalogue(root, { code = true } = {}) {
   const figures = loadFigures(root, { entries, sources, errors, reserved: RESERVED_ROUTES });
   const facets = loadFacets(dir, entries, [...RESERVED_ROUTES, ...figures.collections.map((c) => c.id)], code, errors,
     [...capabilities.values()]);
+  // what each plate takes from its reader, derived by running it (catalogue/inputs.json, #69). Its
+  // refusals are a list of their own: the run that derives the file loads this catalogue first, so a
+  // plate without a record yet stops `npm run catalogue`, never the build that would derive it
+  const records = readInputs(root);
+  const inputs = code ? inputErrors(entries, records) : [];
+  for (const e of entries) e.inputs = (Object.hasOwn(records, e.id) && records[e.id]) || null;
   return {
     errors,
+    inputErrors: inputs,
     model: {
       labMin: LAB_MIN,
       shape: shapeRead.shape,
@@ -846,7 +862,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       collections: figures.collections,
       chapters: figures.chapters,
     },
-    files: [join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'), join(root, 'config/catalogue.yaml'),
+    files: [...(existsSync(join(root, INPUTS_FILE)) ? [join(root, INPUTS_FILE)] : []), join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'), join(root, 'config/catalogue.yaml'),
       ...(existsSync(join(root, INVENTORY_DIR)) ? readdirSync(join(root, INVENTORY_DIR)).filter((f) => f.endsWith('.yaml')).map((f) => join(root, INVENTORY_DIR, f)) : []),
       ...(existsSync(join(dir, 'facets.yaml')) ? [join(dir, 'facets.yaml')] : []),
       ...files.map((f) => join(root, f.rel)), ...sidecarFiles.map((f) => join(root, f)),

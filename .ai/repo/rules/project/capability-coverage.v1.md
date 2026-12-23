@@ -19,11 +19,12 @@ cell missing and nobody could say how many (review 2026-12-10).
 
 # Required behaviour
 
-- Rows and cells are derived; the only typed numbers are the ceilings in `config/coverage.yaml`,
+- Rows and cells are derived; the only typed numbers are the ceilings in `config/capability-coverage.yaml`,
   each with the reason the remaining gaps are open.
 - A ceiling only falls. A new capability or lab arrives with every cell, or the ceiling is raised
   in a change that says why (an issue, not silence).
 - Rows and columns are data (`rows` and `columns` of the config, each column a `state` and a `source` kind); a new source kind (the contract and proof maturity of the universal algorithm contract) is a kind in the script and a line in the config, not a second matrix.
+- The matrix also counts every live plate without an `interaction`, with or without a capability, against the ceiling `plates.interaction`; what each plate takes is derived for all of them (rule `project.catalogue-integrity`).
 - Latency is never stored (it depends on load); the performance column holds load-independent measures: the main-thread budget suite covering the row and the bytes its folder ships to the main thread: the plate module and every module it imports from the folder, eager files and the `.rhai`, derived from the site's `import.meta.glob` patterns (`scripts/lib/shipped-bytes.mjs`, `test/shipped-bytes.test.ts`, and a planted oversized plate module in `--negative-control`); README, i18n, tests and lazy JSON data never count.
 - **Every algorithm folder can be tried over MCP, or says why not.** The `algorithms` row source
   has one row per folder (ADR 0021). Its `mcp-tool` cell holds when a served capability belongs to
@@ -33,6 +34,10 @@ cell missing and nobody could say how many (review 2026-12-10).
   A folder without a tool has one line in `config/algorithm-mcp-reasons.txt` (`<folder>: <reason>`),
   printed on every run; a folder with neither, and a reason for a folder that has a tool or no
   longer exists, fail. The ceiling is the count of those lines and only falls (issue #92).
+- **Every comparison lab can be called, or says why not** (issue #68, ADR 0038). A lab's `mcp` and
+  `api` cells hold when a served capability's `cell.origin.lab` names it. Any other lab has one line
+  in `config/lab-mcp-reasons.txt`, `<lab>: TypeScript only: <entries>. <why>`, whose entries are
+  exactly the live ones with neither a package nor a compiled kernel (`scripts/lib/lab-tools.mjs`).
 - **The landing column is held by a derived facet, never by tags.** A capability reaches the
   landing page through the facet **Try it over MCP** (`try-mcp` in `catalogue/facets.yaml`,
   `from: served-tools`, issue #98): its members are computed by `loadFacets`
@@ -50,7 +55,8 @@ cell missing and nobody could say how many (review 2026-12-10).
 - **Not applicable is a reason.** `not_applicable` in the config pairs row kinds with the columns
   that do not judge them and says why; such a cell is neither a hold nor a gap, and every run
   prints the reasons.
-- `--negative-control` proves a new gap in each column is refused, and that a folder with no tool
+- `--negative-control` proves a new gap in each column is refused; that a lab with neither a tool nor
+  a reason, a stale reason and a reason listing other entries than the measured ones are refused; and that a folder with no tool
   and no reason, a stale reason (a folder with a tool, a folder gone) and a README naming a
   capability that does not name its folder are refused; and that without the derived facets the
   `landing` column exceeds its ceiling, so the facet is what holds those cells.
@@ -63,6 +69,6 @@ The gate exits non-zero; the failing columns and rows are printed. It is fixed b
 
 `node scripts/capability-matrix.mjs --check` and `node scripts/capability-matrix.mjs --negative-control`;
 `test/capability-coverage-page.test.ts` proves the page's route, state and counts and the README region, the browser gate's `coverage` section (`scripts/lib/audit-capability-coverage.mjs`) drives the page; `test/capability-matrix-algorithms.test.ts` proves the folder links and each refusal on fixtures, and
-runs both on the repository; `test/facets.test.ts` proves the derived facet's members and each
+runs both on the repository; `test/lab-tools.test.ts` does the same for the labs; `test/facets.test.ts` proves the derived facet's members and each
 refusal of `loadFacets`, and the browser gate's `facets` section opens the facet on the landing
 page, in the sidebar and at `#/try-mcp`, and every member's plate and `#/mcp` link.

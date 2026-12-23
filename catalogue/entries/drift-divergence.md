@@ -11,6 +11,7 @@ tags:
   - divergence
   - psi
 complexity: "linear in the samples per window, then linear in the bins"
+interaction: 'The Final mean shift slider and the Final extra spread slider set how far the second histogram has moved and widened by the last step; with both at 0 what is left is sampling noise, which the Samples per window slider lowers. The Bins slider cuts both histograms anew.'
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 schema: algoglyph.entry/v2
 pedagogy:

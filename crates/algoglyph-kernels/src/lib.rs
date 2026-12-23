@@ -33,7 +33,7 @@ pub mod sorting;
 #[cfg(feature = "workflow")]
 pub mod workflow;
 
-#[cfg(all(target_arch = "wasm32", feature = "sorting"))]
+#[cfg(all(target_arch = "wasm32", feature = "sorting-abi"))]
 #[path = "sorting/abi.rs"]
 pub mod sorting_abi;
 #[cfg(all(target_arch = "wasm32", feature = "fluids"))]

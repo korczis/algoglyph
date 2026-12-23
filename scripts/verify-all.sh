@@ -39,6 +39,7 @@ node scripts/check-doctrine.mjs
 node scripts/check-doctrine.mjs --negative-control
 
 step "capability coverage matrix (every cell derived; a column never gets more gaps; every algorithm folder has an MCP tool or a reason; files current)"
+node scripts/labs.mjs --check
 node scripts/capability-matrix.mjs --check
 node scripts/capability-matrix.mjs --negative-control
 

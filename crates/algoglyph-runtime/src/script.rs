@@ -23,6 +23,7 @@
 //! script runs in a bounded engine with no clock, no randomness, no modules and no I/O, so a
 //! package is deterministic and cannot reach outside its request.
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 use rhai::packages::{
     ArithmeticPackage, BasicArrayPackage, BasicBlobPackage, BasicFnPackage, BasicIteratorPackage,
@@ -646,6 +647,50 @@ impl Capability for ScriptCapability {
     }
 }
 
+/// A package of this build, loaded when it is first asked for anything but its id. Loading runs its
+/// examples, which the registry of a process that calls one capability, or none, need not do.
+pub struct Packaged {
+    name: &'static str,
+    source: &'static str,
+    loaded: OnceLock<ScriptCapability>,
+}
+
+impl Packaged {
+    pub fn new(name: &'static str, source: &'static str) -> Self {
+        Packaged { name, source, loaded: OnceLock::new() }
+    }
+
+    /// The package itself. A package that does not load is a defect of this build, and is named.
+    fn load(&self) -> &ScriptCapability {
+        self.loaded.get_or_init(|| {
+            ScriptCapability::new(BUILTIN_PREFIX, self.name, self.source)
+                .unwrap_or_else(|e| panic!("algorithms/{}/{SOURCE_FILE}: {e}", self.name))
+        })
+    }
+}
+
+impl Capability for Packaged {
+    fn descriptor(&self) -> Descriptor {
+        self.load().descriptor()
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        self.load().invoke(input)
+    }
+
+    fn origin(&self) -> Value {
+        self.load().origin()
+    }
+
+    fn hints(&self) -> Value {
+        self.load().hints()
+    }
+
+    fn verify(&self, input: &Value, output: &Value) -> Option<Result<bool, String>> {
+        self.load().verify(input, output)
+    }
+}
+
 /// The packages of this build, found by the build script: `(name, source)`, by name.
 pub fn packages() -> &'static [(&'static str, &'static str)] {
     include!(concat!(env!("OUT_DIR"), "/algorithm_packages.rs"))
@@ -654,6 +699,28 @@ pub fn packages() -> &'static [(&'static str, &'static str)] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_package_of_the_build_loads_on_first_use_and_is_the_package_loaded_at_once() {
+        let (name, source) = *packages().iter().find(|(n, _)| *n == "euclid-gcd").expect("euclid-gcd ships");
+        let input = json!({ "a": 1071, "b": 462 });
+        let lazy = Packaged::new(name, source);
+        assert!(lazy.loaded.get().is_none());
+        let output = lazy.invoke(&input.to_string()).unwrap();
+        assert!(lazy.loaded.get().is_some());
+        let eager = ScriptCapability::new(BUILTIN_PREFIX, name, source).unwrap();
+        assert_eq!(output, eager.invoke(&input.to_string()).unwrap());
+        assert_eq!(lazy.descriptor(), eager.descriptor());
+        assert_eq!((lazy.origin(), lazy.hints()), (eager.origin(), eager.hints()));
+        assert_eq!(lazy.verify(&input, &output), eager.verify(&input, &output));
+        assert_eq!(cell::card(&lazy), cell::card(&eager));
+    }
+
+    #[test]
+    #[should_panic(expected = "algorithms/broken/algorithm.rhai: ")]
+    fn a_package_of_the_build_that_does_not_load_is_named() {
+        Packaged::new("broken", "fn run(i) { i }").descriptor();
+    }
 
     #[test]
     fn a_result_is_described_by_what_every_output_shares() {

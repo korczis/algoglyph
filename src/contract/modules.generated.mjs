@@ -36,6 +36,7 @@ import * as m_poisson_grid from './poisson-grid.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
 import * as m_selection_sort from './selection-sort.mjs';
+import * as m_selection from './selection.mjs';
 import * as m_shaker_sort from './shaker-sort.mjs';
 import * as m_shellsort_knuth from './shellsort-knuth.mjs';
 import * as m_shellsort_sedgewick from './shellsort-sedgewick.mjs';
@@ -81,6 +82,7 @@ export const MODULES = {
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
   'selection-sort.mjs': m_selection_sort,
+  'selection.mjs': m_selection,
   'shaker-sort.mjs': m_shaker_sort,
   'shellsort-knuth.mjs': m_shellsort_knuth,
   'shellsort-sedgewick.mjs': m_shellsort_sedgewick,

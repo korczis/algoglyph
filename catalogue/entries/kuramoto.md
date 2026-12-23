@@ -15,6 +15,7 @@ tags:
   - oscillators
   - order parameter
 complexity: 'O(N) per step in the mean-field form'
+interaction: 'The Coupling K slider pulls the oscillators together: above the critical value in the readout a cluster locks onto one frequency and r rises, below it r stays near 1/√N. The Frequency width γ slider spreads the natural frequencies and moves that critical value with it.'
 motivation: Acoustic measurement and synthesis use it every day.
 related:
   - lissajous

@@ -11,6 +11,7 @@ import { factCards, facts, pick, spread } from './core/facts';
 import {
   defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
 } from './core/plate';
+import { saidInputs, type Said } from './core/inputs';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
@@ -42,7 +43,7 @@ import type { McpPage } from './mcp-routes/page';
 import type { IdePage } from './ide/page';
 import type { Shell } from './ui/shell';
 import codeDocs from 'virtual:code-docs';
-import { codeDocsBar, toolHref, type BarLink } from './ide/links';
+import { codeDocsBar, labBar, toolHref, type BarLink } from './ide/links';
 import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from './mcp-routes/routes';
 import { builtChain, chainStages, WEBMCP_DOCS } from './landing/chain';
 import { builtLabs, labHref, labsOfComparison, labsOfPlate, PARAMS as LAB_PARAMS } from './landing/labs/links';
@@ -676,8 +677,9 @@ Alpine.data('app', () => ({
     return this.view === 'figure' ? { ...(this.currentFigure?.figure.setup ?? {}) } : {};
   },
   get currentLab(): Lab | undefined { return this.view === 'lab' ? findLab(this.currentId) : undefined; },
-  /** A live plate's code-and-docs bar (src/ide/links.ts): its MCP tools, its docs, its IDE. */
+  /** A live plate's code-and-docs bar (src/ide/links.ts): its MCP tools, its docs, its IDE; a lab's is its tool. */
   get codeBar(): BarLink[] {
+    if (this.currentLab) return labBar(this.currentLab.id, codeDocs);
     const e = this.view === 'plate' ? entry(this.currentId) : undefined;
     return e?.status === 'live' ? codeDocsBar(e.id, codeDocs) : [];
   },
@@ -710,6 +712,8 @@ Alpine.data('app', () => ({
   linkGroups(e: Entry) { return linkGroups(e); },
   prose(text: string) { return prose(text); },
   entryOf(id: string): Entry | undefined { return entry(id); },
+  /** What the plate's picture takes, in a reader's words (src/core/inputs.ts, #69). */
+  inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title)) : []; },
   /** True keys of a properties map, as badge labels. */
   traits(e: Entry): { label: string; on: boolean }[] {
     const p = e.algorithm?.properties ?? {};
