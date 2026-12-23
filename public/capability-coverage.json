@@ -2362,7 +2362,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 18,
+     "n": 19,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",

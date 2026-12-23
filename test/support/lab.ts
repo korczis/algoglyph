@@ -22,6 +22,7 @@ export function testClient(log: LabRequest[] = []): SpyClient {
       asked++;
       return ask(req);
     },
+    ready: async () => ({ ok: true, result: null }),
     cancel() { ask = labOf(new WebAssembly.Instance(module, {})); },
     close() {},
   };

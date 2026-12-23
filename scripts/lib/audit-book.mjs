@@ -1,4 +1,4 @@
-// Two parts of the browser gate's `book` section (issue #28, ADR 0036), in every pass:
+// Parts of the browser gate's `book` section (issue #28, ADR 0036), in every pass:
 //   auditLock    a document whose lock names another lab build runs and says so, with both digests,
 //                in axe and without overflow; a document with no lock, or with this build's, says
 //                nothing; Update lock, in the notice or the toolbar, ends it, a reload included
@@ -6,6 +6,10 @@
 //                recently used results, those of an older build first, and no draft; a restore
 //                counts as a use; a store that refuses a write breaks no run, gives its results up
 //                for a draft, and the page says when a draft could not be kept
+//   auditStart   (issue #157) with the lab module held back: the document is shown, says that its
+//                lab is starting and evaluates once it has; another build's manifest is not
+//                believed; a module that does not start leaves the document readable and says so,
+//                and an evaluation starts it again
 import { join } from 'node:path';
 
 const OTHER = `sha256:${'ab12'.repeat(16)}`;
@@ -177,6 +181,99 @@ export async function auditStore(p, { base, where, fail, until, axe }) {
     for (const s of ['results', 'drafts']) await ask(db.transaction(s, 'readwrite').objectStore(s).clear());
     db.close();
   });
+}
+
+const LAB_MODULE = '**/algoglyph_lab*.wasm';
+const MANIFEST = '**/capabilities.json';
+
+/** The blank livebook with its lab's module held back, answered and broken, by routes and never by
+ * a clock: while the module is held no answer of the lab can have reached the page. */
+export async function auditStart(p, { base, where, fail, until, axe, overflow, shot }) {
+  const at = `${where} start`;
+  const lab = (want) => until((s) => document.querySelector('[data-lab-state]')?.dataset.labState === s, want, 30000);
+  const cell = () => p.evaluate(() => {
+    const c = document.querySelector('[data-cell="numbers"]');
+    return `${c?.dataset.status}: ${c?.querySelector('[data-cell-origin]')?.textContent}`;
+  });
+  const is = async (want, when) => { const got = await cell(); if (got !== want) fail(at, `${when}, the first cell says "${got}", not "${want}"`); };
+  const held = [];
+  let asked = 0;
+  await p.route(LAB_MODULE, (r) => { asked++; held.push(r); });
+  try {
+    await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
+    await p.reload({ waitUntil: 'load' });
+    if (!(await until(() => document.querySelector('[data-source-toggle]') && document.querySelectorAll('[data-cell]').length === 3, null, 30000))) {
+      fail(at, `the document is not shown while its lab is held back; the page says: ${(await p.textContent('[data-book-page]'))?.slice(0, 120)}`);
+      return;
+    }
+    await p.waitForFunction(() => document.querySelector('[data-smart-form]'), null, { timeout: 30000 });
+    for (let i = 0; i < 120 && !asked; i++) await p.waitForTimeout(250);
+    if (!asked) { fail(at, 'the page did not ask for the lab module, so nothing was held back'); return; }
+    if (!(await lab('starting'))) fail(at, 'the page does not say that its lab is starting');
+    await is('ready: the lab is starting', 'with the module held back');
+    await overflow(p, at);
+    await axe(p, at);
+    if (shot) await p.screenshot({ path: shot('start') });
+    // a run waits, and Cancel ends the wait; the next one starts another worker
+    await p.click('[data-evaluate="numbers"]');
+    await until(() => document.querySelector('[data-cell="numbers"]')?.dataset.status === 'running', null, 30000);
+    await is('running: the lab is starting', 'evaluated before the lab has started');
+    await p.click('[data-cancel]');
+    if (!(await lab('stopped'))) fail(at, 'a cancelled start is not said');
+    const before = asked;
+    await p.click('[data-evaluate-all]');
+    if (!(await lab('starting'))) fail(at, 'an evaluation after Cancel starts no lab');
+    for (let i = 0; i < 120 && asked === before; i++) await p.waitForTimeout(250);
+    await p.unroute(LAB_MODULE);
+    // the first request died with its worker
+    for (const r of held.splice(0)) await r.continue().catch(() => undefined);
+    if (!(await until(evaluated))) fail(at, 'the cells that waited for the lab did not evaluate');
+    if (!(await lab('ready'))) fail(at, 'the page does not say that its lab is ready');
+    if (!/^evaluated: computed/.test(await cell())) fail(at, `after the lab started, the first cell says "${await cell()}"`);
+
+    // a manifest of another build, as a newer deploy serves it to a cached page: the lab is asked
+    await p.route(MANIFEST, async (r) => {
+      const res = await r.fetch();
+      await r.fulfill({ response: res, body: (await res.text()).replaceAll('"contract_version": 1', '"contract_version": 99') });
+    });
+    await openNew(p, base);
+    if (!(await until(evaluated, null, 30000))) fail(at, 'the page believed the manifest of another build');
+
+    // a module that does not start: the document stays, with the reason, and evaluating tries again
+    const broken = (r) => r.fulfill({ contentType: 'application/wasm', body: 'no module' });
+    await p.route(LAB_MODULE, broken);
+    await p.goto(`${base}#/book`, { waitUntil: 'load' });
+    await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
+    if (!(await until(() => /The lab did not start/.test(document.querySelector('[data-book-page] [role="alert"]')?.textContent ?? ''), null, 30000))) fail(at, 'with neither a manifest nor a lab the page does not say so');
+    await p.unroute(MANIFEST);
+    await openNew(p, base);
+    if (!(await lab('failed'))) fail(at, 'the page does not say that its lab did not start');
+    if (!/The lab did not start: .+ can be read/.test(await p.textContent('[data-lab-note]') ?? '')) fail(at, 'a failed start gives no reason');
+    if (await p.locator('[data-cell]').count() !== 3) fail(at, 'a failed start took the document away');
+    await axe(p, `${at} failed`);
+    await p.click('[data-reevaluate="numbers"]');
+    if (!(await until(() => document.querySelector('[data-cell="numbers"]')?.dataset.status === 'failed', null, 30000))) fail(at, 'a cell without a lab does not fail');
+    // a worker whose own script does not load reports an error event instead of an answer
+    await p.evaluate(() => {
+      const Real = window.Worker;
+      window.Worker = class extends Real {
+        constructor(...a) {
+          super(...a);
+          window.Worker = Real;
+          queueMicrotask(() => this.dispatchEvent(new ErrorEvent('error', { cancelable: true })));
+        }
+      };
+    });
+    await p.click('[data-reevaluate="numbers"]');
+    if (!(await until(() => /its worker did not load/.test(document.querySelector('[data-lab-note]')?.textContent ?? ''), null, 30000))) fail(at, 'a worker that does not load is not said');
+    await p.unroute(LAB_MODULE);
+    await p.click('[data-reevaluate="numbers"]');
+    if (!(await lab('ready')) || !(await until(evaluated, null, 30000))) fail(at, 'an evaluation does not start the lab again');
+    if (await p.textContent('[data-lab-note]')) fail(at, 'the notice of a failed start stays once the lab runs');
+  } finally {
+    await p.unroute(LAB_MODULE);
+    await p.unroute(MANIFEST);
+  }
 }
 
 /** Where a screenshot of this pass goes. */
