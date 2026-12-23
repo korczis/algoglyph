@@ -124,7 +124,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   host.replaceChildren(root);
   applyTheme();
 
-  const view = new EditorView({ parent: editorHost });
+  // named from its first paint: each file's own state renames it once its text has arrived
+  const view = new EditorView({ parent: editorHost, extensions: EditorView.contentAttributes.of({ 'aria-label': `Code of ${e?.title ?? opts.id}` }) });
   // the editor scrolls inside its pane: its scroller takes the focus too, so keys can scroll it
   view.scrollDOM.tabIndex = 0;
 

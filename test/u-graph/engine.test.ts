@@ -21,7 +21,10 @@ const KERNELS = Object.entries(import.meta.glob<GraphKernel>('../../src/kernels/
   .filter(([id, kernel]) => !id.startsWith('_') && kernel);
 
 let clock = 0;
-const run = (plate: PlateCode, over: Params, frames = FRAMES): Recording => { clock = 0; return record(plate, over, frames); };
+// a canvas whose padding holds the widest vertex and ring: on a smaller one the engine now moves the
+// graph in from the edge (#153, test/graph-layout.test.ts), which the engine before did not
+const CANVAS = { width: 1440, height: 810 };
+const run = (plate: PlateCode, over: Params, frames = FRAMES): Recording => { clock = 0; return record(plate, over, frames, CANVAS); };
 
 /** The defaults, and each option of each select in turn. */
 function corners(plate: PlateCode): Params[] {

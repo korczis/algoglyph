@@ -17,7 +17,7 @@ import { cells, FormatError, parse, pretty, serialize, slug, type Cell, type Doc
 import { digestText, fetchGist, gistRoute, parseGistRef } from './gist';
 import { prose } from './prose';
 import { reportMarkdown, runRunbook, type RunbookReport } from './runbook';
-import { lockOf, Session, STATUS_WORDS, type CapabilityCard, type CellState, type Manifest, type Status } from './session';
+import { lockOf, otherLab, Session, STATUS_WORDS, type CapabilityCard, type CellState, type Manifest, type Status } from './session';
 import { smartForm } from './smart';
 import { drafts, dropDraft, idbCache, loadDraft, saveDraft } from './store';
 import { renderResult } from './views';
@@ -328,21 +328,30 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
 
     // the draft is written on every change (editors debounce their own input), so a reload never
     // races a pending save
-    const change = (next: Doc) => {
-      s.setDoc(next);
+    let latest = '';
+    const keep = () => {
       if (!o.draftKey) return;
       const text = serialize(s.doc);
-      if (text === o.shipped) void dropDraft(o.draftKey);
-      else void saveDraft({ key: o.draftKey, text, saved: new Date().toISOString(), title: s.doc.title });
-      showDraft(text !== o.shipped);
+      latest = text;
+      if (text === o.shipped) {
+        void dropDraft(o.draftKey);
+        showDraft(false);
+      } else {
+        void saveDraft({ key: o.draftKey, text, saved: new Date().toISOString(), title: s.doc.title })
+          .then((kept) => { if (text === latest) showDraft(true, kept); });
+      }
+    };
+    const change = (next: Doc) => {
+      s.setDoc(next);
+      keep();
     };
     const setSource = (id: string, source: string) => {
       const d = structuredClone(doc());
       for (const { cell } of cells(d)) if (cell.id === id) cell.source = source;
       change(d);
     };
-    const showDraft = (edited: boolean) => {
-      draftNote.replaceChildren(...(edited && o.shipped !== undefined ? [alert('info', 'This is your edited copy, kept in this browser. ',
+    const showDraft = (edited: boolean, kept = true) => {
+      draftNote.replaceChildren(...(edited && o.shipped !== undefined ? [alert(kept ? 'info' : 'warn', kept ? 'This is your edited copy, kept in this browser. ' : 'This is your edited copy, and this browser could not keep it: its storage is full or turned off. Export it before you leave. ',
         h('button', { type: 'button', class: 'font-medium underline', 'data-revert': '', onclick: () => { void dropDraft(o.draftKey!).then(() => { session?.close(); mountAgain(); }); } }, 'Revert to the shipped version'))] : []));
     };
     showDraft(o.shipped !== undefined && serialize(s.doc) !== o.shipped);
@@ -354,6 +363,28 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         banners.append(alert('warn', ...o.origin, 'Nothing in it has run. Read it first: it can only call the capabilities this site ships and Rhai, inside this tab, but it is not yours. ',
           h('button', { type: 'button', class: `${BTN_PRIMARY} mt-2`, 'data-trust': '', onclick: () => { s.trust(); trustBanner(); redrawAll(true); void s.restore(); } }, 'Trust and enable evaluation')));
       }
+    };
+
+    // the lock names another build of the lab: the document runs, and says so until it is updated
+    const lockNote = h('div', {});
+    let noted = '';
+    const updateLock = () => {
+      s.updateLock();
+      keep();
+    };
+    const showLock = () => {
+      const other = otherLab(doc().lock, LAB_DIGEST);
+      if (noted === (other?.locked ?? '')) return;
+      noted = other?.locked ?? '';
+      const row = (k: string, digest: string, name: string) => h('div', {}, h('dt', { class: 'font-medium' }, k), h('dd', { class: 'font-mono text-xs break-all', [name]: '' }, digest));
+      lockNote.replaceChildren(...(other ? [h('div', { 'data-lock-notice': '' }, alert('warn',
+        h('p', { class: 'mb-2' }, h('strong', {}, 'Written against another build of the lab. '), 'Its cells run on this build, so a result can differ from the one its author saw. Update the lock to accept this build.'),
+        h('dl', { class: 'mb-3 space-y-1' }, row('The document\'s lab', other.locked, 'data-lock-lab'), row('This build\'s lab', other.build, 'data-build-lab')),
+        h('button', { type: 'button', class: `${BTN} min-h-11!`, 'data-accept-lab': '', onclick: () => {
+          updateLock();
+          // the button leaves with its notice: the focus goes to the same action in the toolbar
+          tools.querySelector<HTMLElement>('[data-update-lock]')?.focus();
+        } }, 'Update lock')))] : []));
     };
 
     // the toolbar
@@ -385,7 +416,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       doc().kind === 'runbook' ? tb('Report', () => report && download(`${doc().id}.report.md`, 'text/markdown', reportMarkdown(report)), false, { 'data-report': '' }) : null,
       tb('Share', () => shareBox.classList.toggle('hidden'), false, { 'data-share-toggle': '' }),
       tb('Source', () => { sourceBox.classList.toggle('hidden'); fillSource(); }, false, { 'data-source-toggle': '' }),
-      tb('Update lock', () => s.updateLock(), false, { 'data-update-lock': '', title: 'Accept the contracts this build has as the document\'s pins' }),
+      tb('Update lock', updateLock, false, { 'data-update-lock': '', title: 'Accept the contracts this build has as the document\'s pins' }),
     );
 
     // share through a gist: manual, no token
@@ -593,7 +624,10 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       if (id) {
         redraw(id, false);
         summarize();
-      } else redrawAll(false);
+      } else {
+        showLock();
+        redrawAll(false);
+      }
     });
 
     const d0 = doc();
@@ -602,10 +636,11 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         h('span', { class: `${PILL} ${d0.kind === 'runbook' ? BADGE.blocked : BADGE.ready}` }, d0.kind === 'runbook' ? 'Runbook' : 'Livebook'),
         h('code', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `lab ${LAB_DIGEST.slice(7, 19)}`)),
       h('h1', { id: 'book-title', class: 'mb-3 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white' }, d0.title),
-      banners, draftNote, tools, shareBox, sourceBox, reportBox, status,
+      banners, lockNote, draftNote, tools, shareBox, sourceBox, reportBox, status,
       h('div', { class: 'flex gap-8 mt-4' }, outline, h('div', { class: 'flex-1 min-w-0 space-y-6' }, prose(d0.intro), sectionsBox)),
     );
     trustBanner();
+    showLock();
     mountCells();
     const target = new URLSearchParams(opts.query).get('section');
     if (target) requestAnimationFrame(() => document.getElementById(`sec-${target}`)?.scrollIntoView());
@@ -615,6 +650,8 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
   }
 
   function mountAgain() {
+    // the reader left while the draft was being dropped: the host belongs to another page now
+    if (closed) return;
     page.unmount();
     page = mountDoc(host, opts);
   }

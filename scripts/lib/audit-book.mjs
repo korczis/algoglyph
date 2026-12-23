@@ -1,0 +1,214 @@
+// Two parts of the browser gate's `book` section (issue #28, ADR 0036), in every pass:
+//   auditLeave   Revert and leave at once: the next page is not replaced by the one left
+//   auditLock    a document whose lock names another lab build runs and says so, with both digests,
+//                in axe and without overflow; a document with no lock, or with this build's, says
+//                nothing; Update lock, in the notice or the toolbar, ends it, a reload included
+//   auditStore   (desktop) on Chromium's own IndexedDB: a write past 50 MB removes the least
+//                recently used results, those of an older build first, and no draft; a restore
+//                counts as a use; a store that refuses a write breaks no run, gives its results up
+//                for a draft, and the page says when a draft could not be kept
+import { join } from 'node:path';
+
+const OTHER = `sha256:${'ab12'.repeat(16)}`;
+const MB = 1_000_000;
+const LIMIT = 50 * MB;
+
+const doc = (lab) => [
+  '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Locked', '', 'Two numbers.', '', '## Sum', '',
+  '<!-- algoglyph:{"cell":"numbers","kind":"input"} -->', '', '```json', '{ "a": 1071, "b": 462 }', '```', '',
+  '<!-- algoglyph:{"cell":"total","kind":"rhai"} -->', '', '```rhai', 'numbers.a + numbers.b', '```', '',
+  ...(lab ? ['<!-- algoglyph:lock', JSON.stringify({ lab, capabilities: {} }), '-->', ''] : []),
+].join('\n');
+
+const evaluated = () => {
+  const all = [...document.querySelectorAll('[data-cell]')];
+  return all.length > 0 && all.every((c) => c.dataset.status === 'evaluated');
+};
+
+/** Opens the blank livebook, afresh: a goto of the address already open loads nothing. */
+async function openNew(p, base) {
+  await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
+  await p.reload({ waitUntil: 'load' });
+  // with what the page shows instead: a bare timeout does not say whether the lab or the store hangs
+  await p.waitForSelector('[data-source-toggle]', { timeout: 30000 }).catch(async (e) => {
+    const shown = await p.evaluate(() => `${location.hash}: ${document.querySelector('#book-host')?.innerText ?? 'no book host'}`);
+    throw new Error(`the blank livebook did not open in 30 s; the page shows ${shown.replace(/\s+/g, ' ').slice(0, 200)} (${e.message.split('\n')[0]})`);
+  });
+}
+
+async function apply(p, text) {
+  if (!(await p.isVisible('[data-source] textarea'))) await p.click('[data-source-toggle]');
+  await p.fill('[data-source] textarea', text);
+  await p.click('[data-source] button:has-text("Apply")');
+}
+
+/** Revert, then leave before the draft is gone: the page the reader went to stays. The delete's
+ * commit is reported late, as a busy disk reports it. */
+export async function auditLeave(p, { base, where, fail, until }) {
+  const at = `${where} leave`;
+  await openNew(p, base);
+  await apply(p, doc());
+  await p.waitForSelector('[data-revert]', { timeout: 10000 });
+  await p.evaluate(() => {
+    const { transaction } = IDBDatabase.prototype;
+    const { set } = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, 'oncomplete');
+    window.__late = 0;
+    IDBDatabase.prototype.transaction = function (stores, mode, ...rest) {
+      const t = transaction.call(this, stores, mode, ...rest);
+      if (stores === 'drafts' && mode === 'readwrite') {
+        IDBDatabase.prototype.transaction = transaction;
+        Object.defineProperty(t, 'oncomplete', { set(f) { set.call(t, (ev) => setTimeout(() => { f(ev); window.__late++; }, 1500)); } });
+      }
+      return t;
+    };
+  });
+  await p.click('[data-revert]');
+  await p.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
+  if (!(await until(() => window.__late === 1, null, 30000))) { fail(at, 'the late delete never reported'); return; }
+  if (!(await until(() => document.querySelector('[data-run-runbook]'), null, 30000))) fail(at, `the page left by Revert came back over the next one: ${await p.textContent('#book-title').catch(() => 'no title')}`);
+}
+
+export async function auditLock(p, { base, where, fail, until, axe, overflow, shot }) {
+  const at = `${where} lock`;
+  const notice = () => p.locator('[data-lock-notice]').count();
+  await openNew(p, base);
+  if (await notice()) fail(at, 'a document with no lock shows the notice');
+  await p.click('[data-source-toggle]');
+  const shipped = await p.inputValue('[data-source] textarea');
+  await apply(p, doc(OTHER));
+  if (!(await until(() => document.querySelector('[data-lock-notice]'), null, 10000))) { fail(at, 'a lock of another lab build shows no notice'); return; }
+  // read again from the draft: the notice is there from the first paint of the document
+  await p.waitForSelector('[data-revert]', { timeout: 10000 });
+  await openNew(p, base);
+  if (!(await notice())) fail(at, 'the notice is gone after a reload');
+  const build = (await p.textContent('[data-build-lab]'))?.trim() ?? '';
+  const head = (/lab ([0-9a-f]{12})/.exec(await p.textContent('[data-book-page]') ?? '') ?? [])[1];
+  if ((await p.textContent('[data-lock-lab]'))?.trim() !== OTHER) fail(at, 'the notice does not name the document\'s lab');
+  if (!/^sha256:[0-9a-f]{64}$/.test(build) || !head || build.slice(7, 19) !== head) fail(at, `the notice names ${build} as this build's lab, the page ${head}`);
+  await p.click('[data-evaluate-all]');
+  if (!(await until(evaluated))) fail(at, 'a document of another lab build does not run');
+  if (!(await notice())) fail(at, 'the notice went away without an updated lock');
+  const box = await p.locator('[data-accept-lab]').boundingBox();
+  if (!box || box.height < 44 || box.width < 44) fail(at, `Update lock is ${box?.width} by ${box?.height} px, under 44`);
+  await overflow(p, at);
+  await axe(p, at);
+  if (shot) await p.screenshot({ path: shot('lock') });
+  await p.click('[data-accept-lab]');
+  if (await notice()) fail(at, 'the notice stays after Update lock');
+  if (!(await p.evaluate(() => document.activeElement?.hasAttribute('data-update-lock')))) fail(at, 'the focus is lost with the notice');
+  await p.waitForSelector('[data-revert]', { timeout: 10000 });
+  await openNew(p, base);
+  if (await notice()) fail(at, 'the updated lock did not survive a reload');
+  await p.click('[data-source-toggle]');
+  if (!(await p.inputValue('[data-source] textarea')).includes(`"lab": "${build}"`)) fail(at, 'the updated lock does not name this build');
+  // the toolbar's button does the same, and this build's lock says nothing
+  await apply(p, doc(OTHER));
+  await p.click('[data-update-lock]');
+  if (await notice()) fail(at, 'the toolbar\'s Update lock leaves the notice');
+  // the shipped text again is no edited copy: its note and its draft go
+  await p.waitForSelector('[data-revert]', { timeout: 10000 });
+  await apply(p, shipped);
+  if (!(await until(() => !document.querySelector('[data-revert]'), null, 10000))) fail(at, 'the shipped text is still called an edited copy');
+  await openNew(p, base);
+  if (await p.locator('[data-revert]').count()) fail(at, 'the draft of an undone edit was kept');
+}
+
+/** The livebooks' database as it is: result sizes, uses and drafts. */
+const stored = (p) => p.evaluate(async () => {
+  const ask = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const db = await ask(indexedDB.open('algoglyph-livebook'));
+  const s = db.transaction('results').objectStore('results');
+  const keys = await ask(s.getAllKeys());
+  const uses = {};
+  const sizes = {};
+  for (const k of keys) {
+    const v = await ask(s.get(k));
+    if (k.startsWith('use:')) uses[k.slice(4)] = v;
+    else sizes[k] = new Blob([JSON.stringify(v)]).size;
+  }
+  const drafts = Object.fromEntries((await ask(db.transaction('drafts').objectStore('drafts').getAll())).map((d) => [d.key, d.text]));
+  const out = { version: db.version, uses, sizes, drafts: Object.fromEntries(Object.entries(drafts).map(([k, t]) => [k, t.length > 1000 ? `${t.length} ${t.slice(0, 5)}` : t])) };
+  db.close();
+  return out;
+});
+
+/** Makes this page's writes to a store fail as a full disk does, by aborting their transaction. */
+const refuse = (p, store, times) => p.evaluate(([name, n]) => {
+  const real = (window.realPut ??= IDBObjectStore.prototype.put);
+  let left = n;
+  IDBObjectStore.prototype.put = function put(...a) {
+    const r = real.apply(this, a);
+    if (this.name === name && left-- > 0) this.transaction.abort();
+    return r;
+  };
+}, [store, times]);
+
+export async function auditStore(p, { base, where, fail, until, axe }) {
+  const at = `${where} store`;
+  await openNew(p, base);
+  // a browser as an older build left it: 60 MB of results, two of six with a known use, and a draft
+  await p.evaluate(async (mb) => {
+    const ask = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const db = await ask(indexedDB.open('algoglyph-livebook'));
+    await ask(db.transaction('results', 'readwrite').objectStore('results').clear());
+    for (let i = 1; i <= 6; i++) {
+      const s = db.transaction('results', 'readwrite').objectStore('results');
+      const value = { fp: `old-${i}`, value: 'x'.repeat(10 * mb) };
+      await ask(s.put(value, value.fp));
+      if (i <= 2) await ask(s.put({ fp: value.fp, size: JSON.stringify(value).length, used: i }, `use:${value.fp}`));
+    }
+    await ask(db.transaction('drafts', 'readwrite').objectStore('drafts').put({ key: 'kept', text: 'draft'.repeat(12 * mb / 5), saved: '2026-12-01', title: 'Kept' }, 'kept'));
+    db.close();
+  }, MB);
+  await apply(p, doc(''));
+  await p.click('[data-evaluate-all]');
+  if (!(await until(evaluated))) fail(at, 'the cells did not evaluate over a full store');
+  const a = await stored(p);
+  const old = Object.keys(a.sizes).filter((k) => k.startsWith('old-')).join(' ');
+  const total = Object.values(a.sizes).reduce((n, x) => n + x, 0);
+  // the four with no known use go first, by name; two of them make room
+  if (old !== 'old-1 old-2 old-5 old-6') fail(at, `kept ${old || 'none'} of the older results, not old-1 old-2 old-5 old-6`);
+  if (total > LIMIT) fail(at, `the results take ${total} bytes, over ${LIMIT}`);
+  const mine = Object.keys(a.sizes).filter((k) => !k.startsWith('old-'));
+  if (mine.length !== 2) fail(at, `${mine.length} of the 2 new results were kept`);
+  for (const k of Object.keys(a.sizes)) if (a.uses[k]?.size !== a.sizes[k]) fail(at, `${k} is ${a.sizes[k]} bytes, recorded as ${a.uses[k]?.size}`);
+  if (Object.keys(a.uses).length !== Object.keys(a.sizes).length) fail(at, 'a removed result left its use behind');
+  if (a.drafts.kept !== `${12 * MB} draft` || a.version !== 1) fail(at, `the draft or the version changed: ${a.drafts.kept}, version ${a.version}`);
+  // a restore reads the results, and a read is a use
+  await openNew(p, base);
+  if (!(await until(evaluated, null, 30000))) fail(at, 'a reload did not restore the results');
+  const b = await stored(p);
+  if (!mine.every((k) => b.uses[k]?.used > a.uses[k]?.used)) fail(at, 'a restored result does not count as used');
+  if (b.uses['old-1']?.used !== 1) fail(at, 'a result nobody read counts as used');
+  // the store refuses results: the run is whole, and what was kept is still there
+  await refuse(p, 'results', 1000);
+  await apply(p, doc('').replace('1071', '1072'));
+  await p.click('[data-evaluate-all]');
+  if (!(await until(evaluated, null, 30000))) fail(at, 'a store that refuses results broke the run');
+  if (Object.keys((await stored(p)).sizes).length !== Object.keys(b.sizes).length) fail(at, 'a refused write changed what was kept');
+  // the store refuses a draft once: the results give way and the draft is kept
+  await refuse(p, 'drafts', 1);
+  await apply(p, doc('').replace('1071', '1073'));
+  await until(() => /kept in this browser/.test(document.querySelector('[data-revert]')?.parentElement?.textContent ?? ''), null, 10000);
+  const cleared = () => stored(p).then((s) => Object.keys(s.sizes).length === 0 && s.drafts.new?.includes('1073'));
+  let ok = await cleared();
+  for (let i = 0; i < 20 && !ok; i++) { await p.waitForTimeout(250); ok = await cleared(); }
+  if (!ok) fail(at, 'a full store lost the draft instead of its results');
+  // it refuses every draft: the page says so, and the draft kept before is untouched
+  await refuse(p, 'drafts', 1000);
+  await apply(p, doc('').replace('1071', '1074'));
+  if (!(await until(() => /could not keep it/.test(document.querySelector('[data-revert]')?.parentElement?.textContent ?? ''), null, 10000))) fail(at, 'the page claims a draft the browser refused');
+  await axe(p, at);
+  const c = await stored(p);
+  if (!c.drafts.new?.includes('1073') || c.drafts.kept !== a.drafts.kept) fail(at, 'a refused draft replaced the one kept before');
+  // leave nothing behind for the checks that follow
+  await p.evaluate(async () => {
+    const ask = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const db = await ask(indexedDB.open('algoglyph-livebook'));
+    for (const s of ['results', 'drafts']) await ask(db.transaction(s, 'readwrite').objectStore(s).clear());
+    db.close();
+  });
+}
+
+/** Where a screenshot of this pass goes. */
+export const shotAt = (dir, theme, w) => (dir ? (name) => join(dir, `book-${name}-${theme}-${w}.png`) : null);
