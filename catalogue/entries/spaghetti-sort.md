@@ -19,6 +19,7 @@ tags:
   - analogue computing
   - thought experiment
 complexity: n physical steps on the analogue machine; n² comparisons when simulated; extra space n
+interaction: 'The hand finds the longest rod by comparing all that are left, so the comparisons depend on the Keys slider and not on the Input menu. The input order only changes which rod leaves the bundle under the bars, while the bars fill in from the right.'
 related:
   - bead-sort
   - counting-sort

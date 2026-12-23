@@ -19,6 +19,7 @@ tags:
   - mapreduce
   - samplesort
 complexity: n log n in every case; extra space n
+interaction: 'The Processors p slider sets the number of mappers and of reducers, and with it the split points drawn from a sample. More reducers cut the output into more, narrower ranges, written to the bars one after another.'
 motivation: Hadoop still ships it among its example programs, where it serves as a cluster benchmark.
 related:
   - mapreduce-sort

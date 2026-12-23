@@ -18,6 +18,7 @@ tags:
   - in-place
   - interleaving
 complexity: n best, n² worst; extra space log n
+interaction: 'The Input menu sets how much repair follows the weaving: Already sorted skips every weave, Random permutation interleaves two halves by rotations and lets insertion repair the shaded range. Reversed leaves the most to repair.'
 related:
   - in-place-merge-sort
   - insertion-sort

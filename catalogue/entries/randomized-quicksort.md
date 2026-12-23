@@ -22,6 +22,7 @@ tags:
   - in-place
   - randomized
 complexity: n log n best, n log n average, n² worst; extra space log n
+interaction: 'The pivots are drawn at random, so on the Input menu Already sorted and Reversed cost about what Random permutation does. Few distinct keys costs more, since keys equal to the pivot all go to its left and the shaded ranges shrink slowly.'
 related:
   - quicksort
   - quicksort-three-way

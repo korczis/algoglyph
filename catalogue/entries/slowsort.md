@@ -18,6 +18,7 @@ tags:
   - recursion
   - deterministic
 complexity: n^(log n / (2+ε)) in every case; extra space n
+interaction: 'The Keys n slider extends the curve of comparisons, which bends upwards even on its logarithmic axes. The Input menu changes the swaps only; the bands under the bars show the calls waiting, one row for each depth.'
 related:
   - mergesort-top-down
   - stooge-sort

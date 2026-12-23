@@ -19,6 +19,7 @@ tags:
   - in-place
   - msd
 complexity: about n·b for b distinguishing bytes by the author's estimate, no proved bound; extra space b·R counters
+interaction: 'The Input menu spares no work: from 24 keys up even Already sorted counts a swap for every key as it is sent to its bucket. Raise the Keys slider to 256 or more and a permutation needs a second byte, so most of its keys are swapped twice.'
 related:
   - american-flag-sort
   - msd-radix-sort

@@ -19,6 +19,7 @@ tags:
   - adaptive
   - blocks
 complexity: n best, n log n average and worst; extra space 1
+interaction: 'The Input menu decides which merges happen: Already sorted skips them all, Reversed rotates whole runs past each other. Random permutation copies the left run of each merge into the cache row under the bars, and the Keys slider sets how long those runs become.'
 related:
   - block-merge-sort
   - grailsort

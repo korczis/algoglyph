@@ -13,6 +13,7 @@ tags:
   - radix
   - partitioning
 complexity: "about 2 n ln n character comparisons for random strings; linear in the characters examined for long shared prefixes"
+interaction: 'The Strings slider sets the number of rows. Rows are parted on one marked column into smaller, equal and larger, and the equal block moves on to the next column, so strings with a common beginning travel together.'
 related:
   - quicksort-three-way
   - ternary-search-trie

@@ -20,6 +20,7 @@ tags:
   - online
   - left-to-right maxima
 complexity: n in every case; extra space 1
+interaction: 'The Input menu decides who survives: Already sorted keeps every key, Reversed only the first, and Random permutation a few that the chart sets against the expected number. The dimmed bars in the upper row are gone, and the lower row gathers the survivors at the front.'
 related:
   - mergesort-natural
   - miracle-sort

@@ -25,6 +25,7 @@ tags:
   - adaptive
   - leonardo numbers
 complexity: n best, n log n average and worst; extra space 1
+interaction: 'Choose Already sorted on the Input menu and no bar is swapped; Nearly sorted needs a handful of swaps. Random permutation and Reversed rebuild the heaps again and again as the shaded sorted tail grows from the right.'
 related:
   - heapsort
   - insertion-sort

@@ -20,6 +20,7 @@ tags:
   - adaptive
   - online
 complexity: n best, n log n average and worst; extra space n
+interaction: 'Each new key is splayed to the root, so Already sorted and Reversed on the Input menu find their place after one comparison per key. Random permutation walks deeper into the tree; the row under the bars lists the nodes in the order they were inserted.'
 related:
   - avl-tree-sort
   - insertion-sort

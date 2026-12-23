@@ -19,6 +19,7 @@ tags:
   - adaptive
   - runs
 complexity: n best, n² average and worst; extra space n
+interaction: 'The Input menu sets how many strands are pulled out of the input row: Already sorted gives one strand holding every key, Reversed one strand per key. Each strand is merged into the result row before the next is drawn.'
 related:
   - mergesort-natural
   - mergesort-top-down
