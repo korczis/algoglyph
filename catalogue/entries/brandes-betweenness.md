@@ -16,6 +16,7 @@ tags:
   - centrality
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(VE) for unweighted graphs"
+interaction: 'The Input menu picks the graph and the Vertices slider its size. A vertex grows and changes colour as the search from each source adds the shortest paths that run through it.'
 related:
   - centrality-comparison
   - pagerank

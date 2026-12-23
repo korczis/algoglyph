@@ -13,6 +13,7 @@ tags:
   - crossing minimisation
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: "crossing minimisation is NP-hard; each barycentre sweep sorts every layer, O(N log N) for N vertices and dummy nodes, and counts the crossings by testing pairs of segments, O(S²) for S segments"
+interaction: 'The Sweeps (down and up) slider sets how many passes reorder the layers to remove crossings. The Input menu and the Vertices slider set the graph; on the ownership graph the Cross-holdings per 12 companies slider adds cycles, which are broken by turning an edge round.'
 related:
   - topological-sort
 relations:

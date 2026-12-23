@@ -14,6 +14,7 @@ tags:
   - barnes-hut
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(V² + E) per iteration with exact repulsion; O(V log V + E) with Barnes–Hut"
+interaction: 'The Gravity kg slider pulls every vertex to the centre and the Scaling kr slider pushes vertices apart; the drawing is always fitted to its box, so what changes is its shape. The Iterations slider sets how long it settles, and the Input menu and the Vertices slider set the graph.'
 related:
   - geo-graph
   - sugiyama-layout

@@ -12,6 +12,7 @@ tags:
   - A*
   - heuristics
 complexity: O(E log V), binary heap
+interaction: 'The Algorithm menu picks the search and the A* heuristic weight slider makes A* greedier: fewer cells are opened, and the path may cost more. The Cost of climbing slider bends the path round the hills, and the Wall height slider, lowered, closes more of the map.'
 related:
   - dijkstra
 schema: algoglyph.entry/v2

@@ -12,6 +12,7 @@ tags:
   - politeness
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: O(p + l) for p pages and l links, plus O(h) per pick for h hosts
+interaction: 'The Politeness delay per host slider sets the least gap between two visits to one host. A long one leaves crawlers idle when the Hosts slider is low or the Crawler workers slider is high.'
 related:
   - breadth-first-search
 schema: algoglyph.entry/v2

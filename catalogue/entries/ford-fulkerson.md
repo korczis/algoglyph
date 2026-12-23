@@ -14,6 +14,7 @@ tags:
   - augmenting paths
   - cuts
 complexity: "O(E f) for integer capacities, f the maximum flow"
+interaction: 'The Input menu takes a made network or your own edges, and the Vertices slider sets the size of the made one. The Largest capacity slider sets how much an edge can carry: edges thicken as each path the depth-first search finds adds its flow, and at 1 every path carries one unit.'
 related:
   - preflow-push
   - min-cost-flow

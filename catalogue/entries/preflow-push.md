@@ -13,6 +13,7 @@ tags:
   - max flow
   - push relabel
 complexity: "O(V³) with a FIFO queue of active vertices"
+interaction: 'The Vertices slider sets the size of the network and the Largest capacity slider how much an edge can carry. The source floods its edges first; then the ringed vertices hold excess and push it one step down, and a vertex''s colour is its height.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: advanced

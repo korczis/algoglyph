@@ -12,6 +12,7 @@ tags:
   - reachability
   - matrix
 complexity: "O(V³)"
+interaction: 'The Input menu picks the graph and the Vertices slider its size, and with it the matrix beside it: a cell fills when one vertex can reach another through the stops allowed so far. On the directed graph with cycles the Two-way edges (share) slider fills more of it.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

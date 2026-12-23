@@ -18,6 +18,7 @@ tags:
   - clustering
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(E) per sweep of local moving"
+interaction: 'The Method menu switches between Louvain and Leiden, which refines each community before contracting it. The Input menu and the Vertices slider set the graph, whose colours merge as moves raise the modularity.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: advanced
