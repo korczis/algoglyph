@@ -120,6 +120,11 @@ inventory:
     npm run inventory
 
 [group('catalogue')]
+[doc('Regenerate every trunk-owned derived output (config/trunk-derived.yaml, ADR 0035)')]
+derive:
+    npm run derive
+
+[group('catalogue')]
 [doc('Render the CS/EN pages of every opted-in algorithm, algorithms/<id>/i18n/README.<locale>.md (rule project.bilingual-algorithm-docs)')]
 i18n *args:
     npm run i18n -- "$@"
