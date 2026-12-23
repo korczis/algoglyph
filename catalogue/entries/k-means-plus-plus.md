@@ -12,6 +12,7 @@ tags:
   - seeding
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(nk) per Lloyd iteration and O(nk) for the seeding"
+interaction: 'The Clusters k slider sets how many centres are drawn; a point''s size is its chance of being the next one. The Lloyd iteration cap slider sets how many times the centres may then move to the mean of their points.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

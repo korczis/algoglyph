@@ -10,6 +10,7 @@ tags:
   - shapley
   - attribution
 complexity: "2ᵈ + m(d + 1) model evaluations: the 2ᵈ exact values, then d + 1 per sampled ordering"
+interaction: 'The Inputs slider sets how many bars share the credit, and the Pairwise interactions slider how many terms join two inputs; at 0 every ordering gives the same shares. The Sampled orderings slider sets how long the estimates have to settle on the ticks of the exact values.'
 related:
   - sobol-indices
   - tornado-sensitivity

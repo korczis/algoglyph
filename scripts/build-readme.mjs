@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { OPEN_GOALS_FILE, proofs, TOOLCHAIN_FILE } from './lib/lean.mjs';
 // plain TypeScript without imports, which Node runs as it is: one source for the site's URL and the line
+import { shortInputs } from '../src/core/inputs.ts';
 import { SITE } from '../src/core/site.ts';
 import { installLine, NODE_MAJOR, SERVER_NAME, uninstallLine } from '../src/mcp/manifest.ts';
 import { CARD_FILE, MCP_ENDPOINT, PAGE_ROUTE, TOOLS_DIR, TOOLS_FILE } from '../src/mcp-routes/routes.ts';
@@ -20,6 +21,7 @@ import { REPO } from '../src/landing/proof.ts';
 import { CERTIFIED, UNCERTIFIED } from './lib/mcp-certificates.mjs';
 import { chainFacts } from './lib/chain-facts.mjs';
 import { evidenceSvg, RESTS_ON as LAB_FILES } from './lib/certified-labs.mjs';
+import { callableFacet, callableOf } from './lib/callable.mjs';
 import { loadLabs } from './lib/certified-labs-data.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,11 +66,15 @@ function countsRegion(model) {
   const planned = model.entries.length - live;
   const wings = model.roots.map((k) => nodeOf(model, k))
     .map((w) => `${w.title} ${w.live}/${w.live + w.planned}`).join(' · ');
+  const callable = callableOf(model);
   return [
     NOTICE.replace('%s', ''),
     `<p align="center"><b>${plural(live, 'live plate')}</b> and ${planned} planned, `
       + `${plural(model.labs.length, 'comparison lab')}, in ${plural(model.roots.length, 'wing')}:<br>`
       + `<sub>${html(wings)}</sub></p>`,
+    '',
+    `<p align="center"><b><a href="${SITE}#/${callableFacet(model).id}">Callable over MCP: ${callable.ids.length} of ${callable.live} live plates</a></b><br>`
+      + '<sub>a served MCP tool answers the plate\'s own computation (its Rhai package, or a compiled kernel that names it; a lab\'s tool does not count)</sub></p>',
   ].join('\n');
 }
 
@@ -87,7 +93,8 @@ function gridCell(model, e) {
   out.push(`<b><a href="${link(e)}">${e.no} · ${html(e.title)}</a></b><br>`);
   out.push(`${html(e.summary)}<br>`);
   out.push(`<sub>${metaParts(model, e).map(html).join(' · ')}</sub>`);
-  if (e.interaction) out.push(`<br><sub>Pointer: ${html(e.interaction)}</sub>`);
+  // what the plate takes is derived by running it (catalogue/inputs.json); what that does is the entry's
+  if (e.inputs) out.push(`<br><sub>Takes: ${html(shortInputs(e.inputs, e.data.map((d) => d.title)))}${e.interaction ? `<br>${html(e.interaction)}` : ''}</sub>`);
   out.push('</td>');
   return out.join('\n');
 }

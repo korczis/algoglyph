@@ -8,6 +8,7 @@ import { bool, num, str, type ParamDef, type Params, type PlateCode, type PlateC
 import type { Engine, KernelInfo } from '../types';
 import { INPUT_KEYS, makeGraph, SHAPE_LABELS, SHAPES, type Graph, type GraphInput,
   type Shape } from './graph';
+import { LAST_RING, nameAt, place, SIZE_MIN, SIZE_SPAN, STATE_RING, type Box } from './place';
 import { readerGraph, readerTable, type ReaderGraph } from './reader';
 import { defaultParams, E, emptyCounts, modularity, OP, start, V, work, type GraphKernel, type Options,
   type ReadoutKey, type Running, type SeriesKey, type Trace } from './trace';
@@ -288,7 +289,7 @@ function vertexColour(ctx: PlateContext, pal: Palette, r: Replay, v: number, lo:
   return null;
 }
 
-function drawGraph(p: p5, ctx: PlateContext, r: Replay, X0: number, Y0: number, Wd: number, Ht: number,
+function drawGraph(p: p5, ctx: PlateContext, r: Replay, box: Box, room: number,
   angle: number): Projection {
   const g = r.g;
   const pal = ctx.palette();
@@ -308,12 +309,8 @@ function drawGraph(p: p5, ctx: PlateContext, r: Replay, X0: number, Y0: number, 
     x0 = Math.min(x0, g.x[v]); x1 = Math.max(x1, g.x[v]); y0 = Math.min(y0, g.y[v]); y1 = Math.max(y1, g.y[v]);
   }
   if (!Number.isFinite(x0)) { x0 = 0; x1 = 1; y0 = 0; y1 = 1; }
-  const spanX = Math.max(1e-9, x1 - x0); const spanY = Math.max(1e-9, y1 - y0);
-  const scale = Math.min(Wd / spanX, Ht / spanY);
-  const ox = X0 + (Wd - spanX * scale) / 2 - x0 * scale;
-  const oy = Y0 + (Ht - spanY * scale) / 2 - y0 * scale;
+  const { scale, ox, oy, rad } = place(box, room, n, !!view.size, x0, x1, y0, y1);
   for (let v = 0; v < n; v++) { sx[v] = ox + sx[v] * scale; sy[v] = oy + sy[v] * scale; }
-  const rad = Math.max(2.2, Math.min(9, Math.min(Wd, Ht) / (Math.sqrt(n) * 4.2)));
 
   if (view.anchors) {
     p.noStroke();
@@ -396,7 +393,9 @@ function drawGraph(p: p5, ctx: PlateContext, r: Replay, X0: number, Y0: number, 
   if (view.sphere) ids.sort((a, b) => depth[a] - depth[b]);
   for (const v of ids) {
     let rv = rad;
-    if (view.size && Number.isFinite(r.val[v]) && hi > 0) rv = rad * (0.55 + 1.6 * Math.sqrt(Math.max(0, r.val[v]) / hi));
+    if (view.size && Number.isFinite(r.val[v]) && hi > 0) {
+      rv = rad * (SIZE_MIN + SIZE_SPAN * Math.sqrt(Math.max(0, r.val[v]) / hi));
+    }
     if (view.sphere) rv *= 0.7 + 0.3 * (depth[v] + 1) / 2;
     const c = vertexColour(ctx, pal, r, v, lo, hi);
     p.strokeWeight(1.2);
@@ -412,7 +411,7 @@ function drawGraph(p: p5, ctx: PlateContext, r: Replay, X0: number, Y0: number, 
     }
     if (r.vs[v] === V.mark || r.vs[v] === V.frontier) {
       p.noFill(); p.stroke(fg[0], fg[1], fg[2]); p.strokeWeight(1.6);
-      p.circle(sx[v], sy[v], 2 * rv + 6);
+      p.circle(sx[v], sy[v], 2 * (rv + STATE_RING));
     }
   }
   const ends = r.kernel.endpoints;
@@ -424,13 +423,17 @@ function drawGraph(p: p5, ctx: PlateContext, r: Replay, X0: number, Y0: number, 
   }
   if (r.lastV >= 0 && !r.done) {
     p.noFill(); p.stroke(fg[0], fg[1], fg[2], 200); p.strokeWeight(1);
-    p.circle(sx[r.lastV], sy[r.lastV], 2 * rad + 14);
+    p.circle(sx[r.lastV], sy[r.lastV], 2 * (rad + LAST_RING));
   }
   if (view.names && n <= 48 && g.names.length) {
     p.noStroke(); p.fill(fg[0], fg[1], fg[2], 200);
-    p.textSize(Math.max(8, Math.min(11, rad * 1.4)));
+    const size = Math.max(8, Math.min(11, rad * 1.4));
+    p.textSize(size);
     p.textAlign(p.CENTER, p.TOP);
-    for (let v = 0; v < n; v++) p.text(g.names[v], sx[v], sy[v] + rad + 2);
+    for (let v = 0; v < n; v++) {
+      const at = nameAt(box, room, g.names[v], size, sx[v], sy[v], rad);
+      p.text(g.names[v], at.x, at.y);
+    }
   }
   return { sx, sy, r: rad };
 }
@@ -602,9 +605,9 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
           const pad = Math.round(Math.min(W, H) * 0.04);
           if (r.mat) {
             const half = (W - 3 * pad) / 2;
-            proj = drawGraph(p, ctx, r, pad, pad, half, H - 2 * pad, angle);
+            proj = drawGraph(p, ctx, r, { x: pad, y: pad, w: half, h: H - 2 * pad }, pad, angle);
             drawMatrix(p, ctx, r, 2 * pad + half, pad, half, H - 2 * pad);
-          } else proj = drawGraph(p, ctx, r, pad, pad, W - 2 * pad, H - 2 * pad, angle);
+          } else proj = drawGraph(p, ctx, r, { x: pad, y: pad, w: W - 2 * pad, h: H - 2 * pad }, pad, angle);
           if (frame++ % STATS_EVERY) return;
           const keys = kernel.readouts ?? ['scans', 'done', 'frontier'];
           const rows: Stat[] = [
@@ -635,8 +638,9 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
             });
           }
         },
-        pressed(x, y) {
-          if (!kernel.pick || !proj) return;
+        // only a kernel that names what a press picks takes one (catalogue/inputs.json says which)
+        pressed: kernel.pick && ((x: number, y: number) => {
+          if (!proj) return;
           let best = -1; let bd = Infinity;
           for (let v = 0; v < g.n; v++) {
             const d = (proj.sx[v] - x) ** 2 + (proj.sy[v] - y) ** 2;
@@ -648,7 +652,7 @@ function plate(info: KernelInfo, kernel: GraphKernel): PlateCode {
           r = run();
           pacer.start();
           measured();
-        },
+        }),
         pace: () => pacer.report(r.done, ctx.params),
       };
     },
@@ -799,7 +803,7 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: GraphKernel }[]): 
             p.textSize(fs);
             p.textAlign(p.LEFT, p.TOP);
             p.text(`${pane.info.title}${pane.finished ? `  #${pane.finished}` : ''}`, x + 4, y + 3);
-            drawGraph(p, ctx, pane.r, x + 4, y + fs + 8, cw - 8, ch - fs - 12, 0.6);
+            drawGraph(p, ctx, pane.r, { x: x + 4, y: y + fs + 8, w: cw - 8, h: ch - fs - 12 }, pad + 4, 0.6);
           });
           if (frame++ % STATS_EVERY) return;
           ctx.chart({

@@ -14,6 +14,7 @@ tags:
   - k-th smallest
   - linear time
 complexity: linear on average
+interaction: 'The Rank k slider moves the position the plate looks for, and the shaded range closes in on it from both sides. The run stops when a pivot lands there, so the bars away from it stay out of order.'
 related:
   - quicksort
 schema: algoglyph.entry/v2

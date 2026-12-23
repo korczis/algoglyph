@@ -11,6 +11,7 @@ tags:
   - binary search tree
   - deletion
 complexity: proportional to the height of the tree per operation
+interaction: 'The Share deleted slider sets how many keys are removed after the searches, each replaced by its two subtrees joined under the smallest key on the right. The Input menu sets the order the keys arrive in and so the shape they are removed from, and the Keys slider how many there are.'
 related:
   - bst-search-insert
   - randomized-bst

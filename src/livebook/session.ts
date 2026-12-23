@@ -157,6 +157,12 @@ export function lockOf(doc: Doc, manifest: Manifest, lab?: string): Lock {
   return { ...(lab ? { lab } : {}), capabilities: caps };
 }
 
+/** Both lab builds of a document written against another one than this, or null when its lock
+ * names this build or none. Such a document runs; it is said, not refused (ADR 0036). */
+export function otherLab(lock: Lock, labDigest: string): { locked: string; build: string } | null {
+  return lock.lab && lock.lab !== labDigest ? { locked: String(lock.lab), build: labDigest } : null;
+}
+
 type Listener = (id: string | null) => void;
 
 export class Session {
@@ -395,6 +401,8 @@ export class Session {
     this.states.set(id, { status: 'running', result: prev?.result, origin: prev?.origin });
     this.emit(id);
     const lane = this.lane(node.lane);
+    // a cell's time is its own: the lab's start is waited for before the clock
+    const up = await lane.client.ready();
     const t0 = performance.now();
     const ran: Ran = { at: (this.opts.now ?? (() => new Date().toISOString()))(), lab: this.opts.labDigest, ms: 0 };
     let out: { value: unknown; views: View[]; prints: string[]; check: boolean | null; input?: unknown; evidence?: Evidence } | null = null;
@@ -402,7 +410,8 @@ export class Session {
     const ask = async (req: Parameters<LabClient['ask']>[0]): Promise<Envelope<unknown>> => lane.client.ask(req);
     const fail = (e: ContractError) => { error = e; };
     try {
-      if (c.kind === 'input') {
+      if (!up.ok) fail(up.error);
+      else if (c.kind === 'input') {
         const value = JSON.parse(c.source);
         const env = await ask({ op: 'views', value });
         if (env.ok) out = { value, views: env.result as View[], prints: [], check: null };

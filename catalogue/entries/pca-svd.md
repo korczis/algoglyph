@@ -12,6 +12,7 @@ tags:
   - dimensionality reduction
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: 'O(m d²) per sweep of the one-sided Jacobi method; a few sweeps converge'
+interaction: 'The Points slider and the Dimensions slider set the size of the data. Each step is one rotation: the axes turn and the variance gathers in the first bars.'
 related:
   - least-squares
 claims:

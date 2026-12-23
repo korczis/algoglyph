@@ -2,8 +2,9 @@ name: Pages
 
 # main: validate -> deploy -> verify production. Each stage runs only if the previous one passed.
 # Automated on every push to main; by hand with: gh workflow run pages.yml --ref main
-# (scripts/deploy.sh deploy). Runs on the dedicated self-hosted runner lundra-algoglyph
-# (ADR 0003); pull-request CI stays on GitHub-hosted runners, so no fork reaches lundra.
+# (scripts/deploy.sh deploy). Runs on GitHub-hosted runners, as pull requests do: the browser and
+# doctrine gates need 8 and 16 parts, and on one self-hosted runner each ran as a single part and hit
+# its 90-minute limit, so no run deployed (owner decision 2026-12-22, amendment of ADR 0003).
 on:
   push:
     branches: [main]
@@ -24,8 +25,6 @@ jobs:
   ci:
     name: CI
     uses: ./.github/workflows/ci.yml
-    with:
-      runner: lundra-algoglyph
     secrets: inherit
     permissions:
       contents: read
@@ -33,7 +32,7 @@ jobs:
   deploy:
     name: Deploy
     needs: ci
-    runs-on: lundra-algoglyph
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
@@ -45,8 +44,8 @@ jobs:
       page_url: ${{ steps.deployment.outputs.page_url }}
       deployed: ${{ steps.forward.outputs.forward }}
     steps:
-      # Only a commit newer than production deploys (.github/actions/deploys-forward): this
-      # runner's queue can be hours long, and a late deploy would roll production back.
+      # Only a commit newer than production deploys (.github/actions/deploys-forward): the
+      # queue can be hours long, and a late deploy would roll production back.
       - name: The guard, alone
         uses: actions/checkout@v7
         with:
@@ -85,4 +84,3 @@ jobs:
     with:
       sha: ${{ github.sha }}
       base_url: ${{ needs.deploy.outputs.page_url }}
-      runner: lundra-algoglyph

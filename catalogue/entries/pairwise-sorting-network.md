@@ -21,6 +21,7 @@ tags:
   - parallel
   - zero-one principle
 complexity: n log² n in every case; extra space 1
+interaction: 'The comparisons and the rounds depend on the Keys slider and not on the data. The Input menu decides how many comparators exchange their pair: none on Already sorted, many on Random permutation.'
 related:
   - batcher-merge-exchange
   - bitonic-sort

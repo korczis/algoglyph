@@ -1,0 +1,232 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "cycle-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "cycle-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "cycle-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "cycle-writes-are-misplaced-positions",
+        "cycle-comparisons-at-least-all-pairs",
+        "cycle-cycles-replay",
+        "cycle-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "cycle-starts"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of cycle sort, every key spread to its final place by the counts of smaller keys, returns an ascending list with every key as often as the input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its cycle, comparison and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "CycleSort",
+          "title": "Cycle sort, the reference cases stated to Lean",
+          "statement": "cycleSort {keys} = {sorted}",
+          "proof": "by apply cycleSort_eq <;> decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "            loop {\n                c += 1;",
+          "replace": "            while false {\n                c += 1;"
+        },
+        "editViolates": "cycle-writes-are-misplaced-positions",
+        "editLabel": "the writes",
+        "stepWord": "Start",
+        "lieViolates": [
+          "cycle-writes-are-misplaced-positions"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read the Array writes as the number of keys out of place: each is written once, straight to its final position, and never more than n.",
+        "Count at least n(n − 1)/2 comparisons on every input, and exactly that with no write on Already sorted.",
+        "See Reversed break into cycles of two, each key trading places with its mirror, while Random permutation forms long cycles."
+      ],
+      "misconceptions": [
+        "Few writes mean little work; the comparisons stay quadratic on every input, Already sorted included."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-writes",
+          "prompt": "Before you run it, compare the keys with their sorted order and count the positions that differ: that is every write the sort will make. Then run it and read the writes of every row of the trace.",
+          "input": {
+            "keys": [
+              2,
+              3,
+              4,
+              5,
+              1
+            ]
+          }
+        },
+        {
+          "id": "skip-no-equal-key",
+          "prompt": "Break the first move of each cycle so it no longer skips keys equal to the one it places, then run it and read which property the independent oracle names. The output is still sorted.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "            loop {\n                c += 1;",
+              "replace": "            while false {\n                c += 1;"
+            }
+          ],
+          "violates": [
+            "cycle-writes-are-misplaced-positions"
+          ]
+        },
+        {
+          "id": "miscount-first-write",
+          "prompt": "Make the first write of each cycle go uncounted. The output is still sorted; run it and read which properties the independent oracle names.",
+          "input": {
+            "keys": [
+              2,
+              1,
+              4,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "            w += 1;\n            item = displaced;\n            while pos != start {",
+              "replace": "            item = displaced;\n            while pos != start {"
+            }
+          ],
+          "violates": [
+            "cycle-writes-are-misplaced-positions",
+            "cycle-rows-consistent"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken variant with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "            loop {\n                c += 1;",
+              "replace": "            while false {\n                c += 1;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "cycle-writes-are-misplaced-positions"
+          ]
+        }
+      ]
+    },
+    "complexity": "n² in every case; extra space 1"
+  },
+  "declarations_digest": "sha256:c4bfba16f070f0e53fd3b8cb3729dbd8e4347e681febfbbbc271cc0af22792d3",
+  "sources": {
+    "entry": "sha256:2979aea93bf5fec54a0abcacd30260643eafb7b13262adad430dfd1b026a0a80",
+    "rhai": "sha256:099a8a114b81eb195af4a12393c49ced64e369f298d26257a9a67dca9332e89c",
+    "cases": "sha256:af079649368e782195dd9f36fae8fcb85fbea7123f068c129c666b37fa757d20",
+    "readme": "sha256:2979aea93bf5fec54a0abcacd30260643eafb7b13262adad430dfd1b026a0a80",
+    "lean": "sha256:8945b6bc2dd4b68f8408f8b4035147a5f0287597841aa6d1fb1bdeab63956c8e"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:ee33f2b3e6de4d01b2985ef13accc5cfbf68ef74e4b663c614935e2740d56faa"
+    }
+  },
+  "registry": {
+    "validators": [
+      "cycle-keys-are-integers-256"
+    ],
+    "oracle": "cycle-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "cycle-writes-are-misplaced-positions",
+      "cycle-comparisons-at-least-all-pairs",
+      "cycle-cycles-replay",
+      "cycle-rows-consistent"
+    ],
+    "adapter": "cycle-starts"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/cycle-sort/algorithm.lean",
+      "digest": "sha256:8945b6bc2dd4b68f8408f8b4035147a5f0287597841aa6d1fb1bdeab63956c8e",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:c4bfba16f070f0e53fd3b8cb3729dbd8e4347e681febfbbbc271cc0af22792d3"
+    }
+  ],
+  "digest": "sha256:d300910562c1d23adee1fb7075ffa1bd588667931003401fe4091e4602645921"
+}

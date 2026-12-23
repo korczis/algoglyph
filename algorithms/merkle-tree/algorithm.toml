@@ -1,0 +1,90 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "merkle-tree"
+title = "Merkle tree and hash chain"
+status = "live"
+engine = "systems"
+taxonomy = "systems/integrity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field blocks (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.merkle-tree"
+tool = "algoglyph_merkle-tree"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/merkle-tree/algorithm.rhai"
+digest = "sha256:8e414a43e3fdf7af688b5fa1baf17bf7d0c8f3641118afa5563f445b0174602b"
+contract_digest = "sha256:91b9192a6285db52798bc9c5f2aecd8f3cd9ea33bccf49b0b77eb132f74e18bc"
+check = true
+
+[[capability.params]]
+default = [[2348084964, 1196615638, 3999632104, 2178503905, 2872380842, 1236430774], [1115355685, 1724097787, 1478131505, 2524250870, 3140510815, 3240356459], [2609655636, 4269880394, 1447969846, 3226386556, 3693093960, 861206457], [2758302108, 459627985, 803512410, 959747220, 529953577, 903422367], [537477716, 846053021, 1943470223, 1843543193, 2430221272, 2112725615], [3966354653, 1551164886, 536085504, 3669314544, 344105213, 2834821888], [2938099130, 1345902723, 3648125612, 101660044, 4274963538, 433318463], [2098610515, 2580041637, 3330148263, 2035817838, 3074396819, 2630016948]]
+help = "replica A's blocks, a power of two of them, six 32-bit words each"
+label = "Blocks"
+max_items = 64
+path = "blocks"
+type = "json"
+
+[[capability.params]]
+default = [[2348084964, 1196615638, 3999632104, 2178503905, 2872380842, 1236430774], [1115355685, 1724097787, 1478131505, 2524250870, 3140510815, 3240356459], [2609655636, 3733009482, 1447969846, 3226386556, 3693093960, 861206457], [2758302108, 459627985, 803512410, 959747220, 528905001, 903422367], [537477716, 846053021, 1943470223, 1843543193, 2430221272, 2112725615], [3966354653, 1551164886, 536085504, 3669314544, 344105213, 2834821888], [2938099130, 1345902723, 3648125612, 101660044, 4274963538, 433318463], [2098610515, 2580041637, 3330148263, 2035817838, 3074396819, 2630016948]]
+help = "replica B's blocks, as many as A's"
+label = "Copy"
+max_items = 64
+path = "copy"
+type = "json"
+
+[[capability.params]]
+default = 4
+help = "the entry tampered with, counted from 0"
+label = "Entry"
+max = 63
+min = 0
+path = "entry"
+type = "integer"
+
+[[capability.params]]
+default = [[3445088502, 3707544242, 3237646333, 3043470786], [1810792879, 2836046431, 1795144964, 706558498], [4288709211, 1175100250, 2356516611, 3815050972], [2743126649, 1365648352, 3217269042, 38992753], [3703915610, 2970505568, 2274613792, 170670536], [3272980113, 3573433349, 3725542622, 4113217390]]
+help = "the log's entries, four 32-bit words each"
+label = "Log"
+max_items = 64
+path = "log"
+type = "json"
+
+[[capability.params]]
+default = "rewrite"
+help = "edit one entry, or also recompute every later link"
+label = "Tamper"
+options = ["edit", "rewrite", "none"]
+path = "tamper"
+type = "string"
+
+[[capability.views]]
+keys = ["all_digests", "compared", "copy_root", "depth", "found", "found_alone", "repaired_root", "root"]
+kind = "readouts"
+
+[[capability.views]]
+key = "heads"
+kind = "list"
+
+[[capability.views]]
+key = "transferred"
+kind = "chart"

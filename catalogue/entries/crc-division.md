@@ -12,6 +12,7 @@ tags:
   - polynomials
 motivation: A staple of the reverse-engineering literature.
 complexity: "O(n w) bit operations for n message bits and a w-bit generator"
+interaction: 'The CRC menu sets the generator that slides under the dividend, and with it the width of the remainder. The Message bytes slider sets how long a random text is divided; the other choice of the Input menu is always the check input 123456789.'
 related:
   - lfsr-keystream
   - hash-avalanche

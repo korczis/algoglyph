@@ -19,6 +19,10 @@
 //   - every routed figure page (ADR 0009) mounts its plate with its setup, opens on its canonical
 //     link (the seed alone: the setup is the link's base), keeps a seed it is given and shows one
 //     card per figure claim, and the figure collection and chapter indexes pass axe
+//   - what each plate takes (scripts/lib/audit-inputs.mjs, #69; dark desktop): every plate's page says
+//     its record of catalogue/inputs.json; every input a plate takes on its picture or from a device
+//     is made and changes the run; per engine, one plate without any: its controls change the run,
+//     and a press and a drag change nothing
 //   - every documented field an entry declares is on its page (dark desktop pass, every plate):
 //     its objectives, prerequisites, paradigm, bounds model and difficulty, and one card per
 //     claim (ADR 0007; that a claim's readout exists is test/claims.test.ts's to prove)
@@ -28,6 +32,10 @@
 //     (the old outcome and guess cleared), runs again without a guess, resets the run, restores
 //     the default scenario, and its shared link, opened again, restores the scenario and the same
 //     outcome; axe passes in the guess and the outcome states
+//   - a browse page (scripts/lib/audit-browse.mjs): on the derived shelf, the header's stats say the
+//     catalogue's counts, one lab spans the row, every card's complexity badges keep its words, a
+//     card runs under the pointer and on Run, Run all opens the running view, no sidebar title is
+//     cut and the colour scheme follows the theme; axe and overflow on both views
 //   - Home and Collection (scripts/lib/audit-home.mjs): Home is the sidebar's first link and current
 //     at #/; Collection opens #/collection, every entry without the hero, and is then current
 //   - the landing (scripts/lib/audit-landing.mjs): the hero copies the install line, the wing
@@ -36,10 +44,15 @@
 //     pointer, Space or Run, moves between cards by arrows, opens a wing's full view whose address
 //     survives a reload and which Escape closes, and mounts paused under reduced motion; the
 //     demo's answer is the fixture's text, the demo button opens its plate
+//   - the landing's journeys (scripts/lib/audit-journeys.mjs): every "Where to start" card, read from
+//     the page, leads by keyboard or press to a place with a heading and a next step, and its plain
+//     link leads past the landing; planted broken journeys are refused
 //   - the workflow screen (scripts/lib/audit-workflow.mjs): landing → #/workflow, both prefilled
 //     intents planned, run and exported, every shown node, binding and value equal to the export
 //     and the plan identities to the native (MCP) fixtures, a negative weight refused with its row
-//     and no request off the page, a stale result cleared, the route opened directly
+//     and no request off the page, a stale result cleared, the route opened directly; the request
+//     edited as JSON and, in the json section, the #/mcp arguments, each completed and marked by the
+//     tool's own input schema (scripts/lib/audit-schema-editor.mjs)
 //   - every game (a live entry tagged `game`) is played, in the dark theme at both widths: drawn
 //     by three.js, started by a key on the desktop and by a press on the canvas on a phone, its keys never taken by
 //     the page's shortcuts (R reseeds, D restores the defaults, arrows change the plate), every
@@ -48,6 +61,9 @@
 //     raced, and full screen giving the canvas more room
 //   - no gallery thumbnail starts rendering behind the first plate opened after the wings
 //     (src/core/thumbs.ts; counted, not timed)
+//   - a reader's arm by the live camera (scripts/lib/audit-arm.mjs, ADR 0037): nothing of the model
+//     before the press, only the site's files after it, the angle against a drawn clip's true one,
+//     an empty scene without one, every track ended on every way out, and each camera state
 //   - every contracted algorithm's IDE panel (scripts/lib/audit-contract.mjs, ADR 0031): edit, run,
 //     live, step, the independent oracle, a stale result refused, the draft kept locally
 //   - every package with bilingual documents (scripts/lib/audit-i18n.mjs, rule
@@ -57,9 +73,17 @@
 //     and one plate per wing, their code-and-docs bar against the build's record (an MCP link per
 //     tool, or "Not callable via MCP yet"), the docs rendered, the IDE's files highlighted with the
 //     derived provenance and the repository's bytes, a Rhai package run equal to its tool's fixture
+//   - the livebooks (scripts/lib/audit-book.mjs, ADR 0036): a lock of another lab build is said, with
+//     both digests, until it is updated; stored results stay within 50 MB and no draft is removed;
+//     the document is shown while its lab is held back, and when its lab does not start
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
+//   - update (scripts/lib/audit-update.mjs, issue #108): build A, then build B on the same server;
+//     one reload of a reader's tab puts B's worker in control of every tab, its MCP route answering
+//     with B's revision and card from B's cache, the tab reloading itself once and tools/list
+//     answering 200 (a planted B that ignores the page must stay
+//     waiting); a lost lazy chunk reloads a page once and never in a loop
 // What exists is read from the catalogue (scripts/lib/catalogue.mjs), the source the site is
 // built from, never from a list kept here.
 //
@@ -87,20 +111,29 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
+import { auditLeave, auditLock, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
+import { toolName } from './lib/algorithm-tools.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { labTools } from './lib/lab-tools.mjs';
+import { saidInputs } from '../src/core/inputs.ts';
 import { auditInstall } from './lib/audit-install.mjs';
+import { auditJourneys, journeysControl } from './lib/audit-journeys.mjs';
 import { auditDoctrine, derive as deriveRoutes, negativeControl as doctrineControl } from './lib/audit-doctrine.mjs';
 import { auditLanding } from './lib/audit-landing.mjs';
 import { auditCertified } from './lib/audit-certified.mjs';
 import { auditWorkflow } from './lib/audit-workflow.mjs';
+import { auditArm } from './lib/audit-arm.mjs';
 import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
+import { auditUpdate } from './lib/audit-update.mjs';
+import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
@@ -116,10 +149,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,wings,planned,plates,data,draw,camera,labs,figures,flow,book,experiments,layout,offline,workflow,games,install,landing,ide,contract,i18n,doctrine,certified,sources,coverage,json,live: run those
+// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live,inputs: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'workflow', 'games', 'install', 'landing', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live', 'inputs'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -313,7 +346,9 @@ async function page(context, label) {
 }
 
 async function axe(p, label) {
-  await p.addScriptTag({ content: AXE });
+  // once per document: a route change keeps the document, and every injected copy stays in its
+  // memory, which ended the tab of a long walk (V8 out of memory)
+  if (!(await p.evaluate(() => typeof window.axe?.run === 'function'))) await p.addScriptTag({ content: AXE });
   const result = await p.evaluate(async () => {
     // eslint-disable-next-line no-undef
     const r = await axe.run(document, {
@@ -337,7 +372,10 @@ if (errors.length) {
 }
 const live = model.entries.filter((e) => e.status === 'live');
 // the ide section's plates: every Rhai package's plate and one per wing (scripts/lib/audit-ide.mjs)
-const IDE_DERIVED = ideSample(live, JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities);
+const CAPABILITIES = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities;
+const IDE_DERIVED = ideSample(live, CAPABILITIES);
+// the MCP tool of each comparison lab one runs (ADR 0038), which the lab's page links
+const labToolOf = new Map([...labTools(model.labs, CAPABILITIES).tools].flatMap(([lab, ids]) => ids.map((id) => [lab, toolName(id)])));
 const IDE_ONLY = opt('--ide-sample', '').split(',').filter(Boolean);
 for (const id of IDE_ONLY) {
   if (!IDE_DERIVED.includes(id)) { console.error(`audit-ui: --ide-sample ${id}: not in the derived sample ${IDE_DERIVED.join(',')}`); process.exit(2); }
@@ -374,7 +412,7 @@ const passLabel = (theme, w) => `${theme} ${w}px`;
 // The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
 // placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
 // (config/budgets.yaml browser.solo_s), so no part carries them all.
-const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'contract', 'i18n', 'json'];
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'contract', 'i18n', 'json'];
 const SOLO_S = BROWSER.solo_s ?? {};
 const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
 const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
@@ -461,6 +499,8 @@ async function documented(p, where, e) {
       model: document.querySelector('[data-doc="bounds-model"]')?.textContent?.trim() ?? '',
       difficulty: document.querySelector('[data-doc="difficulty"]')?.textContent?.trim() ?? '',
       claims: all('[data-doc="claim"]').length,
+      inputs: all('[data-inputs] [data-input]').map((d) => `${d.querySelector('dt')?.textContent}: ${d.querySelector('dd')?.textContent}`),
+      interaction: document.querySelector('[data-interaction]')?.textContent ?? '',
     };
   });
   const want = (n, what) => fail(where, `the entry declares ${what}, the page shows ${n}`);
@@ -472,6 +512,9 @@ async function documented(p, where, e) {
   if (e.pedagogy?.difficulty && seen.difficulty !== e.pedagogy.difficulty) want(`"${seen.difficulty}"`, `difficulty ${e.pedagogy.difficulty}`);
   if (e.algorithm?.paradigm && seen.paradigm !== e.algorithm.paradigm) want(`"${seen.paradigm}"`, `paradigm ${e.algorithm.paradigm}`);
   if (e.bounds?.model && !seen.model.includes(e.bounds.model)) want(`"${seen.model}"`, `bounds counting ${e.bounds.model}`);
+  const takes = saidInputs(e.inputs, e.data.map((d) => d.title)).map((s) => `${s.label}: ${s.text}`);
+  if (seen.inputs.join('|') !== takes.join('|')) want(`"${seen.inputs.join('; ')}"`, `"${takes.join('; ')}"`);
+  if (seen.interaction !== e.interaction) want(`"${seen.interaction}"`, `the interaction "${e.interaction}"`);
   if (seen.claims !== e.claims.length) want(seen.claims, `${e.claims.length} claim(s)`);
   // that each claim's readout exists is test/claims.test.ts's to prove: it runs the plate until its
   // readouts settle, where this page is read at its first readout, before a run's later phases
@@ -548,6 +591,12 @@ try {
       }
 
       lap(label, 'facets');
+      // a node's page as a reader meets it: header stats, lab, cards running on hover and on Run,
+      // the running view, the sidebar's titles and colour scheme (scripts/lib/audit-browse.mjs)
+      if (section('browse') && first) {
+        await auditBrowse({ page, context, base, label, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model });
+      }
+
       // the facets (catalogue/facets.yaml): each linked from the sidebar and shown on the landing
       // page, and its page at #/<id> shows exactly its live entries, audited for overflow and axe
       for (const f of (alone('facets', label) ? model.facets : [])) {
@@ -1031,7 +1080,7 @@ try {
         // a reader looks back at the plate to see it run: a plate scrolled out of view is paused
         // (src/core/stage.ts), and filling the form scrolled it away
         await p.locator('#stage').scrollIntoViewIfNeeded();
-        const ran = await p.waitForFunction(() => [...document.querySelectorAll('#main dl > div')]
+        const ran = await p.waitForFunction(() => [...document.querySelectorAll('#main dl [data-readout]')]
           .some((r) => r.querySelector('dt')?.textContent === 'Input' && /^your data/.test(r.querySelector('dd')?.textContent ?? '')),
         null, { timeout: READOUT_MS, polling: 200 }).then(() => true, () => false);
         if (!ran) fail(where, 'the plate did not report running on the attached data');
@@ -1067,7 +1116,7 @@ try {
             .then(() => true, () => false);
           if (!told) fail(where, 'opening a digest-only link did not say which file it was made with');
           await readout(p, where, reopen);
-          const mine = await p.evaluate(() => [...document.querySelectorAll('#main dl > div')]
+          const mine = await p.evaluate(() => [...document.querySelectorAll('#main dl [data-readout]')]
             .some((r) => r.querySelector('dt')?.textContent === 'Input' && /^your data/.test(r.querySelector('dd')?.textContent ?? '')));
           if (mine) fail(where, 'a digest-only link ran on data it does not carry');
         }
@@ -1095,6 +1144,20 @@ try {
         await readout(p, where, url);
         await overflow(p, where);
         if (i === 0) await axe(p, where);
+        // the lab says how to call it: its tool, through the bar the plates use, or that it has none
+        const bar = await p.locator('[data-code-docs] [data-code-docs-link]:visible').evaluateAll((els) => els.map((x) => ({ kind: x.dataset.codeDocsLink, href: x.getAttribute('href'), title: x.title })));
+        const tool = labToolOf.get(l.id);
+        const want = tool ? { kind: 'mcp', href: `#/mcp?tool=${tool}` } : { kind: 'mcp-none', href: null };
+        if (bar.length !== 1 || bar[0].kind !== want.kind || bar[0].href !== want.href) fail(where, `the bar is ${JSON.stringify(bar)}, not ${JSON.stringify(want)}`);
+        else if (!tool && !bar[0].title.startsWith('TypeScript only: ')) fail(where, `the lab gives no reason: ${bar[0].title}`);
+        else if (tool) {
+          await p.click('[data-code-docs] [data-code-docs-link="mcp"]');
+          // no worker answers in this context, so the tool's choice is judged by the ide section
+          const opened = await p.waitForFunction((h) => location.hash === h && document.querySelector('[data-mcp-tool]'), want.href, { timeout: READOUT_MS }).then(() => true, () => false);
+          if (!opened) fail(where, `its MCP link did not open ${tool}`);
+          await p.goto(url, { waitUntil: 'load' });
+          await readout(p, where, url);
+        }
         if (SHOTS && desktop) await p.screenshot({ path: join(SHOTS, `lab-${theme}-${l.id}.png`), fullPage: false });
       }
 
@@ -1133,7 +1196,8 @@ try {
       // the livebooks (ADR 0015): the Pathfinding Laboratory computed on the real lab module in a
       // worker, its stale propagation, its re-evaluation, reload from IndexedDB, evaluation with the
       // network off, the keyboard, the runbook's approval gate and report, a derived Smart Cell,
-      // and a gist import that runs nothing until trusted and refuses a link whose digest differs
+      // a gist import that runs nothing until trusted and refuses a link whose digest differs, and
+      // the notice of a lock of another lab build and the size of the store (scripts/lib/audit-book.mjs)
       lap(label, 'book');
       if (alone('book', label)) {
         const where = `${label} book`;
@@ -1207,7 +1271,8 @@ try {
           if (!(await until(() => [...document.querySelectorAll('[data-cell]')].every((c) => ['ready', 'not_evaluated'].includes(c.dataset.status)), null, 30000))) fail(where, 'Reset kept results');
           // Source, Apply: a document with a package, its Smart Cell, and a link that must not survive
           await bp.goto(`${base}#/book/new`, { waitUntil: 'load' });
-          await until(() => document.querySelector('[data-source-toggle]'), null, 30000);
+          // the document before it has the same toolbar until the route changes: wait for this one
+          await until(() => document.querySelector('#book-title')?.textContent === 'A new livebook' && document.querySelector('[data-source-toggle]'), null, 30000);
           await bp.click('[data-source-toggle]');
           await bp.fill('[data-source] textarea', [
             '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Packaged', '',
@@ -1275,8 +1340,13 @@ try {
           if (!(await cellsAre('evaluated'))) fail(where, 'a trusted import did not evaluate');
           await bp.unroute('https://api.github.com/gists/**');
         } catch (e) {
-          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+          // with what it waited for: a bare timeout names no step
+          fail(where, `stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
         }
+        await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
+        await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));
+        await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
+        if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));
         await bc.close();
       }
       lap(label, 'flow');
@@ -1689,9 +1759,19 @@ try {
         if (srv.listening) srv.close();
       }
       lap(label, 'live');
+      // update (issue #108): a returning reader's reload of a new build is answered by the new
+      // build's worker; once per run, its own contexts and server (scripts/lib/audit-update.mjs)
+      if (section('update') && first && theme === 'dark' && !desktop) {
+        await auditUpdate({ browser, serve: serveDist, dist: DIST, label, page, fail, log, width: w, height: h, theme });
+      }
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {
         await guarded(`${label} live`, () => auditLiveInput({ context, base, label, page, fail, axe, overflow, log, entries: share(liveInputs), desktop }));
+      }
+      lap(label, 'inputs');
+      // what every plate says it takes, done by a real pointer and real keys (scripts/lib/audit-inputs.mjs, #69)
+      if (section('inputs') && theme === 'dark' && desktop) {
+        await guarded(`${label} inputs`, () => auditInputs({ browser, base, label, page, fail, log, entries: model.entries, share, viewport: { width: w, height: h }, theme, readoutMs: READOUT_MS }));
       }
       lap(label, 'camera');
       // a camera frame for a plate's declared input (#70): Chromium's fake device in every pass,
@@ -1699,9 +1779,15 @@ try {
       if (alone('camera', label)) {
         await guarded(`${label} camera`, () => auditCamera({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS }));
       }
+      lap(label, 'arm');
+      // a plate that reads the reader's arm from the live camera (ADR 0037, #72, #71): a clip the
+      // section draws, played as Chromium's camera; every state and way out in the dark desktop pass
+      if (alone('arm', label)) {
+        await guarded(`${label} arm`, () => auditArm({ chromium, channel, base, label, page, fail, axe, overflow, log, theme, viewport: { width: w, height: h }, full: theme === 'dark' && desktop, readoutMs: READOUT_MS, shots: SHOTS }));
+      }
       lap(label, 'workflow');
       if (alone('workflow', label)) {
-        await guarded(`${label} workflow`, () => auditWorkflow({ context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS }));
+        await guarded(`${label} workflow`, () => auditWorkflow({ browser, context, base, label, desktop, theme, page, fail, axe, overflow, log, shots: SHOTS }));
       }
       lap(label, 'install');
       if (alone('install', label)) {
@@ -1712,6 +1798,11 @@ try {
         await guarded(`${label} landing`, () => auditLanding({ browser, context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, model }));
       }
       lap(label, 'doctrine');
+      // every "Where to start" card leads somewhere that leads on (scripts/lib/audit-journeys.mjs, I018)
+      if (section('journeys') && first) {
+        if (theme === 'dark' && desktop) await journeysControl(context, fail);
+        await auditJourneys({ context, base, label, page, fail, log, width: w });
+      }
       // the doctrine section (rule project.doctrine-gate): every route the site's links reach, judged
       // for motion, 3D, target size, labels, dead links and axe; a planted page proves it refuses
       if (section('doctrine')) {
@@ -1752,7 +1843,7 @@ try {
       lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)
       if (alone('json', label)) {
-        await guarded(`${label} json`, () => auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE }));
+        await guarded(`${label} json`, () => auditJson({ browser, context, base, label, page, fail, axe, overflow, log, theme, width: w, sample: IDE_SAMPLE, shots: SHOTS }));
       }
       lap(label, '');
       await context.close();

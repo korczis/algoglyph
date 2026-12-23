@@ -90,6 +90,13 @@ The first paragraph is the summary (cards, search, social text).
 Every further paragraph is a reading note on the plate's page.
 ```
 
+What a plate takes (its controls, a press, a drag, an orbit, the keys, a gamepad, the microphone, a
+camera frame) is never written in its entry: `npm run inputs` runs every live plate headless
+(`test/support/inputs.ts`), once untouched and once given each input, and writes
+`catalogue/inputs.json`. The page shows it under the picture, `catalogue.json` serves it and the
+README lists it. `interaction` is the part no run can say, what a reader sees change; a sentence
+that names an input or a control the plate does not have, or leaves out one on its picture, is refused.
+
 `catalogue new` scaffolds the first five keys, `schema: algoglyph.entry/v2` and one tag: the
 shelf's id or title, lowercased, whichever more of the shelf's live entries carry (the title
 when they carry neither). `test/catalogue-new.test.ts` runs it in a temporary copy of the tree.
@@ -114,6 +121,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a section across the wings | a `facets.yaml` facet with its `tag` (and a `mode` that obliges every plate drawn in it to carry the tag) | the entries carrying the tag; routed at `#/<id>` and, every card running, at `#/<id>?view=running`; listed in the sidebar and on the landing page; `test/facets.test.ts`, the browser gate's `facets` section |
 | a derived section across the wings | a `facets.yaml` facet with `from:` instead of a tag (`served-tools`; a facet with neither, or both, is refused) | `served-tools`: every live entry a served MCP tool belongs to, by the link of the capability matrix's `mcp-tool` column (`scripts/lib/algorithm-tools.mjs` `entryTools`: a Rhai package's `cell.origin.path`, a Rust kernel's `catalogue`), shown as **Try it over MCP** at `#/try-mcp`, in the sidebar and on the landing page, each card linking its plate and its tool at `#/mcp?tool=<name>`; it holds the matrix's `landing` cell of every capability with a live entry; `test/facets.test.ts`, the browser gate's `facets` section (every member's plate and tool link) |
 | a live input | a select param `input` whose option the plate reads with its own listeners on its canvas (`algorithms/one-euro-filter/plate/live.ts`: the pointer polled once a frame, the arrows while the canvas has focus, every attribute put back in `dispose`); thumbnails and wall cards replay the recording | the entry's tag `live-input`; the browser gate's `live` section drives it with real pointer moves and keys and refuses any request the input makes |
+| an input from the live camera | an `ArmInput` in the plate (`arm`), a select option it names, `ctx.arm()` read in `draw`; thumbnails and wall cards replay the seeded input | the plate's code; the browser gate's `arm` section finds the plates there |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
@@ -160,8 +168,15 @@ A compiled sorting kernel's constants (the fan-in k and memory M of an external 
 processors p of a parallel sort, a radix b, a heap's arity d) are tunable without a line of
 kernel-specific code. The Rust `Options` names them (`Options::TUNABLE`), `build.rs` derives
 from each plugin's source which ones it reads, and the manifest lists them per kernel. A sidecar
-record offers some of them as `options` (`{ name, label, min, max, step, default, unit? }`), which
-the catalogue gate checks against the manifest, the default being the kernel's own value. The
+record offers some of them as `options` (`{ name, label, min, max, step, default, own?, unit? }`), which
+the catalogue gate checks against the manifest, the default being the kernel's own value. Where
+the full-size constant would hide the method at a size a plate can show (BlockQuicksort's blocks
+of 128 keys), `own` names the kernel's value, the plate opens at another default and its label
+must say the own one; a lab, a growth curve or a flow, which sets no option, runs the kernel's
+own. `test/sorting-shows-its-method.test.ts` proves that each such plate runs its method as it
+opens, and that at the kernel's own value it does not. A record whose auxiliary structures hold no
+keys (reverse bits, positions in a block) says `aux_scale: own`, and the plate draws that row on
+its own scale (`ArrayKernel.auxOwnScale`). The
 adapter makes them the kernel's `ArrayKernel.options` and sends each value as the module's option
 word of that name (ABI 4, `ag_sort_options`), keyed into the trace cache; the array engine turns
 them into range controls beside the pace control, so a link carries them and the budget gate
@@ -172,6 +187,17 @@ option corner.
 A lab gives each kernel the same input and the same operation budget per frame, ranks them by
 when they finish, and measures each one's work for n = 16 … 512, one size per frame, fitting the
 growth exponent by least squares on a log–log scale.
+
+Some labs can also be called (ADR 0038), as `algoglyph.lab.sorting` (the Sorting lab: up to 512 keys,
+any of its entries) and `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
+cells, a start and a goal). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
+already compiles, or the entries' own Rhai packages, and answers one envelope: a run per entry with
+its status, work and measures, and the ranking by work. A run whose kernel counts otherwise than the
+plate's says so (`counts_as_plate`, `differs`). `scripts/labs.mjs` derives which kernel stands for
+which entry (`crates/algoglyph-runtime/data/labs.json`) from the catalogue and
+`config/callable-labs.yaml`. Every other lab has an entry that exists only in TypeScript, listed in
+`config/lab-mcp-reasons.txt` and checked by `scripts/capability-matrix.mjs`. A lab's page links its
+tool, or says it has none and why, in the bar the plates use (`labBar` in `src/ide/links.ts`).
 
 ### Charts beside the plate
 
@@ -258,6 +284,12 @@ thumbnail asks for none.
   which CI checks (`scripts/kernel-alone.sh`). The signed margin to a geofence
   (`algoglyph_kernels::geo`, feature `geo`) is taken the same way and is meant for Grand Finale. Its results are
   compared bit by bit with those of the code it was moved from (`fixtures/geo/reference.json`).
+  Days from a civil date and back
+  (`algoglyph_kernels::civil`, feature `civil`) is taken the same way and is meant for Grand
+  Finale's UTC instants; the package `algorithms/civil-days` runs the same algorithm in Rhai. So is
+  the coverage of a window by intervals arriving in any order (`algoglyph_kernels::cover`, feature
+  `cover`), which Grand Finale's evaluator asks of a channel's health reports; its package is
+  `algorithms/interval-cover`.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
@@ -267,8 +299,10 @@ thumbnail asks for none.
   at most `MAX_CALLS` capability calls per script, since operations do not count kernel time).
 - **Derived artefacts**: `public/capabilities.json` (schema `algoglyph.capabilities/v1`) is the
   registry's manifest, published with the site; `just capabilities` writes it and
-  `capabilities export --check` refuses a stale one in CI. The catalogue entry and the manifest
-  name each other (`scripts/lib/catalogue.mjs`), and the plate's page shows the id and version.
+  `capabilities export --check` refuses a stale one in CI. Without a local cargo build it comes
+  from CI: a failed validate job uploads the change of every file only the Rust CLI writes as the
+  artifact `cargo-derived`, and `node scripts/cargo-derived.mjs fetch <run id>` applies it. The
+  catalogue entry and the manifest name each other (`scripts/lib/catalogue.mjs`), and the plate's page shows the id and version.
 - **Fixture**: `crates/algoglyph-kernels/fixtures/pathfinding/reference.json` is the reference
   map (the plate's default) and `reference.summary.json` / `reference.trace.json` its native
   outputs, regenerated by `just pathfinding-fixtures`. The wasm build reproduces both byte for
@@ -368,6 +402,17 @@ build can derive (`src/landing/`, rule `project.derived-facts`):
   and End move between cards, Space runs or pauses it, "." steps it, Enter opens the plate. Expand
   opens a modal `<dialog>` with the plate's controls and links, addressed as `#/?wing=<key>`
   (reload reopens it, Escape closes it). Wing pages show their plate cards, not a strip.
+- **Browse pages** (`#/c/<path>`, `#/<facet>`, `#/collection`, search; `index.html`, audited by
+  `scripts/lib/audit-browse.mjs`). The same quality as the landing, from the same Pro parts: a page
+  header with stat cards (live, planned, shelves, labs) and a live-share progress bar derived from
+  the catalogue, Run all (the node's running view) and the lab as actions; one lab card spans the
+  row; a toolbar adapted from the Pro table header, where a status with no entries is disabled.
+  Every card is the wing gallery's card per entry, run by the same `WingGallery`: its plate runs
+  on the card under the pointer, on focus, Space or Run, one at a time, with its first readout on
+  the card. Its complexity line reads as badges per case (`src/ui/complexity.ts`; a clause that
+  names no case stays one badge, word for word), and it links its lab. The sidebar's wing and
+  shelf titles wrap rather than truncate, and the page's `color-scheme` follows the theme class,
+  so a light page on a dark system never draws a dark scrollbar.
 - **Three steps** (`src/landing/demo.ts`). Paste the line, restart Claude Code, ask it to compare
   Dijkstra and A*: the call's arguments are the kernel's committed reference fixture and its answer
   is the text the MCP server prints for it, byte for byte; the grid, the routes, the table and the
@@ -459,6 +504,14 @@ The reference plans and runs over the sample map are committed under
 reproduces them byte for byte (`test/workflow.test.ts`), the official MCP SDK does too
 (`examples/workflow/mcp-client.mjs`), and the browser gate compares the screen and its export
 with them (`scripts/lib/audit-workflow.mjs`).
+
+**The request as JSON.** "Edit the request as JSON" opens what the form asks the planner, as
+`algoglyph_workflow_plan` takes it, in the schema-driven editor ([JSON views](#json-views)), whose
+code loads only then. An edit is planned as it stands: the form follows it where it has a field
+(mode, start, target, a fixture, a CSV), and a typed graph or an unknown fixture shows as "Written
+in the request (JSON)". A request the schema refuses is not planned and Run waits; a change of the
+form takes the request back. The link carries the form's fields as before, never the JSON, and over
+a graph typed there no vertex, as over a CSV; the export leaves that graph out unless asked.
 
 #### Workflow over MCP (Claude Code)
 
@@ -580,7 +633,8 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   every option against its source in Chromium with WebMCP and without it, locally and on production.
 - **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `server/discover` and `tools/list` to the route, lists the tools, loads a
-  tool's examples from its file, and sends `tools/call` with the reader's JSON arguments; it shows
+  tool's examples from its file, and sends `tools/call` with the reader's JSON arguments, completed
+  and checked by the tool's `inputSchema` as they are typed ([JSON views](#json-views)); it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
   WebMCP section and the sidebar link it.
 
@@ -828,6 +882,20 @@ mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Le
   opens); a refused lab input; the workflow inspector; a livebook's value view, JSON cells and
   JSON parameters; the IDE's JSON files (JSON view or Source, the bytes) and Run input. Nothing is
   cut for display any more: a large value is shown whole, CodeMirror and the tree render lazily.
+- **Arguments by the tool's own schema.** The `#/mcp` arguments and the `#/workflow` request are that
+  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). The
+  schema is the server's: `tools/list` gives it on `#/mcp`, `mcp/tools/algoglyph_workflow_plan.json`
+  on `#/workflow`. Typing, Ctrl-Space or the Suggest button offers the names an object may still
+  have (what tells a union apart first, then the required ones), and the default and the constants
+  of a value; a name is written with its colon, its commas and a start (its default, or an empty
+  text, object or list with the caret inside). What the schema refuses is underlined at its place
+  and listed below in words, each entry leading to it. The editor advises and never stops a call:
+  the tool judges, and a refusal beyond the schema (an unknown vertex) is the tool's own answer. A
+  tool with no usable schema gets the plain editor, which says so. `test/schema-model.test.ts` sends
+  thousands of changed requests over every published schema to the lab module and refuses a mark on
+  a request the tool takes, or a request refused for its shape that the editor leaves unmarked; it
+  also refuses a schema keyword the editor does not read. `scripts/lib/audit-schema-editor.mjs`
+  drives both editors by keyboard and by touch, and proves each check on a page without a schema.
 - **The palette** is the shell's (`.ag-json` shares `.ag-shell`'s variables), so a view follows
   the theme of the shell or page around it.
 - **Enforced.** `test/ui-shell-boundary.test.ts` refuses JSON shown as a static block
@@ -871,6 +939,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/` | the home page: the hero with its live plate (the fullest wings' own, run by the reader), the wing gallery and the sections (the sidebar's first link, Home) |
 | `#/collection?status=<live\|planned\|all>` | the whole collection's gallery, without the home page around it (the sidebar's Collection, the proof and KPI cards, the `G` key) |
 | `#/c/<taxonomy path>` | a node of the taxonomy |
+| `#/c/<taxonomy path>?view=running` | the same node with every card running its plate live (`src/core/wall.ts`), opened by the page's Run all |
 | `#/<facet>` | a section across the wings, e.g. `#/3d` (tagged) or `#/try-mcp` (derived from the served tools, each card also linking `#/mcp?tool=<name>`) (`catalogue/facets.yaml`) |
 | `#/<facet>?view=running` | the same section with every card running its plate live (`src/core/wall.ts`): a card mounts its own stage near the viewport and is freed when it leaves, at most `MAX_RUNNING` at once |
 | `#/p/<id>?seed=<n>&<key>=<value>` | a plate |
@@ -895,6 +964,30 @@ decimal integer from 1 to `SEED_MAX`, the range `freshSeed()` draws from, so two
 alias to one generator state. Every range default lies on its own grid, so opening a link never
 moves a knob. A key a plate no longer has is ignored: a link from before ADR 0008 that carries
 `speed` opens at the calm pace. `test/share.test.ts` round-trips every live entry and every runnable lab.
+
+### Site files and the 404 page
+
+The build writes `robots.txt`, `sitemap.xml`, `llms.txt` and `404.html`
+(`scripts/lib/site-files.mjs`, written by `scripts/lib/vite-site-files.mjs`, rule
+`project.site-files`, issue #159). All are derived from the build's files, the sidebar's links in
+`index.html` and the catalogue:
+
+- **`sitemap.xml`** lists the site root and every other HTML page of the build, and no route. A
+  fragment is never sent to a server, so to a crawler every route is the root again.
+- **`llms.txt`** describes the site and links what a client without JavaScript can read
+  (`catalogue.json`, `capabilities.json`, the MCP card and the other data files the build emits), then
+  the main routes, the sections, the wings and the labs.
+- **`robots.txt`** allows everything and names the sitemap. Crawlers read `robots.txt` only at the
+  root of a host, so under `/algoglyph/` it rules nothing; the sitemap is found through the host's
+  own `robots.txt`, which is another repository's, or by submitting it.
+- **`404.html`** is what Pages answers a wrong address with, at any depth, so its addresses are
+  absolute. A route typed as a path (`/algoglyph/p/<id>`) and a wrong path with a route in its
+  fragment are forwarded to that route on the root; anything else gets the page, which links Home
+  and the main routes. The target is always the root and the root never forwards, so it cannot loop.
+
+`node scripts/site-files-check.mjs` refuses a build that lacks one, whose files differ from what it
+derives, or that names an address which does not resolve; `--negative-control` plants each defect. It
+opens the 404 page in a browser, and `--url` judges production after a deploy.
 
 ### A reader's own data
 
@@ -953,6 +1046,22 @@ mean colour as a spectrum of three bands with that colour. The browser gate's ca
 (`scripts/lib/audit-camera.mjs`, `--only camera`) derives the plates from their code and takes a
 frame from Chromium's fake device, then checks a denied prompt, a missing camera, a page without
 the API, a black frame and a camera that sends nothing.
+
+A plate may also read the reader's arm from a live camera (`arm: { param, value, note }`,
+`src/core/plate.ts`, `src/core/pose/`; ADR 0037, korczis/algoglyph#72 and #71). The page then shows a
+camera card whose button names the download, a sum over `src/core/pose/files.json`. Only that press
+asks for the camera, and only a camera that shows a picture asks for the model: MoveNet SinglePose
+Thunder and TensorFlow.js with its WASM back end, unmodified copies in `public/pose/`, pinned by
+SHA-256 and left out of the offline precache (`LAZY`). `session.ts` hands one frame at a time to
+`worker.ts` with the crop the previous frame gave (`crop.ts`, a port of the library's own), and the
+plate reads the last arm through `ctx.arm()`: it never asks for a camera itself. Stop, another
+input, leaving the plate, a hidden tab, an unplugged or silent camera and a worker that fails each
+end every track, the worker and the preview, and put the plate back on its default input. Under a
+score of 0.3 no angle is shown. `joint-angle` reads the elbow, `one-euro-filter` the wrist;
+thumbnails, claims and pacing keep the seeded input. The browser gate's arm section
+(`scripts/lib/audit-arm.mjs`, `--only arm`) draws a clip of a person whose elbow holds known angles,
+plays it as Chromium's camera and judges the angles read, the requests made, the tracks ended and
+each camera state.
 
 A plate may also offer `reset()` on its `Sim`. The stage then shows "Reset view" (key V), which
 returns to the starting view without a rebuild. On a paused plate the stage runs a short burst
@@ -1073,14 +1182,26 @@ gist.ts     gist import pinned by revision and digest               drafts
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
 views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
-view.ts     the pages, a projection of the session
+view.ts     the pages, a projection of the session      manifest.ts the build's manifest, read before
+                                                                   the lab has started
 ```
 
 The lab is `crates/algoglyph-lab`: the whole registry (Rust capabilities and algorithm packages)
 and the Rhai engine compiled to one WebAssembly module with no imports, answering `manifest`,
 `invoke`, `eval`, `describe`, `install` and `views` through one JSON call. Its SHA-256, written by
-`scripts/wasm.sh`, is the environment every result records. The module is about 3.6 MB (0.9 MB
-gzipped) and loads only on `#/book` routes.
+`scripts/wasm.sh`, is the environment every result records. It loads only on the pages that compute
+with it.
+
+**A livebook opens before its lab has started** (issue #157). The page draws the document from the
+published `capabilities.json` and starts the lab beside it; only an evaluation waits. It takes that
+file only when its SHA-256 is the one this build was made with (`src/livebook/manifest.ts`), since
+the network may already serve a newer deploy's to a page the offline cache answered; otherwise it
+asks the lab. The badge beside the lab's digest says whether the lab is starting, ready, stopped or
+did not start, a cell with no result says the same, and a lab that did not start leaves the document
+readable and is started again by the next evaluation. A cell's time does not count the lab's start.
+The start itself is short because a package loads (compiles, and runs its examples) when it is first
+asked for (`script::Packaged`), not when the registry is built; what asks for every descriptor
+(`manifest`, MCP `tools/list`) still loads them all.
 
 Everything below the page runs without a DOM. A cell's fingerprint hashes its definition, its
 capability pin, the lab digest and the fingerprints of what it reads; a change makes exactly that
@@ -1090,12 +1211,31 @@ the page's thread never computes; Cancel ends the workers. Results are kept by f
 reopened as cached; a document never carries a result. An imported gist runs nothing until its
 reader trusts it, and a runbook's approval lives only in the tab.
 
+**A lock of another lab build** (ADR 0036). An exported document's lock names the lab it was
+written against (`lock.lab`). When that is not this build's lab, the document runs and a notice
+gives both digests; a lock with no `lab`, or with this build's, shows none. "Update lock", in the
+notice or the toolbar, accepts this build's contracts and lab and is kept in the draft like any
+other edit. A cell pinned to a contract this build does not have stays blocked until then.
+
+**What the browser keeps** (ADR 0036, `src/livebook/store.ts`). Stored results take at most 50 MB
+(`RESULTS_LIMIT`, measured as the bytes of their JSON). A write that passes it removes the least
+recently used results first; reading a result counts as a use, and one bigger than the bound is
+not stored. A draft is never removed: eviction opens only the `results` store. Each result's size
+and last use are kept beside it under `use:<fingerprint>`, so the database stays at version 1 and
+a tab of an older build still opens it; a result an older build stored is measured on the next
+write and goes first, unless it was read since. A store that fails or is full stops no run. When
+it refuses a draft, the stored results give way and the draft is written again; if it is still
+refused, the page says so and asks the reader to export it.
+
 The demonstration is `livebooks/pathfinding-laboratory.livemd` (Dijkstra against A*, checked by
 the breadth-first-search package, with two branches) and its runbook
 `livebooks/pathfinding-verification.livemd`. `test/livebook.test.ts` runs both on the real lab
 module in Node; the browser gate's `book` section (`--only book`) runs them in Chromium: evaluate,
 stale and re-evaluate, reload from IndexedDB, re-evaluate offline, the keyboard, the runbook's
-approval, a Smart Cell, and a gist that is refused on a wrong digest and previewed until trusted.
+approval, a Smart Cell, a gist that is refused on a wrong digest and previewed until trusted, the
+lock notice, a lab module held back, broken and beside another build's manifest, and the store's
+bound, its drafts and its refusals (`scripts/lib/audit-book.mjs`;
+`test/livebook-store.test.ts` tests the same policy in Node).
 A cold reload works offline as well: see [Offline](#offline).
 
 ## Offline
@@ -1112,6 +1252,9 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   chunks, which `scripts/lib/vite-diagrams.mjs` writes under `assets/diagrams/` (every chunk made
   only of Mermaid's dependency closure, resolved from the installed tree; a package the site
   itself depends on is refused, since its chunks must stay precached).
+  `robots.txt`, `sitemap.xml`, `llms.txt` and `404.html` are in the list like any other file, a few
+  kilobytes together. Online, a wrong address keeps the network's 404 page (a navigation keeps a
+  4xx); offline it gets the shell, as every navigation does.
 - **One cache per build.** The cache is `algoglyph-offline-<revision>`, the commit
   `revision.txt` names. Install fetches every listed file past the HTTP cache; activation
   deletes every other `algoglyph-offline-*` cache and claims the open pages.
@@ -1120,6 +1263,16 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   network first and to the cache only when it fails. Everything else in scope, the hashed
   assets, is answered from the cache first; a miss is fetched and kept. A request to another
   origin, outside the scope or not a GET is never answered or cached by the worker.
+- **A new build takes over at page start** (issue #108). A worker of a new build would wait until
+  the last tab of the old one closed, and its MCP route kept answering from the old lab. So the
+  page, once registered, awaits the update check its load starts and posts `skip-waiting` to a
+  waiting worker, or to an installing one once installed (`adoptUpdate`); `src/sw.ts` answers
+  with `skipWaiting()`, and activation prunes the old cache and claims every tab; the page,
+  which the old worker controlled until then, reloads once so nothing it showed (an MCP answer
+  of the old lab, or its failure) outlives the switch. Only at page start, when the page itself came from the network and is the newest build: a worker found
+  later in a session keeps waiting. A tab of the old build whose lazily loaded chunk is gone
+  then reloads once on `vite:preloadError` (`reloadOnStaleChunk`, guarded for a minute by
+  sessionStorage so a broken build never reloads in a loop).
 - **Production only.** `src/main.ts` registers `sw.js` at Vite's `base` (scope `/algoglyph/` on
   Pages) only when `import.meta.env.PROD`; `npm run dev` never registers or builds it.
 - **Proved in a browser.** The gate's `offline` section (`node scripts/audit-ui.mjs --only
@@ -1127,7 +1280,12 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   asset is in this revision's cache, then stops the server and sets the context offline: a cold
   reload of the landing page, a plate (the maze runner once catalogued, else `#/p/pathfinding-compare`) and
   `#/book` renders with readouts, and the Pathfinding Laboratory evaluates, with no console
-  error.
+  error. Its `update` section serves the build, then the same build under another revision
+  (`scripts/lib/audit-update.mjs`): one reload of a reader's tab, with a second tab of the old
+  build open, puts the new worker in control of both, the route answering with the new
+  revision and card from the new build's cache, the tab reloading itself once and `tools/list`
+  answering 200; a planted new worker that ignores the page must stay
+  waiting; and a page whose lazy chunks fail reloads exactly once.
 - **The MCP route.** Before the offline policy sees a request, the worker answers `<base>/mcp`
   with the lab module ([MCP routes](#mcp-routes)); the policy itself is unchanged, and a POST
   anywhere else still passes through.
@@ -1200,6 +1358,7 @@ just verify                        # everything CI runs, in CI's order
 | Rule | Checked by | Runs in |
 |------|------------|---------|
 | `project.catalogue-integrity` | `scripts/catalogue.mjs --check`, `build-readme.mjs --check`, the Vite plugin | verify, CI, every build |
+| what each plate takes (`project.catalogue-integrity`) | `test/inputs.test.ts`: every live plate run against its record in `catalogue/inputs.json`, a dead handler and an unread control refused, each refusal on a planted plate; `scripts/catalogue.mjs --check`: every sentence against the record; the browser gate's `inputs` section (`scripts/lib/audit-inputs.mjs`): every input made in a real page | verify, CI before every deploy |
 | `project.derived-facts` | `scripts/check-facts.mjs` (policy `config/derived-facts.yaml`), `test/derived-facts.test.ts`; its Rust port's equivalence, `crates/algoglyph-cli/tests/equivalence.rs` | pre-commit, verify, CI; the port in CI |
 | `project.viz-component-layer` | the live↔code check, `test/registry.test.ts`, the browser gate | verify, CI |
 | `project.no-fake-science` | the engine harness tests, `cargo test`, the wasm fixture test | verify, CI |
@@ -1209,7 +1368,8 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
-| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
+| `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
+| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `--callable`: no fewer live entries with a served tool of their own than at the commit the change starts from (`scripts/lib/callable.mjs`); `test/capability-matrix-algorithms.test.ts`, `test/callable.test.ts` | verify, CI |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |

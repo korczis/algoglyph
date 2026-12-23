@@ -7,14 +7,16 @@
 // supplies is only ever set as textContent or a value, never parsed as markup. Nothing here
 // names an algorithm: a node is drawn from the plan, a result by its type's renderer.
 import type { Envelope } from '../core/capability';
-import type { Catalogue, InputSource, Interpretation, Mode, Plan, RunResult, SearchResult } from './api';
+import { toolOf, type Catalogue, type InputSource, type Interpretation, type Mode, type Plan, type Requests, type RunResult, type SearchResult } from './api';
 import { createClient, type Client } from './client';
-import { copyText, installCard } from '../mcp/card';
+import { copyText, installCard, siteBase } from '../mcp/card';
+import { toolFile } from '../mcp-routes/routes';
 import { JsonView } from '../ui/json-view';
+import type { SchemaEditor } from '../ui/schema-editor';
 import { codeBlock, setCode } from '../ui/shell';
 import {
-  activeExample, bindingKey, exportDoc, graphModel, inspect, linkQuery, readQuery, resultView, Tickets,
-  typeLabel, type ResultView, type RunMeta,
+  activeExample, bindingKey, exportDoc, formInput, graphModel, inspect, linkQuery, readQuery, REQUEST_INPUT, requestOf, resultView,
+  Tickets, typeLabel, type ResultView, type RunMeta,
 } from './model';
 
 type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
@@ -77,6 +79,12 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   let examples: { id: string; intent: Interpretation['intent'] }[] = [];
   let mode: Mode = 'auto';
   let endpoints: 'text' | 'fields' = 'text';
+  // the planner's request as the reader edited it: null while the form writes it, 'refused' while
+  // what is typed is no request
+  let own: Requests['plan'] | 'refused' | null = null;
+  let request: SchemaEditor | null = null;
+  // the input the form has no field for, kept while the form is edited beside it
+  let written: InputSource | null = null;
   let selected = '';
   let timer = 0;
   let disposed = false;
@@ -102,6 +110,12 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   const start = h('input', { id: 'wf-start', class: INPUT, autocomplete: 'off', oninput: () => { endpoints = 'fields'; schedule(); } });
   const target = h('input', { id: 'wf-target', class: INPUT, autocomplete: 'off', oninput: () => { endpoints = 'fields'; schedule(); } });
   const facts = h('div', { class: 'flex flex-wrap gap-1.5 mt-3', role: 'group', 'data-wf-facts': true, 'aria-label': 'Facts read from the data' });
+  const requestHost = h('div', { class: 'mt-2 min-w-0', 'data-wf-request-host': true });
+  const requestBox = h('details', { class: 'mt-4 min-w-0', 'data-wf-request': true, ontoggle: () => void openRequest().catch(crashed) },
+    h('summary', { class: 'py-2 text-sm font-medium cursor-pointer text-primary-700 dark:text-primary-400' }, 'Edit the request as JSON'),
+    h('p', { class: `${MUTED} mt-1` }, 'What the form above asks the planner, as the MCP tool ', h('code', { class: 'font-mono text-xs break-all' }, toolOf('plan')),
+      ' takes it. An edit here is planned as it stands, and fills the form where the form can say it; Ctrl/Cmd-Enter runs it. The page\'s link carries the form\'s fields, never this JSON.'),
+    requestHost);
   const runBtn = h('button', { id: 'wf-run', type: 'button', class: `${BTN_PRIMARY} w-full mt-4`, disabled: true, onclick: () => void runPlan().catch(crashed) }, 'Run workflow');
 
   const left = h('section', { class: CARD, 'aria-labelledby': 'wf-intent-title' },
@@ -119,6 +133,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     h('div', { class: 'grid grid-cols-2 gap-4 mt-4' },
       h('div', {}, h('label', { for: 'wf-start', class: LABEL }, 'Start'), start),
       h('div', {}, h('label', { for: 'wf-target', class: LABEL }, 'Target'), target)),
+    requestBox,
     runBtn,
     h('div', { class: 'mt-3' }, status));
 
@@ -136,7 +151,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   const result = h('div', { 'data-wf-result': true });
   const metric = h('p', { class: `${MUTED} mt-3`, 'data-wf-metric': true });
   const embed = h('input', { id: 'wf-embed', type: 'checkbox', class: 'w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-primary-500 dark:focus:ring-primary-600 dark:bg-gray-700 dark:border-gray-600' });
-  const embedBox = h('div', { class: 'hidden items-center', 'data-wf-embed': true }, embed, h('label', { for: 'wf-embed', class: 'ms-2 text-sm text-gray-900 dark:text-gray-300' }, 'Embed my CSV in the export (else only its SHA-256)'));
+  const embedBox = h('div', { class: 'hidden items-center', 'data-wf-embed': true }, embed, h('label', { for: 'wf-embed', class: 'ms-2 text-sm text-gray-900 dark:text-gray-300' }, 'Embed my data in the export (else only its SHA-256)'));
   const exportBtn = h('button', { id: 'wf-export', type: 'button', class: BTN, disabled: true, onclick: () => download() }, 'Export JSON');
   const where = h('p', { class: MUTED, 'data-wf-where': true });
   // the install channel's line (src/mcp/card.ts), copied with one click
@@ -186,6 +201,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     cat = env.result.catalogue;
     for (const f of cat.fixtures) inputSel.append(h('option', { value: f.id }, f.label));
     inputSel.append(h('option', { value: 'csv' }, 'Your CSV (paste or upload)'));
+    inputSel.append(h('option', { value: REQUEST_INPUT, disabled: true }, 'Written in the request (JSON)'));
     metric.textContent = cat.metrics.map((m) => `${m.label} (${m.unit}): ${m.definition}`).join(' ');
     for (const m of [{ id: 'auto', label: 'From the text' }, ...cat.goals.map((g) => ({ id: g.id === 'compare_expansions' ? 'compare_expansions' : 'shortest_path', label: g.label }))]) {
       modes.append(h('button', { type: 'button', class: `${BTN} rounded-none first:rounded-s-lg last:rounded-e-lg`, 'data-wf-mode': m.id, 'aria-pressed': 'false', onclick: () => { mode = m.id as Mode; schedule(0); } }, m.label));
@@ -232,12 +248,12 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   }
 
   function showCsv(): void {
-    const own = inputSel.value === 'csv';
-    csvBox.classList.toggle('hidden', !own);
-    sampleBox.classList.toggle('hidden', own);
-    embedBox.classList.toggle('hidden', !own);
-    embedBox.classList.toggle('flex', own);
-    setCode(sample, search?.fixtures.find((f) => f.id === inputSel.value)?.csv ?? '');
+    const fixture = search?.fixtures.find((f) => f.id === inputSel.value);
+    csvBox.classList.toggle('hidden', inputSel.value !== 'csv');
+    sampleBox.classList.toggle('hidden', !fixture);
+    embedBox.classList.toggle('hidden', Boolean(fixture));
+    embedBox.classList.toggle('flex', !fixture);
+    setCode(sample, fixture?.csv ?? '');
   }
 
   async function readUpload(): Promise<void> {
@@ -248,7 +264,9 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     schedule(0);
   }
 
-  function schedule(ms = 200): void {
+  /** Plan again soon. A change of the form takes the request back from the JSON the reader edited. */
+  function schedule(ms = 200, edited: typeof own = null): void {
+    own = edited;
     clearTimeout(timer);
     tickets.change();
     staleRun();
@@ -266,7 +284,50 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   }
 
   function currentSource(): InputSource {
+    if (inputSel.value === REQUEST_INPUT && written) return written;
     return inputSel.value === 'csv' ? { kind: 'csv', text: csv.value } : { kind: 'fixture', id: inputSel.value };
+  }
+
+  // ---- the request as JSON -------------------------------------------------------------------
+  /** The editor, loaded when the reader first opens it, held to the plan tool's own input schema. */
+  async function openRequest(): Promise<void> {
+    if (request || !requestBox.open) return;
+    const { mountSchemaEditor } = await import('../ui/schema-editor');
+    if (disposed || request) return;
+    const editor = mountSchemaEditor(requestHost, { title: 'Request', text: '{}', contentAttrs: { 'data-wf-request-json': '' }, onEdit: edited, onRun: () => void runNow().catch(crashed) });
+    request = editor;
+    writeRequest();
+    const file = await fetch(`${siteBase()}${toolFile(toolOf('plan'))}`).then((r) => r.json()).catch(() => null) as { tool?: { inputSchema?: unknown } } | null;
+    if (!disposed) editor.setSchema(file?.tool?.inputSchema, toolOf('plan'));
+  }
+
+  /** The request the form makes, shown in the editor; without an intent it says what is missing. */
+  function writeRequest(): void {
+    if (own) return;
+    request?.set({ ...(interp?.intent ? { intent: interp.intent } : {}), input: currentSource() });
+  }
+
+  /** The reader's edit: the form follows it where it can, and the request is planned as written. */
+  function edited(): void {
+    const r = requestOf(request?.accepted());
+    if (r && cat) {
+      mode = r.intent.compare_expansions ? 'compare_expansions' : 'shortest_path';
+      endpoints = 'fields';
+      start.value = r.intent.start;
+      target.value = r.intent.target;
+      inputSel.value = formInput(r.input, cat);
+      if (r.input.kind === 'csv') csv.value = r.input.text;
+      written = r.input;
+      showCsv();
+    }
+    schedule(200, r ?? 'refused');
+  }
+
+  /** Ctrl/Cmd-Enter in the request: plan what is written now, then run it. */
+  async function runNow(): Promise<void> {
+    clearTimeout(timer);
+    await refresh();
+    if (!disposed) await runPlan();
   }
 
   // ---- interpret and plan, whenever an input changes -----------------------------------------
@@ -274,12 +335,28 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     if (!cat) return;
     const gen = tickets.generation;
     fail(null);
-    const ir = await client.call('interpret', { text: text.value, mode, start: start.value, target: target.value });
+    if (own === 'refused') {
+      const message = 'The request (JSON) is not one the planner takes; the note under it says why.';
+      interp = { status: 'incomplete', intent: null, matched: [], missing: [], options: [], message };
+      showUnderstood({ ok: true, result: interp });
+      plan = null;
+      source = null;
+      runBtn.disabled = true;
+      phase('error');
+      drawPlan();
+      say(`No plan. ${message}`);
+      return;
+    }
+    const mine = own;
+    const ir: Envelope<Interpretation> = mine
+      ? { ok: true, result: { status: 'understood', intent: mine.intent, matched: [], missing: [], options: [], message: 'Taken from the request (JSON) as you edited it.' } }
+      : await client.call('interpret', { text: text.value, mode, start: start.value, target: target.value });
     if (disposed || !tickets.current(gen)) return;
     interp = ir.ok ? ir.result : null;
-    if (interp?.intent && endpoints === 'fields') interp.intent = { ...interp.intent, start: start.value.trim(), target: target.value.trim() };
+    if (!mine && interp?.intent && endpoints === 'fields') interp.intent = { ...interp.intent, start: start.value.trim(), target: target.value.trim() };
     if (interp?.intent && endpoints === 'text') { start.value = interp.intent.start; target.value = interp.intent.target; }
     showUnderstood(ir);
+    writeRequest();
     const active = activeExample(interp?.intent ?? null, examples);
     chips.querySelectorAll<HTMLElement>('[data-wf-example]').forEach((c) => {
       const on = c.dataset.wfExample === active && inputSel.value === cat?.examples.find((x) => x.id === active)?.fixture;
@@ -297,7 +374,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
       say(interp ? interp.message : envError(ir));
       return;
     }
-    const src = currentSource();
+    const src = mine ? mine.input : currentSource();
     const pr = await client.call('plan', { intent: interp.intent, input: src });
     if (disposed || !tickets.current(gen)) return;
     if (!pr.ok) {
@@ -532,6 +609,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     unmount() {
       disposed = true;
       clearTimeout(timer);
+      request?.destroy();
       resize?.disconnect();
       client.close();
       host.replaceChildren();

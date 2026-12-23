@@ -12,6 +12,7 @@ tags:
   - bits
   - trees
 complexity: at most w + 1 nodes per search for w-bit keys, about lg n on random keys
+interaction: 'Every node holds a key, and the next bit of a new key sends it left or right. The Input menu’s Clustered keys share their leading bits and crowd into fewer, deeper branches; the Extra key bits slider widens the keys and usually deepens those branches further, and the Keys slider sets how many are stored.'
 related:
   - bst-search-insert
 schema: algoglyph.entry/v2

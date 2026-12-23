@@ -18,6 +18,7 @@ tags:
   - natural computing
   - gravity
 complexity: S bead moves for keys summing to S when simulated sequentially; extra space n·m for n keys up to m
+interaction: 'The Input menu sets the pile of beads in the row under the bars: a larger key reaches more poles, and Few distinct keys leaves only a few poles to fill. The Keys slider adds poles as well as rows of beads.'
 related:
   - counting-sort
   - pigeonhole-sort

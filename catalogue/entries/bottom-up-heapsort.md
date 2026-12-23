@@ -21,6 +21,7 @@ tags:
   - priority queue
   - in-place
 complexity: n log n in every case; extra space 1
+interaction: 'The Input menu hardly changes the number of comparisons, since each sift follows the larger children down to a leaf and climbs back whatever the order was. The Keys slider sets the size of the heap that gives way to the shaded sorted tail on the right.'
 related:
   - binary-heap
   - heapsort

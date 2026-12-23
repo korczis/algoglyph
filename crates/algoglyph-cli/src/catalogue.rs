@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use serde_yaml::Value;
+use serde_json::Value;
 
 #[derive(Debug, Default)]
 pub struct Model {
@@ -19,7 +19,7 @@ pub struct Model {
 
 fn read_yaml(path: &Path) -> Result<Value, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    serde_yaml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
+    crate::yaml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// A YAML scalar as JavaScript's `String(x)` would print it.
@@ -33,9 +33,9 @@ fn scalar(value: &Value) -> String {
 }
 
 fn walk(nodes: &Value, prefix: &str, out: &mut HashSet<String>) {
-    let Value::Sequence(list) = nodes else { return };
+    let Value::Array(list) = nodes else { return };
     for node in list {
-        if !node.is_mapping() {
+        if !node.is_object() {
             continue;
         }
         let id = node.get("id").map(scalar).unwrap_or_default();
@@ -69,7 +69,7 @@ pub fn load(root: &Path) -> Result<Model, String> {
         &mut model.nodes,
     );
     let labs = read_yaml(&dir.join("labs.yaml"))?;
-    if let Some(Value::Sequence(list)) = labs.get("labs") {
+    if let Some(Value::Array(list)) = labs.get("labs") {
         model.labs = list
             .iter()
             .filter_map(|l| l.get("id"))
@@ -137,5 +137,37 @@ mod tests {
             folder_entries(&root).is_empty(),
             "no algorithms folder, no entries"
         );
+    }
+
+    #[test]
+    fn the_model_is_read_from_the_yaml_and_a_malformed_file_is_named() {
+        let root = std::env::temp_dir().join(format!("algoglyph-model-{}", std::process::id()));
+        let write = |rel: &str, text: &str| {
+            let path = root.join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        write(
+            "catalogue/taxonomy.yaml",
+            "nodes:\n  - id: a\n    children:\n      - id: b\n      - stray\n  - id: 7\n",
+        );
+        write(
+            "catalogue/labs.yaml",
+            "labs:\n  - id: maze\n  - id: Not An Id\n",
+        );
+        write("catalogue/entries/plate.md", "");
+        let model = load(&root).unwrap();
+        let set = |ids: &[&str]| ids.iter().map(|s| s.to_string()).collect::<HashSet<_>>();
+        assert_eq!(model.nodes, set(&["a", "a/b", "7"]));
+        assert_eq!(model.labs, set(&["maze"]));
+        assert_eq!(model.entries, set(&["plate"]));
+
+        write("catalogue/labs.yaml", "labs: [\n");
+        let error = load(&root).unwrap_err();
+        assert!(
+            error.contains("labs.yaml: ") && error.contains("line 1"),
+            "{error}"
+        );
+        fs::remove_dir_all(&root).unwrap();
     }
 }

@@ -11,6 +11,7 @@ tags:
   - happened before
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(1) per event; one integer per message
+interaction: 'The Workers slider sets the number of lanes. The Local steps slider sets how many events stay on their lane: at 100 no message is sent, and lower down more receipts lift a clock past the number their message carries.'
 related:
   - vector-clocks
 relations:

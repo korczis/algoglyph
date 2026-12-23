@@ -22,6 +22,7 @@ tags:
   - adaptive
   - duplicate keys
 complexity: n best, n log n average and worst; extra space n
+interaction: 'From 33 keys up, Already sorted and Reversed on the Input menu are recognised as one run and end at once. Random permutation is gathered into unsorted stretches that quicksort splits through the buffer row, so a higher Keys slider shows more shaded partitions.'
 related:
   - pdqsort
   - quadsort

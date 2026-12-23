@@ -75,6 +75,11 @@ catalogue *args:
     npm run catalogue -- "$@"
 
 [group('catalogue')]
+[doc('Derive what every live plate takes by running it (catalogue/inputs.json); after a plate changes its inputs or controls')]
+inputs:
+    npm run inputs
+
+[group('catalogue')]
 [doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], baseline, bench <id>, schema-doc')]
 algo *args:
     npm run algo -- "$@"
@@ -113,6 +118,11 @@ graph-check:
 [doc('Rewrite the derived algorithm inventory and migration ledger (ADR 0032)')]
 inventory:
     npm run inventory
+
+[group('catalogue')]
+[doc('Regenerate every trunk-owned derived output (config/trunk-derived.yaml, ADR 0035)')]
+derive:
+    npm run derive
 
 [group('catalogue')]
 [doc('Render the CS/EN pages of every opted-in algorithm, algorithms/<id>/i18n/README.<locale>.md (rule project.bilingual-algorithm-docs)')]

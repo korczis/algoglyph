@@ -9,6 +9,7 @@ tags:
   - SHA-256
   - statistics
 complexity: 1 hash pair per trial
+interaction: 'The Function menu compares SHA-256 with FNV-1a, whose weak bits stay as a pattern. The Gain around 1/2 slider stretches the colours round an even chance, and the Trials per frame slider sets how fast the noise settles.'
 sources:
   - id: zhang-zheng-1995-gac
     ref: '§1: the strict avalanche criterion'

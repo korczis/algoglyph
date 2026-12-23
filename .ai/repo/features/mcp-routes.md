@@ -23,7 +23,7 @@ The site publishes its MCP server as files: the server card at `.well-known/mcp.
 reply, and `mcp/` for a person. In a page of the site, a JSON-RPC message POSTed to `mcp` is
 answered by the service worker with the lab module: `initialize`, `ping`, `tools/list` and
 `tools/call`, byte for byte what `algoglyph capabilities mcp` answers. `#/mcp` lists the tools,
-calls any of them with editable arguments and shows the request, the response, the time and that
+calls any of them with editable arguments, completed and checked by the tool's own `inputSchema`, and shows the request, the response, the time and that
 it ran locally.
 
 ## What it does not do

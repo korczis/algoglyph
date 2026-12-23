@@ -19,6 +19,7 @@ tags:
   - priority queue
   - in-place
 complexity: n log n in every case; extra space log n
+interaction: 'The Input menu decides how much the poplars must be repaired: Already sorted swaps nothing, Random permutation and Reversed sift keys down after each merge of two equal poplars and each removal. The shaded tail on the right holds the maxima already taken out.'
 related:
   - heapsort
   - smoothsort

@@ -16,6 +16,7 @@ tags:
   - dutch national flag
   - in-place
 complexity: linear when the number of distinct keys is constant
+interaction: 'Choose Few distinct keys on the Input menu and a handful of shaded partitions finishes the array, since keys equal to the pivot are never touched again. On a permutation only the pivot is set aside each time.'
 related:
   - quicksort
 schema: algoglyph.entry/v2

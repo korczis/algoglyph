@@ -12,6 +12,7 @@ tags:
   - warehouses
 motivation: Warehouse logistics spend most of their time on exactly this.
 complexity: "S-shape and largest gap O(n log n); the optimal tour O(2ⁿ n²) by dynamic programming over subsets"
+interaction: 'The Picks slider sets how many items are on the list and the Aisles slider how many aisles they are spread over. The same list is then walked by the S-shape, the largest-gap and the optimal route, one after another.'
 related:
   - simple-closed-path
 claims:

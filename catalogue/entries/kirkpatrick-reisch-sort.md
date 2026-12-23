@@ -20,6 +20,7 @@ tags:
   - range reduction
   - word ram
 complexity: n + n log(b / log n) for b-bit keys; extra space n + 2^(b/2)
+interaction: 'Neither the order nor the shape chosen on the Input menu changes the work much: the rows under the bars halve the width of the keys level by level, and the bars stand still until the last write. The Keys slider sets how much is written on each level.'
 related:
   - bucket-sort
   - counting-sort

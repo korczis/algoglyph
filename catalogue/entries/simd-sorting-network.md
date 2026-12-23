@@ -21,6 +21,7 @@ tags:
   - simd
   - vectorisation
 complexity: n log n in every case; extra space n
+interaction: 'The keys are handled in registers of four, so a round is one vector instruction and the lanes under the bars never exceed four. The Keys slider adds instructions; the Input menu changes only how many bars each merge pass rewrites.'
 related:
   - batcher-merge-exchange
   - bitonic-sort

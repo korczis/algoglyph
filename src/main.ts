@@ -11,6 +11,7 @@ import { factCards, facts, pick, spread } from './core/facts';
 import {
   defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
 } from './core/plate';
+import { saidInputs, type Said } from './core/inputs';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
@@ -20,6 +21,9 @@ import { PACE_KEY } from './core/pace';
 import { dataTokens, HashWriter, parse as parseShared, serialise, snap } from './core/share';
 import { DataStore, readFile } from './core/upload';
 import { cameraNote, grabFrame, type CameraState } from './core/camera';
+import { ARM_OFF, type ArmChoice, type ArmInput } from './core/pose/arm';
+import { downloadText, POSE_DIR } from './core/pose/files';
+import { ArmCamera, armNote, cameraOn, isTrouble, type ArmState } from './core/pose/session';
 import { ThumbQueue } from './core/thumbs';
 import type { Stage } from './core/stage';
 import type { Wall } from './core/wall';
@@ -27,6 +31,7 @@ import { labRunnable, loadLab, loadPlate } from './registry';
 import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
 import { heroCards, wingCards } from './landing/wings';
+import { type Badge, type Case, complexityBadges } from './ui/complexity';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
@@ -41,11 +46,16 @@ import type { McpPage } from './mcp-routes/page';
 import type { IdePage } from './ide/page';
 import type { Shell } from './ui/shell';
 import codeDocs from 'virtual:code-docs';
-import { codeDocsBar, toolHref, type BarLink } from './ide/links';
+import { codeDocsBar, labBar, toolHref, type BarLink } from './ide/links';
 import { CARD_FILE, MCP_ENDPOINT, TOOLS_DIR, TOOLS_FILE } from './mcp-routes/routes';
 import { builtChain, chainStages, WEBMCP_DOCS } from './landing/chain';
 import { builtLabs, labHref, labsOfComparison, labsOfPlate, PARAMS as LAB_PARAMS } from './landing/labs/links';
 import type { LabsPage } from './landing/labs/mount';
+import { registerOffline, reloadOnStaleChunk } from './core/offline';
+
+// before the first lazy import: a tab of an older build whose chunk is gone reloads once into the
+// new build (src/core/offline.ts, issue #108)
+reloadOnStaleChunk();
 
 const LOG_STEPS = 1000;
 
@@ -69,8 +79,17 @@ let stage: Stage | null = null;
 let plateCode: Plate | null = null;
 // the query of the route being loaded, applied once the plate's controls are known
 let pendingQuery = '';
+/** The list the browse view shows ('' on another page), undefined before the first route. */
+let browseList: string | undefined;
+/** Where the reader stood in each list of this visit, by its history entry. The browser restores a
+ *  place before the list is drawn, so coming back from a short page would land at the top. */
+const places = new Map<string, number>();
+let placeKey = '';
+addEventListener('scroll', () => { if (placeKey) places.set(placeKey, scrollY); }, { passive: true });
 // a reader's own data for the plate shown (ADR 0010): in memory only, never in Alpine's proxies
 let store: DataStore | null = null;
+/** The camera a reader started on the plate shown (src/core/pose/session.ts). */
+let armCamera: ArmCamera | null = null;
 // the flow editor (docs/rfc/0001-typed-reactive-dag.md): loaded with the first visit, never proxied
 let studio: Studio | null = null;
 /** The query the editor last wrote to the address bar: a route with it is the editor's own. */
@@ -337,6 +356,15 @@ let wall: Wall | null = null;
 let wallToken = 0;
 // the wing gallery's live card and the wing's full view (ADR 0029); never proxied
 let wingGallery: WingGallery | null = null;
+// a complexity badge's colours by case: the Pro badge pairs, AA in both themes
+const BADGE: Record<Case, string> = {
+  best: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
+  average: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+  worst: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
+  every: 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300',
+  space: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
+  note: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+};
 // the hero's own gallery of one card (index.html data-hero-stage): the plate the reader picks
 let heroGallery: WingGallery | null = null;
 let wingViewer: WingViewer | null = null;
@@ -390,7 +418,7 @@ function openCertLabs(host: HTMLElement): void {
     if (certHost !== host || !host.isConnected) return;
     certLabs = mountLabs(host, {
       data: { labs: CERT_LABS, evidence: evidence.default as never }, query: hashQuery(),
-      writeLink: (q) => history.replaceState(null, '', `#/?${q}`),
+      writeLink: (q) => history.replaceState(history.state, '', `#/?${q}`),
     });
   };
   if (new URLSearchParams(hashQuery()).has(LAB_PARAMS.lab)) {
@@ -525,7 +553,7 @@ Alpine.data('app', () => ({
   facets: CATALOGUE.facets.map((f) => ({ ...f, items: facetEntries(f.id) })),
   /** The facet the browse view shows, or '' (#/<facet id>). */
   facetId: '',
-  /** The facet's cards run their plates live (#/<facet>?view=running). */
+  /** The facet's or node's cards run their plates live (?view=running). */
   wallOn: false,
   /** Each running card's first readout, shown on the card. */
   wallStats: {} as Record<string, string>,
@@ -579,6 +607,18 @@ Alpine.data('app', () => ({
   cameraState: 'idle' as CameraState,
   /** What the data card says of the camera now (src/core/camera.ts cameraNote). */
   cameraText: '',
+  /** How the plate shown reads the reader's arm (ADR 0037), or null when it does not. */
+  armInput: null as ArmInput | null,
+  armState: 'off' as ArmState,
+  armText: '',
+  /** The share of the pose model that has arrived, in per cent. */
+  armPart: 0,
+  /** The arm the reader wants read; it stays in this tab. */
+  armChoice: 'auto' as ArmChoice,
+  armSize: downloadText(),
+  armLicence: `${import.meta.env.BASE_URL}${POSE_DIR}LICENSE.txt`,
+  armCredits: `${import.meta.env.BASE_URL}${POSE_DIR}NOTICE.txt`,
+  cameraOn, isTrouble,
   keys: [
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
     ['S', 'Save PNG'], ['F', 'Full screen'], ['← →', 'Previous / next live plate'], ['G', 'Collection'],
@@ -654,8 +694,9 @@ Alpine.data('app', () => ({
     return this.view === 'figure' ? { ...(this.currentFigure?.figure.setup ?? {}) } : {};
   },
   get currentLab(): Lab | undefined { return this.view === 'lab' ? findLab(this.currentId) : undefined; },
-  /** A live plate's code-and-docs bar (src/ide/links.ts): its MCP tools, its docs, its IDE. */
+  /** A live plate's code-and-docs bar (src/ide/links.ts): its MCP tools, its docs, its IDE; a lab's is its tool. */
   get codeBar(): BarLink[] {
+    if (this.currentLab) return labBar(this.currentLab.id, codeDocs);
     const e = this.view === 'plate' ? entry(this.currentId) : undefined;
     return e?.status === 'live' ? codeDocsBar(e.id, codeDocs) : [];
   },
@@ -688,6 +729,8 @@ Alpine.data('app', () => ({
   linkGroups(e: Entry) { return linkGroups(e); },
   prose(text: string) { return prose(text); },
   entryOf(id: string): Entry | undefined { return entry(id); },
+  /** What the plate's picture takes, in a reader's words (src/core/inputs.ts, #69). */
+  inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title)) : []; },
   /** True keys of a properties map, as badge labels. */
   traits(e: Entry): { label: string; on: boolean }[] {
     const p = e.algorithm?.properties ?? {};
@@ -700,6 +743,13 @@ Alpine.data('app', () => ({
     void this.mount();
   },
   shelfOf(e: Entry): TaxNode | undefined { return node(e.taxonomy); },
+  /** A card names its shelf only where the page is not that shelf already. */
+  showShelf(e: Entry): boolean { return !!node(e.taxonomy) && e.taxonomy !== this.nodeKey; },
+  /** The labs that compare this entry, for its card's link. */
+  labsOf(id: string): Lab[] { return CATALOGUE.labs.filter((l) => l.entries.includes(id)); },
+  /** A gallery card's complexity line as badges (src/ui/complexity.ts). */
+  badges(e: Entry): Badge[] { return e.complexity ? complexityBadges(e.complexity) : []; },
+  badgeClass(c: Case): string { return BADGE[c]; },
   /** A claim's expectation and setup in words (src/core/claims.ts, shared with the instrument). */
   claimExpects(c: Claim): string { return expectationText(c); },
   claimSetup(c: Claim): string { return setupText(c); },
@@ -790,6 +840,12 @@ Alpine.data('app', () => ({
     hashWriter.cancel();
     closeDrawer();
     const r = parseRoute(location.hash);
+    // another list opens at its top, however far down the page the link was; Back and Forward come to
+    // an entry this page has already marked, and return to the place the reader left
+    const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';
+    const moved = browseList !== undefined && list !== browseList;
+    browseList = list;
+    placeKey = '';
     // a facet is a browse view of its own; every other route leaves it
     this.facetId = r.facet ?? '';
     // the wall runs only on its own route: a plate, a lab or another page owns the main thread
@@ -802,6 +858,8 @@ Alpine.data('app', () => ({
       const host = certHost;
       this.$nextTick(() => openCertLabs(host));
     }
+    // a reader's camera belongs to the plate it was started on; that plate is going, so it is not remounted
+    if (r.view !== 'plate' || r.id !== this.currentId) { this.armState = 'off'; this.stopArm(); }
     syncWingViewer(r.view === 'browse' && !r.facet && !r.collection ? r.wing ?? '' : '');
     if (r.view !== 'flow') closeStudio();
     // the studio is full viewport: the site's top bar, sidebar and footer step aside (app.css)
@@ -985,6 +1043,16 @@ Alpine.data('app', () => ({
       return;
     }
     if (r.view === 'browse') {
+      const seen: string | undefined = history.state?.seen;
+      const top = seen ? places.get(seen) : 0;
+      if (moved && top !== undefined) {
+        // x-show reveals in the next frame (in a hidden tab, the next task); until then the page is too
+        // short to scroll. This is queued after it, so it runs in that same frame.
+        const revealed = document.visibilityState === 'visible' ? requestAnimationFrame : setTimeout;
+        this.$nextTick(() => revealed(() => window.scrollTo({ top })));
+      }
+      placeKey = seen ?? crypto.randomUUID();
+      history.replaceState({ ...history.state, seen: placeKey }, '');
       stage?.unmount();
       plateCode = null;
       store = null;
@@ -1080,6 +1148,8 @@ Alpine.data('app', () => ({
         this.cameraFor = view === 'plate' ? p.camera?.data ?? '' : '';
         this.cameraState = 'idle';
         this.cameraText = '';
+        this.armInput = view === 'plate' ? p.arm ?? null : null;
+        this.armState = 'off';
         store?.fromLink(dataTokens(pendingQuery));
         this.params = { ...defaults(p), ...this.base(), ...parseShared(p.params, pendingQuery).params };
         this.settleData();
@@ -1142,6 +1212,9 @@ Alpine.data('app', () => ({
     if (plateCode.predict?.length) this.paused = !this.playNext;
     this.playNext = false;
     this.outcome = null;
+    // another input was picked (by the select, a link, the defaults): the camera has no reader left
+    const arm = plateCode.arm;
+    if (arm && this.armState === 'on' && this.params[arm.param] !== arm.value) this.stopArm();
     this.runStarted = !this.paused;
     const mountedId = this.currentId;
     const mountedView = this.view;
@@ -1161,12 +1234,15 @@ Alpine.data('app', () => ({
       },
       data: (id) => store?.table(id) ?? null,
       onOffer: (id, text) => this.offerData(id, text),
+      ...(plateCode.arm ? { arm: () => armCamera?.view() ?? ARM_OFF } : {}),
     });
     this.canReset = stage.canReset();
   },
 
   changed(d: ParamDef) {
     if (store && d.kind === 'select') this.syncData();
+    // a chart of the seeded arm says nothing of the reader's own
+    if (d.key === this.armInput?.param) this.resetChart();
     if (d.rebuild) void this.mount();
   },
 
@@ -1262,6 +1338,44 @@ Alpine.data('app', () => ({
     // a table the parser refuses (it never should: the plate writes it) shows its errors as a file's would
     if (store.set(id, parseData(s.decl, t.csv, 'csv'), 'camera', t.summary)) this.useData(id); else this.syncData();
   },
+  /**
+   * On the reader's press only: switch the camera on and let the plate read their arm from it
+   * (src/core/pose/session.ts). The plate moves to its camera input once the model reads, and back
+   * to its default input when the camera goes off, whoever switched it off.
+   */
+  startArm() {
+    const video = document.querySelector<HTMLVideoElement>('[data-arm-video]');
+    if (!this.armInput || !video) return;
+    this.armPart = 0;
+    armCamera = new ArmCamera({
+      video,
+      base: new URL(`${import.meta.env.BASE_URL}${POSE_DIR}`, location.href.split('#')[0]).href,
+      choice: () => this.armChoice,
+      onProgress: (part) => { this.armPart = Math.round(100 * part); },
+      onState: (state, detail) => {
+        const was = this.armState;
+        this.armState = state;
+        this.armText = armNote(state, detail);
+        if (state === 'on' || was === 'on') this.pickArm(state === 'on');
+      },
+    });
+    void armCamera.start();
+  },
+  /** Put the plate on its camera input, or back on its default one, and start it afresh. */
+  pickArm(on: boolean) {
+    const arm = plateCode?.arm;
+    const def = plateCode?.params.find((d) => d.key === arm?.param);
+    if (!arm || !def) return;
+    if (on) this.params[arm.param] = arm.value;
+    else if (this.params[arm.param] === arm.value) this.params[arm.param] = def.value;
+    else return; // the plate is already on another input, and mounted on it
+    // a chart of the input that was, and a pause the reader's press overrules
+    this.resetChart();
+    if (on) { this.paused = false; this.bring('#stage-card'); }
+    this.writeHash();
+    void this.mount();
+  },
+  stopArm() { armCamera?.stop(); },
   clearData(id: string) {
     if (this.dropData(id)) void this.mount();
   },
@@ -1480,13 +1594,13 @@ Alpine.data('app', () => ({
   },
 
   // ---- lazy thumbnails: rendered for cards in view, one at a time ---------------------------
-  /** The query of a facet's page with its status filter kept, running or as pictures. */
-  facetHref(running: boolean): string {
+  /** The address of the facet's or node's page with its status filter kept, running or as pictures. */
+  browseHref(running: boolean): string {
     const q = new URLSearchParams();
     if (this.status !== 'all') q.set('status', this.status);
     if (running) q.set('view', 'running');
     const s = q.toString();
-    return `#/${this.facetId}${s ? `?${s}` : ''}`;
+    return `#/${this.facetId || `c/${this.nodeKey}`}${s ? `?${s}` : ''}`;
   },
   async observeWall() {
     const token = ++wallToken;
@@ -1502,7 +1616,8 @@ Alpine.data('app', () => ({
         else delete this.wallStats[id];
       },
     });
-    wall.observe([...document.querySelectorAll<HTMLElement>('main [data-live]')]);
+    // a gallery card's own data-live is its hover state (src/ui/wing-gallery.ts), not a wall slot
+    wall.observe([...document.querySelectorAll<HTMLElement>('main [data-live]:not([data-gallery-card])')]);
     (window as unknown as { __wall?: Wall }).__wall = wall;
   },
 
@@ -1566,8 +1681,7 @@ declare global {
   interface Window { Alpine: typeof Alpine }
 }
 
-// the landing's wing gallery (src/ui/wing-gallery.ts, ADR 0029): the instance lives in this
-// closure and in `wingGallery`, never in Alpine's reactive data
+// the hero's stage of one card (index.html data-hero-stage), a WingGallery of its own
 Alpine.data('heroStage', () => ({
   init(this: { $el: HTMLElement }) {
     heroGallery = new WingGallery(this.$el, {
@@ -1580,22 +1694,30 @@ Alpine.data('heroStage', () => ({
   },
 }));
 
-Alpine.data('wingGallery', () => ({
-  init(this: { $el: HTMLElement }) {
-    wingGallery = new WingGallery(this.$el, {
-      load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, theme: currentTheme, reducedMotion,
-    });
-  },
-  destroy() {
-    wingGallery?.close();
-    wingGallery = null;
-  },
-}));
+// the wing gallery (src/ui/wing-gallery.ts, ADR 0029) on the landing and on every browse page:
+// each grid's instance lives in its own closure, and `wingGallery` names the one on the page, so
+// a page that mounts its grid before the last one is destroyed keeps its own
+Alpine.data('wingGallery', () => {
+  let own: WingGallery | null = null;
+  return {
+    init(this: { $el: HTMLElement }) {
+      own = new WingGallery(this.$el, {
+        load: async (id) => (await loadPlate(id)) ?? null, seed: posterSeed, theme: currentTheme, reducedMotion,
+      });
+      wingGallery = own;
+    },
+    destroy() {
+      own?.close();
+      if (wingGallery === own) wingGallery = null;
+      own = null;
+    },
+  };
+});
 
 window.Alpine = Alpine;
 Alpine.start();
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
-if (import.meta.env.PROD) void import('./core/offline').then((m) => m.registerOffline());
+if (import.meta.env.PROD) void registerOffline();
 // WebMCP (ADR 0016): where the browser offers document.modelContext, every capability is an
 // in-page MCP tool; the module and the lab load only then, so no other visitor pays for them
 if ('modelContext' in document) void import('./webmcp').then((m) => m.register());

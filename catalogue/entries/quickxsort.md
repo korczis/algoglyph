@@ -19,6 +19,7 @@ tags:
   - in-place
   - comparison-efficient
 complexity: n log n best, n log n average, n² worst; extra space log n
+interaction: 'The shaded part of each partition is the buffer: its keys are stirred up while the other part is merge sorted by swapping through it. The Input menu changes how evenly the two parts are cut, and Organ pipe costs the most comparisons.'
 related:
   - heapsort
   - introsort

@@ -5,7 +5,7 @@
 // made by src/main.ts, so the browser's back button, a reload and a shared link all agree.
 //
 // Opening is the reader's action, so the plate plays (a reader who asked for reduced motion gets
-// its first frame and a Play button). Nothing here asks for a camera: no plate reads one.
+// its first frame and a Play button). Nothing here asks for a camera: only a plate's own page does, on a press.
 import { defaults, type ParamDef, type Params, type Plate, type Stat, type Theme } from '../core/plate';
 import type { Stage } from '../core/stage';
 import { ideHref, toolHref } from '../ide/links';

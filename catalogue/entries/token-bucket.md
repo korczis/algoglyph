@@ -11,6 +11,7 @@ tags:
   - token bucket
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(1) per request
+interaction: 'The Refill rate slider sets how many requests pass in the long run and the Bucket size slider how large a burst passes at once. Raise the Offered load slider above the refill rate and more requests are refused.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

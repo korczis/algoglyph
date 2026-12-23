@@ -11,6 +11,7 @@ tags:
   - ideal point
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 complexity: 'O(m k) for m options and k criteria'
+interaction: 'The Criterion to weigh menu picks one column and the Weight of the chosen criterion slider its weight; the other three share the rest equally, so a change can reorder the ranking. The Options slider sets how many rows are scored.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

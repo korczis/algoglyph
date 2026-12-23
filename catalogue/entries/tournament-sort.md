@@ -17,6 +17,7 @@ tags:
   - priority queue
   - tree selection
 complexity: n log n in every case; extra space n
+interaction: 'On the Input menu, Already sorted and Reversed empty the tree from one side, so a replay soon finds no opponent left and needs fewer comparisons than Random permutation does. The Keys slider widens the tree in the row under the bars, whose first bar is the overall winner.'
 related:
   - heapsort
   - replacement-selection

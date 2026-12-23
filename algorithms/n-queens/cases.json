@@ -1,0 +1,156 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "n-queens",
+  "note": "Reference cases written apart from algorithm.rhai: each count of solutions is the published one (OEIS A000170), and the first solution and the counts of placements, tries and backtracks come from a recursive reference search in src/contract/n-queens.mjs, never from running the script; the tries and backtracks also meet the identities tries = n(1 + placements - solutions) and backtracks = placements - solutions. The 9 x 9 board (352 solutions) is not a case: its Lean case theorem takes the kernel tens of seconds; the tests run it against the published count. The contract gate checks the cases against the oracle; the tests, the Lean case theorems and the MCP proof use them.",
+  "cases": [
+    {
+      "id": "board-one",
+      "why": "one square, one queen: the trivial solution",
+      "input": {
+        "n": 1
+      },
+      "expect": {
+        "solutions": 1,
+        "first": [
+          0
+        ],
+        "placements": 1,
+        "tries": 1,
+        "backtracks": 0
+      }
+    },
+    {
+      "id": "board-two",
+      "why": "no two squares of a 2 x 2 board are safe from each other: no solution",
+      "input": {
+        "n": 2
+      },
+      "expect": {
+        "solutions": 0,
+        "first": [],
+        "placements": 2,
+        "tries": 6,
+        "backtracks": 2
+      }
+    },
+    {
+      "id": "board-three",
+      "why": "the 3 x 3 board has no solution either",
+      "input": {
+        "n": 3
+      },
+      "expect": {
+        "solutions": 0,
+        "first": [],
+        "placements": 5,
+        "tries": 18,
+        "backtracks": 5
+      }
+    },
+    {
+      "id": "board-four",
+      "why": "the smallest board with a solution: two, mirror images of each other",
+      "input": {
+        "n": 4
+      },
+      "expect": {
+        "solutions": 2,
+        "first": [
+          1,
+          3,
+          0,
+          2
+        ],
+        "placements": 16,
+        "tries": 60,
+        "backtracks": 14
+      }
+    },
+    {
+      "id": "board-five",
+      "why": "ten solutions; the first is a knight's-move staircase",
+      "input": {
+        "n": 5
+      },
+      "expect": {
+        "solutions": 10,
+        "first": [
+          0,
+          2,
+          4,
+          1,
+          3
+        ],
+        "placements": 53,
+        "tries": 220,
+        "backtracks": 43
+      }
+    },
+    {
+      "id": "board-six",
+      "why": "only four solutions, fewer than on the 5 x 5 board",
+      "input": {
+        "n": 6
+      },
+      "expect": {
+        "solutions": 4,
+        "first": [
+          1,
+          3,
+          5,
+          0,
+          2,
+          4
+        ],
+        "placements": 152,
+        "tries": 894,
+        "backtracks": 148
+      }
+    },
+    {
+      "id": "board-seven",
+      "why": "forty solutions",
+      "input": {
+        "n": 7
+      },
+      "expect": {
+        "solutions": 40,
+        "first": [
+          0,
+          2,
+          4,
+          6,
+          1,
+          3,
+          5
+        ],
+        "placements": 551,
+        "tries": 3584,
+        "backtracks": 511
+      }
+    },
+    {
+      "id": "board-eight",
+      "why": "the eight queens puzzle: 92 solutions, the first one a row-by-row search meets",
+      "input": {
+        "n": 8
+      },
+      "expect": {
+        "solutions": 92,
+        "first": [
+          0,
+          4,
+          7,
+          5,
+          2,
+          6,
+          1,
+          3
+        ],
+        "placements": 2056,
+        "tries": 15720,
+        "backtracks": 1964
+      }
+    }
+  ]
+}

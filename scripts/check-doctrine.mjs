@@ -33,16 +33,35 @@ function walk(dir, out = []) {
   return out;
 }
 
-/** Distinct utility signatures among the elements `spec` selects: the variants of one pattern. */
-export function variants(text, spec) {
-  const sigs = new Set();
-  const re = new RegExp(`<(?:${spec.element})\\b[^>]*\\bclass="([^"]*)"`, 'g');
-  for (const m of text.matchAll(re)) {
-    const cls = m[1].split(/\s+/).filter(Boolean);
-    if (!(spec.must_have ?? []).every((c) => cls.includes(c))) continue;
-    sigs.add(cls.filter((c) => !c.startsWith('dark:') && spec.class_prefixes.some((p) => c.startsWith(p))).sort().join(' '));
+/** Every tag of `text` with its static class list and the literals its :class may add. */
+function* classed(text) {
+  for (const [, tag, attrs] of text.matchAll(/<([a-z][a-z0-9]*)\b((?:[^>"]|"[^"]*")*)>/g)) {
+    const own = /(?:^|\s)class="([^"]*)"/.exec(attrs)?.[1] ?? '';
+    const bound = /(?:^|\s):class="([^"]*)"/.exec(attrs)?.[1] ?? '';
+    yield { tag, own: own.split(/\s+/).filter(Boolean), bound: [...bound.matchAll(/'([^']*)'/g)].map((m) => m[1].split(/\s+/).filter(Boolean)) };
   }
-  return sigs.size;
+}
+
+/**
+ * Distinct looks among the elements `spec` selects: the variants of one pattern. An element is
+ * selected by its tag (`element`), by a component class (`component`, on any tag) or by looking
+ * like one (`lookalike`: a tag and the classes that give it away). Its look is its component
+ * classes plus any look utility beside them, so a component with an override is a variant too.
+ */
+export function variants(text, spec) {
+  const tags = (spec.element ?? '').split('|').filter(Boolean);
+  const isLook = (c) => !c.includes('dark:') && spec.class_prefixes.some((p) => c.startsWith(p));
+  const isOne = (c) => c.startsWith(spec.component) && !(spec.not_component ?? []).includes(c);
+  const sigs = new Set();
+  for (const { tag, own, bound } of classed(text)) {
+    const states = bound.some((b) => b.some((c) => isLook(c) || isOne(c))) ? bound.map((b) => [...own, ...b]) : [own];
+    for (const cls of states) {
+      const alike = (spec.lookalike ?? []).some((l) => l.element.split('|').includes(tag) && l.has.every((c) => cls.includes(c)));
+      if (!tags.includes(tag) && !alike && !cls.some(isOne)) continue;
+      sigs.add([...new Set(cls.filter((c) => isLook(c) || isOne(c)))].sort().join(' '));
+    }
+  }
+  return sigs;
 }
 
 /** Judge `files` (path -> text) and return { findings, exempted }. */
@@ -73,9 +92,10 @@ export function judge(files, cfg = config) {
       why: `the exemption (fix ${x.fix}) matches nothing; remove it` });
   }
   for (const r of cfg.ratchets ?? []) {
-    const n = variants(files[r.file] ?? '', r);
-    if (n > r.max) {
-      findings.push({ check: `ratchet:${r.id}`, path: r.file, line: 0, text: `${n} variants, ceiling ${r.max}`, why: r.why });
+    const looks = variants(files[r.file] ?? '', r);
+    if (looks.size > r.max) {
+      findings.push({ check: `ratchet:${r.id}`, path: r.file, line: 0, text: `${looks.size} variants, ceiling ${r.max}`,
+        why: `${r.why}\n    ${[...looks].map((l) => l || '(no component class)').join('\n    ')}` });
     }
   }
   for (const r of cfg.requires ?? []) {
@@ -114,6 +134,22 @@ function negativeControl() {
     const got = judge({ ...clean, ...plant }, bare).findings.map((f) => f.check);
     if (!got.includes(id)) { console.error(`negative control: ${id} was not refused (${got.join(',') || 'nothing'})`); bad++; }
     else console.log(`negative control: ${id} refused`);
+  }
+  // the ceilings are tight: the repository's own page passes, and one more variant is refused
+  const page = readFileSync(join(HERE, 'index.html'), 'utf8');
+  const extra = {
+    'button-variants': ['<button class="px-7 py-3 bg-primary-700 rounded-lg">x</button>', '<button class="btn-primary px-7">x</button>',
+      '<button>x</button>', '<a href="#/" class="inline-flex px-7 py-3 font-medium rounded-lg">x</a>'],
+    'card-variants': ['<div class="p-7 bg-white rounded-lg shadow">x</div>', '<section class="card p-7">x</section>',
+      '<div class="card" :class="on ? \'p-7\' : \'\'">x</div>', '<li class="p-7 border border-gray-200 rounded-lg">x</li>'],
+  };
+  for (const r of config.ratchets) {
+    const only = { ...bare, checks: [], requires: [], ratchets: [r] };
+    if (judge({ [r.file]: page }, only).findings.length) { console.error(`negative control: ${r.file} is over the ${r.id} ceiling`); bad++; }
+    for (const html of extra[r.id] ?? []) {
+      if (!judge({ [r.file]: page + html }, only).findings.length) { console.error(`negative control: ${r.id} accepted ${html}`); bad++; }
+      else console.log(`negative control: ${r.id} refused ${html}`);
+    }
   }
   const stale = judge(clean, { ...config, exemptions: [{ check: 'no-autoplay', path: 'gone.ts', because: 'x', fix: 'y' }] });
   if (!stale.findings.some((f) => f.text === 'stale exemption')) { console.error('negative control: a stale exemption was accepted'); bad++; }

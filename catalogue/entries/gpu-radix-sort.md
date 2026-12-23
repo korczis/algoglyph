@@ -23,6 +23,7 @@ tags:
   - gpu
   - radix
 complexity: d (n + k) in every case; extra space n + p k
+interaction: 'Each pass takes one digit in three rounds: a local split in the shared memory row, a scan, and a scatter over all the bars. Few distinct keys on the Input menu needs one pass; a larger Keys slider adds blocks, one lane for each 64 keys.'
 related:
   - gpu-bitonic-sort
   - lsd-radix-sort

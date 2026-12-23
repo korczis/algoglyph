@@ -15,6 +15,7 @@ tags:
   - minimum jerk
   - seeded
 complexity: O(samples) a move, samples = time × update rate
+interaction: 'The Target width slider and the Fitts'' slope slider set how long a move takes. The Bow of the path slider bends it, the Tremor slider shakes it, and moves longer than the Overshoot beyond slider run past the target and come back.'
 related:
   - pathfinding-terrain
 schema: algoglyph.entry/v2

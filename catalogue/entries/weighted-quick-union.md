@@ -13,6 +13,7 @@ tags:
   - union-find
   - balanced
 complexity: at most lg n links per find
+interaction: 'The Input menu decides how deep the trees grow: on Chain every site hangs from a single root, while Balanced joins trees of equal size and makes them tall. The Sites slider sets how many sites there are and the Unions per site slider how many connections are made; those two inputs always join every site.'
 relations:
   - { type: improves_on, target: quick-union, reason: "Linking the smaller tree under the larger bounds every tree's height by lg n." }
 schema: algoglyph.entry/v2

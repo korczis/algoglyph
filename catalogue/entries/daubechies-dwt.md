@@ -13,6 +13,7 @@ tags:
   - multi-scale
   - dwt
 complexity: 'O(N · L) for a filter of length L; each level halves the work'
+interaction: 'The Levels slider sets how many times the signal is split into detail and a coarser half, with the filter of the Wavelet menu. The Coefficients kept for compression slider sets how much is left for the last step, which rebuilds the signal from the largest ones.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: advanced

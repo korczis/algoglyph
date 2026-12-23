@@ -11,6 +11,7 @@ tags:
   - alignment
   - sinc
 complexity: 'O(N · L) for L lags, directly; O(N log N) by FFT'
+interaction: 'The SNR slider sets how noisy the two captures are, and the lower it is, the farther the estimates can land from the true delay. The Largest lag searched slider sets how far one is slid over the other: if the true delay lies beyond it, the peak found is a wrong one.'
 motivation: Acoustic measurement and synthesis use it every day.
 schema: algoglyph.entry/v2
 pedagogy:

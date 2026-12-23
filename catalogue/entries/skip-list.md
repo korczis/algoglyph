@@ -12,6 +12,7 @@ tags:
   - randomized
   - linked lists
 complexity: 'O(log n) expected comparisons per search, insert and delete; 1/(1 − p) links per node on average'
+interaction: 'The Chance to rise a level menu sets how many keys reach each higher list: at 1/4 the upper lists are sparser than at 1/2. The Keys to hold slider sets how many keys are inserted first; after that, keys are searched, inserted and removed at random.'
 related:
   - bst-search-insert
   - randomized-bst

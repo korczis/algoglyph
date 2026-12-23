@@ -18,6 +18,7 @@ tags:
   - adaptive
   - runs
 complexity: n best, n log n average and worst; extra space n
+interaction: 'The Input menu sets the runs that are found and shaded: Already sorted is a single run, Reversed is one run turned over, Random permutation gives many short ones. The two newest runs are merged through the buffer row while the lower one is not clearly longer.'
 related:
   - mergesort-natural
 schema: algoglyph.entry/v2

@@ -22,6 +22,7 @@ tags:
   - adaptive
   - runs
 complexity: n best, n log n average and worst; extra space n
+interaction: 'The Input menu sets the natural runs and the Keys slider how many of them there are: at small sizes short runs are extended until one covers the array, and nothing is merged. With more keys the midpoints of neighbouring runs decide which merge comes first.'
 related:
   - adaptiveshiverssort
   - mergesort-natural

@@ -10,6 +10,8 @@
 // Then every certified tool (scripts/lib/mcp-certificates.mjs, ADR 0026) answers CERT_SEEDS seeded
 // requests through both transports: each answer must pass its certificate, and the two must be
 // byte-equal.
+// Then every lab tool (algoglyph_lab_*, ADR 0038) answers a valid, a changed and an invalid request
+// the same way, judged by an oracle written apart from the kernels (scripts/lib/lab-oracle.mjs).
 // The two transports must also answer byte-equal. A plain HTTP POST to the static server, outside
 // the browser, must NOT be answered: GitHub Pages has no MCP backend, only the worker does.
 // Exit 1 on any finding.
@@ -22,6 +24,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { chromium } from 'playwright-core';
+import { LAB_CASES } from './lib/lab-oracle.mjs';
 import { CERTIFIED } from './lib/mcp-certificates.mjs';
 
 const args = process.argv.slice(2);
@@ -41,6 +44,7 @@ const cases = {
 };
 const CERT_SEEDS = 30;
 const certReqs = Object.fromEntries(Object.entries(CERTIFIED).map(([t, c]) => [t, Array.from({ length: CERT_SEEDS }, (_, i) => c.gen(i + 1))]));
+const labReqs = Object.fromEntries(Object.entries(LAB_CASES).map(([t, c]) => [t, [c.valid, c.changed, c.invalid]]));
 const findings = [];
 const fail = (m) => findings.push(m);
 
@@ -90,6 +94,11 @@ for (const [t, reqs] of Object.entries(certReqs)) {
   nativeCert[t] = [];
   for (const a of reqs) nativeCert[t].push(await client.callTool({ name: t, arguments: a }));
 }
+const nativeLab = {};
+for (const [t, reqs] of Object.entries(labReqs)) {
+  nativeLab[t] = [];
+  for (const a of reqs) nativeLab[t].push(await client.callTool({ name: t, arguments: a }));
+}
 await client.close();
 
 // 2. browser: the page's service worker answers POST <base>/mcp
@@ -121,6 +130,14 @@ for (const [t, reqs] of Object.entries(certReqs)) {
   for (const a of reqs) {
     const r = await rpc(request(id++, 'tools/call', { name: t, arguments: a }));
     swCert[t].push(JSON.parse(r.text).result);
+  }
+}
+const swLab = {};
+for (const [t, reqs] of Object.entries(labReqs)) {
+  swLab[t] = [];
+  for (const a of reqs) {
+    const r = await rpc({ jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: t, arguments: a } });
+    swLab[t].push(JSON.parse(r.text).result);
   }
 }
 await browser.close();
@@ -163,6 +180,24 @@ for (const [t, reqs] of Object.entries(certReqs)) {
     else certified[t]++;
   });
 }
+// a lab tool with no case here, or a case with no tool, proves nothing
+const served = tools.map((t) => t.name).filter((t) => t.startsWith('algoglyph_lab_')).sort();
+if (!isDeepStrictEqual(served, Object.keys(LAB_CASES).sort())) fail(`the lab tools served are ${served.join(', ')}`);
+const labs = {};
+for (const [t, c] of Object.entries(LAB_CASES)) {
+  for (const [who, answers] of [['native', nativeLab[t]], ['worker', swLab[t]]]) {
+    const [valid, changed, invalid] = answers;
+    for (const [name, r] of [['valid', valid], ['changed', changed]]) {
+      if (!r || r.isError) { fail(`${who} ${t} ${name}: refused ${r?.content?.[0]?.text ?? ''}`); continue; }
+      for (const e of c.judge(c[name], JSON.parse(r.content[0].text))) fail(`${who} ${t} ${name}: ${e}`);
+    }
+    if (valid?.content?.[0]?.text === changed?.content?.[0]?.text) fail(`${who} ${t}: a changed input did not change the answer`);
+    const e = invalid?.isError ? JSON.parse(invalid.content[0].text).error : null;
+    if (e?.code !== c.refusal[0] || e?.reason !== c.refusal[1]) fail(`${who} ${t} invalid: not refused with ${c.refusal.join(' ')}: ${JSON.stringify(e)}`);
+  }
+  labs[t] = nativeLab[t].filter((r, i) => r?.content?.[0]?.text === swLab[t][i]?.content?.[0]?.text).length;
+  if (labs[t] !== 3) fail(`${t}: worker and native differ`);
+}
 if (plain.status >= 200 && plain.status < 300) fail(`a plain HTTP POST outside the browser was answered (${plain.status})`);
 if (errors.length) fail(`browser errors: ${errors.join(' | ')}`);
 
@@ -171,7 +206,7 @@ const summary = {
   cost: { valid: costs.valid, changed: costs.changed },
   oracle: { valid: bfs(cases.valid), changed: bfs(cases.changed) },
   refusal: { native: native.invalid.isError, worker: sw.invalid.result?.isError },
-  certified, plain_post_outside_browser: plain.status, findings,
+  certified, labs, plain_post_outside_browser: plain.status, findings,
 };
 if (out) {
   mkdirSync(out, { recursive: true });

@@ -12,6 +12,7 @@ tags:
   - lsh
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(N s k) hash evaluations for N documents of s shingles and k = b·r functions"
+interaction: 'The Bands b slider and the Rows per band r slider set the width of the signatures and how alike two stories must be to become candidates: more bands let more pairs through, more rows fewer. A longer Shingle length (words) makes each edit count for more, and the Stories slider sets how many stories are copied.'
 related:
   - simhash
   - source-family

@@ -18,6 +18,7 @@ tags:
   - in-place
   - sorted sample
 complexity: n log n in every case; extra space log n
+interaction: 'The Input menu decides how far the sorted stretch on the left carries: its median splits the shaded keys beside it. On Already sorted no bar moves, yet the count of comparisons ends above that of Random permutation, because every split falls to one side.'
 related:
   - quicksort
 schema: algoglyph.entry/v2

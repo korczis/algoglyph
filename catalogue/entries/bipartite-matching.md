@@ -12,6 +12,7 @@ tags:
   - bipartite
   - augmenting paths
 complexity: "O(V E)"
+interaction: 'The Vertices slider sets how many vertices the two sides hold between them. Each search looks for an alternating path from an unmatched left vertex to a free partner, and flipping that path adds one matched edge.'
 related:
   - ford-fulkerson
 schema: algoglyph.entry/v2

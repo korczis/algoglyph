@@ -12,6 +12,7 @@ tags:
   - delaunay
   - duality
 complexity: "O(n²) flips in the worst case; O(n log n) expected with a randomised insertion order, which this plate does not use"
+interaction: 'The Input menu picks how the points lie and the Points slider how many there are. The triangles come first, built from left to right with edges flipped where needed, and the cells are drawn from them.'
 related:
   - voronoi-relax
   - euclidean-mst

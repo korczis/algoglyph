@@ -17,6 +17,7 @@ tags:
   - randomized
   - recursion
 complexity: n² best, unknown average, unbounded worst; extra space n²
+interaction: 'The Keys n slider sets the number of prefixes to be sorted in turn, with the keys beyond the current one dimmed. The columns below count the shuffles spent on each length, and every failure of a longer prefix sends the shorter ones back to be sorted again.'
 related:
   - bogosort
 schema: algoglyph.entry/v2

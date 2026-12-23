@@ -14,6 +14,7 @@ tags:
   - skips
   - right to left
 complexity: "O(n m) worst case as written here; about n / m comparisons on large alphabets"
+interaction: 'The Input menu picks the text and the Pattern length menu the pattern under it. On English words a longer pattern can jump further at a mismatch, while on Repetitive input most mismatches move it a single place; the Text length slider sets how far it has to go.'
 related:
   - knuth-morris-pratt
 schema: algoglyph.entry/v2

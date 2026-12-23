@@ -17,6 +17,7 @@ tags:
   - insertion
   - online
 complexity: n log n best, n log n average, n² worst; extra space n
+interaction: 'Choose Already sorted or Reversed on the Input menu and the search tree degenerates into a chain, so every insertion passes all the earlier nodes and the comparisons grow with the square of the Keys slider. Random permutation keeps the tree shallow.'
 related:
   - bst-search-insert
   - cartesian-tree-sort

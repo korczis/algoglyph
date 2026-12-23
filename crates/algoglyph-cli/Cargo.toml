@@ -4,7 +4,8 @@ version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
-rust-version = "1.85"
+# serde-saphyr needs 1.89.
+rust-version = "1.89"
 description = "algoglyph's tooling as one CLI whose checks are Rhai scripts discovered by convention (ADR 0005 §6)."
 
 [[bin]]
@@ -21,5 +22,5 @@ regex = "1.11"
 rhai = "=1.27.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-serde_yaml = "0.9"
+serde-saphyr = { version = "3.1", default-features = false, features = ["deserialize", "serialize"] }
 tiny_http = "0.12"

@@ -4,12 +4,12 @@
 // Pathfinding Laboratory computes what the native kernel computes (its committed fixture), checked
 // by a third algorithm. Run with LIVEBOOK_WRITE=1 to rewrite the shipped documents' locks.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BOOKS, book } from '../src/livebook/books';
 import { cells, FormatError, parse, serialize, type Doc } from '../src/livebook/format';
 import { closure, downstream, fingerprints, graph, identifiers } from '../src/livebook/graph';
 import { reportMarkdown, runRunbook } from '../src/livebook/runbook';
-import { assertionsOf, lockOf, Session, setAt, type Manifest } from '../src/livebook/session';
+import { assertionsOf, lockOf, otherLab, Session, setAt, type Manifest } from '../src/livebook/session';
 import { memoryCache } from '../src/livebook/store';
 import { LAB_DIGEST, manifest, testClient, type SpyClient } from './support/lab';
 
@@ -277,6 +277,19 @@ describe('a session on the Pathfinding Laboratory', () => {
     s.close();
   });
 
+  it('runs a document written against another lab, and names both builds until the lock is updated', async () => {
+    const d = structuredClone(LAB.doc);
+    expect(otherLab(d.lock, LAB_DIGEST)).toBeNull();
+    d.lock.lab = 'sha256:another';
+    const s = session(d);
+    expect(otherLab(s.doc.lock, s.labDigest)).toEqual({ locked: 'sha256:another', build: LAB_DIGEST });
+    await s.evaluate(['search']);
+    expect(s.states.get('search')!.status).toBe('evaluated');
+    s.updateLock();
+    expect(otherLab(s.doc.lock, s.labDigest)).toBeNull();
+    s.close();
+  });
+
   it('runs nothing of an imported document until its reader trusts it', async () => {
     const log: Parameters<SpyClient['ask']>[0][] = [];
     const s = new Session(LAB.doc, { lab: () => testClient(log), manifest: structuredClone(M), labDigest: LAB_DIGEST, trusted: false });
@@ -443,6 +456,65 @@ describe('review findings', () => {
     s.close();
   });
 
+  /** A client whose lab starts when the test says so, and what it was asked. */
+  const starting = () => {
+    const c = testClient();
+    let settle!: (env: Awaited<ReturnType<typeof c.ready>>) => void;
+    c.ready = () => new Promise((r) => { settle = r; });
+    return { client: c, up: () => settle({ ok: true, result: null }), down: (reason: string, code = 'unavailable') => settle({ ok: false, error: { code, reason, field: null, message: reason } }) };
+  };
+  const ONE = parse('<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"t","kind":"livebook"} -->\n\n# T\n\n## S\n\n'
+    + '<!-- algoglyph:{"cell":"a","kind":"rhai"} -->\n\n```rhai\n40 + 2\n```\n');
+
+  it('asks nothing of a lab that is still starting, and counts no start in a cell\'s time', async () => {
+    const lab = starting();
+    const s = session(ONE, { lab: () => lab.client });
+    // the clock is the test's own: it moves only while the lab starts
+    let clock = 0;
+    const read = vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    const run = s.evaluate(['a']);
+    await new Promise((r) => setTimeout(r));
+    clock = 5000;
+    expect(s.states.get('a')!.status).toBe('running');
+    expect(lab.client.log).toEqual([]);
+    lab.up();
+    await run;
+    const st = s.states.get('a')!;
+    expect(st).toMatchObject({ status: 'evaluated', result: { value: 42 } });
+    expect(st.result!.ran.ms).toBe(0);
+    read.mockRestore();
+    s.close();
+  });
+
+  it('fails a cell with the reason its lab did not start, and evaluates it once a lab does', async () => {
+    const lab = starting();
+    const s = session(ONE, { lab: () => lab.client });
+    const first = s.evaluate(['a']);
+    await new Promise((r) => setTimeout(r));
+    lab.down('lab_failed');
+    await first;
+    expect(s.states.get('a')).toMatchObject({ status: 'failed', error: { reason: 'lab_failed' } });
+    expect(lab.client.log).toEqual([]);
+    const again = s.evaluate(['a']);
+    await new Promise((r) => setTimeout(r));
+    lab.up();
+    await again;
+    expect(s.states.get('a')!.status).toBe('evaluated');
+    s.close();
+  });
+
+  it('cancels a cell that waits for its lab to start', async () => {
+    const lab = starting();
+    const s = session(ONE, { lab: () => lab.client });
+    const run = s.evaluate(['a']);
+    await new Promise((r) => setTimeout(r));
+    s.cancel();
+    lab.down('cancelled', 'cancelled');
+    await run;
+    expect(s.states.get('a')!.status).toBe('cancelled');
+    s.close();
+  });
+
   it('cancels a cell that is really running, and ends a notebook cell\'s own session with it', async () => {
     const closed: number[] = [];
     let n = 0;
@@ -452,6 +524,7 @@ describe('review findings', () => {
       const waiting: ((e: never) => void)[] = [];
       return {
         asked: 0,
+        ready: async () => ({ ok: true, result: null }),
         ask: () => new Promise((r) => waiting.push(r as (e: never) => void)),
         cancel: () => { closed.push(me); for (const w of waiting.splice(0)) w({ ok: false, error: { code: 'cancelled', reason: 'cancelled', field: null, message: 'cancelled' } } as never); },
         close: () => { closed.push(me); },

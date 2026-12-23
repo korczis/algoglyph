@@ -11,6 +11,7 @@ tags:
   - stack
   - expressions
 complexity: "O(n) for n tokens, one push or two pops and a push per token"
+interaction: 'The Operands slider sets how many numbers the expression holds. A number is pushed on the value stack, and an operator takes two values off and pushes their result, until one value is left.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

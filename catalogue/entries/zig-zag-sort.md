@@ -20,6 +20,7 @@ tags:
   - in-place
   - shellsort
 complexity: n log n (Goodrich); the plate's simplification n log² n comparators in depth on the order of n; extra space 1
+interaction: 'Every input goes through the same sweeps, left to right and back again, and most comparators find nothing to exchange. The Input menu changes only those exchanges; the Keys slider lengthens the schedule steeply.'
 related:
   - aks-sorting-network
   - batcher-merge-exchange

@@ -11,6 +11,7 @@ tags:
   - closest pair
   - divide and conquer
 complexity: "O(n log n)"
+interaction: 'The Input menu picks how the points lie and the Points slider how many there are. The Brute-force leaf size slider sets when a slab is no longer split and every pair in it is compared; the strip round each cut is checked after both halves.'
 related:
   - voronoi-diagram
   - kd-tree

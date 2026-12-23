@@ -16,6 +16,7 @@ tags:
   - iterative
   - auxiliary memory
 complexity: at most n lg n compares, n extra space
+interaction: 'The Keys slider sets how many passes the merges take, with shaded pairs that double in length from pass to pass across the array. The Input menu changes the comparisons but not the writes.'
 related:
   - mergesort-top-down
 schema: algoglyph.entry/v2

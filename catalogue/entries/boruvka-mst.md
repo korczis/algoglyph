@@ -14,6 +14,7 @@ tags:
   - parallel
   - components
 complexity: "O(E log V)"
+interaction: 'The Input menu picks the graph and the Vertices slider its size: in every round all fragments take their cheapest edge at once and merge into one colour. On a grid or a small world the Largest edge weight slider sets the range of the weights, and at 1 every edge weighs the same.'
 related:
   - kruskal-mst
   - prim-mst

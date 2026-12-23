@@ -20,6 +20,7 @@ tags:
   - samplesort
   - branchless
 complexity: n log n in every case (with high probability); extra space log n
+interaction: 'Raise the Keys slider above 32 to leave plain insertion sort: a sample gives the splitters in the row under the bars, and the keys are swapped into shaded buckets in place. Few distinct keys on the Input menu finishes sooner, since buckets of equal keys are done.'
 related:
   - blockquicksort
   - learnedsort

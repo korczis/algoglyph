@@ -17,6 +17,7 @@ tags:
   - buckets
   - interpolation
 complexity: n on uniformly spread keys, n² worst; extra space n
+interaction: 'On the Input menu every permutation costs the same number of comparisons, because a key is sent to its bucket by its value alone. Few distinct keys and Organ pipe put several keys in one bucket and cost more.'
 related:
   - american-flag-sort
   - bucket-sort

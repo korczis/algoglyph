@@ -19,10 +19,11 @@ import { parse as parseYaml } from 'yaml';
 import { claimErrors } from './claims.mjs';
 import { dataErrors } from './data.mjs';
 import { loadFigures } from './figures.mjs';
+import { INPUTS_FILE, inputErrors, readInputs } from './inputs.mjs';
 import { INVENTORY_DIR, loadInventories } from './source-inventory.mjs';
 import { check, loadSchema } from './schema.mjs';
 import { entryTools } from './algorithm-tools.mjs';
-import { folderEntries, folderPlates, withoutRegion } from './folders.mjs';
+import { folderEntries, folderIds, folderPlates, withoutRegion } from './folders.mjs';
 import { loadShape, wingSizeErrors } from './shape.mjs';
 
 /** Lean 4 source without its comments (line `--`, nested block `/- -/`, doc comments included). */
@@ -181,7 +182,7 @@ export function readSidecars(root, errors = []) {
       }
       records.push({ id: r.id, kernel: r.kernel, engine: r.engine, existing: r.existing === true,
         inPlace: typeof r.in_place === 'boolean' ? r.in_place : undefined,
-        maxN: r.max_n, maxNOf: r.max_n_of, options: r.options,
+        maxN: r.max_n, maxNOf: r.max_n_of, options: r.options, auxScale: r.aux_scale,
         meta: kernels.get(r.kernel), manifest, sidecar: file, adapter });
     }
   }
@@ -189,15 +190,18 @@ export function readSidecars(root, errors = []) {
 }
 
 /** The keys of one sidecar option, all of them; any other key is refused. */
-export const OPTION_KEYS = ['name', 'label', 'min', 'max', 'step', 'default', 'unit'];
+export const OPTION_KEYS = ['name', 'label', 'min', 'max', 'step', 'default', 'own', 'unit'];
 /** An option's values are the u32 words the kernel reads (abi.rs ag_sort_options). */
 const U32_MAX = 2 ** 32 - 1;
 
 /**
  * A record's `options`, validated: the constants of its kernel a plate may tune, each a slider
- * `{ name, label, min, max, step, default, unit? }`. Every name is one the kernel's manifest
+ * `{ name, label, min, max, step, default, own?, unit? }`. Every name is one the kernel's manifest
  * says it reads (derived from its source by build.rs), every number a whole u32, the default on
- * the slider's grid. Returns the options to ship (none when any is wrong) and pushes the errors.
+ * the slider's grid. `own` is the kernel's own value where the plate opens at another, so that the
+ * method shows at a size a plate can play: also on the grid, never the default, and named by the
+ * label, so the plate always says its constant is not the full-size one. Returns the options to
+ * ship (none when any is wrong) and pushes the errors.
  */
 export function sidecarOptions(raw, reads, what, errors) {
   if (raw === undefined) return [];
@@ -236,9 +240,17 @@ export function sidecarOptions(raw, reads, what, errors) {
       errors.push(`${at}: default ${o.default} lies outside ${o.min}..${o.max}`);
     } else if ((o.default - o.min) % o.step) {
       errors.push(`${at}: default ${o.default} is off the slider's grid (${o.min} + a multiple of ${o.step})`);
+    } else if (o.own !== undefined) {
+      if (!Number.isInteger(o.own) || o.own < o.min || o.own > o.max || (o.own - o.min) % o.step) {
+        errors.push(`${at}: own ${o.own} is not a value of the slider ${o.min}..${o.max} by ${o.step}`);
+      } else if (o.own === o.default) {
+        errors.push(`${at}: own ${o.own} is the default; name it only when the plate opens at another value`);
+      } else if (!new RegExp(`(^|\\D)${o.own}(\\D|$)`).test(String(o.label))) {
+        errors.push(`${at}: opens at ${o.default}, but its label does not say the kernel's own value ${o.own}`);
+      }
     }
     out.push({ name: o.name, label: o.label, min: o.min, max: o.max, step: o.step, default: o.default,
-      ...(o.unit !== undefined ? { unit: o.unit } : {}) });
+      ...(o.own !== undefined ? { own: o.own } : {}), ...(o.unit !== undefined ? { unit: o.unit } : {}) });
   }
   return errors.length > before ? [] : out;
 }
@@ -267,6 +279,14 @@ export function discoverCode(root, errors = []) {
     && !adapters.has(f))) {
     for (const f of list(join(root, 'src/kernels', engine), (_, f) => f.endsWith('.ts')
       && !f.startsWith('_'))) kernels.push({ engine, id: basename(f, '.ts') });
+  }
+  for (const id of folderIds(root)) {
+    const file = `algorithms/${id}/plate/array.ts`;
+    if (!existsSync(join(root, file))) continue;
+    if (kernels.some((k) => k.id === id) || plates.includes(id)) {
+      errors.push(`${file}: another implementation already plays ${id}`);
+    }
+    kernels.push({ engine: 'array', id });
   }
   const engines = list(join(root, 'src/engines'), (p) => statSync(p).isDirectory()
     && existsSync(join(p, 'index.ts')));
@@ -655,6 +675,10 @@ export function loadCatalogue(root, { code = true } = {}) {
         errors.push(`${what}: options on a record whose kernel does not play its entry `
           + `(${r.existing ? "existing: its entry's own code plays" : `engine ${r.engine} has no adapter`})`);
       }
+      // aux_scale: own, when the auxiliary row holds no keys (bits, positions), so it has its own scale
+      if (r.auxScale !== undefined && (r.auxScale !== 'own' || !plays)) {
+        errors.push(`${what}: aux_scale is only ever own, on a record whose kernel plays its entry`);
+      }
       r.opts = plays ? sidecarOptions(r.options, r.meta.options ?? [], what, errors) : [];
       if (r.inPlace !== undefined && r.inPlace !== r.meta.in_place) {
         errors.push(`${what}: in_place ${r.inPlace}, but the kernel declares in_place ${r.meta.in_place}`);
@@ -695,6 +719,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       } else if (!prev) {
         backed.set(e.id, { sidecar: r.sidecar, adapter: r.adapter, kernel: r.kernel,
           ...(Number.isInteger(r.maxN) ? { maxN: r.maxN } : {}),
+          ...(r.auxScale === 'own' ? { auxOwnScale: true } : {}),
           ...(r.opts.length ? { options: r.opts } : {}) });
       }
     }
@@ -813,8 +838,15 @@ export function loadCatalogue(root, { code = true } = {}) {
   const figures = loadFigures(root, { entries, sources, errors, reserved: RESERVED_ROUTES });
   const facets = loadFacets(dir, entries, [...RESERVED_ROUTES, ...figures.collections.map((c) => c.id)], code, errors,
     [...capabilities.values()]);
+  // what each plate takes from its reader, derived by running it (catalogue/inputs.json, #69). Its
+  // refusals are a list of their own: the run that derives the file loads this catalogue first, so a
+  // plate without a record yet stops `npm run catalogue`, never the build that would derive it
+  const records = readInputs(root);
+  const inputs = code ? inputErrors(entries, records) : [];
+  for (const e of entries) e.inputs = (Object.hasOwn(records, e.id) && records[e.id]) || null;
   return {
     errors,
+    inputErrors: inputs,
     model: {
       labMin: LAB_MIN,
       shape: shapeRead.shape,
@@ -846,7 +878,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       collections: figures.collections,
       chapters: figures.chapters,
     },
-    files: [join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'), join(root, 'config/catalogue.yaml'),
+    files: [...(existsSync(join(root, INPUTS_FILE)) ? [join(root, INPUTS_FILE)] : []), join(dir, 'taxonomy.yaml'), join(dir, 'labs.yaml'), join(dir, 'sources.yaml'), join(root, 'config/catalogue.yaml'),
       ...(existsSync(join(root, INVENTORY_DIR)) ? readdirSync(join(root, INVENTORY_DIR)).filter((f) => f.endsWith('.yaml')).map((f) => join(root, INVENTORY_DIR, f)) : []),
       ...(existsSync(join(dir, 'facets.yaml')) ? [join(dir, 'facets.yaml')] : []),
       ...files.map((f) => join(root, f.rel)), ...sidecarFiles.map((f) => join(root, f)),

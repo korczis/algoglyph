@@ -12,6 +12,7 @@ tags:
   - polynomials
 motivation: A staple of the reverse-engineering literature.
 complexity: "O(1) per keystream bit; period 2^w − 1 for a primitive feedback polynomial"
+interaction: 'The Register bits slider sets the length of the register, and one bit more about doubles the steps before its starting state returns. The Message characters slider sets how many bits the keystream has to cover.'
 related:
   - linear-congruential
 schema: algoglyph.entry/v2

@@ -16,6 +16,7 @@ tags:
   - influence
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(E) per round; the error shrinks by a factor d per round"
+interaction: 'The Damping d slider sets how often the surfer follows a link instead of jumping to any page; the higher it is, the more rounds the ranks take to settle. Size and colour show the rank, on the graph the Input menu and the Vertices slider set.'
 related:
   - personalised-pagerank
 schema: algoglyph.entry/v2

@@ -11,6 +11,7 @@ tags:
   - compression
   - runs
 complexity: "O(n) for n symbols"
+interaction: 'The Mean run slider sets how long the runs of Scanline runs are and leaves the other inputs alone. The Count width menu caps the run one pair can hold, so at 2 bits a long run is cut every three symbols; on English prose the output is longer than the input.'
 related:
   - huffman-coding
 schema: algoglyph.entry/v2

@@ -47,12 +47,12 @@ fn tools(reg: &Registry) -> Value {
 
 fn call(reg: &Registry, params: &Value) -> Result<Value, RpcError> {
     let name = params.get("name").and_then(Value::as_str).unwrap_or_default();
-    let Some(d) = reg.descriptors().into_iter().find(|d| tool_name(&d.id) == name) else {
+    let Some(id) = reg.ids().find(|id| tool_name(id) == name) else {
         let e = InvokeError::unknown(name);
         return Err((-32602, e.message.clone(), json!(e)));
     };
     let args = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
-    Ok(match reg.invoke(&d.id, &args.to_string()) {
+    Ok(match reg.invoke(id, &args.to_string()) {
         Ok(result) => json!({
             "content": [{ "type": "text", "text": result.to_string() }],
             "structuredContent": result,

@@ -25,6 +25,7 @@ tags:
   - parallel
   - expander graphs
 complexity: n log n comparators in log n depth (AKS); the plate's simplification n log² n comparators in log² n depth; extra space 1
+interaction: 'The Keys slider sets the length of the network, the matchings between the halves and the cleanup after them. The Input menu leaves the comparisons and rounds as they are and changes only the exchanges, from none on Already sorted up.'
 related:
   - batcher-merge-exchange
   - bitonic-sort

@@ -13,6 +13,7 @@ tags:
   - max flow
   - bfs
 complexity: "O(V E²)"
+interaction: 'The Input menu takes a made network or your own edges, and the Vertices slider sets the size of the made one. The Largest capacity slider sets how much an edge can carry: edges thicken as each shortest path adds its flow, and at 1 every path carries one unit.'
 related:
   - ford-fulkerson
   - preflow-push

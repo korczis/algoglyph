@@ -20,6 +20,7 @@ tags:
   - adaptive
   - runs
 complexity: n best, n log n average and worst; extra space n
+interaction: 'Random permutation on the Input menu gives many short runs, and the plate can merge the second and third newest while the newest waits, so the shaded merge is not always at the right-hand edge of the runs. Already sorted is one run and needs no merge.'
 related:
   - mergesort-natural
   - shiverssort

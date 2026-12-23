@@ -13,6 +13,7 @@ tags:
   - dynamic programming
   - knapsack
 complexity: "Θ(nW) time and space for n items and capacity W (pseudo-polynomial)"
+interaction: 'The Items slider sets the rows of the table and, together with the Capacity per item slider, the capacity and so its width. The path drawn at the end climbs from the last cell and steps left at every item taken.'
 related:
   - longest-common-subsequence
 schema: algoglyph.entry/v2

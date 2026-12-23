@@ -10,6 +10,7 @@ tags:
   - sensitivity
   - variance decomposition
 complexity: "N (d + 2) model evaluations for d inputs"
+interaction: 'The Model menu switches between the Ishigami function and an additive one, where the two bars of each input nearly agree. The Ishigami a slider weighs the second input and the Ishigami b slider the interaction of the first and the third; more Base samples N bring the bars closer to the analytic ticks.'
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 schema: algoglyph.entry/v2
 pedagogy:

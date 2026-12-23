@@ -22,6 +22,9 @@
 //! against it here, before the script sees it, on every transport and in the browser alike. The
 //! script runs in a bounded engine with no clock, no randomness, no modules and no I/O, so a
 //! package is deterministic and cannot reach outside its request.
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
+
 use rhai::packages::{
     ArithmeticPackage, BasicArrayPackage, BasicBlobPackage, BasicFnPackage, BasicIteratorPackage,
     BasicMapPackage, BasicMathPackage, BasicStringPackage, BitFieldPackage, LanguageCorePackage,
@@ -207,39 +210,116 @@ pub fn infer_schema(v: &Value, path: &str, hints: &Map<String, Value>) -> Value 
     s
 }
 
-/// The JSON Schema of a result, inferred from the example's: a description, not a check.
+/// What the outputs seen so far say about one place of a result.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct Shape {
+    /// Some output holds null here.
+    null: bool,
+    form: Form,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+enum Form {
+    /// No output holds a value here (only nulls, or the items of lists that are all empty).
+    #[default]
+    Unseen,
+    /// A scalar's JSON Schema type.
+    Scalar(&'static str),
+    List(Box<Shape>),
+    /// Each field, and whether every output that has this map holds it.
+    Map(BTreeMap<String, (Shape, bool)>),
+    /// Values of several forms: nothing can be claimed.
+    Mixed,
+}
+
+impl Form {
+    /// A list by what its items share. Items that differ by kind (a trace's events) show only the
+    /// kinds that happened, so nothing is claimed of them.
+    fn list(item: Shape) -> Form {
+        Form::List(Box::new(if item.uniform() { item } else { Shape { null: item.null, form: Form::Mixed } }))
+    }
+}
+
+impl Shape {
+    fn of(v: &Value) -> Shape {
+        let form = match v {
+            Value::Null => return Shape { null: true, form: Form::Unseen },
+            Value::Bool(_) => Form::Scalar("boolean"),
+            Value::Number(n) if n.is_i64() || n.is_u64() => Form::Scalar("integer"),
+            Value::Number(_) => Form::Scalar("number"),
+            Value::String(_) => Form::Scalar("string"),
+            Value::Array(a) => Form::list(a.iter().map(Shape::of).fold(Shape::default(), Shape::or)),
+            Value::Object(m) => Form::Map(m.iter().map(|(k, x)| (k.clone(), (Shape::of(x), true))).collect()),
+        };
+        Shape { null: false, form }
+    }
+
+    /// The shape both this and another output have.
+    fn or(self, other: Shape) -> Shape {
+        let form = match (self.form, other.form) {
+            (Form::Unseen, f) | (f, Form::Unseen) => f,
+            (Form::Scalar(a), Form::Scalar(b)) if a == b => Form::Scalar(a),
+            (Form::Scalar("integer" | "number"), Form::Scalar("integer" | "number")) => Form::Scalar("number"),
+            (Form::List(a), Form::List(b)) => Form::list(a.or(*b)),
+            (Form::Map(a), Form::Map(mut b)) => {
+                let mut out = BTreeMap::new();
+                for (k, (x, always)) in a {
+                    let both = match b.remove(&k) {
+                        Some((y, also)) => (x.or(y), always && also),
+                        None => (x, false),
+                    };
+                    out.insert(k, both);
+                }
+                out.extend(b.into_iter().map(|(k, (y, _))| (k, (y, false))));
+                Form::Map(out)
+            }
+            _ => Form::Mixed,
+        };
+        Shape { null: self.null || other.null, form }
+    }
+
+    /// True when values of this shape are all of one kind.
+    fn uniform(&self) -> bool {
+        match &self.form {
+            Form::Mixed => false,
+            Form::Map(m) => m.values().all(|(x, always)| *always && x.uniform()),
+            _ => true,
+        }
+    }
+
+    fn schema(&self) -> Value {
+        let ty = |t: &str| if self.null { json!([t, "null"]) } else { json!(t) };
+        match &self.form {
+            Form::Unseen | Form::Mixed => json!({}),
+            Form::Scalar(t) => json!({ "type": ty(t) }),
+            Form::List(item) => json!({ "type": ty("array"), "items": item.schema() }),
+            Form::Map(m) => json!({
+                "type": ty("object"),
+                "properties": m.iter().map(|(k, (x, _))| (k.clone(), x.schema())).collect::<Map<_, _>>(),
+                "required": m.iter().filter(|(_, (_, always))| *always).map(|(k, _)| k).collect::<Vec<_>>(),
+            }),
+        }
+    }
+}
+
+/// The JSON Schema of a result, inferred from outputs: a description, not a check.
 ///
 /// A schema-validating client (the MCP SDK checks `structuredContent` against `outputSchema`)
-/// turns this description into a check of every answer, so it claims only what one sample proves.
-/// Rhai's `()` is the only absence value and any field may hold it in another answer (a cost that
-/// is null when there is no path, a distance that is null where a vertex is unreached), so a
-/// scalar describes as its type or null, and a null says nothing about the field's type: it
-/// describes as `{}`. Objects keep their properties and required keys. The cost: for a tool no
-/// certificate checks, the schema no longer refuses a null where none can be right; inferring each
-/// leaf's nullability from the package's own cases instead is issue I017
-/// (.ai/repo/project/issues/I017.yaml). An array's items describe as its first item's schema only when every item describes
-/// identically; items of several shapes (a trace whose events differ by kind) describe as `{}`.
-/// Not `anyOf` the shapes present: that would list only the kinds the reference output happens
-/// to hold and refuse an answer with another, the same defect again. The long-term source of an
-/// item schema is the contract's declared trace-event types, not the reference output.
-pub fn describe(v: &Value) -> Value {
-    match v {
-        Value::Null => json!({}),
-        Value::Bool(_) => json!({ "type": ["boolean", "null"] }),
-        Value::Number(n) if n.is_i64() || n.is_u64() => json!({ "type": ["integer", "null"] }),
-        Value::Number(_) => json!({ "type": ["number", "null"] }),
-        Value::String(_) => json!({ "type": ["string", "null"] }),
-        Value::Array(a) => {
-            let first = a.first().map(describe).unwrap_or(json!({}));
-            let same = a.iter().skip(1).all(|x| describe(x) == first);
-            json!({ "type": "array", "items": if same { first } else { json!({}) } })
-        }
-        Value::Object(m) => json!({
-            "type": "object",
-            "properties": m.iter().map(|(k, x)| (k.clone(), describe(x))).collect::<Map<_, _>>(),
-            "required": m.keys().collect::<Vec<_>>(),
-        }),
-    }
+/// turns this description into a check of every answer, so it claims only what the outputs show.
+/// Rhai's `()` is the only absence value (a cost that is null when there is no path, a distance
+/// that is null where a vertex is unreached): a place is its type or null where some output holds
+/// null, and its bare type where none does, so a package that can answer null somewhere shows it
+/// in an example. A package is described from its examples, which run at every load anyway;
+/// running its cases.json there too would double the time a registry takes to build, so a test
+/// runs them instead and refuses a package whose cases show anything its examples do not.
+///
+/// A place that is only ever null, or has values of several types, describes as `{}`; integers
+/// beside fractions are numbers; a field some output lacks is not required. A list's items describe by one schema only when they are all of one kind; items
+/// of several kinds (a trace whose events differ) describe as `{}`. Not `anyOf` the kinds
+/// present: that would list only those the outputs happen to hold and refuse an answer with
+/// another. The long-term source of an item schema is the contract's declared trace-event types.
+pub fn describe<'a>(outputs: impl IntoIterator<Item = &'a Value>) -> Value {
+    outputs.into_iter().map(Shape::of).fold(Shape::default(), Shape::or).schema()
 }
 
 fn refusal(code: &str, reason: &str, field: &str, message: impl Into<String>) -> InvokeError {
@@ -424,17 +504,16 @@ impl ScriptCapability {
             has_check,
             reference_output: Value::Null,
         };
+        let mut outputs = Vec::new();
         for ex in cap.descriptor.examples.clone() {
             let out = cap.invoke(&ex.input.to_string()).map_err(|e| format!("example '{}': {e}", ex.name))?;
             if cap.check(&ex.input, &out)? == Some(false) {
                 return Err(format!("example '{}' fails the package's own check(input, output)", ex.name));
             }
-            if cap.reference_output.is_null() {
-                cap.reference_output = out;
-            }
+            outputs.push(out);
         }
-        cap.descriptor.output_schema = describe(&cap.reference_output);
-        let mut o = cap.descriptor.output_schema.clone();
+        let mut o = describe(&outputs);
+        cap.reference_output = outputs.swap_remove(0);
         o["$schema"] = json!("https://json-schema.org/draft/2020-12/schema");
         o["title"] = json!(format!("{} result", cap.docs.title));
         cap.descriptor.output_schema = o;
@@ -568,6 +647,50 @@ impl Capability for ScriptCapability {
     }
 }
 
+/// A package of this build, loaded when it is first asked for anything but its id. Loading runs its
+/// examples, which the registry of a process that calls one capability, or none, need not do.
+pub struct Packaged {
+    name: &'static str,
+    source: &'static str,
+    loaded: OnceLock<ScriptCapability>,
+}
+
+impl Packaged {
+    pub fn new(name: &'static str, source: &'static str) -> Self {
+        Packaged { name, source, loaded: OnceLock::new() }
+    }
+
+    /// The package itself. A package that does not load is a defect of this build, and is named.
+    fn load(&self) -> &ScriptCapability {
+        self.loaded.get_or_init(|| {
+            ScriptCapability::new(BUILTIN_PREFIX, self.name, self.source)
+                .unwrap_or_else(|e| panic!("algorithms/{}/{SOURCE_FILE}: {e}", self.name))
+        })
+    }
+}
+
+impl Capability for Packaged {
+    fn descriptor(&self) -> Descriptor {
+        self.load().descriptor()
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        self.load().invoke(input)
+    }
+
+    fn origin(&self) -> Value {
+        self.load().origin()
+    }
+
+    fn hints(&self) -> Value {
+        self.load().hints()
+    }
+
+    fn verify(&self, input: &Value, output: &Value) -> Option<Result<bool, String>> {
+        self.load().verify(input, output)
+    }
+}
+
 /// The packages of this build, found by the build script: `(name, source)`, by name.
 pub fn packages() -> &'static [(&'static str, &'static str)] {
     include!(concat!(env!("OUT_DIR"), "/algorithm_packages.rs"))
@@ -578,26 +701,150 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_result_is_described_by_what_every_answer_shares() {
-        // a null constrains nothing: another answer may carry a number there
-        assert_eq!(describe(&json!(null)), json!({}));
-        assert_eq!(describe(&json!({ "cost": null }))["properties"]["cost"], json!({}));
-        // homogeneous items keep the first item's schema
+    fn a_package_of_the_build_loads_on_first_use_and_is_the_package_loaded_at_once() {
+        let (name, source) = *packages().iter().find(|(n, _)| *n == "euclid-gcd").expect("euclid-gcd ships");
+        let input = json!({ "a": 1071, "b": 462 });
+        let lazy = Packaged::new(name, source);
+        assert!(lazy.loaded.get().is_none());
+        let output = lazy.invoke(&input.to_string()).unwrap();
+        assert!(lazy.loaded.get().is_some());
+        let eager = ScriptCapability::new(BUILTIN_PREFIX, name, source).unwrap();
+        assert_eq!(output, eager.invoke(&input.to_string()).unwrap());
+        assert_eq!(lazy.descriptor(), eager.descriptor());
+        assert_eq!((lazy.origin(), lazy.hints()), (eager.origin(), eager.hints()));
+        assert_eq!(lazy.verify(&input, &output), eager.verify(&input, &output));
+        assert_eq!(cell::card(&lazy), cell::card(&eager));
+    }
+
+    #[test]
+    #[should_panic(expected = "algorithms/broken/algorithm.rhai: ")]
+    fn a_package_of_the_build_that_does_not_load_is_named() {
+        Packaged::new("broken", "fn run(i) { i }").descriptor();
+    }
+
+    #[test]
+    fn a_result_is_described_by_what_every_output_shares() {
+        let one = |v: Value| describe([&v]);
+        assert_eq!(one(json!({ "b": true, "i": 1, "f": 2.5, "s": "a" }))["properties"],
+            json!({ "b": { "type": "boolean" }, "i": { "type": "integer" }, "f": { "type": "number" }, "s": { "type": "string" } }));
+        // a place that is only ever null says nothing about its type
+        assert_eq!(one(json!(null)), json!({}));
+        assert_eq!(one(json!([])), json!({ "type": "array", "items": {} }));
+        // a null in one output, or in one item, makes that place nullable and no other
         assert_eq!(
-            describe(&json!([{ "a": 1 }, { "a": 2 }])),
-            json!({ "type": "array", "items": { "type": "object", "properties": { "a": { "type": ["integer", "null"] } }, "required": ["a"] } })
+            describe(&[json!({ "cost": 1, "n": 2 }), json!({ "cost": null, "n": 3 })])["properties"],
+            json!({ "cost": { "type": ["integer", "null"] }, "n": { "type": "integer" } })
         );
-        assert_eq!(describe(&json!([1, 2, 3])), json!({ "type": "array", "items": { "type": ["integer", "null"] } }));
-        // a scalar is its type or null: () may stand for any field in another answer
-        assert_eq!(describe(&json!(true)), json!({ "type": ["boolean", "null"] }));
-        assert_eq!(describe(&json!(2.5)), json!({ "type": ["number", "null"] }));
-        assert_eq!(describe(&json!("a")), json!({ "type": ["string", "null"] }));
-        assert_eq!(describe(&json!([])), json!({ "type": "array", "items": {} }));
-        // mixed items (events that differ by kind, a list with nulls) constrain nothing
+        assert_eq!(one(json!([0, null, 3]))["items"], json!({ "type": ["integer", "null"] }));
+        assert_eq!(describe(&[json!([1]), json!(null)]), json!({ "type": ["array", "null"], "items": { "type": "integer" } }));
+        assert_eq!(describe(&[json!(null), json!({ "a": 1 })])["type"], json!(["object", "null"]));
+        // integers beside fractions are numbers; a list that is empty in one output is typed by another
+        assert_eq!(one(json!([1, 2.5]))["items"], json!({ "type": "number" }));
+        assert_eq!(describe(&[json!([]), json!(["a"])])["items"], json!({ "type": "string" }));
+        // a field some output lacks is described and not required, whichever output lacks it
+        let (more, less) = (json!({ "a": 1, "b": "x" }), json!({ "a": 2 }));
+        for d in [describe([&more, &less]), describe([&less, &more])] {
+            assert_eq!(d["required"], json!(["a"]));
+            assert_eq!(d["properties"]["b"], json!({ "type": "string" }));
+        }
+        // values of several types, and items of several kinds, constrain nothing, in any output
+        assert_eq!(describe(&[json!({ "x": 1 }), json!({ "x": "a" })])["properties"]["x"], json!({}));
         let events = json!([{ "kind": "push", "payload": { "op": "push" } }, { "kind": "visit", "payload": { "vertex": "A" } }]);
-        assert_eq!(describe(&events)["items"], json!({}));
-        assert_eq!(describe(&json!([0, null, 3]))["items"], json!({}));
-        assert_eq!(describe(&json!([1, 2.5]))["items"], json!({}));
+        assert_eq!(one(events.clone())["items"], json!({}));
+        assert_eq!(describe(&[json!([events[0]]), json!([events[1]])])["items"], json!({}));
+        assert_eq!(one(json!([1, "a", 2]))["items"], json!({}));
+    }
+
+    /// The first place of a value its described schema refuses: the words `describe` writes, as a
+    /// JSON Schema validator reads them (examples/output-schema/mcp-client.mjs runs a real one).
+    fn refused(v: &Value, s: &Value, path: &str) -> Option<String> {
+        let ty = match v {
+            Value::Null => "null",
+            Value::Bool(_) => "boolean",
+            Value::Number(n) if n.is_i64() => "integer",
+            Value::Number(_) => "number",
+            Value::String(_) => "string",
+            Value::Array(_) => "array",
+            Value::Object(_) => "object",
+        };
+        let is = |t: &Value| t == ty || (t == "number" && ty == "integer");
+        let typed = match &s["type"] {
+            Value::Null => true,
+            Value::Array(any) => any.iter().any(is),
+            one => is(one),
+        };
+        let lacks = |k: &&Value| v.get(k.as_str().unwrap()).is_none();
+        if !typed || (v.is_object() && s["required"].as_array().is_some_and(|r| r.iter().any(|k| lacks(&k)))) {
+            return Some(path.into());
+        }
+        match v {
+            Value::Array(a) => a.iter().enumerate().find_map(|(i, x)| refused(x, &s["items"], &format!("{path}[{i}]"))),
+            Value::Object(m) => m.iter().find_map(|(k, x)| refused(x, &s["properties"][k], &format!("{path}.{k}"))),
+            _ => None,
+        }
+    }
+
+    fn package(name: &str) -> ScriptCapability {
+        let (name, source) = packages().iter().find(|(n, _)| *n == name).expect("the package ships");
+        ScriptCapability::new(BUILTIN_PREFIX, name, source).unwrap()
+    }
+
+    #[test]
+    fn a_null_validates_where_a_package_answers_one_and_is_refused_where_none_does() {
+        for (name, request, null_at) in [
+            ("bellman-ford", json!({ "vertices": 3, "source": 0, "edges": [[0, 1, 4]] }), "/dist/2"),
+            ("floyd-warshall", json!({ "vertices": 2, "edges": [[0, 1, 4]] }), "/dist/1/0"),
+            ("dijkstra", json!({ "edges": [{ "from": "A", "to": "B", "cost": 1 }, { "from": "C", "to": "A", "cost": 1 }], "start": "A", "target": "C" }), "/cost"),
+        ] {
+            let c = package(name);
+            let s = c.descriptor().output_schema;
+            let out = c.invoke(&request.to_string()).unwrap();
+            assert_eq!(out.pointer(null_at), Some(&Value::Null), "{name}");
+            assert_eq!(refused(&out, &s, ""), None, "{name}");
+        }
+        let c = package("binary-search");
+        let s = c.descriptor().output_schema;
+        let mut out = c.reference_output().clone();
+        assert_eq!(refused(&out, &s, ""), None);
+        out["index"] = Value::Null;
+        assert_eq!(refused(&out, &s, ""), Some(".index".into()));
+        out.as_object_mut().unwrap().remove("index");
+        assert_eq!(refused(&out, &s, ""), Some("".into()));
+        // a leaf inside a list, and one inside a list's maps
+        let s = describe([&json!({ "xs": [1, 2], "rows": [{ "a": 1 }] })]);
+        assert_eq!(refused(&json!({ "xs": [1, null], "rows": [] }), &s, ""), Some(".xs[1]".into()));
+        assert_eq!(refused(&json!({ "xs": [], "rows": [{ "a": null }] }), &s, ""), Some(".rows[0].a".into()));
+    }
+
+    /// What a package's cases.json shows that its examples do not, by the first case that does.
+    /// `cases` holds the requests that run; a `refused` request has no output.
+    fn beyond_examples(c: &ScriptCapability, file: &Value) -> Option<String> {
+        let run = |input: &Value| c.invoke(&input.to_string()).unwrap_or_else(|e| panic!("{}: {input}: {e}", c.name()));
+        let mut outputs: Vec<Value> = c.descriptor.examples.iter().map(|e| run(&e.input)).collect();
+        let from_examples = describe(&outputs);
+        file["cases"].as_array().expect("a cases.json lists its cases").iter().find_map(|case| {
+            outputs.push(run(&case["input"]));
+            (describe(&outputs) != from_examples).then(|| case["id"].to_string())
+        })
+    }
+
+    #[test]
+    fn the_examples_of_every_package_show_all_that_its_reference_cases_show() {
+        let mut read = 0;
+        for (name, _) in packages() {
+            let path = format!("{}/../../algorithms/{name}/cases.json", env!("CARGO_MANIFEST_DIR"));
+            // cases.json is an optional part: a package without one is described by its examples
+            let Ok(text) = std::fs::read_to_string(path) else { continue };
+            read += 1;
+            let more = beyond_examples(&package(name), &serde_json::from_str(&text).unwrap());
+            assert_eq!(more, None, "{name}: this case's output has a null, a type or a field no example shows, so the outputSchema would refuse or miss it; add its request to meta().examples");
+        }
+        assert!(read > 0, "no cases.json was found under algorithms/");
+        // the check refuses a case that shows a null its examples do not
+        let src = "//! # H\n//!\n//! s.\nfn example() { #{ x: 2 } }\nfn run(input) { #{ y: if input.x > 0 { input.x } else { () } } }\n";
+        let c = ScriptCapability::new(INSTALLED_PREFIX, "h", src).unwrap();
+        let file = json!({ "cases": [{ "id": "some", "input": { "x": 1 } }, { "id": "none", "input": { "x": 0 } }] });
+        assert_eq!(beyond_examples(&c, &file), Some("\"none\"".into()));
     }
 
     const TINY: &str = "//! # Double\n//!\n//! Twice a number.\n\nfn example() { #{ x: 2 } }\nfn run(input) { #{ y: input.x * 2 } }\nfn check(input, output) { output.y == input.x + input.x }\n";

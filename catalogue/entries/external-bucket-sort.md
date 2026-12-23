@@ -19,6 +19,7 @@ tags:
   - buckets
   - distribution
 complexity: n expected for uniform keys, n² worst; extra space n
+interaction: 'The Keys slider decides how often a bucket file is too large for memory and is divided again over its own range. Few distinct keys on the Input menu needs only one distribution, since each file then holds a single value.'
 related:
   - bucket-sort
   - external-quicksort

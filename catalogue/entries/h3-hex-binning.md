@@ -12,6 +12,7 @@ tags:
   - aggregation
 motivation: Crisis maps and geospatial analysis are built from it.
 complexity: "O(1) per point"
+interaction: 'The Hexagon radius slider sets the size of the bins: small ones show detail and noise, large ones smooth both away. Colour is the count against the fullest hexagon, for the points the Input menu and the Points slider set.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

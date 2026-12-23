@@ -12,6 +12,7 @@ tags:
   - resilience
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: O(1) per call
+interaction: 'The Failures to trip slider sets how many failures in a row open the breaker, and the Cooldown slider how long it stays open before one trial call. The Dependency recovers at slider sets from when that trial is likely to succeed and close it again.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

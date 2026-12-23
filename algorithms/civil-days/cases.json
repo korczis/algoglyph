@@ -1,0 +1,192 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "civil-days",
+  "note": "Reference cases written apart from algorithm.rhai: each day number and ISO weekday is JavaScript's Date.UTC where its range reaches (years within ±271000), and beyond it a count by whole years from year 0 over BigInt with Zeller's weekday (src/contract/civil-days.mjs); the two agree on every case both reach. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "epoch",
+      "why": "day 0, a Thursday",
+      "input": {
+        "year": 1970,
+        "month": 1,
+        "day": 1
+      },
+      "expect": {
+        "days": 0,
+        "weekday": 4
+      }
+    },
+    {
+      "id": "before-epoch",
+      "why": "the day before the epoch: a negative day number in the current era",
+      "input": {
+        "year": 1969,
+        "month": 12,
+        "day": 31
+      },
+      "expect": {
+        "days": -1,
+        "weekday": 3
+      }
+    },
+    {
+      "id": "leap-day-2000",
+      "why": "2000 is divisible by 400, so 29 February exists",
+      "input": {
+        "year": 2000,
+        "month": 2,
+        "day": 29
+      },
+      "expect": {
+        "days": 11016,
+        "weekday": 2
+      }
+    },
+    {
+      "id": "century-not-leap",
+      "why": "1900 is divisible by 100 and not 400: 1 March follows 28 February",
+      "input": {
+        "year": 1900,
+        "month": 3,
+        "day": 1
+      },
+      "expect": {
+        "days": -25508,
+        "weekday": 4
+      }
+    },
+    {
+      "id": "era-start",
+      "why": "the first day of the shifted calendar: era 0, year of era 0, day 0",
+      "input": {
+        "year": 0,
+        "month": 3,
+        "day": 1
+      },
+      "expect": {
+        "days": -719468,
+        "weekday": 3
+      }
+    },
+    {
+      "id": "year-zero-new-year",
+      "why": "year 0 (1 BC) begins in the March year -1, the last year of era -1",
+      "input": {
+        "year": 0,
+        "month": 1,
+        "day": 1
+      },
+      "expect": {
+        "days": -719528,
+        "weekday": 6
+      }
+    },
+    {
+      "id": "julian-day-zero",
+      "why": "day 0 of the Julian day number, 24 November 4714 BC in the proleptic Gregorian calendar",
+      "input": {
+        "year": -4713,
+        "month": 11,
+        "day": 24
+      },
+      "expect": {
+        "days": -2440588,
+        "weekday": 1
+      }
+    },
+    {
+      "id": "negative-leap-day",
+      "why": "year -400 is a leap year like 400: the era boundary on the negative side",
+      "input": {
+        "year": -400,
+        "month": 2,
+        "day": 29
+      },
+      "expect": {
+        "days": -865566,
+        "weekday": 2
+      }
+    },
+    {
+      "id": "end-of-a-year",
+      "why": "31 December, the last day of the January year and the 306th of the March year",
+      "input": {
+        "year": 2023,
+        "month": 12,
+        "day": 31
+      },
+      "expect": {
+        "days": 19722,
+        "weekday": 7
+      }
+    },
+    {
+      "id": "far-past",
+      "why": "the first day the package accepts",
+      "input": {
+        "year": -1000000,
+        "month": 1,
+        "day": 1
+      },
+      "expect": {
+        "days": -365962028,
+        "weekday": 6
+      }
+    },
+    {
+      "id": "far-future",
+      "why": "the last day the package accepts",
+      "input": {
+        "year": 1000000,
+        "month": 12,
+        "day": 31
+      },
+      "expect": {
+        "days": 364523337,
+        "weekday": 7
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "month-thirteen",
+      "why": "there is no thirteenth month",
+      "validator": "civil-date-in-range",
+      "input": {
+        "year": 2024,
+        "month": 13,
+        "day": 1
+      }
+    },
+    {
+      "id": "april-thirty-one",
+      "why": "April has 30 days",
+      "validator": "civil-date-exists",
+      "input": {
+        "year": 2024,
+        "month": 4,
+        "day": 31
+      }
+    },
+    {
+      "id": "february-29-in-1900",
+      "why": "1900 is divisible by 100 and not by 400, so it is no leap year",
+      "validator": "civil-date-exists",
+      "input": {
+        "year": 1900,
+        "month": 2,
+        "day": 29
+      }
+    },
+    {
+      "id": "year-past-the-bound",
+      "why": "the year is past the declared ±10^6",
+      "validator": "civil-date-in-range",
+      "input": {
+        "year": 1000001,
+        "month": 1,
+        "day": 1
+      }
+    }
+  ]
+}

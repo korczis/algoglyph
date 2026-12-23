@@ -1,0 +1,80 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "dag-path-labels"
+title = "Paths of a DAG, counted by the labels they pass"
+status = "live"
+engine = "custom"
+taxonomy = "graphs/digraphs"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = false
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.dag-path-labels"
+tool = "algoglyph_dag-path-labels"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/dag-path-labels/algorithm.rhai"
+digest = "sha256:76e2527390cd87b0acda1eec4aa06a0f72b3d887f7fc166a38e68b2aea1b4411"
+contract_digest = "sha256:cffe054a1edc6dcc8546e2772919d77a0512a631375255ca3b5fff850f8e8322"
+check = true
+
+[[capability.params]]
+default = [[0, 1, 0], [1, 2, 0], [2, 3, 0], [2, 4, 1], [2, 8, 4], [3, 8, 0], [4, 5, 0], [4, 6, 0], [5, 6, 2], [6, 7, 0], [5, 8, 0], [8, 7, 0]]
+help = "directed edges [from, to, label], the label 0 to 255"
+label = "Edges"
+max_items = 1000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "where every path starts"
+label = "Source"
+max = 199
+min = 0
+path = "source"
+type = "integer"
+
+[[capability.params]]
+default = 9
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 200
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["acyclic", "carried", "edges", "edges_examined", "reachable", "saturated", "source", "vertices"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["event", "place", "vertex", "from", "label", "masks", "to"]
+key = "events"
+kind = "table"
+
+[[capability.views]]
+key = "order"
+kind = "chart"
+
+[[capability.views]]
+key = "total"
+kind = "chart"

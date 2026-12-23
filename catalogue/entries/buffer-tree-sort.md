@@ -21,6 +21,7 @@ tags:
   - search tree
   - batching
 complexity: n log n comparisons in every case; O((N/B) log_{M/B}(N/B)) block transfers; extra space n
+interaction: 'The Keys slider sets how many keys the root buffer under the bars collects before it is emptied down the tree. The bars themselves stay as the Input menu made them until the leaves are written out at the end.'
 related:
   - b-tree
   - external-merge-sort

@@ -16,11 +16,14 @@ name = "algoglyph_kernels"
 crate-type = ["rlib"]
 
 [features]
-default = ["fluids", "sorting", "pathfinding", "one-euro-capability", "workflow", "maze", "dsp", "dsp-capability"]
+default = ["fluids", "sorting-abi", "pathfinding", "one-euro-capability", "workflow", "maze", "dsp", "dsp-capability"]
 # Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
 fluids = []
-# The sorting kernels (src/sorting/), ported from the sorting atlas.
+# The sorting kernels (src/sorting/), ported from the sorting atlas. No dependency and no export:
+# what the runtime's sorting lab takes.
 sorting = []
+# Their C ABI (src/sorting/abi.rs), which the page's sorting plates play.
+sorting-abi = ["sorting"]
 # The One Euro filter (src/filter/one_euro.rs) and nothing else: no dependency, no C ABI. What
 # another crate takes with default-features = false.
 one-euro = []
@@ -29,6 +32,22 @@ one-euro = []
 # holes and a corridor, and the side it decides. The same bits natively and in wasm32. No
 # dependency and no export: meant for Grand Finale, with default-features = false.
 geo = []
+# The dominator tree of a flowgraph (src/dominators.rs), Lengauer and Tarjan's simple algorithm:
+# the kernel of algorithms/dominator-tree, the same search and answer as its Rhai. No dependency
+# and no export: meant for Grand Finale, with default-features = false.
+dominators = []
+# The paths of a directed graph counted by the labels they pass (src/path_labels.rs): the kernel of
+# algorithms/dag-path-labels, the same search, carrying and cap as its Rhai. No dependency and no
+# export: meant for Grand Finale, with default-features = false.
+path-labels = []
+# Days from a civil date and back (src/civil/): Hinnant's days_from_civil and civil_from_days over
+# eras of 400 years, the Gregorian rule, month lengths, the ISO weekday and checked calls within
+# ±10^6 years. No dependency and no export: meant for Grand Finale, with default-features = false.
+civil = []
+# Does a union of intervals cover a window (src/cover/): the online covered prefix with an ordered
+# map of waiting intervals, answered after every arrival, and a one-shot sorted sweep. No dependency
+# and no export: meant for Grand Finale's evaluator, with default-features = false.
+cover = []
 # Signal processing for software-defined radio (src/dsp/): FIR design, polyphase decimation and
 # resampling, NCO, FM discriminator and de-emphasis, the broadcast FM receiver, measures and test
 # signals. No dependency and no export: what waveglass takes with default-features = false.

@@ -14,6 +14,7 @@ tags:
   - butterflies
   - bit reversal
 complexity: 'O(N log N): N/2 butterflies in each of log2 N stages'
+interaction: 'The Signal menu picks what is transformed; Microphone (live) asks the browser for sound and transforms its newest samples again and again, so the measured peak follows what it hears. The Transform size N menu sets how many values enter the butterflies, and each doubling adds a stage.'
 motivation: Acoustic measurement and synthesis use it every day.
 related:
   - fourier-epicycles

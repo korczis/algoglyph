@@ -32,8 +32,8 @@ tool = "algoglyph_bellman-ford"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/bellman-ford/algorithm.rhai"
-digest = "sha256:e4ddcd8202e75b139c85581866266f9a79cb8ec7e825ec0cdc5092e6d65af182"
-contract_digest = "sha256:b1ae2f22e456255091794bfa9a6d5d1deeba06935a0aff4b22f5d8218e203486"
+digest = "sha256:99cec7c0bc03b2288b5710efccd67838405635aed39bbfdc85ea634b2e54dfe3"
+contract_digest = "sha256:dd141827ceca91f353ae5589a42033f587fdc8053a24bfc59813198758f32cb3"
 check = true
 
 [[capability.params]]

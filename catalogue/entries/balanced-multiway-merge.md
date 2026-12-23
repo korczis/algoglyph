@@ -12,6 +12,7 @@ tags:
   - merging
   - tapes
 complexity: '⌈log_P ⌈N/M⌉⌉ merge passes, each reading and writing every record once with O(log P) comparisons per record'
+interaction: 'The Records that fit in memory slider sets the length of the first runs and the Ways slider how many are merged at once, on twice as many tapes. More of either leaves fewer merge passes, and the chart of runs falls faster.'
 related:
   - mergesort-bottom-up
   - replacement-selection

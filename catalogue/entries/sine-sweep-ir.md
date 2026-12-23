@@ -11,6 +11,7 @@ tags:
   - deconvolution
   - sweep
 complexity: 'O(n log n) by FFT convolution'
+interaction: 'The Second-order distortion slider raises the small response that arrives ahead of the room''s own, and the Sweep length menu sets how far ahead it comes. The Recording SNR slider sets how much noise the recording carries into the measured response.'
 motivation: Acoustic measurement and synthesis use it every day.
 related:
   - xcorr-alignment

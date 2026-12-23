@@ -19,6 +19,7 @@ tags:
   - adaptive
   - rotations
 complexity: n best, n log n average and worst; extra space log n
+interaction: 'The Keys slider sets how often the short swap row runs out: a range that does not fit is partitioned in two halves whose pieces are exchanged by the shaded rotation. Organ pipe on the Input menu gives poor pivots and many more of these steps.'
 related:
   - crumsort
   - fluxsort

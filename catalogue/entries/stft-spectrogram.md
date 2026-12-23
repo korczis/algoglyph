@@ -16,6 +16,7 @@ tags:
   - spectrogram
   - waterfall
 complexity: 'O(F · M log M) for F frames of M samples'
+interaction: 'The Frame length menu trades time for frequency: long frames give fine lines in frequency and blur the moment. The Overlap menu sets how close the frames follow, the Window menu their taper, and the Signal-to-noise ratio slider how clearly the sweep stands out.'
 motivation: Acoustic measurement and synthesis use it every day.
 schema: algoglyph.entry/v2
 relations:

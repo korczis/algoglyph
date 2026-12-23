@@ -11,6 +11,7 @@ tags:
   - linked list
   - circular
 complexity: '(N − 1)(M − 1) link steps and N − 1 removals'
+interaction: 'The People (N) slider sets how many stand in the circle, and the Every M-th leaves slider how far the count runs before someone leaves, which moves the survivor. The lines join the people in the order they left.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: introductory

@@ -23,6 +23,7 @@ tags:
   - splitters
   - all-to-all exchange
 complexity: n log n in every case; extra space n
+interaction: 'The Processors p slider sets the lanes and the number of splitters: each processor receives one range of keys in the row under the bars. The bars themselves change only in the last round.'
 related:
   - samplesort
 schema: algoglyph.entry/v2

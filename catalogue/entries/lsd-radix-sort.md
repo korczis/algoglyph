@@ -16,6 +16,7 @@ tags:
   - non-comparison
   - digits
 complexity: W passes of key-indexed counting for W digits
+interaction: 'The Keys slider adds passes, as larger keys have more base-4 digits, and each pass sends the whole array through the row under the bars. Few distinct keys on the Input menu needs two passes at most, whatever the number of keys.'
 related:
   - counting-sort
 schema: algoglyph.entry/v2

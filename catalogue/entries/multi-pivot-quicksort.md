@@ -20,6 +20,7 @@ tags:
   - in-place
   - multiple pivots
 complexity: n log n best, n log n average, n² worst; extra space log n
+interaction: 'The Keys slider sets how many shaded ranges are split by three pivots into four parts before short insertion runs finish them. The Input menu shows how good the pivots are: they come from the quarter points of the range, so Already sorted splits evenly.'
 related:
   - proportion-extend-sort
   - quicksort

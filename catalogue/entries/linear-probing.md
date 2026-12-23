@@ -14,6 +14,7 @@ tags:
   - open addressing
   - clustering
 complexity: expected ½(1 + 1/(1 − α)) probes per hit and ½(1 + 1/(1 − α)²) per miss
+interaction: 'The Fill to load factor (percent) slider sets how full the table gets, and with it how long the clusters grow and how far keys land from their home slot. The Keys menu’s Adversarial choice crowds every key into one stretch of the table; the Keys deleted at the end (percent) slider empties slots, and later keys move back into the gaps.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

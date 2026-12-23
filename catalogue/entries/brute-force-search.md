@@ -13,6 +13,7 @@ tags:
   - string search
   - baseline
 complexity: "worst case m(n − m + 1) comparisons; about n on random text"
+interaction: 'The Input menu picks the text and the Pattern length menu the pattern tried at every position. On English words most positions fail at the first letters, while on Repetitive input many match almost to the end before they fail; the Text length slider sets how many positions there are.'
 related:
   - knuth-morris-pratt
   - boyer-moore

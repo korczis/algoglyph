@@ -21,6 +21,7 @@ tags:
   - stable quicksort
   - branchless
 complexity: n best, n log n average and worst; extra space n
+interaction: 'Choose Already sorted on the Input menu and one scan ends the run. Random permutation is partitioned stably, small keys to the front and the rest through the swap row; Organ pipe misleads the pivots and costs far more comparisons.'
 related:
   - blockquicksort
   - glidesort

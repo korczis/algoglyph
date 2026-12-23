@@ -21,6 +21,7 @@ tags:
   - merging
   - adaptive
 complexity: n best, n log n average and worst; extra space n
+interaction: 'The Input menu sets the number of piles in the row under the bars: Reversed stacks every key on one pile, Already sorted starts a new pile for each key. More piles make the merge that follows cost more comparisons.'
 related:
   - binary-insertion-sort
   - insertion-sort

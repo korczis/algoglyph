@@ -11,6 +11,7 @@ tags:
   - compression
   - merges
 complexity: "O(k n) for k merges over n characters as written here"
+interaction: 'The Merge budget slider caps how many pairs of tokens are merged; the run stops sooner when no pair occurs twice. The Input menu picks the text, where Repeated phrases soon collapse into a few long tokens, and the Characters slider its length.'
 related:
   - huffman-coding
   - lzw-compression

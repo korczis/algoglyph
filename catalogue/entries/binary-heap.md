@@ -13,6 +13,7 @@ tags:
   - sift up
   - sift down
 complexity: at most lg n compares per insert and 2 lg n per remove-max
+interaction: 'The Input menu sets how far each new key climbs: Ascending takes every one to the root, Descending leaves it where it was added. The Keys slider sets the number of levels, and once all keys are in, the maxima are taken out one by one.'
 related:
   - heapsort
   - binomial-queue

@@ -23,6 +23,7 @@ tags:
   - parallel
   - gpu
 complexity: n log² n in every case; extra space 1
+interaction: 'The Keys slider sets the number of 32-key tiles, each sorted in the shared memory row, and the kernels that merge across tiles after them. The Input menu does not change the comparisons, only how many bars are swapped or written back.'
 related:
   - batcher-merge-exchange
   - bitonic-sort

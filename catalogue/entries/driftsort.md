@@ -22,6 +22,7 @@ tags:
   - adaptive
   - duplicate keys
 complexity: n best, n log n average and worst; extra space n
+interaction: 'From 24 keys up, Already sorted and Reversed on the Input menu are taken as one run. Random permutation is cut into sorted chunks and merged through the scratch row up to 64 keys; above that, unsorted runs are joined first and quicksorted.'
 related:
   - glidesort
   - ipnsort

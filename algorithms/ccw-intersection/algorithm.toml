@@ -1,0 +1,49 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "ccw-intersection"
+title = "Orientation and segment intersection"
+status = "live"
+engine = "geometry"
+taxonomy = "geometry/primitives"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field segments (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.ccw-intersection"
+tool = "algoglyph_ccw-intersection"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/ccw-intersection/algorithm.rhai"
+digest = "sha256:d09cd04bd9e40d1aa7a246e5a829640134e9f9e532c5136b0433d70b0a8b67b1"
+contract_digest = "sha256:dba8d01a9ebd88572ad71fdd01136e8445035442a38c8d43e57df3eaec65c204"
+check = true
+
+[[capability.params]]
+default = [[0, 0, 4, 4], [0, 4, 4, 0], [4, 4, 6, 2], [2, 2, 3, 3], [5, 5, 7, 7], [1, -1, 1, 5]]
+help = "segments [x1, y1, x2, y2] on integers of at most 100 000 000 in size"
+label = "Segments"
+max_items = 300
+path = "segments"
+type = "json"
+
+[[capability.views]]
+keys = ["count", "pairs_tested", "orientation_tests"]
+kind = "readouts"

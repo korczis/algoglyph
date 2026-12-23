@@ -93,6 +93,30 @@ try {
     await p.close();
   }
 
+  // A correct answer with a malformed equal band still passes the editable check.
+  // The replay must refuse it and the preview must not draw an impossible partition.
+  if (ids.includes('partial-quicksort')) {
+    const p = await context.newPage();
+    await cover(p);
+    await open(p, 'partial-quicksort');
+    const source = readFileSync('algorithms/partial-quicksort/algorithm.rhai', 'utf8');
+    const broken = source.replace('lt: lt, gt: gt', 'lt: hi + 1, gt: gt');
+    check(broken !== source, 'the malformed partition was not planted');
+    await p.locator('[data-ide-editor] .cm-content').click();
+    await p.keyboard.press('ControlOrMeta+A');
+    await p.keyboard.insertText(broken);
+    await p.click('[data-contract-run]');
+    await p.waitForSelector('[data-contract-verdict="violated"]', { timeout: 90_000 });
+    const error = await p.locator('[data-contract-trace-error]').textContent();
+    check(error?.includes('Invalid partition'), 'an impossible equal band reached the preview');
+    check(await p.locator('[data-contract-own-check="passed"]').count() === 1,
+      'the malformed partition changed the result');
+    check(await p.locator('[data-violation="partial-quicksort-replay"]').count() === 1,
+      'replay accepted an impossible equal band');
+    log(`planted partition: ${error}`);
+    await p.close();
+  }
+
   // a planted wrong case: the site's dijkstra cases chunk served with the reference cost raised
   if (ids.includes('dijkstra')) {
     // the service worker would serve the chunk from its precache, past the route: block it here

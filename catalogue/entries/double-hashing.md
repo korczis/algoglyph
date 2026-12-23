@@ -13,6 +13,7 @@ tags:
   - hashing
   - open addressing
 complexity: expected (1/α) ln(1/(1 − α)) probes per hit and 1/(1 − α) per miss (uniform probing)
+interaction: 'The Fill to load factor (percent) slider sets how full the table gets: the fuller it is, the more slots take the colours of keys placed after many probes. The Keys menu picks the keys and the Keys inserted slider their number; the Keys deleted at the end (percent) slider sets how many slots are left with the small mark of a deleted key.'
 related:
   - linear-probing
 schema: algoglyph.entry/v2

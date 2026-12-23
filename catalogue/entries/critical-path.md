@@ -12,6 +12,7 @@ tags:
   - slack
 motivation: Coordinating many workers and machines without a shared clock depends on it.
 complexity: "O(V + E)"
+interaction: 'The Vertices slider sets the number of tasks. The Longest task duration slider stretches or evens out their durations, and with them move the project''s length and the marked tasks that cannot slip.'
 related:
   - kahn-waves
   - dag-shortest-paths

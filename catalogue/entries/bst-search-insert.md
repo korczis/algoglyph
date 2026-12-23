@@ -13,6 +13,7 @@ tags:
   - binary search tree
   - symbol table
 complexity: about 1.39 lg n compares per search on random keys, n in the worst case
+interaction: 'The Input menu decides the shape of the tree: Random order makes it bushy, Ascending and Descending make a single path, and Zig-zag a path that turns at every key. The Keys slider sets how many are inserted.'
 related:
   - red-black-tree
 schema: algoglyph.entry/v2

@@ -456,16 +456,26 @@ export function registryModules(root) {
   return readdirSync(dir).filter((f) => f.endsWith('.mjs') && !f.endsWith('.d.mts') && !NOT_MODULES.has(f) && !f.startsWith('_')).sort();
 }
 
+/**
+ * The binding a module file is imported as: its name, never its position, so adding a package
+ * changes only its own two lines and two package pull requests merge without a conflict (ADR 0035).
+ */
+export const moduleBinding = (f) => `m_${f.replace(/\.mjs$/, '').replace(/[^A-Za-z0-9]/g, '_')}`;
+
 /** The text of src/contract/modules.generated.mjs for `root`: derived, never edited. */
 export function modulesSource(root) {
   const files = registryModules(root);
-  const names = files.map((f, i) => ({ f, n: `m${i}` }));
+  const names = files.map((f) => ({ f, n: moduleBinding(f) }));
+  const clash = names.find(({ n }, i) => names.findIndex((x) => x.n === n) !== i);
+  if (clash) throw new Error(`src/contract/${clash.f}: its binding ${clash.n} is another module's; rename one of them`);
   return [
     '// Derived by scripts/contract.mjs (npm run contract): every src/contract/<id>.mjs, in code-unit order.',
     '// Never edited; a stale copy is refused (rule project.algorithm-contract).',
     ...names.map(({ f, n }) => `import * as ${n} from './${f}';`),
     '',
-    `export const MODULES = { ${names.map(({ f, n }) => `'${f}': ${n}`).join(', ')} };`,
+    'export const MODULES = {',
+    ...names.map(({ f, n }) => `  '${f}': ${n},`),
+    '};',
     '',
   ].join('\n');
 }
@@ -492,7 +502,9 @@ export function walkPlan(root, id) {
 
 export const LEAN_LEVELS = ['none', 'definition', 'compiled-properties', 'output-correspondence', 'implementation-correspondence'];
 const leanName = (id) => id.replace(/-/g, '_');
-const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(c.input?.[k] ?? c.expect?.[k]));
+/** A case value as a Lean term: an array is a list literal, item by item; a scalar its own text. */
+export const leanTerm = (v) => (Array.isArray(v) ? `[${v.map(leanTerm).join(', ')}]` : String(v));
+export const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => leanTerm(c.input?.[k] ?? c.expect?.[k]));
 
 /** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
 export function caseTheoremsSource(id, ct, cases) {

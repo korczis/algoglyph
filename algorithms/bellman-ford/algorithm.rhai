@@ -46,6 +46,8 @@ fn meta() {
                     [3, 6, 52], [6, 0, 58], [6, 4, 93],
                 ],
             },
+            // no edge enters vertex 2, so its distance is null
+            unreachable: #{ vertices: 3, source: 0, edges: [[0, 1, 4], [2, 1, 1]] },
         },
     }
 }

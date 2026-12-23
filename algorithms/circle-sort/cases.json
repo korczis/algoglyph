@@ -1,0 +1,327 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "circle-sort",
+  "note": "Reference cases written apart from algorithm.rhai: each expectation was computed by a separate Python transcription of the textbook procedure (not the script, not the oracle in src/contract), every sorted list equals a platform sort of the input, and the contract's oracle certifies each case (caseError) by its own methods. Keys are non-negative so that every case is also stated to Lean (cases.lean); negative keys are exercised by the package tests.",
+  "cases": [
+    {
+      "id": "empty",
+      "why": "nothing to sort; 0 comparisons, 0 exchanges; 0 sweeps",
+      "input": {
+        "keys": []
+      },
+      "expect": {
+        "sorted": [],
+        "comparisons": 0,
+        "exchanges": 0,
+        "writes": 0,
+        "sweeps": 0
+      }
+    },
+    {
+      "id": "single",
+      "why": "one key is already sorted; 0 comparisons, 0 exchanges; 0 sweeps",
+      "input": {
+        "keys": [
+          5
+        ]
+      },
+      "expect": {
+        "sorted": [
+          5
+        ],
+        "comparisons": 0,
+        "exchanges": 0,
+        "writes": 0,
+        "sweeps": 0
+      }
+    },
+    {
+      "id": "pair-reversed",
+      "why": "the smallest input with an inversion; 2 comparisons, 1 exchange; 2 sweeps",
+      "input": {
+        "keys": [
+          2,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2
+        ],
+        "comparisons": 2,
+        "exchanges": 1,
+        "writes": 2,
+        "sweeps": 2
+      }
+    },
+    {
+      "id": "sorted-eight",
+      "why": "already ascending; 12 comparisons, 0 exchanges; 1 sweep",
+      "input": {
+        "keys": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "comparisons": 12,
+        "exchanges": 0,
+        "writes": 0,
+        "sweeps": 1
+      }
+    },
+    {
+      "id": "reversed-eight",
+      "why": "descending: every one of the 28 pairs is an inversion; 24 comparisons, 4 exchanges; 2 sweeps",
+      "input": {
+        "keys": [
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "comparisons": 24,
+        "exchanges": 4,
+        "writes": 8,
+        "sweeps": 2
+      }
+    },
+    {
+      "id": "reference-twelve",
+      "why": "the reference request of fn example(), with a repeated 10; 72 comparisons, 14 exchanges; 3 sweeps",
+      "input": {
+        "keys": [
+          29,
+          10,
+          14,
+          37,
+          13,
+          5,
+          41,
+          22,
+          10,
+          33,
+          18,
+          7
+        ]
+      },
+      "expect": {
+        "sorted": [
+          5,
+          7,
+          10,
+          10,
+          13,
+          14,
+          18,
+          22,
+          29,
+          33,
+          37,
+          41
+        ],
+        "comparisons": 72,
+        "exchanges": 14,
+        "writes": 28,
+        "sweeps": 3
+      }
+    },
+    {
+      "id": "ties",
+      "why": "repeated keys; 27 comparisons, 6 exchanges; 3 sweeps",
+      "input": {
+        "keys": [
+          3,
+          1,
+          3,
+          2,
+          1,
+          3
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "comparisons": 27,
+        "exchanges": 6,
+        "writes": 12,
+        "sweeps": 3
+      }
+    },
+    {
+      "id": "all-equal",
+      "why": "five equal keys: no pair is out of order; 7 comparisons, 0 exchanges; 1 sweep",
+      "input": {
+        "keys": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "expect": {
+        "sorted": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "comparisons": 7,
+        "exchanges": 0,
+        "writes": 0,
+        "sweeps": 1
+      }
+    },
+    {
+      "id": "turtle",
+      "why": "the smallest key at the far end, a turtle; 48 comparisons, 7 exchanges; 4 sweeps",
+      "input": {
+        "keys": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "comparisons": 48,
+        "exchanges": 7,
+        "writes": 14,
+        "sweeps": 4
+      }
+    },
+    {
+      "id": "odd-seven",
+      "why": "an odd length: the middle key is compared with its right neighbour; 33 comparisons, 8 exchanges; 3 sweeps",
+      "input": {
+        "keys": [
+          7,
+          3,
+          6,
+          1,
+          5,
+          2,
+          4
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "comparisons": 33,
+        "exchanges": 8,
+        "writes": 16,
+        "sweeps": 3
+      }
+    },
+    {
+      "id": "shuffled-sixteen",
+      "why": "sixteen distinct keys; 128 comparisons, 24 exchanges; 4 sweeps",
+      "input": {
+        "keys": [
+          15,
+          3,
+          9,
+          0,
+          12,
+          6,
+          14,
+          1,
+          8,
+          11,
+          2,
+          13,
+          5,
+          10,
+          4,
+          7
+        ]
+      },
+      "expect": {
+        "sorted": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "comparisons": 128,
+        "exchanges": 24,
+        "writes": 48,
+        "sweeps": 4
+      }
+    }
+  ]
+}

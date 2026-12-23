@@ -1,0 +1,194 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "n-queens",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "queens-n-from-1-to-9",
+          "statement": "n is an integer from 1 to 9, the package's declared board sizes."
+        }
+      ],
+      "oracle": "queens-reference",
+      "properties": [
+        "queens-count-matches-known",
+        "queens-first-is-first-solution",
+        "queens-board-shows-first",
+        "queens-placements-replay",
+        "queens-tries-and-backtracks"
+      ],
+      "trace": {
+        "path": "placed_by_row",
+        "adapter": "queens-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that every placement its own model of the search lists has n queens on the board with no two attacking, and states each reference case's count and first solution to Lean; nothing proves that algorithm.rhai computes that model, that the model lists every solution in general, or the search's other counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.NQueens",
+          "title": "n queens, the reference cases stated to Lean",
+          "statement": "solutions {n} = {solutions} ∧ firstSolution {n} = {first}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if !used[c] && !down[row + c] && !up[row - c + n - 1] {",
+          "replace": "if !used[c] && !down[row + c] {"
+        },
+        "editViolates": "queens-count-matches-known",
+        "editLabel": "the number of solutions",
+        "stepWord": "Row",
+        "lieViolates": [
+          "queens-count-matches-known",
+          "queens-first-is-first-solution"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Place queens row by row and back up the moment one is attacked.",
+        "Count every solution, not just the first: 92 for eight queens."
+      ],
+      "misconceptions": [
+        "Backtracking stops at the first solution; this search runs to the end of the tree and counts every one, so the 8 x 8 board costs 15,720 tries whichever solution comes first."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-four-board",
+          "prompt": "Before you run it, find the solutions of the 4 x 4 board by hand, the first one a row-by-row, left-to-right search meets, and how many queens the last row takes; then run it and read the counts.",
+          "input": {
+            "n": 4
+          }
+        },
+        {
+          "id": "forget-a-diagonal",
+          "prompt": "Break the safety test so it forgets one of the two diagonals, then run it on eight queens and read which properties the independent oracle names.",
+          "input": {
+            "n": 8
+          },
+          "mutations": [
+            {
+              "find": "if !used[c] && !down[row + c] && !up[row - c + n - 1] {",
+              "replace": "if !used[c] && !down[row + c] {"
+            }
+          ],
+          "violates": [
+            "queens-count-matches-known",
+            "queens-first-is-first-solution",
+            "queens-placements-replay"
+          ]
+        },
+        {
+          "id": "double-the-backtracks",
+          "prompt": "Count every backtrack twice. The solutions and the first board are still right and the package's own check passes; run it and read which identity the oracle refuses.",
+          "input": {
+            "n": 6
+          },
+          "mutations": [
+            {
+              "find": "backtracks += 1;",
+              "replace": "backtracks += 2;"
+            }
+          ],
+          "violates": [
+            "queens-tries-and-backtracks"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same forgotten diagonal with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "n": 8
+          },
+          "mutations": [
+            {
+              "find": "if !used[c] && !down[row + c] && !up[row - c + n - 1] {",
+              "replace": "if !used[c] && !down[row + c] {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "queens-count-matches-known",
+            "queens-first-is-first-solution",
+            "queens-placements-replay"
+          ]
+        }
+      ]
+    },
+    "complexity": "exponential in n; the 8 x 8 board has 92 solutions"
+  },
+  "declarations_digest": "sha256:e458593613f68846bbaf6f8fec79468892b478da4e86736d879e55cef990776a",
+  "sources": {
+    "entry": "sha256:62bfa0b798dbf418c4fd4ca0cf2e9bb1258a5224d709b7a8bd37f4536d82288c",
+    "rhai": "sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a",
+    "cases": "sha256:39889ea868ca65e62859d63a20ede5a846ede57ade7e75d09a6b2938099420c9",
+    "readme": "sha256:62bfa0b798dbf418c4fd4ca0cf2e9bb1258a5224d709b7a8bd37f4536d82288c",
+    "lean": "sha256:09e775554d8e9e9a58e64a582c4e45d001d70d4bb6c3dcafce85cf23b38c449a"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:c7fde207de044ad142b8936d7e623259d7e143c7a90ff916e2adb85080527723"
+    }
+  },
+  "registry": {
+    "validators": [
+      "queens-n-from-1-to-9"
+    ],
+    "oracle": "queens-reference",
+    "properties": [
+      "queens-count-matches-known",
+      "queens-first-is-first-solution",
+      "queens-board-shows-first",
+      "queens-placements-replay",
+      "queens-tries-and-backtracks"
+    ],
+    "adapter": "queens-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/n-queens/algorithm.lean",
+      "digest": "sha256:09e775554d8e9e9a58e64a582c4e45d001d70d4bb6c3dcafce85cf23b38c449a",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:e458593613f68846bbaf6f8fec79468892b478da4e86736d879e55cef990776a"
+    }
+  ],
+  "digest": "sha256:1088a35a16191cc7d0cd51305955148992ac63c8433c58377af0c861f45e2d97"
+}

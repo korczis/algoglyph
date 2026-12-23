@@ -21,6 +21,7 @@ tags:
   - priority queue
   - comparison-efficient
 complexity: n log n in every case; extra space n bits
+interaction: 'The Keys slider sets the size of the heap and of the row of reverse bits under it, one bit for each bar, and each bit changes in the row as the heap flips it. The Input menu changes which bits are set when the heap is built, and barely changes the comparisons. With the bits redrawn only after a phase, the row stands still while the maxima are taken out.'
 related:
   - bottom-up-heapsort
   - heapsort
@@ -41,7 +42,7 @@ algorithm:
     in_place: false
     comparison_based: true
 bounds:
-  model: 'comparisons and array writes (an exchange is two writes); the Auxiliary writes redraw the reverse bits'
+  model: 'comparisons and array writes (an exchange is two writes); the Auxiliary writes redraw the reverse bits, one write per flip as the plate opens'
   average: 'building the weak heap exactly n − 1 comparisons on every input'
   worst: 'at most (n − 1)⌈lg n⌉ − 2^⌈lg n⌉ + n ≤ n lg n + 0.09n comparisons, reached by keys all equal at every n and by some permutation of every size up to 8'
 claims:

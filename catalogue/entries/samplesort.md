@@ -21,6 +21,7 @@ tags:
   - splitters
   - multiway partitioning
 complexity: n log n best, n log n average, n² worst; extra space n
+interaction: 'The Input menu decides how even the buckets in the row under the bars are: the splitters come from a sample. Few distinct keys puts keys equal to a splitter in buckets of their own that need no more work; up to 32 keys the plate only does insertion sort.'
 related:
   - multi-pivot-quicksort
   - proportion-extend-sort

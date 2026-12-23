@@ -14,6 +14,7 @@ tags:
   - maps
 motivation: Crisis maps and geospatial analysis are built from it.
 complexity: "O(V² + E) per iteration"
+interaction: 'The Pull to the map slider holds each vertex near its place on the map, drawn as a small square; at 0 the springs alone decide. The Cooling per iteration slider sets how fast the longest step shrinks: at 0 the layout freezes after one step, at 1 it never shrinks.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

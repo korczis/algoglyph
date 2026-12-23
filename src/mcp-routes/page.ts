@@ -13,7 +13,7 @@ import { discovery, request } from '../../scripts/lib/mcp.mjs';
 import { copyText, installCard, siteBase } from '../mcp/card';
 import { MANIFEST_FILE, MCP_DIR } from '../mcp/manifest';
 import { modelContext, registered } from '../webmcp';
-import { mountJsonView } from '../ui/json-view';
+import { mountSchemaEditor } from '../ui/schema-editor';
 import { mountShell, type Shell } from '../ui/shell';
 import { SHELL_PARAM, type RunOutcome } from '../ui/shell-model';
 import { controlled, endpoint, post, ranLocally, type Exchange } from './client';
@@ -52,7 +52,7 @@ const TONE: Record<Tone, string> = { ok: OK, bad: BAD, wait: WAIT, plain: PLAIN 
 /** How long the page waits for the service worker to take it over on a first visit. */
 export const CONTROL_MS = 60_000;
 
-interface Tool { name: string; title: string; description: string }
+interface Tool { name: string; title: string; description: string; inputSchema?: unknown }
 interface ToolFile { examples: { name: string; request: { params: { arguments: unknown } } }[] }
 
 export interface PageOptions {
@@ -77,9 +77,10 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   const routeLink = (file: string, label: string) => h('a', { href: `${base}${file}`, class: LINK, 'data-mcp-route': file }, label);
   const select = h('select', { id: 'mcp-tool', class: INPUT, 'data-mcp-tool': '', disabled: true, onchange: () => void choose(select.value, 0) });
   const exampleBar = h('div', { class: 'flex flex-wrap gap-2 mb-3', 'data-mcp-examples': '' });
-  // the arguments are an editable JSON view: Compact and Pretty reformat them, Ctrl/Cmd-Enter calls
+  // the arguments are an editable JSON view that completes and checks them by the chosen tool's own
+  // input schema (src/ui/schema-editor.ts): Compact and Pretty reformat them, Ctrl/Cmd-Enter calls
   const argsHost = h('div', { class: 'min-w-0', 'data-mcp-args-view': '' });
-  const args = mountJsonView(argsHost, { text: '{}', editable: true, title: 'Arguments', contentAttrs: { 'data-mcp-args': '' }, onRun: () => void call() });
+  const args = mountSchemaEditor(argsHost, { text: '{}', title: 'Arguments', contentAttrs: { 'data-mcp-args': '' }, onRun: () => void call() });
   const describe = h('p', { class: `${MUTED} mb-3`, 'data-mcp-description': '' });
   const callBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-mcp-call': '', disabled: true, onclick: () => void call() }, 'Call through POST /mcp');
   const notice = h('div', { class: 'hidden p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-mcp-error': '' });
@@ -240,6 +241,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     if (!t) return;
     select.value = name;
     describe.textContent = t.description;
+    args.setSchema(t.inputSchema, name);
     toolRoute.replaceChildren(routeLink(toolFile(name), `${name}.json`));
     link();
     try {

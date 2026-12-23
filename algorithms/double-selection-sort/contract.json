@@ -1,0 +1,237 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "double-selection-sort",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "double-selection-keys-are-integers-256",
+          "statement": "keys is a list of at most 256 integers, the package's declared limit."
+        }
+      ],
+      "oracle": "double-selection-sort-reference",
+      "properties": [
+        "sorted-is-ascending",
+        "sorted-is-permutation",
+        "agrees-with-reference-sort",
+        "double-selection-passes-are-half-n",
+        "double-selection-comparisons-from-records",
+        "double-selection-exchanges-replay",
+        "double-selection-writes-are-two-per-exchange",
+        "double-selection-rows-consistent"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "double-selection-passes"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of double selection sort, the minimum and maximum of the middle taken to its ends, returns an ascending permutation of its input, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model, nor its pass, comparison, exchange and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "DoubleSelectionSort",
+          "title": "Double selection sort, the reference cases stated to Lean",
+          "statement": "doubleSelectionSort {keys} = {sorted}",
+          "proof": "by apply doubleSelectionSort_eq <;> decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "a[mn] = t;",
+          "replace": "a[mn] = a[lo];"
+        },
+        "editViolates": "sorted-is-permutation",
+        "editLabel": "the multiset of keys",
+        "stepWord": "Pass",
+        "lieViolates": [
+          "sorted-is-permutation"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Watch the two sorted bands close in from both ends, two keys placed per pass.",
+        "Count between ⌊n²/4⌋ comparisons on Reversed, every key a new minimum, and 2⌊n²/4⌋ on Already sorted, every key also checked against the maximum.",
+        "See the Array writes stay at most 4⌊n/2⌋, two exchanges per pass."
+      ],
+      "misconceptions": [
+        "Finding both extremes in one pass halves the comparisons; it halves the passes, and the comparisons stay of order n²."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-comparisons",
+          "prompt": "Before you run it on seven keys in reverse order, predict the comparisons: every key of a pass after the first is a new minimum, so each costs one comparison. Then run it and read every row of the trace.",
+          "input": {
+            "keys": [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "id": "lose-the-key",
+          "prompt": "Break the exchange so the displaced key is lost and the smaller one written twice, then run it and read which property the independent oracle names.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[mn] = t;",
+              "replace": "a[mn] = a[lo];"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        },
+        {
+          "id": "forget-the-moved-maximum",
+          "prompt": "Remove the fix for a maximum that started where the minimum goes. Run it and read which properties the independent oracle names.",
+          "input": {
+            "keys": [
+              9,
+              1,
+              5,
+              3,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if mx == lo {",
+              "replace": "if false {"
+            }
+          ],
+          "violates": [
+            "sorted-is-ascending",
+            "agrees-with-reference-sort"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same broken variant with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              29,
+              10,
+              14,
+              37,
+              13,
+              5,
+              41,
+              22,
+              10,
+              33,
+              18,
+              7
+            ]
+          },
+          "mutations": [
+            {
+              "find": "a[mn] = t;",
+              "replace": "a[mn] = a[lo];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sorted-is-permutation"
+          ]
+        }
+      ]
+    },
+    "complexity": "n² in every case; extra space 1"
+  },
+  "declarations_digest": "sha256:0a7a198411437eeb997910b61211830b2b24c2088deed25aefd6090a67a8c168",
+  "sources": {
+    "entry": "sha256:d859ce7e61988c569a40f76094e7a7d3fd9bd53d7eb6004a963ddc5858aa8b7e",
+    "rhai": "sha256:5404d50ef7f2ba8aded10bdadb1f98715c831291ccba24c8e8b4c96af9696439",
+    "cases": "sha256:bf7b06117f030e8063759743150d6ff444f60b4ea386faf04ef151bcec15a15e",
+    "readme": "sha256:d859ce7e61988c569a40f76094e7a7d3fd9bd53d7eb6004a963ddc5858aa8b7e",
+    "lean": "sha256:5da7bb2933f69dfcb2ad50c3ef741df5c5371e0e0e54702a1d4d710579059f78"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:6af11611763811101fee8dfb8dbd83c2ec1c17962b05b772c957a0e433999e68"
+    }
+  },
+  "registry": {
+    "validators": [
+      "double-selection-keys-are-integers-256"
+    ],
+    "oracle": "double-selection-sort-reference",
+    "properties": [
+      "sorted-is-ascending",
+      "sorted-is-permutation",
+      "agrees-with-reference-sort",
+      "double-selection-passes-are-half-n",
+      "double-selection-comparisons-from-records",
+      "double-selection-exchanges-replay",
+      "double-selection-writes-are-two-per-exchange",
+      "double-selection-rows-consistent"
+    ],
+    "adapter": "double-selection-passes"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/double-selection-sort/algorithm.lean",
+      "digest": "sha256:5da7bb2933f69dfcb2ad50c3ef741df5c5371e0e0e54702a1d4d710579059f78",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:0a7a198411437eeb997910b61211830b2b24c2088deed25aefd6090a67a8c168"
+    }
+  ],
+  "digest": "sha256:26d789953709b7b1d14a3eed7e695df75a0ebb6c34408000e3f7e630106f5f7e"
+}

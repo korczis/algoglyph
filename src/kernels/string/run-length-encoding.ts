@@ -10,7 +10,8 @@ export const kernel: StringKernel<'text', [number, string][]> = {
   chart: { title: 'Bytes in and out', x: 'symbols read', y: 'bytes' },
   params: [
     // the scanline input's runs are 1 + ⌊Exp(mean)⌋ symbols (src/engines/string/inputs.ts)
-    { kind: 'range', key: 'meanRun', label: 'Mean run', min: 1, max: 400, step: 1, value: 6, rebuild: true },
+    { kind: 'range', key: 'meanRun', label: 'Mean run', min: 1, max: 400, step: 1, value: 6, rebuild: true,
+      when: { key: 'shape', values: ['runs'] } },
     {
       kind: 'select', key: 'countBits', label: 'Count width', value: '8', rebuild: true,
       options: [{ value: '8', label: '8 bits, runs up to 255' }, { value: '4', label: '4 bits, up to 15' },

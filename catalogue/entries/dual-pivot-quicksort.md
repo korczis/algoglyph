@@ -26,6 +26,7 @@ tags:
   - in-place
   - multiple pivots
 complexity: n log n best, n log n average, n² worst; extra space log n
+interaction: 'Each shaded range is split by two pivots into three parts. Few distinct keys on the Input menu often makes the pivots equal, and then the middle part is left alone; a larger value of the Keys slider gives more ranges long enough to split before insertion sort takes over.'
 motivation: Java 7 adopted it for sorting arrays of primitive values.
 related:
   - multi-pivot-quicksort

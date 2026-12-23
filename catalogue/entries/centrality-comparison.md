@@ -13,6 +13,7 @@ tags:
   - ranking
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "degree O(E); closeness O(VE); eigenvector O(E) per power-iteration round"
+interaction: 'The Input menu picks the graph and the Vertices slider its size; size and colour show the degree first, then closeness, then the eigenvector score. The Power-iteration rounds at most slider caps that last pass.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: intermediate

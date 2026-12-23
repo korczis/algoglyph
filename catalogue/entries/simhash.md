@@ -12,6 +12,7 @@ tags:
   - hamming
 motivation: Link analysis in investigations and due diligence leans on it.
 complexity: "O(f · 64) bit votes per document of f distinct words, O(64) to compare two fingerprints"
+interaction: 'The Fingerprint bits menu sets how many totals the words vote on, one, two or four rows of cells, and how long each fingerprint is. The Stories slider sets how many stories are copied and fingerprinted.'
 related:
   - source-family
 schema: algoglyph.entry/v2

@@ -10,6 +10,7 @@ tags:
   - normal distribution
   - sampling
 complexity: "two uniforms, one logarithm, one square root and a sine–cosine pair per two normals"
+interaction: 'The Samples slider sets how many normal numbers are drawn. As they come, the histogram closes on the bell curve, and the latest pairs are plotted in the colour of their angle.'
 motivation: Decisions made under uncertainty, and checked afterwards, rest on it.
 claims:
   - id: mean-within-three-se

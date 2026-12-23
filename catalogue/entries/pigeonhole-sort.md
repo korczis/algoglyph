@@ -19,6 +19,7 @@ tags:
   - non-comparison
   - key-indexed
 complexity: n + k in every case, for k possible key values; extra space n + k
+interaction: 'The Input menu changes the order in which the holes in the row under the bars fill up, never the outcome of a comparison, because there is none. Few distinct keys drops many keys into the same few holes, and the bars are then rewritten from left to right.'
 related:
   - bucket-sort
   - counting-sort

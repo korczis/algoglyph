@@ -12,6 +12,7 @@ tags:
   - legal forms
 motivation: Resolving one company or person across noisy public registries needs it.
 complexity: "O(n) in the length of the name, plus sorting its tokens"
+interaction: 'The Input menu picks the names, people, companies, both or surnames as spelt abroad, and the Names slider how many are read. Each loses its marks, capitals and titles and has its words sorted, and a key that has been seen before is marked in the list.'
 related:
   - fellegi-sunter
 schema: algoglyph.entry/v2

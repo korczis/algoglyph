@@ -21,6 +21,7 @@ tags:
   - parallel
   - mesh
 complexity: n^1.5 log n compare-exchanges in every case (simulated in one thread); extra space 1
+interaction: 'The Keys slider sets the sides of the mesh the bars are folded into, and with them the rounds that sort rows in alternating directions and then columns. The Input menu changes the exchanges but never the number of rounds.'
 related:
   - bitonic-sort
   - odd-even-sort

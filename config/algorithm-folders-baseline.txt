@@ -1,6 +1,5 @@
 # Derived by `just algo baseline`: the live algorithms not yet in conforming folders
 # (ADR 0021, rule project.algorithm-folder). This list may only shrink; a new id must conform.
-ach-matrix
 adaptive-quadrature
 adaptiveshiverssort
 additive-congruential

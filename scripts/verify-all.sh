@@ -8,6 +8,11 @@ fast=0
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "trunk-owned outputs derived for this tree (ADR 0035; planted defects refused; never committed on a package branch)"
+# rule project.trunk-derived: the gates below judge the derivation, as CI does. The regenerated
+# files stay out of a package commit: node scripts/trunk-derived.mjs --restore puts main's back.
+node scripts/trunk-derived.mjs --write
+node scripts/trunk-derived.mjs --negative-control
 step "catalogue (schema, references, live and code agree, derived plan current)"
 node scripts/catalogue.mjs --check
 
@@ -34,8 +39,10 @@ node scripts/check-doctrine.mjs
 node scripts/check-doctrine.mjs --negative-control
 
 step "capability coverage matrix (every cell derived; a column never gets more gaps; every algorithm folder has an MCP tool or a reason; files current)"
+node scripts/labs.mjs --check
 node scripts/capability-matrix.mjs --check
 node scripts/capability-matrix.mjs --negative-control
+node scripts/capability-matrix.mjs --callable
 
 step "Lean 4 proofs (the pinned toolchain; no sorry, admit or axiom; a planted sorry refused)"
 node scripts/lean.mjs
@@ -67,6 +74,10 @@ node scripts/build-readme.mjs --check
 step "build"
 npx vite build
 
+step "robots.txt, sitemap.xml, llms.txt and 404.html (derived, every address resolves; planted defects refused)"
+node scripts/site-files-check.mjs --negative-control
+node scripts/site-files-check.mjs --static
+
 flowbite="$HOME/.claude/skills/flowbite-pro/verify.mjs"
 if [ -f "$flowbite" ]; then
   step "flowbite pro (owner-level verifier)"
@@ -90,6 +101,8 @@ else
   node scripts/graph-route-check.mjs --dist dist
   step "every changed line of src/ ran in the browser gate (scripts/coverage.mjs)"
   node scripts/coverage.mjs --base "$(git merge-base origin/main HEAD)"
+  step "the 404 page in the browser (scripts/site-files-check.mjs)"
+  node scripts/site-files-check.mjs --dist dist
   step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"
   # Playwright's Chromium with --enable-features=WebMCP: Google Chrome needs the origin trial
   AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph

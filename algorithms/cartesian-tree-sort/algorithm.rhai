@@ -10,6 +10,10 @@
 //! it stays small and the sort takes O(n log(Osc/n)) comparisons (Levcopoulos and Petersson 1989);
 //! `widest_queue` is its largest size. The nodes are n auxiliary writes, the queue's cells more,
 //! counted as the cells whose key changes from one step to the next; the output is n array writes.
+//!
+//! Each row of `steps` is one key written out: the node the queue gave up, its key, the queue's
+//! size after the node's children joined it and the heap comparisons of that step. The stack's
+//! comparisons come before the first row; below two keys nothing is built and there is no row.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -31,6 +35,7 @@ fn run(input) {
     let writes = 0;
     let aux_writes = 0;
     let widest = 0;
+    let steps = [];
     if n >= 2 {
         let nodes = a;
         aux_writes += n;
@@ -60,6 +65,7 @@ fn run(input) {
         let heap = [stack[0]];
         let shown = [];
         for k in 0..n {
+            let before = comparisons;
             let m = heap[0];
             let tail = heap.pop();
             if heap.len() > 0 {
@@ -112,6 +118,13 @@ fn run(input) {
             if heap.len() > widest {
                 widest = heap.len();
             }
+            steps.push(#{
+                step: k + 1,
+                node: m,
+                key: nodes[m],
+                queue: heap.len(),
+                comparisons: comparisons - before,
+            });
             for c in 0..heap.len() {
                 if c >= shown.len() || shown[c] != heap[c] {
                     aux_writes += 1;
@@ -127,6 +140,7 @@ fn run(input) {
         writes: writes,
         aux_writes: aux_writes,
         sorted: a,
+        steps: steps,
     }
 }
 

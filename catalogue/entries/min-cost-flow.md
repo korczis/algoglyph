@@ -11,6 +11,7 @@ tags:
   - min cost flow
   - negative cycles
 complexity: "O(VE) per cancelled cycle (Bellman–Ford); with integer costs the cycles are finite"
+interaction: 'The Vertices slider sets the size of the network and the Largest capacity slider how much an edge can carry. Once the flow is as large as it can be, negative cycles light up and flow is moved round them: its value stays and its cost falls.'
 related:
   - bellman-ford
 schema: algoglyph.entry/v2

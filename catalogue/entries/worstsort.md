@@ -16,6 +16,7 @@ tags:
   - permutations
   - computability
 complexity: (n!^(f(n)))² in every case; extra space depending on f
+interaction: 'The Levels menu chooses what is sorted: the keys themselves, the list of all their orders, or the list of all orders of that list. The Keys n slider multiplies the rows of that list, which are then bubble-sorted into dictionary order.'
 related:
   - bogobogosort
   - bogosort

@@ -9,6 +9,10 @@
 //! The output area is auxiliary: its writes are counted as the cells whose key changes from one
 //! insertion to the next, about half the moves of straight insertion; the copy back is n array
 //! writes. Equal keys keep their order: the sort is stable.
+//!
+//! Each row of `steps` is one insertion: the key, its slot in the block before it went in (the
+//! keys of the block not greater than it), the probes of the search, the side that opened and the
+//! keys that side shifted. The rows sum to the totals.
 
 fn example() {
     #{ keys: [29, 10, 14, 37, 13, 5, 41, 22, 10, 33, 18, 7] }
@@ -31,6 +35,7 @@ fn run(input) {
     let aux_writes = 0;
     let left_shifts = 0;
     let right_shifts = 0;
+    let steps = [];
     if n >= 2 {
         let width = 2 * n + 1;
         // the output area: the key of each cell and the input position it came from
@@ -51,9 +56,10 @@ fn run(input) {
             let x = a[i];
             let l = lo;
             let r = hi;
+            let c = 0;
             while l < r {
                 let m = l + (r - l) / 2;
-                comparisons += 1;
+                c += 1;
                 if x < key[m] {
                     r = m;
                 } else {
@@ -61,11 +67,14 @@ fn run(input) {
                 }
             }
             let pos = l;
+            comparisons += c;
+            let slot = pos - lo;
             if pos - lo < hi - pos {
                 for k in lo..pos {
                     key[k - 1] = key[k];
                     from[k - 1] = from[k];
                 }
+                steps.push(#{ step: i, key: x, slot: slot, comparisons: c, side: "left", shifted: pos - lo });
                 left_shifts += pos - lo;
                 lo -= 1;
                 key[pos - 1] = x;
@@ -77,6 +86,7 @@ fn run(input) {
                     from[k] = from[k - 1];
                     k -= 1;
                 }
+                steps.push(#{ step: i, key: x, slot: slot, comparisons: c, side: "right", shifted: hi - pos });
                 right_shifts += hi - pos;
                 hi += 1;
                 key[pos] = x;
@@ -103,6 +113,7 @@ fn run(input) {
         writes: writes,
         aux_writes: aux_writes,
         sorted: a,
+        steps: steps,
     }
 }
 

@@ -25,6 +25,7 @@ tags:
   - adaptive
   - hybrid
 complexity: n best, n log n average and worst; extra space log n
+interaction: 'The Input menu decides whether the pattern checks pay: Already sorted ends with hardly a move, and Few distinct keys splits off keys equal to an earlier pivot. Organ pipe misleads the pivot choice and costs more comparisons than Random permutation.'
 motivation: Go's standard sort package has used it since Go 1.19.
 related:
   - blockquicksort

@@ -16,6 +16,7 @@ tags:
   - randomized
   - markov chain
 complexity: n best, n! to n·n! average, unbounded worst; extra space 1
+interaction: 'The Swap rule menu changes the walk below the bars: any random pair lets the count of inversions rise as well as fall, while only an inversion makes it go down with every swap. The Keys n slider makes the random walk much longer.'
 related:
   - bogobogosort
   - bogosort

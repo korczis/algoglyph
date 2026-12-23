@@ -13,6 +13,7 @@ tags:
   - distortion
 motivation: Crisis maps and geospatial analysis are built from it.
 complexity: "O(1) per projected point; the Křovák inverse iterates its latitude to convergence"
+interaction: 'The Southern edge slider moves the band of the map being measured, and the Graticule step menu sets how close the measured dots lie. Their colour is the scale along the parallel, in Web Mercator on one side and Křovák on the other; the Difference step H menu sets the step the scale is measured with.'
 schema: algoglyph.entry/v2
 pedagogy:
   difficulty: advanced

@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { execSync } from 'node:child_process';
-import { readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -12,6 +13,7 @@ import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
+import { siteFilesPlugin } from './scripts/lib/vite-site-files.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
 import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
 import { webmcp } from './scripts/lib/vite-webmcp.mjs';
@@ -78,17 +80,21 @@ export default defineConfig({
   // tools.json, one file per tool, mcp/index.html) from the same lab module (ADR 0018), emitted
   // before the worker's precache list is derived, so the worker answers them offline as well;
   // the sources of every plate (the manifest, the files, the wasm listings) after the MCP routes,
-  // whose tool files a plate's sources name (ADR 0019)
+  // whose tool files a plate's sources name (ADR 0019); robots.txt, sitemap.xml, llms.txt and
+  // 404.html from the written output, before the worker's list (scripts/lib/site-files.mjs)
   plugins: [
     tailwindcss(), catalogue(), contracts(), pacing(), webmcp(), revision(), certifiedFile(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
-    sources({ revision: gitRevision }), offline({ revision: gitRevision }), sourceMaps(),
+    sources({ revision: gitRevision }), siteFilesPlugin({ later: ['revision.txt', PUBLISHED] }),
+    offline({ revision: gitRevision }), sourceMaps(),
   ],
   // the same commit inside the bundle: a workflow link's reference names the build that made it
   // (src/flow/build.ts); the number of test files for the home page's proof (src/landing/proof.ts)
   define: {
     __ALGOGLYPH_REVISION__: JSON.stringify(gitRevision()),
     __ALGOGLYPH_TEST_FILES__: JSON.stringify(testFiles()),
+    // the capability manifest this build serves, by digest (src/livebook/manifest.ts)
+    __ALGOGLYPH_MANIFEST__: JSON.stringify(`sha256:${createHash('sha256').update(readFileSync('public/capabilities.json')).digest('hex')}`),
     // the delivery chain's facts for the home page (src/landing/chain.ts, ADR 0025)
     __ALGOGLYPH_CHAIN__: JSON.stringify(chainFacts(process.cwd())),
     // the certified MCP tools and the named candidates (ADR 0026), for the home page's proof

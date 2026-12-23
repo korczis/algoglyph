@@ -12,6 +12,7 @@ tags:
   - intersection
   - events
 complexity: "O((n + k) log n) for k crossings with a balanced status tree; the status here is a sorted array, so an insertion also moves O(n) entries"
+interaction: 'The Input menu picks short or long segments and the Segments slider how many. The line moves from left to right, tests only neighbours on it, and leaves a dot at every crossing.'
 related:
   - orthogonal-sweep
 relations:

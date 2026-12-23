@@ -1,0 +1,41 @@
+# The comparison labs an outside caller can run (ADR 0038): each is one capability of the registry,
+# algoglyph.lab.<id>, over the lab's live entries. scripts/labs.mjs derives what the runtime reads
+# (crates/algoglyph-runtime/data/labs.json) from the catalogue and this file; it refuses a lab with
+# a live entry no compiled or Rhai kernel stands for. A lab that is not here has its reason in
+# config/lab-mcp-reasons.txt.
+#
+# `kernels` names only what the catalogue cannot say. An entry whose plate already plays a compiled
+# kernel (catalogue/sorting-sidecar.yaml) is derived. An entry whose plate plays a TypeScript kernel
+# names the compiled one that stands for it here, with the options it runs at; `differs` says why
+# the two count differently, and the tool repeats it in every answer. test/lab-sorting.test.ts runs
+# both on the same keys and refuses a `differs` that is missing or no longer true.
+version: 1
+
+labs:
+  sorting:
+    kernels:
+      batcher-merge-exchange: { kernel: batchers-odd-even-merge-sort }
+      binary-insertion-sort: { kernel: binary-insertion-sort }
+      binary-quicksort: { kernel: radix-exchange-sort }
+      bubble-sort: { kernel: optimized-bubble-sort, differs: the compiled kernel also ends each pass at the last exchange of the one before; the plate's only stops after a pass without exchanges }
+      counting-sort: { kernel: counting-sort, differs: the same comparisons and array writes; the compiled kernel also counts the writes to its count table, which the plate's keeps outside its trace }
+      heapsort: { kernel: heapsort }
+      insertion-sort: { kernel: insertion-sort }
+      lsd-radix-sort: { kernel: lsd-radix-sort, options: { base: 4 }, differs: the compiled kernel skips a pass in which every key has the same digit; the plate's runs every pass up to the largest key's top digit }
+      mergesort-bottom-up: { kernel: bottom-up-merge-sort }
+      mergesort-natural: { kernel: natural-merge-sort, differs: the compiled kernel copies only the smaller run of a merge; the plate's merges through a full auxiliary copy }
+      mergesort-top-down: { kernel: merge-sort, differs: the compiled kernel gives the odd key of a split to the right half, the plate's to the left; the counts agree when every split is even }
+      msd-radix-sort: { kernel: msd-radix-sort, differs: the compiled kernel finishes ranges of at most 15 keys by insertion sort; the plate's recurses to the last digit }
+      perfect-shuffle-merge: { kernel: perfect-shuffle-merge }
+      quicksort: { kernel: quicksort, differs: the compiled kernel partitions around the middle key with Hoare's scheme; the plate's around the last key }
+      quicksort-median-of-three: { kernel: quicksort-median-of-three }
+      quicksort-three-way: { kernel: three-way-quicksort, differs: the compiled kernel picks a random pivot for each partition; the plate's a fixed one }
+      selection-sort: { kernel: selection-sort }
+      shaker-sort: { kernel: cocktail-shaker-sort }
+      shellsort-knuth: { kernel: shellsort, options: { k: 2 } }
+      shellsort-sedgewick: { kernel: shellsort, options: { k: 3 } }
+  graph-search:
+    # each entry's own Rhai package, unedited; the breadth-first package reads a grid, so a grid is
+    # the graph both search
+    packages: true
+    differs: the plate counts every scan, discovery and write over its whole graph; this run is the algorithm package on a grid, counted in cells visited until the goal
