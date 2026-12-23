@@ -946,6 +946,30 @@ alias to one generator state. Every range default lies on its own grid, so openi
 moves a knob. A key a plate no longer has is ignored: a link from before ADR 0008 that carries
 `speed` opens at the calm pace. `test/share.test.ts` round-trips every live entry and every runnable lab.
 
+### Site files and the 404 page
+
+The build writes `robots.txt`, `sitemap.xml`, `llms.txt` and `404.html`
+(`scripts/lib/site-files.mjs`, written by `scripts/lib/vite-site-files.mjs`, rule
+`project.site-files`, issue #159). All are derived from the build's files, the sidebar's links in
+`index.html` and the catalogue:
+
+- **`sitemap.xml`** lists the site root and every other HTML page of the build, and no route. A
+  fragment is never sent to a server, so to a crawler every route is the root again.
+- **`llms.txt`** describes the site and links what a client without JavaScript can read
+  (`catalogue.json`, `capabilities.json`, the MCP card and the other data files the build emits), then
+  the main routes, the sections, the wings and the labs.
+- **`robots.txt`** allows everything and names the sitemap. Crawlers read `robots.txt` only at the
+  root of a host, so under `/algoglyph/` it rules nothing; the sitemap is found through the host's
+  own `robots.txt`, which is another repository's, or by submitting it.
+- **`404.html`** is what Pages answers a wrong address with, at any depth, so its addresses are
+  absolute. A route typed as a path (`/algoglyph/p/<id>`) and a wrong path with a route in its
+  fragment are forwarded to that route on the root; anything else gets the page, which links Home
+  and the main routes. The target is always the root and the root never forwards, so it cannot loop.
+
+`node scripts/site-files-check.mjs` refuses a build that lacks one, whose files differ from what it
+derives, or that names an address which does not resolve; `--negative-control` plants each defect. It
+opens the 404 page in a browser, and `--url` judges production after a deploy.
+
 ### A reader's own data
 
 An entry may declare `data` (ADR 0010, rule `project.user-data-stays-local`). Each declared input
@@ -1209,6 +1233,9 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   chunks, which `scripts/lib/vite-diagrams.mjs` writes under `assets/diagrams/` (every chunk made
   only of Mermaid's dependency closure, resolved from the installed tree; a package the site
   itself depends on is refused, since its chunks must stay precached).
+  `robots.txt`, `sitemap.xml`, `llms.txt` and `404.html` are in the list like any other file, a few
+  kilobytes together. Online, a wrong address keeps the network's 404 page (a navigation keeps a
+  4xx); offline it gets the shell, as every navigation does.
 - **One cache per build.** The cache is `algoglyph-offline-<revision>`, the commit
   `revision.txt` names. Install fetches every listed file past the HTTP cache; activation
   deletes every other `algoglyph-offline-*` cache and claims the open pages.
@@ -1322,6 +1349,7 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
+| `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
 | `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
