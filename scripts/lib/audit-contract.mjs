@@ -80,6 +80,7 @@ export function judge(obs, want) {
   need(obs.captions?.length > 0 && mute.length === 0, `${mute.length} of ${obs.captions?.length ?? 0} steps are not told by their caption (step ${mute[0]?.step} shows ${mute[0]?.shown}: ${mute[0]?.text})`);
   need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes(`step=${at}`), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
   need(obs.draft?.keptOnLeave === true, 'an edit made just before the page was left is not in the draft');
+  need(obs.early?.early === true && obs.early.fresh === 'true' && obs.early.verdict === 'violated', `Run pressed before the panel was ready did not run the draft on its input (early ${obs.early?.early}, ${obs.early?.fresh}/${obs.early?.verdict})`);
   need(obs.draft?.discarded === true, 'discarding the draft did not clear it');
   need(obs.draft?.leftTheBrowser === false, 'a request left the browser while a draft was kept');
   const cs = obs.cases;
@@ -120,9 +121,12 @@ const replaceSource = async (p, text) => {
   await p.keyboard.insertText(text);
 };
 
+/** The panel of this algorithm: after a change of the hash the last one's panel is still there. */
+const panelReady = (p, id) => p.waitForSelector(`[data-ide-plate="${id}"] [data-ide-contract][data-contract-ready="true"]`, { timeout: 90000 });
+
 const open = async (p, base, id, theme) => {
   await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  await panelReady(p, id);
 };
 
 /** Walk one contracted algorithm whole, in the dark desktop pass. */
@@ -159,7 +163,7 @@ async function walk(p, ctx, id) {
   await open(p, base, id, 'dark');
   await p.evaluate(() => localStorage.clear());
   await p.reload({ waitUntil: 'load' });
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  await panelReady(p, id);
   const obs = { panel: true };
   obs.modes = await p.$$eval('[data-contract-mode-button]', (bs) => bs.map((b) => b.dataset.contractModeButton));
   await p.locator('[data-contract-evidence] summary').click();
@@ -199,7 +203,7 @@ async function walk(p, ctx, id) {
   const saved = await readDraft();
   obs.draft = { saved: Boolean(saved) };
   await p.reload({ waitUntil: 'load' });
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  await panelReady(p, id);
   // past the delay of a save: the note that a draft was restored stays until the next edit
   await p.waitForTimeout(800);
   await p.click('[data-contract-run]');
@@ -248,8 +252,21 @@ async function walk(p, ctx, id) {
   await p.waitForFunction(() => !document.querySelector('[data-ide-contract]'), null, { timeout: 30000 });
   const left = await readDraft();
   obs.draft.keptOnLeave = Boolean(left && JSON.parse(left).source === linear);
-  await p.evaluate((h) => { location.hash = h; }, here);
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  // back, with Run pressed the moment it is on screen, before the panel has read its example input
+  await p.evaluate((h) => {
+    new MutationObserver((_, o) => {
+      const run = document.querySelector('[data-contract-run]');
+      if (!run) return;
+      o.disconnect();
+      window.__early = run.closest('[data-ide-contract]').dataset.contractReady !== 'true';
+      run.click();
+    }).observe(document.body, { childList: true, subtree: true });
+    location.hash = h;
+  }, here.replace('mode=step', 'mode=run'));
+  await panelReady(p, id);
+  await waitFresh(p, 'true', 20000).catch(() => undefined);
+  const pressed = await snap(p);
+  obs.early = { early: await p.evaluate(() => window.__early), fresh: pressed.fresh, verdict: pressed.verdict };
 
   // discard the draft
   await replaceSource(p, linear);

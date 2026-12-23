@@ -77,6 +77,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   let inputText = '{}';
   let current: Evaluation | null = null;
   let seq = 0;
+  let started: Promise<void> | undefined;
   let liveTimer: number | undefined;
   let draftTimer: number | undefined;
   let playTimer: number | undefined;
@@ -183,6 +184,11 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
 
   // ---------- running ----------
   async function run(): Promise<void> {
+    // Run is on screen before the example input is read: an early press waits for it, or the script
+    // would run on an empty input and be refused
+    const pressed = ++seq;
+    await started;
+    if (pressed !== seq) return;
     window.clearTimeout(liveTimer);
     const mine = ++seq;
     const source = host.source();
@@ -412,7 +418,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     render();
     if (state.mode !== 'run') void run();
   }
-  void start();
+  started = start();
 
   return {
     el,
