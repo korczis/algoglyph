@@ -108,7 +108,7 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
-import { auditLock, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditLeave, auditLock, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
@@ -1340,6 +1340,7 @@ try {
           fail(where, `stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
         }
         await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
+        await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));
         await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));
         await bc.close();

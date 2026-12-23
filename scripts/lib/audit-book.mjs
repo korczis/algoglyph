@@ -1,4 +1,5 @@
 // Parts of the browser gate's `book` section (issue #28, ADR 0036), in every pass:
+//   auditLeave   Revert and leave at once: the next page is not replaced by the one left
 //   auditLock    a document whose lock names another lab build runs and says so, with both digests,
 //                in axe and without overflow; a document with no lock, or with this build's, says
 //                nothing; Update lock, in the notice or the toolbar, ends it, a reload included
@@ -32,13 +33,43 @@ const evaluated = () => {
 async function openNew(p, base) {
   await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
-  await p.waitForSelector('[data-source-toggle]', { timeout: 30000 });
+  // with what the page shows instead: a bare timeout does not say whether the lab or the store hangs
+  await p.waitForSelector('[data-source-toggle]', { timeout: 30000 }).catch(async (e) => {
+    const shown = await p.evaluate(() => `${location.hash}: ${document.querySelector('#book-host')?.innerText ?? 'no book host'}`);
+    throw new Error(`the blank livebook did not open in 30 s; the page shows ${shown.replace(/\s+/g, ' ').slice(0, 200)} (${e.message.split('\n')[0]})`);
+  });
 }
 
 async function apply(p, text) {
   if (!(await p.isVisible('[data-source] textarea'))) await p.click('[data-source-toggle]');
   await p.fill('[data-source] textarea', text);
   await p.click('[data-source] button:has-text("Apply")');
+}
+
+/** Revert, then leave before the draft is gone: the page the reader went to stays. The delete's
+ * commit is reported late, as a busy disk reports it. */
+export async function auditLeave(p, { base, where, fail, until }) {
+  const at = `${where} leave`;
+  await openNew(p, base);
+  await apply(p, doc());
+  await p.waitForSelector('[data-revert]', { timeout: 10000 });
+  await p.evaluate(() => {
+    const { transaction } = IDBDatabase.prototype;
+    const { set } = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, 'oncomplete');
+    window.__late = 0;
+    IDBDatabase.prototype.transaction = function (stores, mode, ...rest) {
+      const t = transaction.call(this, stores, mode, ...rest);
+      if (stores === 'drafts' && mode === 'readwrite') {
+        IDBDatabase.prototype.transaction = transaction;
+        Object.defineProperty(t, 'oncomplete', { set(f) { set.call(t, (ev) => setTimeout(() => { f(ev); window.__late++; }, 1500)); } });
+      }
+      return t;
+    };
+  });
+  await p.click('[data-revert]');
+  await p.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
+  if (!(await until(() => window.__late === 1, null, 30000))) { fail(at, 'the late delete never reported'); return; }
+  if (!(await until(() => document.querySelector('[data-run-runbook]'), null, 30000))) fail(at, `the page left by Revert came back over the next one: ${await p.textContent('#book-title').catch(() => 'no title')}`);
 }
 
 export async function auditLock(p, { base, where, fail, until, axe, overflow, shot }) {
