@@ -62,7 +62,7 @@
       "exercises": [
         {
           "id": "any-reached-neighbour",
-          "prompt": "Let a vertex looking for a parent accept any neighbour already reached, not only one from the frontier. Find the vertex whose distance goes wrong and the link that misled it.",
+          "prompt": "Let a vertex looking for a parent accept any neighbour already reached, not only one from the frontier. Find the vertices whose distances go wrong and the link that misled each.",
           "input": {
             "links": [
               [
@@ -227,15 +227,15 @@
         }
       ]
     },
-    "complexity": "O(V + E) top-down; a bottom-up level looks at most at every link into the vertices not yet reached"
+    "complexity": "O(V + E) top-down; O(V + E) for each bottom-up level at worst, which passes every vertex and looks at links into those not yet reached"
   },
-  "declarations_digest": "sha256:e1826ab8c25e97c72b9a68cc1a4c6d533a91dac5d6ea66e51bb86cb4efc448d0",
+  "declarations_digest": "sha256:823d5f5428d51d8efe441322379fa12557d34b17d2ed5e47ca012e2169ed1b8d",
   "sources": {
-    "entry": "sha256:88fa92818af8303b46e171faf2890cd968ccbcc942e0934cc893c00f3b5e1189",
-    "rhai": "sha256:d5c88fc741f11acb779b7c81c6aad587f16fd769487fe024052b3c4ba98f2081",
-    "cases": "sha256:63808f1a0f73d7606f3ed634d58a272b028a2f79399070dfa7f3b16d7840eff9",
-    "readme": "sha256:88fa92818af8303b46e171faf2890cd968ccbcc942e0934cc893c00f3b5e1189",
-    "lean": "sha256:2ea65c90e2d7d9606c1f6d4fffde31f4dd4176ce95285715a34fb2af12f65516"
+    "entry": "sha256:83bba004dc183cddb4aaf86f2f0869f61bbe1f20a98d5ee999a30a273546c2a7",
+    "rhai": "sha256:9fcad5287d04b94cb950763353648fedd20cf35aad2582d97f1fddb9e2d8bb64",
+    "cases": "sha256:4d977db7ad62e9fc0c395371d8552dd87662ad14df30f5852b8208b5a4e8fcb2",
+    "readme": "sha256:83bba004dc183cddb4aaf86f2f0869f61bbe1f20a98d5ee999a30a273546c2a7",
+    "lean": "sha256:41a8f07295afd3d8b9940cd152d81b84dcde1d2c17a8b55f3def3ce60384083f"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -263,7 +263,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/direction-optimizing-bfs/algorithm.lean",
-      "digest": "sha256:2ea65c90e2d7d9606c1f6d4fffde31f4dd4176ce95285715a34fb2af12f65516",
+      "digest": "sha256:41a8f07295afd3d8b9940cd152d81b84dcde1d2c17a8b55f3def3ce60384083f",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -286,8 +286,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:e1826ab8c25e97c72b9a68cc1a4c6d533a91dac5d6ea66e51bb86cb4efc448d0"
+      "digest": "sha256:823d5f5428d51d8efe441322379fa12557d34b17d2ed5e47ca012e2169ed1b8d"
     }
   ],
-  "digest": "sha256:44cdc78bd24364ed630a2ae84d8a9d411c209ab62f901e1a01957aa9b92e6f67"
+  "digest": "sha256:6f70b5111b2b8544154ae4cc824302427a2572f71ef83a114ecb97aaec1c7549"
 }

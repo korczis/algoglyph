@@ -9,9 +9,9 @@ provenance:
 translates:
   title: "sha256:bb3672ab62b6296a"
   summary: "sha256:183f969864c98bb8"
-  explanation: "sha256:0a2b9be01097440d"
-  complexity: "sha256:689403efdb954447"
-  exercise.any-reached-neighbour: "sha256:97d658ab7b4d372f"
+  explanation: "sha256:e3fade30da59af6e"
+  complexity: "sha256:fb49bb3eaff13d79"
+  exercise.any-reached-neighbour: "sha256:757eb2d8416b3d6b"
   exercise.count-vertices-not-links: "sha256:01da801fb09f111f"
   exercise.keep-looking: "sha256:010a09fd4f1711c4"
   exercise.check-lies: "sha256:cd4ef643b8ee723a"
@@ -28,8 +28,8 @@ translates:
   param.source: "sha256:34eb35af2bc4a5af"
   motivation: "sha256:8101e0a5f640daea"
   steps: "sha256:7e6c5e63c81284eb"
-  complexity-interpretation: "sha256:5a2b04182072abd8"
-  experiment: "sha256:acb133111b50801b"
+  complexity-interpretation: "sha256:14f58e13b7acacb0"
+  experiment: "sha256:9e5af7d433d49241"
   teaching: "sha256:e71baf6de3f76dd6"
   accessibility: "sha256:ea64e806e88e6a83"
   objective.distances: "sha256:2f04534e6f2b7d47"
@@ -50,21 +50,23 @@ Kolik odkazů je od zdroje ke každému vrcholu orientovaného grafu, hledáno �
 
 ## explanation
 
-Beamer, Asanović a Patterson volí stranu před každou úrovní. Když hledá shora, obrátí se prohledávání zdola, jakmile čelo roste a odkazů z něj, vynásobených `alpha`, je víc než odkazů do dosud nedosažených vrcholů. Když hledá zdola, vrátí se shora, jakmile se čelo zmenšuje a jeho velikost, vynásobená `beta`, je menší než počet vrcholů. První úroveň se vždy hledá shora. S `alpha` rovným 0 se neobrátí nikdy, a to je obyčejné prohledávání do šířky; 14 a 24 jsou hodnoty z článku.
+Beamer, Asanović a Patterson volí stranu před každou úrovní. Od hledání shora přejde k hledání zdola, jakmile čelo roste a odkazů z něj, vynásobených `alpha`, je víc než odkazů do dosud nedosažených vrcholů. K hledání shora se vrátí, jakmile se čelo zmenšuje a jeho velikost, vynásobená `beta`, je menší než počet vrcholů. První úroveň se vždy hledá shora. S `alpha` rovným 0 k hledání zdola nepřejde nikdy, a to je obyčejné prohledávání do šířky; 14 a 24 jsou hodnoty z článku. Vzdálenosti jsou stejné, ať se zvolí kterákoli strana; vrchol jen může jmenovat jiného, stejně blízkého rodiče.
+
+Běhové prostředí zastaví skript po 200 milionech operací. Hluboké prohledávání, které hledá stále zdola vedle mnoha odkazů do vrcholů, na které nedosáhne, na tento limit může narazit; s `alpha` rovným 0 nenarazí žádné.
 
 `links[v]` vyjmenovává vrcholy, na které v odkazuje; odkaz se smí opakovat nebo vést zpět do v. `distance` je nejmenší počet odkazů od zdroje a `parent` vrchol, ze kterého nejkratší cesta přichází; obojí je -1 tam, kam zdroj nedosáhne. `edges_examined` počítá prohlédnuté odkazy, `top_down_edges` ty, které by prohlédlo obyčejné prohledávání. Každý řádek `events` je jeden krok: dosažený vrchol (`reach`), nebo dokončená úroveň (`level`) se stranou, ze které se našla, a s tím, kolik to stálo.
 
 ## complexity
 
-O(V + E) shora; úroveň zdola prohlédne nejvýš každý odkaz do dosud nedosažených vrcholů
+O(V + E) shora; zdola nejhůř O(V + E) na každou úroveň, která projde všechny vrcholy a prohlíží odkazy do těch dosud nedosažených
 
 ## exercise.any-reached-neighbour
 
-Dovol vrcholu, který hledá rodiče, přijmout kteréhokoli už dosaženého souseda, ne jen souseda z čela. Najdi vrchol, jehož vzdálenost vyjde špatně, a odkaz, který ho zmátl.
+Dovol vrcholu, který hledá rodiče, přijmout kteréhokoli už dosaženého souseda, ne jen souseda z čela. Najdi vrcholy, jejichž vzdálenost vyjde špatně, a u každého odkaz, který ho zmátl.
 
 ## exercise.count-vertices-not-links
 
-Obracej se zdola podle počtu vrcholů v čele místo podle počtu odkazů z nich. Vzdálenosti zůstanou správné; přečti, která úroveň se teď hledá z druhé strany a kolik stojí.
+Přecházej k hledání zdola podle počtu vrcholů v čele místo podle počtu odkazů z nich. Vzdálenosti zůstanou správné; přečti, která úroveň se teď hledá z druhé strany a kolik stojí.
 
 ## exercise.keep-looking
 
@@ -104,11 +106,11 @@ Zralost v Leanu: přeložené důkazy, pro model grafu jako seznamu odkazů, že
 
 ## param.alpha
 
-jak brzy se prohledávání obrátí zdola; při 0 nikdy
+jak brzy prohledávání přejde k hledání zdola; při 0 nikdy
 
 ## param.beta
 
-jak pozdě se prohledávání vrátí shora
+jak pozdě se prohledávání vrátí k hledání shora
 
 ## param.links
 
@@ -127,8 +129,8 @@ jakmile zná většinu grafu, vede skoro každý odkaz, který sleduje, zpátky.
 
 ## steps
 
-1. Obrať odkazy i opačně, aby každý vrchol věděl, kdo na něj odkazuje. Dej zdroj do čela se vzdáleností 0.
-2. Před každou úrovní kromě první zvol stranu. Hledáš-li shora, obrať se zdola, když čelo vyrostlo a odkazů z něj, vynásobených alpha, je víc než odkazů do dosud nedosažených vrcholů. Hledáš-li zdola, vrať se shora, když se čelo zmenšilo a jeho velikost, vynásobená beta, je menší než počet vrcholů.
+1. Sestav i obrácené odkazy, aby každý vrchol věděl, kdo na něj odkazuje. Dej zdroj do čela se vzdáleností 0.
+2. Před každou úrovní kromě první zvol stranu. Hledáš-li shora, přejdi k hledání zdola, když čelo vyrostlo a odkazů z něj, vynásobených alpha, je víc než odkazů do dosud nedosažených vrcholů. Hledáš-li zdola, vrať se k hledání shora, když se čelo zmenšilo a jeho velikost, vynásobená beta, je menší než počet vrcholů.
 3. Shora: sleduj každý odkaz z čela; vrchol, který vidíš poprvé, dostane další vzdálenost a za rodiče vrchol z čela.
 4. Zdola: každý dosud nedosažený vrchol ať projde odkazy, které vedou do něj, a skončí u prvního, který přichází z čela.
 5. Nalezené vrcholy jsou nové čelo. Skonči, když úroveň nenajde žádný.
@@ -141,15 +143,17 @@ Shora se každý odkaz z dosaženého vrcholu prohlédne jednou, a to je `top_do
 stojí nejvýš tolik, kolik odkazů vede do dosud nedosažených vrcholů, a obvykle mnohem méně, protože
 vrchol skončí u prvního zásahu. Ty, které nic nenajdou, projdou všechny své odkazy a na další úrovni
 zdola je projdou znovu. Na dlouhém úzkém grafu nebo vedle davu, na který zdroj nedosáhne, proto
-může prohledávání prohlédnout víc než to obyčejné. `edges_examined` říká, kolik jich opravdu
+může prohledávání prohlédnout víc než to obyčejné. Taková úroveň navíc projde všechny vrcholy,
+dosažené i nedosažené, a to `edges_examined` nepočítá; hluboké prohledávání, které hledá stále zdola
+vedle mnoha odkazů, které mu k ničemu nejsou, může narazit na limit 200 milionů operací. `edges_examined` říká, kolik jich opravdu
 prohlédlo; než uvěříš názvu, obě čísla porovnej.
 
 ## experiment
 
 1. Spusť referenční web a projdi stopu krok za krokem. První úroveň se hledá shora, druhá už zdola.
 2. Porovnej `edges_examined` s `top_down_edges`, pak nastav alpha na 0 a spusť znovu: vzdálenosti jsou stejné a obě čísla se rovnají.
-3. Nastav alpha na 2 a beta na 3: prohledávání se obrátí zdola jen na jednu úroveň.
-4. Spusť případ `bottom-up-costs-more` a najdi vrcholy, jejichž odkazy se na každé úrovni čtou zbytečně.
+3. Nastav alpha na 2 a beta na 3: prohledávání hledá zdola jen jednu úroveň.
+4. Spusť případ `bottom-up-costs-more` a najdi vrcholy, jejichž odkazy se na každé úrovni po první čtou zbytečně.
 5. Spusť rozbité varianty a přečti, které vlastnosti u každé jmenuje nezávislé orákulum.
 
 ## teaching

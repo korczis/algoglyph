@@ -5,7 +5,7 @@
  "cases": [
   {
    "id": "reference-site",
-   "why": "sixteen pages with a menu: two levels are cheaper from below, one dearer, and page 15 is linked from nowhere",
+   "why": "sixteen pages with a menu: all levels after the first are found from below, three of them cheaper than from above and one dearer, and page 15 is linked from nowhere",
    "input": {
     "links": [
      [
@@ -590,7 +590,7 @@
   },
   {
    "id": "bottom-up-costs-more",
-   "why": "a chain into a crowd nobody can reach: looking from below reads the crowd's links at every level",
+   "why": "a chain beside a crowd it cannot reach: each level after the first looks from below and reads the crowd's links again",
    "input": {
     "links": [
      [

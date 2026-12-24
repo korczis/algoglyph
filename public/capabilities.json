@@ -9401,7 +9401,7 @@
         "contract_digest": "sha256:566fdfa447d0fe093d1ebc7fec3518705f72ada4e4d4b234a958e9ba6f10843e",
         "origin": {
           "check": true,
-          "digest": "sha256:d5c88fc741f11acb779b7c81c6aad587f16fd769487fe024052b3c4ba98f2081",
+          "digest": "sha256:9fcad5287d04b94cb950763353648fedd20cf35aad2582d97f1fddb9e2d8bb64",
           "entry": "direction-optimizing-bfs",
           "kind": "rhai",
           "package": "direction-optimizing-bfs",

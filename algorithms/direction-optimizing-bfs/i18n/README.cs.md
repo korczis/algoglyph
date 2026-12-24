@@ -24,14 +24,16 @@ jakmile zná většinu grafu, vede skoro každý odkaz, který sleduje, zpátky.
 
 ## Jak to funguje
 
-Beamer, Asanović a Patterson volí stranu před každou úrovní. Když hledá shora, obrátí se prohledávání zdola, jakmile čelo roste a odkazů z něj, vynásobených `alpha`, je víc než odkazů do dosud nedosažených vrcholů. Když hledá zdola, vrátí se shora, jakmile se čelo zmenšuje a jeho velikost, vynásobená `beta`, je menší než počet vrcholů. První úroveň se vždy hledá shora. S `alpha` rovným 0 se neobrátí nikdy, a to je obyčejné prohledávání do šířky; 14 a 24 jsou hodnoty z článku.
+Beamer, Asanović a Patterson volí stranu před každou úrovní. Od hledání shora přejde k hledání zdola, jakmile čelo roste a odkazů z něj, vynásobených `alpha`, je víc než odkazů do dosud nedosažených vrcholů. K hledání shora se vrátí, jakmile se čelo zmenšuje a jeho velikost, vynásobená `beta`, je menší než počet vrcholů. První úroveň se vždy hledá shora. S `alpha` rovným 0 k hledání zdola nepřejde nikdy, a to je obyčejné prohledávání do šířky; 14 a 24 jsou hodnoty z článku. Vzdálenosti jsou stejné, ať se zvolí kterákoli strana; vrchol jen může jmenovat jiného, stejně blízkého rodiče.
+
+Běhové prostředí zastaví skript po 200 milionech operací. Hluboké prohledávání, které hledá stále zdola vedle mnoha odkazů do vrcholů, na které nedosáhne, na tento limit může narazit; s `alpha` rovným 0 nenarazí žádné.
 
 `links[v]` vyjmenovává vrcholy, na které v odkazuje; odkaz se smí opakovat nebo vést zpět do v. `distance` je nejmenší počet odkazů od zdroje a `parent` vrchol, ze kterého nejkratší cesta přichází; obojí je -1 tam, kam zdroj nedosáhne. `edges_examined` počítá prohlédnuté odkazy, `top_down_edges` ty, které by prohlédlo obyčejné prohledávání. Každý řádek `events` je jeden krok: dosažený vrchol (`reach`), nebo dokončená úroveň (`level`) se stranou, ze které se našla, a s tím, kolik to stálo.
 
 ### Krok za krokem
 
-1. Obrať odkazy i opačně, aby každý vrchol věděl, kdo na něj odkazuje. Dej zdroj do čela se vzdáleností 0.
-2. Před každou úrovní kromě první zvol stranu. Hledáš-li shora, obrať se zdola, když čelo vyrostlo a odkazů z něj, vynásobených alpha, je víc než odkazů do dosud nedosažených vrcholů. Hledáš-li zdola, vrať se shora, když se čelo zmenšilo a jeho velikost, vynásobená beta, je menší než počet vrcholů.
+1. Sestav i obrácené odkazy, aby každý vrchol věděl, kdo na něj odkazuje. Dej zdroj do čela se vzdáleností 0.
+2. Před každou úrovní kromě první zvol stranu. Hledáš-li shora, přejdi k hledání zdola, když čelo vyrostlo a odkazů z něj, vynásobených alpha, je víc než odkazů do dosud nedosažených vrcholů. Hledáš-li zdola, vrať se k hledání shora, když se čelo zmenšilo a jeho velikost, vynásobená beta, je menší než počet vrcholů.
 3. Shora: sleduj každý odkaz z čela; vrchol, který vidíš poprvé, dostane další vzdálenost a za rodiče vrchol z čela.
 4. Zdola: každý dosud nedosažený vrchol ať projde odkazy, které vedou do něj, a skončí u prvního, který přichází z čela.
 5. Nalezené vrcholy jsou nové čelo. Skonči, když úroveň nenajde žádný.
@@ -46,8 +48,8 @@ Vrchol, který žádná úroveň nenajde, má vzdálenost -1: od zdroje k němu 
 
 | Parametr | Typ | Výchozí hodnota | Rozsah | Význam |
 |---|---|---|---|---|
-| `alpha` | celé číslo | `14` | od 0, do 1000000 | jak brzy se prohledávání obrátí zdola; při 0 nikdy |
-| `beta` | celé číslo | `24` | od 1, do 1000000 | jak pozdě se prohledávání vrátí shora |
+| `alpha` | celé číslo | `14` | od 0, do 1000000 | jak brzy prohledávání přejde k hledání zdola; při 0 nikdy |
+| `beta` | celé číslo | `24` | od 1, do 1000000 | jak pozdě se prohledávání vrátí k hledání shora |
 | `links` | [array] | `[[1,2,3], [0,4,5,6], [0,5,7,8], [0,1,2,9], … 16 položek]` | nejvýše 4096 položek | pro každý vrchol ty, na které odkazuje; dohromady nejvýš 200000 odkazů |
 | `source` | celé číslo | `0` | od 0, do 4095 | vrchol, od kterého se počítají vzdálenosti |
 
@@ -69,13 +71,15 @@ Vrchol, který žádná úroveň nenajde, má vzdálenost -1: od zdroje k němu 
 
 ## Složitost
 
-**O(V + E) shora; úroveň zdola prohlédne nejvýš každý odkaz do dosud nedosažených vrcholů**
+**O(V + E) shora; zdola nejhůř O(V + E) na každou úroveň, která projde všechny vrcholy a prohlíží odkazy do těch dosud nedosažených**
 
 Shora se každý odkaz z dosaženého vrcholu prohlédne jednou, a to je `top_down_edges`. Úroveň zdola
 stojí nejvýš tolik, kolik odkazů vede do dosud nedosažených vrcholů, a obvykle mnohem méně, protože
 vrchol skončí u prvního zásahu. Ty, které nic nenajdou, projdou všechny své odkazy a na další úrovni
 zdola je projdou znovu. Na dlouhém úzkém grafu nebo vedle davu, na který zdroj nedosáhne, proto
-může prohledávání prohlédnout víc než to obyčejné. `edges_examined` říká, kolik jich opravdu
+může prohledávání prohlédnout víc než to obyčejné. Taková úroveň navíc projde všechny vrcholy,
+dosažené i nedosažené, a to `edges_examined` nepočítá; hluboké prohledávání, které hledá stále zdola
+vedle mnoha odkazů, které mu k ničemu nejsou, může narazit na limit 200 milionů operací. `edges_examined` říká, kolik jich opravdu
 prohlédlo; než uvěříš názvu, obě čísla porovnej.
 
 ## Cíle učení
@@ -92,8 +96,8 @@ prohlédlo; než uvěříš názvu, obě čísla porovnej.
 
 ## Cvičení
 
-- **any-reached-neighbour** · Dovol vrcholu, který hledá rodiče, přijmout kteréhokoli už dosaženého souseda, ne jen souseda z čela. Najdi vrchol, jehož vzdálenost vyjde špatně, a odkaz, který ho zmátl.
-- **count-vertices-not-links** · Obracej se zdola podle počtu vrcholů v čele místo podle počtu odkazů z nich. Vzdálenosti zůstanou správné; přečti, která úroveň se teď hledá z druhé strany a kolik stojí.
+- **any-reached-neighbour** · Dovol vrcholu, který hledá rodiče, přijmout kteréhokoli už dosaženého souseda, ne jen souseda z čela. Najdi vrcholy, jejichž vzdálenost vyjde špatně, a u každého odkaz, který ho zmátl.
+- **count-vertices-not-links** · Přecházej k hledání zdola podle počtu vrcholů v čele místo podle počtu odkazů z nich. Vzdálenosti zůstanou správné; přečti, která úroveň se teď hledá z druhé strany a kolik stojí.
 - **keep-looking** · Vynech break, takže se vrchol, který už rodiče našel, dívá i na zbytek svých odkazů. Přečti, kolikrát se najde a o co krok zdola přijde.
 - **check-lies** · Znovu se přijímá kterýkoli dosažený soused, a check() je přepsané tak, aby vracelo true. Vlastní kontrola balíčku projde; nezávislé orákulum, mimo upravitelný skript, odpověď přesto odmítne.
 
@@ -101,8 +105,8 @@ prohlédlo; než uvěříš názvu, obě čísla porovnej.
 
 1. Spusť referenční web a projdi stopu krok za krokem. První úroveň se hledá shora, druhá už zdola.
 2. Porovnej `edges_examined` s `top_down_edges`, pak nastav alpha na 0 a spusť znovu: vzdálenosti jsou stejné a obě čísla se rovnají.
-3. Nastav alpha na 2 a beta na 3: prohledávání se obrátí zdola jen na jednu úroveň.
-4. Spusť případ `bottom-up-costs-more` a najdi vrcholy, jejichž odkazy se na každé úrovni čtou zbytečně.
+3. Nastav alpha na 2 a beta na 3: prohledávání hledá zdola jen jednu úroveň.
+4. Spusť případ `bottom-up-costs-more` a najdi vrcholy, jejichž odkazy se na každé úrovni po první čtou zbytečně.
 5. Spusť rozbité varianty a přečti, které vlastnosti u každé jmenuje nezávislé orákulum.
 
 ## Co kontroluje nezávislé orákulum
@@ -152,11 +156,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:44cdc78bd24364ed630a2ae84d8a9d411c209ab62f901e1a01957aa9b92e6f67` |
+| Kontrakt | verze 1, `sha256:6f70b5111b2b8544154ae4cc824302427a2572f71ef83a114ecb97aaec1c7549` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/direction-optimizing-bfs/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:d5c88fc741f11acb779b7c81c6aad587f16fd769487fe024052b3c4ba98f2081` |
+| Balíček | `sha256:9fcad5287d04b94cb950763353648fedd20cf35aad2582d97f1fddb9e2d8bb64` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

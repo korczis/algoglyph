@@ -35,15 +35,13 @@ describe('direction-optimizing-bfs (the plate)', () => {
     });
   }
 
-  it('answers as the package\'s script does on the same graph: distances, sides and work', async () => {
-    for (const [shape, alpha, beta] of [['small-world', 14, 24], ['digraph', 30, 3], ['random', 0, 24]] as const) {
+  it('answers as the package\'s script does on the same graph: distances, parents, sides and work', async () => {
+    for (const [shape, alpha, beta] of [['small-world', 14, 24], ['communities', 14, 24], ['grid', 14, 24], ['digraph', 30, 3], ['random', 14, 24], ['random', 0, 24]] as const) {
       const g = makeGraph(shape, 140, 51);
       const r = runOn(g, { alpha, beta });
       const out = await run('direction-optimizing-bfs', { links: linksOf(g), source: g.s, alpha, beta });
       const sides = (out.events as { event: string; direction: string }[]).filter((e) => e.event === 'level').map((e) => e.direction);
-      expect([out.distance, sides, out.top_down_edges], shape).toEqual([r.dist, r.sides, r.plain]);
-      // the graph lists the links into a vertex in its own order, so a bottom-up look may be longer or shorter
-      if (alpha === 0) expect(out.edges_examined).toBe(r.examined);
+      expect([out.distance, out.parent, sides, out.edges_examined, out.top_down_edges], shape).toEqual([r.dist, r.parent, r.sides, r.examined, r.plain]);
     }
   });
 

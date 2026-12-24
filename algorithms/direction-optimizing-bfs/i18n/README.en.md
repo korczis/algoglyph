@@ -24,7 +24,9 @@ work: once most of the graph is seen, nearly every link it follows leads back.
 
 ## How it works
 
-Beamer, Asanović and Patterson choose the side before each level. Going down, the search turns up when the frontier grows and the links out of it, times `alpha`, outnumber the links into the vertices not yet reached. Going up, it turns down when the frontier shrinks and its size, times `beta`, is below the number of vertices. The first level is always found top-down. An `alpha` of 0 never turns up, which is the plain breadth-first search; 14 and 24 are the paper's values.
+Beamer, Asanović and Patterson choose the side before each level. Going down, the search turns up when the frontier grows and the links out of it, times `alpha`, outnumber the links into the vertices not yet reached. Going up, it turns down when the frontier shrinks and its size, times `beta`, is below the number of vertices. The first level is always found top-down. An `alpha` of 0 never turns up, which is the plain breadth-first search; 14 and 24 are the paper's values. The distances are the same whichever side is chosen; a vertex may name another parent as near.
+
+The runtime stops a script at 200 million operations. A deep search that stays bottom-up beside many links into vertices it cannot reach may meet that limit; with an `alpha` of 0 none does.
 
 `links[v]` lists the vertices v links to; a link may repeat or lead back to v. `distance` is the fewest links from the source and `parent` the vertex a shortest path comes from, both -1 where the source does not reach. `edges_examined` counts the links looked at, `top_down_edges` those a plain search would have looked at. Each row of `events` is one step: a vertex reached (`reach`) or a level finished (`level`), with the side it was found from and what that cost.
 
@@ -69,13 +71,15 @@ A vertex no level finds has distance -1: no links lead to it from the source.
 
 ## Complexity
 
-**O(V + E) top-down; a bottom-up level looks at most at every link into the vertices not yet reached**
+**O(V + E) top-down; O(V + E) for each bottom-up level at worst, which passes every vertex and looks at links into those not yet reached**
 
 Top-down looks at each link out of a reached vertex once, which is `top_down_edges`. A bottom-up
 level costs at most the links into the vertices not yet reached, and usually far fewer, because a
 vertex stops at its first hit. Those that find nothing look through all their links and will do so
 again at the next bottom-up level, so on a long thin graph, or beside a crowd the source cannot
-reach, the search may examine more than the plain one. `edges_examined` is what it did examine;
+reach, the search may examine more than the plain one. Such a level also passes every vertex, reached or
+not, which `edges_examined` does not count; a deep search that keeps looking from below beside many
+links it cannot use may meet the runtime's limit of 200 million operations. `edges_examined` is what it did examine;
 compare the two before you believe the name.
 
 ## Learning objectives
@@ -92,7 +96,7 @@ compare the two before you believe the name.
 
 ## Exercises
 
-- **any-reached-neighbour** · Let a vertex looking for a parent accept any neighbour already reached, not only one from the frontier. Find the vertex whose distance goes wrong and the link that misled it.
+- **any-reached-neighbour** · Let a vertex looking for a parent accept any neighbour already reached, not only one from the frontier. Find the vertices whose distances go wrong and the link that misled each.
 - **count-vertices-not-links** · Turn bottom-up by the number of vertices on the frontier instead of the links out of them. The distances stay right; read which level is now found from the other side and what it costs.
 - **keep-looking** · Drop the break, so a vertex that has found its parent looks at the rest of its links too. Read how often it is found, and what the bottom-up step loses.
 - **check-lies** · Any reached neighbour accepted again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.
@@ -102,7 +106,7 @@ compare the two before you believe the name.
 1. Run the reference site and step through the trace. The first level goes down, the second already comes from below.
 2. Compare `edges_examined` with `top_down_edges`, then set alpha to 0 and run again: the distances are the same and the two counts are equal.
 3. Set alpha to 2 and beta to 3: the search turns up for one level only.
-4. Run the case `bottom-up-costs-more` and find the vertices whose links are read at every level for nothing.
+4. Run the case `bottom-up-costs-more` and find the vertices whose links are read for nothing at every level after the first.
 5. Run the broken variants and read which properties the independent oracle names for each.
 
 ## What the independent oracle checks
@@ -154,11 +158,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:44cdc78bd24364ed630a2ae84d8a9d411c209ab62f901e1a01957aa9b92e6f67` |
+| Contract | version 1, `sha256:6f70b5111b2b8544154ae4cc824302427a2572f71ef83a114ecb97aaec1c7549` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/direction-optimizing-bfs/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:d5c88fc741f11acb779b7c81c6aad587f16fd769487fe024052b3c4ba98f2081` |
+| Package | `sha256:9fcad5287d04b94cb950763353648fedd20cf35aad2582d97f1fddb9e2d8bb64` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

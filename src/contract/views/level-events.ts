@@ -45,7 +45,7 @@ export const view: ContractView = {
     const whole = levelsAt(frames, frames.length).reached;
     const { reached, done } = levelsAt(frames, shown);
     const column = (W - 40) / Math.max(1, whole.length);
-    const most = Math.max(1, ...whole.map((l) => l.length));
+    const most = whole.reduce((m, l) => Math.max(m, l.length), 1);
     const R = Math.max(1, Math.min(12, (H - TOP - FOOT) / most / 2.4, column / 4));
     const place = new Map<number, { x: number; y: number }>();
     whole.forEach((l, k) => l.forEach((f, i) => place.set(Number(f.vertex), { x: 20 + column * (k + 0.5), y: TOP + ((H - TOP - FOOT) * (i + 0.5)) / l.length })));
@@ -62,9 +62,9 @@ export const view: ContractView = {
         + `<text class="${label}" font-size="${n(R)}" text-anchor="middle" dominant-baseline="central" x="${n(p.x)}" y="${n(p.y)}">${n(f.vertex)}</text>`;
     });
     const words = on(column >= 70, 'fill-gray-900 dark:fill-white', 'hidden');
-    // level k finds column k + 1; its side and cost stand under the frontier it left from
+    // level k leads from column k to column k + 1: its side and cost stand between the two
     const notes = done.map((f) => {
-      const x = n(20 + column * (Number(f.level) + 0.5));
+      const x = n(Math.min(W - 34, 20 + column * (Number(f.level) + 1)));
       return `<g data-level="${n(f.level)}" data-side="${side(f)}"><title>level ${n(f.level)}: found ${side(f)}, ${n(f.examined)} links examined, ${n(f.found)} vertices found</title>`
         + `<path class="${on(f.direction === 'up', 'fill-amber-600 dark:fill-amber-400', 'fill-primary-700 dark:fill-primary-400')}" d="${on(f.direction === 'up', 'M-6,5 L0,-5 L6,5 z', 'M-6,-5 L0,5 L6,-5 z')}" transform="translate(${x} ${H - 44})"/>`
         + `<text class="${words}" font-size="12" text-anchor="middle" x="${x}" y="${H - 22}">${side(f)}</text>`

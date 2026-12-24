@@ -10,6 +10,10 @@
 //! vertices not yet reached. Going up, it turns down when the frontier shrinks and its size, times
 //! `beta`, is below the number of vertices. The first level is always found top-down. An `alpha` of
 //! 0 never turns up, which is the plain breadth-first search; 14 and 24 are the paper's values.
+//! The distances are the same whichever side is chosen; a vertex may name another parent as near.
+//!
+//! The runtime stops a script at 200 million operations. A deep search that stays bottom-up beside
+//! many links into vertices it cannot reach may meet that limit; with an `alpha` of 0 none does.
 //!
 //! `links[v]` lists the vertices v links to; a link may repeat or lead back to v. `distance` is the
 //! fewest links from the source and `parent` the vertex a shortest path comes from, both -1 where

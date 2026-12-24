@@ -42,8 +42,10 @@ export const VALIDATORS = {
   },
 };
 
-// in the declared order: the script's own maps come back with their keys sorted
-const show = (e) => (e ? `${e.event} (${Object.keys(EVENTS[e.event] ?? {}).map((k) => `${k} ${e[k]}`).join(', ')})` : 'nothing');
+// in the declared order (the script's own maps come back with their keys sorted), then any field the
+// event does not declare; as JSON, so the text "1" is not the number 1
+const fields = (e) => [...new Set([...Object.keys(EVENTS[e.event] ?? {}), ...Object.keys(e).filter((k) => k !== 'event')])];
+const show = (e) => (e ? `${e.event} (${fields(e).map((k) => `${k} ${JSON.stringify(e[k])}`).join(', ')})` : 'nothing');
 const firstApart = (got, want) => Array.from({ length: Math.max(got.length, want.length) }, (_, i) => i).find((i) => show(got[i]) !== show(want[i]));
 const eventsOf = (out) => (Array.isArray(out.events) ? out.events : null);
 

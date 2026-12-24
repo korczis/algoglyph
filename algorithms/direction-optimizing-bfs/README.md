@@ -11,7 +11,7 @@ tags:
   - bfs
   - frontier
   - shortest paths
-complexity: "O(V + E) top-down; a bottom-up level looks at most at every link into the vertices not yet reached"
+complexity: "O(V + E) top-down; O(V + E) for each bottom-up level at worst, which passes every vertex and looks at links into those not yet reached"
 interaction: "Tap a vertex to start from it."
 related:
   - breadth-first-search
@@ -30,7 +30,7 @@ pedagogy:
     - A bottom-up vertex may stop at any neighbour already reached; only one from the frontier will do, since one reached in this very level is a link too far.
   exercises:
   - id: any-reached-neighbour
-    prompt: Let a vertex looking for a parent accept any neighbour already reached, not only one from the frontier. Find the vertex whose distance goes wrong and the link that misled it.
+    prompt: Let a vertex looking for a parent accept any neighbour already reached, not only one from the frontier. Find the vertices whose distances go wrong and the link that misled each.
     input: { links: [[1, 2], [3, 5], [], [4], [], [6], []], source: 0, alpha: 14, beta: 24 }
     mutations:
     - { find: 'if distance[u] == level {', replace: 'if distance[u] >= 0 {' }
@@ -86,14 +86,14 @@ contract:
 bounds:
   model: "links examined: each look at a link, from either end"
   best: "one per vertex reached at a bottom-up level whose vertices each find a parent at their first link"
-  worst: "every link into the vertices not yet reached, at each bottom-up level"
+  worst: "every link into the vertices not yet reached, at each bottom-up level; a deep search beside many of them may meet the runtime's limit of 200 million operations"
 ---
 
 Finds how many links away from a source every vertex is, looking from whichever side costs less.
 
 A breadth-first search works in levels: the vertices one link away, then those two away, and so on. Going top-down it follows every link out of the current level, the frontier. On a graph where a few steps reach almost everything, such as a website whose menu is on every page or a network of friends, one middle level holds most of the vertices, and nearly all its links lead back to something already seen.
 
-Beamer, Asanović and Patterson turn that level around. Every vertex not yet reached looks through the links into it and stops at the first that comes from the frontier. When the frontier is large the first few links usually suffice, so most links are never looked at. A rule with two numbers chooses the side before each level. The answer does not depend on the choice: `algorithm.lean` proves that both sides find the same vertices, and the package reports the work of the plain search beside its own, so a graph where turning around costs more shows it.
+Beamer, Asanović and Patterson turn that level around. Every vertex not yet reached looks through the links into it and stops at the first that comes from the frontier. When the frontier is large the first few links usually suffice, so most links are never looked at. A rule with two numbers chooses the side before each level. The distances do not depend on the choice, though a vertex may name another parent as near: `algorithm.lean` proves that both sides find the same vertices at one level, and the package reports the work of the plain search beside its own, so a graph where turning around costs more shows it.
 
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 

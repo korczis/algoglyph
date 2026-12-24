@@ -30,6 +30,8 @@ export const kernel: GraphKernel<DirectionResult> = {
     const dist = new Array<number>(g.n).fill(-1);
     const parent = new Array<number>(g.n).fill(-1);
     const sides: ('down' | 'up')[] = [];
+    // the links into a vertex in the order the script reads them: by the vertex they come from
+    const into = g.in.map((l, v) => [...l].sort((a, b) => other(g, a, v) - other(g, b, v)));
     let examined = 0;
     let plain = 0;
     let unseen = g.in.reduce((sum, l) => sum + l.length, 0) - g.in[s].length;
@@ -66,7 +68,7 @@ export const kernel: GraphKernel<DirectionResult> = {
       } else {
         for (let v = 0; v < g.n; v++) {
           if (dist[v] >= 0) continue;
-          for (const e of g.in[v]) {
+          for (const e of into[v]) {
             ops.scan(e);
             examined++;
             const u = other(g, e, v);

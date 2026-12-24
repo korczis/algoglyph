@@ -83,6 +83,16 @@ describe('the script on seeded graphs and at its bounds', () => {
     expect(o.edges_examined as number).toBeLessThan((o.top_down_edges as number) / 4);
   }, 60_000);
 
+  it('meets the runtime\'s limit when a deep search stays bottom-up beside a crowd it cannot reach, as documented, and not with alpha 0', async () => {
+    const chain = 100, crowd = 200;
+    const links = Array.from({ length: chain + crowd }, (_, v) => (v < chain - 1 ? [v + 1] : v < chain ? [] : Array.from({ length: 995 }, (_, k) => chain + ((v + k) % crowd))));
+    links[0].push(2);
+    const q = g(links, { alpha: MAX_WEIGHT, beta: MAX_WEIGHT }) as LinkGraph;
+    expect(preconditionFailures(contract.registry.validators, q)).toEqual([]);
+    await expect(invoke(ID, q)).rejects.toThrow(/operation/i);
+    expect(await invoke(ID, { ...q, alpha: 0 })).toMatchObject({ reachable: chain, bottom_up_levels: 0 });
+  }, 60_000);
+
   it.each([
     [null, /links must be/], [g('none'), /links must be/], [g([]), /1 to 4096 lists/], [g(Array(MAX_VERTICES + 1).fill([])), /1 to 4096 lists/],
     [g([[1], 2]), /vertex 1 must be a list/], [g([[2], []]), /vertex 0 must be a list of vertices, 0 to 1/], [g([[0.5]]), /vertex 0/], [g([[-1]]), /vertex 0/],
@@ -196,6 +206,14 @@ describe('the trace', () => {
     expect(() => adapter.frames([{ event: 'level', level: 0, direction: 'sideways', frontier: 1, examined: 0, found: 0 }])).toThrow(/direction is "sideways", not down\|up/);
   });
 
+  it('is refused by the oracle when a field is text instead of a number, or is one the event does not declare', async () => {
+    const o = await answer(REF);
+    for (const change of [{ vertex: '0' }, { level: 9 }]) {
+      const events = o.events.map((e: Out, i: number) => (i ? e : { ...e, ...change }));
+      expect(oracle.judge(REF, { ...o, events }, props).violations.map((v: Out) => v.id ?? v.property)).toEqual(['level-trace-replays']);
+    }
+  });
+
   it('is drawn step by step: the vertices reached, the links they came by, each level with its side and cost', async () => {
     const view = viewFor('level-events');
     const frames = adapter.frames((await answer(REF)).events) as unknown as LevelFrame[];
@@ -219,6 +237,8 @@ describe('the trace', () => {
     expect([view.caption(frames, 0, 'run'), view.caption(frames.slice(0, 1), 0, 'run')]).toEqual([`${frames.length} steps in the trace the script emitted.`, '1 step in the trace the script emitted.']);
     // a gap in the levels of an edited script leaves an empty column, never an error
     expect(levelsAt([{ step: 1, event: 'reach', vertex: 1, distance: 2, parent: 0 }], 1).reached).toEqual([[], [], [expect.anything()]]);
+    const far = [{ step: 1, event: 'reach', vertex: 1, distance: 200000, parent: 0 }] as LevelFrame[];
+    expect(view.svg(REF, far, 1)).toContain('data-vertex="1"');
     for (const bad of [null, g('<b>'), g([['<b>']])]) expect(view.svg(bad, frames, 3)).toMatch(/^<p class="text-xs">This request is out of range/);
   });
 

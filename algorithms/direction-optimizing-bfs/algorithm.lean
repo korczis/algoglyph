@@ -16,8 +16,9 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `unlabelled_iff_unreached`: a vertex has no distance exactly when no walk leads to it.
 - `certified_unique`: two labellings that both pass the reading are the same.
 - `mem_topDown`, `mem_bottomUp`: what one level found from each side holds.
-- `directions_agree`: both sides find the same vertices, so the rule that chooses the side changes
-  the work, never the answer.
+- `directions_agree`: from the same frontier and the same reached vertices, both sides find the same
+  vertices at one level. That no choice of sides changes a whole run's distances is not a theorem
+  here; it is what `certified_unique` says of any two runs whose labels both pass the reading.
 
 Not proved:
 - Anything about `algorithm.rhai`: `topDown` and `bottomUp` model one level over lists; the queue,

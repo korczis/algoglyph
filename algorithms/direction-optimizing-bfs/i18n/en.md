@@ -31,7 +31,9 @@ Top-down looks at each link out of a reached vertex once, which is `top_down_edg
 level costs at most the links into the vertices not yet reached, and usually far fewer, because a
 vertex stops at its first hit. Those that find nothing look through all their links and will do so
 again at the next bottom-up level, so on a long thin graph, or beside a crowd the source cannot
-reach, the search may examine more than the plain one. `edges_examined` is what it did examine;
+reach, the search may examine more than the plain one. Such a level also passes every vertex, reached or
+not, which `edges_examined` does not count; a deep search that keeps looking from below beside many
+links it cannot use may meet the runtime's limit of 200 million operations. `edges_examined` is what it did examine;
 compare the two before you believe the name.
 
 ## experiment
@@ -39,7 +41,7 @@ compare the two before you believe the name.
 1. Run the reference site and step through the trace. The first level goes down, the second already comes from below.
 2. Compare `edges_examined` with `top_down_edges`, then set alpha to 0 and run again: the distances are the same and the two counts are equal.
 3. Set alpha to 2 and beta to 3: the search turns up for one level only.
-4. Run the case `bottom-up-costs-more` and find the vertices whose links are read at every level for nothing.
+4. Run the case `bottom-up-costs-more` and find the vertices whose links are read for nothing at every level after the first.
 5. Run the broken variants and read which properties the independent oracle names for each.
 
 ## teaching
