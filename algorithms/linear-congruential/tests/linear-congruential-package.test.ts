@@ -54,6 +54,17 @@ describe('linear-congruential (algorithm.rhai)', () => {
     expect(out.period).toBeNull();
   });
 
+  it('a multiplier of order 331 repeats after 331 numbers, though no spectral vector is short', async () => {
+    const [a, m] = [1761855083, 2 ** 31 - 1];
+    let power = 1n;
+    const back: number[] = [];
+    for (let k = 1; k <= 662; k++) { power = (power * BigInt(a)) % BigInt(m); if (power === 1n) back.push(k); }
+    expect(back).toEqual([331, 662]);
+    const out = await runChecked('linear-congruential', { a, c: 0, m, seed: SEED, count: 4096 });
+    expect([out.period, out.nu3_squared, out.normal]).toEqual([331, null, null]);
+    expect((out.values as number[])[330]).toBe(out.start);
+  });
+
   it('refuses a multiplier that shares a factor with m', async () => {
     await expect(runChecked('linear-congruential', { a: 2, c: 1, m: 256, seed: 1, count: 4 })).rejects.toThrow();
   });

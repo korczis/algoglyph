@@ -29,14 +29,25 @@ const evaluated = () => {
   return all.length > 0 && all.every((c) => c.dataset.status === 'evaluated');
 };
 
+/** How long a page may take to open when only the lab can say what this build holds: the module
+ * loads every package and runs its examples first, and a hosted runner is slow at it. */
+const LAB_START_MS = 120000;
+
 /** Opens the blank livebook, afresh: a goto of the address already open loads nothing. */
-async function openNew(p, base) {
+async function openNew(p, base, ms = 30000) {
   await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
-  // with what the page shows instead: a bare timeout does not say whether the lab or the store hangs
-  await p.waitForSelector('[data-source-toggle]', { timeout: 30000 }).catch(async (e) => {
-    const shown = await p.evaluate(() => `${location.hash}: ${document.querySelector('#book-host')?.innerText ?? 'no book host'}`);
-    throw new Error(`the blank livebook did not open in 30 s; the page shows ${shown.replace(/\s+/g, ' ').slice(0, 200)} (${e.message.split('\n')[0]})`);
+  const from = Date.now();
+  // with what the page shows and what it had loaded: a bare timeout does not say whether the lab,
+  // the manifest or the store hangs, nor whether the page was only slow
+  await p.waitForSelector('[data-source-toggle]', { timeout: ms }).catch(async (e) => {
+    const [shown, loaded] = await p.evaluate(() => [
+      `${location.hash}: ${document.querySelector('#book-host')?.innerText ?? 'no book host'}`,
+      performance.getEntriesByType('resource').filter((r) => /capabilities\.json|worker|algoglyph_lab/.test(r.name))
+        .map((r) => `${r.name.split('/').pop()} ${Math.round(r.startTime)}-${Math.round(r.responseEnd)} ms`).join(', ') || 'nothing',
+    ]);
+    const late = await p.waitForSelector('[data-source-toggle]', { timeout: LAB_START_MS }).then(() => `it opened after ${Math.round((Date.now() - from) / 1000)} s`, () => 'it never opened');
+    throw new Error(`the blank livebook did not open in ${ms / 1000} s, ${late}; the page showed ${shown.replace(/\s+/g, ' ').slice(0, 200)}; loaded: ${loaded} (${e.message.split('\n')[0]})`);
   });
 }
 
@@ -267,8 +278,8 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
       const res = await r.fetch();
       await r.fulfill({ response: res, body: (await res.text()).replaceAll('"contract_version": 1', '"contract_version": 99') });
     });
-    await openNew(p, base);
-    if (!(await until(evaluated, null, 30000))) fail(at, 'the page believed the manifest of another build');
+    await openNew(p, base, LAB_START_MS);
+    if (!(await until(evaluated, null, LAB_START_MS))) fail(at, 'the page believed the manifest of another build');
 
     // a module that does not start: the document stays, with the reason, and evaluating tries again
     const broken = (r) => r.fulfill({ contentType: 'application/wasm', body: 'no module' });
