@@ -1,0 +1,15 @@
+{
+  "contract_version": 1,
+  "rate_hz": 8000000,
+  "center_hz": 100000000,
+  "fft_size": 4096,
+  "bins": 128,
+  "blocks": 8,
+  "tones": [
+    { "offset_hz": 1300000, "level_dbfs": -20 },
+    { "offset_hz": -2100500, "level_dbfs": -35 },
+    { "offset_hz": 0, "level_dbfs": -30 }
+  ],
+  "noise_dbfs": -50,
+  "seed": 7
+}
