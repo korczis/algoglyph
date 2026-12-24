@@ -21,6 +21,11 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
   other's line, and the two share no point.
 - `beyond_apart`: on a common line, a segment that lies wholly past the other's end shares no
   point with it.
+- `intersects_complete`: the test misses nothing: two segments, each with two distinct ends, that
+  share a point are found by it. A common point T of D steps along ab and U of D along cd makes the
+  orientations of each segment's ends cancel, so they are opposite or one is zero; a zero puts an
+  endpoint in the box, and on a common line an endpoint of one always lies in the box of the other.
+- `intersects_iff_meet`: hence the test is exact.
 - `reference_exact`: on the reference request of `algorithm.rhai` (`fn example()`), a pair of
   segments meets exactly when it is one of the six pairs the package returns: the listed pairs by
   `intersects_sound`, every other pair by a separation lemma, chosen and checked by `decide`.
@@ -30,9 +35,6 @@ Not proved:
   states the same test, and `algorithms/ccw-intersection/tests/ccw-intersection-package.test.ts`
   holds the script to the kernel, to an oracle that solves for the meeting point, and to its own
   `fn check`.
-- That the test is complete in general (no common point is ever missed): `same_side_apart` and
-  `beyond_apart` cover the separations the reference request needs, not every case of a zero
-  test outside the box. `fn check` decides every pair by solving for the meeting point instead.
 - The counts the result reports (`pairs_tested`, `orientation_tests`).
 -/
 
@@ -263,6 +265,171 @@ theorem beyond_apart {a b c d : P}
       omega
     · have := Int.mul_neg_of_pos_of_neg (show 0 < U by omega) p2
       omega
+
+/-- On the line ab, the step from a to p is `along` parts of ab out of `along a b b`. -/
+theorem on_line {a b p : P} (h : orient a b p = 0) :
+    along a b b * (p.1 - a.1) = along a b p * (b.1 - a.1) ∧
+      along a b b * (p.2 - a.2) = along a b p * (b.2 - a.2) := by
+  unfold orient at h; unfold along
+  constructor <;> grind
+
+/-- The orientation of c, d, a out of those of c and d against the line ab. -/
+theorem orient_of_line (a b c d : P) : along a b b * orient c d a =
+    along a b c * orient a b d - along a b d * orient a b c := by
+  unfold along orient; grind
+
+theorem along_pos {a b : P} (h : a ≠ b) : 0 < along a b b := by
+  have h1 := sq_nonneg (b.1 - a.1)
+  have h2 := sq_nonneg (b.2 - a.2)
+  rcases Int.lt_or_eq_of_le (show 0 ≤ along a b b by unfold along; omega) with g | g
+  · exact g
+  · exfalso
+    apply h
+    unfold along at g
+    have z1 : (b.1 - a.1) * (b.1 - a.1) = 0 := by omega
+    have z2 : (b.2 - a.2) * (b.2 - a.2) = 0 := by omega
+    have w1 : b.1 - a.1 = 0 := by rcases Int.mul_eq_zero.mp z1 with w | w <;> exact w
+    have w2 : b.2 - a.2 = 0 := by rcases Int.mul_eq_zero.mp z2 with w | w <;> exact w
+    exact Prod.ext (by omega) (by omega)
+
+/-- A share A of R steps from x to y ends between x and y. -/
+theorem between {R A x y p : Int} (hR : 0 < R) (h0 : 0 ≤ A) (h1 : A ≤ R)
+    (h : R * (p - x) = A * (y - x)) : min x y ≤ p ∧ p ≤ max x y := by
+  have lo : 0 ≤ (R - A) := by omega
+  have e : R * (y - p) = (R - A) * (y - x) := by grind
+  rcases Int.le_total x y with g | g
+  · have a1 : 0 ≤ R * (p - x) := h ▸ Int.mul_nonneg h0 (by omega)
+    have a2 : 0 ≤ R * (y - p) := e ▸ Int.mul_nonneg lo (by omega)
+    have b1 := Int.nonneg_of_mul_nonneg_right a1 hR
+    have b2 := Int.nonneg_of_mul_nonneg_right a2 hR
+    omega
+  · have a1 : 0 ≤ R * (x - p) := by
+      have := Int.mul_nonneg h0 (show 0 ≤ x - y by omega); grind
+    have a2 : 0 ≤ R * (p - y) := by
+      have := Int.mul_nonneg lo (show 0 ≤ x - y by omega); grind
+    have b1 := Int.nonneg_of_mul_nonneg_right a1 hR
+    have b2 := Int.nonneg_of_mul_nonneg_right a2 hR
+    omega
+
+theorem within_of {p a b : P} (h : (min a.1 b.1 ≤ p.1 ∧ p.1 ≤ max a.1 b.1) ∧
+    (min a.2 b.2 ≤ p.2 ∧ p.2 ≤ max a.2 b.2)) : within p a b = true := by
+  simp only [within, Bool.and_eq_true, decide_eq_true_eq]
+  exact ⟨⟨⟨h.1.1, h.1.2⟩, h.2.1⟩, h.2.2⟩
+
+/-- A point of the line ab no farther than its ends lies in the box of ab. -/
+theorem within_of_along {a b p : P} (hab : a ≠ b) (h : orient a b p = 0) (h0 : 0 ≤ along a b p)
+    (h1 : along a b p ≤ along a b b) : within p a b = true :=
+  within_of ⟨between (along_pos hab) h0 h1 (on_line h).1, between (along_pos hab) h0 h1 (on_line h).2⟩
+
+/-- A point that is T of D steps along ab lies in the box of ab. -/
+theorem within_of_step {a b p : P} {D T : Int} (h0 : 0 < D) (h1 : 0 ≤ T) (h2 : T ≤ D)
+    (hx : D * p.1 = D * a.1 + T * (b.1 - a.1)) (hy : D * p.2 = D * a.2 + T * (b.2 - a.2)) :
+    within p a b = true :=
+  within_of ⟨between h0 h1 h2 (by grind), between h0 h1 h2 (by grind)⟩
+
+/-- On a common line, two segments that meet have an endpoint of one in the box of the other. -/
+theorem collinear_box {a b c d : P} (hab : a ≠ b) (hc : orient a b c = 0)
+    (hd : orient a b d = 0) (m : Meet a b c d) :
+    within c a b = true ∨ within d a b = true ∨ (orient c d a = 0 ∧ within a c d = true) := by
+  have R := along_pos hab
+  by_cases c1 : 0 ≤ along a b c ∧ along a b c ≤ along a b b
+  · exact Or.inl (within_of_along hab hc c1.1 c1.2)
+  by_cases d1 : 0 ≤ along a b d ∧ along a b d ≤ along a b b
+  · exact Or.inr (Or.inl (within_of_along hab hd d1.1 d1.2))
+  have far : ¬ ((along a b b < along a b c ∧ along a b b < along a b d) ∨
+      (along a b c < 0 ∧ along a b d < 0)) := fun h => beyond_apart h m
+  obtain ⟨cx, cy⟩ := on_line hc
+  obtain ⟨dx, dy⟩ := on_line hd
+  have oa : along a b b * orient c d a = 0 := by rw [orient_of_line, hc, hd]; omega
+  have oz : orient c d a = 0 := by
+    rcases Int.mul_eq_zero.mp oa with h | h
+    · omega
+    · exact h
+  refine Or.inr (Or.inr ⟨oz, ?_⟩)
+  have ex : (along a b d - along a b c) * (a.1 - c.1) = -along a b c * (d.1 - c.1) := by
+    have : along a b b * ((along a b d - along a b c) * (a.1 - c.1)) =
+        along a b b * (-along a b c * (d.1 - c.1)) := by grind
+    exact Int.eq_of_mul_eq_mul_left (by omega) this
+  have ey : (along a b d - along a b c) * (a.2 - c.2) = -along a b c * (d.2 - c.2) := by
+    have : along a b b * ((along a b d - along a b c) * (a.2 - c.2)) =
+        along a b b * (-along a b c * (d.2 - c.2)) := by grind
+    exact Int.eq_of_mul_eq_mul_left (by omega) this
+  by_cases s : along a b c < 0
+  · exact within_of ⟨between (R := along a b d - along a b c) (A := -along a b c) (by omega) (by omega) (by omega) ex,
+      between (R := along a b d - along a b c) (A := -along a b c) (by omega) (by omega) (by omega) ey⟩
+  · exact within_of ⟨between (R := along a b c - along a b d) (A := along a b c) (by omega) (by omega) (by omega) (by grind),
+      between (R := along a b c - along a b d) (A := along a b c) (by omega) (by omega) (by omega) (by grind)⟩
+
+theorem opposite_of {x y : Int} (h : ¬ ((0 < x ∧ 0 < y) ∨ (x < 0 ∧ y < 0))) (hx : x ≠ 0) (hy : y ≠ 0) :
+    opposite x y = true := by
+  simp only [opposite, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  omega
+
+/-- The test misses nothing: two segments, each with two distinct ends, that share a point are
+found by it. With `intersects_sound` the test is exact. -/
+theorem intersects_complete {a b c d : P} (hab : a ≠ b) (hcd : c ≠ d) (m : Meet a b c d) :
+    intersects a b c d = true := by
+  have s1 : ¬ _ := fun h => same_side_apart (a := a) (b := b) (c := c) (d := d) h m
+  have s2 : ¬ _ := fun h => same_side_apart' (a := a) (b := b) (c := c) (d := d) h m
+  simp only [intersects, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq]
+  obtain ⟨D, T, U, h0, h1, h2, h3, h4, hx, hy⟩ := id m
+  have e : (D - U) * orient a b c + U * orient a b d = 0 := by
+    have := orient_along a b c d D U; grind
+  have f : (D - T) * orient c d a + T * orient c d b = 0 := by
+    have := orient_along c d a b D T; grind
+  by_cases o1 : orient a b c = 0
+  · by_cases o2 : orient a b d = 0
+    · rcases collinear_box hab o1 o2 m with h | h | h
+      · exact Or.inl (Or.inl (Or.inl (Or.inr ⟨o1, h⟩)))
+      · exact Or.inl (Or.inl (Or.inr ⟨o2, h⟩))
+      · exact Or.inl (Or.inr h)
+    · have u : U = 0 := by
+        rw [o1] at e
+        rcases Int.mul_eq_zero.mp (show U * orient a b d = 0 by omega) with h | h
+        · exact h
+        · exact absurd h o2
+      subst u
+      exact Or.inl (Or.inl (Or.inl (Or.inr ⟨o1, within_of_step h0 h1 h2 (by grind) (by grind)⟩)))
+  by_cases o2 : orient a b d = 0
+  · have u : D - U = 0 := by
+      rw [o2] at e
+      rcases Int.mul_eq_zero.mp (show (D - U) * orient a b c = 0 by omega) with h | h
+      · exact h
+      · exact absurd h o1
+    have u' : U = D := by omega
+    subst u'
+    exact Or.inl (Or.inl (Or.inr ⟨o2, within_of_step h0 h1 h2 (by grind) (by grind)⟩))
+  by_cases o3 : orient c d a = 0
+  · by_cases o4 : orient c d b = 0
+    · exfalso
+      have R := along_pos hcd
+      have z : along c d d * orient a b c = 0 := by
+        rw [orient_of_line, o3, o4]; omega
+      rcases Int.mul_eq_zero.mp z with h | h
+      · omega
+      · exact o1 h
+    · have t : T = 0 := by
+        rw [o3] at f
+        rcases Int.mul_eq_zero.mp (show T * orient c d b = 0 by omega) with h | h
+        · exact h
+        · exact absurd h o4
+      subst t
+      exact Or.inl (Or.inr ⟨o3, within_of_step h0 h3 h4 (by grind) (by grind)⟩)
+  by_cases o4 : orient c d b = 0
+  · have t : D - T = 0 := by
+      rw [o4] at f
+      rcases Int.mul_eq_zero.mp (show (D - T) * orient c d a = 0 by omega) with h | h
+      · exact h
+      · exact absurd h o3
+    have t' : T = D := by omega
+    subst t'
+    exact Or.inr ⟨o4, within_of_step h0 h3 h4 (by grind) (by grind)⟩
+  exact Or.inl (Or.inl (Or.inl (Or.inl ⟨opposite_of s1 o1 o2, opposite_of s2 o3 o4⟩)))
+
+/-- The test decides exactly whether two segments with distinct ends share a point. -/
+theorem intersects_iff_meet {a b c d : P} (hab : a ≠ b) (hcd : c ≠ d) :
+    intersects a b c d = true ↔ Meet a b c d :=
+  ⟨intersects_sound, intersects_complete hab hcd⟩
 
 /-- A certificate that two segments share no point: one segment strictly on one side of the
 other's line, or wholly past an end of it along a common line. -/
