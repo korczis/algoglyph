@@ -7,6 +7,7 @@ import * as m_binary_insertion_sort from './binary-insertion-sort.mjs';
 import * as m_binary_search from './binary-search.mjs';
 import * as m_bubble_sort from './bubble-sort.mjs';
 import * as m_cartesian_tree_sort from './cartesian-tree-sort.mjs';
+import * as m_ccw_intersection from './ccw-intersection.mjs';
 import * as m_circle_sort from './circle-sort.mjs';
 import * as m_civil_days from './civil-days.mjs';
 import * as m_comb_sort from './comb-sort.mjs';
@@ -54,6 +55,7 @@ export const MODULES = {
   'binary-search.mjs': m_binary_search,
   'bubble-sort.mjs': m_bubble_sort,
   'cartesian-tree-sort.mjs': m_cartesian_tree_sort,
+  'ccw-intersection.mjs': m_ccw_intersection,
   'circle-sort.mjs': m_circle_sort,
   'civil-days.mjs': m_civil_days,
   'comb-sort.mjs': m_comb_sort,

@@ -21,6 +21,8 @@ import { cover } from './v8-coverage.mjs';
 
 /** How long a new build's worker may take to install (the whole precache) and take control. */
 const UPDATE_MS = 120000;
+/** After the takeover, how long the route may take to answer from the new worker. */
+const ROUTE_MS = 30000;
 /** After a planted worker is waiting, how long it is watched for a takeover that must not come. */
 const PLANTED_WATCH_MS = 4000;
 /** The message the page posts (src/core/offline.ts SKIP_WAITING); the planted B listens for another. */
@@ -112,10 +114,14 @@ async function visit({ browser, serve, dist, page, fail, where, planted, viewpor
       await new Promise((r) => setTimeout(r, PLANTED_WATCH_MS));
       return { ...(await routeAnswer(p)), revB: b.revB };
     }
+    // The takeover is read from the page's own reload, and the route is asked only after it. Asking the
+    // route meanwhile keeps A's worker at work, and Chrome lets a replaced worker finish for up to
+    // five minutes: asked twice a second, 5 of 143 visits waited those 300 s; not asked, 0 of 328.
+    await poll(async () => ({ ok: loads >= 1 }), UPDATE_MS);
     const got = await poll(async () => {
       const x = await routeAnswer(p);
       return { ...x, ok: x.by.includes(`revision=${b.revB}`) };
-    }, UPDATE_MS);
+    }, loads ? ROUTE_MS : 0);
     if (!got?.ok) {
       const reg = await p.evaluate(async () => {
         const r = await navigator.serviceWorker.getRegistration();

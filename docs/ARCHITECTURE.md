@@ -1254,6 +1254,10 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   later in a session keeps waiting. A tab of the old build whose lazily loaded chunk is gone
   then reloads once on `vite:preloadError` (`reloadOnStaleChunk`, guarded for a minute by
   sessionStorage so a broken build never reloads in a loop).
+  The browser lets the old worker finish what it is doing first. A page that keeps asking the old
+  worker during the switch, such as an MCP client calling `<base>/mcp` in a loop, can hold it for
+  the five minutes Chrome allows, and is answered by the old build until then (measured: 5 of 143
+  visits that asked the route twice a second, 0 of 328 that did not).
 - **Production only.** `src/main.ts` registers `sw.js` at Vite's `base` (scope `/algoglyph/` on
   Pages) only when `import.meta.env.PROD`; `npm run dev` never registers or builds it.
 - **Proved in a browser.** The gate's `offline` section (`node scripts/audit-ui.mjs --only

@@ -40,6 +40,10 @@ dominators = []
 # algorithms/dag-path-labels, the same search, carrying and cap as its Rhai. No dependency and no
 # export: meant for Grand Finale, with default-features = false.
 path-labels = []
+# Which segments share a point (src/segments.rs), exactly on integers: the kernel of
+# algorithms/ccw-intersection, the same four orientation tests per pair as its Rhai. No dependency
+# and no export: meant for Grand Finale, with default-features = false.
+segments = []
 # Days from a civil date and back (src/civil/): Hinnant's days_from_civil and civil_from_days over
 # eras of 400 years, the Gregorian rule, month lengths, the ISO weekday and checked calls within
 # ±10^6 years. No dependency and no export: meant for Grand Finale, with default-features = false.
