@@ -1,0 +1,884 @@
+{
+ "schema": "algoglyph.cases/v1",
+ "id": "direction-optimizing-bfs",
+ "note": "Reference cases written apart from algorithm.rhai: the distances are what relaxation gives, and the counts are read off them by the documented rule. The contract gate checks each against those definitions; the tests run the package on them.",
+ "cases": [
+  {
+   "id": "reference-site",
+   "why": "sixteen pages with a menu: two levels are cheaper from below, one dearer, and page 15 is linked from nowhere",
+   "input": {
+    "links": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      4,
+      5,
+      6
+     ],
+     [
+      0,
+      5,
+      7,
+      8
+     ],
+     [
+      0,
+      1,
+      2,
+      9
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      10
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      11
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      6
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      12
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      13
+     ],
+     [
+      0,
+      4,
+      11
+     ],
+     [
+      0,
+      6,
+      10
+     ],
+     [
+      0,
+      8,
+      14
+     ],
+     [
+      0,
+      9,
+      12
+     ],
+     [
+      0,
+      12,
+      13
+     ],
+     [
+      0,
+      14
+     ]
+    ],
+    "source": 0,
+    "alpha": 14,
+    "beta": 24
+   },
+   "expect": {
+    "distance": [
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     4,
+     -1
+    ],
+    "reachable": 15,
+    "edges_examined": 27,
+    "top_down_edges": 60,
+    "bottom_up_levels": 4
+   }
+  },
+  {
+   "id": "plain-search",
+   "why": "alpha 0 never turns: the plain breadth-first search examines every link out of what it reaches",
+   "input": {
+    "links": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      4,
+      5,
+      6
+     ],
+     [
+      0,
+      5,
+      7,
+      8
+     ],
+     [
+      0,
+      1,
+      2,
+      9
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      10
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      11
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      6
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      12
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      13
+     ],
+     [
+      0,
+      4,
+      11
+     ],
+     [
+      0,
+      6,
+      10
+     ],
+     [
+      0,
+      8,
+      14
+     ],
+     [
+      0,
+      9,
+      12
+     ],
+     [
+      0,
+      12,
+      13
+     ],
+     [
+      0,
+      14
+     ]
+    ],
+    "source": 0,
+    "alpha": 0,
+    "beta": 24
+   },
+   "expect": {
+    "distance": [
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     4,
+     -1
+    ],
+    "reachable": 15,
+    "edges_examined": 60,
+    "top_down_edges": 60,
+    "bottom_up_levels": 0
+   }
+  },
+  {
+   "id": "down-up-down",
+   "why": "the search turns up for one level and back down when the frontier shrinks",
+   "input": {
+    "links": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      4,
+      5,
+      6
+     ],
+     [
+      0,
+      5,
+      7,
+      8
+     ],
+     [
+      0,
+      1,
+      2,
+      9
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      10
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      11
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      6
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      12
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      13
+     ],
+     [
+      0,
+      4,
+      11
+     ],
+     [
+      0,
+      6,
+      10
+     ],
+     [
+      0,
+      8,
+      14
+     ],
+     [
+      0,
+      9,
+      12
+     ],
+     [
+      0,
+      12,
+      13
+     ],
+     [
+      0,
+      14
+     ]
+    ],
+    "source": 0,
+    "alpha": 2,
+    "beta": 3
+   },
+   "expect": {
+    "distance": [
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     4,
+     -1
+    ],
+    "reachable": 15,
+    "edges_examined": 36,
+    "top_down_edges": 60,
+    "bottom_up_levels": 1
+   }
+  },
+  {
+   "id": "single-vertex",
+   "why": "the smallest request: the source alone",
+   "input": {
+    "links": [
+     []
+    ],
+    "source": 0,
+    "alpha": 14,
+    "beta": 24
+   },
+   "expect": {
+    "distance": [
+     0
+    ],
+    "reachable": 1,
+    "edges_examined": 0,
+    "top_down_edges": 0,
+    "bottom_up_levels": 0
+   }
+  },
+  {
+   "id": "self-and-repeats",
+   "why": "a link back to its own vertex and a repeated link reach nothing new but are examined",
+   "input": {
+    "links": [
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      1,
+      0,
+      2
+     ],
+     []
+    ],
+    "source": 0,
+    "alpha": 0,
+    "beta": 24
+   },
+   "expect": {
+    "distance": [
+     0,
+     1,
+     2
+    ],
+    "reachable": 3,
+    "edges_examined": 6,
+    "top_down_edges": 6,
+    "bottom_up_levels": 0
+   }
+  },
+  {
+   "id": "unreached",
+   "why": "links lead into the source's part but not out to vertices 3 and 4",
+   "input": {
+    "links": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      3
+     ]
+    ],
+    "source": 0,
+    "alpha": 14,
+    "beta": 24
+   },
+   "expect": {
+    "distance": [
+     0,
+     1,
+     2,
+     -1,
+     -1
+    ],
+    "reachable": 3,
+    "edges_examined": 3,
+    "top_down_edges": 3,
+    "bottom_up_levels": 0
+   }
+  },
+  {
+   "id": "source-not-0",
+   "why": "the source need not be vertex 0",
+   "input": {
+    "links": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     []
+    ],
+    "source": 2,
+    "alpha": 14,
+    "beta": 24
+   },
+   "expect": {
+    "distance": [
+     -1,
+     -1,
+     0,
+     1
+    ],
+    "reachable": 2,
+    "edges_examined": 1,
+    "top_down_edges": 1,
+    "bottom_up_levels": 0
+   }
+  },
+  {
+   "id": "one-way",
+   "why": "a link leads one way only: from the end of a chain nothing is reached",
+   "input": {
+    "links": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     []
+    ],
+    "source": 3,
+    "alpha": 14,
+    "beta": 24
+   },
+   "expect": {
+    "distance": [
+     -1,
+     -1,
+     -1,
+     0
+    ],
+    "reachable": 1,
+    "edges_examined": 0,
+    "top_down_edges": 0,
+    "bottom_up_levels": 0
+   }
+  },
+  {
+   "id": "two-ways-to-one",
+   "why": "the shorter of two ways counts, whichever link is listed first",
+   "input": {
+    "links": [
+     [
+      1,
+      3
+     ],
+     [
+      2
+     ],
+     [
+      4
+     ],
+     [
+      4
+     ],
+     []
+    ],
+    "source": 0,
+    "alpha": 0,
+    "beta": 24
+   },
+   "expect": {
+    "distance": [
+     0,
+     1,
+     2,
+     1,
+     2
+    ],
+    "reachable": 5,
+    "edges_examined": 5,
+    "top_down_edges": 5,
+    "bottom_up_levels": 0
+   }
+  },
+  {
+   "id": "bottom-up-costs-more",
+   "why": "a chain into a crowd nobody can reach: looking from below reads the crowd's links at every level",
+   "input": {
+    "links": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [],
+     [],
+     [],
+     [],
+     [
+      6,
+      7,
+      8,
+      9,
+      3
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      3
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      3
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      3
+     ]
+    ],
+    "source": 0,
+    "alpha": 1000000,
+    "beta": 1000000
+   },
+   "expect": {
+    "distance": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     2,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "reachable": 6,
+    "edges_examined": 37,
+    "top_down_edges": 5,
+    "bottom_up_levels": 2
+   }
+  },
+  {
+   "id": "never-shrinks-back",
+   "why": "beta 1000000 keeps the search bottom-up to the end",
+   "input": {
+    "links": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      4,
+      5,
+      6
+     ],
+     [
+      0,
+      5,
+      7,
+      8
+     ],
+     [
+      0,
+      1,
+      2,
+      9
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      10
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      11
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      6
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      12
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      13
+     ],
+     [
+      0,
+      4,
+      11
+     ],
+     [
+      0,
+      6,
+      10
+     ],
+     [
+      0,
+      8,
+      14
+     ],
+     [
+      0,
+      9,
+      12
+     ],
+     [
+      0,
+      12,
+      13
+     ],
+     [
+      0,
+      14
+     ]
+    ],
+    "source": 0,
+    "alpha": 14,
+    "beta": 1000000
+   },
+   "expect": {
+    "distance": [
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     4,
+     -1
+    ],
+    "reachable": 15,
+    "edges_examined": 27,
+    "top_down_edges": 60,
+    "bottom_up_levels": 4
+   }
+  }
+ ],
+ "refused": [
+  {
+   "id": "no-vertices",
+   "why": "a graph has at least one vertex",
+   "input": {
+    "links": [],
+    "source": 0,
+    "alpha": 14,
+    "beta": 24
+   },
+   "validator": "links-in-range"
+  },
+  {
+   "id": "link-outside",
+   "why": "a link must lead to a vertex",
+   "input": {
+    "links": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "source": 0,
+    "alpha": 14,
+    "beta": 24
+   },
+   "validator": "links-in-range"
+  },
+  {
+   "id": "source-outside",
+   "why": "the source must be a vertex",
+   "input": {
+    "links": [
+     [
+      1
+     ],
+     []
+    ],
+    "source": 2,
+    "alpha": 14,
+    "beta": 24
+   },
+   "validator": "links-in-range"
+  },
+  {
+   "id": "negative-alpha",
+   "why": "alpha counts, so it is not below 0",
+   "input": {
+    "links": [
+     [
+      1
+     ],
+     []
+    ],
+    "source": 0,
+    "alpha": -1,
+    "beta": 24
+   },
+   "validator": "links-in-range"
+  },
+  {
+   "id": "beta-zero",
+   "why": "beta is at least 1",
+   "input": {
+    "links": [
+     [
+      1
+     ],
+     []
+    ],
+    "source": 0,
+    "alpha": 14,
+    "beta": 0
+   },
+   "validator": "links-in-range"
+  },
+  {
+   "id": "a-pair-list",
+   "why": "each vertex has a list of links, not one number",
+   "input": {
+    "links": [
+     0,
+     1
+    ],
+    "source": 0,
+    "alpha": 14,
+    "beta": 24
+   },
+   "validator": "links-in-range"
+  }
+ ]
+}

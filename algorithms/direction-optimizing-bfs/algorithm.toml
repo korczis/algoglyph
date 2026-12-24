@@ -1,0 +1,89 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "direction-optimizing-bfs"
+title = "Direction-optimizing BFS"
+status = "live"
+engine = "custom"
+taxonomy = "graphs/search"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = false
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field links (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.direction-optimizing-bfs"
+tool = "algoglyph_direction-optimizing-bfs"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/direction-optimizing-bfs/algorithm.rhai"
+digest = "sha256:d5c88fc741f11acb779b7c81c6aad587f16fd769487fe024052b3c4ba98f2081"
+contract_digest = "sha256:566fdfa447d0fe093d1ebc7fec3518705f72ada4e4d4b234a958e9ba6f10843e"
+check = true
+
+[[capability.params]]
+default = 14
+help = "how soon the search turns bottom-up; 0 never does"
+label = "Alpha"
+max = 1000000
+min = 0
+path = "alpha"
+type = "integer"
+
+[[capability.params]]
+default = 24
+help = "how late the search turns back top-down"
+label = "Beta"
+max = 1000000
+min = 1
+path = "beta"
+type = "integer"
+
+[[capability.params]]
+default = [[1, 2, 3], [0, 4, 5, 6], [0, 5, 7, 8], [0, 1, 2, 9], [0, 1, 2, 3, 10], [0, 1, 2, 3, 4], [0, 1, 2, 3, 11], [0, 1, 2, 3, 6], [0, 1, 2, 3, 12], [0, 1, 2, 3, 13], [0, 4, 11], [0, 6, 10], [0, 8, 14], [0, 9, 12], [0, 12, 13], [0, 14]]
+help = "for each vertex, the vertices it links to; 200000 links at most in all"
+label = "Links"
+max_items = 4096
+path = "links"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "the vertex distances are counted from"
+label = "Source"
+max = 4095
+min = 0
+path = "source"
+type = "integer"
+
+[[capability.views]]
+keys = ["bottom_up_levels", "edges", "edges_examined", "farthest", "reachable", "source", "top_down_edges", "vertices"]
+kind = "readouts"
+
+[[capability.views]]
+key = "distance"
+kind = "chart"
+
+[[capability.views]]
+columns = ["distance", "event", "parent", "vertex", "direction", "examined", "found", "frontier", "level"]
+key = "events"
+kind = "table"
+
+[[capability.views]]
+key = "parent"
+kind = "chart"

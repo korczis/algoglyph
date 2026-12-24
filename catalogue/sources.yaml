@@ -2044,6 +2044,12 @@ sources:
     year: 2004
     kind: "paper"
     url: "https://www.cs.upc.edu/~conrado/research/reports/ALCOMFT-TR-03-50.pdf"
+  - id: beamer-2012
+    title: 'Direction-Optimizing Breadth-First Search (SC12: International Conference for High Performance Computing, Networking, Storage and Analysis)'
+    author: Scott Beamer, Krste Asanović, David Patterson
+    year: 2012
+    kind: paper
+    url: http://www.scottbeamer.net/pubs/beamer-sc2012.pdf
   - id: lengauer-tarjan-1979
     title: 'A Fast Algorithm for Finding Dominators in a Flowgraph (ACM Transactions on Programming Languages and Systems 1(1), 121–141)'
     author: Thomas Lengauer, Robert Endre Tarjan

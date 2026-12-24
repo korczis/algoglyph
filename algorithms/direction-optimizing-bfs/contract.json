@@ -1,0 +1,293 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "direction-optimizing-bfs",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "links-in-range",
+          "statement": "links is a list of 1 to 4096 lists, one per vertex, each naming vertices from 0 to one less than the number of lists, with at most 65536 links from one vertex and 200000 in all; source is a vertex; alpha is an integer from 0 to 1000000 and beta one from 1 to 1000000; links back to the same vertex, repeated links, cycles and vertices the source does not reach are allowed."
+        }
+      ],
+      "oracle": "hops-by-relaxation",
+      "properties": [
+        "fewest-links",
+        "parent-one-link-nearer",
+        "side-by-the-rule",
+        "link-counts-recount",
+        "level-trace-replays"
+      ],
+      "trace": {
+        "path": "events",
+        "adapter": "level-events"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean maturity: compiled proofs, for a model of a graph as a list of links, that the certificate the package's check reads (the source at 0, no link that leads more than one farther, a parent one nearer for every other labelled vertex) is met only by the true distances, so it is met by one labelling at most, and that a level found top-down holds the same vertices as the level found bottom-up. Nothing proves that algorithm.rhai computes this model, nor its queue, its counters or the rule with alpha and beta, nor that the JavaScript oracle does; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if distance[u] == level {",
+          "replace": "if distance[u] >= 0 {"
+        },
+        "editViolates": "fewest-links",
+        "editLabel": "distances found by relaxation",
+        "stepWord": "Step",
+        "lieViolates": [
+          "fewest-links",
+          "side-by-the-rule",
+          "link-counts-recount",
+          "level-trace-replays"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Find each vertex's distance from the source in links, one level at a time, and name the vertex a shortest path comes from.",
+        "Say what a level costs from each side, and see why looking for a parent is cheap once the frontier is large.",
+        "Follow the rule that chooses the side, and read from the counts what it saved or lost against a plain search."
+      ],
+      "misconceptions": [
+        "The two sides may give different distances; they find the same vertices at every level and only the work differs, though a vertex may name another parent as good.",
+        "Bottom-up is always the cheaper side; with a small frontier most vertices look through all their links and find nothing.",
+        "A bottom-up vertex may stop at any neighbour already reached; only one from the frontier will do, since one reached in this very level is a link too far."
+      ],
+      "exercises": [
+        {
+          "id": "any-reached-neighbour",
+          "prompt": "Let a vertex looking for a parent accept any neighbour already reached, not only one from the frontier. Find the vertex whose distance goes wrong and the link that misled it.",
+          "input": {
+            "links": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                5
+              ],
+              [],
+              [
+                4
+              ],
+              [],
+              [
+                6
+              ],
+              []
+            ],
+            "source": 0,
+            "alpha": 14,
+            "beta": 24
+          },
+          "mutations": [
+            {
+              "find": "if distance[u] == level {",
+              "replace": "if distance[u] >= 0 {"
+            }
+          ],
+          "violates": [
+            "fewest-links",
+            "side-by-the-rule",
+            "link-counts-recount",
+            "level-trace-replays"
+          ]
+        },
+        {
+          "id": "count-vertices-not-links",
+          "prompt": "Turn bottom-up by the number of vertices on the frontier instead of the links out of them. The distances stay right; read which level is now found from the other side and what it costs.",
+          "input": {
+            "links": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "source": 0,
+            "alpha": 2,
+            "beta": 24
+          },
+          "mutations": [
+            {
+              "find": "from_frontier * input.alpha > to_unseen",
+              "replace": "size * input.alpha > to_unseen"
+            }
+          ],
+          "violates": [
+            "side-by-the-rule",
+            "link-counts-recount",
+            "level-trace-replays"
+          ]
+        },
+        {
+          "id": "keep-looking",
+          "prompt": "Drop the break, so a vertex that has found its parent looks at the rest of its links too. Read how often it is found, and what the bottom-up step loses.",
+          "input": {
+            "links": [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4
+              ],
+              [
+                4
+              ],
+              [
+                4
+              ],
+              []
+            ],
+            "source": 0,
+            "alpha": 14,
+            "beta": 24
+          },
+          "mutations": [
+            {
+              "find": "break;",
+              "replace": ""
+            }
+          ],
+          "violates": [
+            "link-counts-recount",
+            "level-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Any reached neighbour accepted again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "links": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                5
+              ],
+              [],
+              [
+                4
+              ],
+              [],
+              [
+                6
+              ],
+              []
+            ],
+            "source": 0,
+            "alpha": 14,
+            "beta": 24
+          },
+          "mutations": [
+            {
+              "find": "if distance[u] == level {",
+              "replace": "if distance[u] >= 0 {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "fewest-links",
+            "side-by-the-rule",
+            "link-counts-recount",
+            "level-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E) top-down; a bottom-up level looks at most at every link into the vertices not yet reached"
+  },
+  "declarations_digest": "sha256:e1826ab8c25e97c72b9a68cc1a4c6d533a91dac5d6ea66e51bb86cb4efc448d0",
+  "sources": {
+    "entry": "sha256:88fa92818af8303b46e171faf2890cd968ccbcc942e0934cc893c00f3b5e1189",
+    "rhai": "sha256:d5c88fc741f11acb779b7c81c6aad587f16fd769487fe024052b3c4ba98f2081",
+    "cases": "sha256:63808f1a0f73d7606f3ed634d58a272b028a2f79399070dfa7f3b16d7840eff9",
+    "readme": "sha256:88fa92818af8303b46e171faf2890cd968ccbcc942e0934cc893c00f3b5e1189",
+    "lean": "sha256:2ea65c90e2d7d9606c1f6d4fffde31f4dd4176ce95285715a34fb2af12f65516"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:566fdfa447d0fe093d1ebc7fec3518705f72ada4e4d4b234a958e9ba6f10843e"
+    }
+  },
+  "registry": {
+    "validators": [
+      "links-in-range"
+    ],
+    "oracle": "hops-by-relaxation",
+    "properties": [
+      "fewest-links",
+      "parent-one-link-nearer",
+      "side-by-the-rule",
+      "link-counts-recount",
+      "level-trace-replays"
+    ],
+    "adapter": "level-events"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/direction-optimizing-bfs/algorithm.lean",
+      "digest": "sha256:2ea65c90e2d7d9606c1f6d4fffde31f4dd4176ce95285715a34fb2af12f65516",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:e1826ab8c25e97c72b9a68cc1a4c6d533a91dac5d6ea66e51bb86cb4efc448d0"
+    }
+  ],
+  "digest": "sha256:44cdc78bd24364ed630a2ae84d8a9d411c209ab62f901e1a01957aa9b92e6f67"
+}

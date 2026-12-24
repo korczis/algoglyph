@@ -9398,6 +9398,494 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:566fdfa447d0fe093d1ebc7fec3518705f72ada4e4d4b234a958e9ba6f10843e",
+        "origin": {
+          "check": true,
+          "digest": "sha256:d5c88fc741f11acb779b7c81c6aad587f16fd769487fe024052b3c4ba98f2081",
+          "entry": "direction-optimizing-bfs",
+          "kind": "rhai",
+          "package": "direction-optimizing-bfs",
+          "path": "algorithms/direction-optimizing-bfs/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 14,
+            "help": "how soon the search turns bottom-up; 0 never does",
+            "label": "Alpha",
+            "max": 1000000,
+            "min": 0,
+            "path": "alpha",
+            "type": "integer"
+          },
+          {
+            "default": 24,
+            "help": "how late the search turns back top-down",
+            "label": "Beta",
+            "max": 1000000,
+            "min": 1,
+            "path": "beta",
+            "type": "integer"
+          },
+          {
+            "default": [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                0,
+                4,
+                5,
+                6
+              ],
+              [
+                0,
+                5,
+                7,
+                8
+              ],
+              [
+                0,
+                1,
+                2,
+                9
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                10
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                11
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                6
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                12
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                13
+              ],
+              [
+                0,
+                4,
+                11
+              ],
+              [
+                0,
+                6,
+                10
+              ],
+              [
+                0,
+                8,
+                14
+              ],
+              [
+                0,
+                9,
+                12
+              ],
+              [
+                0,
+                12,
+                13
+              ],
+              [
+                0,
+                14
+              ]
+            ],
+            "help": "for each vertex, the vertices it links to; 200000 links at most in all",
+            "label": "Links",
+            "max_items": 4096,
+            "path": "links",
+            "type": "json"
+          },
+          {
+            "default": 0,
+            "help": "the vertex distances are counted from",
+            "label": "Source",
+            "max": 4095,
+            "min": 0,
+            "path": "source",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "bottom_up_levels",
+              "edges",
+              "edges_examined",
+              "farthest",
+              "reachable",
+              "source",
+              "top_down_edges",
+              "vertices"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "distance",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "distance",
+              "event",
+              "parent",
+              "vertex",
+              "direction",
+              "examined",
+              "found",
+              "frontier",
+              "level"
+            ],
+            "key": "events",
+            "kind": "table"
+          },
+          {
+            "key": "parent",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "alpha": 14,
+            "beta": 24,
+            "links": [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                0,
+                4,
+                5,
+                6
+              ],
+              [
+                0,
+                5,
+                7,
+                8
+              ],
+              [
+                0,
+                1,
+                2,
+                9
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                10
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                11
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                6
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                12
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                13
+              ],
+              [
+                0,
+                4,
+                11
+              ],
+              [
+                0,
+                6,
+                10
+              ],
+              [
+                0,
+                8,
+                14
+              ],
+              [
+                0,
+                9,
+                12
+              ],
+              [
+                0,
+                12,
+                13
+              ],
+              [
+                0,
+                14
+              ]
+            ],
+            "source": 0
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.direction-optimizing-bfs",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "alpha": {
+            "description": "how soon the search turns bottom-up; 0 never does",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "beta": {
+            "description": "how late the search turns back top-down",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "links": {
+            "description": "for each vertex, the vertices it links to; 200000 links at most in all",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "source": {
+            "description": "the vertex distances are counted from",
+            "maximum": 4095,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alpha",
+          "beta",
+          "links",
+          "source"
+        ],
+        "title": "Direction-optimizing BFS request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "bottom_up_levels": {
+            "type": "integer"
+          },
+          "distance": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "type": "integer"
+          },
+          "edges_examined": {
+            "type": "integer"
+          },
+          "events": {
+            "items": {},
+            "type": "array"
+          },
+          "farthest": {
+            "type": "integer"
+          },
+          "parent": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "reachable": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "integer"
+          },
+          "top_down_edges": {
+            "type": "integer"
+          },
+          "vertices": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bottom_up_levels",
+          "distance",
+          "edges",
+          "edges_examined",
+          "events",
+          "farthest",
+          "parent",
+          "reachable",
+          "source",
+          "top_down_edges",
+          "vertices"
+        ],
+        "title": "Direction-optimizing BFS result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "How many links away from a source every vertex of a directed graph is, found level by level. A level may be found from either side. Top-down, every link out of the frontier is followed, and most of them end in vertices already seen once the frontier is large. Bottom-up, every vertex not yet reached looks among the links into it for one from the frontier and stops at the first.",
+      "title": "Direction-optimizing BFS"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:bfe97ba852bd556d97ac239ff06b01f97b0d83a6c98756777d3109b48c8ac504",
         "origin": {
           "check": true,
