@@ -29,12 +29,14 @@ const evaluated = () => {
   return all.length > 0 && all.every((c) => c.dataset.status === 'evaluated');
 };
 
-/** How long a page may take to open when only the lab can say what this build holds: the module
- * loads every package and runs its examples first, and a hosted runner is slow at it. */
+/** How long a page may take to open. It tells a page that hangs from one that is slow, and judges no
+ * speed: on a busy hosted runner, with coverage counted, the site's own scripts take 35 to 41 s to
+ * start (run 51651687103), and the lab, where only it can say what this build holds, loads every
+ * package and runs its examples first. */
 const LAB_START_MS = 120000;
 
 /** Opens the blank livebook, afresh: a goto of the address already open loads nothing. */
-async function openNew(p, base, ms = 30000) {
+async function openNew(p, base, ms = LAB_START_MS) {
   await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
   const from = Date.now();
@@ -79,8 +81,8 @@ export async function auditLeave(p, { base, where, fail, until }) {
   });
   await p.click('[data-revert]');
   await p.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
-  if (!(await until(() => window.__late === 1, null, 30000))) { fail(at, 'the late delete never reported'); return; }
-  if (!(await until(() => document.querySelector('[data-run-runbook]'), null, 30000))) fail(at, `the page left by Revert came back over the next one: ${await p.textContent('#book-title').catch(() => 'no title')}`);
+  if (!(await until(() => window.__late === 1, null, LAB_START_MS))) { fail(at, 'the late delete never reported'); return; }
+  if (!(await until(() => document.querySelector('[data-run-runbook]'), null, LAB_START_MS))) fail(at, `the page left by Revert came back over the next one: ${await p.textContent('#book-title').catch(() => 'no title')}`);
 }
 
 export async function auditLock(p, { base, where, fail, until, axe, overflow, shot }) {
@@ -191,7 +193,7 @@ export async function auditStore(p, { base, where, fail, until, axe }) {
   if (a.drafts.kept !== `${12 * MB} draft` || a.version !== 1) fail(at, `the draft or the version changed: ${a.drafts.kept}, version ${a.version}`);
   // a restore reads the results, and a read is a use
   await openNew(p, base);
-  if (!(await until(evaluated, null, 30000))) fail(at, 'a reload did not restore the results');
+  if (!(await until(evaluated, null, LAB_START_MS))) fail(at, 'a reload did not restore the results');
   const b = await stored(p);
   if (!mine.every((k) => b.uses[k]?.used > a.uses[k]?.used)) fail(at, 'a restored result does not count as used');
   if (b.uses['old-1']?.used !== 1) fail(at, 'a result nobody read counts as used');
@@ -199,7 +201,7 @@ export async function auditStore(p, { base, where, fail, until, axe }) {
   await refuse(p, 'results', 1000);
   await apply(p, doc('').replace('1071', '1072'));
   await p.click('[data-evaluate-all]');
-  if (!(await until(evaluated, null, 30000))) fail(at, 'a store that refuses results broke the run');
+  if (!(await until(evaluated, null, LAB_START_MS))) fail(at, 'a store that refuses results broke the run');
   if (Object.keys((await stored(p)).sizes).length !== Object.keys(b.sizes).length) fail(at, 'a refused write changed what was kept');
   // the store refuses a draft once: the results give way and the draft is kept
   await refuse(p, 'drafts', 1);
@@ -232,7 +234,7 @@ const MANIFEST = '**/capabilities.json';
  * a clock: while the module is held no answer of the lab can have reached the page. */
 export async function auditStart(p, { base, where, fail, until, axe, overflow, shot }) {
   const at = `${where} start`;
-  const lab = (want) => until((s) => document.querySelector('[data-lab-state]')?.dataset.labState === s, want, 30000);
+  const lab = (want) => until((s) => document.querySelector('[data-lab-state]')?.dataset.labState === s, want, LAB_START_MS);
   const cell = () => p.evaluate(() => {
     const c = document.querySelector('[data-cell="numbers"]');
     return `${c?.dataset.status}: ${c?.querySelector('[data-cell-origin]')?.textContent}`;
@@ -244,11 +246,11 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
   try {
     await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
     await p.reload({ waitUntil: 'load' });
-    if (!(await until(() => document.querySelector('[data-source-toggle]') && document.querySelectorAll('[data-cell]').length === 3, null, 30000))) {
+    if (!(await until(() => document.querySelector('[data-source-toggle]') && document.querySelectorAll('[data-cell]').length === 3, null, LAB_START_MS))) {
       fail(at, `the document is not shown while its lab is held back; the page says: ${(await p.textContent('[data-book-page]'))?.slice(0, 120)}`);
       return;
     }
-    await p.waitForFunction(() => document.querySelector('[data-smart-form]'), null, { timeout: 30000 });
+    await p.waitForFunction(() => document.querySelector('[data-smart-form]'), null, { timeout: LAB_START_MS });
     for (let i = 0; i < 120 && !asked; i++) await p.waitForTimeout(250);
     if (!asked) { fail(at, 'the page did not ask for the lab module, so nothing was held back'); return; }
     if (!(await lab('starting'))) fail(at, 'the page does not say that its lab is starting');
@@ -258,7 +260,7 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
     if (shot) await p.screenshot({ path: shot('start') });
     // a run waits, and Cancel ends the wait; the next one starts another worker
     await p.click('[data-evaluate="numbers"]');
-    await until(() => document.querySelector('[data-cell="numbers"]')?.dataset.status === 'running', null, 30000);
+    await until(() => document.querySelector('[data-cell="numbers"]')?.dataset.status === 'running', null, LAB_START_MS);
     await is('running: the lab is starting', 'evaluated before the lab has started');
     await p.click('[data-cancel]');
     if (!(await lab('stopped'))) fail(at, 'a cancelled start is not said');
@@ -278,7 +280,7 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
       const res = await r.fetch();
       await r.fulfill({ response: res, body: (await res.text()).replaceAll('"contract_version": 1', '"contract_version": 99') });
     });
-    await openNew(p, base, LAB_START_MS);
+    await openNew(p, base);
     if (!(await until(evaluated, null, LAB_START_MS))) fail(at, 'the page believed the manifest of another build');
 
     // a module that does not start: the document stays, with the reason, and evaluating tries again
@@ -286,7 +288,7 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
     await p.route(LAB_MODULE, broken);
     await p.goto(`${base}#/book`, { waitUntil: 'load' });
     await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
-    if (!(await until(() => /The lab did not start/.test(document.querySelector('[data-book-page] [role="alert"]')?.textContent ?? ''), null, 30000))) fail(at, 'with neither a manifest nor a lab the page does not say so');
+    if (!(await until(() => /The lab did not start/.test(document.querySelector('[data-book-page] [role="alert"]')?.textContent ?? ''), null, LAB_START_MS))) fail(at, 'with neither a manifest nor a lab the page does not say so');
     await p.unroute(MANIFEST);
     await openNew(p, base);
     if (!(await lab('failed'))) fail(at, 'the page does not say that its lab did not start');
@@ -294,7 +296,7 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
     if (await p.locator('[data-cell]').count() !== 3) fail(at, 'a failed start took the document away');
     await axe(p, `${at} failed`);
     await p.click('[data-reevaluate="numbers"]');
-    if (!(await until(() => document.querySelector('[data-cell="numbers"]')?.dataset.status === 'failed', null, 30000))) fail(at, 'a cell without a lab does not fail');
+    if (!(await until(() => document.querySelector('[data-cell="numbers"]')?.dataset.status === 'failed', null, LAB_START_MS))) fail(at, 'a cell without a lab does not fail');
     // a worker whose own script does not load reports an error event instead of an answer
     await p.evaluate(() => {
       const Real = window.Worker;
@@ -307,10 +309,10 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
       };
     });
     await p.click('[data-reevaluate="numbers"]');
-    if (!(await until(() => /its worker did not load/.test(document.querySelector('[data-lab-note]')?.textContent ?? ''), null, 30000))) fail(at, 'a worker that does not load is not said');
+    if (!(await until(() => /its worker did not load/.test(document.querySelector('[data-lab-note]')?.textContent ?? ''), null, LAB_START_MS))) fail(at, 'a worker that does not load is not said');
     await p.unroute(LAB_MODULE);
     await p.click('[data-reevaluate="numbers"]');
-    if (!(await lab('ready')) || !(await until(evaluated, null, 30000))) fail(at, 'an evaluation does not start the lab again');
+    if (!(await lab('ready')) || !(await until(evaluated, null, LAB_START_MS))) fail(at, 'an evaluation does not start the lab again');
     if (await p.textContent('[data-lab-note]')) fail(at, 'the notice of a failed start stays once the lab runs');
   } finally {
     await p.unroute(LAB_MODULE);
