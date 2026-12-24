@@ -77,6 +77,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   let inputText = '{}';
   let current: Evaluation | null = null;
   let seq = 0;
+  let started: Promise<void> = Promise.resolve();
   let liveTimer: number | undefined;
   let draftTimer: number | undefined;
   let playTimer: number | undefined;
@@ -185,6 +186,11 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   async function run(): Promise<void> {
     window.clearTimeout(liveTimer);
     const mine = ++seq;
+    freshBadge.replaceChildren(badge(WARN, 'running…'));
+    // a Run pressed before the reference request is here waits for it: run on nothing, it would be
+    // refused, and the request arriving after it would leave the refusal stale for good
+    await started;
+    if (mine !== seq) return;
     const source = host.source();
     const text = inputText;
     freshBadge.replaceChildren(badge(WARN, 'running…'));
@@ -412,7 +418,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     render();
     if (state.mode !== 'run') void run();
   }
-  void start();
+  started = start();
 
   return {
     el,
