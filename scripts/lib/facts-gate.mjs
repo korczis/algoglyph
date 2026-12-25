@@ -9,6 +9,8 @@
 //   link          #/p/<id>, #/c/<path>, #/lab/<id> that the catalogue does not resolve
 //   path          a relative Markdown/HTML link, or a backticked repository path in prose,
 //                 that names no file
+//   no-python     a Python file, or a line that runs Python (rule project.no-python); the same
+//                 check as tools/checks/no-python.rhai, held equal by the CLI's equivalence test
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -70,6 +72,9 @@ function prepare(path, text, policy) {
   return { lines, record };
 }
 
+const PYTHON_FILE = /\.(?:py|ipynb)$/;
+const RUNS_PYTHON = /\bpython[23]?(?:\.\d+)?\s+(?:-|\S+\.py\b)|\b(?:pip3?|uv|uvx|pipx)\s+(?:run|install|sync)\b|\bactions\/setup-python\b|\b(?:spawn|exec\w*|spawnSync)\(\s*['"]python/gi;
+
 /**
  * Findings for one file. `model` is the catalogue model (entries, nodes, labs); `exists` says
  * whether a repository-relative path exists.
@@ -84,6 +89,8 @@ export function scan(path, text, { policy, model, exists }) {
   const labs = new Set(model.labs.map((l) => l.id));
   const prose = /\.(md|html)$/.test(path);
   const count = countPattern(policy);
+  const python = !exempt('no-python') && !/\.(?:md|html|json)$/.test(path);
+  if (python && PYTHON_FILE.test(path)) out.push({ file: path, line: 1, check: 'no-python', text: path });
   lines.forEach((line, i) => {
     if (record[i]) return;
     const at = { file: path, line: i + 1 };
@@ -92,6 +99,9 @@ export function scan(path, text, { policy, model, exists }) {
     }
     if (!exempt('plate-number')) {
       for (const m of line.matchAll(PLATE_NUMBER)) out.push({ ...at, check: 'plate-number', text: m[0] });
+    }
+    if (python && !PYTHON_FILE.test(path)) {
+      for (const m of line.matchAll(RUNS_PYTHON)) out.push({ ...at, check: 'no-python', text: m[0] });
     }
     if (!exempt('link')) {
       for (const m of line.matchAll(ROUTE)) {
