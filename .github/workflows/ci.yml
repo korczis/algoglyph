@@ -345,6 +345,10 @@ jobs:
   # (eight parts) six were cut and the doctrine pass took 2381-3916 s of each part. Without it a
   # part's sections took 1172-2347 s there, part 1's once-per-pass sections are now spread over the
   # parts (the heaviest, ide in dark 1440, 1394 s), and the 90 min bound stays.
+  # On a pull request two of these parts and three of the doctrine parts run at a time, so one run
+  # holds at most 5 of the account's hosted runners. Without the bound a run asked for 24: on
+  # 2026-12-25 at 09:13Z the account ran 20 jobs, 9 of them from here with 39 more queued, and other
+  # repositories' checks waited over 20 min to start. main (pages.yml) keeps every part at once.
   browser:
     name: Browser gate ${{ matrix.shard }}/${{ strategy.job-total }}
     if: github.event.action != 'closed'
@@ -353,6 +357,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: ${{ github.event_name == 'pull_request' && 2 || 8 }}
       matrix:
         shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4, 5, 6, 7, 8]' || '[1]') }}
     steps:
@@ -415,6 +420,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: ${{ github.event_name == 'pull_request' && 3 || 16 }}
       matrix:
         shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]' || '[1]') }}
     steps:

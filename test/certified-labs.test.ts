@@ -218,7 +218,8 @@ describe('the published data', () => {
     const inLab = new Set(labs.map((l) => l.tool));
     expect(withoutLab).toEqual(Object.keys(CERTIFIED).filter((id) => !inLab.has(id)).sort());
     expect(withoutLab).toEqual([
-      'algoglyph_bin-packing', 'algoglyph_dag-path-labels', 'algoglyph_dominator-tree',
+      'algoglyph_bin-packing', 'algoglyph_dag-path-labels', 'algoglyph_direction-optimizing-bfs',
+      'algoglyph_dominator-tree',
       'algoglyph_dynamic-time-warping', 'algoglyph_floyd-rivest-selection',
       'algoglyph_introselect', 'algoglyph_kepler-orbits', 'algoglyph_median-of-medians',
       'algoglyph_partial-quicksort', 'algoglyph_poisson-grid',

@@ -15,6 +15,7 @@ import * as m_counting_sort from './counting-sort.mjs';
 import * as m_cycle_sort from './cycle-sort.mjs';
 import * as m_dag_path_labels from './dag-path-labels.mjs';
 import * as m_dijkstra from './dijkstra.mjs';
+import * as m_direction_optimizing_bfs from './direction-optimizing-bfs.mjs';
 import * as m_dominator_tree from './dominator-tree.mjs';
 import * as m_double_selection_sort from './double-selection-sort.mjs';
 import * as m_dynamic_time_warping from './dynamic-time-warping.mjs';
@@ -62,6 +63,7 @@ export const MODULES = {
   'cycle-sort.mjs': m_cycle_sort,
   'dag-path-labels.mjs': m_dag_path_labels,
   'dijkstra.mjs': m_dijkstra,
+  'direction-optimizing-bfs.mjs': m_direction_optimizing_bfs,
   'dominator-tree.mjs': m_dominator_tree,
   'double-selection-sort.mjs': m_double_selection_sort,
   'dynamic-time-warping.mjs': m_dynamic_time_warping,

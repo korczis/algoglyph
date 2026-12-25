@@ -40,6 +40,17 @@ export function certifyDominatorTree(req: any, answer: any): Verdict;
 /** The documented depth-first search from the root, each vertex's edges in input order. */
 export function predictDominatorSearch(req: Flowgraph): { order: number[]; number: number[]; parent: number[]; examined: number };
 export function randomFlowgraph(seed: number): Flowgraph;
+export interface LinkGraph { links: number[][]; source: number; alpha: number; beta: number }
+export interface BfsLevel { level: number; direction: 'down' | 'up'; frontier: number; examined: number; found: number }
+/** Fewest links from the source by relaxation, -1 where none lead. */
+export function hopsByRelaxation(req: Pick<LinkGraph, 'links' | 'source'>): number[];
+export function certifyDirectionBfs(req: any, answer: any): Verdict;
+/** The documented direction-optimizing run, read off the distances: sides, costs, parents and events. */
+export function predictDirectionBfs(req: LinkGraph): {
+  distance: number[]; parent: number[]; events: Record<string, string | number>[]; levels: BfsLevel[];
+  farthest: number; reachable: number; plain: number; examined: number; ups: number;
+};
+export function randomLinkGraph(seed: number): LinkGraph;
 export interface LabelledGraph { vertices: number; source: number; edges: [number, number, number][] }
 /** One-sided, local: the paths by labels each vertex's incoming edges bring, on an acyclic answer; a named cycle made of reached edges. */
 export function certifyPathLabels(req: LabelledGraph, a: unknown): { ok: boolean; reasons: string[] };
