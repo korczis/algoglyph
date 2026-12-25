@@ -9,6 +9,7 @@ mod algorithms;
 mod capabilities;
 mod catalogue;
 mod facts;
+mod fmt;
 mod jsre;
 mod maze;
 mod pathx;
@@ -39,6 +40,8 @@ enum Command {
     /// README files (--check refuses a stale one), or scaffold a new one.
     #[command(subcommand)]
     Algorithms(algorithms::Action),
+    /// Format the repository's Rhai files (ADR 0040); --check refuses one that is not formatted.
+    Fmt(fmt::Args),
     /// Carve a maze and print it, or write it as a PNG: the command of maze-rs.
     #[command(version)]
     Maze(maze::Args),
@@ -50,6 +53,7 @@ fn main() -> ExitCode {
         Command::Facts(args) => facts::run(&args),
         Command::Capabilities(action) => capabilities::run(&action),
         Command::Algorithms(action) => algorithms::run(&action),
+        Command::Fmt(args) => fmt::run(&args),
         Command::Maze(args) => maze::run(&args),
     };
     match result {

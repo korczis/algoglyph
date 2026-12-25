@@ -149,10 +149,10 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:67cb92eb43ea7956b8abd810071a8b921237ebcccfa39fa62ed0df3fd0d00a7c` |
+| Contract | version 1, `sha256:a951ea51729ea2c96cbd5d6c4c9c056c79138a00c0129680f93dc2d8583ec0d4` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1` |
+| Package | `sha256:e0ca551730c245469433d86f8e2b416613d3d5658e2aefc2dde5c03da37555fd` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

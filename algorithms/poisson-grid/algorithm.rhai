@@ -209,7 +209,7 @@ fn check(input, output) {
             }
             let s = (4.0 * p[j][i] - p[j][i - 1] - p[j][i + 1] - p[j - 1][i] - p[j + 1][i]) / h2;
             let f = (0.0 - (if held[j * n + i - 1] { p[j][i - 1] } else { 0.0 }) - (if held[j * n + i + 1] { p[j][i + 1] } else { 0.0 })
-                - (if held[(j - 1) * n + i] { p[j - 1][i] } else { 0.0 }) - (if held[(j + 1) * n + i] { p[j + 1][i] } else { 0.0 })) / h2;
+                    - (if held[(j - 1) * n + i] { p[j - 1][i] } else { 0.0 }) - (if held[(j + 1) * n + i] { p[j + 1][i] } else { 0.0 })) / h2;
             res += (rho[j * n + i] - s) * (rho[j * n + i] - s);
             b += (rho[j * n + i] - f) * (rho[j * n + i] - f);
         }

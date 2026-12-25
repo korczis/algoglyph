@@ -2,6 +2,7 @@
 
 @source '../../index.html';
 @source '../**/*.ts';
+@source '../../scripts/lib/papers-html.mjs';
 @source '../../node_modules/flowbite/lib/esm/components';
 
 @plugin 'flowbite/plugin';
@@ -492,3 +493,14 @@ input[type='range'] {
   padding-block: 8px;
   background-clip: content-box;
 }
+
+/* a paper (scripts/lib/papers-html.mjs, ADR 0041): a long name or digest breaks on a phone, never the page */
+[data-paper] :not(pre) > code, [data-paper] cite, [data-paper] a { overflow-wrap: anywhere; }
+[data-paper] pre { overflow-x: auto; padding: 0.75rem; font-size: 0.75rem; border-radius: 0.5rem; background: var(--color-gray-100); }
+[data-paper] pre:where(.dark *) { background: var(--color-gray-900); }
+
+/* the Rhai assistance (src/ide/rhai-assist.ts): the first error, and what a function is */
+.ag-editor .ag-fault { text-decoration: underline wavy var(--color-red-600); text-underline-offset: 3px; }
+.dark .ag-editor .ag-fault { text-decoration-color: var(--color-red-400); }
+.ag-editor .ag-hover { max-width: 24rem; padding: 0.5rem 0.75rem; font-size: 0.75rem; background: var(--color-white); color: var(--color-gray-900); }
+.dark .ag-editor .ag-hover { background: var(--color-gray-800); color: var(--color-gray-100); }

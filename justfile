@@ -164,6 +164,11 @@ cli *args:
     cargo run --quiet -p algoglyph-cli -- "$@"
 
 [group('rust')]
+[doc('Format every Rhai file (ADR 0040); --check names each that is not formatted')]
+fmt-rhai *args:
+    cargo run --quiet --locked -p algoglyph-cli -- fmt "$@"
+
+[group('rust')]
 [doc('The derived-facts gate, Rust port with the Rhai checks of tools/checks')]
 facts-rs *args:
     cargo run --quiet -p algoglyph-cli -- facts "$@"

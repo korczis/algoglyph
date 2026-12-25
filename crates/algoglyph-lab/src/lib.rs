@@ -20,12 +20,14 @@
 //!   { "op": "mcp", "line" }                           { reply }: the line `algoglyph capabilities
 //!                                                     mcp` writes for this one (null for none),
 //!                                                     from the same code (algoglyph_runtime::mcp)
+//!   { "op": "analyse", "source" }                     { fault, functions, formatted }: what an editor
+//!                                                     shows about a script (algoglyph_runtime::format)
 //! ```
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use algoglyph_runtime::script::{ScriptCapability, INSTALLED_PREFIX};
-use algoglyph_runtime::{cell, mcp, rhai_host, Capability, InvokeError, Registry, MAX_REQUEST_BYTES};
+use algoglyph_runtime::{cell, format, mcp, rhai_host, Capability, InvokeError, Registry, MAX_REQUEST_BYTES};
 use rhai::{Dynamic, EvalAltResult, Map as RhaiMap, Scope};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
@@ -45,6 +47,7 @@ enum Request {
     Install { name: String, source: String },
     Views { value: Value },
     Mcp { line: String },
+    Analyse { source: String },
 }
 
 fn yes() -> bool {
@@ -137,6 +140,7 @@ impl Lab {
                 Ok(json!({ "descriptor": d, "cell": cell::card(c) }))
             }
             Request::Views { value } => Ok(Value::Array(cell::views(&value))),
+            Request::Analyse { source } => Ok(json!(format::analyse(&rhai_host::engine(Arc::new(self.reg.clone())), &source))),
             Request::Mcp { line } => Ok(json!({ "reply": mcp::reply(&self.reg, &line) })),
         }
     }
@@ -319,6 +323,17 @@ mod tests {
         assert_eq!(e["error"]["reason"], "thrown");
         let unit = ask(&mut lab, json!({ "op": "eval", "script": "let x = 1;" }));
         assert_eq!(unit["result"]["value"], Value::Null);
+    }
+
+    #[test]
+    fn a_script_is_analysed_without_running_it() {
+        let mut lab = Lab::default();
+        let a = ask(&mut lab, json!({ "op": "analyse", "source": "// Never ends.\nfn f(x) {\nloop {}\n}\nf(1)" }));
+        assert_eq!(a["result"]["fault"], Value::Null);
+        assert_eq!(a["result"]["functions"], json!([{ "name": "f", "params": ["x"], "line": 2, "doc": "Never ends." }]));
+        assert_eq!(a["result"]["formatted"], "// Never ends.\nfn f(x) {\n    loop {}\n}\nf(1)\n");
+        let bad = ask(&mut lab, json!({ "op": "analyse", "source": "let x = ;" }));
+        assert_eq!((bad["result"]["fault"]["line"].clone(), bad["result"]["formatted"].clone()), (json!(1), Value::Null));
     }
 
     #[test]
