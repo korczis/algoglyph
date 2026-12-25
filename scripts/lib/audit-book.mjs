@@ -287,6 +287,9 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
     const broken = (r) => r.fulfill({ contentType: 'application/wasm', body: 'no module' });
     await p.route(LAB_MODULE, broken);
     await p.goto(`${base}#/book`, { waitUntil: 'load' });
+    // the list has to show first: two changes of the address handled at once are none to the page,
+    // which then keeps the document it had, with its working lab (job 160004169506)
+    if (!(await until(() => !document.querySelector('[data-source-toggle]'), null, LAB_START_MS))) fail(at, 'the list of livebooks did not replace the document');
     await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
     if (!(await until(() => /The lab did not start/.test(document.querySelector('[data-book-page] [role="alert"]')?.textContent ?? ''), null, LAB_START_MS))) fail(at, 'with neither a manifest nor a lab the page does not say so');
     await p.unroute(MANIFEST);

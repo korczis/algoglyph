@@ -71,7 +71,7 @@ export function inventory(root) {
     const base = `algorithms/${id}`;
     const rhai = pkg && has(root, `${base}/algorithm.rhai`) ? stripComments(read(root, `${base}/algorithm.rhai`)) : null;
     const fns = rhai ? ['example', 'meta', 'run', 'check'].filter((f) => new RegExp(`\\bfn\\s+${f}\\s*\\(`).test(rhai)) : [];
-    const localArray = e?.engine === 'array' && has(root, `${base}/plate/array.ts`);
+    const localKernel = ['array', 'string'].includes(e?.engine) && has(root, `${base}/plate/${e.engine}.ts`);
     const kernel = e?.engine && has(root, `src/kernels/${e.engine}/${id}.ts`);
     const named = tests.filter((t) => t.startsWith(`${id}.`) || t.startsWith(`${id}-`));
     const lean = pkg && has(root, `${base}/algorithm.lean`) ? leanStructure(read(root, `${base}/algorithm.lean`)) : null;
@@ -103,7 +103,7 @@ export function inventory(root) {
       'doc-en': pkg && has(root, `${base}/README.md`) ? d('real', 'derived README (English)') : e?.body.trim() && e.status === 'live' ? d('partial', 'entry body only') : e?.status === 'planned' ? d('n/a', 'planned entry') : d('missing'),
       'doc-cs': locale('cs'),
       trace: e?.hasTrace ? d('real') : pkg ? d('missing', 'no declared trace adapter') : d('n/a', 'no package'),
-      visualization: localArray ? d('real', `${base}/plate/array.ts via the array engine`)
+      visualization: localKernel ? d('real', `${base}/plate/${e.engine}.ts via the ${e.engine} engine`)
         : plates.has(id) ? d('real', `src/plates/${id}`) : pkg ? d('partial', 'generic Smart Cell views only') : e?.status === 'live' ? d('partial', 'engine-generic plate') : d('n/a', 'planned entry'),
       'smart-cell': pkg ? d('real', 'derived from the package (ADR 0015)') : d('n/a', 'no package'),
       wasm: pkg ? d('real', 'same runtime as WebAssembly (ADR 0015)') : d('n/a', 'no package'),

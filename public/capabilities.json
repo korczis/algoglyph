@@ -8495,6 +8495,309 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:b28037fa3bd350cad4332dcd4a59957a3bb944d73e1aa32eb7c32bc621474556",
+        "origin": {
+          "check": true,
+          "digest": "sha256:c695cf7e035dceff8fc64ba394b1f38c0fb2e328cc4ee75ad2f51f073bbb9cc8",
+          "entry": "damerau-levenshtein",
+          "kind": "rhai",
+          "package": "damerau-levenshtein",
+          "path": "algorithms/damerau-levenshtein/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": "recieve",
+            "help": "the rows, at most 64 characters",
+            "label": "First string",
+            "path": "a",
+            "type": "string"
+          },
+          {
+            "default": "receive",
+            "help": "the columns, at most 64 characters",
+            "label": "Second string",
+            "path": "b",
+            "type": "string"
+          },
+          {
+            "default": "unrestricted",
+            "help": "whether characters between two swapped ones may be edited too",
+            "label": "Variant",
+            "options": [
+              "unrestricted",
+              "restricted"
+            ],
+            "path": "variant",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "cells",
+              "distance",
+              "swaps"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "column",
+              "cost",
+              "distance",
+              "from",
+              "op",
+              "row",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "table",
+            "kind": "grid"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": "recieve",
+            "b": "receive",
+            "variant": "unrestricted"
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "a": "ca",
+            "b": "abc",
+            "variant": "unrestricted"
+          },
+          "name": "edited_between"
+        },
+        {
+          "input": {
+            "a": "",
+            "b": "word",
+            "variant": "restricted"
+          },
+          "name": "from_empty"
+        },
+        {
+          "input": {
+            "a": "ca",
+            "b": "abc",
+            "variant": "restricted"
+          },
+          "name": "not_edited_twice"
+        },
+        {
+          "input": {
+            "a": "abc",
+            "b": "uvwxy",
+            "variant": "unrestricted"
+          },
+          "name": "nothing_shared"
+        }
+      ],
+      "id": "algoglyph.damerau-levenshtein",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "the rows, at most 64 characters",
+            "type": "string"
+          },
+          "b": {
+            "description": "the columns, at most 64 characters",
+            "type": "string"
+          },
+          "variant": {
+            "description": "whether characters between two swapped ones may be edited too",
+            "enum": [
+              "unrestricted",
+              "restricted"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "variant"
+        ],
+        "title": "Damerau–Levenshtein distance request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cells": {
+            "type": "integer"
+          },
+          "distance": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "column": {
+                  "type": "integer"
+                },
+                "cost": {
+                  "type": "integer"
+                },
+                "distance": {
+                  "type": "integer"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "op": {
+                  "type": "string"
+                },
+                "row": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "column",
+                "cost",
+                "distance",
+                "from",
+                "op",
+                "row",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "swaps": {
+            "type": "integer"
+          },
+          "table": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cells",
+          "distance",
+          "steps",
+          "swaps",
+          "table"
+        ],
+        "title": "Damerau–Levenshtein distance result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The fewest edits that turn one string into another, where an edit replaces, inserts or deletes one character or swaps two neighbours.",
+      "title": "Damerau–Levenshtein distance"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:dbbc37e58fb13bcf1f3b9f42d0715aae55bffeb5de778b493166f2d40c128c42",
         "origin": {
           "check": true,

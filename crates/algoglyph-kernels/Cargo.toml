@@ -52,6 +52,10 @@ path-labels = []
 # algorithms/ccw-intersection, the same four orientation tests per pair as its Rhai. No dependency
 # and no export: meant for Grand Finale, with default-features = false.
 segments = []
+# How many edits lead from one text to another (src/edits.rs), the Damerau-Levenshtein distance: the
+# kernel of algorithms/damerau-levenshtein, the same distance in both variants as its Rhai. No
+# dependency and no export: meant for Grand Finale, with default-features = false.
+edits = []
 # Days from a civil date and back (src/civil/): Hinnant's days_from_civil and civil_from_days over
 # eras of 400 years, the Gregorian rule, month lengths, the ISO weekday and checked calls within
 # ±10^6 years. No dependency and no export: meant for Grand Finale, with default-features = false.
