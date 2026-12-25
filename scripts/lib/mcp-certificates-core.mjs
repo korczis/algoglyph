@@ -57,33 +57,40 @@ export function fewestEdits({ a, b, variant }) {
 /**
  * The edits rewrite a into b at the claimed cost, so the distance is no larger. No cell of the table
  * lies above a neighbour plus one edit, or above a crosswise place plus its swap, so by the same
- * duality as for shortest paths the corner is no larger than any script's cost.
+ * duality as for shortest paths the corner is no larger than any script's cost. Every cell also
+ * equals one of those offers, so by induction each holds the distance of its two prefixes.
  */
 export function certifyEdits(req, a) {
   const reasons = [], x = [...req.a], y = [...req.b], t = a.table ?? [];
-  let from = '', to = '', cost = 0;
+  let from = '', to = '', cost = 0, swaps = 0;
   for (const [i, s] of (a.steps ?? []).entries()) {
     const u = [...s.from], v = [...s.to], between = u.length + v.length - 4;
     const price = s.op === 'swap' && u.length > 1 && v.length > 1 && u[0] === v.at(-1) && v[0] === u.at(-1) && (!between || req.variant === 'unrestricted') ? 1 + between
-      : s.op !== 'swap' && u.length < 2 && v.length < 2 && u.length + v.length ? Number(s.from !== s.to) : NaN;
+      : u.length < 2 && v.length < 2 && s.op === (u.length ? (v.length ? (s.from === s.to ? 'keep' : 'replace') : 'delete') : v.length ? 'insert' : '') ? Number(s.from !== s.to) : NaN;
     if (price !== s.cost) reasons.push(`edit ${i + 1} (${s.op} ${s.from} to ${s.to}) does not cost ${s.cost}`);
-    from += s.from; to += s.to; cost += s.cost;
+    from += s.from; to += s.to; cost += s.cost; swaps += Number(s.op === 'swap');
+    if (s.row !== [...from].length || s.column !== [...to].length || s.distance !== cost) reasons.push(`edit ${i + 1} does not end in row ${s.row}, column ${s.column} at ${s.distance}`);
   }
   if (from !== req.a || to !== req.b) reasons.push('the edits do not lead from the first text to the second');
   if (cost !== a.distance) reasons.push(`the edits cost ${cost}, the distance is ${a.distance}`);
+  if (swaps !== a.swaps) reasons.push(`the edits hold ${swaps} swaps, not ${a.swaps}`);
+  if (a.cells !== x.length * y.length) reasons.push(`${x.length} times ${y.length} cells were worked out, not ${a.cells}`);
+  if (t.length !== x.length + 1 || t.some((r) => r.length !== y.length + 1)) reasons.push('the table has not one row and one column per prefix');
   if (t[0]?.[0] !== 0 || t[x.length]?.[y.length] !== a.distance) reasons.push('the table does not run from 0 to the distance');
   const at = (i, j) => t[i]?.[j] ?? NaN, reach = req.variant === 'restricted' ? 1 : Infinity;
   for (let i = 0; i <= x.length; i++) {
     for (let j = 0; j <= y.length; j++) {
       const v = at(i, j);
-      if (i && !(v <= at(i - 1, j) + 1)) reasons.push(`cell ${i}, ${j} lies above a deletion`);
-      if (j && !(v <= at(i, j - 1) + 1)) reasons.push(`cell ${i}, ${j} lies above an insertion`);
-      if (!i || !j) continue;
-      if (!(v <= at(i - 1, j - 1) + (x[i - 1] === y[j - 1] ? 0 : 1))) reasons.push(`cell ${i}, ${j} lies above its diagonal`);
-      for (let p = i - 1; p >= 1 && i - p <= reach; p--) {
+      const offers = [];
+      if (i) offers.push(['a deletion', at(i - 1, j) + 1]);
+      if (j) offers.push(['an insertion', at(i, j - 1) + 1]);
+      if (i && j) offers.push(['its diagonal', at(i - 1, j - 1) + (x[i - 1] === y[j - 1] ? 0 : 1)]);
+      for (let p = i - 1; j && p >= 1 && i - p <= reach; p--) {
         if (x[p - 1] !== y[j - 1]) continue;
-        for (let q = j - 1; q >= 1 && j - q <= reach; q--) if (y[q - 1] === x[i - 1] && !(v <= at(p - 1, q - 1) + (i - p) + (j - q) - 1)) reasons.push(`cell ${i}, ${j} lies above a swap`);
+        for (let q = j - 1; q >= 1 && j - q <= reach; q--) if (y[q - 1] === x[i - 1]) offers.push(['a swap', at(p - 1, q - 1) + (i - p) + (j - q) - 1]);
       }
+      for (const [what, offer] of offers) if (!(v <= offer)) reasons.push(`cell ${i}, ${j} lies above ${what}`);
+      if (offers.length && !offers.some(([, offer]) => v === offer)) reasons.push(`cell ${i}, ${j} holds ${v}, which nothing leads to`);
     }
   }
   return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
@@ -900,12 +907,20 @@ export const CERTIFIED = {
   'algoglyph_damerau-levenshtein': {
     gen: randomEditRequest,
     certify: certifyEdits,
-    predict: (req, a) => a.distance === fewestEdits(req)[0][0],
+    predict: (req, a) => a.distance === fewestEdits(req)[0][0] && a.cells === [...req.a].length * [...req.b].length,
     mutants: (a) => ({
       'one edit fewer claimed': { ...a, distance: a.distance - 1 },
       'one edit more claimed': { ...a, distance: a.distance + 1 },
       'the last edit left out': { ...a, steps: a.steps.slice(0, -1) },
       'a cell one more': { ...a, table: a.table.map((r, i) => (i ? r : r.map((v, j) => (j === 1 ? v + 1 : v)))) },
+      'a cell one less': { ...a, table: a.table.map((r, i) => (i ? r : r.map((v, j) => (j === 1 ? v - 1 : v)))) },
+      'one swap more claimed': { ...a, swaps: a.swaps + 1 },
+      'more cells claimed': { ...a, cells: a.cells + 1 },
+      'an edit in another row': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, row: s.row + 1 })) },
+      'an edit in another column': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, column: s.column + 1 })) },
+      'another distance on the way': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, distance: s.distance + 1 })) },
+      'an edit under another name': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, op: s.op === 'keep' ? 'replace' : 'keep' })) },
+      'an edit nobody knows': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, op: 'teleport' })) },
     }),
   },
   'algoglyph_dag-path-labels': {

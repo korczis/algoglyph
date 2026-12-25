@@ -188,9 +188,14 @@ function fullName(rnd: Rnd, n: number, shape: string): string {
   return a;
 }
 
-/** The string with k pairs of different neighbours swapped, each letter at most once, and one letter mistyped. */
+/**
+ * The string with one letter (never the first) replaced by another, then k pairs of different
+ * neighbours swapped, each letter at most once; fewer pairs when there is no room for k.
+ */
 function slipped(rnd: Rnd, s: string, k: number): string {
-  const out = [...typo(rnd, s)];
+  const out = [...s];
+  const at = pick(rnd, out.map((_, i) => i).filter((i) => i > 0 && out[i] !== ' '));
+  out[at] = pick(rnd, [...'aeiouynrst'].filter((c) => c !== out[at]));
   const taken = new Set<number>();
   const free = (i: number) => out[i] !== out[i + 1] && !taken.has(i) && !taken.has(i + 1);
   for (let t = 0; t < k; t++) {
@@ -447,7 +452,7 @@ export const KINDS: Record<InputKind, KindDef> = {
       return { a, b: noisyName(rnd, a) };
     },
   },
-  // a name and the same name typed in a hurry: `swaps` neighbours change places and one letter is wrong
+  // a name and the same name typed in a hurry: `swaps` neighbours change places and one letter is another
   slips: {
     size: { label: 'Name length at least', min: 4, max: 48, step: 1, value: 12 },
     scale: [8, 16, 32, 64, 128, 256],

@@ -8498,7 +8498,7 @@
         "contract_digest": "sha256:b28037fa3bd350cad4332dcd4a59957a3bb944d73e1aa32eb7c32bc621474556",
         "origin": {
           "check": true,
-          "digest": "sha256:41c8d1dbeb8c757f800469dcb0fdaa3bb235a6718bffb176f16fe79b4695589e",
+          "digest": "sha256:c695cf7e035dceff8fc64ba394b1f38c0fb2e328cc4ee75ad2f51f073bbb9cc8",
           "entry": "damerau-levenshtein",
           "kind": "rhai",
           "package": "damerau-levenshtein",

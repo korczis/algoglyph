@@ -16,7 +16,8 @@
 //! the string is edited twice; it is sometimes larger and is not a metric.
 //!
 //! `steps` reads one cheapest script back from the corner, in the order of the strings. On a tie it
-//! takes the diagonal, then a swap, then a deletion, then an insertion.
+//! takes the diagonal, then a swap, then a deletion, then an insertion. `cells` counts the cells that
+//! were worked out, row 0 and column 0 left aside.
 
 fn example() {
     #{ a: "recieve", b: "receive", variant: "unrestricted" }
@@ -148,8 +149,10 @@ fn run(input) {
 
 // Apart from `run`: nothing is minimised again. The script must spell both strings and cost what is
 // claimed, so the distance is not smaller; and no cell may lie above a neighbour plus the edit that
-// leads from there, so the corner is not larger than any script costs. Looking at the last crosswise
-// places is enough: an earlier one costs exactly the deletions and insertions in between more.
+// leads from there, so the corner is not larger than any script costs. Every cell must also equal one
+// of those offers, which settles the cells no script passes through. Looking at the last crosswise
+// places is enough, for an earlier one is never cheaper: its swap costs the characters in between
+// more, and the cell it starts from is smaller by at most as many.
 fn check(input, output) {
     let x = input.a.to_chars();
     let y = input.b.to_chars();
@@ -203,20 +206,30 @@ fn check(input, output) {
             if (i > 0 && here > t[i - 1][j] + 1) || (j > 0 && here > t[i][j - 1] + 1) {
                 return false;
             }
+            // whether some offer gives the cell its value; the first cell has none and is 0
+            let met = i + j == 0 || (i > 0 && here == t[i - 1][j] + 1) || (j > 0 && here == t[i][j - 1] + 1);
             if i > 0 && j > 0 {
                 let same = x[i - 1] == y[j - 1];
-                if here > t[i - 1][j - 1] + if same { 0 } else { 1 } {
+                let diagonal = t[i - 1][j - 1] + if same { 0 } else { 1 };
+                if here > diagonal {
                     return false;
                 }
+                if here == diagonal { met = true; }
                 let k = above[j - 1];
-                if k > 0 && left > 0 && (free || (k == i - 1 && left == j - 1))
-                    && here > t[k - 1][left - 1] + (i - k) + (j - left) - 1 {
-                    return false;
+                if k > 0 && left > 0 && (free || (k == i - 1 && left == j - 1)) {
+                    let swapped = t[k - 1][left - 1] + (i - k) + (j - left) - 1;
+                    if here > swapped {
+                        return false;
+                    }
+                    if here == swapped { met = true; }
                 }
                 if same {
                     left = j;
                     above[j - 1] = i;
                 }
+            }
+            if !met {
+                return false;
             }
         }
     }

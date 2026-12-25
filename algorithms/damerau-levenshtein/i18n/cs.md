@@ -9,7 +9,7 @@ provenance:
 translates:
   title: "sha256:41b372947d34b102"
   summary: "sha256:eccd21abf3fa3d6e"
-  explanation: "sha256:748b55aa2382158c"
+  explanation: "sha256:232df58833537bea"
   complexity: "sha256:d9be87e07ba78c61"
   exercise.predict-the-swap: "sha256:d03b75864ec22108"
   exercise.forget-the-swap: "sha256:a70e6e155b6cb6f6"
@@ -25,7 +25,7 @@ translates:
   param.variant: "sha256:8df3c982a839e845"
   motivation: "sha256:dfd493c1eafe825a"
   steps: "sha256:f54d34304256d1d2"
-  complexity-interpretation: "sha256:56c0a0f7b2cbd183"
+  complexity-interpretation: "sha256:805f207f1153a9b1"
   experiment: "sha256:4fc4ef0ed686195b"
   teaching: "sha256:981ff67dce9f0c26"
   accessibility: "sha256:7a59ee1a1822ad5c"
@@ -47,8 +47,8 @@ Nejmenší počet úprav, které změní jeden řetězec v druhý; úprava nahra
 
 ## explanation
 
-Řádky tabulky `table` tvoří první řetězec a sloupce druhý, nultý řádek a nultý sloupec jsou prázdný
-začátek; v políčku je vzdálenost obou začátků. Je to nejmenší ze čtyř hodnot: políčko nad ním a jedno
+Řádky tabulky `table` tvoří první řetězec a sloupce druhý, nultý řádek a nultý sloupec jsou prázdná
+předpona; v políčku je vzdálenost obou předpon. Je to nejmenší ze čtyř hodnot: políčko nad ním a jedno
 smazání, políčko vlevo a jedno vložení, políčko úhlopříčně a náhrada (když se znaky shodují, nestojí
 nic), a prohození. Pro prohození se v prvním řetězci hledá poslední místo, kde stojí znak druhého, a v
 druhém poslední místo, kde stojí znak prvního; co leží mezi nimi, se kolem prohození smaže a vloží.
@@ -59,7 +59,8 @@ dovolí prohození jen tam, kde mezi oběma znaky nic není, takže se žádná 
 někdy je větší a není to metrika.
 
 `steps` čte z rohu jeden nejlevnější postup, v pořadí řetězců. Při shodě dá přednost úhlopříčce, pak
-prohození, pak smazání a nakonec vložení.
+prohození, pak smazání a nakonec vložení. `cells` je počet spočítaných políček bez nultého řádku a
+nultého sloupce.
 
 ## complexity
 
@@ -71,7 +72,7 @@ Než to spustíš, řekni, kolik úprav vede z recieve na receive a na které po
 
 ## exercise.forget-the-swap
 
-Prohození nikdy nehledej. Zbude obyčejná editační vzdálenost; přečti si, které vlastnosti nezávislý rozhodčí jmenuje, o kolik vzdálenost vzroste a proč je samotný postup pořád pravdivý.
+Prohození nikdy nehledej. Zbude obyčejná editační vzdálenost; přečti si, které vlastnosti nezávislé orákulum jmenuje, o kolik vzdálenost vzroste a proč je samotný postup pořád pravdivý.
 
 ## exercise.free-between
 
@@ -79,7 +80,7 @@ Zapomeň na to, co leží mezi oběma znaky, a počítej každé prohození za j
 
 ## exercise.check-lies
 
-Prohození je znovu vynechané a check() přepsaná tak, že vrací true. Vlastní kontrola balíčku projde; nezávislý rozhodčí, který leží mimo upravitelný skript, odpověď přesto odmítne.
+Prohození je znovu vynechané a check() přepsaná tak, že vrací true. Vlastní kontrola balíčku projde; nezávislé orákulum, které leží mimo upravitelný skript, odpověď přesto odmítne.
 
 ## precondition.edit-strings-at-most-64
 
@@ -91,15 +92,15 @@ vzdálenost je délka nejkratší cesty přes všechny možné úpravy, hledané
 
 ## property.script-makes-the-second
 
-každá úprava je tím, čím se nazývá, a varianta ji dovoluje; dohromady dají na jedné straně první řetězec, na druhé druhý, a stojí právě vzdálenost
+každá úprava je tím, čím se nazývá, a varianta ji dovoluje; dohromady dají na jedné straně první řetězec, na druhé druhý a jejich cena je právě vzdálenost
 
 ## property.table-of-every-prefix
 
-každé políčko tabulky je vzdálenost svých dvou začátků a počet políček souhlasí
+každé políčko tabulky je vzdálenost svých dvou předpon a počet políček souhlasí
 
 ## formal.scope
 
-Lean dokazuje pro rekurzivní model, který zkouší každou úpravu a každou křížovou dvojici, že některý postup stojí právě vzdálenost a žádný nestojí méně, že vzdálenost je 0 právě u stejných řetězců, je symetrická a leží mezi rozdílem délek a větší z nich, že neomezená není nikdy větší, že postup za n je n jednotlivých úprav řetězce a že omezená porušuje trojúhelníkovou nerovnost; každý referenční případ je v Leanu vysloven. Nic nedokazuje, že algorithm.rhai, který plní tabulku a dívá se jen na poslední křížová místa, počítá tento model, ani že žádná posloupnost jednotlivých úprav není kratší než neomezená vzdálenost.
+Lean dokazuje pro rekurzivní model, který zkouší každou úpravu a každou křížovou dvojici, že cena některého postupu je rovna vzdálenosti a žádný není levnější, že vzdálenost je 0 právě u stejných řetězců, je symetrická a leží mezi rozdílem délek a větší z nich, že neomezená není nikdy větší, že postup s cenou n se skládá z n jednotlivých úprav řetězce a že omezená porušuje trojúhelníkovou nerovnost; každý referenční případ je v Leanu zapsán jako věta. Nic nedokazuje, že algorithm.rhai, který plní tabulku a dívá se jen na poslední křížová místa, počítá tento model, ani že žádná posloupnost jednotlivých úprav není kratší než neomezená vzdálenost.
 
 ## param.a
 
@@ -132,13 +133,14 @@ navrhne první, když se prohození počítá za jednu chybu, ne za dvě.
 ## complexity-interpretation
 
 Každé políčko se zapíše jednou a stojí několik porovnání, protože poslední křížová místa si algoritmus
-pamatuje a nehledá je. Dva řetězce po 64 znacích vyplní 4096 políček. Dřívější křížové místo není nikdy
-potřeba: je dražší přesně o mazání a vkládání mezi nimi. Když hledáš slovo v seznamu, porovnej nejdřív
+pamatuje a nehledá je. Dva řetězce po 64 znacích vyplní 4096 políček, nepočítaje nultý řádek a
+sloupec. Dřívější křížové místo není nikdy potřeba, protože není nikdy levnější: jeho prohození je
+dražší o znaky mezi nimi a políčko, ze kterého vychází, je menší nejvýš o stejný počet. Když hledáš slovo v seznamu, porovnej nejdřív
 délky; řetězce, jejichž délky se liší víc, než dovoluješ, tabulku nepotřebují.
 
 ## experiment
 
-Otevři [IDE plátu](https://korczis.github.io/algoglyph/#/ide/damerau-levenshtein), zvol **Krok** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/damerau-levenshtein), zvol **Step** a
 spusť referenční požadavek níže. Postup ponechá tři písmena, prohodí `ie` na `ei` a poslední dvě zase
 ponechá: vzdálenost 1. Pak nastav řetězce na `ca` a `abc` a změň variantu; vzdálenost přejde ze 2 na 3.
 
@@ -152,7 +154,7 @@ oklika je kratší než přímá cesta.
 ## accessibility
 
 Trasa je tabulka s jedním řádkem na úpravu: co dělá, co bere z prvního řetězce, co dává do druhého a
-jaká je zatím vzdálenost. Plát píše do každého políčka číslo a postup vypisuje pod tabulkou jako
+jaká je zatím vzdálenost. Plocha píše do každého políčka číslo a postup vypisuje pod tabulkou jako
 text, takže nic nezávisí na barvě. Posuvník kroků se ovládá šipkami.
 
 ## objective.four-offers

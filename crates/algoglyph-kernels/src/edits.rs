@@ -19,7 +19,7 @@ pub enum Variant {
 }
 
 /// The fewest edits that turn `a` into `b`, by Lowrance and Wagner's table: `a.len() * b.len()`
-/// steps and as many cells.
+/// steps, and a table of one row and one column more.
 pub fn distance<T: PartialEq>(a: &[T], b: &[T], variant: Variant) -> usize {
     let width = b.len() + 1;
     let mut table: Vec<usize> = (0..width).collect();

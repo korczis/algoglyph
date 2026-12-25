@@ -27,9 +27,10 @@ and it suggests the right one first when a swap counts as one slip and not as tw
 ## complexity-interpretation
 
 Every cell is written once and costs a few comparisons, because the last crosswise places are
-remembered and never searched for. Two strings of 64 characters fill 4096 cells. An earlier crosswise
-place is never needed: it costs exactly the deletions and insertions in between more. To look a word up
-in a list, compare the lengths first; strings whose lengths differ by more than the allowed distance
+remembered and never searched for. Two strings of 64 characters fill 4096 cells besides row 0 and
+column 0. An earlier crosswise place is never needed, because it is never cheaper: its swap costs the
+characters in between more, and the cell it starts from is smaller by at most as many. To look a word
+up in a list, compare the lengths first; strings whose lengths differ by more than the allowed distance
 need no table.
 
 ## experiment

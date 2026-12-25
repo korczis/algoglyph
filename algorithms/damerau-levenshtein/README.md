@@ -65,7 +65,7 @@ algorithm:
   paradigm: dynamic-programming
   properties: { deterministic: true }
   limitations:
-  - "Every edit costs one. With other prices the last crosswise places are enough only while two swaps cost at least one insertion and one deletion."
+  - "Every edit costs one. With other prices this table finds the cheapest sequence of single edits only while two swaps cost at least one insertion and one deletion."
   - "Characters are Unicode code points: an accent written as its own mark is one character more, and letters differing in case differ. Fold the strings first where that should not count."
 bounds:
   model: cells written and character comparisons
@@ -88,7 +88,7 @@ experiments:
 claims:
   - id: a-swap-counts-once
     statement: >-
-      At seed 1 the pair is "Radek Marie Novák" against "Radek Marei oNvik": two swaps and one
+      At seed 1 the pair is "Radek Marie Novák" against "Rade kMari eNovát": two swaps and one
       replaced letter, which lie apart from each other, so the distance is 3.
     readout: Distance
     expect: { value: 3 }
@@ -104,7 +104,7 @@ claims:
       seed: 1
   - id: cells-by-lengths
     statement: >-
-      Every cell is written once: two strings of 17 characters fill (17 + 1)(17 + 1) = 324 cells.
+      Every cell is written once: two strings of 17 characters fill (17 + 1)(17 + 1) = 324 cells, row 0 and column 0 included.
     readout: Cells written
     expect: { value: 324 }
     setup:

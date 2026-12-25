@@ -166,11 +166,33 @@ describe('damerau-levenshtein plate kernel', () => {
     }
   });
 
-  it('swaps as many pairs as a short name has room for, and never the same letter twice', () => {
-    for (let seed = 1; seed < 30; seed++) {
-      const { a, b } = input('slips', 4, 'person', seed, { swaps: 40 }) as { a: string; b: string };
-      expect([...b].length).toBeGreaterThanOrEqual([...a].length - 1);
-      expect(input('slips', 4, 'person', seed)).toEqual(input('slips', 4, 'person', seed, { swaps: 2 }));
+  it('replaces one letter, then swaps as many pairs as asked while there is room, no letter twice', () => {
+    const drawnPair = (n: number, seed: number, swaps?: number) => input('slips', n, 'person', seed, swaps === undefined ? {} : { swaps }) as { a: string; b: string };
+    for (let seed = 1; seed <= 60; seed++) for (const [n, swaps] of [[24, 0], [24, 3], [4, 40]]) {
+      const { a, b } = drawnPair(n, seed, swaps);
+      const before = [...drawnPair(n, seed, 0).b], after = [...b];
+      expect(before.filter((c, i) => c !== [...a][i]), a).toHaveLength(1);
+      // read the pairs back: a swapped pair starts with a letter that was not there
+      const alone: number[] = [];
+      let pairs = 0;
+      for (let i = 0; i < before.length; i++) {
+        if (after[i] === before[i]) { alone.push(i); continue; }
+        expect([after[i], after[i + 1]], `${before.join('')} to ${b} at ${i}`).toEqual([before[i + 1], before[i]]);
+        pairs++;
+        i++;
+      }
+      if (n === 24) expect(pairs).toBe(swaps);
+      // no room is left: two letters that stayed side by side are the same
+      else for (const i of alone) if (alone.includes(i + 1)) expect(before[i]).toBe(before[i + 1]);
+      if (!swaps) for (const v of VARIANTS) expect(drawn(a, b, v)).toMatchObject({ distance: 1, plain: 1 });
     }
+    expect(drawnPair(12, 3)).toEqual(drawnPair(12, 3, 2));
+  });
+
+  it('the package\'s own check refuses a cell no script passes through', async () => {
+    const lie = 'fn run(input) { let o = honest(input); o.table[0][2] -= 1; o }\n\nfn honest(input) {';
+    const e = await evaluate(lab, contract, mutate(source, [{ find: 'fn run(input) {', replace: lie }]), { a: 'recieve', b: 'receive', variant: 'unrestricted' } as never);
+    expect(e.status, `${e.message}`).toBe('ok');
+    expect(e.ownCheck).toBe(false);
   });
 });

@@ -27,7 +27,7 @@ The rows of `table` spell the first string and its columns the second, row and c
 
 `variant` says how often a character may be edited. `unrestricted` is Lowrance and Wagner's distance: characters may be edited between the two that change places. `restricted`, also called optimal string alignment, lets a swap stand only where nothing lies between them, so no part of the string is edited twice; it is sometimes larger and is not a metric.
 
-`steps` reads one cheapest script back from the corner, in the order of the strings. On a tie it takes the diagonal, then a swap, then a deletion, then an insertion.
+`steps` reads one cheapest script back from the corner, in the order of the strings. On a tie it takes the diagonal, then a swap, then a deletion, then an insertion. `cells` counts the cells that were worked out, row 0 and column 0 left aside.
 
 ### Step by step
 
@@ -66,9 +66,10 @@ The rows of `table` spell the first string and its columns the second, row and c
 **O(|a| · |b|) time and cells**
 
 Every cell is written once and costs a few comparisons, because the last crosswise places are
-remembered and never searched for. Two strings of 64 characters fill 4096 cells. An earlier crosswise
-place is never needed: it costs exactly the deletions and insertions in between more. To look a word up
-in a list, compare the lengths first; strings whose lengths differ by more than the allowed distance
+remembered and never searched for. Two strings of 64 characters fill 4096 cells besides row 0 and
+column 0. An earlier crosswise place is never needed, because it is never cheaper: its swap costs the
+characters in between more, and the cell it starts from is smaller by at most as many. To look a word
+up in a list, compare the lengths first; strings whose lengths differ by more than the allowed distance
 need no table.
 
 ## Learning objectives
@@ -146,11 +147,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:9e09a3a0f8b4184f9da8dfc2c363ec5e573b7447c7db2440d563244d7b864d4b` |
+| Contract | version 1, `sha256:643772cd33435d389bebed765b4aeca3b8d076da1ab720aa6a31d3702424cbdb` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/damerau-levenshtein/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:41c8d1dbeb8c757f800469dcb0fdaa3bb235a6718bffb176f16fe79b4695589e` |
+| Package | `sha256:c695cf7e035dceff8fc64ba394b1f38c0fb2e328cc4ee75ad2f51f073bbb9cc8` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |
