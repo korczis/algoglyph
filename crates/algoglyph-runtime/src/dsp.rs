@@ -1,9 +1,10 @@
 //! The radio's signal processing as capabilities: `algoglyph.dsp.fm-receive`, a broadcast FM
 //! station received and measured, `algoglyph.dsp.fir-design`, a Kaiser-window low-pass and its
-//! response, and `algoglyph.dsp.spectrum`, a signal's averaged spectrum and its peaks. The computation, validation, limits and refusals are the kernel's
+//! response, `algoglyph.dsp.spectrum`, a signal's averaged spectrum and its peaks, and
+//! `algoglyph.dsp.mode-s`, aircraft received on 1090 MHz. The computation, validation, limits and refusals are the kernel's
 //! (`algoglyph_kernels::dsp::capability`); this file only describes them to the registry.
 use algoglyph_kernels::contract::Refusal;
-use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, spectrum as sp};
+use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, mode_s as ms, spectrum as sp};
 use serde_json::{json, Value};
 
 use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError, Registry};
@@ -15,11 +16,17 @@ pub const FIR_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/d
 /// The reference band: two stations and a carrier at the centre in noise, 8 MS/s around 100 MHz.
 pub const SPECTRUM_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-spectrum/reference.json");
 
-/// Register the three capabilities.
+/// The reference sky: an airliner and a light aircraft for 1.2 s at 2.4 MS/s.
+pub const MODE_S_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-mode-s/reference.json");
+/// Published frames to read, one of them damaged.
+pub const MODE_S_FRAMES: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-mode-s/frames.json");
+
+/// Register the four capabilities.
 pub fn register(r: &mut Registry) {
     r.register(Box::new(FmReceive));
     r.register(Box::new(FirDesign));
     r.register(Box::new(Spectrum));
+    r.register(Box::new(ModeS));
 }
 
 fn rules(rules: &[(&str, &str)]) -> Value {
@@ -170,9 +177,68 @@ impl Capability for Spectrum {
     }
 }
 
+pub struct ModeS;
+
+impl Capability for ModeS {
+    fn descriptor(&self) -> Descriptor {
+        let input = |text| serde_json::from_str(text).expect("the fixture is JSON");
+        Descriptor {
+            id: ms::CAPABILITY_ID.into(),
+            contract_version: ms::CONTRACT_VERSION,
+            title: "Aircraft on 1090 MHz, received and read (Mode S, ADS-B)".into(),
+            summary: format!(
+                "Read up to {} Mode S frames given as hexadecimal, or put up to {} described aircraft on the air \
+                 in noise and receive the band: the answer gives each frame's address, callsign, altitude, \
+                 position from paired even and odd reports, speed, track and climb.",
+                ms::MAX_FRAMES,
+                ms::MAX_AIRCRAFT
+            ),
+            catalogue: vec!["adsb-cpr".into()],
+            input_schema: schema_of::<ms::ModeSRequest>(),
+            output_schema: schema_of::<ms::ModeSResult>(),
+            error_schema: schema_of::<ms::ContractError>(),
+            limits: json!({
+                "rate_hz": [ms::RATE_HZ.0, ms::RATE_HZ.1],
+                "max_frames": ms::MAX_FRAMES,
+                "max_aircraft": ms::MAX_AIRCRAFT,
+                "max_samples": ms::MAX_SAMPLES,
+                "level_dbfs": [ms::LEVEL_DBFS.0, ms::LEVEL_DBFS.1],
+                "at_s": [ms::AT_S.0, ms::AT_S.1],
+                "max_request_bytes": ms::MAX_REQUEST_BYTES,
+            }),
+            rules: rules(&ms::RULES),
+            errors: ms::Reason::ALL.iter().map(|r| json!({ "code": word(r.code()), "reason": word(*r) })).collect(),
+            examples: vec![
+                Example { name: "reference".into(), input: input(MODE_S_REFERENCE) },
+                Example { name: "frames".into(), input: input(MODE_S_FRAMES) },
+            ],
+        }
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        let result = ms::handle(input)?;
+        Ok(serde_json::to_value(result).expect("the result types always serialise"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_mode_s_example_runs_and_the_descriptor_is_read_from_the_kernel() {
+        let d = ModeS.descriptor();
+        let run = |ex: &Example| ModeS.invoke(&ex.input.to_string()).unwrap_or_else(|e| panic!("{}: {e}", ex.name));
+        let (sky, frames) = (run(&d.examples[0]), run(&d.examples[1]));
+        assert!(sky["frames"].as_array().unwrap().iter().any(|f| f["callsign"] == "SWR123"));
+        assert_eq!((&frames["frames"][0]["callsign"], &frames["unread"]), (&json!("KLM1023"), &json!([3])));
+        assert_eq!(d.limits["max_frames"], ms::MAX_FRAMES);
+        assert_eq!(d.errors.as_array().unwrap().len(), ms::Reason::ALL.len());
+        assert_eq!(d.rules.as_object().unwrap().len(), ms::RULES.len());
+        assert!(d.summary.contains(&ms::MAX_FRAMES.to_string()), "the summary names the kernel's own limit");
+        let e = ModeS.invoke(r#"{"frames":[{"hex":"8D"}]}"#).unwrap_err();
+        assert_eq!((e.code.as_str(), e.reason.as_str(), e.field.as_deref()), ("invalid_input", "invalid_frame", Some("frames[0].hex")));
+    }
 
     #[test]
     fn every_fm_example_runs_and_the_descriptor_is_read_from_the_kernel() {

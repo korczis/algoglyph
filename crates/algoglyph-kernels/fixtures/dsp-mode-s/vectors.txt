@@ -1,0 +1,25 @@
+# Mode S frames and position reports with their published values (Junzi Sun, "The 1090 Megahertz
+# Riddle", mode-s.org). Read by the kernel (src/dsp/squitter.rs) and by the plate adsb-cpr
+# (test/mode-s-vectors.test.ts), so the two implementations answer to one source.
+#   frame <hex> field=value ...
+#   pair <even lat> <even lon> <odd lat> <odd lon> <newest is odd> <latitude> <longitude>
+#   zones <latitude> <number of longitude zones>
+# The second pair and the zones follow from the published formulas, computed apart from both.
+frame 8D4840D6202CC371C32CE0576098 df=17 icao=4840D6 tc=4 callsign=KLM1023
+frame 8D406B902015A678D4D220AA4BDA df=17 icao=406B90 tc=4 callsign=EZY85MH
+frame 8D40621D58C382D690C8AC2863A7 df=17 icao=40621D tc=11 alt=38000 odd=0 latcpr=93000 loncpr=51372
+frame 8D40621D58C386435CC412692AD6 df=17 icao=40621D tc=11 alt=38000 odd=1 latcpr=74158 loncpr=50194
+frame 8D485020994409940838175B284F df=17 icao=485020 tc=19 kind=Ground speed=159.20 track=182.88 vertical=-832
+frame 8DA05F219B06B6AF189400CBC33F df=17 icao=A05F21 tc=19 kind=True speed=375 track=243.98 vertical=-2304
+frame 5D484FDEA248F5 df=11 icao=484FDE interrogator=22
+pair 93000 51372 74158 50194 0 52.25720 3.91937
+pair 93000 51372 74158 50194 1 52.265780 3.938913
+zones 0 59
+zones 10.4 59
+zones 10.5 58
+zones 52.2 36
+zones 86.5 3
+zones 86.6 2
+zones 87 2
+zones 87.1 1
+zones 90 1

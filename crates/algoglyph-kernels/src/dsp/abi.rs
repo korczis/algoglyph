@@ -68,14 +68,52 @@
 //!                                               frequency between bins (NaN at the band's edge).
 //!                                               Frequencies are fractions of the sample rate from
 //!                                               the centre: Hz = centre + rate * fraction
+//!
+//!   ag_dsp_mode_s_new(rate, offset)             a ModeSReceiver of aircraft's squitters, for a
+//!                                               stream whose 1090 MHz lies offset Hz from its
+//!                                               centre; 0 when refused (2 to 24 MS/s). run,
+//!                                               run_i16 and run_i8 answer how many frames the
+//!                                               samples completed
+//!   ag_dsp_mode_s_rows(h) -> *f64               those frames, 20 f64 each, valid until the next
+//!                                               run on h; NaN where a frame does not say:
+//!                                                0 seconds from the stream's first sample
+//!                                                1 downlink format (11, 17, 18)
+//!                                                2 address                3 type code, or 0
+//!                                                4 bytes (7 or 14)        5 bits repaired
+//!                                                6 level, dBFS            7 confidence, 0..1
+//!                                                8 kind, 0xA3 for A3      9 altitude, ft
+//!                                               10 altitude by satellite 11 latitude, degrees
+//!                                               12 longitude, degrees    13 speed, kt
+//!                                               14 track or heading, deg 15 climb, ft/min
+//!                                               16 speed: 0 over ground, 1 indicated, 2 true
+//!                                               17 position report is odd
+//!                                               18 its 17-bit latitude   19 its longitude
+//!   ag_dsp_mode_s_text(h) -> *u8                beside each row 22 bytes: the frame's 14 (a short
+//!                                               one's last 7 are 0), then the callsign's 8
+//!                                               characters (0 without one)
+//!   ag_dsp_mode_s_count(h, what) -> f64         since new: 0 places like a preamble, 1 frames,
+//!                                               2 frames with a repaired bit; NaN otherwise
+//!   ag_dsp_mode_s_latency(h) -> u32             the samples after a frame's last until it is out
+//!
+//!   ag_dsp_sky_new(rate, offset)                a Squitters: aircraft on the air as IQ; run(h, n)
+//!                                               makes n complex samples, ag_dsp_tx_noise adds the
+//!                                               band's noise; 0 when refused (rates as above)
+//!   ag_dsp_sky_add(h, icao, category, lat, lon, altitude_ft, speed_kt, track_deg, vertical_fpm,
+//!                  level_db, carrier_hz)        put an aircraft on it whose callsign is the first 8
+//!                                               bytes of the text written; it flies on from there
+//!                                               and sends its position, velocity and callsign; 0
+//!                                               when a value cannot be sent
+//!   ag_dsp_sky_sent(h) -> f64                   the frames it has begun to send
 //! ```
 //!
 //! Handles belong to the thread that made them (a worklet or a radio worker): another thread
 //! sees none of them.
 use super::fm::{Channelizer, WfmReceiver};
+use super::mode_s::{self, ModeSReceiver};
 use super::narrow::{AmReceiver, NfmReceiver};
 use super::spectrum::{PeakRules, SpectrumAnalyzer};
-use super::synth::{rds_bits, Modulation, Transmitter};
+use super::squitter::LONG;
+use super::synth::{rds_bits, Aircraft, Modulation, Squitters, Transmitter};
 use super::C32;
 use std::cell::RefCell;
 
@@ -89,6 +127,8 @@ enum Block {
     Am(Box<AmReceiver>),
     Tx(Box<Transmitter>),
     Spectrum(Box<SpectrumAnalyzer>),
+    ModeS(Box<ModeSReceiver>),
+    Sky(Box<Squitters>),
 }
 
 struct Slot {
@@ -99,7 +139,8 @@ struct Slot {
     out_c: Vec<C32>,
     out_f: Vec<f32>,
     text: Vec<u8>,
-    peaks: Vec<f64>,
+    /// Rows of numbers: a spectrum's peaks, or the frames received.
+    rows: Vec<f64>,
 }
 
 thread_local! {
@@ -117,7 +158,7 @@ fn add(block: Block) -> u32 {
             out_c: Vec::new(),
             out_f: Vec::new(),
             text: Vec::new(),
-            peaks: Vec::new(),
+            rows: Vec::new(),
         });
         match s.iter().position(Option::is_none) {
             Some(i) => {
@@ -147,12 +188,22 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
         input,
         out_c,
         out_f,
+        text,
+        rows,
         ..
     } = slot;
-    if let Block::Tx(t) = block {
-        out_c.clear();
-        t.process(n, out_c);
-        return out_c.len() as u32;
+    match block {
+        Block::Tx(t) => {
+            out_c.clear();
+            t.process(n, out_c);
+            return out_c.len() as u32;
+        }
+        Block::Sky(s) => {
+            out_c.clear();
+            s.process(n, out_c);
+            return out_c.len() as u32;
+        }
+        _ => {}
     }
     let n = n.min(input.len());
     match block {
@@ -177,7 +228,20 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
             out_f.len() as u32
         }
         Block::Spectrum(a) => a.process(&input[..n]) as u32,
-        Block::Tx(_) => 0,
+        Block::ModeS(r) => {
+            rows.clear();
+            text.clear();
+            let frames = r.process(&input[..n]);
+            for f in frames {
+                rows.extend_from_slice(&f.row());
+                let end = text.len() + LONG;
+                text.extend_from_slice(f.bytes());
+                text.resize(end, 0);
+                text.extend_from_slice(&f.message.callsign.unwrap_or_default());
+            }
+            frames.len() as u32
+        }
+        Block::Tx(_) | Block::Sky(_) => 0,
     }
 }
 
@@ -353,8 +417,9 @@ pub extern "C" fn ag_dsp_run_i8(h: u32, n: usize) -> u32 {
 pub extern "C" fn ag_dsp_output(h: u32) -> *const f32 {
     with(h, |s| match &mut s.block {
         Block::Spectrum(a) => a.last().map_or(core::ptr::null(), |l| l.db().as_ptr()),
-        Block::Chan(_) | Block::Tx(_) => s.out_c.as_ptr() as *const f32,
+        Block::Chan(_) | Block::Tx(_) | Block::Sky(_) => s.out_c.as_ptr() as *const f32,
         Block::Wfm(_) | Block::Nfm(_) | Block::Am(_) => s.out_f.as_ptr(),
+        Block::ModeS(_) => core::ptr::null(),
     })
     .unwrap_or(core::ptr::null())
 }
@@ -365,7 +430,7 @@ pub extern "C" fn ag_dsp_level(h: u32) -> f32 {
         Block::Wfm(w) => w.level_db,
         Block::Nfm(r) => r.level_db,
         Block::Am(r) => r.level_db,
-        Block::Chan(_) | Block::Tx(_) | Block::Spectrum(_) => f32::NAN,
+        _ => f32::NAN,
     })
     .unwrap_or(f32::NAN)
 }
@@ -451,9 +516,16 @@ pub extern "C" fn ag_dsp_tx_rds(h: u32, pi: u32, pty: u32, ps_len: u32, len: u32
 
 #[no_mangle]
 pub extern "C" fn ag_dsp_tx_noise(h: u32, level_db: f64, seed: u32) -> u32 {
-    tx(h, |t, _| {
-        t.set_noise(level_db, seed as u64);
-        1
+    with(h, |s| match &mut s.block {
+        Block::Tx(t) => {
+            t.set_noise(level_db, u64::from(seed));
+            1
+        }
+        Block::Sky(s) => {
+            s.set_noise(level_db, u64::from(seed));
+            1
+        }
+        _ => 0,
     })
     .unwrap_or(0)
 }
@@ -466,7 +538,7 @@ pub extern "C" fn ag_dsp_spectrum_new(size: u32, bins: u32) -> u32 {
 
 fn spectrum<R>(h: u32, f: impl FnOnce(&mut SpectrumAnalyzer, &mut Vec<f64>) -> R) -> Option<R> {
     with(h, |s| match &mut s.block {
-        Block::Spectrum(a) => Some(f(a, &mut s.peaks)),
+        Block::Spectrum(a) => Some(f(a, &mut s.rows)),
         _ => None,
     })
     .flatten()
@@ -520,6 +592,111 @@ pub extern "C" fn ag_dsp_spectrum_peaks(
 #[no_mangle]
 pub extern "C" fn ag_dsp_spectrum_peaks_data(h: u32) -> *const f64 {
     spectrum(h, |_, out| out.as_ptr()).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_mode_s_new(rate: u32, offset: f64) -> u32 {
+    ModeSReceiver::new(rate, offset).map_or(0, |r| add(Block::ModeS(Box::new(r))))
+}
+
+fn mode_s<R>(h: u32, f: impl FnOnce(&ModeSReceiver, &[f64], &[u8]) -> R) -> Option<R> {
+    with(h, |s| match &s.block {
+        Block::ModeS(r) => Some(f(r, &s.rows, &s.text)),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_mode_s_rows(h: u32) -> *const f64 {
+    mode_s(h, |_, rows, _| rows.as_ptr()).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_mode_s_text(h: u32) -> *const u8 {
+    mode_s(h, |_, _, text| text.as_ptr()).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_mode_s_count(h: u32, what: u32) -> f64 {
+    mode_s(h, |r, _, _| {
+        let c = r.counts();
+        match what {
+            0 => c.preambles as f64,
+            1 => c.frames as f64,
+            2 => c.repaired as f64,
+            _ => f64::NAN,
+        }
+    })
+    .unwrap_or(f64::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_mode_s_latency(h: u32) -> u32 {
+    mode_s(h, |r, _, _| r.latency() as u32).unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_sky_new(rate: u32, offset: f64) -> u32 {
+    let band = f64::from(rate) / 2.0;
+    if !(mode_s::RATES.0..=mode_s::RATES.1).contains(&rate) || !(offset.abs() < band) {
+        return 0;
+    }
+    add(Block::Sky(Box::new(Squitters::new(f64::from(rate), offset))))
+}
+
+#[no_mangle]
+#[allow(clippy::too_many_arguments)] // plain numbers: a C caller has no struct of this crate's
+pub extern "C" fn ag_dsp_sky_add(
+    h: u32,
+    icao: u32,
+    category: u32,
+    lat: f64,
+    lon: f64,
+    altitude_ft: f64,
+    speed_kt: f64,
+    track_deg: f64,
+    vertical_fpm: f64,
+    level_db: f64,
+    carrier_hz: f64,
+) -> u32 {
+    with(h, |s| {
+        let Block::Sky(sky) = &mut s.block else {
+            return 0;
+        };
+        let mut callsign = [b' '; 8];
+        for (to, &c) in callsign.iter_mut().zip(&s.text) {
+            *to = c;
+        }
+        let craft = Aircraft {
+            icao,
+            callsign,
+            category: category as u8,
+            lat,
+            lon,
+            altitude_ft,
+            speed_kt,
+            track_deg,
+            vertical_fpm,
+            level_db,
+            carrier_hz,
+        };
+        if category > 0xFF || !craft.can_be_sent() {
+            return 0;
+        }
+        sky.add(craft);
+        1
+    })
+    .unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_sky_sent(h: u32) -> f64 {
+    with(h, |s| match &s.block {
+        Block::Sky(sky) => sky.sent() as f64,
+        _ => f64::NAN,
+    })
+    .unwrap_or(f64::NAN)
 }
 
 #[cfg(test)]
@@ -846,5 +1023,80 @@ mod tests {
         assert!(ag_dsp_level(t).is_nan());
         ag_dsp_free(t);
         ag_dsp_free(rx);
+    }
+
+    #[test]
+    fn a_sky_through_the_abi_is_read_by_the_mode_s_receiver() {
+        const RATE: u32 = 2_400_000;
+        let sky = ag_dsp_sky_new(RATE, 1e5);
+        assert_ne!(sky, 0);
+        let add = |icao: u32, category: u32, lat: f64, speed: f64| {
+            let name = b"sim 42";
+            let p = ag_dsp_text(sky, name.len());
+            // SAFETY: ag_dsp_text made room for name.len() bytes at p.
+            unsafe { core::ptr::copy_nonoverlapping(name.as_ptr(), p, name.len()) };
+            ag_dsp_sky_add(sky, icao, category, lat, 14.4, 3_000.0, speed, 90.0, 640.0, -12.0, 0.0)
+        };
+        assert_eq!(add(0xABCDEF, 0xA1, 50.1, 250.0), 1);
+        for (icao, category, lat, speed) in [
+            (1 << 24, 0xA1, 50.0, 250.0),
+            (1, 0x1A1, 50.0, 250.0),
+            (1, 0x91, 50.0, 250.0),
+            (1, 0xA1, 90.1, 250.0),
+            (1, 0xA1, f64::NAN, 250.0),
+            (1, 0xA1, 50.0, 1_500.0),
+        ] {
+            assert_eq!(add(icao, category, lat, speed), 0, "{icao} {category} {lat} {speed}");
+        }
+        assert_eq!(ag_dsp_tx_noise(sky, -45.0, 3), 1);
+
+        let rx = ag_dsp_mode_s_new(RATE, 1e5);
+        let (mut rows, mut text) = (Vec::new(), Vec::new());
+        for _ in 0..14 {
+            let n = ag_dsp_run(sky, RATE as usize / 10) as usize;
+            assert_eq!(n, RATE as usize / 10);
+            // SAFETY: the sky's output holds n complex samples until its next run.
+            let iq = unsafe { core::slice::from_raw_parts(ag_dsp_output(sky) as *const C32, n) };
+            write_f32(rx, &iq.to_vec());
+            let k = ag_dsp_run(rx, n) as usize;
+            // SAFETY: k rows of 20 numbers and k times 22 bytes, until the next run on rx.
+            unsafe {
+                rows.extend_from_slice(core::slice::from_raw_parts(ag_dsp_mode_s_rows(rx), 20 * k));
+                text.extend_from_slice(core::slice::from_raw_parts(ag_dsp_mode_s_text(rx), 22 * k));
+            }
+        }
+        let rows: Vec<&[f64]> = rows.chunks_exact(20).collect();
+        let text: Vec<&[u8]> = text.chunks_exact(22).collect();
+        assert_eq!(rows.len() as f64, ag_dsp_mode_s_count(rx, 1));
+        assert!(rows.len() as f64 >= ag_dsp_sky_sent(sky) - 1.0 && rows.len() >= 5, "{}", rows.len());
+        assert!(rows.iter().all(|r| r[1] == 17.0 && r[2] == f64::from(0xABCDEF) && r[4] == 14.0));
+        assert!(rows.windows(2).all(|w| w[0][0] < w[1][0]), "in the order they were sent");
+        assert!(text.iter().all(|t| t[..4] == [0x8D, 0xAB, 0xCD, 0xEF]));
+        let of = |tc: f64| (0..rows.len()).rev().find(|&i| rows[i][3] == tc).unwrap();
+        let (name, at, speed) = (of(4.0), of(11.0), of(19.0));
+        assert_eq!((rows[name][8], &text[name][14..]), (f64::from(0xA1), &b"SIM 42  "[..]));
+        assert!(rows[name][9].is_nan() && rows[name][13].is_nan() && rows[name][17].is_nan());
+        assert_eq!((rows[at][9], rows[at][10], &text[at][14..]), (3_000.0, 0.0, &[0; 8][..]));
+        assert!((rows[at][11] - 50.1).abs() < 1e-4 && (rows[at][12] - 14.4).abs() < 3e-3);
+        assert!((rows[speed][13] - 250.0).abs() < 1.0 && (rows[speed][14] - 90.0).abs() < 0.2);
+        assert_eq!((rows[speed][15], rows[speed][16]), (640.0, 0.0));
+        assert!(ag_dsp_mode_s_count(rx, 0) >= rows.len() as f64);
+        assert!(ag_dsp_mode_s_count(rx, 2) <= rows.len() as f64);
+        assert!(ag_dsp_mode_s_count(rx, 3).is_nan() && ag_dsp_mode_s_latency(rx) > 4096);
+        assert!(ag_dsp_output(rx).is_null() && ag_dsp_level(rx).is_nan());
+
+        for other in [sky, 9_999] {
+            assert!(ag_dsp_mode_s_rows(other).is_null() && ag_dsp_mode_s_text(other).is_null());
+            assert!(ag_dsp_mode_s_count(other, 0).is_nan() && ag_dsp_mode_s_latency(other) == 0);
+        }
+        for other in [rx, 9_999] {
+            assert_eq!(ag_dsp_sky_add(other, 1, 0xA1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), 0);
+            assert!(ag_dsp_sky_sent(other).is_nan() && ag_dsp_tx_noise(other, -40.0, 1) == 0);
+        }
+        ag_dsp_free(rx);
+        ag_dsp_free(sky);
+        assert_eq!(ag_dsp_mode_s_new(1_000_000, 0.0), 0);
+        assert_eq!(ag_dsp_sky_new(1_000_000, 0.0), 0);
+        assert_eq!(ag_dsp_sky_new(RATE, 1.2e6), 0);
     }
 }

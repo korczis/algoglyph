@@ -34358,6 +34358,707 @@
       "title": "The averaged spectrum of a radio signal, its floor and its peaks"
     },
     {
+      "catalogue": [
+        "adsb-cpr"
+      ],
+      "cell": {
+        "contract_digest": "sha256:57ea0995098782bfc70420446e8bcd01879563f60ecc2cfab05d909561a18efd",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": [
+              {
+                "altitude_ft": 36000,
+                "callsign": "SWR123",
+                "carrier_hz": 150000,
+                "category": "A3",
+                "climb_fpm": 0,
+                "icao": "4B1805",
+                "lat": 50.1,
+                "level_dbfs": -22,
+                "lon": 14.26,
+                "speed_kt": 480,
+                "track_deg": 285
+              },
+              {
+                "altitude_ft": 2500,
+                "callsign": "OKTVR",
+                "carrier_hz": -300000,
+                "category": "A1",
+                "climb_fpm": 512,
+                "icao": "49D0C7",
+                "lat": 50.08,
+                "level_dbfs": -12,
+                "lon": 14.44,
+                "speed_kt": 95,
+                "track_deg": 40
+              }
+            ],
+            "help": "The aircraft of a described band, at most 16.",
+            "label": "Aircraft",
+            "path": "aircraft",
+            "type": "json"
+          },
+          {
+            "default": -45,
+            "help": "The total power of its noise, in dBFS, -100 to 0; -40 when absent.",
+            "label": "Noise dbfs",
+            "path": "noise_dbfs",
+            "type": "number"
+          },
+          {
+            "default": 2400000,
+            "help": "The band's sample rate, in Hz, 2000000 to 24000000; 2400000 when absent.",
+            "label": "Rate hz",
+            "min": 0,
+            "path": "rate_hz",
+            "type": "integer"
+          },
+          {
+            "default": 1.2,
+            "help": "How long it is received, in seconds: at most 6000000 samples; 1.2 when absent.",
+            "label": "Seconds",
+            "path": "seconds",
+            "type": "number"
+          },
+          {
+            "default": 7,
+            "help": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "sent"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "altitude_by_satellite",
+              "altitude_ft",
+              "at_s",
+              "confidence",
+              "df",
+              "hex",
+              "icao",
+              "level_dbfs",
+              "odd",
+              "repaired",
+              "type_code",
+              "climb_fpm",
+              "speed_kt",
+              "speed_over",
+              "track_deg",
+              "callsign",
+              "category",
+              "lat",
+              "lon"
+            ],
+            "key": "frames",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "enum": [
+                  "too_many_aircraft"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_frame",
+                "description": "A frame is not 14 or 28 hexadecimal digits, or comes before the one ahead of it.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_aircraft",
+                "description": "An aircraft has a value that cannot be sent.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_signal",
+                "description": "Neither frames nor aircraft, or both.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_frames",
+                "description": "More than `MAX_FRAMES` frames or `MAX_AIRCRAFT` aircraft.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_samples",
+                "description": "A band longer than `MAX_SAMPLES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_frame"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_aircraft"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_signal"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_frames"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_aircraft"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_samples"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "aircraft": [
+              {
+                "altitude_ft": 36000,
+                "callsign": "SWR123",
+                "carrier_hz": 150000,
+                "category": "A3",
+                "climb_fpm": 0,
+                "icao": "4B1805",
+                "lat": 50.1,
+                "level_dbfs": -22,
+                "lon": 14.26,
+                "speed_kt": 480,
+                "track_deg": 285
+              },
+              {
+                "altitude_ft": 2500,
+                "callsign": "OKTVR",
+                "carrier_hz": -300000,
+                "category": "A1",
+                "climb_fpm": 512,
+                "icao": "49D0C7",
+                "lat": 50.08,
+                "level_dbfs": -12,
+                "lon": 14.44,
+                "speed_kt": 95,
+                "track_deg": 40
+              }
+            ],
+            "noise_dbfs": -45,
+            "rate_hz": 2400000,
+            "seconds": 1.2,
+            "seed": 7
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "frames": [
+              {
+                "at_s": 0,
+                "hex": "8D4840D6202CC371C32CE0576098"
+              },
+              {
+                "at_s": 1,
+                "hex": "8D40621D58C386435CC412692AD6"
+              },
+              {
+                "at_s": 3,
+                "hex": "8D40621D58C382D690C8AC2863A7"
+              },
+              {
+                "at_s": 3.5,
+                "hex": "8D40621D58C382D690C8AC2863A8"
+              },
+              {
+                "at_s": 4,
+                "hex": "8D485020994409940838175B284F"
+              }
+            ]
+          },
+          "name": "frames"
+        }
+      ],
+      "id": "algoglyph.dsp.mode-s",
+      "input_schema": {
+        "$defs": {
+          "GivenAircraft": {
+            "additionalProperties": false,
+            "description": "An aircraft to put on the air.",
+            "properties": {
+              "altitude_ft": {
+                "description": "Its altitude, in feet, -1000 to 50175.",
+                "format": "double",
+                "type": "number"
+              },
+              "callsign": {
+                "default": "",
+                "description": "Its callsign, up to 8 of A-Z, 0-9 and space; empty when absent.",
+                "type": "string"
+              },
+              "carrier_hz": {
+                "default": 0.0,
+                "description": "Its carrier's distance from 1090 MHz, in Hz, at most 1000000 either way; 0 when absent.",
+                "format": "double",
+                "type": "number"
+              },
+              "category": {
+                "default": "A3",
+                "description": "Its category, a letter A to D and a digit 0 to 7; A3, a large aeroplane, when absent.",
+                "type": "string"
+              },
+              "climb_fpm": {
+                "default": 0.0,
+                "description": "Its climb, in feet per minute, up positive, at most 32640 either way; 0 when absent.",
+                "format": "double",
+                "type": "number"
+              },
+              "icao": {
+                "description": "Its address, up to six hexadecimal digits.",
+                "type": "string"
+              },
+              "lat": {
+                "description": "Its latitude at the first sample, in degrees, -90 to 90.",
+                "format": "double",
+                "type": "number"
+              },
+              "level_dbfs": {
+                "default": -20.0,
+                "description": "The height of its pulses, in dBFS, -100 to 0; -20 when absent.",
+                "format": "double",
+                "type": "number"
+              },
+              "lon": {
+                "description": "Its longitude at the first sample, in degrees, -180 to 180.",
+                "format": "double",
+                "type": "number"
+              },
+              "speed_kt": {
+                "default": 0.0,
+                "description": "Its speed over ground, in knots, 0 to 1022; 0 when absent.",
+                "format": "double",
+                "type": "number"
+              },
+              "track_deg": {
+                "default": 0.0,
+                "description": "Its track, in degrees clockwise from north; 0 when absent.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "icao",
+              "lat",
+              "lon",
+              "altitude_ft"
+            ],
+            "type": "object"
+          },
+          "GivenFrame": {
+            "additionalProperties": false,
+            "description": "A frame to read.",
+            "properties": {
+              "at_s": {
+                "default": 0.0,
+                "description": "When it was received, in seconds, no earlier than the frame before it; 0 when absent.",
+                "format": "double",
+                "type": "number"
+              },
+              "hex": {
+                "description": "Its 7 or 14 bytes as hexadecimal digits.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "hex"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.mode-s`.",
+        "properties": {
+          "aircraft": {
+            "default": [],
+            "description": "The aircraft of a described band, at most 16.",
+            "items": {
+              "$ref": "#/$defs/GivenAircraft"
+            },
+            "type": "array"
+          },
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "frames": {
+            "default": [],
+            "description": "Frames to read, at most 256. Without them `aircraft` describes a band to receive.",
+            "items": {
+              "$ref": "#/$defs/GivenFrame"
+            },
+            "type": "array"
+          },
+          "noise_dbfs": {
+            "default": -40.0,
+            "description": "The total power of its noise, in dBFS, -100 to 0; -40 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "rate_hz": {
+            "default": 2400000,
+            "description": "The band's sample rate, in Hz, 2000000 to 24000000; 2400000 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "seconds": {
+            "default": 1.2,
+            "description": "How long it is received, in seconds: at most 6000000 samples; 1.2 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "seed": {
+            "default": 1,
+            "description": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "title": "ModeSRequest",
+        "type": "object"
+      },
+      "limits": {
+        "at_s": [
+          0.0,
+          1000000000.0
+        ],
+        "level_dbfs": [
+          -100.0,
+          0.0
+        ],
+        "max_aircraft": 16,
+        "max_frames": 256,
+        "max_request_bytes": 1048576,
+        "max_samples": 6000000.0,
+        "rate_hz": [
+          2000000,
+          24000000
+        ]
+      },
+      "output_schema": {
+        "$defs": {
+          "ReadFrame": {
+            "description": "A frame read.",
+            "properties": {
+              "altitude_by_satellite": {
+                "description": "Whether the altitude is a height by satellite and not by air pressure.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "altitude_ft": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "at_s": {
+                "description": "When its first pulse came, in seconds.",
+                "format": "double",
+                "type": "number"
+              },
+              "callsign": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "climb_fpm": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "confidence": {
+                "description": "How sure its most doubtful bit was, 0 to 1; only of a received frame.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "df": {
+                "description": "The downlink format: 11, 17 or 18.",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "hex": {
+                "description": "Its bytes, as hexadecimal digits, after any repair.",
+                "type": "string"
+              },
+              "icao": {
+                "description": "The address, six hexadecimal digits.",
+                "type": "string"
+              },
+              "lat": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "level_dbfs": {
+                "description": "The height of its pulses, in dBFS; only of a received frame.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "lon": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "odd": {
+                "description": "Whether a position report is odd.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "repaired": {
+                "description": "The bits repaired, 0 or 1; only of a received frame.",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "speed_kt": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "speed_over": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SpeedOver"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "track_deg": {
+                "description": "The track over ground, or the heading beside an airspeed.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type_code": {
+                "description": "The type code of an extended squitter; 0 without one.",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "at_s",
+              "hex",
+              "df",
+              "icao",
+              "type_code"
+            ],
+            "type": "object"
+          },
+          "SpeedOver": {
+            "description": "What a velocity is measured against.",
+            "enum": [
+              "ground",
+              "indicated_air",
+              "true_air"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.mode-s`.",
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "frames": {
+            "description": "The frames read, in the order they came.",
+            "items": {
+              "$ref": "#/$defs/ReadFrame"
+            },
+            "type": "array"
+          },
+          "sent": {
+            "description": "The frames sent whole within the time, or carried by the request.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unread": {
+            "description": "The carried frames that are no frame of formats 11, 17 or 18 with a good parity, by index.",
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "sent",
+          "frames",
+          "unread"
+        ],
+        "title": "ModeSResult",
+        "type": "object"
+      },
+      "rules": {
+        "formats": "11 (all-call reply), 17 and 18 (extended squitter); in those identification, airborne position (barometric in 25 ft steps, or satellite height) and airborne velocity are read, other types give their address and type code",
+        "noise": "complex Gaussian noise of total power noise_dbfs over the whole band, from the seeded xorshift generator `seed` (Box-Muller); level_dbfs is the height of the pulses",
+        "parity": "CRC-24, generator 0x1FFF409. A carried frame whose parity fails is not repaired; its index is in unread. In a received one a single bit is repaired in formats 17 and 18, when the parity locates it and the receiver held it among its most doubtful",
+        "position": "a report is paired with the newest of the other parity from the same address at most 10 s older (compact position reporting, global decoding); a report without a pair, or with one across a change of longitude zones, has no position",
+        "precision": "latitude and longitude to 1e-5 degrees, about what a report resolves; at_s to 1e-6 s, level_dbfs to 0.1 dB, confidence to 0.01, speed to 0.1 kt, track to 0.1 degrees, altitude to 1 ft. The platform's sine may differ in the last bit between machines, the rounded values do not",
+        "signal": "either frames, read as they stand, or aircraft, sent and received: each flies on along a great circle's tangent from where it is at the first sample and sends a position and a velocity about twice a second and its callsign about every five, at times its address decides",
+        "time": "at_s is seconds from the first sample to the frame's first pulse, or the time the request gave"
+      },
+      "summary": "Read up to 256 Mode S frames given as hexadecimal, or put up to 16 described aircraft on the air in noise and receive the band: the answer gives each frame's address, callsign, altitude, position from paired even and odd reports, speed, track and climb.",
+      "title": "Aircraft on 1090 MHz, received and read (Mode S, ADS-B)"
+    },
+    {
       "catalogue": [],
       "cell": {
         "contract_digest": "sha256:7c8fbe577fe4cc71ec7b0cb4ea8c179c9059512b7161600c856950274ced2846",
