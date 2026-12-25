@@ -96,9 +96,11 @@ function answerOf({ input, expect: { components, cyclic } }) {
   return { component, components, cyclic, count: components.length, largest: Math.max(...components.map((c) => c.length)) };
 }
 
-/** The case with another verdict expected: every vertex alone, or all together when that is the truth. */
+/** The case with another verdict expected: every vertex alone, or all together when that is the truth.
+ * One vertex can only be split one way, so there the lie is about its cycle. */
 const opposite = (c) => {
   const alone = c.expect.components.every((x) => x.length === 1), all = [...Array(c.input.vertices).keys()];
+  if (all.length === 1) return { ...c, expect: { ...c.expect, cyclic: c.expect.cyclic.length ? [] : [0] } };
   return { ...c, expect: { ...c.expect, components: alone ? [all] : all.map((v) => [v]), cyclic: alone ? [0] : [] } };
 };
 
@@ -113,8 +115,7 @@ export const ORACLES = {
       const v = certifyStrongComponents(c.input, answerOf(c)), s = documentedComponents(c.input);
       if (!v.ok) return `the expected components are refused: ${v.reasons.join('; ')}`;
       if (`${answerOf(c).component}` !== `${s.component}`) return `the documented search numbers the components [${s.component}]`;
-      // one vertex can only be split one way
-      if (c.input.vertices > 1 && certifyStrongComponents(c.input, answerOf(opposite(c))).ok) return 'the opposite answer would be accepted too, so the case shows nothing';
+      if (certifyStrongComponents(c.input, answerOf(opposite(c))).ok) return 'the opposite answer would be accepted too, so the case shows nothing';
       return c.expect.searches === s.searches && c.expect.most_waiting === s.most ? null : `the documented search makes ${s.searches} searches and keeps at most ${s.most} vertices waiting`;
     },
     matchesCase(c, out) {

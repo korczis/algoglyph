@@ -147,7 +147,7 @@ describe('the oracle', () => {
     const c = cases[0];
     for (const k of cases) {
       expect(oracle.caseError(k), k.id).toBeNull();
-      if (k.input.vertices > 1) expect(oracle.caseError(oracle.contradict(k)), k.id).toMatch(/refused/);
+      expect(oracle.caseError(oracle.contradict(k)), k.id).toMatch(/refused/);
     }
     expect(oracle.caseError({ ...c, input: { vertices: 0, edges: [] } })).toMatch(/precondition/);
     expect(oracle.caseError({ ...c, expect: {} })).toMatch(/must expect/);
