@@ -25,8 +25,11 @@ that four places reached for out of habit, to serve a directory or to read one J
   address it bound as its first line, so two jobs on one host never share a port.
 - A JSON field in a shell step is read with `jq` or `gh --jq`.
 - A check is a Rhai script in `tools/checks/`, found by its file name.
-- A program that runs somebody else's Python library as an independent reference may stay when its
-  output is committed and nothing in the repository runs it. It is listed with that reason.
+- No Python file stays, a reference generator included. Its output may stay as data that names where
+  it came from. Asked on 2026-12-25 what to do with the last one (`numpy.py`, which wrote
+  `fixtures/dsp-spectrum/numpy.txt`), the owner chose "Smazat, data nechat" (delete it, keep the
+  data), knowing that the values cannot be generated again from the repository. The script is in the
+  history at `0af877f8`.
 
 # Failure behaviour
 

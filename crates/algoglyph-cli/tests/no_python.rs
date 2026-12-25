@@ -42,6 +42,10 @@ fn a_python_file_and_every_way_to_run_one_are_refused_and_prose_is_not() {
     std::fs::create_dir_all(&dir).unwrap();
     for (name, text) in [
         ("tool.py", "print(1)\n"),
+        ("types.pyi", "x: int\n"),
+        ("requirements.txt", "numpy\n"),
+        ("pyproject.toml", "[project]\n"),
+        ("bare", concat!("#!/usr/bin/env ", "python3\nprint(1)\n")),
         ("serve.sh", "python3 -m http.server\n"),
         ("run.yml", "run: python tools/x.py\n"),
         ("setup.yaml", "uses: actions/setup-python@v6\n"),
@@ -66,12 +70,16 @@ fn a_python_file_and_every_way_to_run_one_are_refused_and_prose_is_not() {
     assert_eq!(
         files,
         [
+            "bare",
             "call.mjs",
             "env.sh",
+            "pyproject.toml",
+            "requirements.txt",
             "run.yml",
             "serve.sh",
             "setup.yaml",
-            "tool.py"
+            "tool.py",
+            "types.pyi"
         ]
     );
 }

@@ -41,6 +41,8 @@ describe('derived-facts gate: what it refuses', () => {
     expect(run('tools/x.py', 'print(1)')).toEqual([{ file: 'tools/x.py', line: 1, check: 'no-python', text: 'tools/x.py' }]);
     expect(checks('scripts/x.sh', ['python3', '-m http.server'].join(' '))).toEqual(['no-python']);
     expect(checks('scripts/x.mjs', ["spawn('", "python3', [])"].join(''))).toEqual(['no-python']);
+    expect(checks('scripts/x', ['#!/usr/bin/env', 'python3'].join(' '))).toEqual(['no-python']);
+    for (const f of ['a/x.pyi', 'requirements.txt', 'a/pyproject.toml']) expect(checks(f, 'x')).toEqual(['no-python']);
     expect(checks('docs/x.md', ['python3', '-m http.server'].join(' '))).toEqual([]);
     expect(checks('src/x.ts', "// CPython's listsort")).toEqual([]);
   });

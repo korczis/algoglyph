@@ -72,8 +72,8 @@ function prepare(path, text, policy) {
   return { lines, record };
 }
 
-const PYTHON_FILE = /\.(?:py|ipynb)$/;
-const RUNS_PYTHON = /\bpython[23]?(?:\.\d+)?\s+(?:-|\S+\.py\b)|\b(?:pip3?|uv|uvx|pipx)\s+(?:run|install|sync)\b|\bactions\/setup-python\b|\b(?:spawn|exec\w*|spawnSync)\(\s*['"]python/gi;
+const PYTHON_FILE = /\.(?:pyi?|ipynb)$|(?:^|\/)(?:pyproject\.toml|requirements\.txt)$/;
+const RUNS_PYTHON = /^#!.*\bpython[\d.]*|\bpython[23]?(?:\.\d+)?\s+(?:-|\S+\.py\b)|\b(?:pip3?|uv|uvx|pipx)\s+(?:run|install|sync)\b|\bactions\/setup-python\b|\b(?:spawn|exec\w*|spawnSync)\(\s*['"]python/gi;
 
 /**
  * Findings for one file. `model` is the catalogue model (entries, nodes, labs); `exists` says

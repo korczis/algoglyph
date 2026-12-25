@@ -209,7 +209,7 @@ dsp-fixtures:
     cargo test --quiet -p algoglyph-kernels --lib dsp::capability -- --ignored write_fixtures
 
 [group('rust')]
-[doc('Time the FFT and the spectrum analyser at opt-level 3, as waveglass builds them; the numpy version: fixtures/dsp-spectrum/numpy.py --bench')]
+[doc('Time the FFT and the spectrum analyser at opt-level 3, as waveglass builds them')]
 dsp-bench:
     CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_TARGET_DIR=target/dsp-bench cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp --lib -- --ignored --nocapture --test-threads=1 throughput
 

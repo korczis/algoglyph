@@ -56,9 +56,6 @@ exempt:
   - path: 'test/semantic.test.ts'
     checks: [link]
     because: The prose-link tests hold a deliberately dangling plate link, the case prose() must render as plain text.
-  - path: 'crates/algoglyph-kernels/fixtures/dsp-spectrum/numpy.py'
-    checks: [no-python]
-    because: It runs numpy itself, the independent implementation the Rust spectrum is held to; its output is committed (numpy.txt) and no gate, build or test runs it.
   - path: 'crates/algoglyph-cli/tests/no_python.rs'
     checks: [no-python]
     because: The check's own tests hold the lines it must refuse.

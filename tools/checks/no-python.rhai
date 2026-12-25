@@ -6,13 +6,14 @@
 // can run something: scripts, workflows, recipes and sources. Prose may name the language.
 
 fn check(file) {
-    if file.path.ends_with(".py") || file.path.ends_with(".ipynb") {
+    let name = file.path.split("/").pop();
+    if [".py", ".pyi", ".ipynb"].some(|end| file.path.ends_with(end)) || name in ["pyproject.toml", "requirements.txt"] {
         return [#{ line: 1, text: file.path }];
     }
     if file.path.ends_with(".md") || file.path.ends_with(".html") || file.path.ends_with(".json") {
         return [];
     }
-    let pattern = `\bpython[23]?(?:\.\d+)?\s+(?:-|\S+\.py\b)|\b(?:pip3?|uv|uvx|pipx)\s+(?:run|install|sync)\b|\bactions/setup-python\b|\b(?:spawn|exec\w*|spawnSync)\(\s*['"]python`;
+    let pattern = `^#!.*\bpython[\d.]*|\bpython[23]?(?:\.\d+)?\s+(?:-|\S+\.py\b)|\b(?:pip3?|uv|uvx|pipx)\s+(?:run|install|sync)\b|\bactions/setup-python\b|\b(?:spawn|exec\w*|spawnSync)\(\s*['"]python`;
     let found = [];
     for line in file.lines {
         for m in find_all(line.text, pattern, "gi") {
