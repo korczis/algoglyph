@@ -6,7 +6,7 @@ title: "Graphs and networks: batch 1, the graph plates"
 slug: graphs-and-networks-batch-1-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: beam-search, bidirectional-search, direction-optimizing-bfs, greedy-best-first-search, iterative-deepening-dfs, lexicographic-bfs, block-cut-tree, chain-decomposition, chinese-postman, christofides-tsp, dynamic-connectivity, stoer-wagner-min-cut."
+objective: "Make live, each with its Rhai package: beam-search, bidirectional-search, greedy-best-first-search, iterative-deepening-dfs, lexicographic-bfs, block-cut-tree, chain-decomposition, chinese-postman, christofides-tsp, dynamic-connectivity, stoer-wagner-min-cut."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/graph/beam-search.ts
@@ -15,9 +15,6 @@ scope:
   - src/kernels/graph/bidirectional-search.ts
   - algorithms/bidirectional-search
   - catalogue/entries/bidirectional-search.md
-  - src/kernels/graph/direction-optimizing-bfs.ts
-  - algorithms/direction-optimizing-bfs
-  - catalogue/entries/direction-optimizing-bfs.md
   - src/kernels/graph/greedy-best-first-search.ts
   - algorithms/greedy-best-first-search
   - catalogue/entries/greedy-best-first-search.md
