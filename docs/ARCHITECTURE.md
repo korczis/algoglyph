@@ -305,6 +305,11 @@ thumbnail asks for none.
   (`algoglyph_kernels::edits`, feature `edits`) is taken the same way and is meant for its site
   search, to suggest the word a mistyped one stands for; its package is
   `algorithms/damerau-levenshtein`.
+  The nearest of known patterns with a refusal
+  (`algoglyph_kernels::prototypes`, feature `prototypes`) and the measures of what a result is
+  worth (`algoglyph_kernels::evidence`, feature `evidence`: Wilson's interval, the
+  Benjamini-Hochberg false discovery rate, the average precision, the expected calibration error)
+  are taken the same way.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per

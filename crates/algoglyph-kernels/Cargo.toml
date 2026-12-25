@@ -60,6 +60,14 @@ pcg = []
 # kernel of algorithms/damerau-levenshtein, the same distance in both variants as its Rhai. No
 # dependency and no export: meant for Grand Finale, with default-features = false.
 edits = []
+# The nearest of known patterns by cosine similarity, with a refusal (src/prototypes.rs): several
+# patterns a label, the ranked labels, the margin, and unknown, ambiguous or insufficient instead
+# of a guess. No dependency and no export: for other crates, with default-features = false.
+prototypes = []
+# What a measured result is worth (src/evidence.rs): Wilson's interval, the Benjamini-Hochberg
+# false discovery rate, the average precision and the expected calibration error. No dependency
+# and no export: for other crates, with default-features = false.
+evidence = []
 # Days from a civil date and back (src/civil/): Hinnant's days_from_civil and civil_from_days over
 # eras of 400 years, the Gregorian rule, month lengths, the ISO weekday and checked calls within
 # ±10^6 years. No dependency and no export: meant for Grand Finale, with default-features = false.

@@ -18,6 +18,8 @@ pub mod dominators;
 pub mod cover;
 #[cfg(feature = "dsp")]
 pub mod dsp;
+#[cfg(feature = "evidence")]
+pub mod evidence;
 #[cfg(feature = "path-labels")]
 pub mod path_labels;
 #[cfg(feature = "edits")]
@@ -34,6 +36,8 @@ pub mod maze;
 pub mod pathfinding;
 #[cfg(feature = "pcg")]
 pub mod pcg;
+#[cfg(feature = "prototypes")]
+pub mod prototypes;
 #[cfg(feature = "segments")]
 pub mod segments;
 #[cfg(feature = "sorting")]
