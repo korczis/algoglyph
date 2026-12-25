@@ -6,6 +6,3 @@ missing:
     - theorems
   one-euro-filter:
     - theorems
-  poisson-grid:
-    - theorems
-    - limitations
