@@ -2603,10 +2603,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:a8479c2d658427a669795813b6f5b5cf39fef8e619b95d2e595e2ad6bbd367a2",
+        "contract_digest": "sha256:9bffc6197290b22ece1fda34edc532616aff37b720f9d7477d7b6b5b182c2d43",
         "origin": {
           "check": true,
-          "digest": "sha256:9222be7d58fc3f502256dfb0dbd1e23d9ba96721bd1bc660bd79d96b38dc2b90",
+          "digest": "sha256:29693f730b6430a7bf2762e474ad82d85be6f4e33d4274ac82bd837a1496ed6a",
           "entry": "articulation-points",
           "kind": "rhai",
           "package": "articulation-points",
@@ -2690,6 +2690,17 @@
           {
             "key": "block",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "block",
+              "event",
+              "low",
+              "other",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
           },
           {
             "key": "points",
@@ -2887,6 +2898,36 @@
             },
             "type": "array"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "block": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "low": {
+                  "type": "integer"
+                },
+                "other": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "block",
+                "event",
+                "low",
+                "other",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "on_cycle": {
             "type": "integer"
           },
@@ -2905,6 +2946,7 @@
           "blocks",
           "count",
           "cut",
+          "events",
           "on_cycle",
           "points",
           "scans"
@@ -4901,10 +4943,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:bc867fce1febe1345ab428afc50da291d32af5d2d01f1627a8e049a5f0b31742",
+        "contract_digest": "sha256:aaf0aa96397898c6b0dc56ef9dbdac36382ac7c82f3c06e081dfefdd5fc65d56",
         "origin": {
           "check": true,
-          "digest": "sha256:7a9e6501423868fe8944229497932658dfb7745acc195cb512bf2debbf0759f7",
+          "digest": "sha256:fc099d6dd18c9a4cd233948f1e3c811433d6bd04aed502dbdc8875d56d508b72",
           "entry": "breadth-first-search",
           "kind": "rhai",
           "package": "breadth-first-search",
@@ -5016,6 +5058,17 @@
           {
             "key": "distances",
             "kind": "grid"
+          },
+          {
+            "columns": [
+              "distance",
+              "event",
+              "queue",
+              "x",
+              "y"
+            ],
+            "key": "events",
+            "kind": "table"
           },
           {
             "key": "path",
@@ -5251,6 +5304,36 @@
             },
             "type": "array"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "distance": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "queue": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "distance",
+                "event",
+                "queue",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "path": {
             "items": {
               "items": {
@@ -5270,6 +5353,7 @@
         "required": [
           "cost",
           "distances",
+          "events",
           "path",
           "processed",
           "status"
@@ -5290,10 +5374,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:1882ab24225edeb5a74f4a0471df7a5bfa3dbc9212a0acacf40445f958d60e30",
+        "contract_digest": "sha256:b763609a1c1aa4e86c64bd9b1f49b97195efbc0888c1d8013d7670e80a9a3e80",
         "origin": {
           "check": true,
-          "digest": "sha256:d0ce56789c2de3d79e432cec60c837cbc6e700adba0db5a6bf6215eb7c9d2b45",
+          "digest": "sha256:718d124202e25b926ee898ea5b8e1b865d3486b8becbd490745db328ce324183",
           "entry": "bridges",
           "kind": "rhai",
           "package": "bridges",
@@ -5376,6 +5460,17 @@
           {
             "key": "bridges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "edge",
+              "event",
+              "low",
+              "other",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
           }
         ]
       },
@@ -5566,6 +5661,36 @@
           "count": {
             "type": "integer"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "edge": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "low": {
+                  "type": "integer"
+                },
+                "other": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "edge",
+                "event",
+                "low",
+                "other",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "roots": {
             "type": "integer"
           },
@@ -5577,6 +5702,7 @@
           "bridge",
           "bridges",
           "count",
+          "events",
           "roots",
           "scans"
         ],
@@ -7199,10 +7325,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:78c25b639f5649244f1badcaf8641b500d4ecac02659837b69d69adb260efd62",
+        "contract_digest": "sha256:c91f09c093405532dd2e1fa173ff61656a6f98d1694ca1ec6b56959edf73a1ce",
         "origin": {
           "check": true,
-          "digest": "sha256:f631322944d832a14229359cea691c5c960e2ff26177c7fef8b952d59e702895",
+          "digest": "sha256:7560bdce5d09a57f2c5db543eed893b195b387ca22d6464d49a9dd213475e890",
           "entry": "connected-components",
           "kind": "rhai",
           "package": "connected-components",
@@ -7276,6 +7402,16 @@
           {
             "key": "comp",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "event",
+              "label",
+              "other",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
           },
           {
             "key": "sizes",
@@ -7456,6 +7592,32 @@
           "count": {
             "type": "integer"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "event": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "integer"
+                },
+                "other": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "event",
+                "label",
+                "other",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "largest": {
             "type": "integer"
           },
@@ -7472,6 +7634,7 @@
         "required": [
           "comp",
           "count",
+          "events",
           "largest",
           "scans",
           "sizes"
@@ -8495,10 +8658,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:dbbc37e58fb13bcf1f3b9f42d0715aae55bffeb5de778b493166f2d40c128c42",
+        "contract_digest": "sha256:ef60f356cd0c74a4fc0812bc3651680d03273ef3f4df0e1df78208a173d3fafc",
         "origin": {
           "check": true,
-          "digest": "sha256:4d6a9f91b5dbaf180bacf2f5995656743e627dfe1775e5035b56a185bf06bbdb",
+          "digest": "sha256:99313f03257b6c935669d150b873be1601b3684b59ac0e2f62e0cac078585ab6",
           "entry": "depth-first-search",
           "kind": "rhai",
           "package": "depth-first-search",
@@ -8587,6 +8750,16 @@
               "trees"
             ],
             "kind": "readouts"
+          },
+          {
+            "columns": [
+              "depth",
+              "event",
+              "other",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
           },
           {
             "key": "parent",
@@ -8832,6 +9005,32 @@
           "back": {
             "type": "integer"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "other": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "depth",
+                "event",
+                "other",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "parent": {
             "items": {
               "type": "integer"
@@ -8859,6 +9058,7 @@
         },
         "required": [
           "back",
+          "events",
           "parent",
           "post",
           "pre",

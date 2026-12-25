@@ -23,8 +23,69 @@ pedagogy:
     - Raise the edges per vertex of the random input and watch its many small components merge into one large one.
   prerequisites:
     - depth-first-search
+  misconceptions:
+    - "The labels depend on the order the edges are listed in; only the trace does, since a piece gets its number from its smallest vertex."
+    - "One search finds all the pieces; a search stops at the border of its piece, and each further piece needs a new start."
+  exercises:
+  - id: label-from-the-last
+    prompt: "Look for unlabelled vertices from the last one down. Each piece still gets one label of its own, so the pieces are right, but they are numbered in another order; read which properties say so."
+    input: { vertices: 10, edges: [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]] }
+    mutations:
+    - { find: "    for root in 0..n {\n        if comp[root]", replace: "    for r in 0..n {\n        let root = n - 1 - r;\n        if comp[root]" }
+    violates: [labels-in-order-met, component-counts-recount, component-trace-replays]
+  - id: one-way-edges
+    prompt: "Let each edge be walked only from its first vertex to its second. Vertex 0 can then not reach vertex 1, although an edge joins them; the oracle names two joined vertices with different labels."
+    input: { vertices: 4, edges: [[1, 0], [2, 1], [2, 3]] }
+    mutations:
+    - { find: "            out[e[1]].push(i);", replace: "" }
+    violates: [one-label-per-piece, labels-in-order-met, component-counts-recount, component-trace-replays]
+  - id: forget-to-count
+    prompt: "Do not count a vertex when it gets its label. The labels stay right and every piece claims to hold one vertex."
+    input: { vertices: 10, edges: [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]] }
+    mutations:
+    - { find: "size += 1;", replace: "size += 0;" }
+    violates: [component-counts-recount]
+  - id: check-lies
+    prompt: "The one-way edges again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer."
+    input: { vertices: 4, edges: [[1, 0], [2, 1], [2, 3]] }
+    mutations:
+    - { find: "            out[e[1]].push(i);", replace: "" }
+    - { find: "fn check(input, output) {", replace: "fn check(input, output) {\n    return true;" }
+    violates: [one-label-per-piece, labels-in-order-met, component-counts-recount, component-trace-replays]
 algorithm:
   paradigm: search
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: undirected-graph, statement: "vertices is an integer from 1 to 400 and edges is a list of at most 4000 undirected edges [from, to] between the vertices 0 to vertices − 1; loops and repeated edges are allowed, and a third number in an edge is not read." }
+  oracle: smallest-reachable-vertex
+  properties:
+  - one-label-per-piece
+  - labels-in-order-met
+  - component-counts-recount
+  - component-trace-replays
+  trace:
+    path: events
+    adapter: component-events
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: "Lean maturity: compiled property proofs of a model. It proves that being joined by a walk is an equivalence, that a labelling equal across every edge is constant along every walk, so vertices with different labels lie in different pieces, and that the labels of the reference request are such a labelling. It does not prove that the number of labels is the number of pieces. Nothing proves that algorithm.rhai computes this model; the Rhai is conformance-tested by the independent oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: ConnectedComponents
+      title: 'Connected components, the reference cases stated to Lean'
+      statement: 'components {vertices} (edges {edges}) = {comp} ∧ sizes {vertices} (edges {edges}) = {sizes}'
+      proof: by decide
+  cases: cases.json
+  walk:
+    edit: { find: "    for root in 0..n {\n        if comp[root]", replace: "    for r in 0..n {\n        let root = n - 1 - r;\n        if comp[root]" }
+    editViolates: labels-in-order-met
+    editLabel: "the order in which the pieces are numbered"
+    stepWord: Event
+    lieViolates: [one-label-per-piece, labels-in-order-met, component-counts-recount, component-trace-replays]
 bounds:
   model: "edges examined: every vertex is popped once and scans its whole edge list"
   best: "2m on every input"
@@ -162,6 +223,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 |---|---|
 | `comp` | [0, 0, 0, 0, … 10 items] |
 | `count` | 3 |
+| `events` | [{"event":"seed","label":0,"other":-1,"vertex":0}, {"event":"take","label":0,"other":-1,"vertex":0}, {"event":"label","label":0,"other":0,"vertex":1}, {"event":"label","label":0,"other":0,"vertex":2}, … 20 items] |
 | `largest` | 7 |
 | `scans` | 18 |
 | `sizes` | [7, 2, 1] |
@@ -174,6 +236,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `count`, `largest`, `scans`
 - a chart of `comp`
+- a table of `events` (["event", "label", "other", "vertex"])
 - a chart of `sizes`
 
 ## Run it

@@ -1,0 +1,24 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "bridges",
+  "note": "Derived by hand from the definitions, apart from algorithm.rhai and its check().",
+  "cases": [
+    {"id": "one-vertex", "why": "no edge, no bridge", "input": {"vertices": 1, "edges": [], "start": 0}, "expect": {"bridges": [], "count": 0, "roots": 1, "scans": 0}},
+    {"id": "one-edge", "why": "the only way between two vertices", "input": {"vertices": 2, "edges": [[0, 1]], "start": 0}, "expect": {"bridges": [0], "count": 1, "roots": 1, "scans": 1}},
+    {"id": "triangle", "why": "every edge has a way round it", "input": {"vertices": 3, "edges": [[0, 1], [1, 2], [2, 0]], "start": 0}, "expect": {"bridges": [], "count": 0, "roots": 1, "scans": 4}},
+    {"id": "double-edge-then-bridge", "why": "each of two parallel edges is a way round the other", "input": {"vertices": 3, "edges": [[0, 1], [1, 0], [1, 2]], "start": 0}, "expect": {"bridges": [2], "count": 1, "roots": 1, "scans": 4}},
+    {"id": "loop-beside-a-bridge", "why": "a loop joins nothing and is never a bridge", "input": {"vertices": 2, "edges": [[0, 0], [0, 1]], "start": 0}, "expect": {"bridges": [1], "count": 1, "roots": 1, "scans": 2}},
+    {"id": "path", "why": "every edge of a path is a bridge", "input": {"vertices": 4, "edges": [[0, 1], [1, 2], [2, 3]], "start": 1}, "expect": {"bridges": [0, 1, 2], "count": 3, "roots": 1, "scans": 3}},
+    {"id": "two-triangles", "why": "the one edge between two cycles", "input": {"vertices": 6, "edges": [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3]], "start": 4}, "expect": {"bridges": [3], "count": 1, "roots": 1, "scans": 9}},
+    {"id": "start-in-the-second-piece", "why": "a pair and a triangle, the search starting in the triangle", "input": {"vertices": 5, "edges": [[0, 1], [2, 3], [3, 4], [4, 2]], "start": 3}, "expect": {"bridges": [0], "count": 1, "roots": 2, "scans": 5}},
+    {"id": "reference-graph", "why": "the package's own example: 2–3, 5–6 and 7–8", "input": {"vertices": 10, "edges": [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]], "start": 0}, "expect": {"bridges": [3, 7, 8], "count": 3, "roots": 3, "scans": 11}}
+  ],
+  "refused": [
+    {"id": "no-vertices", "why": "a graph has at least one vertex", "input": {"vertices": 0, "edges": [], "start": 0}, "validator": "bridge-graph"},
+    {"id": "too-many-vertices", "why": "one more than the limit", "input": {"vertices": 301, "edges": [], "start": 0}, "validator": "bridge-graph"},
+    {"id": "edge-to-nowhere", "why": "an edge to a vertex the graph does not have", "input": {"vertices": 2, "edges": [[0, 2]], "start": 0}, "validator": "bridge-graph"},
+    {"id": "negative-end", "why": "vertices are numbered from 0", "input": {"vertices": 2, "edges": [[-1, 1]], "start": 0}, "validator": "bridge-graph"},
+    {"id": "half-an-edge", "why": "an edge has two ends", "input": {"vertices": 2, "edges": [[0]], "start": 0}, "validator": "bridge-graph"},
+    {"id": "start-outside", "why": "the start must be a vertex", "input": {"vertices": 2, "edges": [[0, 1]], "start": 2}, "validator": "bridge-graph"}
+  ]
+}

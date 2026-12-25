@@ -504,7 +504,10 @@ export const LEAN_LEVELS = ['none', 'definition', 'compiled-properties', 'output
 const leanName = (id) => id.replace(/-/g, '_');
 /** A case value as a Lean term: an array is a list literal, item by item; a scalar its own text. */
 export const leanTerm = (v) => (Array.isArray(v) ? `[${v.map(leanTerm).join(', ')}]` : String(v));
-export const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => leanTerm(c.input?.[k] ?? c.expect?.[k]));
+export const fill = (tpl, c) => tpl.replace(/\{([\w.]+)\}/g, (_, path) => {
+  const at = (o) => path.split('.').reduce((v, k) => v?.[k], o);
+  return leanTerm(at(c.input) ?? at(c.expect));
+});
 
 /** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
 export function caseTheoremsSource(id, ct, cases) {

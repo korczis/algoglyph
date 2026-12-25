@@ -9,7 +9,9 @@
 //! `post` the time it was finished, both counted from 0; `parent` is the vertex each was entered
 //! from, −1 for the root of each tree. An edge to a vertex still on the stack closes a cycle: it
 //! is a back edge, and `back` counts them. With `directed` false each edge is walked either way and
-//! the edge a vertex was entered by is not walked back. `scans` counts the edges examined.
+//! the edge a vertex was entered by is not walked back. `scans` counts the edges examined. Each row
+//! of `events` is one step: a vertex entered or finished, with its parent as `other`, or a back edge
+//! met, with the open vertex it reaches; `depth` is how many vertices are open above the vertex.
 
 fn example() {
     #{
@@ -85,6 +87,7 @@ fn run(input) {
     let back = 0;
     let scans = 0;
     let trees = 0;
+    let events = [];
     let order = [s];
     for v in 0..n {
         if v != s {
@@ -98,6 +101,7 @@ fn run(input) {
         trees += 1;
         pre[root] = clock;
         clock += 1;
+        events.push(#{ event: "enter", vertex: root, other: -1, depth: 0 });
         let su = [root];
         let si = [0];
         while su.len() > 0 {
@@ -118,18 +122,21 @@ fn run(input) {
                     via[v] = e;
                     su.push(v);
                     si.push(0);
+                    events.push(#{ event: "enter", vertex: v, other: u, depth: top + 1 });
                 } else if post[v] < 0 {
                     back += 1;
+                    events.push(#{ event: "back", vertex: u, other: v, depth: top });
                 }
             } else {
                 su.pop();
                 si.pop();
                 post[u] = finished;
                 finished += 1;
+                events.push(#{ event: "finish", vertex: u, other: parent[u], depth: top });
             }
         }
     }
-    #{ pre: pre, post: post, parent: parent, back: back, trees: trees, scans: scans }
+    #{ pre: pre, post: post, parent: parent, back: back, trees: trees, scans: scans, events: events }
 }
 
 // Independent of `run`, from the times alone: they are two orderings of the vertices; every tree
