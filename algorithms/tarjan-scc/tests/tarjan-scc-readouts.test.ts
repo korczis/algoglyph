@@ -4,14 +4,14 @@
 // plate's labels must be unique. The engine's row stays (the replay's count of components, live
 // as they are painted); the report keeps the largest component.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SEED } from '../src/core/claims';
-import { makeGraph } from '../src/engines/graph/graph';
-import { trace } from '../src/engines/graph/trace';
-import { kernel, type SccResult } from '../src/kernels/graph/tarjan-scc';
+import { DEFAULT_SEED } from '../../../src/core/claims';
+import { makeGraph } from '../../../src/engines/graph/graph';
+import { trace } from '../../../src/engines/graph/trace';
+import { kernel, type SccResult } from '../../../src/kernels/graph/tarjan-scc';
 import {
   claimGraph, entryClaims, mutualClasses, repeatedLabels, settledRows,
-} from './support/digraph-oracles';
-import { installBrowserStubs } from './support/p5-stub';
+} from '../../../test/support/digraph-oracles';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

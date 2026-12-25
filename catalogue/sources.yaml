@@ -199,6 +199,12 @@ sources:
     year: 1984
     kind: paper
     url: https://doi.org/10.1145/62.2160
+  - id: kahn-1962-topological-sorting
+    title: 'Topological sorting of large networks (Communications of the ACM 5(11), 558–562)'
+    author: A. B. Kahn
+    year: 1962
+    kind: paper
+    url: https://doi.org/10.1145/368996.369025
   - id: tarjan-1972-dfs
     title: 'Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing 1(2), 146–160)'
     author: R. Tarjan

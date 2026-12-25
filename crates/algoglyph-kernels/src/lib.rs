@@ -10,6 +10,8 @@
 pub mod civil;
 #[cfg(feature = "contract")]
 pub mod contract;
+#[cfg(feature = "components")]
+pub mod components;
 #[cfg(feature = "dominators")]
 pub mod dominators;
 #[cfg(feature = "cover")]
@@ -40,3 +42,5 @@ pub mod workflow;
 pub mod sorting_abi;
 #[cfg(all(target_arch = "wasm32", feature = "fluids"))]
 pub mod wasm;
+#[cfg(feature = "waves")]
+pub mod waves;

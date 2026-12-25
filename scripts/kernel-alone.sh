@@ -38,6 +38,8 @@ check() {
 
 check one-euro ""
 check geo ""
+check components ""
+check waves ""
 check dominators ""
 check path-labels ""
 check segments ""

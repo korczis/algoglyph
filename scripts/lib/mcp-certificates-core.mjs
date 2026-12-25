@@ -163,6 +163,85 @@ export function predictTopologicalSort(req) {
   return cycle ? { acyclic: false, cycle, order: [] } : { acyclic: true, cycle: [], order: post.reverse() };
 }
 
+// ---------------------------------------------------------------- strong components ----------
+
+/** Who reaches whom along the edges, every vertex itself included: a breadth-first search from every vertex. */
+export function mutualClasses({ vertices: n, edges }) {
+  const next = Array.from({ length: n }, () => []);
+  for (const [u, v] of edges) next[u].push(v);
+  return next.map((_, s) => {
+    const seen = new Array(n).fill(false), queue = [s];
+    seen[s] = true;
+    for (const u of queue) for (const v of next[u]) if (!seen[v]) { seen[v] = true; queue.push(v); }
+    return seen;
+  });
+}
+
+/** The components are the classes of mutual reachability, each listed once in increasing order, and the cyclic ones are those that hold a cycle. */
+export function certifyStrongComponents(req, a) {
+  const n = req.vertices, reach = mutualClasses(req), reasons = [], of = a.component ?? [], lists = a.components ?? [];
+  if (of.length !== n) reasons.push(`component holds ${of.length} entries, not ${n}`);
+  for (let u = 0; u < n && !reasons.length; u++) {
+    for (let v = u + 1; v < n; v++) {
+      const mutual = reach[u][v] && reach[v][u];
+      if (mutual !== (of[u] === of[v])) { reasons.push(`${u} and ${v} ${mutual ? 'reach each other, yet their components differ' : 'share a component, yet one does not reach the other'}`); break; }
+    }
+  }
+  const want = lists.map((_, c) => [...of.keys()].filter((v) => of[v] === c));
+  if (JSON.stringify(want) !== JSON.stringify(lists) || want.some((l) => !l.length) || want.flat().length !== n) reasons.push('components does not list the vertices of each component once, in increasing order');
+  if (a.count !== lists.length) reasons.push(`count = ${a.count}, components lists ${lists.length}`);
+  const largest = Math.max(...want.map((l) => l.length));
+  if (a.largest !== largest) reasons.push(`largest = ${a.largest}, the largest component has ${largest}`);
+  // a vertex is on a cycle when an edge leaves it for a vertex that reaches it back
+  const holds = new Set(req.edges.filter(([u, v]) => reach[v][u]).map(([u]) => of[u]));
+  const cyclic = [...lists.keys()].filter((c) => holds.has(c));
+  if (`${a.cyclic}` !== `${cyclic}`) reasons.push(`cyclic is [${a.cyclic}], a cycle runs in [${cyclic}]`);
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
+/** The numbers of the documented search, from its finishing order: Kosaraju's second pass, another method, taken in the order the roots finish. */
+export function predictStrongComponents(req) {
+  const out = Array.from({ length: req.vertices }, () => []), reach = mutualClasses(req), done = [], seen = new Set();
+  for (const [u, v] of req.edges) out[u].push(v);
+  const visit = (u) => { seen.add(u); for (const v of out[u]) if (!seen.has(v)) visit(v); done.push(u); };
+  for (let v = 0; v < req.vertices; v++) if (!seen.has(v)) visit(v);
+  // a component is taken off when its root finishes, the last of its vertices to finish
+  const last = new Map(done.map((v, i) => [Math.min(...reach[v].keys().filter((w) => reach[v][w] && reach[w][v])), i]));
+  const order = [...last].sort(([, a], [, b]) => a - b).map(([v]) => v);
+  return Array.from({ length: req.vertices }, (_, v) => order.findIndex((r) => reach[v][r] && reach[r][v]));
+}
+
+// ---------------------------------------------------------------- parallel waves -------------
+
+/** The longest chain of edges that ends at each vertex, by relaxing every edge until nothing grows (Bellman and Ford); −1 where it never stops, on a cycle or behind one. */
+export function longestChains({ vertices: n, edges }) {
+  const d = new Array(n).fill(0);
+  // a chain of n edges repeats a vertex, so whatever reaches n is fed by a cycle; it is held at n
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [u, v] of edges) { const to = Math.min(n, d[u] + 1); if (to > d[v]) { d[v] = to; grew = true; } }
+  }
+  return d.map((x) => (x >= n ? -1 : x));
+}
+
+/** Each vertex's wave is its longest chain; the lists, the counts and the vertices left say the same; the cycle is made of the graph's own edges. */
+export function certifyWaves(req, a) {
+  const n = req.vertices, want = longestChains(req), reasons = [], ids = [...want.keys()];
+  if (`${a.wave}` !== `${want}`) {
+    const v = ids.find((i) => a.wave?.[i] !== want[i]);
+    reasons.push(v === undefined ? `wave holds ${a.wave?.length} entries, not ${n}` : `vertex ${v} is in wave ${a.wave?.[v]}, the longest chain that ends at it has ${want[v]} edges`);
+  }
+  const waves = Array.from({ length: Math.max(...want) + 1 }, (_, w) => ids.filter((v) => want[v] === w)), left = ids.filter((v) => want[v] < 0);
+  if (JSON.stringify(a.waves) !== JSON.stringify(waves)) reasons.push('waves does not list the vertices of each wave once, in increasing order');
+  if (`${a.left}` !== `${left}`) reasons.push(`left is [${a.left}], a cycle holds back [${left}]`);
+  const counts = { count: waves.length, widest: Math.max(0, ...waves.map((w) => w.length)), removed: n - left.length, acyclic: !left.length };
+  for (const [k, v] of Object.entries(counts)) if (a[k] !== v) reasons.push(`${k} = ${a[k]}, not ${v}`);
+  const c = a.cycle ?? [], has = new Set(req.edges.map(([u, v]) => `${u},${v}`));
+  if (!c.length !== !left.length) reasons.push(left.length ? 'no cycle is named' : 'a cycle is named on a graph without one');
+  if (new Set(c).size !== c.length || !c.every((v, i) => has.has(`${v},${c[(i + 1) % c.length]}`))) reasons.push(`cycle [${c}] is not a cycle of the graph's edges`);
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
 /** Half DAGs (edges forward in a hidden Fisher-Yates order), half anything. */
 export function randomDigraph(seed) {
   const r = rng(seed), n = 1 + Math.floor(r() * 40), m = Math.floor(r() * n * 3);
@@ -885,6 +964,29 @@ export const CERTIFIED = {
         m['swap an edge’s ends'] = { ...a, order: a.order.map((x) => (x === u ? v : x === v ? u : x)), place };
         m['fake cycle'] = { ...a, acyclic: false, cycle: [v, u], order: [], place: [] };
       }
+      return m;
+    },
+  },
+  'algoglyph_kahn-waves': {
+    gen: randomDigraph,
+    certify: certifyWaves,
+    predict: (req, a) => a.edges_examined === req.edges.filter(([u]) => a.wave[u] >= 0).length,
+    mutants: (a) => {
+      const m = { 'one wave more': { ...a, count: a.count + 1 }, 'a wider widest': { ...a, widest: a.widest + 1 }, 'the other verdict': { ...a, acyclic: !a.acyclic, cycle: a.acyclic ? [0] : [] } };
+      if (a.count > 1) m['two waves done at once'] = { ...a, count: a.count - 1, wave: a.wave.map((w) => (w > 0 ? w - 1 : w)), waves: [[...a.waves[0], ...a.waves[1]].sort((x, y) => x - y), ...a.waves.slice(2)], widest: Math.max(a.widest, a.waves[0].length + a.waves[1].length) };
+      if (a.left.length) m['a vertex on a cycle done last'] = { ...a, removed: a.removed + 1, left: a.left.slice(1), wave: a.wave.map((w, v) => (v === a.left[0] ? a.count : w)), waves: [...a.waves, [a.left[0]]], count: a.count + 1 };
+      return m;
+    },
+  },
+  'algoglyph_tarjan-scc': {
+    gen: randomDigraph,
+    certify: certifyStrongComponents,
+    predict: (req, a) => `${predictStrongComponents(req)}` === `${a.component}` && a.edges_examined === req.edges.length && a.later === 0,
+    mutants: (a) => {
+      const n = a.component.length, m = { 'one component more': { ...a, count: a.count + 1 }, 'a larger largest': { ...a, largest: a.largest + 1 },
+        'a cycle forgotten or invented': { ...a, cyclic: a.cyclic.length ? a.cyclic.slice(1) : [0] } };
+      if (a.count > 1) m['two components merged'] = { ...a, count: 1, largest: n, component: a.component.map(() => 0), components: [[...Array(n).keys()]] };
+      if (a.largest > 1) m['every vertex alone'] = { ...a, count: n, largest: 1, component: [...Array(n).keys()], components: a.component.map((_, v) => [v]) };
       return m;
     },
   },
