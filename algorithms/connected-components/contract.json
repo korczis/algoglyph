@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "connected-components",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -212,7 +212,7 @@
           "id": "check-lies",
           "prompt": "The one-way edges again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
           "input": {
-            "vertices": 4,
+            "vertices": 5,
             "edges": [
               [
                 1,
@@ -249,12 +249,12 @@
     },
     "complexity": "O(V + E)"
   },
-  "declarations_digest": "sha256:d554b2bb88daaa6e5b83d6f3c38439cb643233f3958073a6edd4895692c5c1a7",
+  "declarations_digest": "sha256:8bcc1b52ddc0833c6671d0be75cc27f0aadefe2aed1dca46e54a9dc927538736",
   "sources": {
-    "entry": "sha256:c4f26478dc78d6377aa07ba5383e0b23123d0e67cfc963abf4965d922a988598",
+    "entry": "sha256:045b1aa66aaf959d6cc28f3231fe9f7ddac446d8ff5074718f2b532b5366fdbf",
     "rhai": "sha256:7560bdce5d09a57f2c5db543eed893b195b387ca22d6464d49a9dd213475e890",
     "cases": "sha256:5766f42e1593fef6f84b65f78ef4bec15db2fd3d9a473dc161d0387e0ee6042c",
-    "readme": "sha256:c4f26478dc78d6377aa07ba5383e0b23123d0e67cfc963abf4965d922a988598",
+    "readme": "sha256:045b1aa66aaf959d6cc28f3231fe9f7ddac446d8ff5074718f2b532b5366fdbf",
     "lean": "sha256:858a2403abb43ed3c3ea09ca9c737522511afa781afdc5b9111a161aaeaa40e5"
   },
   "versions": {
@@ -307,7 +307,11 @@
     {
       "version": 1,
       "digest": "sha256:d554b2bb88daaa6e5b83d6f3c38439cb643233f3958073a6edd4895692c5c1a7"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:8bcc1b52ddc0833c6671d0be75cc27f0aadefe2aed1dca46e54a9dc927538736"
     }
   ],
-  "digest": "sha256:47900782524b7caf6b31b95c0c5f5ac4b169e43569911c2407899d1e94d39a12"
+  "digest": "sha256:146812f3b0c786046ee33d10715f775eac399a73cca79f4f0de02b9ea0a7ffab"
 }

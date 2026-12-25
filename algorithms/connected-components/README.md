@@ -47,7 +47,7 @@ pedagogy:
     violates: [component-counts-recount]
   - id: check-lies
     prompt: "The one-way edges again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer."
-    input: { vertices: 4, edges: [[1, 0], [2, 1], [2, 3]] }
+    input: { vertices: 5, edges: [[1, 0], [2, 1], [2, 3]] }
     mutations:
     - { find: "            out[e[1]].push(i);", replace: "" }
     - { find: "fn check(input, output) {", replace: "fn check(input, output) {\n    return true;" }
@@ -55,7 +55,7 @@ pedagogy:
 algorithm:
   paradigm: search
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
