@@ -11,6 +11,7 @@ import { closure, downstream, fingerprints, graph, identifiers } from '../src/li
 import { reportMarkdown, runRunbook } from '../src/livebook/runbook';
 import { assertionsOf, lockOf, otherLab, Session, setAt, type Manifest } from '../src/livebook/session';
 import { memoryCache } from '../src/livebook/store';
+import { shippedBooks } from '../scripts/lib/audit-book.mjs';
 import { LAB_DIGEST, manifest, testClient, type SpyClient } from './support/lab';
 
 const M: Manifest = await manifest();
@@ -364,6 +365,13 @@ describe('the tutorial What waits for what', () => {
     expect(JSON.stringify(s.states.get('graph'))).toContain('lunch');
     expect(s.states.get('waves')!.status).toBe('blocked');
     s.close();
+  });
+});
+
+describe('the browser gate', () => {
+  it('walks every shipped document but the runbooks, found on disk', () => {
+    expect(shippedBooks()).toEqual(BOOKS.filter((b) => b.doc.kind !== 'runbook').map((b) => b.doc.id).sort());
+    expect(shippedBooks()).toContain('what-waits-for-what');
   });
 });
 

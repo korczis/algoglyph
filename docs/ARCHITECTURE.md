@@ -1168,7 +1168,9 @@ read-only, its Elixir cells shown but not run; nothing more of Elixir Livebook i
 `what-waits-for-what.livemd` is the tutorial of the kind: a plan in plain words becomes a graph, two
 packages answer it (`kahn-waves` says what can be done together, `tarjan-scc` what waits for itself),
 and assertions outside both hold the text's numbers. `test/livebook.test.ts` runs it, its "what if"
-branch and its own exercises, so the tutorial cannot drift from the packages it teaches.
+branch and its own exercises, so the tutorial cannot drift from the packages it teaches. The browser
+gate opens every document of `livebooks/` but the runbooks, evaluates it and holds it to the page's
+width and to axe (`auditShipped`).
 
 ```text
 format.ts   the parser and canonical serializer         graph.ts    inferred dependencies, visibility,

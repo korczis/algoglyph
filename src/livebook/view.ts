@@ -137,6 +137,7 @@ Write prose here; every cell below runs in this browser.
 /** The Academy: each idea in a sentence or two, and the place in a shipped document that shows it
  * working. The audit opens every link and refuses one whose section does not exist. */
 export const ACADEMY: { id: string; title: string; text: string; book: string; section?: string }[] = [
+  { id: 'tutorial', title: 'Tutorial: what waits for what', text: 'A plan in plain words becomes a graph. One package says what can be done together, another what waits for itself, and two cells outside both check them. Change the plan and see.', book: 'what-waits-for-what', section: 'waves' },
   { id: 'livebooks', title: 'Livebooks and their execution model', text: 'Prose and cells in one Markdown file. Every cell runs in a worker of this tab, on the same WebAssembly the plates, the CLI, HTTP and MCP run.', book: 'pathfinding-laboratory' },
   { id: 'smart-cells', title: 'Smart Cells', text: 'A cell that calls a capability. Its controls come from the capability\'s contract and its views from the shape of its result: nothing is drawn per algorithm.', book: 'pathfinding-laboratory', section: 'both-searches' },
   { id: 'reactive', title: 'Reactive evaluation', text: 'A cell reads the cells it names. Evaluating it evaluates them first, and a result whose fingerprint is current is never computed again.', book: 'pathfinding-laboratory', section: 'comparison-metrics' },
