@@ -7,6 +7,8 @@ import type { Contract } from '../contract/run';
 import type { LabClient } from '../livebook/client';
 import { EditorView } from '@codemirror/view';
 import { cellEditor } from '../livebook/editor';
+import { mountJsonView, type JsonView } from '../ui/json-view';
+import { codeBlock } from '../ui/shell';
 import { formatEditor, rhaiAssist } from './rhai-assist';
 import { BTN, BTN_PRIMARY, h, MUTED } from './ui';
 
@@ -78,6 +80,7 @@ export function mountHooks(host: HooksHost): HooksPanel {
     host.onChosen(name);
   }
 
+  let view: JsonView | null = null;
   async function run(): Promise<void> {
     const mine = ++seq;
     result.dataset.hooksResult = 'running';
@@ -93,15 +96,17 @@ export function mountHooks(host: HooksHost): HooksPanel {
     kinds = kindsOf(rows);
     const first = Array.isArray(rows) ? rows[0] : null;
     fields = first && typeof first === 'object' && !Array.isArray(first) ? Object.keys(first) : [];
+    const report = h('div', {});
+    view?.destroy();
+    view = mountJsonView(report, { value: r.report ?? null, title: 'Report', maxHeight: '15rem', attrs: { 'data-hooks-report': '' } });
     result.replaceChildren(
       h('p', { class: r.verdict!.ok ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400' }, r.verdict!.ok
         ? 'Oracle: every property of the answer still holds.'
         : `Oracle: ${r.verdict!.violations.map((v) => `${v.property}: ${v.message}`).join('; ')}`),
       h('p', { class: MUTED }, `${r.frames.length} events; called: ${r.called.join(', ') || 'nothing'}.`),
       ...r.notes.map((n) => h('p', { class: 'text-yellow-800 dark:text-yellow-300', 'data-hooks-note': '' }, n)),
-      h('p', { class: 'font-medium' }, 'Report'),
-      h('pre', { class: 'p-2 overflow-auto font-mono bg-gray-100 rounded-lg max-h-60 dark:bg-gray-900', tabindex: 0, 'data-hooks-report': '' }, JSON.stringify(r.report, null, 2)),
-      ...(r.prints.length ? [h('p', { class: 'font-medium' }, 'Printed'), h('pre', { class: 'p-2 overflow-auto font-mono bg-gray-100 rounded-lg max-h-40 dark:bg-gray-900', tabindex: 0, 'data-hooks-prints': '' }, r.prints.join('\n'))] : []));
+      report,
+      ...(r.prints.length ? [codeBlock(r.prints.join('\n'), 'text', { label: 'Printed', attrs: { 'data-hooks-prints': '' } })] : []));
   }
-  return { el, run, choose, destroy: () => { seq++; editor.destroy(); } };
+  return { el, run, choose, destroy: () => { seq++; view?.destroy(); editor.destroy(); } };
 }

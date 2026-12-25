@@ -315,7 +315,7 @@ async function walk(p, ctx, id) {
   await p.reload({ waitUntil: 'load' });
   const settled = () => p.waitForFunction(() => !['none', 'running'].includes(document.querySelector('[data-hooks-result]')?.dataset.hooksResult ?? 'none'), null, { timeout: 90000 });
   await settled();
-  const report = () => p.locator('[data-hooks-report]').textContent();
+  const report = () => p.getAttribute('[data-hooks-report]', 'data-json');
   obs.hooks = { linked: await p.getAttribute('[data-hooks-result]', 'data-hooks-result'), total: JSON.parse(await report()).total };
   obs.hooks.events = Number(/^(\d+) events/.exec(await p.locator('[data-hooks-result] p').nth(1).textContent())?.[1]);
   // the source stays in view beside open hooks, and the column ends where the status line starts
