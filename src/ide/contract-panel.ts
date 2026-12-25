@@ -16,13 +16,15 @@ import { viewFor } from '../contract/views';
 import { epistemicStatus } from '../contract/registry.mjs';
 import { evaluate, mutate, stamp, type Contract, type Evaluation } from '../contract/run';
 import type { LabClient } from '../livebook/client';
+import { paperHref } from './links';
+import { mountHooks } from './hooks-panel';
 import { BADGE } from '../ui/shell-model';
 import { BTN, BTN_PRIMARY, h, MUTED, PANEL_H } from './ui';
 import { fieldText, fieldValue, typedAsNumbers } from './input-field';
 
 export type Mode = 'run' | 'live' | 'step';
 
-export interface ContractState { mode: Mode; step: number; max: boolean }
+export interface ContractState { mode: Mode; step: number; max: boolean; hooks: string }
 
 export interface PanelHost {
   contract: Contract;
@@ -141,11 +143,15 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     h('p', { class: 'mt-1 font-medium' }, 'Common misconceptions'),
     h('ul', { class: 'list-disc ps-4' }, ...decl.pedagogy.misconceptions.map((o) => h('li', {}, o))));
 
+  const hooks = mountHooks({
+    contract, source: () => host.source(), input: () => input, lab: () => host.lab(), chosen: state.hooks,
+    onChosen: (name) => { if (name !== state.hooks) { state.hooks = name; emit(); render(); } },
+  });
   const left = h('div', { class: 'min-w-0 space-y-2' },
     h('div', { class: 'flex flex-wrap items-center gap-2' },
       h('h2', { class: PANEL_H.replace('px-3 py-2', 'py-0') }, `Contract v${contract.version}`),
       h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Mode' }, ...modeBtns),
-      runBtn, resetBtn, maxBtn, freshBadge, epistemic),
+      runBtn, resetBtn, maxBtn, h('a', { href: paperHref(contract.id), class: BTN, 'data-contract-paper': '', title: 'Definitions, theorems, evaluation and references' }, 'Paper'), freshBadge, epistemic),
     task, controls, pre, verdict, own,
     h('div', { class: 'space-y-1' }, h('span', { class: MUTED }, 'Exercises: '), exercises),
     h('div', { class: 'flex flex-wrap items-center gap-2' },
@@ -154,9 +160,9 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     pedagogy, evidence);
   const right = h('div', { class: 'min-w-0 space-y-2' }, svgHost, stepRow, cap);
   const el = h('section', {
-    class: 'ag-ide-contract shrink-0 max-h-72 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700',
+    class: 'ag-ide-contract min-h-0 max-h-72 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700',
     'aria-label': 'Algorithm contract', 'data-ide-contract': contract.id, 'data-contract-version': String(contract.version), 'data-contract-mode': state.mode,
-  }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right));
+  }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right), h('div', { class: 'p-3 border-t border-gray-200 dark:border-gray-700' }, hooks.el));
 
   // ---------- input controls, derived from the package's own reference request ----------
   const fields: { name: string; read(): unknown; set(v: unknown): void }[] = [];
@@ -323,7 +329,10 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     el.classList.toggle('!fixed', state.max);
     el.classList.toggle('inset-0', state.max);
     el.classList.toggle('z-[70]', state.max);
-    el.classList.toggle('max-h-72', !state.max);
+    // open hooks need room for the editor and its report side by side; the section gives way before
+    // the algorithm's own source does, which keeps its least height
+    el.classList.toggle('max-h-72', !state.max && !state.hooks);
+    el.classList.toggle('max-h-[60vh]', !state.max && Boolean(state.hooks));
     el.classList.toggle('max-h-none', state.max);
     maxBtn.setAttribute('aria-pressed', String(state.max));
     maxBtn.textContent = state.max ? 'Restore (Esc)' : 'Maximise';
@@ -444,6 +453,8 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     render();
     if (host.exercise) openExercise(host.exercise);
     if (state.mode !== 'run') void run();
+    // a link to a hook file opens it and runs it on the reference request
+    if (state.hooks) { await hooks.choose(state.hooks); hooks.el.scrollIntoView({ block: 'start' }); await hooks.run(); }
   }
   started = start();
 
@@ -460,6 +471,6 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     maximised: () => state.max,
     restore: () => setMax(false),
     // an edit made just before the reader leaves is kept too
-    destroy() { window.clearTimeout(liveTimer); if (cancelDraft()) saveDraft(); stopPlay(); seq++; el.remove(); },
+    destroy() { window.clearTimeout(liveTimer); if (cancelDraft()) saveDraft(); stopPlay(); seq++; hooks.destroy(); el.remove(); },
   };
 }

@@ -14,6 +14,7 @@ import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { lessons } from './scripts/lib/vite-lessons.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
+import { papersPlugin } from './scripts/lib/vite-papers.mjs';
 import { siteFilesPlugin } from './scripts/lib/vite-site-files.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
 import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
@@ -81,12 +82,12 @@ export default defineConfig({
   // tools.json, one file per tool, mcp/index.html) from the same lab module (ADR 0018), emitted
   // before the worker's precache list is derived, so the worker answers them offline as well;
   // the sources of every plate (the manifest, the files, the wasm listings) after the MCP routes,
-  // whose tool files a plate's sources name (ADR 0019); robots.txt, sitemap.xml, llms.txt and
+  // whose tool files a plate's sources name (ADR 0019); the papers and the blog (ADR 0041); robots.txt, sitemap.xml, llms.txt and
   // 404.html from the written output, before the worker's list (scripts/lib/site-files.mjs)
   plugins: [
     tailwindcss(), catalogue(), contracts(), lessons(), pacing(), webmcp(), revision(), certifiedFile(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
-    sources({ revision: gitRevision }), siteFilesPlugin({ later: ['revision.txt', PUBLISHED] }),
+    sources({ revision: gitRevision }), papersPlugin(), siteFilesPlugin({ later: ['revision.txt', PUBLISHED] }),
     offline({ revision: gitRevision }), sourceMaps(),
   ],
   // the same commit inside the bundle: a workflow link's reference names the build that made it

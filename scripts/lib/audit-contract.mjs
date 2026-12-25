@@ -17,6 +17,9 @@
 //   - the reference cases hold, each with a wrong expectation refused (a negative control), the
 //     file's refused requests are refused by the precondition each names, and each case's Use
 //     button runs its request in the panel, fresh and clean;
+//   - a link to a hook file opens the hooks, runs them and reports as many events as the trace has;
+//     a reader's own hook runs without a rebuild, a wrong one is refused with its reason, and the
+//     oracle's verdict is shown beside the report (rule project.modules-take-hooks);
 //   - Maximise fills the viewport and Escape restores it without leaving the IDE.
 // The other passes open the panel (both themes, 390 and 1440 px) for axe and overflow.
 // `judge` is pure: test/contract-audit.test.ts proves it refuses doctored observations (a stale
@@ -88,6 +91,16 @@ export function judge(obs, want) {
   need(cs?.refusals?.length === want.refusals && cs.refusals.every((x) => x.state === 'ok'), `${cs?.refusals?.filter((x) => x.state === 'ok').length} of ${want.refusals} refused requests are shown refused by their precondition`);
   const ran = (cs?.used ?? []).filter((x) => x.fresh === 'true' && x.verdict === 'ok');
   need(ran.length === want.cases, `Use ran ${ran.length} of ${want.cases} reference cases in the panel, fresh and clean (${(cs?.used ?? []).filter((x) => !ran.includes(x)).map((x) => `${x.id}: ${x.fresh}/${x.verdict}`).join(', ')})`);
+  need(obs.hooks?.linked === 'ok' && obs.hooks?.total === obs.hooks?.events && obs.hooks?.events > 0, `the linked hook file reported ${obs.hooks?.total} of ${obs.hooks?.events} events (${obs.hooks?.linked})`);
+  need(obs.hooks?.own === '"hooked"', `the reader's own hook reported ${obs.hooks?.own}`);
+  need(/takes 1 param/.test(obs.hooks?.refused ?? ''), `a hook with wrong parameters was not refused with its reason (${obs.hooks?.refused})`);
+  need(obs.assist?.underlined === true, 'a hook that does not compile has no underlined error');
+  need(obs.assist?.formatted === true, 'Format did not indent the hook');
+  need(obs.assist?.clean === true, 'the IDE does not say that the repository\'s script has no problems');
+  need(obs.hooks?.room?.source >= 100, `open hooks leave the source ${obs.hooks?.room?.source} px`);
+  need(obs.hooks?.room?.cut === 0, `open hooks cut ${obs.hooks?.room?.cut} bar(s) above the source`);
+  need(obs.hooks?.room?.over <= 1, `open hooks push the column ${obs.hooks?.room?.over} px over the status line`);
+  need(obs.hooks?.closed === true, 'closing the hooks left them in the URL');
   need(obs.max?.filled === true && obs.max?.stillInIde === true, 'Maximise did not fill the viewport, or Escape left the IDE instead of restoring');
   return out;
 }
@@ -295,6 +308,46 @@ async function walk(p, ctx, id) {
     obs.cases.used.push({ id: caseId, fresh: s.fresh, verdict: s.verdict });
   }
   await p.click('[data-contract-reset]');
+
+  // hooks: a link opens and runs a hook file; the reader's own text runs as typed; closing leaves the URL
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}&hooks=count-events`, { waitUntil: 'load' });
+  await p.reload({ waitUntil: 'load' });
+  const settled = () => p.waitForFunction(() => !['none', 'running'].includes(document.querySelector('[data-hooks-result]')?.dataset.hooksResult ?? 'none'), null, { timeout: 90000 });
+  await settled();
+  const report = () => p.getAttribute('[data-hooks-report]', 'data-json');
+  obs.hooks = { linked: await p.getAttribute('[data-hooks-result]', 'data-hooks-result'), total: JSON.parse(await report()).total };
+  obs.hooks.events = Number(/^(\d+) events/.exec(await p.locator('[data-hooks-result] p').nth(1).textContent())?.[1]);
+  // the source stays in view beside open hooks, and the column ends where the status line starts
+  obs.hooks.room = await p.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    const source = box('[data-ide-editor]'), row = document.querySelector('[data-ide-editor]').parentElement;
+    const over = Math.max(...[...row.querySelectorAll('.ag-ide-contract, .ag-ide-run')].map((e) => e.getBoundingClientRect().bottom)) - row.getBoundingClientRect().bottom;
+    const cut = [...row.children].filter((e) => !e.matches('[data-ide-editor], .ag-ide-contract, .ag-ide-run') && e.clientHeight > 0 && getComputedStyle(e).overflowY !== 'visible' && e.scrollHeight > e.clientHeight + 1).length;
+    return { source: Math.round(source.height), over: Math.round(over), cut };
+  });
+  await ctx.axe(p, `${where} hooks`);
+  await ctx.overflow(p, `${where} hooks`);
+  if (ctx.shots) await p.screenshot({ path: `${ctx.shots}/hooks-${id}.png` }).catch(() => undefined);
+  await p.fill('[data-hooks-editor]', 'fn after(input, output) { "hooked" }');
+  await p.press('[data-hooks-editor]', 'ControlOrMeta+Enter');
+  await settled();
+  obs.hooks.own = await report();
+  await p.fill('[data-hooks-editor]', 'fn before() { 1 }');
+  await p.click('[data-hooks-run]');
+  await settled();
+  obs.hooks.refused = await p.locator('[data-hooks-result]').textContent();
+  // the assistance (rule project.rhai-is-formatted): a fault underlined in the hooks and named in the
+  // IDE's status line, and Format, in both editors
+  await p.fill('[data-hooks-editor]', 'fn after(input, output) {\nlet x = ;\n}');
+  obs.assist = { underlined: await p.waitForSelector('[data-hooks] .ag-fault', { timeout: 20000 }).then(() => true, () => false) };
+  await p.fill('[data-hooks-editor]', 'fn after(input, output) {\n1\n}');
+  await p.waitForSelector('[data-hooks] .ag-fault', { state: 'detached', timeout: 20000 }).catch(() => undefined);
+  await p.click('[data-hooks-format]');
+  obs.assist.formatted = await p.waitForFunction(() => [...document.querySelectorAll('[data-hooks-editor] .cm-line')].some((l) => l.textContent === '    1'), null, { timeout: 20000 }).then(() => true, () => false);
+  obs.assist.clean = await p.waitForSelector('[data-ide-fault="none"]', { timeout: 20000 }).then(() => true, () => false);
+  await p.click('[data-hooks] > summary');
+  obs.hooks.closed = await p.waitForFunction(() => !location.hash.includes('hooks='), null, { timeout: 10000 }).then(() => true, () => false);
 
   // Maximise, then Escape restores without leaving the IDE
   await p.click('[data-contract-max]');

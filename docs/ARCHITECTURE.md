@@ -127,6 +127,9 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
 | a classification level | a node in `taxonomy.yaml` (any depth) | the tree |
+| a hook file | `hooks/<name>.rhai` (every contracted algorithm) or `algorithms/<id>/hooks/<name>.rhai` (one), defining any of `before`, `start`, `on_event`, `on_<kind>`, `after` | file name; `src/paper/hooks.ts`, the IDE's hooks panel |
+| a proof about a tool | `proofs/<tool>.lean`, its header naming the Rust source it models | file name; `scripts/lean.mjs` |
+| a blog post | `content/blog/<date>-<slug>.md` with front matter, an abstract, limitations and cited references | file name; `scripts/papers.mjs` |
 | a check of the facts gate | `tools/checks/<name>.rhai` defining `fn check(file)` + a refused fixture | file name; `algoglyph facts` |
 | a tunable constant of a compiled sorting kernel | the plugin reads `opt.<field>` of `Options::TUNABLE`; the sidecar record's `options` | the manifest (`build.rs`); a range control of the array engine; its law in `test/sorting-options.test.ts` |
 | a measured claim on a page | `claims:` in the entry (`statement`, `readout`, `expect`, `setup`), ADR 0007 | `test/claims.test.ts` runs the plate and reads the readout |
@@ -973,6 +976,30 @@ alias to one generator state. Every range default lies on its own grid, so openi
 moves a knob. A key a plate no longer has is ignored: a link from before ADR 0008 that carries
 `speed` opens at the calm pace. `test/share.test.ts` round-trips every live entry and every runnable lab.
 
+### Papers, the blog and hooks
+
+The build writes one static page per contracted algorithm (`papers/<id>/`) and per post (`blog/<slug>/`),
+each with its index (ADR 0041, rule `project.pages-are-papers`). A paper is derived from its package:
+the abstract and method from the authored text, the theorems from the Lean source with their exact
+statements, the evaluation from the cases and the oracle, the limitations from what the Lean header
+says is not proved. A section with nothing in it is refused, or listed in `config/papers.yaml`, which
+only shrinks.
+
+A reader's hooks (rule `project.modules-take-hooks`) are Rhai functions called on a run's own events in
+the lab module: `#/ide/<id>?hooks=<file>` opens and runs one. `before(input)` may change the request,
+which the preconditions then judge; `after(input, output)` makes the report. The oracle judges the
+package's own output, which no hook can reach.
+
+### The Rhai editors
+
+One Rust module, `crates/algoglyph-runtime/src/format.rs`, formats and analyses Rhai (ADR 0040, rule
+`project.rhai-is-formatted`). `algoglyph fmt` runs it natively over every `.rhai` file. In the browser
+the lab module answers `{ "op": "analyse" }` with the first error, the functions with their comments and
+the formatted text, and `src/ide/rhai-assist.ts` gives that to the IDE, the hooks and the livebook: the
+error underlined, a function explained on hover, Shift-Alt-F to format. `src/ide/highlighter.ts` is the
+one highlighter of editors, code blocks and papers. `proofs/rhai-format.lean` proves that formatting
+changes only white space.
+
 ### Site files and the 404 page
 
 The build writes `robots.txt`, `sitemap.xml`, `llms.txt` and `404.html`
@@ -1400,6 +1427,9 @@ just verify                        # everything CI runs, in CI's order
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
 | `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
 | `project.no-python` | the check `no-python` in both facts gates (`tools/checks/no-python.rhai`, `scripts/lib/facts-gate.mjs`); `crates/algoglyph-cli/tests/no_python.rs`; a directory is served by `algoglyph serve` | pre-commit, verify, CI |
+| `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow and links); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
+| `project.modules-take-hooks` | `test/hooks.test.ts` (every shipped hook file on every contracted package); the hooks walk of the browser gate's contract section | verify, CI |
+| `project.rhai-is-formatted` | `crates/algoglyph-cli/tests/fmt.rs` (every script formatted, its program unchanged, time growing with the text), `proofs/rhai-format.lean`, `test/rhai-assist.test.ts`; the editor walk of the browser gate's contract section | verify, CI |
 | `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |

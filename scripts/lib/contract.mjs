@@ -206,7 +206,11 @@ export function compile(root, id, prior = null) {
       }
       lean = { file: leanPath, digest: sha(text), sorry_free: leanProved(text), checked_by: 'scripts/lean.mjs, the pinned compiler, in CI' };
     }
-  } else if (c.formal.relation_to_rhai !== 'none') err('formal.relation_to_rhai must be none without a Lean file');
+  } else {
+    if (c.formal.relation_to_rhai !== 'none') err('formal.relation_to_rhai must be none without a Lean file');
+    // a proof the contract denies: the page would tell its reader that nothing is proved
+    if (has(root, `${dir}/algorithm.lean`) && leanProved(read(root, `${dir}/algorithm.lean`))) err(`${dir}/algorithm.lean is proved and the contract cites no Lean file: name it in formal.lean`);
+  }
   let caseTheoremsFresh = false;
   let caseCount = 0;
   if (c.formal.case_theorems) {
@@ -370,6 +374,8 @@ export const CONTROLS = [
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/README.md`, REGION_BEGIN, '<!-- written by hand -->') },
   { name: 'a Lean sorry', refuses: () => /holds a sorry or admit/, applies: (d) => Boolean(d.lean),
     edit: (r, id, d) => append(r, `${ALGORITHMS}/${id}/${d.lean}`, '\ntheorem planted : 1 = 2 := by sorry\n') },
+  { name: 'a proved Lean file the contract does not cite', refuses: () => /is proved and the contract cites no Lean file/, applies: (d) => d.lean === 'algorithm.lean',
+    edit: (r, id) => subRe(r, entryPathOf(r, id), /\n {4}lean: algorithm\.lean\n/, '\n') },
   { name: 'a bridge claimed with no bridge theorem', refuses: () => /no theorem rhai_refines_model/, applies: (d) => d.relation === 'model-only',
     edit: (r, id) => sub(r, entryPathOf(r, id), 'relation_to_rhai: model-only', 'relation_to_rhai: bridged') },
   { name: 'a reference case its own oracle contradicts', refuses: (d) => new RegExp(`case ${esc(d.firstCase?.id)}: `), applies: (d) => Boolean(d.firstCase),
@@ -504,7 +510,13 @@ export const LEAN_LEVELS = ['none', 'definition', 'compiled-properties', 'output
 const leanName = (id) => id.replace(/-/g, '_');
 /** A case value as a Lean term: an array is a list literal, item by item; a scalar its own text. */
 export const leanTerm = (v) => (Array.isArray(v) ? `[${v.map(leanTerm).join(', ')}]` : String(v));
-export const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => leanTerm(c.input?.[k] ?? c.expect?.[k]));
+/** A template filled from a case; a field the case does not state is refused, never written as text. */
+export const fill = (tpl, c) => tpl.replace(/\{([\w.]+)\}/g, (_, path) => {
+  const at = (o) => path.split('.').reduce((v, k) => v?.[k], o);
+  const v = at(c.input) ?? at(c.expect);
+  if (v === undefined || v === null) throw new Error(`case ${c.id} states no ${path}`);
+  return leanTerm(v);
+});
 
 /** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
 export function caseTheoremsSource(id, ct, cases) {

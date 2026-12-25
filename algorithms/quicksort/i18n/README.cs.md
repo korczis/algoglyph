@@ -103,16 +103,17 @@ případ. Nakonec přidej opakovaný klíč a ověř, že výstup stále obsahuj
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Pro quicksort neexistuje soubor v Leanu; nic zde není formálně dokázáno. Rhai je ověřováno shodou: nezávislým orákulem a referenčními případy.
+Lean dokazuje, že jeho vlastní seznamový model quicksortu vrací vzestupnou permutaci vstupu a že výstup, který kontrola ve skriptu přijme, se rovná výsledku modelu; nic nedokazuje, že algorithm.rhai počítá tento model, ani jeho počty srovnání, výměn, kroků a zásobníku.
 
 ## Poznámky pro výuku
 
 Nech žáky odhadnout, kde pivot skončí, před každým rozdělením, a zdůvodnit, proč je seřazený vstup
 pro toto pravidlo pivota nejhorší. První pokažené cvičení zapíše pivot zpět změněný: výsledek může
-stále vypadat seřazeně, ale nezávislé orákulum jmenuje ztracenou multimnožinu klíčů. Řekni nahlas, že
-pro tento balíček není důkaz v Leanu: je ověřen shodou s referenčním řazením, počtem klíčů v multimnožině
+stále vypadat seřazeně, ale nezávislé orákulum jmenuje ztracenou multimnožinu klíčů. Řekni nahlas, co
+je dokázáno a co ne: Lean dokazuje svůj vlastní model quicksortu a to, že přijatý výstup je seřazený
+vstup; samotný skript je ověřen shodou s referenčním řazením, počtem klíčů v multimnožině
 a zdokumentovanou mezí nejhoršího případu, a to je slabší tvrzení než důkaz.
 
 ## Přístupnost
@@ -141,8 +142,9 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:96591b7c3af3392af9e2cda901bc0ddd368f3d10c0bb3f3737abb88d1469bb5d` |
+| Kontrakt | verze 3, `sha256:856525cf3b8fa8124f5ab30c124565ac592d071fa938e33fdb5f33b3dc71d1f1` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/quicksort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |

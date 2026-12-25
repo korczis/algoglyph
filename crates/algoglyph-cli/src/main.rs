@@ -9,6 +9,7 @@ mod algorithms;
 mod capabilities;
 mod catalogue;
 mod facts;
+mod fmt;
 mod jsre;
 mod maze;
 mod pathx;
@@ -43,6 +44,8 @@ enum Command {
     /// Serve a directory over HTTP on a free loopback port and print its address: what the checks
     /// that open the built site use.
     Serve(serve::Args),
+    /// Format the repository's Rhai files (ADR 0040); --check refuses one that is not formatted.
+    Fmt(fmt::Args),
     /// Carve a maze and print it, or write it as a PNG: the command of maze-rs.
     #[command(version)]
     Maze(maze::Args),
@@ -55,6 +58,7 @@ fn main() -> ExitCode {
         Command::Capabilities(action) => capabilities::run(&action),
         Command::Algorithms(action) => algorithms::run(&action),
         Command::Serve(args) => serve::run(&args),
+        Command::Fmt(args) => fmt::run(&args),
         Command::Maze(args) => maze::run(&args),
     };
     match result {

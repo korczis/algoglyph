@@ -12777,7 +12777,7 @@
         "contract_digest": "sha256:66ed3c7fc6a81914402d91dd36ab72b6e39e2a3e7890fdfdb2759edb420aa8d1",
         "origin": {
           "check": true,
-          "digest": "sha256:e4a00dc44bcff88761d2161ca8c3b340289d5fbebf7f88bf1338794305d136f1",
+          "digest": "sha256:b8fb97fa23236defe853825aa5bce6ee028d9c0d2b55ad80faf7a104d1a44bea",
           "entry": "geofence-margin",
           "kind": "rhai",
           "package": "geofence-margin",
@@ -17028,7 +17028,7 @@
         "contract_digest": "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394",
         "origin": {
           "check": true,
-          "digest": "sha256:2acf9ea79c2e5795c01ea5800619bfd98183286876ec11b73441ea4e49f65891",
+          "digest": "sha256:e0277387273015a2e51caa47cac7a09450bfe5bf250d462d99cdfd2fae45d909",
           "entry": "karatsuba",
           "kind": "rhai",
           "package": "karatsuba",
@@ -22294,7 +22294,7 @@
         "contract_digest": "sha256:c14e03964652df92cbbc21dd84fa1b58cea7e05b447bf4b77941c5b3903e8860",
         "origin": {
           "check": true,
-          "digest": "sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1",
+          "digest": "sha256:e0ca551730c245469433d86f8e2b416613d3d5658e2aefc2dde5c03da37555fd",
           "entry": "poisson-grid",
           "kind": "rhai",
           "package": "poisson-grid",

@@ -76,6 +76,8 @@ npx vite build
 step "robots.txt, sitemap.xml, llms.txt and 404.html (derived, every address resolves; planted defects refused)"
 node scripts/site-files-check.mjs --negative-control
 node scripts/site-files-check.mjs --static
+node scripts/papers.mjs --negative-control
+node scripts/papers.mjs
 
 flowbite="$HOME/.claude/skills/flowbite-pro/verify.mjs"
 if [ -f "$flowbite" ]; then
@@ -102,6 +104,7 @@ else
   node scripts/coverage.mjs --base "$(git merge-base origin/main HEAD)"
   step "the 404 page in the browser (scripts/site-files-check.mjs)"
   node scripts/site-files-check.mjs --dist dist
+  node scripts/papers.mjs --dist dist
   step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"
   # Playwright's Chromium with --enable-features=WebMCP: Google Chrome needs the origin trial
   AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph

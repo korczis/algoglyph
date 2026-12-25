@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+// The gate of the papers and the blog (ADR 0041, rule project.pages-are-papers).
+//
+//   node scripts/papers.mjs                     every paper has every section, or config/papers.yaml names the gap
+//   node scripts/papers.mjs --write-baseline    drop from config/papers.yaml what is no longer missing (it never grows)
+//   node scripts/papers.mjs --negative-control  break a paper and a post in every way and require each refusal
+//   node scripts/papers.mjs --dist dist         also open every page of the build in a browser, at 390 and
+//                                               1280 px, in both themes: no overflow, no axe WCAG 2.2 A/AA
+//                                               violation, no failed request, every local link resolves
+//   node scripts/papers.mjs --out <dir>         also write the pages there, to be looked at
+// Exit 1 on any finding.
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, extname, join, resolve } from 'node:path';
+import { stringify } from 'yaml';
+import { parsePost } from './lib/blog.mjs';
+import { loadCatalogue } from './lib/catalogue.mjs';
+import { CONFIG, findings, judge, readBaseline, shrink } from './lib/papers.mjs';
+import { paperFiles } from './lib/vite-papers.mjs';
+
+const root = process.cwd();
+const args = process.argv.slice(2);
+const log = (m) => console.log(`papers: ${m}`);
+const { errors, model } = loadCatalogue(root);
+if (errors.length) { console.error(`papers: the catalogue has ${errors.length} error(s)`); process.exit(2); }
+const made = paperFiles(root, model, args.includes('--out') ? 'site.css' : 'assets/index-check.css');
+
+if (args.includes('--write-baseline')) {
+  const head = '# The sections a paper still lacks, by algorithm package (ADR 0041, rule project.pages-are-papers).\n# A shrink-only list: `node scripts/papers.mjs --write-baseline` removes what is there now and adds\n# nothing; the gate refuses an entry that is no longer true and any gap that is not listed.\n';
+  writeFileSync(join(root, CONFIG), head + stringify({ missing: shrink(made.papers, readBaseline(root)) }));
+  log(`wrote ${CONFIG}`);
+  process.exit(0);
+}
+
+if (args.includes('--negative-control')) {
+  const whole = made.papers.find((p) => judge(p).length === 0);
+  if (!whole) { console.error('papers: no paper is whole, so nothing proves the gate accepts one'); process.exit(1); }
+  const breaks = {
+    'no abstract': [(p) => { p.abstract = ''; }, 'abstract'],
+    'no introduction': [(p) => { p.introduction = ''; }, 'introduction'],
+    'no assumption': [(p) => { p.definitions.assumptions = []; }, 'definitions'],
+    'no steps': [(p) => { p.method.steps = ''; }, 'method'],
+    'no bound': [(p) => { p.complexity.bound = ''; }, 'complexity'],
+    'no Lean file': [(p) => { p.proofs = null; }, 'theorems'],
+    'only open goals': [(p) => { p.proofs.main.forEach((t) => { t.open = true; }); }, 'theorems'],
+    'no case proved': [(p) => { p.proofs.cases = 0; }, 'theorems'],
+    'no oracle property': [(p) => { p.evaluation.properties = []; }, 'evaluation'],
+    'nothing said to be unproved': [(p) => { p.proofs.notProved = []; }, 'limitations'],
+    'no contract': [(p) => { p.contract = null; }, 'reproducibility'],
+    'no reference': [(p) => { p.references = []; }, 'references'],
+  };
+  let ok = true;
+  const say = (what, held) => { ok &&= held; log(`${what}: ${held ? 'refused' : 'NOT REFUSED'}`); };
+  for (const [what, [edit, section]] of Object.entries(breaks)) {
+    const p = structuredClone(whole);
+    edit(p);
+    say(what, findings([p], {}).some((f) => f.includes(`: ${section}: `)));
+  }
+  say('a baseline entry that is no longer missing', findings([whole], { [whole.id]: ['theorems'] }).length === 1);
+  say('a baseline entry for no paper', findings([whole], { nothing: ['theorems'] }).length === 1);
+  const post = (body, refs = '[{author: A, year: 2000, title: T}]') => parsePost('content/blog/2026-01-01-x.md', `---\ntitle: X\ndescription: D\nauthored_by: a\ntags: [t]\nreferences: ${refs}\n---\n${body}`, { papers: 1 }).errors;
+  const good = '## Abstract\n\nA [1](#ref-1).\n\n## Introduction\n\nB\n\n## Limitations\n\nC\n';
+  if (post(good).length) { ok = false; log(`a whole post is refused: ${post(good).join('; ')}`); }
+  say('a post without limitations', post(good.replace(/## Limitations[\s\S]*/, '')).length > 0);
+  say('a post with a reference it never cites', post(good.replace('[1](#ref-1)', '')).length > 0);
+  say('a post that cites nothing listed', post(good.replace('C', '[2](#ref-2)')).length > 0);
+  say('a post with an unknown fact', post(good.replace('C', '{{plates}}')).length > 0);
+  process.exit(ok ? 0 : 1);
+}
+
+for (const e of made.errors) console.error(`papers: ${e}`);
+if (made.errors.length) process.exit(1);
+const at = args.indexOf('--out');
+if (at >= 0) for (const [f, text] of Object.entries(made.files)) { const to = join(args[at + 1], f); mkdirSync(dirname(to), { recursive: true }); writeFileSync(to, text); }
+if (args.includes('--dist')) {
+  const found = await inBrowser(resolve(args[args.indexOf('--dist') + 1]), Object.keys(made.files));
+  for (const f of found) console.error(`papers: ${f}`);
+  if (found.length) process.exit(1);
+}
+const gaps = Object.keys(readBaseline(root)).length;
+log(`${made.papers.length} papers and ${made.posts.length} posts; ${made.papers.length - gaps} papers whole, ${gaps} with a gap listed in ${CONFIG}`);
+
+/** Every page of the build opened as a reader opens it; what is wrong, as lines. */
+async function inBrowser(dist, files) {
+  const { chromium } = await import('playwright-core');
+  const axe = readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8');
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml' };
+  const fileOf = (path) => join(dist, path.endsWith('/') ? `${path}index.html` : path);
+  const server = createServer((req, res) => {
+    const file = fileOf(decodeURIComponent(new URL(req.url, 'http://host').pathname));
+    const ok = file.startsWith(dist) && existsSync(file) && statSync(file).isFile();
+    res.writeHead(ok ? 200 : 404, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    res.end(ok ? readFileSync(file) : '');
+  });
+  await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const channel = process.env.AUDIT_CHANNEL ?? '';
+  const browser = await chromium.launch({ ...(channel ? { channel } : {}), headless: true });
+  const out = [];
+  const links = new Set();
+  let views = 0;
+  try {
+    await Promise.all([[390, 'light'], [390, 'dark'], [1280, 'light'], [1280, 'dark']].map(async ([width, colorScheme]) => {
+      const context = await browser.newContext({ viewport: { width, height: 844 }, colorScheme });
+      const page = await context.newPage();
+      let at = '';
+      page.on('response', (r) => { if (r.status() >= 400) out.push(`${at}: ${r.url()} answered ${r.status()}`); });
+      page.on('pageerror', (e) => out.push(`${at}: threw ${e.message}`));
+      for (const f of files) {
+        at = `${f}, ${width} px, ${colorScheme}`;
+        await page.goto(base + f.replace(/index\.html$/, ''), { waitUntil: 'load' });
+        await page.evaluate(axe);
+        const seen = await page.evaluate(async () => {
+          for (const d of document.querySelectorAll('details')) d.open = true;
+          const r = await globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+          return { over: document.documentElement.scrollWidth - innerWidth, dark: document.documentElement.classList.contains('dark'), axe: r.violations.map((v) => `${v.id}: ${v.nodes[0].target}`),
+            dead: [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')).filter((h) => !document.getElementById(h.slice(1))), links: [...document.querySelectorAll('a[href]')].map((a) => a.href) };
+        });
+        views++;
+        if (seen.over > 0) out.push(`${at}: overflows by ${seen.over} px`);
+        if (seen.dark !== (colorScheme === 'dark')) out.push(`${at}: does not follow the theme`);
+        for (const v of seen.axe) out.push(`${at}: axe ${v}`);
+        for (const h of seen.dead) out.push(`${at}: ${h} leads nowhere on the page`);
+        for (const l of seen.links) if (l.startsWith(base)) links.add(l);
+      }
+      await context.close();
+    }));
+  } finally {
+    await browser.close();
+    server.close();
+    server.closeAllConnections();
+  }
+  for (const l of links) {
+    const { pathname, hash } = new URL(l);
+    if (!existsSync(fileOf(pathname.slice(1) || 'index.html'))) out.push(`${pathname} is linked and is not in the build`);
+    const plate = /^#\/(?:p|ide)\/([^?]+)/.exec(hash)?.[1];
+    if (plate && !model.entries.some((e) => e.id === plate)) out.push(`${hash} is linked and names no entry`);
+  }
+  log(`${views} page views, ${links.size} local links`);
+  return out;
+}

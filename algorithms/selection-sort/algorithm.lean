@@ -1,7 +1,7 @@
 /-!
 # Selection sort
 
-A functional model of `algorithm.rhai` on lists of natural numbers, in Lean 4 core (no Mathlib),
+A functional model of `algorithm.rhai` on lists of integers, in Lean 4 core (no Mathlib),
 and the two properties its `fn check` asserts of every result: the keys come out ascending
 (`selectionSort_sorted`), and each key comes out exactly as often as it went in
 (`selectionSort_count`).
@@ -15,10 +15,11 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `selectionSort_perm`: the result is a permutation of the input.
 - `selectionSort_count`: every key comes out exactly as often as it went in, the property
   `fn check` tests by tallying.
+- `selectionSort_eq`: the result is the only ascending rearrangement of the input.
 
 Not proved:
 - That `algorithm.rhai` computes this model: the script sorts integer keys in an array, the model
-  is a function on lists of natural numbers, and no proof connects the two.
+  is a function on lists of integers, and no proof connects the two.
   `test/rhai-sorting-batch-01.test.ts` holds the script to its plate's kernel and its own
   `fn check` instead.
 - The counts the result reports (`comparisons`, `exchanges`, `writes`): no theorem here states
@@ -28,14 +29,14 @@ Not proved:
 namespace SelectionSort
 
 /-- Ascending: every key is at most every key after it. -/
-def Sorted (l : List Nat) : Prop := l.Pairwise (· ≤ ·)
+def Sorted (l : List Int) : Prop := l.Pairwise (· ≤ ·)
 
 /-- The smallest of `x` and the keys of `l`, by one scan. -/
-def minOf (x : Nat) : List Nat → Nat
+def minOf (x : Int) : List Int → Int
   | [] => x
   | y :: ys => minOf (if y < x then y else x) ys
 
-theorem minOf_mem (x : Nat) (l : List Nat) : minOf x l ∈ x :: l := by
+theorem minOf_mem (x : Int) (l : List Int) : minOf x l ∈ x :: l := by
   induction l generalizing x with
   | nil => simp [minOf]
   | cons y ys ih =>
@@ -44,7 +45,7 @@ theorem minOf_mem (x : Nat) (l : List Nat) : minOf x l ∈ x :: l := by
     · rcases List.mem_cons.1 (ih y) with h | h <;> simp [h]
     · rcases List.mem_cons.1 (ih x) with h | h <;> simp [h]
 
-theorem minOf_le (x : Nat) (l : List Nat) : ∀ z ∈ x :: l, minOf x l ≤ z := by
+theorem minOf_le (x : Int) (l : List Int) : ∀ z ∈ x :: l, minOf x l ≤ z := by
   induction l generalizing x with
   | nil => simp [minOf]
   | cons y ys ih =>
@@ -64,7 +65,7 @@ theorem minOf_le (x : Nat) (l : List Nat) : ∀ z ∈ x :: l, minOf x l ≤ z :=
       · exact ih x z (by simp [hz])
 
 /-- Take the smallest key out, put it first, and sort the rest the same way. -/
-def selectionSort : List Nat → List Nat
+def selectionSort : List Int → List Int
   | [] => []
   | x :: xs => minOf x xs :: selectionSort ((x :: xs).erase (minOf x xs))
 termination_by l => l.length
@@ -73,7 +74,7 @@ decreasing_by
   simp
 
 /-- The result is a rearrangement of the input. -/
-theorem selectionSort_perm (l : List Nat) : (selectionSort l).Perm l := by
+theorem selectionSort_perm (l : List Int) : (selectionSort l).Perm l := by
   induction l using selectionSort.induct with
   | case1 => simp [selectionSort]
   | case2 x xs ih =>
@@ -81,7 +82,7 @@ theorem selectionSort_perm (l : List Nat) : (selectionSort l).Perm l := by
     exact (ih.cons _).trans (List.perm_cons_erase (minOf_mem x xs)).symm
 
 /-- What `fn check` asserts first: the result is ascending. -/
-theorem selectionSort_sorted (l : List Nat) : Sorted (selectionSort l) := by
+theorem selectionSort_sorted (l : List Int) : Sorted (selectionSort l) := by
   induction l using selectionSort.induct with
   | case1 => simp [selectionSort, Sorted]
   | case2 x xs ih =>
@@ -93,8 +94,15 @@ theorem selectionSort_sorted (l : List Nat) : Sorted (selectionSort l) := by
     exact minOf_le x xs z (List.mem_of_mem_erase hz')
 
 /-- What `fn check` asserts second: every key comes out exactly as often as it went in. -/
-theorem selectionSort_count (l : List Nat) (x : Nat) :
+theorem selectionSort_count (l : List Int) (x : Int) :
     (selectionSort l).count x = l.count x :=
   (selectionSort_perm l).count_eq x
+
+/-- The result is the only ascending rearrangement of the input, so an answer needs only be checked. -/
+theorem selectionSort_eq {l s : List Int} (hs : Sorted s) (hp : s.Perm l) : selectionSort l = s :=
+  ((selectionSort_perm l).trans hp.symm).eq_of_pairwise
+    (fun _ _ _ _ h h' => Int.le_antisymm h h') (selectionSort_sorted l) hs
+
+instance (l : List Int) : Decidable (Sorted l) := by unfold Sorted; infer_instance
 
 end SelectionSort

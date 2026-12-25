@@ -100,6 +100,8 @@ export interface IdeQuery {
   shell: string;
   /** The contract panel (ADR 0031): run, live or step; the probe shown; maximised. */
   mode: 'run' | 'live' | 'step'; step: number; cmax: boolean;
+  /** The hook file the contract panel has open (ADR 0041); '' when none is. */
+  hooks: string;
   /** The language of the package's documents (rule project.bilingual-algorithm-docs); '' is none chosen. */
   lang: string;
   /** The exercise a link opens (the contract's pedagogy, docs/ARCHITECTURE.md "Livebooks"); '' is none. */
@@ -118,6 +120,7 @@ export function parseIdeQuery(query: string): IdeQuery {
     mode: q.get('mode') === 'live' ? 'live' : q.get('mode') === 'step' ? 'step' : 'run',
     step: Math.max(0, Number.parseInt(q.get('step') ?? '0', 10) || 0),
     cmax: q.get('cmax') === '1',
+    hooks: /^[a-z0-9-]+$/.test(q.get('hooks') ?? '') ? q.get('hooks')! : '',
     lang: /^[a-z]{2}$/.test(q.get('lang') ?? '') ? q.get('lang')! : '',
     ex: /^[a-z0-9-]{1,80}$/.test(q.get('ex') ?? '') ? q.get('ex')! : '',
   };
@@ -134,6 +137,7 @@ export function ideQueryString(s: IdeQuery): string {
   if (s.mode !== 'run') q.set('mode', s.mode);
   if (s.mode === 'step' && s.step) q.set('step', String(s.step));
   if (s.cmax) q.set('cmax', '1');
+  if (s.hooks) q.set('hooks', s.hooks);
   if (s.lang) q.set('lang', s.lang);
   if (s.ex) q.set('ex', s.ex);
   return q.toString();
