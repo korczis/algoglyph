@@ -63,7 +63,9 @@ const WARN = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-
 const NEUTRAL = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
 const INPUT = 'block w-full p-1.5 text-xs font-mono text-gray-900 bg-gray-50 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white';
 
-const badge = (cls: string, text: string, attrs: Record<string, string> = {}) => h('span', { class: `${BADGE} ${cls}`, ...attrs }, text);
+/** A badge here can hold a sentence, so it wraps on a phone instead of running past the panel. */
+const WRAPPING = BADGE.replace('whitespace-nowrap', 'max-w-full');
+const badge = (cls: string, text: string, attrs: Record<string, string> = {}) => h('span', { class: `${WRAPPING} ${cls}`, ...attrs }, text);
 
 /** Draft storage: this browser only; a failure (private mode, quota) is silent and the draft is lost, not sent. */
 const store = {

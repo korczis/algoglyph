@@ -48,6 +48,12 @@ export async function auditLessons({ page: p, base, lessons, timeout = 60000, sh
     if (!x.breaks.some((b) => verdict.includes(b))) fail(`${lesson.id}?ex=${x.id}: the judge names none of ${x.breaks.join(', ')}: ${verdict}`);
     if (shots) await p.screenshot({ path: `${shots}/exercise-${x.id}.png` });
   }
+  // the longest badge, of the unedited script, stays inside the panel
+  await p.click('[data-contract-discard]');
+  await p.click('[data-contract-run]');
+  await p.waitForSelector('[data-ide-contract][data-contract-fresh="true"]', { timeout }).catch(() => fail('the unedited script does not run'));
+  const cut = await p.$$eval('[data-epistemic] > *', (bs) => bs.filter((b) => b.getBoundingClientRect().right > b.closest('[data-ide-contract]').getBoundingClientRect().right).map((b) => b.textContent));
+  for (const text of cut) fail(`the badge '${text}' runs past the panel`);
   await p.goto('about:blank');
   await p.goto(`${base}#/ide/${lesson.id}?ex=no-such-exercise`, { waitUntil: 'load' });
   await p.waitForSelector('[data-contract-exercise-task="unknown"]', { timeout }).catch(() => fail('an unknown exercise is not named as one'));
