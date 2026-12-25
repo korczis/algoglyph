@@ -102,6 +102,8 @@ export interface IdeQuery {
   mode: 'run' | 'live' | 'step'; step: number; cmax: boolean;
   /** The language of the package's documents (rule project.bilingual-algorithm-docs); '' is none chosen. */
   lang: string;
+  /** The exercise a link opens (the contract's pedagogy, docs/ARCHITECTURE.md "Livebooks"); '' is none. */
+  ex: string;
 }
 
 export function parseIdeQuery(query: string): IdeQuery {
@@ -117,6 +119,7 @@ export function parseIdeQuery(query: string): IdeQuery {
     step: Math.max(0, Number.parseInt(q.get('step') ?? '0', 10) || 0),
     cmax: q.get('cmax') === '1',
     lang: /^[a-z]{2}$/.test(q.get('lang') ?? '') ? q.get('lang')! : '',
+    ex: /^[a-z0-9-]{1,80}$/.test(q.get('ex') ?? '') ? q.get('ex')! : '',
   };
 }
 
@@ -132,6 +135,7 @@ export function ideQueryString(s: IdeQuery): string {
   if (s.mode === 'step' && s.step) q.set('step', String(s.step));
   if (s.cmax) q.set('cmax', '1');
   if (s.lang) q.set('lang', s.lang);
+  if (s.ex) q.set('ex', s.ex);
   return q.toString();
 }
 
