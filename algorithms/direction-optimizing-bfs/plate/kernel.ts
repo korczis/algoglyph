@@ -13,7 +13,7 @@ export const kernel: GraphKernel<DirectionResult> = {
   inputs: ['small-world', 'random', 'communities', 'grid', 'digraph'],
   // a reader's edge list (ADR 0010), each row a link from `from` to `to`
   reads: { directed: true },
-  n: { min: 8, max: 400, value: 140 },
+  n: { min: 8, max: 400, value: 110 },
   params: [
     { kind: 'range', key: 'alpha', label: 'Alpha: how soon it turns up (0: never)', min: 0, max: 30, step: 1, value: 14, rebuild: true },
     { kind: 'range', key: 'beta', label: 'Beta: how late it turns down', min: 1, max: 60, step: 1, value: 24, rebuild: true },
