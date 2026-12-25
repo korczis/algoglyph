@@ -160,12 +160,18 @@ describe('on-off-keyed-bursts: the notes are true of the kernel', () => {
     expect(q.transmitters[0].level_dbfs).toBe(-20);
   });
 
-  it('an opening set too low gives every place to noise and the burst is lost, at any strength', () => {
-    for (let seed = 1; seed <= 10; seed++) {
-      const { r, b } = run({ opens_db: 6 }, seed);
-      expect(r.opened, `seed ${seed}`).toBe(8);
-      expect(b).toBeNull();
-    }
+  it('an opening set too low gives every place to noise, and the burst is followed off its frequency and misread', () => {
+    const seeds = Array.from({ length: 40 }, (_, i) => i + 1);
+    const heard = (params: Params) => seeds.map((seed) => {
+      const { r, b } = run(params, seed);
+      return { opened: r.opened, off: b ? Math.abs(b.hz - BAND.hz) : Infinity, right: b !== null && decode(b.runs_us) === 178 };
+    });
+    const low = heard({ opens_db: 6 });
+    expect(low.every((h) => h.opened === 8)).toBe(true);
+    expect(low.filter((h) => h.right).length).toBeLessThan(seeds.length / 2);
+    expect(low.filter((h) => h.off > 10_000).length).toBeGreaterThan(seeds.length / 4);
+    // the same bands at the default opening: one place, on the carrier, read right
+    expect(heard({}).every((h) => h.opened === 1 && h.off < 1000 && h.right)).toBe(true);
   }, 60000);
 
   it('an opening set too high hears nothing, though the envelope still shows the pulses', () => {

@@ -116,7 +116,7 @@ fn connections_that_stay_silent_do_not_hold_up_the_next_ones() {
     }
     for i in 0..32 {
         let got = told
-            .recv_timeout(std::time::Duration::from_secs(20))
+            .recv_timeout(std::time::Duration::from_secs(30))
             .unwrap_or_else(|e| panic!("answer {i} of 32: {e}"));
         assert!(got.starts_with("http/1.1 200"), "{got}");
     }

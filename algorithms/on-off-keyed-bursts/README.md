@@ -38,7 +38,7 @@ pedagogy:
     - Set the opening too low and too high, and name what is lost each way.
   misconceptions:
     - The opening threshold does not decide the lengths; moving it changes which bursts are heard, and a burst heard at both settings has the same pulses and gaps.
-    - A lower threshold is not a better receiver; noise then takes the places the receiver can follow, and the burst finds none left.
+    - A lower threshold is not a better receiver; noise then takes every place the receiver can follow, and the burst is followed only from a place noise opened near it, often off its frequency.
 algorithm:
   paradigm: transform
   properties:
@@ -48,7 +48,7 @@ experiments:
   - id: opened-by-noise
     title: The opening set too low
     params: { opens_db: 6 }
-    observe: Noise stands 6 dB out of its own mean in some bin of every frame. It takes all the places the receiver follows at once, and the burst, as strong as before, is not received.
+    observe: Noise stands 6 dB out of its own mean in some bin of every frame. It takes all eight places the receiver follows at once. The burst, as strong as before, gets none of its own; it is followed from whichever noise place lies near, often tens of kilohertz off its carrier, and in most runs its code is read wrong.
   - id: too-deaf
     title: The opening set too high
     params: { opens_db: 40 }

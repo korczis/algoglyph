@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::round;
 pub use crate::contract::{ErrorCode, MAX_REQUEST_BYTES};
 use crate::contract::{self, Refusal};
-use crate::dsp::burst::{Burst, BurstReceiver, Watched, APART_HZ, AT_ONCE, FEWEST_RUNS, LONGEST_S, OPENS_DB, QUIET_S, RATES};
+use crate::dsp::burst::{Burst, BurstReceiver, Watched, AT_ONCE, OPENS_DB, RATES};
 use crate::dsp::synth::{Keyer, Keyers};
 use crate::dsp::C32;
 
@@ -362,6 +362,7 @@ pub fn respond(input: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dsp::burst::{APART_HZ, FEWEST_RUNS, LONGEST_S, QUIET_S};
 
     const REFERENCE: &str = include_str!("../../../fixtures/dsp-ook-bursts/reference.json");
 
