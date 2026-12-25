@@ -21,6 +21,8 @@ const good = () => ({
   step: { shown: 2, caption: 'Probe 2 of 4: the interval 8..14', hash: '#/ide/binary-search?mode=step&step=2' },
   captions: [1, 2, 3, 4].map((k) => ({ step: k, shown: k, text: `Probe ${k} of 4: the interval` })),
   max: { filled: true, stillInIde: true },
+  hooks: { linked: 'ok', total: 4, events: 4, own: '"hooked"', refused: `fn before takes ${1} parameter, not 0`, closed: true, room: { source: 128, over: 0, cut: 0 } },
+  assist: { underlined: true, formatted: true, clean: true },
   cases: {
     summary: 'ok',
     cases: [{ id: 'a', state: 'ok' }, { id: 'b', state: 'ok' }],
@@ -55,7 +57,17 @@ describe('the browser gate judge', () => {
     expect(judge(one, { ...want, probes: 1, stepWord: 'Swap' })).toEqual([]);
   });
   const cases: [string, (o: Obs) => void, RegExp][] = [
+    ['hooks that hide the source', (o) => { o.hooks.room.source = 0; }, /leave the source 0 px/],
+    ['hooks that cut the file tabs', (o) => { o.hooks.room.cut = 1; }, /cut 1 bar\(s\) above the source/],
+    ['a column over the status line', (o) => { o.hooks.room.over = 6; }, /6 px over the status line/],
     ['a stale result shown as new', (o) => { o.edit = { staleBeforeRun: false, previewFreshBeforeRun: 'true' }; }, /stale result is shown as new/],
+    ['a hook file that misses an event', (o) => { o.hooks.total = 3; }, /3 of 4 events/],
+    ['a hook the reader typed that did not run', (o) => { o.hooks.own = '{}'; }, /own hook reported/],
+    ['a wrong hook that is not refused', (o) => { o.hooks.refused = ''; }, /not refused with its reason/],
+    ['a broken hook without its error', (o) => { o.assist.underlined = false; }, /no underlined error/],
+    ['a Format that does nothing', (o) => { o.assist.formatted = false; }, /Format did not indent/],
+    ['a status line that finds a fault in a good script', (o) => { o.assist.clean = false; }, /has no problems/],
+    ['closed hooks still in the URL', (o) => { o.hooks.closed = false; }, /left them in the URL/],
     ['a preview that stays fresh after an edit', (o) => { o.edit.previewFreshBeforeRun = 'true'; }, /preview still claims/],
     ['an edit that does not drive the picture', (o) => { o.editRun.stamp = 's0'; }, /did not follow the edit/],
     ['an oracle that names nothing', (o) => { o.editRun.violations = []; }, /did not name probes-within-bound \(the probe bound\)/],

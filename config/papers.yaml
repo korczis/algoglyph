@@ -1,0 +1,39 @@
+# The sections a paper still lacks, by algorithm package (ADR 0041, rule project.pages-are-papers).
+# A shrink-only list: `node scripts/papers.mjs --write-baseline` removes what is there now and adds
+# nothing; the gate refuses an entry that is no longer true and any gap that is not listed.
+missing:
+  bayes-update:
+    - theorems
+    - limitations
+  bin-packing:
+    - theorems
+    - limitations
+  ccw-intersection:
+    - theorems
+  circle-sort:
+    - theorems
+  dag-path-labels:
+    - theorems
+  dijkstra:
+    - theorems
+  dominator-tree:
+    - theorems
+  dynamic-time-warping:
+    - theorems
+    - limitations
+  geofence-margin:
+    - theorems
+  kepler-orbits:
+    - theorems
+    - limitations
+  odd-even-sort:
+    - theorems
+  one-euro-filter:
+    - theorems
+  poisson-grid:
+    - theorems
+    - limitations
+  selection-sort:
+    - theorems
+  topological-sort:
+    - theorems

@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "quicksort",
-  "version": 2,
+  "version": 3,
   "declarations": {
     "contract": {
-      "version": 2,
+      "version": 3,
       "runtime": {
         "mode": "live"
       },
@@ -28,8 +28,16 @@
         "adapter": "partition-rows"
       },
       "formal": {
-        "relation_to_rhai": "none",
-        "scope": "There is no Lean file for quicksort; nothing here is formally proved. The Rhai is conformance-tested by the independent oracle and the reference cases."
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of quicksort returns an ascending permutation of its input, and that an output the script's check accepts equals the model's; nothing proves that algorithm.rhai computes that model, nor its comparison, exchange, step and stack counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Quicksort",
+          "title": "Quicksort, the reference cases stated to Lean",
+          "statement": "quicksort {keys} = {sorted}",
+          "proof": "by decide +kernel"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -122,13 +130,13 @@
     },
     "complexity": "1.39 n lg n compares on average, n²/2 worst case"
   },
-  "declarations_digest": "sha256:f4480f68b0325148050a9542e584a0b7e6b59e7d4ad5b9e3ac98dfb3ea5ce82e",
+  "declarations_digest": "sha256:958f6fbda66e0adbd1ddb44fc3eb9f6009282a604d324e40a6c017f9f8c8b7ff",
   "sources": {
-    "entry": "sha256:0696386c69b06df2c486a6b81abd800edb1e73548786479bc22ba3aeef8b2713",
+    "entry": "sha256:0cdc0f1e5a46a1a422d3998109db6c0360006228cebcfb9c8c909891ae18022a",
     "rhai": "sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e",
     "cases": "sha256:272e65aa6fbd580987ccb5780c2cd8e68fecd6e47a8ba57934595f7949bfd86f",
-    "readme": "sha256:0696386c69b06df2c486a6b81abd800edb1e73548786479bc22ba3aeef8b2713",
-    "lean": null
+    "readme": "sha256:0cdc0f1e5a46a1a422d3998109db6c0360006228cebcfb9c8c909891ae18022a",
+    "lean": "sha256:b452d33c4d76cfe306aa5bea88d1b253dca2035d9adfbcc0a5e638f096b04c0f"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -155,7 +163,12 @@
     "adapter": "partition-rows"
   },
   "evidence": {
-    "lean": null,
+    "lean": {
+      "file": "algorithms/quicksort/algorithm.lean",
+      "digest": "sha256:b452d33c4d76cfe306aa5bea88d1b253dca2035d9adfbcc0a5e638f096b04c0f",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
     "tests": [
       "test/contract.test.ts",
       "test/contract-gate.test.ts"
@@ -165,11 +178,12 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 1,
-      "name": "none",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
-    "relation_to_rhai": "none",
+    "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
   "history": [
@@ -180,7 +194,11 @@
     {
       "version": 2,
       "digest": "sha256:f4480f68b0325148050a9542e584a0b7e6b59e7d4ad5b9e3ac98dfb3ea5ce82e"
+    },
+    {
+      "version": 3,
+      "digest": "sha256:958f6fbda66e0adbd1ddb44fc3eb9f6009282a604d324e40a6c017f9f8c8b7ff"
     }
   ],
-  "digest": "sha256:96591b7c3af3392af9e2cda901bc0ddd368f3d10c0bb3f3737abb88d1469bb5d"
+  "digest": "sha256:856525cf3b8fa8124f5ab30c124565ac592d071fa938e33fdb5f33b3dc71d1f1"
 }

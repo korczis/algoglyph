@@ -148,7 +148,7 @@ jobs:
           path: |
             ~/.elan/toolchains
             .lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.lean', 'lake-manifest.json', 'algorithms/**/*.lean') }}
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.lean', 'lake-manifest.json', 'algorithms/**/*.lean', 'proofs/*.lean') }}
           restore-keys: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
       - name: The pinned compiler, the scan, the headers, lake build and the axiom audit
         run: node scripts/lean.mjs
@@ -292,6 +292,12 @@ jobs:
         run: |
           node scripts/site-files-check.mjs --negative-control
           AUDIT_CHANNEL='' node scripts/site-files-check.mjs --dist dist
+      # rule project.pages-are-papers: every paper and post has its sections, a gap is listed, planted
+      # defects refused; every page opened in Chromium at both widths and themes (ADR 0041)
+      - name: Papers and blog (scripts/papers.mjs)
+        run: |
+          node scripts/papers.mjs --negative-control
+          AUDIT_CHANNEL='' node scripts/papers.mjs --dist dist
       # one algorithm (pathfinding) through the native server and the page's service worker, each
       # path judged by an independent breadth-first search; a changed map must change the answer,
       # an oversized one must be refused, and a POST outside the browser must not be answered

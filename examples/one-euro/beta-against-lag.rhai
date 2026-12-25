@@ -4,12 +4,12 @@
 //   just capabilities rhai examples/one-euro/beta-against-lag.rhai \
 //     --input crates/algoglyph-kernels/fixtures/one-euro/reference.json
 fn worst(raw, smooth) {
-  let w = 0.0;
-  for k in 0..raw.len() {
-    let d = (raw[k] - smooth[k]).abs();
-    if d > w { w = d; }
-  }
-  w
+    let w = 0.0;
+    for k in 0..raw.len() {
+        let d = (raw[k] - smooth[k]).abs();
+        if d > w { w = d; }
+    }
+    w
 }
 
 let quick = filter_one_euro(input).channels[0];
@@ -20,7 +20,7 @@ let raw = input.channels[0];
 let errors = #{ beta: worst(raw, quick), beta_zero: worst(raw, plain) };
 
 #{
-  filtered: quick,
-  worst_error: errors,
-  beta_follows_closer: errors.beta < errors.beta_zero,
+    filtered: quick,
+    worst_error: errors,
+    beta_follows_closer: errors.beta < errors.beta_zero,
 }

@@ -152,6 +152,18 @@
               <span class="flex-1 ml-3 whitespace-nowrap">Coverage</span>
             </a>
           </li>
+          <li>
+            <a href="./papers/" data-nav-papers class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Papers</span>
+            </a>
+          </li>
+          <li>
+            <a href="./blog/" data-nav-blog class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700">
+              <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16v14H4zM8 9h8M8 13h5"></path></svg>
+              <span class="flex-1 ml-3 whitespace-nowrap">Blog</span>
+            </a>
+          </li>
           <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
           <template x-for="f in facets" :key="'facet-' + f.id">
             <li>
@@ -536,6 +548,29 @@
                 <div>
                   <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Gated and verified</h3>
                   <p class="text-gray-600 dark:text-gray-300">Before Pages deploys, a real browser mounts every plate and lab, runs axe-core for WCAG 2.2 AA and allows no console error or overflow, in light and dark, on phone and desktop; after it deploys, production is checked to serve the commit. <a href="https://github.com/korczis/algoglyph/blob/main/scripts/audit-ui.mjs" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the gate</a></p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Papers, hooks and the blog (ADR 0041): static pages of this build and the IDE's hooks -->
+            <section class="card mb-4" aria-labelledby="papers-title" data-landing-papers>
+              <div class="max-w-screen-md mb-6">
+                <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Read it, prove it, change it</p>
+                <h2 id="papers-title" class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Every contracted algorithm has a paper, and takes your code</h2>
+                <p class="text-base text-gray-600 sm:text-lg dark:text-gray-300">Read the theorems with their Lean statements and the list of what is not proved. Then write a few lines of Rhai and have them called on the real run, with nothing to compile. The editor underlines errors and formats as you go.</p>
+              </div>
+              <div class="grid gap-4 md:grid-cols-3">
+                <div class="card-link relative flex flex-col min-w-0">
+                  <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white"><a href="./papers/" class="after:absolute after:inset-0 focus:outline-none">Papers with proofs</a></h3>
+                  <p class="text-gray-600 dark:text-gray-300">Definitions, method, theorems, evaluation, limits and references, one page per algorithm.</p>
+                </div>
+                <div class="card-link relative flex flex-col min-w-0">
+                  <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white"><a href="#/ide/topological-sort?hooks=count-events" class="after:absolute after:inset-0 focus:outline-none">Hook into a run</a></h3>
+                  <p class="text-gray-600 dark:text-gray-300">Functions called before the run, on every event and after it. The oracle still judges the answer.</p>
+                </div>
+                <div class="card-link relative flex flex-col min-w-0">
+                  <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white"><a href="./blog/" class="after:absolute after:inset-0 focus:outline-none">Blog</a></h3>
+                  <p class="text-gray-600 dark:text-gray-300">What Lean proves here, how a judge stays independent, how the hooks work, and why the formatter is safe.</p>
                 </div>
               </div>
             </section>
@@ -1130,6 +1165,7 @@
             <template x-for="l in codeBar.filter((x) => x.kind !== 'mcp-none')" :key="l.kind + l.href">
               <a :href="l.href" :title="l.title" :data-code-docs-link="l.kind" class="btn-secondary btn-sm gap-1.5">
                 <svg x-show="l.kind === 'mcp'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                <svg x-show="l.kind === 'paper'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"></path></svg>
                 <svg x-show="l.kind === 'docs'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.25v13M12 6.25C10.8 5.45 9.2 5 7.5 5S4.2 5.45 3 6.25v13C4.2 18.45 5.8 18 7.5 18s3.3.45 4.5 1.25m0-13C13.2 5.45 14.8 5 16.5 5s3.3.45 4.5 1.25v13C19.8 18.45 18.2 18 16.5 18s-3.3.45-4.5 1.25"></path></svg>
                 <svg x-show="l.kind === 'ide'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
                 <span x-text="l.label"></span>

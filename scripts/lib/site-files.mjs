@@ -9,7 +9,7 @@
 // every route is the root again, so listing them would name one address over and over. The routes are
 // in llms.txt instead, beside the JSON files that hold the same content without running the page.
 import { SITE } from '../../src/core/site.ts';
-import { LAZY, SW_FILE } from '../../src/core/offline.ts';
+import { LAZY, PAGE_DIRS, SW_FILE } from '../../src/core/offline.ts';
 import { INSTALL_SCRIPT } from '../../src/mcp/manifest.ts';
 import { CARD_FILE, INDEX_FILE, TOOLS_FILE } from '../../src/mcp-routes/routes.ts';
 import { MANIFEST_FILE } from '../../src/ide/sources.ts';
@@ -43,7 +43,7 @@ export const ABOUT = {
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const line = (s) => s.replace(/\s+/g, ' ').trim();
-const lazy = (f) => LAZY.some((d) => f.startsWith(d));
+const lazy = (f) => LAZY.some((d) => !PAGE_DIRS.includes(d) && f.startsWith(d));
 
 /** The address of an HTML file as Pages serves it: a folder's index.html is the folder. */
 export const pageAddress = (file) => file.replace(/(^|\/)index\.html$/, '$1');
@@ -123,6 +123,10 @@ ${mainRoutes(html).map((r) => item(r.title, r.route)).join('\n')}
 
 ${[...model.facets.map((f) => item(f.title, `#/${f.id}`, f.summary)), ...collections(model).map((c) => item(c.title, `#/${c.id}`, c.summary)),
     ...model.roots.map((k) => item(nodes.get(k).title, `#/c/${k}`, nodes.get(k).summary))].join('\n')}
+
+## Papers and blog
+
+${PAGE_DIRS.filter((d) => files.includes(`${d}index.html`)).map((d) => item(d === 'blog/' ? 'Blog' : 'Papers', d, d === 'blog/' ? 'how the collection is proved, judged and extended' : 'one static page per contracted algorithm: definitions, method, theorems with their Lean statements, evaluation, limits, references')).join('\n')}
 
 ## Labs
 

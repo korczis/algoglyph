@@ -22,6 +22,12 @@ describe('case theorem statements', () => {
     expect(fill('euclid {a} {b} = {gcd}', { input: { a: 1071, b: 462 }, expect: { gcd: 21 } })).toBe('euclid 1071 462 = 21');
   });
 
+  it('reads a nested field, and refuses a field the case does not state', () => {
+    expect(fill('f {grid.width} = {found}', { id: 'a', input: { grid: { width: 3 } }, expect: { found: false } })).toBe('f 3 = false');
+    expect(() => fill('search {keys} = {index}', { id: 'any-duplicate', input: { keys: [1] }, expect: { found: true } }))
+      .toThrow('case any-duplicate states no index');
+  });
+
   it('writes one theorem per case into the derived file', () => {
     const ct = { namespace: 'Algoglyph.IntervalCover', title: 'T', statement: 'answers ({lo}) ({hi}) (pairs {intervals}) = {answers}', proof: 'by decide' };
     const text = caseTheoremsSource('interval-cover', ct, [

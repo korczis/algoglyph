@@ -13,6 +13,7 @@ import { BTN, BTN_PRIMARY, CARD, h, INPUT, LABEL } from '../core/dom';
 import type { Theme } from '../core/plate';
 import { BOOKS, book } from './books';
 import { workerClient, type LabClient, type LabState } from './client';
+import { rhaiAssist } from '../ide/rhai-assist';
 import { cells, FormatError, parse, pretty, serialize, slug, type Cell, type Doc, type Section } from './format';
 import { digestText, fetchGist, gistRoute, parseGistRef } from './gist';
 import { buildManifest, staticManifest } from './manifest';
@@ -285,6 +286,8 @@ async function open(key: string, query: string): Promise<Opened> {
 function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
   let session: Session | null = null;
   let closed = false;
+  /** Reads the cells as they are typed, beside the lanes that evaluate them. */
+  let assistant: LabClient | null = null;
   let offTheme = () => {};
   // the lab starts while the document is read; only an evaluation waits for it. Once one worker
   // has answered, the module is known to work, and a later worker's start is not news
@@ -588,12 +591,12 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         // a JSON cell is a JSON view (Compact, Pretty, Tree); a Rhai cell the editor with completion
         const ed = c.lang === 'json' || c.kind === 'input'
           ? new JsonView({ text: c.source, editable: !readonly, title: label, attrs: { 'data-cell-source': c.id }, onChange, onRun })
-          : cellEditor({ doc: c.source, lang: 'rhai', label, readonly, names: () => visibleNames(c.id), onChange, onRun });
+          : cellEditor({ doc: c.source, lang: 'rhai', label, readonly, names: () => visibleNames(c.id), onChange, onRun, extensions: readonly ? [] : [rhaiAssist({ ask: (r) => (assistant ??= workerClient()).ask(r), onFocus: true })] });
         const el = ed instanceof JsonView ? ed.root : ed.el;
         el.dataset.cellSource = c.id;
         live.push(ed);
         editors.push(el);
-        parts.push(el, readonly ? null : h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, 'Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read.'));
+        parts.push(el, readonly ? null : h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, 'Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read; Shift + Alt + F formats.'));
       }
       parts.push(reason, out, prov);
       const el = h('article', { id: `cell-${c.id}`, class: `${CARD} p-4 sm:p-5`, 'data-cell': c.id, 'data-kind': c.kind }, ...parts);
@@ -695,6 +698,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       session?.close();
       session = null;
       spare?.close();
+      assistant?.close();
       host.replaceChildren();
     },
   };
