@@ -114,7 +114,7 @@ needs to remember beyond its path: on a ring it is all of them.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean maturity: compiled property proofs, for a model of the two linear checks that certify an answer. It proves that when no edge leads into a component with a greater number, and inside each component one vertex reaches every other and is reached from every other, two vertices share a number exactly when each reaches the other; that two certified answers put the same vertices together; that paths between two components lead one way only, from the greater number to the smaller; that a vertex lies on a directed cycle exactly when its component has another vertex or it has an edge to itself; and that every right answer numbered this way is certified. Nothing proves that algorithm.rhai runs Tarjan's search rightly, nor that the JavaScript oracle or the Rust strong_components computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.
+Lean maturity: compiled property proofs, for a model of the two linear checks that certify an answer. It proves that when no edge leads into a component with a greater number, and inside each component one vertex reaches every other and is reached from every other, two vertices share a number exactly when each reaches the other; that two certified answers put the same vertices together; that paths between two components lead one way only, from the greater number to the smaller; that a vertex lies on a directed cycle exactly when its component has another vertex or it has an edge to itself; that every right answer numbered this way is certified, and that running the checks on a finite graph certifies its answer, which it does for every reference case. Nothing proves that algorithm.rhai runs Tarjan's search rightly, nor that the JavaScript oracle or the Rust strong_components computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.
 
 ## Teaching notes
 
@@ -150,7 +150,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:4389fa0c278ecfa571f2ca21af08e0e24d8fdfb25e5805b2afae996a55dd21b6` |
+| Contract | version 2, `sha256:34cf9ac652cfdcd0eda0120067d08632d66f2ddd044dbac3384f2183db14d7c8` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/tarjan-scc/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

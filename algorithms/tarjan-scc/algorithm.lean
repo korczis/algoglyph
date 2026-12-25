@@ -22,6 +22,10 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `components_always_certifiable`: whenever some numbering puts together exactly the vertices that
   reach each other and no edge leads into a greater number, it is certified: the checks refuse no
   right answer so numbered.
+- `certified_of_checks`: reading both checks off a finite graph on `n` numbered vertices (`checks`,
+  which runs) certifies the answer. `cases.lean` does so for every reference case, so by
+  `certified_iff_mutual` each reference answer is exactly the strong components of its graph.
+- `inside_snoc`, `inside_flip`, `spread_sound`: the steps on the way to it.
 - `reach_trans`, `reach_of_inside`, `walk_reach`, `walk_first`: the steps on the way.
 
 Not proved:
@@ -30,8 +34,8 @@ Not proved:
   each of its answers instead, by these two checks and by a search from every vertex.
 - That the Rust `strong_components` or the JavaScript oracle computes this model.
 - Its other results: `later`, `between`, `most_waiting`, the counts and the events.
-- That the breadth-first search inside `check` meets every vertex reachable inside a component; the
-  model takes being reachable inside as given.
+- That the breadth-first search inside the script's `check`, or `spread` here, meets every vertex
+  reachable inside a component: `checks` may refuse a right answer, but accepts no wrong one.
 - Any bound on the time.
 -/
 
@@ -172,5 +176,81 @@ example : ∀ e ∈ sample, number e.2 ≤ number e.1 := by decide
 example : Inside sample number 0 1 := .step (w := 1) (by decide) rfl (.refl 1)
 example : Inside sample number 1 0 := .step (w := 0) (by decide) rfl (.refl 0)
 example : Walk sample 3 3 := .edge (by decide)
+
+/-! ## The two checks, run on a finite graph -/
+
+/-- A walk inside a component goes on along an edge that stays in it. -/
+theorem inside_snoc {g : List (V × V)} {c : V → Nat} {u v w : V} (p : Inside g c u v)
+    (h : (v, w) ∈ g) (same : c w = c v) : Inside g c u w := by
+  induction p with
+  | refl _ => exact .step h same (.refl w)
+  | step h' same' _ ih => exact .step h' same' (ih h same)
+
+/-- Every edge turned round. -/
+def flip (g : List (V × V)) : List (V × V) := g.map fun e => (e.2, e.1)
+
+theorem inside_flip {g : List (V × V)} {c : V → Nat} {u v : V} (p : Inside (flip g) c u v) :
+    Inside g c v u := by
+  induction p with
+  | refl u => exact .refl u
+  | @step u w v h same _ ih =>
+    have h' : (w, u) ∈ g := by
+      obtain ⟨⟨a, b⟩, he, e⟩ := List.mem_map.mp h
+      simp only [Prod.mk.injEq] at e
+      rw [← e.1, ← e.2]; exact he
+    exact inside_snoc ih h' same.symm
+
+/-- `k` rounds, each adding the ends of the edges that leave `s` and stay in their component. -/
+def spread [DecidableEq V] (g : List (V × V)) (c : V → Nat) : Nat → List V → List V
+  | 0, s => s
+  | k + 1, s => spread g c k
+      (s ++ (g.filter fun e => decide (e.1 ∈ s ∧ c e.2 = c e.1 ∧ e.2 ∉ s)).map (·.2))
+
+theorem spread_sound [DecidableEq V] {g : List (V × V)} {c : V → Nat} {r : V} (k : Nat) (s : List V)
+    (hs : ∀ x ∈ s, Inside g c r x) : ∀ x ∈ spread g c k s, Inside g c r x := by
+  induction k generalizing s with
+  | zero => exact hs
+  | succ k ih =>
+    refine ih _ fun x hx => ?_
+    rcases List.mem_append.mp hx with h | h
+    · exact hs x h
+    · obtain ⟨⟨a, b⟩, he, rfl⟩ := List.mem_map.mp h
+      obtain ⟨hg, hd⟩ := List.mem_filter.mp he
+      have ⟨ha, same, _⟩ := of_decide_eq_true hd
+      exact inside_snoc (hs a ha) hg same
+
+/-- The number of `v`: the place of the first component that lists it. -/
+def numberOf (n : Nat) (components : List (List Nat)) (v : Fin n) : Nat :=
+  components.findIdx (·.contains v.val)
+
+/-- The root of a component: the first vertex it lists. -/
+def rootOf (n : Nat) [NeZero n] (components : List (List Nat)) (k : Nat) : Fin n :=
+  Fin.ofNat n ((components.getD k []).headD 0)
+
+/-- The edges `[from, to]` between the vertices `0` to `n - 1`; a pair that names no such vertex is dropped. -/
+def edgesOf (n : Nat) (pairs : List (List Nat)) : List (Fin n × Fin n) :=
+  pairs.filterMap fun
+    | [u, v] => if h : u < n ∧ v < n then some (⟨u, h.1⟩, ⟨v, h.2⟩) else none
+    | _ => none
+
+/-- Both checks: no edge into a greater number, and every vertex met from the root of its component
+and, along the edges turned round, meeting it. -/
+def checks (n : Nat) (g : List (Fin n × Fin n)) (c : Fin n → Nat) (root : Nat → Fin n) : Bool :=
+  g.all (fun e => decide (c e.2 ≤ c e.1)) && decide (∀ v : Fin n,
+    v ∈ spread g c n [root (c v)] ∧ v ∈ spread (flip g) c n [root (c v)])
+
+theorem certified_of_checks {n : Nat} {g : List (Fin n × Fin n)} {c : Fin n → Nat}
+    {root : Nat → Fin n} (h : checks n g c root = true) : Certified g c root := by
+  simp only [checks, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
+  have start (g : List (Fin n × Fin n)) (r : Fin n) : ∀ x ∈ [r], Inside g c r x := by
+    intro x hx
+    rw [List.mem_singleton.mp hx]; exact .refl r
+  exact ⟨h.1, fun v => spread_sound n _ (start _ _) v (h.2 v).1,
+    fun v => inside_flip (spread_sound n _ (start _ _) v (h.2 v).2)⟩
+
+/-- A ring split in two, and two vertices with no way back merged, are both refused. -/
+example : checks 2 (edgesOf 2 [[0, 1], [1, 0]]) (numberOf 2 [[1], [0]]) (rootOf 2 [[1], [0]]) = false := by
+  decide
+example : checks 2 (edgesOf 2 [[0, 1]]) (numberOf 2 [[0, 1]]) (rootOf 2 [[0, 1]]) = false := by decide
 
 end Algoglyph.TarjanScc

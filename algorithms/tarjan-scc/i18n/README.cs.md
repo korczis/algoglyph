@@ -108,7 +108,7 @@ Do každého vrcholu se jednou vstoupí, jednou čeká a jednou se odebere a ka�
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Zralost v Leanu: přeložené důkazy vlastností pro model dvou lineárních kontrol, které odpověď potvrzují. Dokazuje, že když žádná hrana nevede do komponenty s větším číslem a uvnitř každé komponenty jeden vrchol dosáhne na všechny ostatní a oni na něj, sdílejí dva vrcholy číslo právě tehdy, když se dosáhnou navzájem; že dvě potvrzené odpovědi dávají dohromady tytéž vrcholy; že cesty mezi dvěma komponentami vedou jen jedním směrem, od většího čísla k menšímu; že vrchol leží na orientovaném cyklu právě tehdy, když má jeho komponenta další vrchol nebo z něj vede hrana do něj samého; a že každá správná odpověď takto očíslovaná je potvrzená. Nic nedokazuje, že algorithm.rhai provádí Tarjanovo hledání správně, ani že orákulum v JavaScriptu nebo funkce strong_components v Rustu počítají tento model; Rhai je testován na shodu orákulem, referenčními případy a pokaženými variantami.
+Zralost v Leanu: přeložené důkazy vlastností pro model dvou lineárních kontrol, které odpověď potvrzují. Dokazuje, že když žádná hrana nevede do komponenty s větším číslem a uvnitř každé komponenty jeden vrchol dosáhne na všechny ostatní a oni na něj, sdílejí dva vrcholy číslo právě tehdy, když se dosáhnou navzájem; že dvě potvrzené odpovědi dávají dohromady tytéž vrcholy; že cesty mezi dvěma komponentami vedou jen jedním směrem, od většího čísla k menšímu; že vrchol leží na orientovaném cyklu právě tehdy, když má jeho komponenta další vrchol nebo z něj vede hrana do něj samého; že každá správná odpověď takto očíslovaná je potvrzená; a že spuštění obou kontrol na konečném grafu jeho odpověď potvrzuje, což dělá pro každý referenční případ. Nic nedokazuje, že algorithm.rhai provádí Tarjanovo hledání správně, ani že orákulum v JavaScriptu nebo funkce strong_components v Rustu počítají tento model; Rhai je testován na shodu orákulem, referenčními případy a pokaženými variantami.
 
 ## Poznámky pro výuku
 
@@ -137,7 +137,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:4389fa0c278ecfa571f2ca21af08e0e24d8fdfb25e5805b2afae996a55dd21b6` |
+| Kontrakt | verze 2, `sha256:34cf9ac652cfdcd0eda0120067d08632d66f2ddd044dbac3384f2183db14d7c8` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/tarjan-scc/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

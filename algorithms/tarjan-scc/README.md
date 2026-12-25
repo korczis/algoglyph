@@ -64,7 +64,7 @@ pedagogy:
 algorithm:
   paradigm: search
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -81,7 +81,13 @@ contract:
   formal:
     lean: algorithm.lean
     relation_to_rhai: model-only
-    scope: "Lean maturity: compiled property proofs, for a model of the two linear checks that certify an answer. It proves that when no edge leads into a component with a greater number, and inside each component one vertex reaches every other and is reached from every other, two vertices share a number exactly when each reaches the other; that two certified answers put the same vertices together; that paths between two components lead one way only, from the greater number to the smaller; that a vertex lies on a directed cycle exactly when its component has another vertex or it has an edge to itself; and that every right answer numbered this way is certified. Nothing proves that algorithm.rhai runs Tarjan's search rightly, nor that the JavaScript oracle or the Rust strong_components computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+    scope: "Lean maturity: compiled property proofs, for a model of the two linear checks that certify an answer. It proves that when no edge leads into a component with a greater number, and inside each component one vertex reaches every other and is reached from every other, two vertices share a number exactly when each reaches the other; that two certified answers put the same vertices together; that paths between two components lead one way only, from the greater number to the smaller; that a vertex lies on a directed cycle exactly when its component has another vertex or it has an edge to itself; that every right answer numbered this way is certified, and that running the checks on a finite graph certifies its answer, which it does for every reference case. Nothing proves that algorithm.rhai runs Tarjan's search rightly, nor that the JavaScript oracle or the Rust strong_components computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.TarjanScc
+      title: Strong components, the reference cases stated to Lean
+      statement: "Certified (edgesOf {vertices} {edges}) (numberOf {vertices} {components}) (rootOf {vertices} {components})"
+      proof: certified_of_checks (by decide +kernel)
   cases: cases.json
   walk:
     edit: { find: 'for s in 0..n {', replace: "for r in 0..n {\n        let s = n - 1 - r;" }
