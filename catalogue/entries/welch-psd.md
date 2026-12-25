@@ -4,6 +4,7 @@ title: Welch's method
 taxonomy: signals/spectral-estimation
 status: planned
 engine: signal
+capability: algoglyph.dsp.spectrum
 schema: algoglyph.entry/v2
 tags:
   - psd

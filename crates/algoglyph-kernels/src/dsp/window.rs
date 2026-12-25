@@ -1,5 +1,5 @@
 //! The Kaiser window and its design formulas (Kaiser 1974; Oppenheim and Schafer, 3rd ed.,
-//! section 7.6).
+//! section 7.6), and the 4-term Blackman-Harris window (Harris 1978) spectra are taken with.
 
 /// The zeroth-order modified Bessel function of the first kind, by its power series.
 pub fn bessel_i0(x: f64) -> f64 {
@@ -47,9 +47,43 @@ pub fn kaiser(n: usize, beta: f64) -> Vec<f64> {
         .collect()
 }
 
+/// The 4-term Blackman-Harris window (sidelobes below -92 dB, main lobe +/- 4 bins) at the phase
+/// `w`, from 0 to 2 pi over the window: 1 in its middle, 6e-5 at its ends.
+pub fn blackman_harris_at(w: f64) -> f64 {
+    0.35875 - 0.48829 * w.cos() + 0.14128 * (2.0 * w).cos() - 0.01168 * (3.0 * w).cos()
+}
+
+/// A symmetric 4-term Blackman-Harris window of `n` points divided by its sum (unit coherent
+/// gain): a full-scale complex tone on a bin reads 1, 0 dBFS, there.
+pub fn blackman_harris(n: usize) -> Vec<f64> {
+    if n == 1 {
+        return vec![1.0];
+    }
+    let step = core::f64::consts::TAU / (n as f64 - 1.0);
+    let w: Vec<f64> = (0..n)
+        .map(|i| blackman_harris_at(step * i as f64))
+        .collect();
+    let sum: f64 = w.iter().sum();
+    w.iter().map(|v| v / sum).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn blackman_harris_is_symmetric_with_unit_coherent_gain() {
+        for n in [1, 2, 64, 65, 4096] {
+            let w = blackman_harris(n);
+            assert_eq!(w.len(), n);
+            assert!((w.iter().sum::<f64>() - 1.0).abs() < 1e-12, "{n}");
+            for i in 0..n {
+                assert!((w[i] - w[n - 1 - i]).abs() < 1e-15, "{n}: {i}");
+            }
+        }
+        assert!((blackman_harris_at(core::f64::consts::PI) - 1.0).abs() < 1e-12);
+        assert!((blackman_harris_at(0.0) - 6e-5).abs() < 1e-12);
+    }
 
     #[test]
     fn bessel_matches_known_values() {

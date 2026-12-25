@@ -1,9 +1,9 @@
 //! The radio's signal processing as capabilities: `algoglyph.dsp.fm-receive`, a broadcast FM
-//! station received and measured, and `algoglyph.dsp.fir-design`, a Kaiser-window low-pass and
-//! its response. The computation, validation, limits and refusals are the kernel's
+//! station received and measured, `algoglyph.dsp.fir-design`, a Kaiser-window low-pass and its
+//! response, and `algoglyph.dsp.spectrum`, a signal's averaged spectrum and its peaks. The computation, validation, limits and refusals are the kernel's
 //! (`algoglyph_kernels::dsp::capability`); this file only describes them to the registry.
 use algoglyph_kernels::contract::Refusal;
-use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm};
+use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, spectrum as sp};
 use serde_json::{json, Value};
 
 use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError, Registry};
@@ -12,11 +12,14 @@ use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError, Regis
 pub const FM_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-fm-receive/reference.json");
 /// The reference design: the receiver's own audio filter (400 kS/s, 15 kHz to 61 kHz, 80 dB).
 pub const FIR_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-fir-design/reference.json");
+/// The reference band: two stations and a carrier at the centre in noise, 8 MS/s around 100 MHz.
+pub const SPECTRUM_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-spectrum/reference.json");
 
-/// Register both capabilities.
+/// Register the three capabilities.
 pub fn register(r: &mut Registry) {
     r.register(Box::new(FmReceive));
     r.register(Box::new(FirDesign));
+    r.register(Box::new(Spectrum));
 }
 
 fn rules(rules: &[(&str, &str)]) -> Value {
@@ -117,6 +120,56 @@ impl Capability for FirDesign {
     }
 }
 
+pub struct Spectrum;
+
+impl Capability for Spectrum {
+    fn descriptor(&self) -> Descriptor {
+        let reference: Value = serde_json::from_str(SPECTRUM_REFERENCE).expect("the fixture is JSON");
+        Descriptor {
+            id: sp::CAPABILITY_ID.into(),
+            contract_version: sp::CONTRACT_VERSION,
+            title: "The averaged spectrum of a radio signal, its floor and its peaks".into(),
+            summary: format!(
+                "Average the power spectra of complex IQ samples (given, or described as tones and noise) over \
+                 blocks of up to {} samples under a Blackman-Harris window, and answer the level of each bin in \
+                 dBFS, the median noise floor and the strongest peaks with their frequencies between bins.",
+                sp::FFT_SIZE.1
+            ),
+            catalogue: vec!["welch-psd".into()],
+            input_schema: schema_of::<sp::SpectrumRequest>(),
+            output_schema: schema_of::<sp::SpectrumResult>(),
+            error_schema: schema_of::<sp::ContractError>(),
+            limits: json!({
+                "rate_hz": [sp::RATE_HZ.0, sp::RATE_HZ.1],
+                "center_hz": [sp::CENTER_HZ.0, sp::CENTER_HZ.1],
+                "fft_size": [sp::FFT_SIZE.0, sp::FFT_SIZE.1],
+                "bins": [sp::BINS.0, sp::BINS.1],
+                "max_samples": sp::MAX_SAMPLES,
+                "max_tones": sp::MAX_TONES,
+                "level_dbfs": [sp::LEVEL_DBFS.0, sp::LEVEL_DBFS.1],
+                "max_peaks": sp::MAX_PEAKS,
+                "max_separation": sp::MAX_SEPARATION,
+                "margin_db": [sp::MARGIN_DB.0, sp::MARGIN_DB.1],
+                "max_request_bytes": sp::MAX_REQUEST_BYTES,
+            }),
+            rules: rules(&sp::RULES),
+            errors: sp::Reason::ALL.iter().map(|r| json!({ "code": word(r.code()), "reason": word(*r) })).collect(),
+            examples: vec![
+                Example { name: "reference".into(), input: reference },
+                Example {
+                    name: "between-bins".into(),
+                    input: json!({ "rate_hz": 48000, "fft_size": 256, "bins": 64, "tones": [{ "offset_hz": 5000, "level_dbfs": -12 }] }),
+                },
+            ],
+        }
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        let result = sp::handle(input)?;
+        Ok(serde_json::to_value(result).expect("the result types always serialise"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -136,6 +189,24 @@ mod tests {
         assert!(d.summary.contains(&fm::SECONDS.1.to_string()), "the summary names the kernel's own limit");
         let e = FmReceive.invoke(r#"{"rate_hz":500000}"#).unwrap_err();
         assert_eq!((e.code.as_str(), e.reason.as_str(), e.field.as_deref()), ("invalid_input", "unsupported_rate", Some("rate_hz")));
+    }
+
+    #[test]
+    fn every_spectrum_example_runs_and_the_descriptor_is_read_from_the_kernel() {
+        let d = Spectrum.descriptor();
+        let peaks: Vec<f64> = d
+            .examples
+            .iter()
+            .map(|ex| Spectrum.invoke(&ex.input.to_string()).unwrap_or_else(|e| panic!("{}: {e}", ex.name))["peaks"][0]["refined_hz"].as_f64().unwrap())
+            .collect();
+        // each within 0.03 of a transform bin: 1953 Hz and 187.5 Hz
+        assert!((peaks[0] - 101_300_000.0).abs() < 60.0 && (peaks[1] - 5_000.0).abs() < 6.0, "{peaks:?}");
+        assert_eq!(d.limits["max_samples"], sp::MAX_SAMPLES);
+        assert_eq!(d.errors.as_array().unwrap().len(), sp::Reason::ALL.len());
+        assert_eq!(d.rules.as_object().unwrap().len(), sp::RULES.len());
+        assert!(d.summary.contains(&sp::FFT_SIZE.1.to_string()), "the summary names the kernel's own limit");
+        let e = Spectrum.invoke(r#"{"rate_hz":48000,"fft_size":1000,"noise_dbfs":-50}"#).unwrap_err();
+        assert_eq!((e.code.as_str(), e.reason.as_str(), e.field.as_deref()), ("invalid_input", "invalid_size", Some("fft_size")));
     }
 
     #[test]
