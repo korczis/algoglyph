@@ -979,6 +979,7 @@ export const UNCERTIFIED = {
   'algoglyph_dsp_fir-design': { status: 'none', reason: 'a design by formula: the taps are the Kaiser formulas themselves and the response a sum over them, so a check would re-run it; the kernel tests hold the design to its specification' },
   algoglyph_dsp_spectrum: { status: 'none', reason: 'a transform: every level is a sum over all the samples, so a check would re-run it; the kernel tests hold it to a numpy implementation and to tones of known level and frequency' },
   'algoglyph_dsp_mode-s': { status: 'none', reason: 'a receiver: its frames carry their own parity, which the kernel already checks, and a check would re-run it; the kernel tests hold it to published frames and to the aircraft it was sent' },
+  'algoglyph_dsp_ook-bursts': { status: 'none', reason: 'a receiver: a check of its runs would be the receiver again; the kernel tests hold it to the pulses and gaps that were sent, at 12 dB over the noise too' },
   algoglyph_workflow_search: { status: 'none', reason: 'lists the registry; checked against public/capabilities.json in test/webmcp.test.ts' },
   algoglyph_workflow_interpret: { status: 'none', reason: 'reads a sentence into an intent: language understanding has no certificate' },
   algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },

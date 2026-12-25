@@ -147,7 +147,7 @@ fn dsp(dir: &str) -> (Value, Value) {
 
 #[test]
 fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
-    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design"), ("algoglyph.dsp.spectrum", "dsp-spectrum"), ("algoglyph.dsp.mode-s", "dsp-mode-s")];
+    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design"), ("algoglyph.dsp.spectrum", "dsp-spectrum"), ("algoglyph.dsp.mode-s", "dsp-mode-s"), ("algoglyph.dsp.ook-bursts", "dsp-ook-bursts")];
     let mut lines = String::new();
     for (k, (id, dir)) in cases.iter().enumerate() {
         let (request, want) = dsp(dir);
