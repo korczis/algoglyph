@@ -122,8 +122,27 @@ const replaceSource = async (p, text) => {
 
 const open = async (p, base, id, theme) => {
   await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  // this algorithm's panel: the one before it is still on the page until the route has changed
+  await p.waitForSelector(`[data-ide-contract="${id}"][data-contract-ready="true"]`, { timeout: 90000 });
 };
+
+/** The lab module, held back so that a panel is on the page before its reference request is. */
+const LAB_MODULE = '**/algoglyph_lab*.wasm';
+
+/** Run pressed before the panel has its input: it waits for the input and is judged, never refused on nothing. */
+async function earlyRun(p, { base, label, fail }, id, theme) {
+  const where = `${label} contract ${id} early run`;
+  const held = [];
+  await p.route(LAB_MODULE, (r) => { held.push(r); });
+  await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
+  await p.click(`[data-ide-contract="${id}"] [data-contract-run]`);
+  if (await p.getAttribute('[data-ide-contract]', 'data-contract-ready')) fail(where, 'the panel was ready before the lab was, so the section proves nothing');
+  for (const r of held.splice(0)) await r.continue();
+  await p.unroute(LAB_MODULE);
+  await waitFresh(p);
+  const got = await p.getAttribute('[data-contract-verdict]', 'data-contract-verdict');
+  if (got === 'precondition') fail(where, 'the run was refused on an empty request instead of waiting for the panel\'s own');
+}
 
 /** Walk one contracted algorithm whole, in the dark desktop pass. */
 /**
@@ -301,6 +320,11 @@ export async function auditContract({ context, base, label, page, fail, axe, ove
   const ids = contractSample();
   const p = await page(context, `${label} contract`);
   const ctx = { base, label, fail, axe, overflow, shots };
+  try {
+    if (ids.length) await earlyRun(p, ctx, ids[0], theme);
+  } catch (e) {
+    fail(`${label} contract ${ids[0]} early run`, `stopped: ${e.message.split('\n')[0]}`);
+  }
   for (const id of ids) {
     try {
       if (whole) await walk(p, ctx, id);
