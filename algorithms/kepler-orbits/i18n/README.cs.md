@@ -107,16 +107,17 @@ nastav na 0 a uvidíš, že odpověď přijde před jakýmkoli krokem, protože 
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Pro kepler-orbits neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není formálně dokázáno. Rhai je ověřováno shodou s bisekcí se sinem hostitele a každá odpověď MCP je certifikována podmínkou |E − e·sin E − M| ≤ tol, přičemž kořen je jednoznačný, protože f′ ≥ 1 − e.
+Lean dokazuje v přesných zlomcích a pro každou funkci, která se nezmění o víc než její argument, což je o sinu známo, že Keplerova rovnice má pod výstředností 1 nejvýš jeden kořen, že odpověď leží od kořene nejvýš o své reziduum dělené 1 − e a že každá referenční anomálie je od kořene v uvedené toleranci. Nic nedokazuje, že sinus takovou funkcí je, že Newtonova metoda konverguje, ani že algorithm.rhai počítá reziduum správně; Rhai je ověřováno shodou s bisekcí se sinem hostitele a každá odpověď MCP je certifikována podmínkou |E − e·sin E − M| ≤ tol.
 
 ## Poznámky pro výuku
 
 Nech žáky načrtnout f(E) pro e = 0.5, než výpočet spustí: je rostoucí, takže má právě jeden kořen.
 Pokažené cvičení odstraní z aktualizace derivaci a promění Newtonovu metodu v iteraci pevného bodu
 E = M + e·sin E: odpověď stále splňuje Keplerovu rovnici, takže ji odhalí až přehrání každého kroku
-jako Newtonova kroku. Řekni nahlas, že tu není důkaz v Leanu; sinus a kosinus se počítají z řad, aby
+jako Newtonova kroku. Řekni nahlas, že soubor v Leanu dokazuje jednoznačnost kořene a
+to, že malé reziduum leží blízko něj, ne že k němu Newtonova metoda dojde; sinus a kosinus se počítají z řad, aby
 každý stroj dostal tytéž bity.
 
 ## Přístupnost
@@ -145,8 +146,9 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:dd8b34b1743f220c9751d5a2cbe1145248c1a76602c436e4ab3d635eb947eeec` |
+| Kontrakt | verze 2, `sha256:457dacc872ae7a999b9de1d85a317973e759ec1674fa26a3972e0211e664282e` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/kepler-orbits/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |

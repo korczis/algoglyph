@@ -108,16 +108,17 @@ finally set it to 0 and see the answer arrive before any step, because E = M on 
 
 ## Formal verification
 
-No formal model.
+Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-There is no Lean file for kepler-orbits (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against bisection with the host's sine, and every MCP answer is certified by |E − e·sin E − M| ≤ tol, the root being unique because f′ ≥ 1 − e.
+Lean proves, over exact rationals and for every function that changes by no more than its argument does, as the sine is known to, that Kepler's equation has one root at most below the eccentricity 1, that an answer lies within its residual over 1 − e of the root, and that each reference anomaly is within its tolerance of the root. Nothing proves that the sine is such a function, that Newton's method converges, or that algorithm.rhai computes the residual rightly; the Rhai is conformance-tested against bisection with the host's sine, and every MCP answer is certified by |E − e·sin E − M| ≤ tol.
 
 ## Teaching notes
 
 Ask learners to sketch f(E) for e = 0.5 before they run: it is increasing, so there is exactly one
 root. The broken exercise drops the derivative from the update, turning Newton's method into the
 fixed-point iteration E = M + e·sin E: the answer still satisfies Kepler's equation, so only the
-replay of every step as a Newton step exposes it. Say aloud that there is no Lean proof here; the
+replay of every step as a Newton step exposes it. Say aloud that the Lean
+file proves the root unique and a small residual near it, not that Newton's method gets there; the
 sine and cosine are computed from their series so that every machine gets the same bits.
 
 ## Accessibility
@@ -146,8 +147,9 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:dd8b34b1743f220c9751d5a2cbe1145248c1a76602c436e4ab3d635eb947eeec` |
+| Contract | version 2, `sha256:457dacc872ae7a999b9de1d85a317973e759ec1674fa26a3972e0211e664282e` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
+| Lean model | `algorithms/kepler-orbits/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |

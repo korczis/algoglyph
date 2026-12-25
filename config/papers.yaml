@@ -4,12 +4,6 @@
 missing:
   circle-sort:
     - theorems
-  dynamic-time-warping:
-    - theorems
-    - limitations
-  kepler-orbits:
-    - theorems
-    - limitations
   one-euro-filter:
     - theorems
   poisson-grid:

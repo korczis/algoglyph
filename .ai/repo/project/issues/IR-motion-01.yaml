@@ -6,7 +6,7 @@ title: "Human motion: Rhai and Lean, batch 1"
 slug: human-motion-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: forward-kinematics-of-a-limb, joint-angle, landmark-filters, rep-counting, kinetic-chain, punch-impulse, dynamic-time-warping, reaction-time."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: forward-kinematics-of-a-limb, joint-angle, landmark-filters, rep-counting, kinetic-chain, punch-impulse, reaction-time."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/forward-kinematics-of-a-limb
@@ -21,8 +21,6 @@ scope:
   - algorithms/kinetic-chain/README.md
   - algorithms/punch-impulse
   - algorithms/punch-impulse/README.md
-  - algorithms/dynamic-time-warping
-  - algorithms/dynamic-time-warping/README.md
   - algorithms/reaction-time
   - algorithms/reaction-time/README.md
 depends_on: []

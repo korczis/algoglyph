@@ -143,7 +143,7 @@ claims:
     setup:
       params: { band: 3 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -159,8 +159,16 @@ contract:
     path: path
     adapter: warping-path
   formal:
-    relation_to_rhai: none
-    scope: There is no Lean file for dynamic-time-warping (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a row-major dynamic programme written apart from it, and every MCP answer is certified by a lower bound from LP duality on the band's grid.
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: >-
+      Lean proves, for its own model over exact rationals, that every entry of the table is the least cost of a warping path to its pair inside the band, or says rightly that there is none, and that each reference distance is that least cost. Nothing proves that algorithm.rhai computes that model or bounds its rounding, nor that its traceback is optimal; the Rhai is conformance-tested against a row-major dynamic programme written apart from it, and every MCP answer is certified by a lower bound from LP duality.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.DynamicTimeWarping
+      title: Dynamic time warping, the reference cases stated to Lean
+      statement: 'Answers {a} {b} {band} {distance} {cells}'
+      proof: 'answers_of_table (by decide +kernel)'
   cases: cases.json
   walk:
     edit: { find: 'let c = (a[i] - b[j]).abs();', replace: 'let c = a[i] - b[j];' }

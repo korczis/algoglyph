@@ -1,5 +1,8 @@
 // The papers and the blog (ADR 0041, rule project.pages-are-papers): the model read out of the real
 // packages, a theorem's statement read out of Lean, the baseline that only shrinks, and the pages.
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../src/core/catalogue';
 // @ts-expect-error -- plain ESM shared with the node tooling
@@ -12,7 +15,8 @@ import { blogIndex, markdown, paperPage, papersIndex, postPage, references } fro
 const root = process.cwd();
 const css = 'assets/index-x.css';
 const heap = paper(root, 'heapsort', CATALOGUE);
-const bare = paper(root, 'kepler-orbits', CATALOGUE);
+// a package before its Lean file: made here, so the test holds when none is left
+const bare = { ...paper(root, 'kepler-orbits', CATALOGUE), proofs: null };
 
 describe('a paper', () => {
   it('is whole for a package with proofs, and names each gap of one without', () => {
@@ -66,7 +70,11 @@ describe('the baseline', () => {
     expect(findings([bare], { 'kepler-orbits': ['theorems', 'limitations'] })).toEqual([]);
     expect(findings([heap], { heapsort: ['theorems'], ghost: ['theorems'] })).toHaveLength(2);
     expect(shrink([heap, bare], { heapsort: ['theorems'], 'kepler-orbits': ['theorems'] })).toEqual({ 'kepler-orbits': ['theorems'] });
-    expect(Object.keys(readBaseline(root)).length).toBeGreaterThan(0);
+    const dir = mkdtempSync(join(tmpdir(), 'papers-'));
+    mkdirSync(join(dir, 'config'));
+    writeFileSync(join(dir, 'config/papers.yaml'), 'missing:\n  ghost:\n    - theorems\n');
+    expect(readBaseline(dir)).toEqual({ ghost: ['theorems'] });
+    rmSync(dir, { recursive: true });
     expect(readBaseline('/nowhere')).toEqual({});
   });
 });
