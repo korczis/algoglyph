@@ -103,9 +103,9 @@ proti dolní mezi tři, a zeptej se, zda jsou tři vůbec možné.
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Pro bin-packing neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není formálně dokázáno. Rhai je ověřováno shodou s metodou první vhodný sestupně znovu spuštěnou se stabilním řazením hostitele a každá odpověď MCP je certifikována znovu sečtenými zatíženími, vlastností libovolného vhodného a objemovou mezí.
+Lean dokazuje pro svůj vlastní seznamový model metody první vhodný sestupně, že žádný koš nepřekročí kapacitu, že součet zatížení je součtem položek, že každé dva koše dohromady přesáhnou jednu kapacitu, že každé zabalení potřebuje aspoň tolik košů, kolik říká objemová mez, a že metoda otevře nejvýš jeden koš, nebo méně než dvojnásobek košů kteréhokoli zabalení. Nic nedokazuje, že algorithm.rhai počítá tento model, ani ostřejší záruku 11/9; Rhai je ověřováno shodou s metodou první vhodný sestupně znovu spuštěnou se stabilním řazením hostitele.
 
 ## Poznámky pro výuku
 
@@ -113,7 +113,8 @@ Nech žáky zabalit předměty ručně, než požadavek spustí, a pak porovnej.
 vejití přijmout o jednotku víc: každý předmět má stále právě jeden koš, takže ho odhalí až nezávislé
 znovusečtení zatížení proti kapacitě. Ukaž vlastnost libovolného vhodného, kterou certifikát
 kontroluje: žádné dva koše zabalení prvním vhodným by se nevešly dohromady, a proto nikdy nepoužije
-víc než dvojnásobek optima. Řekni nahlas, že pro tento balíček není důkaz v Leanu.
+víc než dvojnásobek optima. Řekni nahlas, že soubor v Leanu obojí dokazuje
+pro svůj vlastní model metody první vhodný a že nic nedokazuje, že skript je tímto modelem.
 
 ## Přístupnost
 
@@ -141,8 +142,9 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:56ae727b0f3cdaf47eec530752f7e9ce31be3507626df566e23fb8b8128963fe` |
+| Kontrakt | verze 2, `sha256:b568daa416e27a48ed30f0a5bc198ae51f70a4fac01e0618fbc1ba8814e8eba9` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/bin-packing/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |

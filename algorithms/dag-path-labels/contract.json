@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "dag-path-labels",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,7 +31,14 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean maturity: compiled property proofs for a model of a graph as a list of labelled edges, repeated edges apart: a path's labels are the union of its edges' labels, so a flag once passed stays in every extension; the paths of each length are enumerated explicitly, and the enumeration is proved to hold exactly the paths from the source; a path of positive length to v is a path to the tail of an edge into v extended by it; and counting the walks of length k + 1 by labels equals summing, over the edges into v, the walks of length k to their tails whose labels joined with the edge's give the same union, which is the step the package carries along each edge. Not proved: that the package's depth-first order is topological, that no path on an acyclic graph is as long as its number of vertices, or anything about algorithm.rhai, the JavaScript oracle or the Rust kernel; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+        "scope": "Lean maturity: compiled property proofs for a model of a graph as a list of labelled edges, repeated edges apart: a path's labels are the union of its edges' labels, so a flag once passed stays in every extension; the paths of each length are enumerated explicitly, and the enumeration is proved to hold exactly the paths from the source; a path of positive length to v is a path to the tail of an edge into v extended by it; and counting the walks of length k + 1 by labels equals summing, over the edges into v, the walks of length k to their tails whose labels joined with the edge's give the same union, which is the step the package carries along each edge. Not proved: that the package's depth-first order is topological, that no path on an acyclic graph is as long as its number of vertices, or anything about algorithm.rhai, the JavaScript oracle or the Rust kernel; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DagPathLabels",
+          "title": "Path labels, the reference cases stated to Lean",
+          "statement": "States 9007199254740991 (edges {edges}) {source} {vertices} {acyclic} {paths}",
+          "proof": "accepts_sound (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -854,13 +861,13 @@
     },
     "complexity": "O(n + m · 2^b), b ≤ 8 label bits"
   },
-  "declarations_digest": "sha256:f4ad2bd64759950be21a161352029d947a33496c8f86f638359cd8c851591c3f",
+  "declarations_digest": "sha256:d62574bdb8ad6d23b58ad5dc8b8a3656df8d9af03e5dcc1de0a5c6780d36e595",
   "sources": {
-    "entry": "sha256:74db58af0d0c8d1b95673ae7eb287921751da7351f38feca42160bf2414adc76",
+    "entry": "sha256:f35d3a5a6d9cdfca2653bddd520bf0c3146319db2ebf463b09f9869897acb887",
     "rhai": "sha256:76e2527390cd87b0acda1eec4aa06a0f72b3d887f7fc166a38e68b2aea1b4411",
     "cases": "sha256:b736b23c092cd0e348f8b2806f233b24059e08860e8b3c7761a2dfb73c21cb71",
-    "readme": "sha256:74db58af0d0c8d1b95673ae7eb287921751da7351f38feca42160bf2414adc76",
-    "lean": "sha256:058aa32a9858c24e99b96a0aa951df41a709df0e851fcb3b9dc1b145662a76cb"
+    "readme": "sha256:f35d3a5a6d9cdfca2653bddd520bf0c3146319db2ebf463b09f9869897acb887",
+    "lean": "sha256:dcbe90e4d498f7aaebe7bad3fade0cd6f92e425d450beafd69f946fdfa3b4bb9"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -890,7 +897,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/dag-path-labels/algorithm.lean",
-      "digest": "sha256:058aa32a9858c24e99b96a0aa951df41a709df0e851fcb3b9dc1b145662a76cb",
+      "digest": "sha256:dcbe90e4d498f7aaebe7bad3fade0cd6f92e425d450beafd69f946fdfa3b4bb9",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -903,8 +910,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -914,7 +922,11 @@
     {
       "version": 1,
       "digest": "sha256:f4ad2bd64759950be21a161352029d947a33496c8f86f638359cd8c851591c3f"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:d62574bdb8ad6d23b58ad5dc8b8a3656df8d9af03e5dcc1de0a5c6780d36e595"
     }
   ],
-  "digest": "sha256:add7b03f6dc4dd0507889f21bb8c549d4c04b2c8dd197d636f6c84c74568dadc"
+  "digest": "sha256:cc9c55ae7f9d25fbaf512751c5b8018eb835ddc7c86da4cf1efeef11a07a9851"
 }

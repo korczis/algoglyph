@@ -508,14 +508,31 @@ export function walkPlan(root, id) {
 
 export const LEAN_LEVELS = ['none', 'definition', 'compiled-properties', 'output-correspondence', 'implementation-correspondence'];
 const leanName = (id) => id.replace(/-/g, '_');
-/** A case value as a Lean term: an array is a list literal, item by item; a scalar its own text. */
-export const leanTerm = (v) => (Array.isArray(v) ? `[${v.map(leanTerm).join(', ')}]` : String(v));
-/** A template filled from a case; a field the case does not state is refused, never written as text. */
-export const fill = (tpl, c) => tpl.replace(/\{([\w.]+)\}/g, (_, path) => {
+/** A case value as a Lean term: an array is a list literal, item by item; a string is quoted; a number or boolean is its own text. */
+export const leanTerm = (v) => {
+  if (Array.isArray(v)) return `[${v.map(leanTerm).join(', ')}]`;
+  if (typeof v === 'string') return JSON.stringify(v);
+  if (v === null || typeof v === 'object') throw new Error(`no Lean term for ${JSON.stringify(v)}: name the record's fields, as in {edges[from,to]}`);
+  return String(v);
+};
+/**
+ * A template filled from a case: `{a.b}` a value, `{edges[from,to]}` a list of records as tuples of
+ * the named fields, `{cost?}` a value the case may leave out, as `some` or `none`. Any other field a
+ * case does not state is refused, never written as text. A text may stand in its own quotes, `"{text}"`.
+ */
+export const fill = (tpl, c) => tpl.replace(/"(\{[\w.]+\})"/g, '$1').replace(/\{([\w.]+)(?:\[([\w,]+)\])?(\?)?\}/g, (_, path, fields, optional) => {
   const at = (o) => path.split('.').reduce((v, k) => v?.[k], o);
   const v = at(c.input) ?? at(c.expect);
-  if (v === undefined || v === null) throw new Error(`case ${c.id} states no ${path}`);
-  return leanTerm(v);
+  if (v === undefined || v === null) {
+    if (optional) return 'none';
+    throw new Error(`case ${c.id} states no ${path}`);
+  }
+  const tuple = (r) => `(${fields.split(',').map((k) => {
+    if (r[k] === undefined || r[k] === null) throw new Error(`case ${c.id} states no ${path}.${k}`);
+    return leanTerm(r[k]);
+  }).join(', ')})`;
+  const term = fields ? `[${v.map(tuple).join(', ')}]` : leanTerm(v);
+  return optional ? `(some ${term})` : term;
 });
 
 /** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
@@ -541,7 +558,7 @@ export function caseTheoremsSource(id, ct, cases) {
     '',
     `namespace ${ct.namespace}`,
     '',
-    ...cases.flatMap((c, i) => [`theorem ${names[i]} : ${fill(ct.statement, c)} := ${ct.proof}`, '']),
+    ...cases.flatMap((c, i) => [`theorem ${names[i]} : ${fill(ct.statement, c)} := ${fill(ct.proof, c)}`, '']),
     `end ${ct.namespace}`,
     '',
   ].join('\n');

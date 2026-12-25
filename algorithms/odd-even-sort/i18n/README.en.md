@@ -114,9 +114,9 @@ the eighth, as Habermann's bound allows.
 
 ## Formal verification
 
-No formal model.
+Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (OddEvenSort.oddEvenSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only.
+Lean proves that its own list model of odd-even transposition sort, n pairs of rounds, returns an ascending permutation of any input with the same count of every key; nothing proves that algorithm.rhai computes that model, that its earlier stop is sound, nor its round, comparison, exchange and write counts.
 
 ## Teaching notes
 
@@ -125,8 +125,8 @@ that the brackets of one round never share a key, which is what makes a round on
 Then compare the Rounds readout with the comparisons: few rounds, quadratic work. The broken
 exercise that starts each pair of rounds with the even pairs still sorts the list; the independent
 oracle refuses its trace because the rounds no longer alternate as declared. Say aloud that the
-Lean file proves only that a round rearranges the keys: that the rounds sort them is an open goal,
-so this contract cites no Lean proof.
+Lean file proves that n pairs of rounds sort any keys, for its own model: that the script may stop
+earlier is held by the oracle and the tests, not by a proof.
 
 ## Accessibility
 
@@ -156,8 +156,9 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:5b48b921577a7bcb3789951bb93daa97c4bc4a93165bc4943621c1dda26e9423` |
+| Contract | version 2, `sha256:431708eb96adec1a62f16183b7a9ddd94dc536f646d97a812851cb800695a91c` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
+| Lean model | `algorithms/odd-even-sort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |

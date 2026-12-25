@@ -6,13 +6,11 @@ title: "Physics: Rhai and Lean, batch 3"
 slug: physics-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: charges-and-field-lines, poisson-grid, self-energy, semiconductors, vector-calculus, lcr-network, amplitude-arrows, angular-momentum-coupling, bound-states, spin-precession, stern-gerlach-analyzers, tight-binding-chain, two-slit-amplitudes, two-slit-classical, curved-spacetime, four-vectors."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: charges-and-field-lines, self-energy, semiconductors, vector-calculus, lcr-network, amplitude-arrows, angular-momentum-coupling, bound-states, spin-precession, stern-gerlach-analyzers, tight-binding-chain, two-slit-amplitudes, two-slit-classical, curved-spacetime, four-vectors."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/charges-and-field-lines
   - catalogue/entries/charges-and-field-lines.md
-  - algorithms/poisson-grid
-  - algorithms/poisson-grid/README.md
   - algorithms/self-energy
   - algorithms/self-energy/README.md
   - algorithms/semiconductors

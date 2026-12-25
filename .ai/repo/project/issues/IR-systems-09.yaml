@@ -6,13 +6,11 @@ title: "Distributed systems: Rhai and Lean, batch 9"
 slug: distributed-systems-rhai-packages-batch-9
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: action-plan, bin-packing, hash-avalanche, critical-path."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: action-plan, hash-avalanche, critical-path."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/action-plan
   - algorithms/action-plan/README.md
-  - algorithms/bin-packing
-  - algorithms/bin-packing/README.md
   - algorithms/hash-avalanche
   - algorithms/hash-avalanche/README.md
   - algorithms/critical-path

@@ -28,6 +28,24 @@ describe('case theorem statements', () => {
       .toThrow('case any-duplicate states no index');
   });
 
+  it('quotes a text once, whether or not the template quotes it', () => {
+    const c = { id: 'a', input: { text: 'uzel-č', names: ['A', 'B'] }, expect: {} };
+    expect(fill('f "{text}" = {names}', c)).toBe('f "uzel-č" = ["A", "B"]');
+    expect(fill('f {text}', c)).toBe('f "uzel-č"');
+  });
+
+  it('writes records as tuples of the named fields, and refuses a record without one', () => {
+    const c = { id: 'a', input: { edges: [{ from: 'S', to: 'B', cost: 0.25 }] }, expect: {} };
+    expect(fill('g {edges[from,to,cost]}', c)).toBe('g [("S", "B", 0.25)]');
+    expect(() => fill('g {edges[from,weight]}', c)).toThrow('case a states no edges.weight');
+    expect(() => fill('g {edges}', c)).toThrow('no Lean term for');
+  });
+
+  it('writes a value a case may leave out as some or none', () => {
+    expect(fill('r {cost?}', { id: 'a', input: {}, expect: { cost: 12 } })).toBe('r (some 12)');
+    expect(fill('r {cost?}', { id: 'a', input: {}, expect: {} })).toBe('r none');
+  });
+
   it('writes one theorem per case into the derived file', () => {
     const ct = { namespace: 'Algoglyph.IntervalCover', title: 'T', statement: 'answers ({lo}) ({hi}) (pairs {intervals}) = {answers}', proof: 'by decide' };
     const text = caseTheoremsSource('interval-cover', ct, [

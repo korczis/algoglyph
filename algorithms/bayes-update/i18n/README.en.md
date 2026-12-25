@@ -106,17 +106,18 @@ observations and see every prior end near the same curve.
 
 ## Formal verification
 
-No formal model.
+Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-There is no Lean file for bayes-update; nothing here is formally proved. The Rhai is conformance-tested against the conjugate closed form with a declared tolerance of two grid cells.
+Lean proves, for its own model over exact rationals, that updating one observation at a time equals weighting by all of them at once, that their order does not change the posterior mean, that the weights add up to 1, and that the grid mean of each reference case is within the stated tolerance. Nothing proves that algorithm.rhai computes that model or bounds its rounding, nor that the grid comes near the closed form for every input; the Rhai is conformance-tested against the closed form with a tolerance of two grid cells.
 
 ## Teaching notes
 
 Ask learners to predict whether the mean rises or falls with each observation before they step.
 The first broken exercise gives a miss the likelihood of a hit: the posterior is still a proper
 distribution, so only the independent comparison with the conjugate closed form exposes it. Say aloud
-that there is no Lean proof for this package: it is conformance-tested against the closed form with
-a declared tolerance, which is a weaker claim than a proof.
+that the Lean file proves, for its own exact model, that the order of the observations does not
+matter, while the script is only conformance-tested against the closed form with a declared
+tolerance, which is a weaker claim than a proof.
 
 ## Accessibility
 
@@ -144,8 +145,9 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:64044e3516567767f71139c348804028244a33be069df1117a0ef3e6b960f5d3` |
+| Contract | version 2, `sha256:c09bacae9be584c84bdb35e7844f35d41e1b0895b64a8e980b6a9210a1446cf9` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
+| Lean model | `algorithms/bayes-update/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |

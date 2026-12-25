@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "selection-sort",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,7 +31,14 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves that its own list model of selection sort returns an ascending permutation of its input with the same count of every key; nothing proves that algorithm.rhai computes that model, nor its comparison, exchange and write counts."
+        "scope": "Lean proves that its own list model of selection sort returns an ascending permutation of its input with the same count of every key; nothing proves that algorithm.rhai computes that model, nor its comparison, exchange and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "SelectionSort",
+          "title": "Selection sort, the reference cases stated to Lean",
+          "statement": "selectionSort {keys} = {sorted}",
+          "proof": "selectionSort_of_merged (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -162,13 +169,13 @@
     },
     "complexity": "n²/2 compares, n − 1 exchanges"
   },
-  "declarations_digest": "sha256:2b93ae7aead259d4bf7c122fbdb904ea9dafe7bc9c35c395d6ed8d6306c4f1f5",
+  "declarations_digest": "sha256:b3cd3691bdad7947d8e35b97108e67ddcc22eef4a28cbce3ce1329bae93bffc0",
   "sources": {
-    "entry": "sha256:f5a54ee4fd411b2bcd44c63edb7c9a60787f3119594ead51c58cda7f492ab1d9",
+    "entry": "sha256:8e0034ef7c2d1e72ea10ba8c2b21eb222c690c55db6fc8e530e523678aa427bb",
     "rhai": "sha256:74c3cc7d3647386bf6321db984a55a7f6c3e4bb39269327b68dd2102f6728e46",
     "cases": "sha256:d4bf9c93df3375e41cb7b058afc3c2631a589578650e1fd2818ce542b2be17a4",
-    "readme": "sha256:f5a54ee4fd411b2bcd44c63edb7c9a60787f3119594ead51c58cda7f492ab1d9",
-    "lean": "sha256:318dba757a2a147e33c35d62dcbf749f15f0079a040dee56411ca1a525a316d9"
+    "readme": "sha256:8e0034ef7c2d1e72ea10ba8c2b21eb222c690c55db6fc8e530e523678aa427bb",
+    "lean": "sha256:522cf5d47131811daafc9a66e783e997799f0f99dc2248fad1b7ff29e1ad3a59"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -198,7 +205,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/selection-sort/algorithm.lean",
-      "digest": "sha256:318dba757a2a147e33c35d62dcbf749f15f0079a040dee56411ca1a525a316d9",
+      "digest": "sha256:522cf5d47131811daafc9a66e783e997799f0f99dc2248fad1b7ff29e1ad3a59",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -211,8 +218,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -222,7 +230,11 @@
     {
       "version": 1,
       "digest": "sha256:2b93ae7aead259d4bf7c122fbdb904ea9dafe7bc9c35c395d6ed8d6306c4f1f5"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:b3cd3691bdad7947d8e35b97108e67ddcc22eef4a28cbce3ce1329bae93bffc0"
     }
   ],
-  "digest": "sha256:9d77fc2d18835946c8ba04e79bcdaeb573cf224bcc5aa9e851bdea940c7e2b51"
+  "digest": "sha256:120b15ee2cdb0fbad899e1efda634f2be8f3006b3f2f5d624d03020be59cd921"
 }

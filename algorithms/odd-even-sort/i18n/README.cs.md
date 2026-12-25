@@ -101,13 +101,13 @@ Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/odd-even-sort), z
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-algorithm.lean modeluje řazení v Leanu a dokazuje, že jen přeskupuje klíče, ale jeho vzestupná polovina (OddEvenSort.oddEvenSort_sorted) je otevřený cíl uvedený v config/lean-open-goals.yaml a otevřený cíl není opora: tato smlouva necituje žádný důkaz v Leanu. Rhai je ověřeno jen shodou s nezávislým orákulem a referenčními případy.
+Lean dokazuje, že jeho vlastní seznamový model lichého a sudého transpozičního řazení, n dvojic kol, vrátí pro každý vstup vzestupnou permutaci se stejným počtem každého klíče; nic nedokazuje, že algorithm.rhai počítá tento model, že je jeho dřívější zastavení správné, ani jeho počty kol, srovnání, výměn a zápisů.
 
 ## Poznámky pro výuku
 
-Nech žáky nakreslit dvojice lichého a sudého kola jako závorky pod seznamem a všimnout si, že závorky jednoho kola nikdy nesdílejí klíč, a právě proto je kolo jeden paralelní krok. Pak porovnej údaj Rounds se srovnáními: málo kol, kvadratická práce. Pokažené cvičení, které začíná každou dvojici kol sudými dvojicemi, seznam stále seřadí; nezávislé orákulum odmítne jeho stopu, protože kola se už nestřídají tak, jak je deklarováno. Řekni nahlas, že soubor v Leanu dokazuje jen to, že kolo přeskupí klíče: že je kola seřadí, je otevřený cíl, a proto tato smlouva necituje žádný důkaz v Leanu.
+Nech žáky nakreslit dvojice lichého a sudého kola jako závorky pod seznamem a všimnout si, že závorky jednoho kola nikdy nesdílejí klíč, a právě proto je kolo jeden paralelní krok. Pak porovnej údaj Rounds se srovnáními: málo kol, kvadratická práce. Pokažené cvičení, které začíná každou dvojici kol sudými dvojicemi, seznam stále seřadí; nezávislé orákulum odmítne jeho stopu, protože kola se už nestřídají tak, jak je deklarováno. Řekni nahlas, že soubor v Leanu dokazuje pro svůj vlastní model, že n dvojic kol seřadí jakékoli klíče: že skript smí skončit dřív, drží orákulum a testy, ne důkaz.
 
 ## Přístupnost
 
@@ -132,8 +132,9 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:5b48b921577a7bcb3789951bb93daa97c4bc4a93165bc4943621c1dda26e9423` |
+| Kontrakt | verze 2, `sha256:431708eb96adec1a62f16183b7a9ddd94dc536f646d97a812851cb800695a91c` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/odd-even-sort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |

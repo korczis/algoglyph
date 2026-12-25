@@ -105,17 +105,17 @@ prodluž a uvidíš, že každé apriorní skončí poblíž téže křivky.
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Pro bayes-update neexistuje soubor v Leanu; nic zde není formálně dokázáno. Rhai je ověřováno shodou s uzavřeným tvarem sdruženého rozdělení s deklarovanou tolerancí dvou buněk mřížky.
+Lean dokazuje pro svůj vlastní model v přesných zlomcích, že aktualizace po jednom pozorování se rovná zvážení všemi najednou, že pořadí pozorování nemění aposteriorní průměr, že váhy dávají v součtu 1 a že průměr na mřížce je v každém referenčním případu v uvedené toleranci. Nic nedokazuje, že algorithm.rhai počítá tento model, ani neomezuje jeho zaokrouhlení, ani že se mřížka blíží uzavřenému tvaru pro každý vstup; Rhai je ověřováno shodou s uzavřeným tvarem s tolerancí dvou buněk mřížky.
 
 ## Poznámky pro výuku
 
 Nech žáky odhadnout, zda střední hodnota s každým pozorováním stoupne, nebo klesne, než krokují.
 První pokažené cvičení dává minutí věrohodnost zásahu: aposteriorní rozdělení je stále řádné
-rozdělení, takže ho odhalí až nezávislé porovnání s uzavřeným tvarem. Řekni nahlas, že pro tento
-balíček není důkaz v Leanu: je ověřen shodou s uzavřeným tvarem s deklarovanou tolerancí, a to je
-slabší tvrzení než důkaz.
+rozdělení, takže ho odhalí až nezávislé porovnání s uzavřeným tvarem. Řekni nahlas, že soubor
+v Leanu dokazuje pro svůj vlastní přesný model, že na pořadí pozorování nezáleží, kdežto skript je
+ověřen jen shodou s uzavřeným tvarem s deklarovanou tolerancí, a to je slabší tvrzení než důkaz.
 
 ## Přístupnost
 
@@ -143,8 +143,9 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:64044e3516567767f71139c348804028244a33be069df1117a0ef3e6b960f5d3` |
+| Kontrakt | verze 2, `sha256:c09bacae9be584c84bdb35e7844f35d41e1b0895b64a8e980b6a9210a1446cf9` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/bayes-update/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |

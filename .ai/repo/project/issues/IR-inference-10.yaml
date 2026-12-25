@@ -6,11 +6,9 @@ title: "Evidence and decisions: Rhai and Lean, batch 10"
 slug: evidence-and-decisions-rhai-packages-batch-10
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: bayes-update, dempster-shafer, noisy-or, isotonic-calibration, shapley-values, sobol-indices, tornado-sensitivity, base-rate-roc, bootstrap-ci, conformal-intervals."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: dempster-shafer, noisy-or, isotonic-calibration, shapley-values, sobol-indices, tornado-sensitivity, base-rate-roc, bootstrap-ci, conformal-intervals."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/bayes-update
-  - algorithms/bayes-update/README.md
   - algorithms/dempster-shafer
   - catalogue/entries/dempster-shafer.md
   - algorithms/noisy-or
