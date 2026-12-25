@@ -136,7 +136,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:71daa815b70714ebdbd350d9566be0827def37d90ab0e0d3efb6c8412c63b5ec` |
+| Kontrakt | verze 3, `sha256:1626ccc5f558e7efb599077c135756eb4cd950a77421774c448ef8c1603705e9` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/dijkstra/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

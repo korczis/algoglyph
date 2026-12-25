@@ -12,8 +12,6 @@ missing:
     - theorems
   dag-path-labels:
     - theorems
-  dijkstra:
-    - theorems
   dynamic-time-warping:
     - theorems
     - limitations
@@ -29,5 +27,3 @@ missing:
   poisson-grid:
     - theorems
     - limitations
-  selection-sort:
-    - theorems

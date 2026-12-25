@@ -224,7 +224,7 @@ and `just algo sync` writes the derived manifest.
 | `contract.formal.lean` | string |  | The Lean 4 file of the package |
 | `contract.formal.relation_to_rhai` | enum | yes | model-only: Lean proves a model, not the Rhai; bridged needs a separate proof of the bridge. |
 | `contract.formal.scope` | string |  | What the proof covers and does not. |
-| `contract.formal.case_theorems` | map |  | Output correspondence on a stated domain (Lean maturity level 4, ADR 0032): the reference cases, stated to Lean as one theorem each in a derived file the Lean gate builds. `{name}` substitutes `input.<name>` and `expect.<name>`. |
+| `contract.formal.case_theorems` | map |  | Output correspondence on a stated domain (Lean maturity level 4, ADR 0032): the reference cases, stated to Lean as one theorem each in a derived file the Lean gate builds. In the statement and the proof, `{name}` or `{a.b}` substitutes a value of the case's input or expectation, `{edges[from,to]}` a list of records as tuples of the named fields, and `{cost?}` a value the case may leave out, as `some` or `none`. Any other field a case does not state is refused. |
 | `contract.formal.case_theorems.file` | string | yes | The derived Lean file in the package folder (cases.lean). |
 | `contract.formal.case_theorems.statement` | string | yes | The theorem body, e.g. `euclid {a} {b} = {gcd}`. |
 | `contract.formal.case_theorems.proof` | string | yes | The tactic block, e.g. `by rw [euclid_eq_gcd]; decide`. |
