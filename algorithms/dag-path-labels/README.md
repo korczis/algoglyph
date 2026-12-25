@@ -63,7 +63,7 @@ pedagogy:
 algorithm:
   paradigm: dynamic-programming
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -84,6 +84,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: "Lean maturity: compiled property proofs for a model of a graph as a list of labelled edges, repeated edges apart: a path's labels are the union of its edges' labels, so a flag once passed stays in every extension; the paths of each length are enumerated explicitly, and the enumeration is proved to hold exactly the paths from the source; a path of positive length to v is a path to the tail of an edge into v extended by it; and counting the walks of length k + 1 by labels equals summing, over the edges into v, the walks of length k to their tails whose labels joined with the edge's give the same union, which is the step the package carries along each edge. Not proved: that the package's depth-first order is topological, that no path on an acyclic graph is as long as its number of vertices, or anything about algorithm.rhai, the JavaScript oracle or the Rust kernel; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.DagPathLabels
+      title: Path labels, the reference cases stated to Lean
+      statement: 'States 9007199254740991 (edges {edges}) {source} {vertices} {acyclic} {paths}'
+      proof: 'accepts_sound (by decide +kernel)'
   cases: cases.json
   walk:
     edit: { find: 'let g = f | e[2];', replace: 'let g = e[2];' }

@@ -10,8 +10,6 @@ missing:
     - limitations
   circle-sort:
     - theorems
-  dag-path-labels:
-    - theorems
   dynamic-time-warping:
     - theorems
     - limitations
