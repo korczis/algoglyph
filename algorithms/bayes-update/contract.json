@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "bayes-update",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,8 +31,16 @@
         "adapter": "posterior-mean-steps"
       },
       "formal": {
-        "relation_to_rhai": "none",
-        "scope": "There is no Lean file for bayes-update; nothing here is formally proved. The Rhai is conformance-tested against the conjugate closed form with a declared tolerance of two grid cells."
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over exact rationals, that updating one observation at a time equals weighting by all of them at once, that their order does not change the posterior mean, that the weights add up to 1, and that the grid mean of each reference case is within the stated tolerance. Nothing proves that algorithm.rhai computes that model or bounds its rounding, nor that the grid comes near the closed form for every input; the Rhai is conformance-tested against the closed form with a tolerance of two grid cells.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.BayesUpdate",
+          "title": "Bayesian updating on a grid, the reference cases stated to Lean",
+          "statement": "Answers {a} {b} {cells} {observations} {events} {mean} {tolerance}",
+          "proof": "accepts_sound (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -148,13 +156,13 @@
     },
     "complexity": "one pass over the grid per observation"
   },
-  "declarations_digest": "sha256:3a3c8e4fed23b0594dabdf9a84e6ac9ecc37ce84f4732c39305ab607b2a34a0e",
+  "declarations_digest": "sha256:b8d83ae8720552ecd44a8e47e0c26fc2348963c659576392a683f0cdde3eb938",
   "sources": {
-    "entry": "sha256:3e3b8c0eb0c7c94ec9ae3d3e324e509a171da8eebfd016d6cf9bb07ff82ff479",
+    "entry": "sha256:d26de3195fa6985a6e9504b12a683dc07264e6a6b636058d84ba0956d9817d3d",
     "rhai": "sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468",
     "cases": "sha256:0158cdeb7e0bd2f50f94f663945102c89b30762d969d4a6f66af37ac531d6526",
-    "readme": "sha256:3e3b8c0eb0c7c94ec9ae3d3e324e509a171da8eebfd016d6cf9bb07ff82ff479",
-    "lean": null
+    "readme": "sha256:d26de3195fa6985a6e9504b12a683dc07264e6a6b636058d84ba0956d9817d3d",
+    "lean": "sha256:0fa0c78d1eb887270e18bcd7d01663f1c3ef85698cc96236fa8787d2e517e575"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -181,7 +189,12 @@
     "adapter": "posterior-mean-steps"
   },
   "evidence": {
-    "lean": null,
+    "lean": {
+      "file": "algorithms/bayes-update/algorithm.lean",
+      "digest": "sha256:0fa0c78d1eb887270e18bcd7d01663f1c3ef85698cc96236fa8787d2e517e575",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
     "tests": [
       "test/contract.test.ts",
       "test/contract-gate.test.ts"
@@ -191,18 +204,23 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 1,
-      "name": "none",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 6 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
-    "relation_to_rhai": "none",
+    "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
   "history": [
     {
       "version": 1,
       "digest": "sha256:3a3c8e4fed23b0594dabdf9a84e6ac9ecc37ce84f4732c39305ab607b2a34a0e"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:b8d83ae8720552ecd44a8e47e0c26fc2348963c659576392a683f0cdde3eb938"
     }
   ],
-  "digest": "sha256:64044e3516567767f71139c348804028244a33be069df1117a0ef3e6b960f5d3"
+  "digest": "sha256:c09bacae9be584c84bdb35e7844f35d41e1b0895b64a8e980b6a9210a1446cf9"
 }

@@ -156,7 +156,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:2eadd8e6c7c54078105b06f711aac0dd10869bb8adc79d845e58853a3170d12b` |
+| Kontrakt | verze 2, `sha256:c8a2a0b97631ff649eca4f20e9ae02af6ef2667dcf685d0f89f2c6bb1d0d794a` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/geofence-margin/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

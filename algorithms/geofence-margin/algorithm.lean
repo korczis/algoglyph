@@ -25,6 +25,10 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `nearest_le_every_point`, `nearest_le_ends`: the point at the clamped parameter is no farther
   than any other point of the segment, and so no farther than either end; a segment whose ends
   coincide is included.
+- `settled_of_ends`, `answersAt_sound`: the side at a stated margin holds at every margin within the
+  tolerance, decided at the two ends. The reference cases are proved by it; where the band is
+  narrower than the tolerance (the circle of no size) only the side at the stated margin is. The
+  margins are taken from `cases.json`: no theorem computes one from a shape.
 
 Not proved:
 - Anything about `algorithm.rhai` or the Rust kernel themselves: they compute in 64-bit floating
@@ -223,5 +227,65 @@ theorem nearest_le_ends (px py ax ay bx b_y : Rat) :
   · have : distSq px py ax ay bx b_y 1 = (bx - px) * (bx - px) + (b_y - py) * (b_y - py) := by
       unfold distSq; grind
     grind
+
+/-! ## An answer and its tolerance -/
+
+/-- The name cases.json gives a side; no other name is one. -/
+def named : String → Option Side
+  | "inside" => some .inside
+  | "outside" => some .outside
+  | "unknown" => some .unknown
+  | _ => none
+
+/-- The side `name` is the answer at every margin within `tolerance` of the stated one, so neither
+the rounding of the margin nor an error of that size can change it. -/
+def Settled (margin tolerance hysteresis accuracy : Rat) (name : String) : Prop :=
+  ∀ m, margin - tolerance ≤ m → m ≤ margin + tolerance →
+    some (classify m hysteresis accuracy) = named name
+
+/-- The side at a margin lies between the sides at a smaller and at a larger one. -/
+theorem classify_between {l m u h a : Rat} (hh : 0 ≤ h) (ha : 0 ≤ a) (lm : l ≤ m) (mu : m ≤ u)
+    (same : classify l h a = classify u h a) : classify m h a = classify l h a := by
+  cases hl : classify l h a with
+  | inside => rw [classify_inside_iff] at hl ⊢; grind
+  | outside =>
+    rw [hl] at same
+    rw [eq_comm, classify_outside_iff hh ha] at same
+    rw [classify_outside_iff hh ha]; grind
+  | unknown =>
+    have nl : classify u h a ≠ .inside := by rw [← same, hl]; simp
+    have nu : classify l h a ≠ .outside := by rw [hl]; simp
+    rw [Ne, classify_inside_iff] at nl
+    rw [Ne, classify_outside_iff hh ha] at nu
+    cases hm : classify m h a with
+    | unknown => rfl
+    | inside => rw [classify_inside_iff] at hm; grind
+    | outside => rw [classify_outside_iff hh ha] at hm; grind
+
+/-- Two margins decide it: the stated one less the tolerance, and plus the tolerance. -/
+theorem settled_of_ends {margin tolerance h a : Rat} {name : String}
+    (c : 0 ≤ h ∧ 0 ≤ a ∧ some (classify (margin - tolerance) h a) = named name ∧
+      some (classify (margin + tolerance) h a) = named name) :
+    Settled margin tolerance h a name := by
+  intro m lm mu
+  rw [classify_between c.1 c.2.1 lm mu (Option.some.inj (c.2.2.1.trans c.2.2.2.symm))]
+  exact c.2.2.1
+
+/-- What an answer states: its side is the side at its margin, and no error within the tolerance
+changes it, unless the band of hysteresis plus accuracy is narrower than the tolerance itself. -/
+def Answers (margin tolerance hysteresis accuracy : Rat) (name : String) : Prop :=
+  some (classify margin hysteresis accuracy) = named name ∧
+    (Settled margin tolerance hysteresis accuracy name ∨ hysteresis + accuracy < tolerance)
+
+/-- The check at three margins and the band. -/
+def answersAt (margin tolerance h a : Rat) (name : String) : Bool :=
+  decide (some (classify margin h a) = named name) &&
+    (decide (0 ≤ h ∧ 0 ≤ a ∧ some (classify (margin - tolerance) h a) = named name ∧
+      some (classify (margin + tolerance) h a) = named name) || decide (h + a < tolerance))
+
+theorem answersAt_sound {margin tolerance h a : Rat} {name : String}
+    (c : answersAt margin tolerance h a name = true) : Answers margin tolerance h a name := by
+  simp only [answersAt, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at c
+  exact ⟨c.1, c.2.imp settled_of_ends id⟩
 
 end Algoglyph.GeofenceMargin

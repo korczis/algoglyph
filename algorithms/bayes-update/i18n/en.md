@@ -46,8 +46,9 @@ observations and see every prior end near the same curve.
 Ask learners to predict whether the mean rises or falls with each observation before they step.
 The first broken exercise gives a miss the likelihood of a hit: the posterior is still a proper
 distribution, so only the independent comparison with the conjugate closed form exposes it. Say aloud
-that there is no Lean proof for this package: it is conformance-tested against the closed form with
-a declared tolerance, which is a weaker claim than a proof.
+that the Lean file proves, for its own exact model, that the order of the observations does not
+matter, while the script is only conformance-tested against the closed form with a declared
+tolerance, which is a weaker claim than a proof.
 
 ## accessibility
 

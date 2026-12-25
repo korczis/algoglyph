@@ -158,7 +158,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:2eadd8e6c7c54078105b06f711aac0dd10869bb8adc79d845e58853a3170d12b` |
+| Contract | version 2, `sha256:c8a2a0b97631ff649eca4f20e9ae02af6ef2667dcf685d0f89f2c6bb1d0d794a` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/geofence-margin/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

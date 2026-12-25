@@ -37,8 +37,8 @@ describe('a paper', () => {
   });
 
   it('labels an open goal as open', () => {
-    const p = paper(root, 'odd-even-sort', CATALOGUE);
-    expect(p.proofs.main.find((t: { open: boolean }) => t.open).name).toBe('oddEvenSort_sorted');
+    const p = paper(root, 'circle-sort', CATALOGUE);
+    expect(p.proofs.main.find((t: { open: boolean }) => t.open).name).toBe('circleSort_sorted');
     expect(paperPage(p, judge(p), css)).toContain('open goal');
   });
 

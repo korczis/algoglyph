@@ -13,12 +13,6 @@
 version: 1
 
 open:
-  - file: algorithms/odd-even-sort/algorithm.lean
-    theorem: OddEvenSort.oddEvenSort_sorted
-    reason: >-
-      Habermann's theorem (1972) that n rounds of odd-even transposition sort any n keys, usually
-      proved by the 0-1 principle; neither is formalised here. The permutation half
-      (oddEvenSort_count) is proved.
   - file: algorithms/circle-sort/algorithm.lean
     theorem: CircleSort.circleSort_sorted
     reason: >-
