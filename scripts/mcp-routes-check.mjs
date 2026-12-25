@@ -208,6 +208,7 @@ requests.push(
   ['maze reference', rpc(id++, 'tools/call', { name: 'algoglyph_maze_generate', arguments: fixture('maze/reference.json') })],
   ['fm-receive reference', rpc(id++, 'tools/call', { name: 'algoglyph_dsp_fm-receive', arguments: fixture('dsp-fm-receive/reference.json') })],
   ['fir-design reference', rpc(id++, 'tools/call', { name: 'algoglyph_dsp_fir-design', arguments: fixture('dsp-fir-design/reference.json') })],
+  ['spectrum reference', rpc(id++, 'tools/call', { name: 'algoglyph_dsp_spectrum', arguments: fixture('dsp-spectrum/reference.json') })],
   ['an invalid request', rpc(id++, 'tools/call', { name: 'algoglyph_pathfinding_compare', arguments: { grid: 'x' } })],
   ['an unknown tool', rpc(id++, 'tools/call', { name: 'algoglyph_no_such_tool', arguments: {} })],
   ['a parse error', 'not json'],

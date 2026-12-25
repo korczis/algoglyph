@@ -5,6 +5,8 @@
 //!   [`super::synth::Transmitter`], received by [`super::fm::WfmReceiver`] and measured.
 //! - [`fir_design`]: `algoglyph.dsp.fir-design`, a Kaiser-window low-pass by [`super::fir`] and
 //!   its measured response.
+//! - [`spectrum`]: `algoglyph.dsp.spectrum`, the averaged spectrum of IQ, its noise floor and its
+//!   peaks, by [`super::spectrum::SpectrumAnalyzer`].
 //!
 //! The kernels use the platform's sine, cosine, arctangent and logarithm, which may differ in
 //! the last bit between machines (and between a native build and wasm32). Every number a result
@@ -12,6 +14,7 @@
 //! so the same request reads the same on every machine; the rules of each contract name its steps.
 pub mod fir_design;
 pub mod fm_receive;
+pub mod spectrum;
 
 /// `x` to the nearest multiple of `1/per`: `round(x, 100.0)` keeps two decimals. The value is
 /// held within ±`limit` first (an infinity reads as ±`limit`, NaN as 0), so every result is a

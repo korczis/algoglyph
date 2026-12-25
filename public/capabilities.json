@@ -34241,6 +34241,611 @@
       "title": "A Kaiser-window low-pass FIR filter, designed and measured"
     },
     {
+      "catalogue": [
+        "welch-psd"
+      ],
+      "cell": {
+        "contract_digest": "sha256:7f1d91059e82c8c686994390a780243779e8ae2848b465ae4dc7afb516736557",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": 128,
+            "help": "The bins of the answer, a power of two from 16 to 4096; 256 when absent.",
+            "label": "Bins",
+            "min": 0,
+            "path": "bins",
+            "type": "integer"
+          },
+          {
+            "default": 8,
+            "help": "The blocks of a described signal; 8 when absent. Not with `iq`, whose length says it.",
+            "label": "Blocks",
+            "min": 0,
+            "path": "blocks",
+            "type": "integer"
+          },
+          {
+            "default": 100000000,
+            "help": "The frequency the radio is tuned to, the middle of the band, in Hz; 0 when absent.",
+            "label": "Center hz",
+            "path": "center_hz",
+            "type": "number"
+          },
+          {
+            "default": 4096,
+            "help": "The samples in a block, a power of two from 64 to 16384; 1024 when absent.",
+            "label": "Fft size",
+            "min": 0,
+            "path": "fft_size",
+            "type": "integer"
+          },
+          {
+            "default": null,
+            "help": "The samples, I then Q of each, full scale 1: at least fft_size of them. Without it the\nsignal is described by `tones` and `noise_dbfs`.",
+            "label": "Iq",
+            "path": "iq",
+            "type": "json"
+          },
+          {
+            "default": 6.0,
+            "help": "How far above the floor a peak must stand, in dB, from 0 to 200; 6 when absent.",
+            "label": "Margin db",
+            "path": "margin_db",
+            "type": "number"
+          },
+          {
+            "default": 5,
+            "help": "The most peaks to name, up to 64; 5 when absent.",
+            "label": "Max peaks",
+            "min": 0,
+            "path": "max_peaks",
+            "type": "integer"
+          },
+          {
+            "default": 8,
+            "help": "How many bins apart two peaks must be, up to 4096; 8 when absent.",
+            "label": "Min separation",
+            "min": 0,
+            "path": "min_separation",
+            "type": "integer"
+          },
+          {
+            "default": -50,
+            "help": "The total power of a described signal's noise, in dBFS, from -140 to 0; none when absent.",
+            "label": "Noise dbfs",
+            "path": "noise_dbfs",
+            "type": "integer"
+          },
+          {
+            "default": 8000000,
+            "help": "The sample rate, in Hz, from 1 to 1e9.",
+            "label": "Rate hz",
+            "path": "rate_hz",
+            "type": "number"
+          },
+          {
+            "default": 7,
+            "help": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": [
+              {
+                "level_dbfs": -20,
+                "offset_hz": 1300000
+              },
+              {
+                "level_dbfs": -35,
+                "offset_hz": -2100500
+              },
+              {
+                "level_dbfs": -30,
+                "offset_hz": 0
+              }
+            ],
+            "help": "The tones of a described signal, at most 16.",
+            "label": "Tones",
+            "path": "tones",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "averages",
+              "bin_hz",
+              "capability",
+              "contract_version",
+              "fft_bin_hz",
+              "first_hz",
+              "floor_db",
+              "unused_samples"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "db",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "bin",
+              "db",
+              "hz",
+              "refined_hz"
+            ],
+            "key": "peaks",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "enum": [
+                  "too_many_tones"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_size",
+                "description": "`fft_size` or `bins` is not a power of two within its range.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_signal",
+                "description": "No signal, two signals (`iq` beside a described one), or an `iq` of an odd length.",
+                "type": "string"
+              },
+              {
+                "const": "too_few_samples",
+                "description": "`iq` holds less than one block.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_samples",
+                "description": "A described signal longer than `MAX_SAMPLES`, or of more than `MAX_TONES` tones.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_size"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_signal"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "too_few_samples"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_samples"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_tones"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "bins": 128,
+            "blocks": 8,
+            "center_hz": 100000000,
+            "contract_version": 1,
+            "fft_size": 4096,
+            "noise_dbfs": -50,
+            "rate_hz": 8000000,
+            "seed": 7,
+            "tones": [
+              {
+                "level_dbfs": -20,
+                "offset_hz": 1300000
+              },
+              {
+                "level_dbfs": -35,
+                "offset_hz": -2100500
+              },
+              {
+                "level_dbfs": -30,
+                "offset_hz": 0
+              }
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "bins": 64,
+            "fft_size": 256,
+            "rate_hz": 48000,
+            "tones": [
+              {
+                "level_dbfs": -12,
+                "offset_hz": 5000
+              }
+            ]
+          },
+          "name": "between-bins"
+        }
+      ],
+      "id": "algoglyph.dsp.spectrum",
+      "input_schema": {
+        "$defs": {
+          "Tone": {
+            "additionalProperties": false,
+            "description": "One tone of a described signal.",
+            "properties": {
+              "level_dbfs": {
+                "description": "Its level, in dBFS, from -140 to 0.",
+                "format": "double",
+                "type": "number"
+              },
+              "offset_hz": {
+                "description": "Its frequency from the centre, in Hz: at most half the sample rate either way.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "offset_hz",
+              "level_dbfs"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.spectrum`.",
+        "properties": {
+          "bins": {
+            "default": 256,
+            "description": "The bins of the answer, a power of two from 16 to 4096; 256 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "blocks": {
+            "default": null,
+            "description": "The blocks of a described signal; 8 when absent. Not with `iq`, whose length says it.",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "center_hz": {
+            "default": 0.0,
+            "description": "The frequency the radio is tuned to, the middle of the band, in Hz; 0 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fft_size": {
+            "default": 1024,
+            "description": "The samples in a block, a power of two from 64 to 16384; 1024 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "iq": {
+            "default": null,
+            "description": "The samples, I then Q of each, full scale 1: at least fft_size of them. Without it the\nsignal is described by `tones` and `noise_dbfs`.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "margin_db": {
+            "default": 6.0,
+            "description": "How far above the floor a peak must stand, in dB, from 0 to 200; 6 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "max_peaks": {
+            "default": 5,
+            "description": "The most peaks to name, up to 64; 5 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_separation": {
+            "default": 8,
+            "description": "How many bins apart two peaks must be, up to 4096; 8 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "noise_dbfs": {
+            "default": null,
+            "description": "The total power of a described signal's noise, in dBFS, from -140 to 0; none when absent.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rate_hz": {
+            "description": "The sample rate, in Hz, from 1 to 1e9.",
+            "format": "double",
+            "type": "number"
+          },
+          "seed": {
+            "default": 1,
+            "description": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tones": {
+            "default": [],
+            "description": "The tones of a described signal, at most 16.",
+            "items": {
+              "$ref": "#/$defs/Tone"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rate_hz"
+        ],
+        "title": "SpectrumRequest",
+        "type": "object"
+      },
+      "limits": {
+        "bins": [
+          16,
+          4096
+        ],
+        "center_hz": [
+          0.0,
+          1000000000000.0
+        ],
+        "fft_size": [
+          64,
+          16384
+        ],
+        "level_dbfs": [
+          -140.0,
+          0.0
+        ],
+        "margin_db": [
+          0.0,
+          200.0
+        ],
+        "max_peaks": 64,
+        "max_request_bytes": 1048576,
+        "max_samples": 262144,
+        "max_separation": 4096,
+        "max_tones": 16,
+        "rate_hz": [
+          1.0,
+          1000000000.0
+        ]
+      },
+      "output_schema": {
+        "$defs": {
+          "SpectrumPeak": {
+            "description": "A peak of the spectrum.",
+            "properties": {
+              "bin": {
+                "description": "Its bin of `db`.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "db": {
+                "description": "Its level, in dBFS.",
+                "format": "double",
+                "type": "number"
+              },
+              "hz": {
+                "description": "The middle of that bin, in Hz.",
+                "format": "double",
+                "type": "number"
+              },
+              "refined_hz": {
+                "description": "Its frequency between the transform's bins, in Hz; null at the band's edge.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "bin",
+              "hz",
+              "db",
+              "refined_hz"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.spectrum`.",
+        "properties": {
+          "averages": {
+            "description": "The blocks averaged.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "bin_hz": {
+            "description": "The distance between two bins of `db`, in Hz.",
+            "format": "double",
+            "type": "number"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "db": {
+            "description": "The level at each bin, in dBFS, lowest frequency first.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "fft_bin_hz": {
+            "description": "The distance between two bins of the transform, rate_hz / fft_size, in Hz.",
+            "format": "double",
+            "type": "number"
+          },
+          "first_hz": {
+            "description": "The middle of the first bin of `db`, in Hz.",
+            "format": "double",
+            "type": "number"
+          },
+          "floor_db": {
+            "description": "The noise floor, the median of `db`, in dBFS.",
+            "format": "double",
+            "type": "number"
+          },
+          "peaks": {
+            "description": "The peaks, strongest first.",
+            "items": {
+              "$ref": "#/$defs/SpectrumPeak"
+            },
+            "type": "array"
+          },
+          "unused_samples": {
+            "description": "The samples after the last whole block, not used.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "averages",
+          "unused_samples",
+          "fft_bin_hz",
+          "bin_hz",
+          "first_hz",
+          "floor_db",
+          "peaks",
+          "db"
+        ],
+        "title": "SpectrumResult",
+        "type": "object"
+      },
+      "rules": {
+        "average": "10 log10(P + 1e-20), P the mean over the blocks of |X|² of each bin, 0 Hz in the middle: silence reads -200 dBFS",
+        "bins": "an fft_size above bins is reduced to them by the maximum of each group; one at or below bins is given as it is, fft_size bins",
+        "blocks": "the samples are cut into blocks of fft_size that do not overlap; samples after the last whole block are not used and are counted in unused_samples",
+        "floor": "the median of the bins given",
+        "peaks": "bins no lower than their neighbours and at least margin_db above the floor, strongest first (of equal ones the lowest frequency), each at least min_separation bins from every stronger one kept; the middle bin (0 Hz) and its two neighbours are skipped",
+        "precision": "hz is the middle of the bin; refined_hz is the top of the parabola through the strongest transform bin of the group and its two neighbours in dB, to 1/1000 of fft_bin_hz, null at the band's edge; levels to 0.01 dB. The transform is 32-bit; the platform's sine and logarithm may differ in the last bit between machines, the rounded values do not",
+        "signal": "either iq, the samples themselves, or a described one: tones (level_dbfs 0 is an amplitude of 1, phase 0 at the first sample) plus, with noise_dbfs, complex Gaussian noise of that total power from the seeded xorshift generator `seed` (Box-Muller), `blocks` blocks long",
+        "window": "the symmetric 4-term Blackman-Harris window (0.35875, 0.48829, 0.14128, 0.01168) divided by its sum, so a full-scale complex tone on a bin reads 0 dBFS"
+      },
+      "summary": "Average the power spectra of complex IQ samples (given, or described as tones and noise) over blocks of up to 16384 samples under a Blackman-Harris window, and answer the level of each bin in dBFS, the median noise floor and the strongest peaks with their frequencies between bins.",
+      "title": "The averaged spectrum of a radio signal, its floor and its peaks"
+    },
+    {
       "catalogue": [],
       "cell": {
         "contract_digest": "sha256:7c8fbe577fe4cc71ec7b0cb4ea8c179c9059512b7161600c856950274ced2846",
