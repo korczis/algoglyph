@@ -5064,6 +5064,20 @@
    "chapters": []
   },
   {
+   "id": "oneill-2014-pcg",
+   "title": "PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation (Harvey Mudd College, HMC-CS-2014-0905)",
+   "author": "Melissa E. O'Neill",
+   "publisher": null,
+   "year": 2014,
+   "kind": "paper",
+   "url": "https://www.pcg-random.org/pdf/hmc-cs-2014-0905.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "sze-ng-2007",
    "title": "Physics of Semiconductor Devices (third edition)",
    "author": "S. M. Sze, Kwok K. Ng",

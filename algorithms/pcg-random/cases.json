@@ -1,0 +1,346 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "pcg-random",
+  "note": "Reference cases written apart from algorithm.rhai: each list was computed by a transcription of the reference implementation's four functions into Python integers. The first case is the output its author publishes for the demo program. The contract gate checks every case against the closed form (src/contract/pcg-random.mjs); the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "demo",
+      "why": "the first line of the reference implementation's own demo: seed 42, stream 54",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 0,
+        "bound": 0,
+        "count": 6
+      },
+      "expect": {
+        "values": [
+          2707161783,
+          2068313097,
+          3122475824,
+          2211639955,
+          3215226955,
+          3421331566
+        ]
+      }
+    },
+    {
+      "id": "demo-rolls",
+      "why": "the demo's dice, thrown after its six words and 65 coins: the faces less one",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 71,
+        "bound": 6,
+        "count": 12
+      },
+      "expect": {
+        "values": [
+          2,
+          3,
+          0,
+          0,
+          1,
+          1,
+          2,
+          1,
+          3,
+          2,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "all-zero",
+      "why": "seed and stream 0: the increment is 1, so the state moves all the same",
+      "input": {
+        "seed": 0,
+        "stream": 0,
+        "skip": 0,
+        "bound": 0,
+        "count": 4
+      },
+      "expect": {
+        "values": [
+          3837872008,
+          932996374,
+          1548399547,
+          1612522464
+        ]
+      }
+    },
+    {
+      "id": "next-stream",
+      "why": "the demo's seed on the next stream gives other words",
+      "input": {
+        "seed": 42,
+        "stream": 55,
+        "skip": 0,
+        "bound": 0,
+        "count": 4
+      },
+      "expect": {
+        "values": [
+          2916272015,
+          861791403,
+          3040754364,
+          1734582715
+        ]
+      }
+    },
+    {
+      "id": "skip-one",
+      "why": "skipping one word starts from the second",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 1,
+        "bound": 0,
+        "count": 5
+      },
+      "expect": {
+        "values": [
+          2068313097,
+          3122475824,
+          2211639955,
+          3215226955,
+          3421331566
+        ]
+      }
+    },
+    {
+      "id": "skip-a-billion",
+      "why": "a billion words jumped over",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 1000000000,
+        "bound": 0,
+        "count": 4
+      },
+      "expect": {
+        "values": [
+          805245995,
+          3770405138,
+          307756046,
+          3531386791
+        ]
+      }
+    },
+    {
+      "id": "every-top",
+      "why": "seed, stream and skip at their largest",
+      "input": {
+        "seed": 9007199254740991,
+        "stream": 9007199254740991,
+        "skip": 9007199254740991,
+        "bound": 0,
+        "count": 4
+      },
+      "expect": {
+        "values": [
+          2146459648,
+          1278443768,
+          74371477,
+          3322007682
+        ]
+      }
+    },
+    {
+      "id": "bound-one",
+      "why": "below 1 there is only 0; no word is thrown away",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 0,
+        "bound": 1,
+        "count": 3
+      },
+      "expect": {
+        "values": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "bound-two-thirds",
+      "why": "a third of the words is thrown away at this bound",
+      "input": {
+        "seed": 7,
+        "stream": 1,
+        "skip": 0,
+        "bound": 2863311531,
+        "count": 6
+      },
+      "expect": {
+        "values": [
+          2215483850,
+          1954657312,
+          1332242100,
+          1808639637,
+          1770728691,
+          1695204567
+        ]
+      }
+    },
+    {
+      "id": "largest-bound",
+      "why": "the largest bound, where only the word 0 would be thrown away",
+      "input": {
+        "seed": 3,
+        "stream": 9,
+        "skip": 0,
+        "bound": 4294967295,
+        "count": 4
+      },
+      "expect": {
+        "values": [
+          4046551126,
+          2608580995,
+          266576670,
+          1032202130
+        ]
+      }
+    },
+    {
+      "id": "coins",
+      "why": "a power of two divides the 2^32 words, so nothing is thrown away",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 6,
+        "bound": 2,
+        "count": 16
+      },
+      "expect": {
+        "values": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "word-at-the-threshold",
+      "why": "the word equals the threshold and is kept",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 1,
+        "bound": 2226654199,
+        "count": 1
+      },
+      "expect": {
+        "values": [
+          2068313097
+        ]
+      }
+    },
+    {
+      "id": "word-below-the-threshold",
+      "why": "the word is one below the threshold and is thrown away, so the next one answers",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 1,
+        "bound": 2226654198,
+        "count": 1
+      },
+      "expect": {
+        "values": [
+          895821626
+        ]
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "seed-past-exact-integers",
+      "why": "2^53 is past the integers JSON carries exactly everywhere",
+      "validator": "pcg-request-in-range",
+      "input": {
+        "seed": 9007199254740992,
+        "stream": 54,
+        "skip": 0,
+        "bound": 0,
+        "count": 6
+      }
+    },
+    {
+      "id": "negative-stream",
+      "why": "a stream has no sign",
+      "validator": "pcg-request-in-range",
+      "input": {
+        "seed": 42,
+        "stream": -1,
+        "skip": 0,
+        "bound": 0,
+        "count": 6
+      }
+    },
+    {
+      "id": "fractional-skip",
+      "why": "half a word cannot be skipped",
+      "validator": "pcg-request-in-range",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 0.5,
+        "bound": 0,
+        "count": 6
+      }
+    },
+    {
+      "id": "bound-of-the-whole-range",
+      "why": "2^32 itself does not fit a word; 0 asks for whole words",
+      "validator": "pcg-request-in-range",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 0,
+        "bound": 4294967296,
+        "count": 6
+      }
+    },
+    {
+      "id": "no-numbers",
+      "why": "at least one number is asked for",
+      "validator": "pcg-request-in-range",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 0,
+        "bound": 0,
+        "count": 0
+      }
+    },
+    {
+      "id": "too-many-numbers",
+      "why": "one more than the declared 1024",
+      "validator": "pcg-request-in-range",
+      "input": {
+        "seed": 42,
+        "stream": 54,
+        "skip": 0,
+        "bound": 0,
+        "count": 1025
+      }
+    }
+  ]
+}

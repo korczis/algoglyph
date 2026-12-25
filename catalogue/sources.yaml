@@ -2044,6 +2044,12 @@ sources:
     year: 2004
     kind: "paper"
     url: "https://www.cs.upc.edu/~conrado/research/reports/ALCOMFT-TR-03-50.pdf"
+  - id: oneill-2014-pcg
+    title: 'PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation (Harvey Mudd College, HMC-CS-2014-0905)'
+    author: Melissa E. O'Neill
+    year: 2014
+    kind: paper
+    url: https://www.pcg-random.org/pdf/hmc-cs-2014-0905.pdf
   - id: lengauer-tarjan-1979
     title: 'A Fast Algorithm for Finding Dominators in a Flowgraph (ACM Transactions on Programming Languages and Systems 1(1), 121–141)'
     author: Thomas Lengauer, Robert Endre Tarjan

@@ -44,6 +44,10 @@ path-labels = []
 # algorithms/ccw-intersection, the same four orientation tests per pair as its Rhai. No dependency
 # and no export: meant for Grand Finale, with default-features = false.
 segments = []
+# Seeded numbers (src/pcg.rs), O'Neill's PCG32 with streams, jumping ahead and unbiased bounds: the
+# kernel of algorithms/pcg-random, the same words as its Rhai. Not for secrets. No dependency and no
+# export: meant for Grand Finale, with default-features = false.
+pcg = []
 # Days from a civil date and back (src/civil/): Hinnant's days_from_civil and civil_from_days over
 # eras of 400 years, the Gregorian rule, month lengths, the ISO weekday and checked calls within
 # ±10^6 years. No dependency and no export: meant for Grand Finale, with default-features = false.

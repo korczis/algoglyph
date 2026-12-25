@@ -6,11 +6,9 @@ title: "Numbers and computation: Rhai and Lean, batch 2"
 slug: numbers-and-computation-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: gaussian-elimination, pca-svd, cubic-splines, least-squares."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: pca-svd, cubic-splines, least-squares."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/gaussian-elimination
-  - catalogue/entries/gaussian-elimination.md
   - algorithms/pca-svd
   - catalogue/entries/pca-svd.md
   - algorithms/cubic-splines

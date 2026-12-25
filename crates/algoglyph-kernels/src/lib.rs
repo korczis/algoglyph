@@ -28,6 +28,8 @@ pub mod geo;
 pub mod maze;
 #[cfg(feature = "pathfinding")]
 pub mod pathfinding;
+#[cfg(feature = "pcg")]
+pub mod pcg;
 #[cfg(feature = "segments")]
 pub mod segments;
 #[cfg(feature = "sorting")]
