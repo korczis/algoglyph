@@ -33,6 +33,10 @@ export interface PanelHost {
   setSource(text: string): void;
   lab(): LabClient;
   state: ContractState;
+  /** The exercise the page's link asks for; '' is none. */
+  exercise: string;
+  /** The reader opened an exercise: the page writes it into the URL. */
+  onExercise(id: string): void;
   /** The panel changed its state (mode, step, maximised): the page writes the URL. */
   onState(s: ContractState): void;
   /** The edited source changed: the page calls the listener the panel registered. */
@@ -42,6 +46,8 @@ export interface PanelHost {
 export interface ContractPanel {
   el: HTMLElement;
   setState(s: ContractState): void;
+  /** Set up an exercise a link names; a reader's own draft is never replaced by it. */
+  openExercise(id: string): void;
   run(): Promise<void>;
   maximised(): boolean;
   restore(): void;
@@ -99,6 +105,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   const verdict = h('div', { class: 'space-y-1 text-xs', 'data-contract-verdict': 'none', 'aria-live': 'polite' });
   const own = h('p', { class: MUTED, 'data-contract-own-check': 'none' });
   const exercises = h('div', { class: 'flex flex-wrap gap-1.5', 'data-contract-exercises': '' });
+  const task = h('p', { class: 'p-2 text-sm text-gray-900 rounded-lg bg-primary-50 dark:bg-gray-700 dark:text-white', role: 'status', 'data-contract-exercise-task': 'none', hidden: true });
   const cases$ = h('div', { class: 'space-y-0.5 text-xs', 'data-contract-cases-result': '' });
   const svgHost = h('div', { class: 'p-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
   const slider = h('input', { type: 'range', min: '0', max: '0', value: '0', class: 'w-full', 'data-contract-step': '', 'aria-label': 'Probe to show' }) as HTMLInputElement;
@@ -137,8 +144,8 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       h('h2', { class: PANEL_H.replace('px-3 py-2', 'py-0') }, `Contract v${contract.version}`),
       h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Mode' }, ...modeBtns),
       runBtn, resetBtn, maxBtn, freshBadge, epistemic),
-    controls, pre, verdict, own,
-    h('div', { class: 'space-y-1' }, h('span', { class: MUTED }, 'Broken variants to try: '), exercises),
+    task, controls, pre, verdict, own,
+    h('div', { class: 'space-y-1' }, h('span', { class: MUTED }, 'Exercises: '), exercises),
     h('div', { class: 'flex flex-wrap items-center gap-2' },
       h('button', { type: 'button', class: BTN, 'data-contract-cases': '', onclick: () => void runCases() }, 'Run reference cases'), cases$),
     h('div', { class: 'flex flex-wrap items-center gap-2' }, draftNote, discardBtn),
@@ -387,12 +394,29 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   for (const ex of decl.pedagogy.exercises) {
     exercises.append(h('button', {
       type: 'button', class: BTN, 'data-contract-exercise': ex.id, title: ex.prompt,
-      onclick: () => {
-        host.setSource(mutate(host.original(), ex.mutations ?? []));
-        if (ex.input && typeof ex.input === 'object') setInput(ex.input as Record<string, unknown>);
-        render();
-      },
+      onclick: () => { setUp(ex); host.onExercise(ex.id); },
     }, ex.id));
+  }
+  /** The exercise as its author describes it: the changed script, the input and what to do. */
+  function setUp(ex: (typeof decl.pedagogy.exercises)[number]) {
+    host.setSource(mutate(host.original(), ex.mutations ?? []));
+    if (ex.input && typeof ex.input === 'object') setInput(ex.input as Record<string, unknown>);
+    say(ex.id, `${ex.prompt}${ex.mutations?.length ? ' The script is already changed; press Run.' : ''}`);
+    render();
+  }
+  function say(state: string, text: string) {
+    task.hidden = false;
+    task.dataset.contractExerciseTask = state;
+    task.textContent = text;
+  }
+  /** The editor holds the repository's script or an exercise's, so nothing of the reader's is lost. */
+  const untouched = () => host.source() === host.original()
+    || decl.pedagogy.exercises.some((x) => mutate(host.original(), x.mutations ?? []) === host.source());
+  function openExercise(id: string) {
+    const ex = decl.pedagogy.exercises.find((x) => x.id === id);
+    if (!ex) say('unknown', `This algorithm has no exercise '${id}'. The ones it has are listed below.`);
+    else if (!untouched()) say('kept-draft', `Your own changes are open, so the exercise '${id}' was not set up over them. Press it below to replace them.`);
+    else setUp(ex);
   }
 
   // ---------- start: derive the controls, restore a draft, draw ----------
@@ -416,6 +440,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     host.onSource(afterEdit);
     el.dataset.contractReady = 'true';
     render();
+    if (host.exercise) openExercise(host.exercise);
     if (state.mode !== 'run') void run();
   }
   started = start();
@@ -428,6 +453,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       render();
       if (modeChanged && s.mode === 'live') void run();
     },
+    openExercise(id) { void started.then(() => openExercise(id)); },
     run,
     maximised: () => state.max,
     restore: () => setMax(false),

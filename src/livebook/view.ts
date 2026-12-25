@@ -15,6 +15,7 @@ import { BOOKS, book } from './books';
 import { workerClient, type LabClient, type LabState } from './client';
 import { cells, FormatError, parse, pretty, serialize, slug, type Cell, type Doc, type Section } from './format';
 import { digestText, fetchGist, gistRoute, parseGistRef } from './gist';
+import { find, lessonHref, lessons } from './lessons';
 import { buildManifest, staticManifest } from './manifest';
 import { prose } from './prose';
 import { reportMarkdown, runRunbook, type RunbookReport } from './runbook';
@@ -152,6 +153,53 @@ export const ACADEMY: { id: string; title: string; text: string; book: string; s
 // ---------------------------------------------------------------------------------------------
 // The index
 
+/** How many lessons the index shows before its reader asks for all or searches. */
+const FIRST_LESSONS = 6;
+
+/** A lesson per algorithm package, derived from its contract (lessons.ts), with a search over their texts. */
+function lessonSection(card: (kids: (Node | string | null)[], attrs?: Record<string, string>) => HTMLElement): HTMLElement[] {
+  const all = lessons();
+  const link = 'inline-block py-2.5 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400';
+  const list = h('div', { class: 'grid gap-4 mb-3 sm:grid-cols-2 xl:grid-cols-3', 'data-lessons': '' });
+  const count = h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', role: 'status', 'data-lesson-count': '' });
+  const search = h('input', { id: 'lesson-search', type: 'search', class: INPUT, placeholder: 'heap, invariant, median…', autocomplete: 'off' }) as HTMLInputElement;
+  const more = h('button', { type: 'button', class: `${BTN} mb-8`, 'data-lessons-all': '', onclick: () => { open = true; draw(); } }, `Show all ${all.length} lessons`);
+  let open = false;
+  const lessonCard = (l: (typeof all)[number]) => card([
+    h('p', { class: 'mb-1 text-xs text-gray-600 dark:text-gray-400' }, l.wing),
+    h('h3', { class: 'mb-2 font-semibold text-gray-900 dark:text-white' }, h('a', { href: lessonHref(l.id), class: 'hover:underline', 'data-lesson-link': l.id }, l.title)),
+    h('ul', { class: 'mb-3 space-y-1 text-sm list-disc ps-4 text-gray-700 dark:text-gray-300' }, ...l.objectives.map((o) => h('li', {}, o))),
+    h('details', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300', 'data-lesson-exercises': l.id },
+      h('summary', { class: 'py-1 font-medium cursor-pointer select-none' }, `Exercises (${l.exercises.length})`),
+      h('ul', { class: 'mt-2 space-y-3' }, ...l.exercises.map((x) => h('li', {},
+        h('p', {}, x.prompt),
+        h('a', { href: lessonHref(l.id, x.id), class: link, 'data-exercise-link': `${l.id}/${x.id}` }, 'Open this exercise'))))),
+    l.misconceptions.length ? h('details', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' },
+      h('summary', { class: 'py-1 font-medium cursor-pointer select-none' }, 'What often goes wrong'),
+      h('ul', { class: 'mt-2 space-y-1 list-disc ps-4' }, ...l.misconceptions.map((m) => h('li', {}, m)))) : null,
+    h('p', { class: 'flex flex-wrap gap-x-4 gap-y-1' },
+      h('a', { href: `#/p/${l.id}`, class: link }, 'Its picture'),
+      ...l.books.map((b) => h('a', { href: `#/book/${b.id}`, class: link, 'data-lesson-book': b.id }, `Used in: ${b.title}`))),
+  ], { 'data-lesson': l.id });
+  const draw = () => {
+    const found = find(all, search.value);
+    const whole = open || search.value.trim() !== '';
+    const shown = whole ? found : found.slice(0, FIRST_LESSONS);
+    list.replaceChildren(...shown.map(lessonCard));
+    count.textContent = found.length ? `${shown.length} of ${all.length} lessons` : 'No lesson says that. Try one word of it.';
+    more.hidden = whole;
+  };
+  search.addEventListener('input', draw);
+  draw();
+  return [
+    h('h2', { class: 'mb-1 text-xl font-semibold text-gray-900 dark:text-white' }, 'Learn an algorithm'),
+    h('p', { class: 'mb-3 max-w-3xl text-sm text-gray-700 dark:text-gray-300' }, 'Each lesson says what to look for and gives you something to break. An exercise opens in the editor with the change already made; run it, and a judge that never saw the script names the property that no longer holds.'),
+    h('div', { class: 'flex flex-col gap-2 mb-3 sm:flex-row sm:items-end' },
+      h('div', { class: 'w-full sm:max-w-sm' }, h('label', { for: 'lesson-search', class: LABEL }, 'Search the lessons'), search), count),
+    list, more,
+  ];
+}
+
 function mountIndex(host: HTMLElement, opts: BookOptions): BookPage {
   const { root, body } = shell([['Collection', '#/'], ['Livebooks']]);
   host.replaceChildren(root);
@@ -166,6 +214,7 @@ function mountIndex(host: HTMLElement, opts: BookOptions): BookPage {
       h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' }, x.text),
       h('a', { href: `#/book/${x.book}${x.section ? `?section=${x.section}` : ''}`, class: 'text-sm font-medium text-primary-700 hover:underline dark:text-primary-400', 'data-academy-link': x.id }, 'See it working'),
     ], { 'data-academy-topic': x.id }))));
+  body.append(...lessonSection(card));
   const docs = h('div', { class: 'grid gap-4 mb-8 md:grid-cols-2', 'data-book-list': '' }, ...BOOKS.map((b) => {
     const cs = cells(b.doc);
     const caps = [...new Set(cs.map((x) => x.cell.capability).filter(Boolean))];
