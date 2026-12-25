@@ -289,7 +289,11 @@ thumbnail asks for none.
   Finale's UTC instants; the package `algorithms/civil-days` runs the same algorithm in Rhai. So is
   the coverage of a window by intervals arriving in any order (`algoglyph_kernels::cover`, feature
   `cover`), which Grand Finale's evaluator asks of a channel's health reports; its package is
-  `algorithms/interval-cover`.
+  `algorithms/interval-cover`. The nearest of known patterns with a refusal
+  (`algoglyph_kernels::prototypes`, feature `prototypes`) and the measures of what a result is
+  worth (`algoglyph_kernels::evidence`, feature `evidence`: Wilson's interval, the
+  Benjamini-Hochberg false discovery rate, the average precision, the expected calibration error)
+  are taken the same way.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
