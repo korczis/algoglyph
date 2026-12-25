@@ -52,6 +52,10 @@ path-labels = []
 # algorithms/ccw-intersection, the same four orientation tests per pair as its Rhai. No dependency
 # and no export: meant for Grand Finale, with default-features = false.
 segments = []
+# Seeded numbers (src/pcg.rs), O'Neill's PCG32 with streams, jumping ahead and unbiased bounds: the
+# kernel of algorithms/pcg-random, the same words as its Rhai. Not for secrets. No dependency and no
+# export: meant for Grand Finale, with default-features = false.
+pcg = []
 # How many edits lead from one text to another (src/edits.rs), the Damerau-Levenshtein distance: the
 # kernel of algorithms/damerau-levenshtein, the same distance in both variants as its Rhai. No
 # dependency and no export: meant for Grand Finale, with default-features = false.

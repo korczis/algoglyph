@@ -1000,6 +1000,58 @@ function selectionTool(strategy) {
   };
 }
 
+// ---------------------------------------------------------------- seeded numbers ---------
+
+/**
+ * PCG32's word at a place, found on its own: the state there is the sum of the sequence, taken modulo
+ * 2^64 by halving the place, and never by stepping through the words before it.
+ */
+export function pcgStateAt(seed, stream, place) {
+  const M = 1n << 64n, a = 6364136223846793005n, c = 2n * BigInt(stream) + 1n;
+  // [a^n, 1 + a + ... + a^(n-1)]
+  const both = (n) => {
+    if (n === 0n) return [1n, 0n];
+    const [p, s] = both(n / 2n), twice = [(p * p) % M, (s * (p + 1n)) % M];
+    return n % 2n ? [(twice[0] * a) % M, (twice[1] * a + 1n) % M] : twice;
+  };
+  const [p, s] = both(BigInt(place) + 1n);
+  return (p * ((c + BigInt(seed)) % M) + s * c) % M;
+}
+
+/** The 32-bit word a state gives: its bits folded, then turned right by its top five. */
+export function pcgWordOf(state) {
+  const folded = (((state >> 18n) ^ state) >> 27n) % (1n << 32n), turn = state >> 59n;
+  return Number((folded >> turn) + (folded << (32n - turn)) % (1n << 32n));
+}
+
+/** The words of the request from its first place on, each found on its own, until enough are kept. */
+export function predictPcg(req) {
+  const threshold = req.bound ? 2 ** 32 % req.bound : 0, values = [];
+  let words = 0;
+  while (values.length < req.count) {
+    const w = pcgWordOf(pcgStateAt(req.seed, req.stream, BigInt(req.skip) + BigInt(words++)));
+    if (w >= threshold) values.push(req.bound ? w % req.bound : w);
+  }
+  const end = pcgStateAt(req.seed, req.stream, BigInt(req.skip) + BigInt(words));
+  return { values, words, thrown_away: words - req.count, threshold, state_high: Number(end >> 32n), state_low: Number(end % (1n << 32n)) };
+}
+
+/** Exact: every number, the words read and thrown away, the threshold and the state left behind. */
+export function certifyPcg(req, a) {
+  const want = predictPcg(req), reasons = [];
+  if (a.values?.length !== req.count) reasons.push(`values holds ${a.values?.length} numbers, ${req.count} were asked for`);
+  want.values.forEach((v, i) => { if (a.values?.[i] !== v) reasons.push(`values[${i}] is ${a.values?.[i]}, its place gives ${v}`); });
+  for (const k of ['words', 'thrown_away', 'threshold', 'state_high', 'state_low']) if (a[k] !== want[k]) reasons.push(`${k} is ${a[k]}, not ${want[k]}`);
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
+/** Seeds, streams and skips of every size; whole words, dice, powers of two and bounds that throw much away. */
+export function randomPcgRequest(seed) {
+  const r = rng(seed), size = () => Math.floor(r() * 2 ** Math.floor(1 + r() * 53));
+  const bound = [0, 6, 2 ** Math.floor(r() * 32), 2 ** 31 + 1 + Math.floor(r() * 2 ** 30), 1 + Math.floor(r() * 1000)][Math.floor(r() * 5)];
+  return { seed: size(), stream: size(), skip: size(), bound, count: 1 + Math.floor(r() * 40) };
+}
+
 /**
  * Every tool whose answers are certified: its name, a seeded generator, the certificate, the
  * exact prediction of its documented strategy, and the lies each checker must reject.
@@ -1209,6 +1261,17 @@ export const CERTIFIED = {
       'ν + 0.01': { ...a, true_anomaly: a.true_anomaly + 0.01 },
       'radius + 1e-6': { ...a, radius: a.radius + 1e-6 },
       ...(a.steps.length > 1 ? { 'skip a step': { ...a, steps: [a.steps[0], ...a.steps.slice(2)], iterations: a.iterations - 1 } } : {}),
+    }),
+  },
+  'algoglyph_pcg-random': {
+    gen: randomPcgRequest,
+    certify: certifyPcg,
+    predict: (req, a) => { const p = predictPcg(req); return p.words === a.words && p.thrown_away === a.thrown_away; },
+    mutants: (a) => ({
+      'the first number one more': { ...a, values: a.values.map((v, i) => (i ? v : v + 1)) },
+      'the last number left out': { ...a, values: a.values.slice(0, -1) },
+      'one word more read': { ...a, words: a.words + 1 },
+      'another state left behind': { ...a, state_low: a.state_low ? a.state_low - 1 : 1 },
     }),
   },
 };

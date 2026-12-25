@@ -289,9 +289,13 @@ thumbnail asks for none.
   Finale's UTC instants; the package `algorithms/civil-days` runs the same algorithm in Rhai. So is
   the coverage of a window by intervals arriving in any order (`algoglyph_kernels::cover`, feature
   `cover`), which Grand Finale's evaluator asks of a channel's health reports; its package is
-  `algorithms/interval-cover`. How far two texts lie apart (`algoglyph_kernels::edits`,
-  feature `edits`) is taken the same way and is meant for Grand Finale's site search, to suggest the
-  word a mistyped one stands for; its package is `algorithms/damerau-levenshtein`.
+  `algorithms/interval-cover`.
+  Seeded numbers (`algoglyph_kernels::pcg`, feature `pcg`: PCG32 with streams, jumping ahead and
+  unbiased bounds) are meant for the decoration of its pictures; the package is
+  `algorithms/pcg-random`, and nothing secret may come from it. How far two texts lie apart
+  (`algoglyph_kernels::edits`, feature `edits`) is taken the same way and is meant for its site
+  search, to suggest the word a mistyped one stands for; its package is
+  `algorithms/damerau-levenshtein`.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
