@@ -17,21 +17,25 @@
 // Exit 1 on any finding.
 //
 //   node scripts/mcp-proof.mjs --url http://127.0.0.1:8787/ --native target/debug/algoglyph [--out dir]
+//   node scripts/mcp-proof.mjs --dist dist --native ...    the built site, served on 127.0.0.1
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { chromium } from 'playwright-core';
+import { serveDist } from './serve-dist.mjs';
 import { LAB_CASES } from './lib/lab-oracle.mjs';
 import { CERTIFIED } from './lib/mcp-certificates.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i < 0 ? dflt : args[i + 1]; };
-const url = (opt('--url') ?? '').replace(/\/?$/, '/');
+const dist = opt('--dist');
+const hosted = dist && await serveDist(dist);
+const url = hosted ? hosted.base : (opt('--url') ?? '').replace(/\/?$/, '/');
 const bin = opt('--native') && resolve(opt('--native'));
 const out = opt('--out') && resolve(opt('--out'));
-if (!url || !bin) { console.error('mcp-proof: --url and --native are required'); process.exit(2); }
+if (url === '/' || !bin) { console.error('mcp-proof: --native and one of --url and --dist are required'); process.exit(2); }
 
 const TOOL = 'algoglyph_pathfinding_compare';
 const ref = JSON.parse(readFileSync('crates/algoglyph-kernels/fixtures/pathfinding/reference.json', 'utf8'));

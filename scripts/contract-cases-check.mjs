@@ -14,10 +14,10 @@
 //
 //   node scripts/contract-cases-check.mjs [--dist dist]    exit 0 ok, 1 a failure, 2 no build
 // AUDIT_COVERAGE=<dir> records the V8 coverage of its pages for scripts/coverage.mjs.
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join, normalize, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { serveDist } from './serve-dist.mjs';
 import { contractedIds } from './lib/contract.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 
@@ -29,17 +29,7 @@ const check = (ok, what) => { if (!ok) failures.push(what); };
 const log = (m) => console.log(`contract-cases-check: ${m}`);
 if (!existsSync(join(DIST, 'index.html'))) { console.error(`contract-cases-check: ${DIST}/index.html missing; run npx vite build`); process.exit(2); }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
-const server = createServer((req, res) => {
-  const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
-  let file = join(DIST, path);
-  if (file.startsWith(DIST) && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-  if (!file.startsWith(DIST) || !existsSync(file)) { res.writeHead(404); res.end('404'); return; }
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
+const { server, base } = await serveDist(DIST);
 const AXE = readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8');
 const ids = contractedIds(process.cwd());
 

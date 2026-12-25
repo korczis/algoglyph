@@ -6,10 +6,10 @@
 // named, and axe (WCAG 2.2 AA) finds nothing on the page.
 //
 //   node scripts/graph-route-check.mjs [--dist dist]    exit 0 ok, 1 a failure, 2 no build
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join, normalize, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { serveDist } from './serve-dist.mjs';
 import { encodeGraph, graph } from '../src/contract/_node.mjs';
 
 const args = process.argv.slice(2);
@@ -19,17 +19,7 @@ const check = (ok, what) => { if (!ok) failures.push(what); };
 const log = (m) => console.log(`graph-route-check: ${m}`);
 if (!existsSync(join(DIST, 'index.html'))) { console.error(`graph-route-check: ${DIST}/index.html missing; run npx vite build`); process.exit(2); }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
-const server = createServer((req, res) => {
-  const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
-  let file = join(DIST, path);
-  if (file.startsWith(DIST) && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-  if (!file.startsWith(DIST) || !existsSync(file)) { res.writeHead(404); res.end('404'); return; }
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
+const { server, base } = await serveDist(DIST);
 const AXE = readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8');
 
 const nodes = [{ id: 'n1', type: 'algorithm.euclid-gcd', params: { a: 1071, b: 462 } }, { id: 'n2', type: 'algorithm.euclid-gcd', params: { b: 15 } }];

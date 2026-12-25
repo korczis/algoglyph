@@ -297,9 +297,7 @@ jobs:
       # an oversized one must be refused, and a POST outside the browser must not be answered
       - name: MCP proof against an independent oracle (scripts/mcp-proof.mjs)
         run: |
-          python3 -m http.server 8790 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
-          until curl -fsS http://127.0.0.1:8790/revision.txt >/dev/null 2>&1; do sleep 0.2; done
-          AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url http://127.0.0.1:8790/ --native target/debug/algoglyph
+          AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --dist dist --native target/debug/algoglyph
       # The certified labs' evidence (ADR 0027): seeds 1..500 of every lab through the lab module and
       # the native server must give the committed docs/evidence/certified-labs.json, byte for byte.
       - name: Certified labs evidence is current (scripts/lab-evidence.mjs --check)

@@ -258,7 +258,7 @@ through `spectrum::SpectrumAnalyzer` (Welch's method without overlap, a Blackman
 and answers dBFS per bin, the median floor and the peaks, each with its bin's middle and its
 frequency between bins; a radio streams the same analyser through the C ABI (`ag_dsp_spectrum_*`
 in `crates/algoglyph-kernels/src/dsp/abi.rs`, fed floats, 16-bit or 8-bit IQ), its numbers held to
-a numpy implementation (`fixtures/dsp-spectrum/numpy.py`). The kernels call the platform's
+a numpy implementation (recorded in `fixtures/dsp-spectrum/numpy.txt`). The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their

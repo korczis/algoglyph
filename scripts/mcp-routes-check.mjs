@@ -25,11 +25,11 @@
 //     edited arguments through the route, and shows the reference's reply, ran locally.
 // Exit 1 on any finding, 2 on bad use. AUDIT_CHANNEL names a browser channel as for audit-ui.mjs.
 import { spawn } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { extname, join, normalize, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { serveDist } from './serve-dist.mjs';
 import { SITE } from '../src/core/site.ts';
 import { installLine } from '../src/mcp/manifest.ts';
 import {
@@ -57,30 +57,7 @@ if (!base) {
     console.error(`mcp-routes-check: ${DIST}/index.html missing; run npx vite build first, or pass --url`);
     process.exit(2);
   }
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
-  // as Pages serves: a file, a directory's index.html, else 404 (a POST reaches no server: 405)
-  server = createServer((req, res) => {
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405, { 'content-type': 'text/html' });
-      res.end('<html>405 Not Allowed</html>');
-      return;
-    }
-    const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
-    let file = join(DIST, path);
-    if (file.startsWith(DIST) && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-    if (!file.startsWith(DIST) || !existsSync(file)) {
-      res.writeHead(404, { 'content-type': 'text/html' });
-      res.end('<html>404</html>');
-      return;
-    }
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    createReadStream(file).pipe(res);
-  });
-  // the native runs below hold this process longer than Node's 5 s idle limit, and the next fetch
-  // would reuse a connection the server had closed (ECONNRESET)
-  server.keepAliveTimeout = 0;
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  base = `http://127.0.0.1:${server.address().port}/`;
+  ({ server, base } = await serveDist(DIST));
 }
 if (!base.endsWith('/')) base += '/';
 const bust = `nocache=${Date.now()}`;
