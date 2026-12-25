@@ -10,6 +10,8 @@
 pub mod civil;
 #[cfg(feature = "contract")]
 pub mod contract;
+#[cfg(feature = "components")]
+pub mod components;
 #[cfg(feature = "dominators")]
 pub mod dominators;
 #[cfg(feature = "cover")]
