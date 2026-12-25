@@ -239,6 +239,85 @@ export function randomFlowgraph(seed) {
   return { vertices: n, root: perm[0], edges: shuffle(edges, r) };
 }
 
+// ---------------------------------------------------------------- distances by links ---------
+
+/** Fewest links from the source by relaxation: every link lowers its end until none can. -1 where none lead. */
+export function hopsByRelaxation(req) {
+  const d = req.links.map((_, v) => (v === req.source ? 0 : Infinity));
+  for (let moved = true; moved;) {
+    moved = false;
+    req.links.forEach((to, u) => { for (const v of to) if (d[u] + 1 < d[v]) { d[v] = d[u] + 1; moved = true; } });
+  }
+  return d.map((x) => (x === Infinity ? -1 : x));
+}
+
+/** One-sided: the distances relaxation gives, and a parent one link nearer for each vertex reached. */
+export function certifyDirectionBfs(req, a) {
+  const d = hopsByRelaxation(req), reasons = [];
+  d.forEach((x, v) => {
+    const p = a.parent?.[v];
+    if (a.distance?.[v] !== x) reasons.push(`distance[${v}] is ${a.distance?.[v]}, relaxation gives ${x}`);
+    if (x <= 0 ? p !== -1 : !(req.links[p]?.includes(v) && d[p] === x - 1)) reasons.push(`parent[${v}] is ${p}, not a vertex one link nearer that links to it`);
+  });
+  if (a.distance?.length !== d.length || a.parent?.length !== d.length) reasons.push('distance and parent hold one entry per vertex');
+  const reached = d.filter((x) => x >= 0).length;
+  if (a.reachable !== reached) reasons.push(`reachable is ${a.reachable}, ${reached} vertices are reached`);
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
+/**
+ * The documented run, read off the distances and never searched: each level's side from the rule of
+ * Beamer, Asanović and Patterson, its cost, and the vertices it reaches in the order it meets them.
+ */
+export function predictDirectionBfs(req) {
+  const { links, source, alpha, beta } = req, n = links.length, d = hopsByRelaxation(req);
+  const into = links.map(() => []);
+  links.forEach((to, u) => to.forEach((v) => into[v].push(u)));
+  const sum = (vs, lists) => vs.reduce((s, v) => s + lists[v].length, 0);
+  const ring = (k) => d.flatMap((x, v) => (x === k ? [v] : []));
+  const farthest = Math.max(...d), parent = d.map(() => -1), levels = [];
+  const events = [{ event: 'reach', vertex: source, distance: 0, parent: -1 }];
+  let frontier = [source], down = true;
+  for (let k = 0; k <= farthest; k++) {
+    const size = frontier.length, before = k ? ring(k - 1).length : 0;
+    const unseen = d.flatMap((x, v) => (x < 0 || x > k ? [v] : []));
+    if (k > 0) down = down ? !(size > before && sum(frontier, links) * alpha > sum(unseen, into)) : size < before && size * beta < n;
+    let found, examined;
+    if (down) {
+      found = [];
+      for (const u of frontier) for (const v of links[u]) if (d[v] === k + 1 && parent[v] < 0) { parent[v] = u; found.push(v); }
+      examined = sum(frontier, links);
+    } else {
+      found = ring(k + 1);
+      for (const v of found) parent[v] = into[v].find((u) => d[u] === k);
+      // a vertex found stops at its first link from the frontier; any other looks at every link into it
+      examined = unseen.reduce((s, v) => s + (d[v] === k + 1 ? into[v].findIndex((u) => d[u] === k) + 1 : into[v].length), 0);
+    }
+    for (const v of found) events.push({ event: 'reach', vertex: v, distance: k + 1, parent: parent[v] });
+    const level = { level: k, direction: down ? 'down' : 'up', frontier: size, examined, found: found.length };
+    levels.push(level);
+    events.push({ event: 'level', ...level });
+    frontier = found;
+  }
+  const reached = d.flatMap((x, v) => (x >= 0 ? [v] : []));
+  return {
+    distance: d, parent, events, levels, farthest, reachable: reached.length, plain: sum(reached, links),
+    examined: levels.reduce((s, l) => s + l.examined, 0), ups: levels.filter((l) => l.direction === 'up').length,
+  };
+}
+
+/** Link graphs from a source: a few hubs most vertices link to, links anywhere, some vertices left out; varied alpha and beta. */
+export function randomLinkGraph(seed) {
+  const r = rng(seed), n = 1 + Math.floor(r() * 60), pick = (k) => Math.floor(r() * k), hubs = 1 + pick(Math.min(n, 4));
+  const links = Array.from({ length: n }, () => []);
+  const dense = r() < 0.5;
+  for (let u = 0; u < n; u++) {
+    if (dense && r() < 0.8) for (let h = 0; h < hubs; h++) links[u].push(h);
+    for (let k = pick(4); k > 0; k--) links[u].push(pick(n));
+  }
+  return { links, source: pick(n), alpha: [0, 1, 2, 14, 1000][pick(5)], beta: [1, 3, 24, 1000][pick(4)] };
+}
+
 // ---------------------------------------------------------------- paths by labels ------------
 
 /**
@@ -825,6 +904,21 @@ export const CERTIFIED = {
       return m;
     },
   },
+  'algoglyph_direction-optimizing-bfs': {
+    gen: randomLinkGraph,
+    certify: certifyDirectionBfs,
+    predict: (req, a) => { const p = predictDirectionBfs(req); return p.examined === a.edges_examined && p.plain === a.top_down_edges && p.ups === a.bottom_up_levels; },
+    mutants: (a) => {
+      const m = { 'one more reached': { ...a, reachable: a.reachable + 1 }, 'the source at 1': { ...a, distance: a.distance.map((d) => (d === 0 ? 1 : d)) } };
+      const v = a.distance.findIndex((d) => d > 0);
+      if (v >= 0) {
+        m['a vertex its own parent'] = { ...a, parent: a.parent.map((p, w) => (w === v ? v : p)) };
+        m['a vertex one link farther'] = { ...a, distance: a.distance.map((d, w) => (w === v ? d + 1 : d)) };
+        m['a reached vertex left out'] = { ...a, distance: a.distance.map((d, w) => (w === v ? -1 : d)) };
+      }
+      return m;
+    },
+  },
   'algoglyph_dag-path-labels': {
     gen: randomLabelledGraph,
     certify: certifyPathLabels,
@@ -978,6 +1072,7 @@ export const UNCERTIFIED = {
   'algoglyph_dsp_fm-receive': { status: 'none', reason: 'a simulation: a station synthesised and received; its measures (SINAD, separation, what RDS decoded) are judged by the kernel tests against the station it sent, and a check would re-run the receiver' },
   'algoglyph_dsp_fir-design': { status: 'none', reason: 'a design by formula: the taps are the Kaiser formulas themselves and the response a sum over them, so a check would re-run it; the kernel tests hold the design to its specification' },
   algoglyph_dsp_spectrum: { status: 'none', reason: 'a transform: every level is a sum over all the samples, so a check would re-run it; the kernel tests hold it to a numpy implementation and to tones of known level and frequency' },
+  'algoglyph_dsp_mode-s': { status: 'none', reason: 'a receiver: its frames carry their own parity, which the kernel already checks, and a check would re-run it; the kernel tests hold it to published frames and to the aircraft it was sent' },
   algoglyph_workflow_search: { status: 'none', reason: 'lists the registry; checked against public/capabilities.json in test/webmcp.test.ts' },
   algoglyph_workflow_interpret: { status: 'none', reason: 'reads a sentence into an intent: language understanding has no certificate' },
   algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },

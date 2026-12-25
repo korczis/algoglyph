@@ -4,6 +4,7 @@ title: ADS-B position decoding
 taxonomy: signals/radio
 status: live
 engine: signal
+capability: algoglyph.dsp.mode-s
 sources:
   - id: practice-geo
 tags:

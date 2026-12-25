@@ -5,6 +5,9 @@
 //!   [`super::synth::Transmitter`], received by [`super::fm::WfmReceiver`] and measured.
 //! - [`fir_design`]: `algoglyph.dsp.fir-design`, a Kaiser-window low-pass by [`super::fir`] and
 //!   its measured response.
+//! - [`mode_s`]: `algoglyph.dsp.mode-s`, aircraft on 1090 MHz put on the air by
+//!   [`super::synth::Squitters`] and received by [`super::mode_s::ModeSReceiver`], or their frames
+//!   read as they stand.
 //! - [`spectrum`]: `algoglyph.dsp.spectrum`, the averaged spectrum of IQ, its noise floor and its
 //!   peaks, by [`super::spectrum::SpectrumAnalyzer`].
 //!
@@ -14,6 +17,7 @@
 //! so the same request reads the same on every machine; the rules of each contract name its steps.
 pub mod fir_design;
 pub mod fm_receive;
+pub mod mode_s;
 pub mod spectrum;
 
 /// `x` to the nearest multiple of `1/per`: `round(x, 100.0)` keeps two decimals. The value is

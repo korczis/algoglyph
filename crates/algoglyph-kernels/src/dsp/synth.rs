@@ -117,9 +117,14 @@ pub fn am(audio: &[f64], rate: f64, offset: f64, depth: f64, level_db: f64) -> V
 
 /// Add complex Gaussian noise of total power `level_db` dBFS, from a seeded generator.
 pub fn add_noise(x: &mut [C32], level_db: f64, seed: u64) {
+    add_noise_from(x, level_db, seed);
+}
+
+/// As [`add_noise`]; the generator's state afterwards, from which the noise goes on.
+fn add_noise_from(x: &mut [C32], level_db: f64, seed: u64) -> u64 {
     let sigma = 10f64.powf(level_db / 20.0) / 2f64.sqrt();
     let mut s = seed.max(1);
-    let mut uniform = move || {
+    let mut uniform = || {
         s ^= s << 13;
         s ^= s >> 7;
         s ^= s << 17;
@@ -131,6 +136,7 @@ pub fn add_noise(x: &mut [C32], level_db: f64, seed: u64) {
         v.re += (r * (TAU * u2).cos()) as f32;
         v.im += (r * (TAU * u2).sin()) as f32;
     }
+    s
 }
 
 /// Round to the 8-bit grid of an SDR's ADC (full scale 1), as the device would deliver it.
@@ -404,6 +410,326 @@ impl Transmitter {
     }
 }
 
+/// An aircraft as its transponder announces it: [`Squitters::add`] puts it on the air.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Aircraft {
+    /// The 24-bit address.
+    pub icao: u32,
+    /// Up to eight of A-Z, 0-9 and space.
+    pub callsign: [u8; 8],
+    /// Letter and number as hexadecimal digits: `0xA3` is A3, a large aeroplane.
+    pub category: u8,
+    /// Where it is at the stream's first sample, in degrees; it flies on from there.
+    pub lat: f64,
+    pub lon: f64,
+    /// Feet, -1000 to 50175, sent in steps of 25.
+    pub altitude_ft: f64,
+    /// Ground speed in knots, below 1023, and track in degrees clockwise from north.
+    pub speed_kt: f64,
+    pub track_deg: f64,
+    /// Feet per minute, up positive, sent in steps of 64.
+    pub vertical_fpm: f64,
+    /// The height of its pulses, dBFS, and its carrier's distance from 1090 MHz, in Hz.
+    pub level_db: f64,
+    pub carrier_hz: f64,
+}
+
+/// Metres per second in a knot, and the earth's mean radius in metres.
+const KNOT: f64 = 1852.0 / 3600.0;
+const EARTH: f64 = 6_371_008.8;
+
+impl Aircraft {
+    /// Whether every value fits the fields it is sent in.
+    pub fn can_be_sent(&self) -> bool {
+        self.icao < 1 << 24
+            && (0xA..=0xD).contains(&(self.category >> 4))
+            && self.category & 15 < 8
+            && self.lat.abs() <= 90.0
+            && self.lon.abs() <= 180.0
+            && (-1000.0..=50_175.0).contains(&self.altitude_ft)
+            && (0.0..=1022.0).contains(&self.speed_kt)
+            && self.track_deg.is_finite()
+            && self.vertical_fpm.abs() <= 32_640.0
+            && self.level_db <= 0.0
+            && self.carrier_hz.abs() <= 1e6
+    }
+
+    /// Latitude, longitude and altitude `t` seconds into the stream.
+    pub fn at(&self, t: f64) -> (f64, f64, f64) {
+        let way = (self.speed_kt * KNOT * t / EARTH).to_degrees();
+        let (east, north) = self.track_deg.to_radians().sin_cos();
+        let lat = self.lat + way * north;
+        let lon = self.lon + way * east / self.lat.to_radians().cos();
+        (lat, (lon + 180.0).rem_euclid(360.0) - 180.0, self.altitude_ft + self.vertical_fpm * t / 60.0)
+    }
+
+    /// The head of its extended squitter around 56 bits of message, and the parity after them.
+    fn squitter(&self, message: u64) -> [u8; 14] {
+        extended_squitter(self.icao, message)
+    }
+
+    /// Its callsign and category.
+    pub fn identification(&self) -> [u8; 14] {
+        let letters = self.callsign.iter().fold(0u64, |v, &c| {
+            v << 6
+                | match c.to_ascii_uppercase() {
+                    c @ b'A'..=b'Z' => u64::from(c - b'A' + 1),
+                    c @ b'0'..=b'9' => u64::from(c),
+                    _ => 32,
+                }
+        });
+        let (letter, number) = (u64::from(self.category >> 4), u64::from(self.category & 7));
+        self.squitter((14 - letter.clamp(10, 13)) << 51 | number << 48 | letters)
+    }
+
+    /// Where it is `t` seconds into the stream, as an even or an odd report.
+    pub fn position(&self, t: f64, odd: bool) -> [u8; 14] {
+        let (lat, lon, feet) = self.at(t);
+        let steps = ((feet + 1000.0) / 25.0).round().clamp(0.0, 2047.0) as u64;
+        let height = (steps & !15) << 1 | 16 | steps & 15;
+        // zones of latitude, 60 or 59 around the globe; of longitude, by the zone's own latitude
+        let part = |angle: f64, zones: f64| {
+            let zone = angle / (360.0 / zones);
+            ((zone - zone.floor()) * 131_072.0).round()
+        };
+        let rows = if odd { 59.0 } else { 60.0 };
+        let y = part(lat, rows);
+        let sent = 360.0 / rows * ((lat / (360.0 / rows)).floor() + y / 131_072.0);
+        let x = part(lon, (zones_at(sent) - f64::from(u8::from(odd))).max(1.0));
+        let cpr = (y as u64 & 0x1_FFFF) << 17 | x as u64 & 0x1_FFFF;
+        self.squitter(11 << 51 | height << 36 | u64::from(odd) << 34 | cpr)
+    }
+
+    /// Its speed over ground, track and climb.
+    pub fn velocity(&self) -> [u8; 14] {
+        let (east, north) = self.track_deg.to_radians().sin_cos();
+        // a sign and a magnitude counted from 1
+        let signed = |v: f64, bits: u32| {
+            let size = (v.abs().round() as u64 + 1).min((1 << bits) - 1);
+            u64::from(v < 0.0) << bits | size
+        };
+        let ground = signed(self.speed_kt * east, 10) << 11 | signed(self.speed_kt * north, 10);
+        let climb = signed(self.vertical_fpm / 64.0, 9);
+        self.squitter(19 << 51 | 1 << 48 | ground << 21 | climb << 10)
+    }
+}
+
+/// The longitude zones at a latitude, counted down through the transitions DO-260B defines.
+fn zones_at(lat: f64) -> f64 {
+    let bend = (1.0 - (TAU / 60.0).cos()).sqrt();
+    let holds = |n: f64| lat.abs().to_radians().cos() * (1.0 - (TAU / n).cos()).sqrt() >= bend;
+    (2..=59).rev().map(f64::from).find(|&n| holds(n)).unwrap_or(1.0)
+}
+
+/// Format 17, capability 5 (airborne), an address, 56 bits of message, and the remainder of the
+/// 88 bits' division by the generator, bit by bit as the standard writes it.
+pub fn extended_squitter(icao: u32, message: u64) -> [u8; 14] {
+    let head = 17u128 << 83 | 5 << 80 | u128::from(icao & 0xFF_FFFF) << 56;
+    let data = (head | u128::from(message & 0xFF_FFFF_FFFF_FFFF)) << 24;
+    let left = (24..112).rev().fold(data, |v, bit| {
+        if v >> bit & 1 == 1 {
+            v ^ 0x1FF_F409 << (bit - 24)
+        } else {
+            v
+        }
+    });
+    let frame = (data | left).to_be_bytes();
+    core::array::from_fn(|i| frame[i + 2])
+}
+
+/// A frame of 7 or 14 bytes on the air: its pulses with edges of [`EDGE_S`], as a receiver with
+/// a filter as wide as its sample rate takes them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Burst {
+    pub frame: [u8; 14],
+    pub len: usize,
+    /// When its first pulse rises, in samples of the stream; it need not be a whole number.
+    pub start: f64,
+    pub level_db: f64,
+    pub carrier_hz: f64,
+    /// The carrier's phase at the stream's first sample, in cycles.
+    pub phase: f64,
+}
+
+/// How long a pulse takes to rise and to fall (the standard asks for 50 to 100 and 50 to 200 ns).
+pub const EDGE_S: f64 = 80e-9;
+
+impl Burst {
+    /// How high the pulses stand `us` microseconds after the first rises, 0 to 1.
+    fn height(&self, us: f64) -> f64 {
+        let on = |chip: i64| match chip {
+            0 | 2 | 7 | 9 => 1.0,
+            16.. if (chip as usize) < 16 * (self.len + 1) => {
+                let k = chip as usize - 16;
+                let bit = self.frame[k / 16] >> (7 - k / 2 % 8) & 1;
+                f64::from(u8::from(usize::from(bit) != k % 2))
+            }
+            _ => 0.0,
+        };
+        // the edge is a ramp centred on the chip's own
+        let edge = EDGE_S * 1e6 / 0.5;
+        let t = us / 0.5 + edge / 2.0;
+        let (chip, into) = (t.floor(), t - t.floor());
+        let now = on(chip as i64);
+        if into >= edge {
+            return now;
+        }
+        let before = on(chip as i64 - 1);
+        before + (now - before) * into / edge
+    }
+
+    /// Add what of it falls into `out`, whose first sample is the stream's `from`.
+    pub fn add_to(&self, out: &mut [C32], from: u64, rate: f64) {
+        const FINE: usize = 8;
+        let us = 1e6 / rate;
+        let long = (8.0 + 8.0 * self.len as f64 + 1.0) / us;
+        let first = (self.start - 1.0 - from as f64).max(0.0) as usize;
+        let last = (self.start + long - from as f64).max(0.0) as usize;
+        let amp = 10f64.powf(self.level_db / 20.0);
+        let last = last.min(out.len());
+        for (i, v) in out.iter_mut().enumerate().take(last).skip(first) {
+            let n = (from + i as u64) as f64;
+            let fine = |k: usize| (n - self.start + (k as f64 + 0.5) / FINE as f64) * us;
+            let e = amp * (0..FINE).map(|k| self.height(fine(k))).sum::<f64>() / FINE as f64;
+            let (s, c) = (TAU * (self.phase + self.carrier_hz * n / rate).fract()).sin_cos();
+            *v += C32::new((e * c) as f32, (e * s) as f32);
+        }
+    }
+}
+
+/// The 1090 MHz of a sky: aircraft that fly on and squitter as transponders do, a position and a
+/// velocity twice a second and a callsign every five, each a little early or late so that two
+/// aircraft do not fall together again and again, plus the band's noise. A stream cut into
+/// blocks of any size is the same stream.
+#[derive(Clone, Debug)]
+pub struct Squitters {
+    rate: f64,
+    offset: f64,
+    aircraft: Vec<Flying>,
+    air: Vec<Burst>,
+    noise: Option<(f64, u64)>,
+    sent: u64,
+    /// The samples made so far.
+    n: u64,
+}
+
+#[derive(Clone, Debug)]
+struct Flying {
+    craft: Aircraft,
+    /// When it next sends its position, velocity and callsign, in seconds.
+    next: [f64; 3],
+    odd: bool,
+    chance: u64,
+}
+
+/// Seconds between two of a kind, and how far either way chance moves each.
+const EVERY: [(f64, f64); 3] = [(0.5, 0.1), (0.5, 0.1), (5.0, 0.2)];
+
+/// A number from 0 up to 1 (xorshift).
+fn chance(s: &mut u64) -> f64 {
+    *s ^= *s << 13;
+    *s ^= *s >> 7;
+    *s ^= *s << 17;
+    (*s >> 11) as f64 / (1u64 << 53) as f64
+}
+
+impl Squitters {
+    /// An empty sky at `rate`, its 1090 MHz `offset` Hz from the stream's centre.
+    pub fn new(rate: f64, offset: f64) -> Self {
+        Self {
+            rate,
+            offset,
+            aircraft: Vec::new(),
+            air: Vec::new(),
+            noise: None,
+            sent: 0,
+            n: 0,
+        }
+    }
+
+    /// Put an aircraft on the air. It first sends its callsign, its velocity and an even and an
+    /// odd position within a second and a fifth.
+    pub fn add(&mut self, craft: Aircraft) {
+        let mut chance_of = u64::from(craft.icao) << 8 | 0x5B;
+        let now = self.n as f64 / self.rate;
+        let next = EVERY.map(|_| now + 0.5 * chance(&mut chance_of));
+        self.aircraft.push(Flying {
+            craft,
+            next,
+            odd: false,
+            chance: chance_of,
+        });
+    }
+
+    /// Complex Gaussian noise of total power `level_db` dBFS from the seeded generator `seed`.
+    pub fn set_noise(&mut self, level_db: f64, seed: u64) {
+        self.noise = Some((level_db, seed.max(1)));
+    }
+
+    /// The frames sent so far: those whose first pulse has begun.
+    pub fn sent(&self) -> u64 {
+        self.sent
+    }
+
+    /// Append the next `n` samples to `out`.
+    pub fn process(&mut self, n: usize, out: &mut Vec<C32>) {
+        let (from, first) = (self.n, out.len());
+        self.n += n as u64;
+        for i in 0..self.aircraft.len() {
+            while let Some(burst) = self.aircraft[i].send(self.n as f64 / self.rate, self.rate) {
+                self.sent += 1;
+                self.air.push(Burst {
+                    carrier_hz: burst.carrier_hz + self.offset,
+                    ..burst
+                });
+            }
+        }
+        out.resize(first + n, C32::default());
+        for b in &self.air {
+            b.add_to(&mut out[first..], from, self.rate);
+        }
+        // the longest frame and its edges
+        let (end, long) = (self.n as f64, 122e-6 * self.rate);
+        self.air.retain(|b| b.start + long > end);
+        if let Some((level, seed)) = &mut self.noise {
+            *seed = add_noise_from(&mut out[first..], *level, *seed);
+        }
+    }
+}
+
+impl Flying {
+    /// The next frame it sends before `end` seconds.
+    fn send(&mut self, end: f64, rate: f64) -> Option<Burst> {
+        let kind = (0..3).fold(0, |a, b| if self.next[b] < self.next[a] { b } else { a });
+        let at = self.next[kind];
+        if at >= end {
+            return None;
+        }
+        let (every, about) = EVERY[kind];
+        self.next[kind] = at + every + about * (2.0 * chance(&mut self.chance) - 1.0);
+        // one transmitter: whatever else was due waits until this is sent
+        for next in &mut self.next {
+            *next = next.max(at + 1e-3);
+        }
+        let frame = match kind {
+            0 => {
+                self.odd = !self.odd;
+                self.craft.position(at, !self.odd)
+            }
+            1 => self.craft.velocity(),
+            _ => self.craft.identification(),
+        };
+        Some(Burst {
+            frame,
+            len: 14,
+            start: at * rate,
+            level_db: self.craft.level_db,
+            carrier_hz: self.craft.carrier_hz,
+            phase: chance(&mut self.chance),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -670,5 +996,70 @@ mod tests {
         assert!(nfm.set_width(40_000.0).is_err());
         let mut am = AmReceiver::new(2_000_000, 0.0, 10_000.0).unwrap();
         assert!(am.set_width(1_000.0).is_err());
+    }
+
+    fn craft() -> Aircraft {
+        Aircraft {
+            icao: 0x40621D,
+            callsign: *b"KLM1023 ",
+            category: 0xA0,
+            lat: 52.25720,
+            lon: 3.91937,
+            altitude_ft: 38_000.0,
+            speed_kt: 159.2,
+            track_deg: 182.88,
+            vertical_fpm: -832.0,
+            level_db: -20.0,
+            carrier_hz: 1e5,
+        }
+    }
+
+    #[test]
+    fn an_aircraft_sends_the_published_frames() {
+        let hex = |f: [u8; 14]| f.iter().map(|b| format!("{b:02X}")).collect::<String>();
+        let callsign = Aircraft { icao: 0x4840D6, ..craft() }.identification();
+        assert_eq!(hex(callsign), "8D4840D6202CC371C32CE0576098");
+        assert_eq!(hex(craft().position(0.0, false)), "8D40621D58C382D690C8AC2863A7");
+        let odd = Aircraft { lat: 52.265780, lon: 3.938913, ..craft() };
+        assert_eq!(hex(odd.position(0.0, true)), "8D40621D58C386435CC412692AD6");
+        // the published one says more (its accuracy, the difference of its two altitudes)
+        let v = hex(craft().velocity());
+        assert_eq!((&v[..8], &v[11..17]), ("8D40621D", "409940"), "{v}");
+    }
+
+    #[test]
+    fn the_zones_change_where_the_standard_says() {
+        // the first and last transitions of DO-260B's table
+        for (lat, zones) in [(0.0, 59.0), (10.4704, 59.0), (10.4705, 58.0), (86.5353, 3.0), (86.5354, 2.0), (87.1, 1.0)] {
+            assert_eq!(zones_at(lat), zones, "{lat}");
+            assert_eq!(zones_at(-lat), zones, "{lat}");
+        }
+    }
+
+    #[test]
+    fn a_sky_cut_into_blocks_is_the_same_sky_and_keeps_the_transponders_pace() {
+        let make = || {
+            let mut s = Squitters::new(2_000_000.0, 2e5);
+            s.add(craft());
+            s.add(Aircraft { icao: 7, level_db: -30.0, ..craft() });
+            s.set_noise(-50.0, 4);
+            s
+        };
+        let (mut whole, mut cut) = (make(), make());
+        let (mut a, mut b) = (Vec::new(), Vec::new());
+        whole.process(1_000_000, &mut a);
+        for n in [1, 239, 100_000, 0, 899_760] {
+            cut.process(n, &mut b);
+        }
+        assert!(a == b, "the cut stream differs");
+        let mut later = Vec::new();
+        for _ in 0..19 {
+            later.clear();
+            whole.process(1_000_000, &mut later);
+        }
+        // 10 s: 20 positions, 20 velocities and 2 callsigns of each, give or take one of a kind
+        assert!((78..=92).contains(&whole.sent()), "{}", whole.sent());
+        let peak = a.iter().map(|v| v.norm_sqr()).fold(0.0, f32::max).sqrt();
+        assert!((0.095..0.14).contains(&peak), "{peak}");
     }
 }
