@@ -8,15 +8,11 @@ missing:
   bin-packing:
     - theorems
     - limitations
-  ccw-intersection:
-    - theorems
   circle-sort:
     - theorems
   dag-path-labels:
     - theorems
   dijkstra:
-    - theorems
-  dominator-tree:
     - theorems
   dynamic-time-warping:
     - theorems
@@ -34,6 +30,4 @@ missing:
     - theorems
     - limitations
   selection-sort:
-    - theorems
-  topological-sort:
     - theorems

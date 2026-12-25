@@ -29,6 +29,7 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `reference_exact`: on the reference request of `algorithm.rhai` (`fn example()`), a pair of
   segments meets exactly when it is one of the six pairs the package returns: the listed pairs by
   `intersects_sound`, every other pair by a separation lemma, chosen and checked by `decide`.
+- The reference cases (`cases.lean`): `hits` lists exactly the pairs `cases.json` states.
 
 Not proved:
 - That `algorithm.rhai` computes `intersects`: the script is a separate program; this file
@@ -471,5 +472,15 @@ theorem reference_exact (i j : Nat) (hi : i < j) (hj : j < 6) :
   split at c
   · next m => exact ⟨fun _ => m, fun _ => intersects_sound c⟩
   · next m => exact ⟨fun h => absurd h (separated_sound c), fun h => absurd h m⟩
+
+/-! ## The reference cases, as cases.json writes them -/
+
+/-- A segment as cases.json writes it, `[x1, y1, x2, y2]`. -/
+def seg4 (s : List Int) : P × P := ((s.getD 0 0, s.getD 1 0), (s.getD 2 0, s.getD 3 0))
+
+/-- Every pair `[i, j]`, `i < j`, of segments that meet, in the order the script lists them. -/
+def hits (l : List (List Int)) : List (List Nat) :=
+  let s := l.map seg4
+  s.zipIdx.flatMap fun (a, i) => (s.zipIdx.filter fun (b, j) => i < j && intersects a.1 a.2 b.1 b.2).map fun (_, j) => [i, j]
 
 end CcwIntersection

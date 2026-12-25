@@ -3832,6 +3832,20 @@
    "chapters": []
   },
   {
+   "id": "beamer-2012",
+   "title": "Direction-Optimizing Breadth-First Search (SC12: International Conference for High Performance Computing, Networking, Storage and Analysis)",
+   "author": "Scott Beamer, Krste Asanović, David Patterson",
+   "publisher": null,
+   "year": 2012,
+   "kind": "paper",
+   "url": "http://www.scottbeamer.net/pubs/beamer-sc2012.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "guo-zheng-shi-2002",
    "title": "Discrete Lattice Effects on the Forcing Term in the Lattice Boltzmann Method (Physical Review E 65, 046308)",
    "author": "Zhaoli Guo, Chuguang Zheng, Baochang Shi",
