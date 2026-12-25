@@ -20391,6 +20391,357 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:6087ad4e11410d56ca00b615cffe095323238c21a8c4a3c740be3c85a48ade8e",
+        "origin": {
+          "check": true,
+          "digest": "sha256:ea5e3a4e0a3b6270fd422679b9e373c0d429558967a4546db31c8b8a18ff0b72",
+          "entry": "pcg-random",
+          "kind": "rhai",
+          "package": "pcg-random",
+          "path": "algorithms/pcg-random/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0,
+            "help": "numbers from 0 to one less than this; 0 gives whole 32-bit words",
+            "label": "Bound",
+            "max": 4294967295,
+            "min": 0,
+            "path": "bound",
+            "type": "integer"
+          },
+          {
+            "default": 6,
+            "help": "how many numbers",
+            "label": "Count",
+            "max": 1024,
+            "min": 1,
+            "path": "count",
+            "type": "integer"
+          },
+          {
+            "default": 42,
+            "help": "where in its stream it starts",
+            "label": "Seed",
+            "max": 9007199254740991,
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "help": "words to jump over first",
+            "label": "Skip",
+            "max": 9007199254740991,
+            "min": 0,
+            "path": "skip",
+            "type": "integer"
+          },
+          {
+            "default": 54,
+            "help": "which of the sequences",
+            "label": "Stream",
+            "max": 9007199254740991,
+            "min": 0,
+            "path": "stream",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "state_high",
+              "state_low",
+              "threshold",
+              "thrown_away",
+              "words"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "folded",
+              "outcome",
+              "state_high",
+              "state_low",
+              "turn",
+              "word"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "values",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "bound": 0,
+            "count": 6,
+            "seed": 42,
+            "skip": 0,
+            "stream": 54
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "bound": 0,
+            "count": 4,
+            "seed": 0,
+            "skip": 0,
+            "stream": 0
+          },
+          "name": "all_zero"
+        },
+        {
+          "input": {
+            "bound": 6,
+            "count": 20,
+            "seed": 42,
+            "skip": 0,
+            "stream": 54
+          },
+          "name": "die"
+        },
+        {
+          "input": {
+            "bound": 0,
+            "count": 6,
+            "seed": 42,
+            "skip": 1000000000,
+            "stream": 54
+          },
+          "name": "far_ahead"
+        },
+        {
+          "input": {
+            "bound": 2147483649,
+            "count": 12,
+            "seed": 7,
+            "skip": 0,
+            "stream": 1
+          },
+          "name": "many_thrown_away"
+        }
+      ],
+      "id": "algoglyph.pcg-random",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "bound": {
+            "description": "numbers from 0 to one less than this; 0 gives whole 32-bit words",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "count": {
+            "description": "how many numbers",
+            "maximum": 1024,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "seed": {
+            "description": "where in its stream it starts",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "skip": {
+            "description": "words to jump over first",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stream": {
+            "description": "which of the sequences",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bound",
+          "count",
+          "seed",
+          "skip",
+          "stream"
+        ],
+        "title": "PCG random number generator request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "state_high": {
+            "type": "integer"
+          },
+          "state_low": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "folded": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "state_high": {
+                  "type": "integer"
+                },
+                "state_low": {
+                  "type": "integer"
+                },
+                "turn": {
+                  "type": "integer"
+                },
+                "word": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "folded",
+                "outcome",
+                "state_high",
+                "state_low",
+                "turn",
+                "word"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "threshold": {
+            "type": "integer"
+          },
+          "thrown_away": {
+            "type": "integer"
+          },
+          "values": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "words": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "state_high",
+          "state_low",
+          "steps",
+          "threshold",
+          "thrown_away",
+          "values",
+          "words"
+        ],
+        "title": "PCG random number generator result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "PCG32 (O'Neill, PCG-XSH-RR 64/32): a 64-bit linear congruential state whose output is permuted. The state steps by one multiplication and one addition modulo 2^64. A word is read from the state before the step: its high bits are folded down, 32 bits are taken, and the top five bits say how far those are turned to the right.",
+      "title": "PCG random number generator"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:00a9bf823fc45106cbe0293743cfd8eb650e2c79b74d3684391e65225346e6b7",
         "origin": {
           "check": true,

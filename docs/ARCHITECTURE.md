@@ -290,6 +290,9 @@ thumbnail asks for none.
   the coverage of a window by intervals arriving in any order (`algoglyph_kernels::cover`, feature
   `cover`), which Grand Finale's evaluator asks of a channel's health reports; its package is
   `algorithms/interval-cover`.
+  Seeded numbers (`algoglyph_kernels::pcg`, feature `pcg`: PCG32 with streams, jumping ahead and
+  unbiased bounds) are meant for the decoration of its pictures; the package is
+  `algorithms/pcg-random`, and nothing secret may come from it.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
