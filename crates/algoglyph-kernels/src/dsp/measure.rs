@@ -1,50 +1,19 @@
-//! Measures: a radix-2 FFT, the windowed power spectrum, tone power, the dominant frequency and
+//! Measures: an FFT of one block, the windowed power spectrum, tone power, the dominant frequency and
 //! SINAD (signal to noise and distortion) over a set of known tones.
 //!
 //! The window is the 4-term Blackman-Harris (sidelobes below -92 dB, main lobe +/- 4 bins), so
 //! a tone between bins leaks nothing a 90 dB measurement would see; a tone's power is the sum of
 //! the bins within its `width`, which must cover the main lobe (4 bins either side).
 
-/// In-place radix-2 FFT of `re` and `im` (their length a power of two).
+use super::fft::Fft;
+use super::window::blackman_harris_at;
+
+/// In-place FFT of `re` and `im` (their length a power of two), planned for this one call: a
+/// caller with many blocks of one size keeps an [`Fft`].
 pub fn fft(re: &mut [f64], im: &mut [f64]) {
-    let n = re.len();
-    assert!(
-        n.is_power_of_two() && im.len() == n,
-        "need two slices of one power-of-two length"
-    );
-    let mut j = 0;
-    for i in 1..n {
-        let mut bit = n >> 1;
-        while j & bit != 0 {
-            j ^= bit;
-            bit >>= 1;
-        }
-        j |= bit;
-        if i < j {
-            re.swap(i, j);
-            im.swap(i, j);
-        }
-    }
-    let mut len = 2;
-    while len <= n {
-        let ang = -2.0 * core::f64::consts::PI / len as f64;
-        let (wr, wi) = (ang.cos(), ang.sin());
-        for start in (0..n).step_by(len) {
-            let (mut cr, mut ci) = (1.0, 0.0);
-            for k in 0..len / 2 {
-                let (a, b) = (start + k, start + k + len / 2);
-                let (tr, ti) = (re[b] * cr - im[b] * ci, re[b] * ci + im[b] * cr);
-                re[b] = re[a] - tr;
-                im[b] = im[a] - ti;
-                re[a] += tr;
-                im[a] += ti;
-                let c = cr * wr - ci * wi;
-                ci = cr * wi + ci * wr;
-                cr = c;
-            }
-        }
-        len <<= 1;
-    }
+    let plan = Fft::new(re.len()).filter(|p| im.len() == p.size());
+    plan.expect("need two slices of one power-of-two length")
+        .forward(re, im);
 }
 
 /// The one-sided power spectrum of the largest power-of-two prefix of `x`, windowed with the
@@ -59,9 +28,7 @@ pub fn power_spectrum(x: &[f32], rate: f64) -> (f64, Vec<f64>) {
     let mut re: Vec<f64> = (0..n)
         .map(|i| {
             let w = 2.0 * core::f64::consts::PI * i as f64 / n as f64;
-            let bh =
-                0.35875 - 0.48829 * w.cos() + 0.14128 * (2.0 * w).cos() - 0.01168 * (3.0 * w).cos();
-            x[i] as f64 * bh
+            x[i] as f64 * blackman_harris_at(w)
         })
         .collect();
     let mut im = vec![0.0; n];

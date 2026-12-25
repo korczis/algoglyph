@@ -27,6 +27,9 @@
 //!   ag_dsp_run(h, n) / ag_dsp_run_i16(h, n) -> u32
 //!                                               process the n samples written; how many came out:
 //!                                               audio samples, or complex samples for a channelizer
+//!                                               (for a spectrum analyser, below, the blocks added)
+//!   ag_dsp_input_i8(h, n) -> *i8, ag_dsp_run_i8(h, n) -> u32
+//!                                               the same as signed 8-bit integers (full scale 128)
 //!   ag_dsp_output(h) -> *f32                    the output, valid until the next run on h
 //!   ag_dsp_level(h) -> f32                      the receiver's channel level, dBFS
 //!   ag_dsp_free(h)
@@ -39,12 +42,39 @@
 //!   ag_dsp_tx_rds(h, pi, pty, ps_len, len)      RDS from the text written: the first ps_len
 //!                                               bytes name the station, the rest is RadioText
 //!   ag_dsp_tx_noise(h, level_db, seed)          the band's noise, dBFS, from a seeded generator
+//!
+//!   ag_dsp_spectrum_new(size, bins)             a SpectrumAnalyzer: blocks of size samples (a
+//!                                               power of two, 64..=65536), reduced to bins; 0
+//!                                               when refused (size above bins and not a multiple).
+//!                                               run, run_i16 and run_i8 feed it any n samples and
+//!                                               answer how many blocks they completed and added;
+//!                                               the rest waits for the next run
+//!   ag_dsp_spectrum_take(h) -> u32              the spectrum averaged since the last take, and
+//!                                               start the next: how many f32 (min(size, bins))
+//!                                               lie at ag_dsp_output, dBFS, lowest frequency
+//!                                               first, valid until the next take; 0, and nothing
+//!                                               changes, while no block is complete
+//!   ag_dsp_spectrum_averages(h) -> u32          the blocks averaged in the last take
+//!   ag_dsp_spectrum_floor(h) -> f32             its noise floor (the median bin), dBFS; NaN
+//!                                               before the first take
+//!   ag_dsp_spectrum_dropped(h) -> u32           the blocks dropped since new for a sample that is
+//!                                               no number (they are in no average)
+//!   ag_dsp_spectrum_peaks(h, count, min_separation, margin_db) -> u32
+//!                                               find its peaks, strongest first: at most count,
+//!                                               margin_db above the floor, min_separation bins
+//!                                               apart, 0 Hz and its two neighbours skipped; how many
+//!   ag_dsp_spectrum_peaks_data(h) -> *f64       them, 4 f64 each, valid until the next search:
+//!                                               the bin; its middle; its level, dBFS; the
+//!                                               frequency between bins (NaN at the band's edge).
+//!                                               Frequencies are fractions of the sample rate from
+//!                                               the centre: Hz = centre + rate * fraction
 //! ```
 //!
 //! Handles belong to the thread that made them (a worklet or a radio worker): another thread
 //! sees none of them.
 use super::fm::{Channelizer, WfmReceiver};
 use super::narrow::{AmReceiver, NfmReceiver};
+use super::spectrum::{PeakRules, SpectrumAnalyzer};
 use super::synth::{rds_bits, Modulation, Transmitter};
 use super::C32;
 use std::cell::RefCell;
@@ -58,15 +88,18 @@ enum Block {
     Nfm(Box<NfmReceiver>),
     Am(Box<AmReceiver>),
     Tx(Box<Transmitter>),
+    Spectrum(Box<SpectrumAnalyzer>),
 }
 
 struct Slot {
     block: Block,
     input: Vec<C32>,
     input_i16: Vec<i16>,
+    input_i8: Vec<i8>,
     out_c: Vec<C32>,
     out_f: Vec<f32>,
     text: Vec<u8>,
+    peaks: Vec<f64>,
 }
 
 thread_local! {
@@ -80,9 +113,11 @@ fn add(block: Block) -> u32 {
             block,
             input: Vec::new(),
             input_i16: Vec::new(),
+            input_i8: Vec::new(),
             out_c: Vec::new(),
             out_f: Vec::new(),
             text: Vec::new(),
+            peaks: Vec::new(),
         });
         match s.iter().position(Option::is_none) {
             Some(i) => {
@@ -141,6 +176,7 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
             r.process(&input[..n], out_f);
             out_f.len() as u32
         }
+        Block::Spectrum(a) => a.process(&input[..n]) as u32,
         Block::Tx(_) => 0,
     }
 }
@@ -270,6 +306,15 @@ pub extern "C" fn ag_dsp_input_i16(h: u32, n: usize) -> *mut i16 {
 }
 
 #[no_mangle]
+pub extern "C" fn ag_dsp_input_i8(h: u32, n: usize) -> *mut i8 {
+    with(h, |s| {
+        s.input_i8.resize(2 * n, 0);
+        s.input_i8.as_mut_ptr()
+    })
+    .unwrap_or(core::ptr::null_mut())
+}
+
+#[no_mangle]
 pub extern "C" fn ag_dsp_run(h: u32, n: usize) -> u32 {
     with(h, |s| run_block(s, n)).unwrap_or(0)
 }
@@ -290,8 +335,24 @@ pub extern "C" fn ag_dsp_run_i16(h: u32, n: usize) -> u32 {
 }
 
 #[no_mangle]
+pub extern "C" fn ag_dsp_run_i8(h: u32, n: usize) -> u32 {
+    with(h, |s| {
+        let n = n.min(s.input_i8.len() / 2);
+        s.input.clear();
+        s.input.extend(
+            s.input_i8[..2 * n]
+                .chunks_exact(2)
+                .map(|p| C32::new(p[0] as f32 / 128.0, p[1] as f32 / 128.0)),
+        );
+        run_block(s, n)
+    })
+    .unwrap_or(0)
+}
+
+#[no_mangle]
 pub extern "C" fn ag_dsp_output(h: u32) -> *const f32 {
-    with(h, |s| match s.block {
+    with(h, |s| match &mut s.block {
+        Block::Spectrum(a) => a.last().map_or(core::ptr::null(), |l| l.db().as_ptr()),
         Block::Chan(_) | Block::Tx(_) => s.out_c.as_ptr() as *const f32,
         Block::Wfm(_) | Block::Nfm(_) | Block::Am(_) => s.out_f.as_ptr(),
     })
@@ -304,7 +365,7 @@ pub extern "C" fn ag_dsp_level(h: u32) -> f32 {
         Block::Wfm(w) => w.level_db,
         Block::Nfm(r) => r.level_db,
         Block::Am(r) => r.level_db,
-        Block::Chan(_) | Block::Tx(_) => f32::NAN,
+        Block::Chan(_) | Block::Tx(_) | Block::Spectrum(_) => f32::NAN,
     })
     .unwrap_or(f32::NAN)
 }
@@ -395,6 +456,70 @@ pub extern "C" fn ag_dsp_tx_noise(h: u32, level_db: f64, seed: u32) -> u32 {
         1
     })
     .unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_new(size: u32, bins: u32) -> u32 {
+    SpectrumAnalyzer::new(size as usize, bins as usize)
+        .map_or(0, |a| add(Block::Spectrum(Box::new(a))))
+}
+
+fn spectrum<R>(h: u32, f: impl FnOnce(&mut SpectrumAnalyzer, &mut Vec<f64>) -> R) -> Option<R> {
+    with(h, |s| match &mut s.block {
+        Block::Spectrum(a) => Some(f(a, &mut s.peaks)),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_take(h: u32) -> u32 {
+    spectrum(h, |a, _| a.take().map_or(0, |s| s.db().len() as u32)).unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_averages(h: u32) -> u32 {
+    spectrum(h, |a, _| a.last().map_or(0, |s| s.averages())).unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_floor(h: u32) -> f32 {
+    spectrum(h, |a, _| a.last().map_or(f32::NAN, |s| s.floor_db())).unwrap_or(f32::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_dropped(h: u32) -> u32 {
+    spectrum(h, |a, _| a.dropped().min(u64::from(u32::MAX)) as u32).unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_peaks(
+    h: u32,
+    count: u32,
+    min_separation: u32,
+    margin_db: f32,
+) -> u32 {
+    let rules = PeakRules {
+        count: count as usize,
+        min_separation: min_separation as usize,
+        margin_db,
+    };
+    spectrum(h, |a, out| {
+        out.clear();
+        if let Some(s) = a.last() {
+            s.peaks(rules, |p| {
+                let refined = p.refined.unwrap_or(f64::NAN);
+                out.extend([p.bin as f64, p.centre, f64::from(p.db), refined]);
+            });
+        }
+        (out.len() / 4) as u32
+    })
+    .unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_peaks_data(h: u32) -> *const f64 {
+    spectrum(h, |_, out| out.as_ptr()).unwrap_or(core::ptr::null())
 }
 
 #[cfg(test)]
@@ -579,6 +704,102 @@ mod tests {
             ),
             0
         );
+    }
+
+    #[test]
+    fn a_spectrum_through_the_abi() {
+        let (size, bins) = (4096usize, 1024usize);
+        // half of full scale at +1/8 of the rate and a fiftieth at the lowest frequency, on the
+        // 8-bit grid all three inputs hold exactly
+        let grid: Vec<[i8; 2]> = (0..3 * size)
+            .map(|i| {
+                let w = core::f64::consts::TAU * i as f64 / 8.0;
+                let edge = if i % 2 == 0 { 3.0 } else { -3.0 };
+                [(64.0 * w.cos() + edge).round() as i8, (64.0 * w.sin()).round() as i8]
+            })
+            .collect();
+        let iq: Vec<C32> = grid
+            .iter()
+            .map(|v| C32::new(f32::from(v[0]) / 128.0, f32::from(v[1]) / 128.0))
+            .collect();
+        let mut want = SpectrumAnalyzer::new(size, bins).unwrap();
+        want.process(&iq);
+        let want = want.take().unwrap();
+
+        let h = ag_dsp_spectrum_new(size as u32, bins as u32);
+        assert_ne!(h, 0);
+        // nothing yet
+        assert_eq!(ag_dsp_spectrum_take(h), 0);
+        assert_eq!(ag_dsp_spectrum_averages(h), 0);
+        assert_eq!(ag_dsp_spectrum_peaks(h, 5, 8, 6.0), 0);
+        assert!(ag_dsp_spectrum_floor(h).is_nan() && ag_dsp_output(h).is_null());
+        for kind in 0..3 {
+            let mut blocks = 0;
+            for c in grid.chunks(5000) {
+                let n = c.len();
+                blocks += match kind {
+                    0 => {
+                        let p = ag_dsp_input_i8(h, n);
+                        // SAFETY: room for n pairs of int8 at p.
+                        unsafe { core::ptr::copy_nonoverlapping(c.as_ptr() as *const i8, p, 2 * n) };
+                        ag_dsp_run_i8(h, n)
+                    }
+                    1 => {
+                        let p = ag_dsp_input_i16(h, n);
+                        // SAFETY: room for 2 * n int16 values at p.
+                        let ints = unsafe { core::slice::from_raw_parts_mut(p, 2 * n) };
+                        for (to, v) in ints.iter_mut().zip(c.iter().flatten()) {
+                            *to = i16::from(*v) * 256;
+                        }
+                        ag_dsp_run_i16(h, n)
+                    }
+                    _ => {
+                        let c: Vec<C32> = c
+                            .iter()
+                            .map(|v| C32::new(f32::from(v[0]) / 128.0, f32::from(v[1]) / 128.0))
+                            .collect();
+                        write_f32(h, &c);
+                        ag_dsp_run(h, n)
+                    }
+                };
+            }
+            assert_eq!(blocks, 3, "{kind}");
+            assert_eq!(ag_dsp_spectrum_take(h) as usize, bins, "{kind}");
+            // SAFETY: the output holds `bins` values until the next take on h.
+            let got = unsafe { core::slice::from_raw_parts(ag_dsp_output(h), bins) };
+            assert_eq!(got, want.db(), "{kind}");
+            assert_eq!(ag_dsp_spectrum_averages(h), 3);
+            assert_eq!(ag_dsp_spectrum_floor(h), want.floor_db());
+        }
+        assert_eq!(ag_dsp_spectrum_peaks(h, 2, 8, 6.0), 2);
+        // SAFETY: the two peaks found are 4 f64 each, until the next search on h.
+        let p = unsafe { core::slice::from_raw_parts(ag_dsp_spectrum_peaks_data(h), 8) };
+        assert_eq!((p[0], p[1]), (640.0, 640.5 / 1024.0 - 0.5));
+        assert!((p[2] + 6.02).abs() < 0.05 && (p[3] - 0.125).abs() < 1e-6, "{p:?}");
+        assert!(p[4] == 0.0 && p[7].is_nan(), "{p:?}");
+
+        write_f32(h, &vec![C32::new(f32::NAN, 0.0); size]);
+        assert_eq!((ag_dsp_run(h, size), ag_dsp_spectrum_dropped(h)), (0, 1));
+        assert_eq!(ag_dsp_spectrum_take(h), 0);
+        assert_eq!(ag_dsp_spectrum_averages(h), 3, "the last take stays readable");
+        assert!(ag_dsp_level(h).is_nan() && ag_dsp_set_width(h, 1e5) == 0);
+        ag_dsp_free(h);
+
+        for (size, bins) in [(1000, 100), (4096, 1000), (4096, 0), (32, 32)] {
+            assert_eq!(ag_dsp_spectrum_new(size, bins), 0, "{size} {bins}");
+        }
+        let c = ag_dsp_chan_new(2_000_000, 0.0, 110_000.0, 170_000.0);
+        for other in [c, 9_999] {
+            assert_eq!(ag_dsp_spectrum_take(other), 0);
+            assert_eq!(ag_dsp_spectrum_averages(other), 0);
+            assert_eq!(ag_dsp_spectrum_dropped(other), 0);
+            assert_eq!(ag_dsp_spectrum_peaks(other, 5, 8, 6.0), 0);
+            assert!(ag_dsp_spectrum_floor(other).is_nan());
+            assert!(ag_dsp_spectrum_peaks_data(other).is_null());
+        }
+        ag_dsp_free(c);
+        assert!(ag_dsp_input_i8(9_999, 4).is_null());
+        assert_eq!(ag_dsp_run_i8(9_999, 4), 0);
     }
 
     #[test]

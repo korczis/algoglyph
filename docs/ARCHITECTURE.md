@@ -244,7 +244,7 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
 (304 to 398 KB gzipped).
 
 The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
-wasm) is served as two capabilities behind the `dsp-capability` feature
+wasm) is served as three capabilities behind the `dsp-capability` feature
 (`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
 broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
 RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
@@ -252,12 +252,19 @@ out: the stages planned for the rate, the S-meter, the pilot's lock and level, t
 the receiver's audio SNR estimate, SINAD per channel and stereo separation over the last 16384
 samples, and what RDS decoded. `algoglyph.dsp.fir-design` (`contract_version: 1`) designs a
 Kaiser-window low-pass (`fir::lowpass`) from a rate, two edges and an attenuation and answers its
-taps, beta, ripple, worst stopband and magnitude response. Both kernels call the platform's
+taps, beta, ripple, worst stopband and magnitude response. `algoglyph.dsp.spectrum`
+(`contract_version: 1`) averages the power spectra of IQ, given or described as tones and noise,
+through `spectrum::SpectrumAnalyzer` (Welch's method without overlap, a Blackman-Harris window)
+and answers dBFS per bin, the median floor and the peaks, each with its bin's middle and its
+frequency between bins; a radio streams the same analyser through the C ABI (`ag_dsp_spectrum_*`
+in `crates/algoglyph-kernels/src/dsp/abi.rs`, fed floats, 16-bit or 8-bit IQ), its numbers held to
+a numpy implementation (`fixtures/dsp-spectrum/numpy.py`). The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
-fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `just dsp-fixtures`) are
-compared as JSON values. Each drives a live plate (`#/p/fm-quadrature-demodulation`,
+fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `fixtures/dsp-spectrum/`,
+`just dsp-fixtures`) are
+compared as JSON values. The first two each drive a live plate (`#/p/fm-quadrature-demodulation`,
 `#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
 run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
 the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one

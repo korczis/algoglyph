@@ -5449,8 +5449,9 @@ original's flags and `algoglyph maze -r` serving its REST host. The radio's kern
 [waveglass](https://github.com/korczis/waveglass) receives with) are capabilities too:
 `algoglyph.dsp.fm-receive` puts a broadcast FM station on the air (tones, the stereo pilot, RDS,
 the noise of the band), receives it and answers its SINAD, stereo separation, pilot and what RDS
-decoded, and `algoglyph.dsp.fir-design` designs a Kaiser-window low-pass and measures its
-response; both are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
+decoded, `algoglyph.dsp.fir-design` designs a Kaiser-window low-pass and measures its
+response, and `algoglyph.dsp.spectrum` averages the spectrum of IQ samples and names its noise
+floor and its peaks; all three are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
 **An MCP server in the page.** In a browser that offers WebMCP, the site registers every tool
