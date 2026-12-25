@@ -30,6 +30,7 @@
 // AUDIT_COVERAGE=<dir> records those pages' V8 coverage for scripts/coverage.mjs.
 // Exit 1 on any finding, 2 on bad use.
 // AUDIT_CHANNEL names a browser channel as for scripts/audit-ui.mjs (the lundra runner: chrome).
+import { request } from './lib/mcp.mjs';
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -103,7 +104,8 @@ const labAsk = (request) => {
 let rpc = 0;
 /** One JSON-RPC request answered by the lab module as `algoglyph capabilities mcp` answers it. */
 const mcp = (method, params) => {
-  const envelope = JSON.parse(labAsk(JSON.stringify({ op: 'mcp', line: JSON.stringify({ jsonrpc: '2.0', id: ++rpc, method, params }) })));
+  const line = JSON.stringify(request(++rpc, method, params));
+  const envelope = JSON.parse(labAsk(JSON.stringify({ op: 'mcp', line })));
   if (!envelope.ok) throw new Error(`the lab refused an MCP line: ${envelope.error.message}`);
   return JSON.parse(envelope.result.reply);
 };
@@ -119,7 +121,7 @@ if (NATIVE) {
   let id = 0;
   native = {
     async ask(method, params) {
-      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params })}\n`);
+      child.stdin.write(`${JSON.stringify(request(++id, method, params))}\n`);
       const reply = JSON.parse((await lines.next()).value);
       if (reply.error) throw new Error(`--native ${NATIVE}: ${method}: ${reply.error.message}`);
       return reply.result;

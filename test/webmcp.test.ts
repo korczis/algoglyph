@@ -2,6 +2,7 @@
 // what each tool answers is the native result, held here to the registry's manifest
 // (public/capabilities.json) and the kernels' committed fixtures, independently of the code under
 // test. The page itself, in a real browser, is scripts/webmcp-check.mjs (local dist and production).
+import { request } from '../scripts/lib/mcp.mjs';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -143,6 +144,9 @@ describe('the worker and its client', () => {
     await handle({ data: { id: 1, op: 'tools' } });
     await handle({ data: { id: 2, op: 'call', name: 'algoglyph_euclid-gcd', args: { a: 1071, b: 462 } } });
     await handle({ data: { id: 3, op: 'call', name: 'nope', args: {} } });
+    const line = JSON.stringify(request(12, 'server/discover'));
+    await handle({ data: { id: 4, op: 'reply', line } });
+    expect(posted[3]).toEqual({ id: 4, value: lab.reply(line) });
     expect(posted[0]).toEqual({ id: 1, value: lab.tools() });
     expect(posted[1]).toEqual({ id: 2, value: lab.call('algoglyph_euclid-gcd', { a: 1071, b: 462 }) });
     expect(posted[2]).toMatchObject({ id: 3, failed: expect.stringMatching(/nope/) });
@@ -158,6 +162,7 @@ describe('the worker and its client', () => {
       postMessage(m: { id: number; op: string; name?: string }) {
         queueMicrotask(() => {
           if (m.op === 'tools') this.onmessage?.({ data: { id: m.id, value: [{ name: 't' }] } });
+          else if (m.op === 'reply') this.onmessage?.({ data: { id: m.id, value: 'pong' } });
           else if (m.name === 'ok') this.onmessage?.({ data: { id: m.id, value: { text: '1', isError: false } } });
           else if (m.name === 'bad') this.onmessage?.({ data: { id: m.id, failed: 'no tool bad' } });
         });
@@ -167,6 +172,7 @@ describe('the worker and its client', () => {
     vi.stubGlobal('Worker', FakeWorker);
     const host = workerHost();
     expect(await host.tools()).toEqual([{ name: 't' }]);
+    expect(await host.reply('ping')).toBe('pong');
     expect(await host.call('ok', {})).toEqual({ text: '1', isError: false });
     await expect(host.call('bad', {})).rejects.toThrow('no tool bad');
     expect(made).toHaveLength(1);

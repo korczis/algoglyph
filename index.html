@@ -647,9 +647,9 @@
             <!-- The collection in numbers: Pro KPI cards, every value derived from the catalogue -->
             <section class="mb-4" aria-labelledby="facts-title">
               <h2 id="facts-title" class="sr-only">The collection in numbers</h2>
-              <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+              <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
                 <template x-for="f in factCards" :key="f.key">
-                  <div class="card-link relative flex flex-col min-w-0">
+                  <div class="card-link relative flex flex-col min-w-0" :data-fact="f.key">
                     <dt class="order-2 mt-1 text-base font-normal text-gray-500 dark:text-gray-400"><a :href="f.href" class="after:absolute after:inset-0 focus:outline-none" x-text="f.label"></a></dt>
                     <dd class="order-1 text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white" x-text="f.value"></dd>
                     <dd class="order-3 mt-2 text-xs text-gray-500 dark:text-gray-400" x-text="f.detail"></dd>

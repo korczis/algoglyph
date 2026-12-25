@@ -42,6 +42,7 @@ step "capability coverage matrix (every cell derived; a column never gets more g
 node scripts/labs.mjs --check
 node scripts/capability-matrix.mjs --check
 node scripts/capability-matrix.mjs --negative-control
+node scripts/capability-matrix.mjs --callable
 
 step "Lean 4 proofs (the pinned toolchain; no sorry, admit or axiom; a planted sorry refused)"
 node scripts/lean.mjs

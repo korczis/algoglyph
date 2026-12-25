@@ -153,7 +153,16 @@ fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
         let (request, want) = dsp(dir);
         let (code, out) = algoglyph(&["capabilities", "invoke", id, "-"], &request.to_string());
         assert_eq!((code, serde_json::from_str::<Value>(&out).unwrap()), (0, want), "{id}");
-        let call = json!({"jsonrpc":"2.0","id":k + 1,"method":"tools/call","params":{"name":id.replace('.', "_"),"arguments":request}});
+        let call = json!({
+            "jsonrpc":"2.0", "id":k + 1, "method":"tools/call",
+            "params":{
+                "name":id.replace('.', "_"), "arguments":request,
+                "_meta":{
+                    "io.modelcontextprotocol/protocolVersion":"2026-07-28",
+                    "io.modelcontextprotocol/clientCapabilities":{}
+                }
+            }
+        });
         lines.push_str(&format!("{call}\n"));
     }
     // a refusal names the field at fault, on every interface the same

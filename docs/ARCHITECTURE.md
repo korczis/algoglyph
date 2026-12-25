@@ -30,7 +30,7 @@ Browser agents reach the tools through WebMCP, Chrome's proposed web standard fo
 offer tools to agents (<https://developer.chrome.com/docs/ai/webmcp>: an origin trial from Chrome
 149, `chrome://flags/#enable-webmcp-testing` on a developer's machine, DevTools and the Model
 Context Tool Inspector extension to debug it). Every other client speaks the Model Context
-Protocol (<https://modelcontextprotocol.io/specification/2025-06-18>) to the same server: Claude
+Protocol (<https://modelcontextprotocol.io/specification/2026-07-28>) to the same server: Claude
 Code through the install channel, any HTTP client through the MCP routes.
 
 The stages' facts (crate names, module names, tool count, deploy workflows) are never typed in a
@@ -171,8 +171,15 @@ A compiled sorting kernel's constants (the fan-in k and memory M of an external 
 processors p of a parallel sort, a radix b, a heap's arity d) are tunable without a line of
 kernel-specific code. The Rust `Options` names them (`Options::TUNABLE`), `build.rs` derives
 from each plugin's source which ones it reads, and the manifest lists them per kernel. A sidecar
-record offers some of them as `options` (`{ name, label, min, max, step, default, unit? }`), which
-the catalogue gate checks against the manifest, the default being the kernel's own value. The
+record offers some of them as `options` (`{ name, label, min, max, step, default, own?, unit? }`), which
+the catalogue gate checks against the manifest, the default being the kernel's own value. Where
+the full-size constant would hide the method at a size a plate can show (BlockQuicksort's blocks
+of 128 keys), `own` names the kernel's value, the plate opens at another default and its label
+must say the own one; a lab, a growth curve or a flow, which sets no option, runs the kernel's
+own. `test/sorting-shows-its-method.test.ts` proves that each such plate runs its method as it
+opens, and that at the kernel's own value it does not. A record whose auxiliary structures hold no
+keys (reverse bits, positions in a block) says `aux_scale: own`, and the plate draws that row on
+its own scale (`ArrayKernel.auxOwnScale`). The
 adapter makes them the kernel's `ArrayKernel.options` and sends each value as the module's option
 word of that name (ABI 4, `ag_sort_options`), keyed into the trace cache; the array engine turns
 them into range controls beside the pace control, so a link carries them and the budget gate
@@ -377,8 +384,8 @@ Code with one line, shown on the home page, on the workflow screen and in the RE
 curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
 ```
 
-- **One protocol, in Rust.** `algoglyph_runtime::mcp::reply(registry, line)` answers one line of
-  the stdio transport with the line the native server writes; `mcp::serve` writes exactly it.
+- **One protocol, in Rust.** The lab and `mcp::serve` call the same Rust function,
+  `algoglyph_runtime::mcp::reply(registry, line, session)`, for each line of stdio.
   The lab module (`crates/algoglyph-lab`, the whole registry in wasm) answers it as the op
   `{"op":"mcp","line":…}`. `src/core/capability-host.ts` (`CapabilityHost`: `reply`, `tools`,
   `call`) wraps the lab's exports and is pure, so the Node host and the page's WebMCP share it and
@@ -615,6 +622,24 @@ Proved against the native server, never against the page's own code:
 
 ### MCP routes
 
+A client may call an algorithm immediately. Every modern request carries
+`io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` in
+`params._meta`. The server replies with `resultType` and its identity in `result._meta`.
+`server/discover` reports supported revisions and capabilities. An unsupported revision gets
+`-32022` with the requested and supported versions. Discovery and the tool list carry `ttlMs`
+and `cacheScope`, so a client may keep them. Older clients can still negotiate `2025-06-18` with
+`initialize` in their own stdio process, and their replies keep that revision's shape. Without
+either, a request other than `ping` is refused with `-32602`.
+
+The worker checks the same-origin request and the HTTP headers `MCP-Protocol-Version`,
+`Mcp-Method` and, on a tool call, `Mcp-Name` against the message before invoking the lab.
+A header mismatch gets HTTP 400 and `-32020`, an unsupported revision or incomplete metadata 400,
+a method that is not served 404. An error of the call itself, such as an unknown tool, stays a
+JSON-RPC error in a 200. The worker keeps no session: a browser stops it when it is idle and every
+tab shares it. `MCP-Protocol-Version: 2025-06-18` alone marks a legacy request, and all its
+JSON-RPC errors stay in a 200. See the
+[transport binding](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
+
 ADR 0018. The static site is an MCP server at a URL, in every browser and with no flag. GitHub
 Pages runs no server, so the routes are two halves, both derived from the registry and answered
 by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`):
@@ -630,8 +655,8 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
 
 - **Derived at build time.** `scripts/lib/vite-mcp-routes.mjs` finds the lab module among the
   bundle's assets (the one the page, the install channel and the worker use), asks it
-  `initialize` and `tools/list`, takes each capability's examples from its own manifest and writes
-  the files through `src/mcp-routes/routes.ts`. It runs before the offline plugin, so every route
+  `server/discover` and `tools/list`, reads the examples from the manifest and writes the
+  files through `src/mcp-routes/routes.ts`. It runs before the offline plugin, so every route
   file is in the precache. A capability added to the registry is a route with no change here.
 - **Answered in the worker.** The worker loads the lab module from this build's cache on the first
   MCP request and keeps it; a module that cannot load is a 503 JSON-RPC error, one that traps is a
@@ -650,7 +675,7 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
   every option against its source in Chromium with WebMCP and without it, locally and on production.
 - **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
-  control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
+  control the tab, sends `server/discover` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments, completed
   and checked by the tool's `inputSchema` as they are typed ([JSON views](#json-views)); it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
@@ -667,7 +692,7 @@ Proved against the native server:
   `--native target/debug/algoglyph`: CI's validate job and `npm run verify`) and on production
   (`--url`: the Verify production job). Every route file reproduces, byte for byte, from the lab
   module and revision the site serves; tools.json and every example reply are the reference's
-  bytes; in the browser, once the worker controls the page, `POST mcp` answers `initialize`,
+  bytes. In a controlled page the worker answers `server/discover`, `initialize`,
   `ping`, `tools/list`, every example of every capability, the kernels' fixtures, an invalid
   request, an unknown tool and a parse error with the reference's line, byte for byte, under the
   worker's header; `GET mcp` gives the card; the `#/mcp` page lists every tool and calls one, with
@@ -1437,7 +1462,7 @@ just verify                        # everything CI runs, in CI's order
 | `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow and links); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
 | `project.modules-take-hooks` | `test/hooks.test.ts` (every shipped hook file on every contracted package); the hooks walk of the browser gate's contract section | verify, CI |
 | `project.rhai-is-formatted` | `crates/algoglyph-cli/tests/fmt.rs` (every script formatted, its program unchanged, time growing with the text), `proofs/rhai-format.lean`, `test/rhai-assist.test.ts`; the editor walk of the browser gate's contract section | verify, CI |
-| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
+| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `--callable`: no fewer live entries with a served tool of their own than at the commit the change starts from (`scripts/lib/callable.mjs`); `test/capability-matrix-algorithms.test.ts`, `test/callable.test.ts` | verify, CI |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |

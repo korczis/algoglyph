@@ -4,8 +4,9 @@
 // of the stdio transport with the line `algoglyph capabilities mcp` writes for it, from the same
 // Rust function (algoglyph_runtime::mcp::reply), so a tool's name, schemas and result text are
 // the native server's byte for byte (test/capability-host.test.ts holds it to the fixtures and,
-// where the binary is built, to the native server itself). Pure: no DOM, no Node API, no import.
+// where the binary is built, to the native server itself). Pure: no DOM or Node API.
 
+import { discovery, LEGACY, request } from '../../scripts/lib/mcp.mjs';
 /** The lab module's exports: one JSON request in, one envelope out (crates/algoglyph-lab). */
 export interface LabExports {
   memory: WebAssembly.Memory;
@@ -77,10 +78,11 @@ export class CapabilityHost {
   /**
    * The line the native server writes for one line of the stdio transport, or null when it writes
    * none (a blank line, a notification). A line the lab cannot take (past its request cap) is a
-   * JSON-RPC error that names the lab's refusal.
+   * JSON-RPC error that names the lab's refusal. `legacy` is the era an HTTP request names for
+   * itself; without it the host is one stdio session, which remembers its handshake.
    */
-  reply(line: string): string | null {
-    const envelope = JSON.parse(this.ask(JSON.stringify({ op: 'mcp', line })));
+  reply(line: string, legacy?: boolean): string | null {
+    const envelope = JSON.parse(this.ask(JSON.stringify({ op: 'mcp', line, legacy })));
     if (envelope.ok) return envelope.result.reply as string | null;
     let id: unknown = null;
     try {
@@ -93,15 +95,27 @@ export class CapabilityHost {
 
   private request(method: string, params?: unknown): unknown {
     const id = this.next++;
-    const text = this.reply(JSON.stringify({ jsonrpc: '2.0', id, method, ...(params === undefined ? {} : { params }) }));
+    const text = this.reply(JSON.stringify(request(id, method, params)));
     const r = JSON.parse(text ?? 'null') as Reply;
     if (r.error) throw new McpError(r.error.code, r.error.message, r.error.data);
     return r.result;
   }
 
-  /** `initialize`'s result: the protocol revision and the server's name and version. */
+  /** Modern discovery. No other request depends on having called this first. */
+  discover() {
+    return discovery(this.request('server/discover'));
+  }
+
+  /** Compatibility handshake for clients that predate per-request metadata. */
   initialize(): { protocolVersion: string; serverInfo: { name: string; version: string } } {
-    return this.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'algoglyph-host', version: '1' } }) as never;
+    const line = this.reply(JSON.stringify({
+      jsonrpc: '2.0', id: this.next++, method: 'initialize',
+      params: {
+        protocolVersion: LEGACY, capabilities: {},
+        clientInfo: { name: 'algoglyph-host', version: '1' },
+      },
+    }));
+    return JSON.parse(line!).result;
   }
 
   /** Every tool the registry serves, as `tools/list` gives them. */

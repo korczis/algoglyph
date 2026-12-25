@@ -4,6 +4,7 @@
 // reference is the lab module's own reply to each line, the native server's code, and the
 // published manifest (public/capabilities.json); scripts/mcp-routes-check.mjs holds the built and
 // deployed site to the binary in a real browser.
+import { CAPABILITIES, discovery, headers, LEGACY, request, VERSION } from '../scripts/lib/mcp.mjs';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
@@ -41,7 +42,7 @@ describe('static routes', () => {
 
   it('the card names the server, the build and every tool', () => {
     const card = JSON.parse(files[CARD_FILE]);
-    const init = JSON.parse(server.reply(rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } }))!).result;
+    const init = discovery(JSON.parse(server.reply(rpc(1, 'server/discover'))!).result);
     expect(card).toMatchObject({
       schema: ROUTES_SCHEMA, name: init.serverInfo.name, version: init.serverInfo.version, protocolVersion: init.protocolVersion,
       revision: 'abc123', site: SITE, lab: 'assets/algoglyph_lab-x.wasm',
@@ -142,13 +143,20 @@ describe('the dynamic route', () => {
     ...over,
   });
 
+  const discover = () => new Request(`${SCOPE}mcp`, {
+    method: 'POST', headers: headers(request(1, 'server/discover')), body: rpc(1, 'server/discover'),
+  });
+
   it('serves POST, the card, HEAD and the 405s as responses', async () => {
     const o = serve();
-    const post1 = await serveMcp(o, 'post', new Request(`${SCOPE}mcp`, { method: 'POST', body: rpc(1, 'ping') }));
+    const post1 = await serveMcp(o, 'post', discover());
     expect(post1.status).toBe(200);
-    expect(await post1.text()).toBe(host().reply(rpc(1, 'ping')));
+    expect(await post1.text()).toBe(host().reply(rpc(1, 'server/discover')));
     expect(post1.headers.get(ANSWERED_BY)).toBe('service-worker; lab=x');
-    const note = await serveMcp(o, 'post', new Request(`${SCOPE}mcp`, { method: 'POST', body: '{"jsonrpc":"2.0","method":"notifications/initialized"}' }));
+    const note = await serveMcp(o, 'post', new Request(`${SCOPE}mcp`, {
+      method: 'POST', headers: { 'MCP-Protocol-Version': LEGACY },
+      body: '{"jsonrpc":"2.0","method":"notifications/initialized"}',
+    }));
     expect([note.status, await note.text()]).toEqual([202, '']);
     const card = await serveMcp(o, 'card', new Request(`${SCOPE}mcp`));
     expect([card.status, await card.text(), card.headers.get('content-type')]).toEqual([200, '{"card":1}', 'application/json']);
@@ -160,12 +168,66 @@ describe('the dynamic route', () => {
     }
   });
 
+  it('serves a legacy client without a session, in the shape its revision has', async () => {
+    const lab = host();
+    const o = serve({ server: async () => lab });
+    const send = async (message: unknown, h: Record<string, string>) => {
+      const res = await serveMcp(o, 'post', new Request(`${SCOPE}mcp`, {
+        method: 'POST', headers: h, body: JSON.stringify(message),
+      }));
+      return { status: res.status, body: await res.json() };
+    };
+    const old = { 'content-type': 'application/json', 'MCP-Protocol-Version': LEGACY };
+    const ask = (id: number, method: string, params?: unknown) => ({ jsonrpc: '2.0', id, method, params });
+    // no handshake came first: an idle worker is stopped, and the client does not know it
+    const list = await send(ask(1, 'tools/list'), old);
+    expect(list.status).toBe(200);
+    expect(Object.keys(list.body.result)).toEqual(['tools']);
+    expect(await send(ask(2, 'ping'), old)).toEqual({ status: 200, body: { jsonrpc: '2.0', id: 2, result: {} } });
+    // its errors stay JSON-RPC errors in a 200, never an HTTP failure of the transport
+    for (const [method, code] of [['nope', -32601], ['tools/call', -32602]] as const) {
+      const r = await send(ask(3, method, { name: 'nope' }), old);
+      expect([r.status, r.body.error.code]).toEqual([200, code]);
+    }
+    const init = await send(ask(4, 'initialize', { protocolVersion: LEGACY }), { 'content-type': 'application/json' });
+    expect([init.status, init.body.result.protocolVersion]).toEqual([200, LEGACY]);
+    // and its handshake opens nothing for a request that names no era
+    const plain = await send(ask(5, 'tools/list'), { 'content-type': 'application/json' });
+    expect([plain.status, plain.body.error.code]).toEqual([400, -32020]);
+  });
+
+  it('gives a modern refusal the status its revision names', async () => {
+    const status = async (message: Parameters<typeof headers>[0]) => {
+      const res = await serveMcp(serve(), 'post', new Request(`${SCOPE}mcp`, {
+        method: 'POST', headers: headers(message), body: JSON.stringify(message),
+      }));
+      return [res.status, (await res.json()).error?.code];
+    };
+    expect(await status(request(1, 'tools/call', { name: 'nope' }))).toEqual([200, -32602]);
+    expect(await status(request(1, 'ping'))).toEqual([404, -32601]);
+    const versioned = request(1, 'tools/list');
+    versioned.params._meta[VERSION] = '1900-01-01';
+    expect(await status(versioned)).toEqual([400, -32022]);
+    for (const wrong of [undefined, null, [], 'x']) {
+      const incapable = request(1, 'tools/list');
+      incapable.params._meta[CAPABILITIES] = wrong;
+      expect(await status(incapable)).toEqual([400, -32602]);
+    }
+    // half an envelope is a malformed modern request, whatever revision its header names
+    const half = { jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: { [CAPABILITIES]: {} } } };
+    const res = await serveMcp(serve(), 'post', new Request(`${SCOPE}mcp`, {
+      method: 'POST', headers: { 'MCP-Protocol-Version': LEGACY }, body: JSON.stringify(half),
+    }));
+    expect([res.status, (await res.json()).error.code]).toEqual([400, -32602]);
+  });
+
   it('a lab that does not load is 503; a lab that traps is 500 and forgotten', async () => {
-    const down = await serveMcp(serve({ server: async () => { throw new Error('offline'); } }), 'post', new Request(`${SCOPE}mcp`, { method: 'POST', body: rpc(1, 'ping') }));
+    const offline = serve({ server: async () => { throw new Error('offline'); } });
+    const down = await serveMcp(offline, 'post', discover());
     expect(down.status).toBe(503);
     expect((await down.json()).error.message).toContain('offline');
     const o = serve({ server: async () => ({ reply: () => { throw new Error('unreachable'); } }) });
-    const trapped = await serveMcp(o, 'post', new Request(`${SCOPE}mcp`, { method: 'POST', body: rpc(1, 'ping') }));
+    const trapped = await serveMcp(o, 'post', discover());
     expect(trapped.status).toBe(500);
     expect(o.reset).toHaveBeenCalled();
   });

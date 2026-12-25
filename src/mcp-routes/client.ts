@@ -1,6 +1,7 @@
 // A client of the dynamic MCP route from a page (ADR 0018): one JSON-RPC message POSTed to
 // `<base>/mcp`, answered by the service worker with the lab module (./serve.ts), timed, with who
 // answered it. The browser objects are arguments, so test/mcp-routes.test.ts runs it in Node.
+import { headers } from '../../scripts/lib/mcp.mjs';
 import { ANSWERED_BY, MCP_ENDPOINT } from './routes';
 
 /** One request and its answer, as the page shows them. */
@@ -27,7 +28,7 @@ export async function post(
   const request = JSON.stringify(message);
   const t0 = now();
   const res = await fetchFn(endpoint(base), {
-    method: 'POST', body: request, headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    method: 'POST', body: request, headers: headers(message),
   });
   const response = await res.text();
   return { request, status: res.status, response, answeredBy: res.headers.get(ANSWERED_BY) ?? '', ms: now() - t0 };

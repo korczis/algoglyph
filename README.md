@@ -192,6 +192,8 @@ One section is computed rather than tagged: **Try it over MCP** (`from: served-t
 live plate that a served MCP tool belongs to, by the link the capability matrix's `mcp-tool`
 column reads (a Rhai package's `cell.origin.path`, a Rust kernel's `catalogue`;
 `scripts/lib/algorithm-tools.mjs`), and each card opens both the plate and its tool on `#/mcp`.
+Its size over the live plates is the **Callable over MCP** figure above and on the landing page;
+`node scripts/capability-matrix.mjs --callable` refuses a change that lowers it.
 A facet that names neither a tag nor a `from` is refused:
 
 <!-- algoglyph:derived:begin facets -->
