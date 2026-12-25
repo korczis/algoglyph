@@ -11,7 +11,8 @@
 //     run, and, the negative control, pressing and dragging its picture changes nothing.
 // Nothing is timed. A page is opened paused (reduced motion), its clock is a counter, and a run
 // advances only by the Step button, so the same steps give the same picture on any machine: a page
-// is judged after a number of steps, never after a number of seconds. Two untouched runs must agree
+// is judged after a number of steps, never after a number of seconds. What a plate asks of a worker
+// comes back in its own time, so a step ends when every request is answered. Two untouched runs must agree
 // before an input is judged by its difference from them; a plate where they do not is a failure.
 import { INPUT_KINDS } from '../../src/core/inputs.ts';
 
@@ -43,6 +44,26 @@ function still() {
   performance.now = () => { t += 0.001; return t; };
   window.__tick = () => { t = Math.ceil(t) + 1000; };
   window.__asked = [];
+  // the requests no worker has answered yet; each of the site's workers answers by its `id` or `job`
+  const open = window.__open = new Set();
+  const sent = new WeakMap();
+  const { postMessage, terminate } = Worker.prototype;
+  const drop = (w) => { for (const token of sent.get(w)?.values() ?? []) open.delete(token); };
+  Worker.prototype.postMessage = function (msg, ...rest) {
+    const key = msg?.id ?? msg?.job;
+    if (key !== undefined) {
+      if (!sent.has(this)) {
+        sent.set(this, new Map());
+        this.addEventListener('message', (ev) => { open.delete(sent.get(this).get(ev.data?.id ?? ev.data?.job)); });
+        this.addEventListener('error', () => drop(this));
+      }
+      const token = {};
+      sent.get(this).set(key, token);
+      open.add(token);
+    }
+    return postMessage.call(this, msg, ...rest);
+  };
+  Worker.prototype.terminate = function () { drop(this); return terminate.call(this); };
   const md = navigator.mediaDevices;
   if (md) md.getUserMedia = async (c) => { window.__asked.push(c?.audio ? 'microphone' : 'camera'); throw new DOMException('no device', 'NotFoundError'); };
 }
@@ -51,7 +72,15 @@ function still() {
 const steps = (p, n) => p.evaluate(async (k) => {
   const b = [...document.querySelectorAll('#main button')].find((x) => x.textContent.trim() === 'Step');
   // p5 draws a step after a promise: the next one waits for it, so the count of frames is exact
-  for (let i = 0; i < k; i++) { window.__tick(); b.click(); await new Promise((r) => { setTimeout(r); }); }
+  const turn = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  for (let i = 0; i < k; i++) {
+    window.__tick(); b.click(); await turn();
+    // the next step draws what a worker answered to this one
+    for (const until = Date.now() + 60_000; window.__open.size; await turn(5)) {
+      if (Date.now() > until) throw new Error('a worker did not answer a request in 60 s');
+    }
+    await turn();
+  }
 }, n);
 
 /**
