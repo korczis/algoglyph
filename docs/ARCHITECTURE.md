@@ -244,7 +244,7 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
 (304 to 398 KB gzipped).
 
 The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
-wasm) is served as three capabilities behind the `dsp-capability` feature
+wasm) is served as four capabilities behind the `dsp-capability` feature
 (`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
 broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
 RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
@@ -258,12 +258,19 @@ through `spectrum::SpectrumAnalyzer` (Welch's method without overlap, a Blackman
 and answers dBFS per bin, the median floor and the peaks, each with its bin's middle and its
 frequency between bins; a radio streams the same analyser through the C ABI (`ag_dsp_spectrum_*`
 in `crates/algoglyph-kernels/src/dsp/abi.rs`, fed floats, 16-bit or 8-bit IQ), its numbers held to
-a numpy implementation (`fixtures/dsp-spectrum/numpy.py`). The kernels call the platform's
+a numpy implementation (`fixtures/dsp-spectrum/numpy.py`). `algoglyph.dsp.mode-s`
+(`contract_version: 1`) reads Mode S frames given as hexadecimal, or puts described aircraft on
+the air with `synth::Squitters` and receives them with `mode_s::ModeSReceiver`: preamble, bits with
+a confidence, CRC-24 with a repair of one doubtful bit in formats 17 and 18, and
+`squitter::Tracker`, which pairs even and odd position reports at most 10 s apart by the stream's
+own sample clock. A radio streams the same receiver through the C ABI (`ag_dsp_mode_s_*`), and a
+simulator the same transmitter (`ag_dsp_sky_*`). Replies whose parity hides the address (formats
+0, 4, 5, 16, 20, 21), surface positions and Gillham altitudes are not read. The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
 fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `fixtures/dsp-spectrum/`,
-`just dsp-fixtures`) are
+`fixtures/dsp-mode-s/`, `just dsp-fixtures`) are
 compared as JSON values. The first two each drive a live plate (`#/p/fm-quadrature-demodulation`,
 `#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
 run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in

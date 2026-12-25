@@ -1,0 +1,10 @@
+{
+  "rate_hz": 2400000,
+  "seconds": 1.2,
+  "noise_dbfs": -45,
+  "seed": 7,
+  "aircraft": [
+    { "icao": "4B1805", "callsign": "SWR123", "category": "A3", "lat": 50.1, "lon": 14.26, "altitude_ft": 36000, "speed_kt": 480, "track_deg": 285, "climb_fpm": 0, "level_dbfs": -22, "carrier_hz": 150000 },
+    { "icao": "49D0C7", "callsign": "OKTVR", "category": "A1", "lat": 50.08, "lon": 14.44, "altitude_ft": 2500, "speed_kt": 95, "track_deg": 40, "climb_fpm": 512, "level_dbfs": -12, "carrier_hz": -300000 }
+  ]
+}
