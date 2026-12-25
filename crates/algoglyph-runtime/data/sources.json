@@ -3188,6 +3188,20 @@
    "chapters": []
   },
   {
+   "id": "damerau-1964",
+   "title": "A technique for computer detection and correction of spelling errors (Communications of the ACM 7(3), 171–176)",
+   "author": "Fred J. Damerau",
+   "publisher": null,
+   "year": 1964,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/363958.363994",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "schmitt-1938",
    "title": "A thermionic trigger (Journal of Scientific Instruments 15(1), 24–26)",
    "author": "O. H. Schmitt",
@@ -3293,6 +3307,20 @@
    "year": 1980,
    "kind": "paper",
    "url": "https://doi.org/10.1016/0020-0190(80)90022-8",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "lowrance-wagner-1975",
+   "title": "An Extension of the String-to-String Correction Problem (Journal of the ACM 22(2), 177–183)",
+   "author": "Roy Lowrance, Robert A. Wagner",
+   "publisher": null,
+   "year": 1975,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/321879.321880",
    "inventoried": false,
    "cited": 1,
    "live": 1,

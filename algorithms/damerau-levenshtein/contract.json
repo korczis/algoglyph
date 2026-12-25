@@ -1,0 +1,200 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "damerau-levenshtein",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "edit-strings-at-most-64",
+          "statement": "a and b are strings of at most 64 characters each, the package's declared limit, and variant is unrestricted or restricted."
+        }
+      ],
+      "oracle": "edits-shortest-way",
+      "properties": [
+        "distance-by-shortest-way",
+        "script-makes-the-second",
+        "table-of-every-prefix"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "string-edits"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for a recursive model that tries every edit and every crosswise pair, that some script costs the distance and none costs less, that the distance is 0 exactly for equal strings, symmetric and between the difference of the lengths and the longer length, that the unrestricted one is never larger, that a script of cost n is n single edits of the string, and that the restricted one breaks the triangle inequality; it states each reference case to Lean. Nothing proves that algorithm.rhai, which fills a table and looks only at the last crosswise places, computes this model, nor that no sequence of single edits is shorter than the unrestricted distance.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DamerauLevenshtein",
+          "title": "Damerau–Levenshtein distance, the reference cases stated to Lean",
+          "statement": "distance \"{variant}\" \"{a}\" \"{b}\" = {distance}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if c[0] > 0 {",
+          "replace": "if false {"
+        },
+        "editViolates": "distance-by-shortest-way",
+        "editLabel": "the distance",
+        "stepWord": "Edit",
+        "lieViolates": [
+          "distance-by-shortest-way"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Fill a cell from its three neighbours and from the last place where the two characters stand crosswise.",
+        "Say what the two variants allow, and find a pair of strings on which they differ.",
+        "Read a cheapest edit script back from the corner, a swap as one jump over the cells it covers."
+      ],
+      "misconceptions": [
+        "A swap is two replacements; it is one slip of the hand, and counting it as two ranks the intended word behind strangers.",
+        "The restricted and the unrestricted distance are the same; from ca to abc they are 3 and 2.",
+        "The restricted distance is a metric; going from ca over ac to abc costs 2, going straight costs 3."
+      ],
+      "exercises": [
+        {
+          "id": "predict-the-swap",
+          "prompt": "Before you run it, say how many edits lead from recieve to receive, and which cell the swap jumps back to; then run it and find that jump in the script.",
+          "input": {
+            "a": "recieve",
+            "b": "receive",
+            "variant": "unrestricted"
+          }
+        },
+        {
+          "id": "forget-the-swap",
+          "prompt": "Never look for a swap. What is left is the plain edit distance; read which properties the independent oracle names, by how much the distance grows, and why the script itself is still a true one.",
+          "input": {
+            "a": "recieve",
+            "b": "receive",
+            "variant": "unrestricted"
+          },
+          "mutations": [
+            {
+              "find": "if c[0] > 0 {",
+              "replace": "if false {"
+            }
+          ],
+          "violates": [
+            "distance-by-shortest-way",
+            "table-of-every-prefix"
+          ]
+        },
+        {
+          "id": "free-between",
+          "prompt": "Forget what lies between the two characters and count every swap as one edit. The distance comes out too small, and the script no longer adds up.",
+          "input": {
+            "a": "ca",
+            "b": "abc",
+            "variant": "unrestricted"
+          },
+          "mutations": [
+            {
+              "find": "let swapped = table[c[0] - 1][c[1] - 1] + (i - c[0]) + (j - c[1]) - 1;",
+              "replace": "let swapped = table[c[0] - 1][c[1] - 1] + 1;"
+            }
+          ],
+          "violates": [
+            "distance-by-shortest-way",
+            "script-makes-the-second",
+            "table-of-every-prefix"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The swap forgotten again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "a": "recieve",
+            "b": "receive",
+            "variant": "unrestricted"
+          },
+          "mutations": [
+            {
+              "find": "if c[0] > 0 {",
+              "replace": "if false {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "distance-by-shortest-way",
+            "table-of-every-prefix"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(|a| · |b|) time and cells"
+  },
+  "declarations_digest": "sha256:542ff98f2e03c273957b9b23aeb6cd3e4648cba446672a5856be00f51b212cb1",
+  "sources": {
+    "entry": "sha256:368ca80fce2828a7ebd9431173b442abe3b3db37f5086cfd42637a93f3cffa66",
+    "rhai": "sha256:41c8d1dbeb8c757f800469dcb0fdaa3bb235a6718bffb176f16fe79b4695589e",
+    "cases": "sha256:bc23740ac1aa46c8d8858316fd665b4093ab529f04bb9b82aa46378b3a0de88a",
+    "readme": "sha256:368ca80fce2828a7ebd9431173b442abe3b3db37f5086cfd42637a93f3cffa66",
+    "lean": "sha256:4f21679d93423deb1d8400472bbb59314f4d7170ad0afe165a977893aebeb4f2"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:b28037fa3bd350cad4332dcd4a59957a3bb944d73e1aa32eb7c32bc621474556"
+    }
+  },
+  "registry": {
+    "validators": [
+      "edit-strings-at-most-64"
+    ],
+    "oracle": "edits-shortest-way",
+    "properties": [
+      "distance-by-shortest-way",
+      "script-makes-the-second",
+      "table-of-every-prefix"
+    ],
+    "adapter": "string-edits"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/damerau-levenshtein/algorithm.lean",
+      "digest": "sha256:4f21679d93423deb1d8400472bbb59314f4d7170ad0afe165a977893aebeb4f2",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 18 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:542ff98f2e03c273957b9b23aeb6cd3e4648cba446672a5856be00f51b212cb1"
+    }
+  ],
+  "digest": "sha256:9e09a3a0f8b4184f9da8dfc2c363ec5e573b7447c7db2440d563244d7b864d4b"
+}

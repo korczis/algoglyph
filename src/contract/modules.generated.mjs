@@ -14,6 +14,7 @@ import * as m_comb_sort from './comb-sort.mjs';
 import * as m_counting_sort from './counting-sort.mjs';
 import * as m_cycle_sort from './cycle-sort.mjs';
 import * as m_dag_path_labels from './dag-path-labels.mjs';
+import * as m_damerau_levenshtein from './damerau-levenshtein.mjs';
 import * as m_dijkstra from './dijkstra.mjs';
 import * as m_dominator_tree from './dominator-tree.mjs';
 import * as m_double_selection_sort from './double-selection-sort.mjs';
@@ -61,6 +62,7 @@ export const MODULES = {
   'counting-sort.mjs': m_counting_sort,
   'cycle-sort.mjs': m_cycle_sort,
   'dag-path-labels.mjs': m_dag_path_labels,
+  'damerau-levenshtein.mjs': m_damerau_levenshtein,
   'dijkstra.mjs': m_dijkstra,
   'dominator-tree.mjs': m_dominator_tree,
   'double-selection-sort.mjs': m_double_selection_sort,

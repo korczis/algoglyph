@@ -2067,3 +2067,15 @@ sources:
     year: 1977
     kind: paper
     url: https://doi.org/10.2307/2318871
+  - id: damerau-1964
+    title: 'A technique for computer detection and correction of spelling errors (Communications of the ACM 7(3), 171–176)'
+    author: Fred J. Damerau
+    year: 1964
+    kind: paper
+    url: https://doi.org/10.1145/363958.363994
+  - id: lowrance-wagner-1975
+    title: 'An Extension of the String-to-String Correction Problem (Journal of the ACM 22(2), 177–183)'
+    author: Roy Lowrance, Robert A. Wagner
+    year: 1975
+    kind: paper
+    url: https://doi.org/10.1145/321879.321880

@@ -21,6 +21,7 @@ export interface Inputs {
   cipher: { plaintext: string; key: string };
   records: { records: Rec[] };
   pair: { a: string; b: string };
+  slips: { a: string; b: string };
   names: { names: string[]; entity: number[] };
   documents: { docs: Doc[] };
   versions: { a: string[]; b: string[] };
@@ -170,6 +171,36 @@ function noisyName(rnd: Rnd, s: string): string {
     else { const parts = out.split(' '); out = [...parts.slice(1), parts[0]].join(' '); }
   }
   return out === s ? typo(rnd, s) : out;
+}
+
+/** A person's or a company's name of at least n characters. */
+function fullName(rnd: Rnd, n: number, shape: string): string {
+  let a = '';
+  if (shape === 'company') {
+    const c = company(rnd);
+    a = `${c.words.join(' ')} ${c.form.spellings[0]}`;
+    while (a.length < n) a = `${pick(rnd, TRADE)} ${a}`;
+  } else {
+    const p = person(rnd);
+    a = `${p.given} ${p.surname}`;
+    while (a.length < n) a = `${pick(rnd, GIVEN)} ${a}`;
+  }
+  return a;
+}
+
+/** The string with k pairs of different neighbours swapped, each letter at most once, and one letter mistyped. */
+function slipped(rnd: Rnd, s: string, k: number): string {
+  const out = [...typo(rnd, s)];
+  const taken = new Set<number>();
+  const free = (i: number) => out[i] !== out[i + 1] && !taken.has(i) && !taken.has(i + 1);
+  for (let t = 0; t < k; t++) {
+    const places = out.slice(1).map((_, i) => i).filter(free);
+    if (!places.length) break;
+    const i = pick(rnd, places);
+    [out[i], out[i + 1]] = [out[i + 1], out[i]];
+    taken.add(i).add(i + 1);
+  }
+  return out.join('');
 }
 
 function edits(rnd: Rnd, a: string[], k: number, tok: () => string): string[] {
@@ -412,17 +443,18 @@ export const KINDS: Record<InputKind, KindDef> = {
     scale: [8, 16, 32, 64, 128, 256],
     shapes: [{ value: 'person', label: 'Person names' }, { value: 'company', label: 'Company names' }],
     make(rnd, n, shape) {
-      let a = '';
-      if (shape === 'company') {
-        const c = company(rnd);
-        a = `${c.words.join(' ')} ${c.form.spellings[0]}`;
-        while (a.length < n) a = `${pick(rnd, TRADE)} ${a}`;
-      } else {
-        const p = person(rnd);
-        a = `${p.given} ${p.surname}`;
-        while (a.length < n) a = `${pick(rnd, GIVEN)} ${a}`;
-      }
+      const a = fullName(rnd, n, shape);
       return { a, b: noisyName(rnd, a) };
+    },
+  },
+  // a name and the same name typed in a hurry: `swaps` neighbours change places and one letter is wrong
+  slips: {
+    size: { label: 'Name length at least', min: 4, max: 48, step: 1, value: 12 },
+    scale: [8, 16, 32, 64, 128, 256],
+    shapes: [{ value: 'person', label: 'Person names' }, { value: 'company', label: 'Company names' }],
+    make(rnd, n, shape, opts) {
+      const a = fullName(rnd, n, shape);
+      return { a, b: slipped(rnd, a, Number(opts.swaps ?? 2)) };
     },
   },
   names: {

@@ -31,6 +31,78 @@ export function shuffle(xs, r) {
   return a;
 }
 
+// ---------------------------------------------------------------- edits between texts ------
+
+/**
+ * The fewest edits from every pair of ends (row i, column j: what is left from there), found from
+ * the back and trying a swap at every crosswise pair, near or far.
+ */
+export function fewestEdits({ a, b, variant }) {
+  const x = [...a], y = [...b], d = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+  for (let i = x.length; i >= 0; i--) {
+    for (let j = y.length; j >= 0; j--) {
+      if (i === x.length || j === y.length) { d[i][j] = x.length - i + y.length - j; continue; }
+      let best = Math.min(d[i + 1][j + 1] + (x[i] === y[j] ? 0 : 1), d[i + 1][j] + 1, d[i][j + 1] + 1);
+      const reach = variant === 'restricted' ? 1 : Infinity;
+      for (let p = i + 1; p < x.length && p - i <= reach; p++) {
+        if (x[p] !== y[j]) continue;
+        for (let q = j + 1; q < y.length && q - j <= reach; q++) if (y[q] === x[i]) best = Math.min(best, d[p + 1][q + 1] + (p - i) + (q - j) - 1);
+      }
+      d[i][j] = best;
+    }
+  }
+  return d;
+}
+
+/**
+ * The edits rewrite a into b at the claimed cost, so the distance is no larger. No cell of the table
+ * lies above a neighbour plus one edit, or above a crosswise place plus its swap, so by the same
+ * duality as for shortest paths the corner is no larger than any script's cost.
+ */
+export function certifyEdits(req, a) {
+  const reasons = [], x = [...req.a], y = [...req.b], t = a.table ?? [];
+  let from = '', to = '', cost = 0;
+  for (const [i, s] of (a.steps ?? []).entries()) {
+    const u = [...s.from], v = [...s.to], between = u.length + v.length - 4;
+    const price = s.op === 'swap' && u.length > 1 && v.length > 1 && u[0] === v.at(-1) && v[0] === u.at(-1) && (!between || req.variant === 'unrestricted') ? 1 + between
+      : s.op !== 'swap' && u.length < 2 && v.length < 2 && u.length + v.length ? Number(s.from !== s.to) : NaN;
+    if (price !== s.cost) reasons.push(`edit ${i + 1} (${s.op} ${s.from} to ${s.to}) does not cost ${s.cost}`);
+    from += s.from; to += s.to; cost += s.cost;
+  }
+  if (from !== req.a || to !== req.b) reasons.push('the edits do not lead from the first text to the second');
+  if (cost !== a.distance) reasons.push(`the edits cost ${cost}, the distance is ${a.distance}`);
+  if (t[0]?.[0] !== 0 || t[x.length]?.[y.length] !== a.distance) reasons.push('the table does not run from 0 to the distance');
+  const at = (i, j) => t[i]?.[j] ?? NaN, reach = req.variant === 'restricted' ? 1 : Infinity;
+  for (let i = 0; i <= x.length; i++) {
+    for (let j = 0; j <= y.length; j++) {
+      const v = at(i, j);
+      if (i && !(v <= at(i - 1, j) + 1)) reasons.push(`cell ${i}, ${j} lies above a deletion`);
+      if (j && !(v <= at(i, j - 1) + 1)) reasons.push(`cell ${i}, ${j} lies above an insertion`);
+      if (!i || !j) continue;
+      if (!(v <= at(i - 1, j - 1) + (x[i - 1] === y[j - 1] ? 0 : 1))) reasons.push(`cell ${i}, ${j} lies above its diagonal`);
+      for (let p = i - 1; p >= 1 && i - p <= reach; p--) {
+        if (x[p - 1] !== y[j - 1]) continue;
+        for (let q = j - 1; q >= 1 && j - q <= reach; q--) if (y[q - 1] === x[i - 1] && !(v <= at(p - 1, q - 1) + (i - p) + (j - q) - 1)) reasons.push(`cell ${i}, ${j} lies above a swap`);
+      }
+    }
+  }
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
+/** Two texts over few letters, so characters stand crosswise often; the second is often the first with slips. */
+export function randomEditRequest(seed) {
+  const r = rng(seed), letters = 'abcdeř'.slice(0, 2 + Math.floor(r() * 5)), letter = () => letters[Math.floor(r() * letters.length)];
+  const a = Array.from({ length: 1 + Math.floor(r() * 14) }, letter), b = r() < 0.3 ? Array.from({ length: 1 + Math.floor(r() * 14) }, letter) : [...a];
+  for (let k = Math.floor(r() * 5); k > 0; k--) {
+    const i = Math.floor(r() * b.length), kind = Math.floor(r() * 4);
+    if (kind === 0) b.splice(i, 0, letter());
+    else if (kind === 1 && b.length > 1) b.splice(i, 1);
+    else if (kind === 2) b[i] = letter();
+    else if (i + 1 < b.length) [b[i], b[i + 1]] = [b[i + 1], b[i]];
+  }
+  return { a: a.join(''), b: b.join(''), variant: r() < 0.5 ? 'unrestricted' : 'restricted' };
+}
+
 // ---------------------------------------------------------------- shortest paths -------------
 
 export function vertices(edges) {
@@ -824,6 +896,17 @@ export const CERTIFIED = {
       if (deep >= 0) m['skip a level'] = { ...a, idom: a.idom.map((d, v) => (v === deep ? a.idom[d] : d)) };
       return m;
     },
+  },
+  'algoglyph_damerau-levenshtein': {
+    gen: randomEditRequest,
+    certify: certifyEdits,
+    predict: (req, a) => a.distance === fewestEdits(req)[0][0],
+    mutants: (a) => ({
+      'one edit fewer claimed': { ...a, distance: a.distance - 1 },
+      'one edit more claimed': { ...a, distance: a.distance + 1 },
+      'the last edit left out': { ...a, steps: a.steps.slice(0, -1) },
+      'a cell one more': { ...a, table: a.table.map((r, i) => (i ? r : r.map((v, j) => (j === 1 ? v + 1 : v)))) },
+    }),
   },
   'algoglyph_dag-path-labels': {
     gen: randomLabelledGraph,
