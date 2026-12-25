@@ -16953,10 +16953,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:64b7d55e2029658a684b20b6f9d056970e13401f8e5ab4c06afe363af4360c44",
+        "contract_digest": "sha256:36ac9c6dc05cdaeeddebd527d78f921ce2aad018fd92e770b92707adb718f03f",
         "origin": {
           "check": true,
-          "digest": "sha256:f08bb00a57215386cf8d7d0c8ff8afb707d1bf7ef7d42486b131e796fbdf9bca",
+          "digest": "sha256:d6333997cd4df6cff4717a4917dec2828ff54c226c1e843cc9ecfdbb86379644",
           "entry": "linear-congruential",
           "kind": "rhai",
           "package": "linear-congruential",
@@ -17127,16 +17127,6 @@
         },
         {
           "input": {
-            "a": 16807,
-            "c": 0,
-            "count": 4096,
-            "m": 2147483647,
-            "seed": 4242
-          },
-          "name": "minstd"
-        },
-        {
-          "input": {
             "a": 65539,
             "c": 0,
             "count": 4096,
@@ -17144,6 +17134,16 @@
             "seed": 4242
           },
           "name": "randu"
+        },
+        {
+          "input": {
+            "a": 1761855083,
+            "c": 0,
+            "count": 4096,
+            "m": 2147483647,
+            "seed": 4242
+          },
+          "name": "short_cycle"
         },
         {
           "input": {

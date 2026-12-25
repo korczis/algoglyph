@@ -35,8 +35,10 @@ fn meta() {
             toy: #{ a: 137, c: 187, m: 256, seed: 4242, count: 256 },
             // RANDU, whose cycle is longer than the search for the period
             randu: #{ a: 65539, c: 0, m: 2147483648, seed: 4242, count: 4096 },
-            // the minimal standard generator, prime modulus 2^31 − 1
-            minstd: #{ a: 16807, c: 0, m: 2147483647, seed: 4242, count: 4096 },
+            // a prime modulus of 2^31 − 1 and no short spectral vector, yet the numbers repeat after
+            // 331: a^331 ≡ 1 (mod m). One example without a period is enough, for finding none
+            // takes 2^20 steps and every example runs when the package is loaded
+            short_cycle: #{ a: 1761855083, c: 0, m: 2147483647, seed: 4242, count: 4096 },
         },
     }
 }
@@ -97,27 +99,22 @@ fn test_modulus(a, c, m) {
     if c == 0 && (m & (m - 1)) == 0 && m >= 8 { m / 4 } else { m }
 }
 
-// The cycle length from x0 by Brent's method, the plate's steps and cap; () past the cap.
+// The cycle length from x0 by Brent's method, the plate's cap; () past it. The tortoise waits while
+// the hare takes 1, 2, 4, … steps, so a step costs one comparison and no counter to keep beside it.
 fn brent(a, c, m, x0, cap) {
+    let hare = x0;
     let power = 1;
-    let lam = 1;
-    let tortoise = x0;
-    let hare = (a * x0 + c) % m;
-    let steps = 0;
-    while tortoise != hare {
-        if power == lam {
-            tortoise = hare;
-            power *= 2;
-            lam = 0;
+    while power < cap {
+        let tortoise = hare;
+        for lam in 1..=power {
+            hare = (a * hare + c) % m;
+            if hare == tortoise {
+                return lam;
+            }
         }
-        hare = (a * hare + c) % m;
-        lam += 1;
-        steps += 1;
-        if steps > cap {
-            return ();
-        }
+        power *= 2;
     }
-    lam
+    ()
 }
 
 // Math.round(p / q) for q > 0 in exact integers: the nearest integer, halves upward.
