@@ -41,8 +41,10 @@ describe('a paper', () => {
   });
 
   it('labels an open goal as open', () => {
-    const p = paper(root, 'circle-sort', CATALOGUE);
-    expect(p.proofs.main.find((t: { open: boolean }) => t.open).name).toBe('circleSort_sorted');
+    // the repository holds none, so a proved theorem stands in for one
+    const [first, ...rest] = heap.proofs.main;
+    const p = { ...heap, proofs: { ...heap.proofs, main: [{ ...first, open: true }, ...rest] } };
+    expect(paperPage(heap, [], css)).not.toContain('open goal');
     expect(paperPage(p, judge(p), css)).toContain('open goal');
   });
 
