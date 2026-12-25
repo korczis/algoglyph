@@ -45,7 +45,7 @@ const ids = contractedIds(process.cwd());
 
 const open = async (p, id) => {
   await p.goto(`${base}#/ide/${encodeURIComponent(id)}?file=${encodeURIComponent(`algorithms/${id}/algorithm.rhai`)}`, { waitUntil: 'load' });
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90_000 });
+  await p.waitForSelector(`[data-ide-plate="${id}"] [data-ide-contract][data-contract-ready="true"]`, { timeout: 90_000 });
   await p.evaluate(() => localStorage.clear());
 };
 const runCases = async (p) => {

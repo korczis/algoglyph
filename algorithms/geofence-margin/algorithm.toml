@@ -15,7 +15,7 @@ rhai = true
 lean = true
 cases = true
 contract = true
-case_theorems = false
+case_theorems = true
 i18n = true
 plate = true
 rust = false
@@ -32,7 +32,7 @@ tool = "algoglyph_geofence-margin"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/geofence-margin/algorithm.rhai"
-digest = "sha256:e4a00dc44bcff88761d2161ca8c3b340289d5fbebf7f88bf1338794305d136f1"
+digest = "sha256:b8fb97fa23236defe853825aa5bce6ee028d9c0d2b55ad80faf7a104d1a44bea"
 contract_digest = "sha256:66ed3c7fc6a81914402d91dd36ab72b6e39e2a3e7890fdfdb2759edb420aa8d1"
 check = true
 

@@ -6,7 +6,7 @@ title: "Signals and sound: Rhai and Lean, batch 9"
 slug: signals-and-sound-rhai-packages-batch-9
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: fourier-epicycles, human-pointing, window-method-fir, fm-quadrature-demodulation."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: fourier-epicycles, human-pointing, window-method-fir, fm-quadrature-demodulation, on-off-keyed-bursts."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/fourier-epicycles
@@ -17,6 +17,8 @@ scope:
   - algorithms/window-method-fir/README.md
   - algorithms/fm-quadrature-demodulation
   - algorithms/fm-quadrature-demodulation/README.md
+  - algorithms/on-off-keyed-bursts
+  - algorithms/on-off-keyed-bursts/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

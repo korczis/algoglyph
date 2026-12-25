@@ -2222,6 +2222,20 @@
    "chapters": []
   },
   {
+   "id": "tarjan-1972-dfs",
+   "title": "Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing 1(2), 146–160)",
+   "author": "R. Tarjan",
+   "publisher": null,
+   "year": 1972,
+   "kind": "paper",
+   "url": "https://doi.org/10.1137/0201010",
+   "inventoried": false,
+   "cited": 3,
+   "live": 3,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "bergdoll-2024b",
    "title": "driftsort: an efficient, generic and robust stable sort implementation (design write-up, 16 April 2024)",
    "author": "L. Bergdoll and O. Peters",
@@ -2593,20 +2607,6 @@
    "year": 1999,
    "kind": "paper",
    "url": "https://doi.org/10.1109/SFFCS.1999.814600",
-   "inventoried": false,
-   "cited": 2,
-   "live": 2,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "tarjan-1972-dfs",
-   "title": "Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing 1(2), 146–160)",
-   "author": "R. Tarjan",
-   "publisher": null,
-   "year": 1972,
-   "kind": "paper",
-   "url": "https://doi.org/10.1137/0201010",
    "inventoried": false,
    "cited": 2,
    "live": 2,
@@ -3006,6 +3006,20 @@
    "chapters": []
   },
   {
+   "id": "lyons-udsp-2010",
+   "title": "Understanding Digital Signal Processing (third edition)",
+   "author": "Richard G. Lyons",
+   "publisher": "Prentice Hall",
+   "year": 2010,
+   "kind": "book",
+   "url": null,
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "practice-logistics",
    "title": "Warehouse logistics",
    "author": null,
@@ -3188,6 +3202,20 @@
    "chapters": []
   },
   {
+   "id": "damerau-1964",
+   "title": "A technique for computer detection and correction of spelling errors (Communications of the ACM 7(3), 171–176)",
+   "author": "Fred J. Damerau",
+   "publisher": null,
+   "year": 1964,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/363958.363994",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "schmitt-1938",
    "title": "A thermionic trigger (Journal of Scientific Instruments 15(1), 24–26)",
    "author": "O. H. Schmitt",
@@ -3293,6 +3321,20 @@
    "year": 1980,
    "kind": "paper",
    "url": "https://doi.org/10.1016/0020-0190(80)90022-8",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "lowrance-wagner-1975",
+   "title": "An Extension of the String-to-String Correction Problem (Journal of the ACM 22(2), 177–183)",
+   "author": "Roy Lowrance, Robert A. Wagner",
+   "publisher": null,
+   "year": 1975,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/321879.321880",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -3965,6 +4007,20 @@
    "year": 1977,
    "kind": "paper",
    "url": "https://doi.org/10.1016/0022-4073(77)90161-3",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "urkowitz-1967",
+   "title": "Energy detection of unknown deterministic signals (Proceedings of the IEEE 55(4), 523–531)",
+   "author": "H. Urkowitz",
+   "publisher": null,
+   "year": 1967,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/PROC.1967.5573",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5078,6 +5134,20 @@
    "chapters": []
   },
   {
+   "id": "oneill-2014-pcg",
+   "title": "PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation (Harvey Mudd College, HMC-CS-2014-0905)",
+   "author": "Melissa E. O'Neill",
+   "publisher": null,
+   "year": 2014,
+   "kind": "paper",
+   "url": "https://www.pcg-random.org/pdf/hmc-cs-2014-0905.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "sze-ng-2007",
    "title": "Physics of Semiconductor Devices (third edition)",
    "author": "S. M. Sze, Kwok K. Ng",
@@ -6044,6 +6114,20 @@
    "chapters": []
   },
   {
+   "id": "kahn-1962-topological-sorting",
+   "title": "Topological sorting of large networks (Communications of the ACM 5(11), 558–562)",
+   "author": "A. B. Kahn",
+   "publisher": null,
+   "year": 1962,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/368996.369025",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "schwarzschild-1916-interior",
    "title": "Über das Gravitationsfeld einer Kugel aus inkompressibler Flüssigkeit nach der Einsteinschen Theorie (Sitzungsberichte der Königlich Preußischen Akademie der Wissenschaften, 424–434)",
    "author": "Karl Schwarzschild",
@@ -6079,20 +6163,6 @@
    "year": 1873,
    "kind": "paper",
    "url": "https://doi.org/10.1007/BF01442866",
-   "inventoried": false,
-   "cited": 1,
-   "live": 1,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "lyons-udsp-2010",
-   "title": "Understanding Digital Signal Processing (third edition)",
-   "author": "Richard G. Lyons",
-   "publisher": "Prentice Hall",
-   "year": 2010,
-   "kind": "book",
-   "url": null,
    "inventoried": false,
    "cited": 1,
    "live": 1,

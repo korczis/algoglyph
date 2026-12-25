@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "dynamic-time-warping",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -30,8 +30,16 @@
         "adapter": "warping-path"
       },
       "formal": {
-        "relation_to_rhai": "none",
-        "scope": "There is no Lean file for dynamic-time-warping (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a row-major dynamic programme written apart from it, and every MCP answer is certified by a lower bound from LP duality on the band's grid."
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over exact rationals, that every entry of the table is the least cost of a warping path to its pair inside the band, or says rightly that there is none, and that each reference distance is that least cost. Nothing proves that algorithm.rhai computes that model or bounds its rounding, nor that its traceback is optimal; the Rhai is conformance-tested against a row-major dynamic programme written apart from it, and every MCP answer is certified by a lower bound from LP duality.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DynamicTimeWarping",
+          "title": "Dynamic time warping, the reference cases stated to Lean",
+          "statement": "Answers {a} {b} {band} {distance} {cells}",
+          "proof": "answers_of_table (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -140,13 +148,13 @@
     },
     "complexity": "O(M · N) cells without a band, O((M + N) · r) inside a band of radius r"
   },
-  "declarations_digest": "sha256:a6638a31a47546d32185502e0af047e626c550bcf9fe74a3eb801e294eb8fd77",
+  "declarations_digest": "sha256:f15ab105e5813bd397a8c544a6efa391ca792fe767cc11ae1a14c13ae0a00814",
   "sources": {
-    "entry": "sha256:e017cef1559539b03d85b9861d32715d5ab79ed72793daf41f31c881075ff8ef",
+    "entry": "sha256:c961c2d9f9b5e21fa6e8a809d3e81e7ab64df18a60404584a074dc961a528481",
     "rhai": "sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab",
     "cases": "sha256:98df2d5a31caf08d0b2657663a294991f2fabcc5c8d8f2b5db64bc1499161fe9",
-    "readme": "sha256:e017cef1559539b03d85b9861d32715d5ab79ed72793daf41f31c881075ff8ef",
-    "lean": null
+    "readme": "sha256:c961c2d9f9b5e21fa6e8a809d3e81e7ab64df18a60404584a074dc961a528481",
+    "lean": "sha256:918c17f6824f2f55f037f801d976936261b6dad94432efc9ce687d7bc5f38f05"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -172,7 +180,12 @@
     "adapter": "warping-path"
   },
   "evidence": {
-    "lean": null,
+    "lean": {
+      "file": "algorithms/dynamic-time-warping/algorithm.lean",
+      "digest": "sha256:918c17f6824f2f55f037f801d976936261b6dad94432efc9ce687d7bc5f38f05",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
     "tests": [
       "test/contract.test.ts",
       "test/contract-gate.test.ts"
@@ -182,18 +195,23 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 1,
-      "name": "none",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
-    "relation_to_rhai": "none",
+    "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
   "history": [
     {
       "version": 1,
       "digest": "sha256:a6638a31a47546d32185502e0af047e626c550bcf9fe74a3eb801e294eb8fd77"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:f15ab105e5813bd397a8c544a6efa391ca792fe767cc11ae1a14c13ae0a00814"
     }
   ],
-  "digest": "sha256:c0a8649a5bae53903464021ccae44475db8bfe154eb642829a5ac4675f42f989"
+  "digest": "sha256:0a7d9e51d8fd3026ab177c6a53762666d3ad2e5c7d8e30c33de907350b2f8881"
 }

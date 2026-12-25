@@ -13,11 +13,11 @@ import { input, KINDS, type InputKind } from '../src/engines/string/inputs';
 import type { ParamDef } from '../src/core/plate';
 import { EventLog, STEP_EVENTS, trace, traceSteps, type StringKernel } from '../src/engines/string/trace';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
+import { kernelOf } from './support/string-kernels';
 
 installBrowserStubs();
 
 type K = StringKernel<InputKind, unknown>;
-const modules = import.meta.glob<K>('../src/kernels/string/[!_]*.ts', { import: 'kernel', eager: true });
 const live = ENTRIES.filter((e) => e.engine === 'string' && e.status === 'live');
 
 function context(aspect: number, params: Params, rows: { stats: Stat[] }): PlateContext {
@@ -32,7 +32,7 @@ function context(aspect: number, params: Params, rows: { stats: Stat[] }): Plate
 
 describe('string engine: recording off create()', () => {
   for (const e of live) {
-    const kernel = modules[`../src/kernels/string/${e.id}.ts`];
+    const kernel = kernelOf(e.id);
     it(`${e.id}: create runs none of the kernel; a loop records the next input while it holds`, () => {
       let runs = 0;
       const k: K = { ...kernel, run(ops, x, params) { runs++; return kernel.run(ops, x, params); } };
@@ -58,7 +58,7 @@ describe('string engine: recording off create()', () => {
   it(`every kernel pauses at least every ${STEP_EVENTS} recorded events, at its largest inputs`, () => {
     const over: string[] = [];
     for (const e of live) {
-      const kernel = modules[`../src/kernels/string/${e.id}.ts`];
+      const kernel = kernelOf(e.id);
       const def = KINDS[kernel.input];
       const sizes = [kernel.sizeMax ?? def.size.max, ...((e.labs ?? []).length ? [Math.max(...def.scale)] : [])];
       const own: ParamDef[] = kernel.params ?? [];
@@ -102,7 +102,7 @@ describe('string engine: recording off create()', () => {
 
   it('a trace recorded in steps equals the trace recorded at once, for every kernel that yields', () => {
     for (const e of live) {
-      const kernel = modules[`../src/kernels/string/${e.id}.ts`];
+      const kernel = kernelOf(e.id);
       const def = KINDS[kernel.input];
       const x = input(kernel.input, def.size.max, def.shapes[0]?.value ?? '', 31);
       const steps = traceSteps(kernel, x as never, {});

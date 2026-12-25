@@ -25,13 +25,13 @@ translates:
   property.odd-even-rounds-replay: sha256:3910500682a9bf43
   property.odd-even-last-exchange-within-n: sha256:73be68f1c197f72f
   property.odd-even-rows-consistent: sha256:514e8e9ec641830c
-  formal.scope: sha256:8ea49c989f5d2858
+  formal.scope: sha256:5d4c82ac0564d672
   param.keys: sha256:4abfadfd09042b83
   motivation: sha256:8da42ff6671cbcab
   steps: sha256:cb643509860c3eae
   complexity-interpretation: sha256:53aa3f35d1964f98
   experiment: sha256:e32d2b8878549239
-  teaching: sha256:e7e7525b26839282
+  teaching: sha256:00d012618d5851d7
   accessibility: sha256:9a4dbfb82cbf4f09
   objective.rounds: sha256:d7582a99a53c7156
   objective.writes-are-inversions: sha256:0279869ed0484f6a
@@ -115,7 +115,7 @@ jeden typovaný řádek na kolo, lichá a sudá se střídají, každé přehran
 
 ## formal.scope
 
-algorithm.lean modeluje řazení v Leanu a dokazuje, že jen přeskupuje klíče, ale jeho vzestupná polovina (OddEvenSort.oddEvenSort_sorted) je otevřený cíl uvedený v config/lean-open-goals.yaml a otevřený cíl není opora: tato smlouva necituje žádný důkaz v Leanu. Rhai je ověřeno jen shodou s nezávislým orákulem a referenčními případy.
+Lean dokazuje, že jeho vlastní seznamový model lichého a sudého transpozičního řazení, n dvojic kol, vrátí pro každý vstup vzestupnou permutaci se stejným počtem každého klíče; nic nedokazuje, že algorithm.rhai počítá tento model, že je jeho dřívější zastavení správné, ani jeho počty kol, srovnání, výměn a zápisů.
 
 ## param.keys
 
@@ -147,7 +147,7 @@ Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/odd-even-sort), z
 
 ## teaching
 
-Nech žáky nakreslit dvojice lichého a sudého kola jako závorky pod seznamem a všimnout si, že závorky jednoho kola nikdy nesdílejí klíč, a právě proto je kolo jeden paralelní krok. Pak porovnej údaj Rounds se srovnáními: málo kol, kvadratická práce. Pokažené cvičení, které začíná každou dvojici kol sudými dvojicemi, seznam stále seřadí; nezávislé orákulum odmítne jeho stopu, protože kola se už nestřídají tak, jak je deklarováno. Řekni nahlas, že soubor v Leanu dokazuje jen to, že kolo přeskupí klíče: že je kola seřadí, je otevřený cíl, a proto tato smlouva necituje žádný důkaz v Leanu.
+Nech žáky nakreslit dvojice lichého a sudého kola jako závorky pod seznamem a všimnout si, že závorky jednoho kola nikdy nesdílejí klíč, a právě proto je kolo jeden paralelní krok. Pak porovnej údaj Rounds se srovnáními: málo kol, kvadratická práce. Pokažené cvičení, které začíná každou dvojici kol sudými dvojicemi, seznam stále seřadí; nezávislé orákulum odmítne jeho stopu, protože kola se už nestřídají tak, jak je deklarováno. Řekni nahlas, že soubor v Leanu dokazuje pro svůj vlastní model, že n dvojic kol seřadí jakékoli klíče: že skript smí skončit dřív, drží orákulum a testy, ne důkaz.
 
 ## accessibility
 

@@ -98,13 +98,13 @@ Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/circle-sort), zvo
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-algorithm.lean modeluje řazení v Leanu a dokazuje, že jen přeskupuje klíče, ale jeho vzestupná polovina (CircleSort.circleSort_sorted) je otevřený cíl uvedený v config/lean-open-goals.yaml a otevřený cíl není opora: tato smlouva necituje žádný důkaz v Leanu. Rhai je ověřeno jen shodou s nezávislým orákulem a referenčními případy.
+Lean dokazuje pro svůj vlastní model nad přirozenými čísly, že tah bez výměny najde klíče seřazené, že každá výměna zvýší omezený vážený součet, takže tahy skončí, a že výsledek je proto jediné vzestupné uspořádání klíčů. Nic nedokazuje, že algorithm.rhai počítá tento model, ani počty, které hlásí, ani jak málo tahů stačí; Rhai je ověřeno shodou s nezávislým orákulem a referenčními případy.
 
 ## Poznámky pro výuku
 
-Nech žáky spočítat srovnání jednoho tahu ručně, ⌈len/2⌉ pro celý rozsah a pak pro každou polovinu, dřív než cokoli spustí; každý řádek stopy musí ukázat toto číslo. Pak se zeptej, co se mění od vstupu ke vstupu: jen počet řádků. Pokažené cvičení, které vždy udělá druhý tah, seznam stále seřadí, a nezávislé orákulum odmítne jeho počet tahů. Řekni nahlas, že soubor v Leanu dokazuje jen to, že tah přeskupí klíče: že je tahy seřadí, je otevřený cíl, a proto tato smlouva necituje žádný důkaz v Leanu.
+Nech žáky spočítat srovnání jednoho tahu ručně, ⌈len/2⌉ pro celý rozsah a pak pro každou polovinu, dřív než cokoli spustí; každý řádek stopy musí ukázat toto číslo. Pak se zeptej, co se mění od vstupu ke vstupu: jen počet řádků. Pokažené cvičení, které vždy udělá druhý tah, seznam stále seřadí, a nezávislé orákulum odmítne jeho počet tahů. Řekni nahlas, proč tahy skončí, jak to dokazuje soubor v Leanu: každá výměna posune větší klíč doprava, takže součet klíčů vážený jejich pozicemi roste, a růst donekonečna nemůže.
 
 ## Přístupnost
 
@@ -129,8 +129,9 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:0102bde1b566ef1968fcb84b93380d3b32d4ebac53f7c576e9442b9632293067` |
+| Kontrakt | verze 2, `sha256:3cbdffc6770b66f89a81864f1c7bbbbaf86abd910e26684ea53e9b975c262c02` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/circle-sort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |

@@ -105,16 +105,17 @@ every key as often as the input does.
 
 ## Formal verification
 
-No formal model.
+Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-There is no Lean file for quicksort; nothing here is formally proved. The Rhai is conformance-tested by the independent oracle and the reference cases.
+Lean proves that its own list model of quicksort returns an ascending permutation of its input, and that an output the script's check accepts equals the model's; nothing proves that algorithm.rhai computes that model, nor its comparison, exchange, step and stack counts.
 
 ## Teaching notes
 
 Ask learners to predict where the pivot ends before each partition, and why sorted input is the
 worst case for this pivot rule. The first broken exercise writes the pivot back changed: the result
-may still look sorted, yet the independent oracle names the lost multiset of keys. Say aloud that there
-is no Lean proof for this package: it is conformance-tested by a reference sort, a multiset count and the
+may still look sorted, yet the independent oracle names the lost multiset of keys. Say aloud what
+is proved and what is not: Lean proves its own model of quicksort and that an accepted output is the
+sorted input; the script itself is conformance-tested by a reference sort, a multiset count and the
 documented worst-case bound, and that is a weaker claim than a proof.
 
 ## Accessibility
@@ -144,8 +145,9 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:96591b7c3af3392af9e2cda901bc0ddd368f3d10c0bb3f3737abb88d1469bb5d` |
+| Contract | version 3, `sha256:856525cf3b8fa8124f5ab30c124565ac592d071fa938e33fdb5f33b3dc71d1f1` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
+| Lean model | `algorithms/quicksort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |

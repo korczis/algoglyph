@@ -1,0 +1,71 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "tarjan-scc"
+title = "Strong components (Tarjan)"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/digraphs"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.tarjan-scc"
+tool = "algoglyph_tarjan-scc"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/tarjan-scc/algorithm.rhai"
+digest = "sha256:0c4b3ef7d2095aa665a16a083b0c17b71d235f1093576009dd552a6549157ac3"
+contract_digest = "sha256:e0f5398e606c63545dd702d4b447a494747d5096cad62a838c5a2c4b307b24c6"
+check = true
+
+[[capability.params]]
+default = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [1, 6], [6, 7], [7, 6], [7, 5], [8, 8], [8, 0], [9, 8]]
+help = "directed edges [from, to]"
+label = "Edges"
+max_items = 3000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 10
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 300
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["between", "count", "edges", "edges_examined", "largest", "later", "most_waiting", "searches", "vertices"]
+kind = "readouts"
+
+[[capability.views]]
+key = "component"
+kind = "chart"
+
+[[capability.views]]
+key = "cyclic"
+kind = "chart"
+
+[[capability.views]]
+columns = ["depth", "event", "value", "vertex"]
+key = "events"
+kind = "table"

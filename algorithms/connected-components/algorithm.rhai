@@ -8,6 +8,8 @@
 //! examined from both ends. `comp` is the label of each vertex, 0 for the piece holding vertex 0
 //! and counting up in the order the pieces are first met; `sizes` is the number of vertices of each
 //! label, `largest` the biggest of them. `scans` counts the edges examined.
+//! Each row of `events` is one step: a piece met at its first vertex (`seed`), a vertex taken off the
+//! stack (`take`), or a neighbour given the label (`label`), with the vertex it came from as `other`.
 
 fn example() {
     #{
@@ -57,15 +59,18 @@ fn run(input) {
     let sizes = [];
     let k = 0;
     let scans = 0;
+    let events = [];
     for root in 0..n {
         if comp[root] >= 0 {
             continue;
         }
         comp[root] = k;
+        events.push(#{ event: "seed", vertex: root, other: -1, label: k });
         let size = 1;
         let stack = [root];
         while stack.len() > 0 {
             let u = stack.pop();
+            events.push(#{ event: "take", vertex: u, other: -1, label: k });
             for e in out[u] {
                 scans += 1;
                 let v = if eu[e] == u { ev[e] } else { eu[e] };
@@ -73,6 +78,7 @@ fn run(input) {
                     continue;
                 }
                 comp[v] = k;
+                events.push(#{ event: "label", vertex: v, other: u, label: k });
                 size += 1;
                 stack.push(v);
             }
@@ -86,7 +92,7 @@ fn run(input) {
             largest = z;
         }
     }
-    #{ comp: comp, count: k, sizes: sizes, largest: largest, scans: scans }
+    #{ comp: comp, count: k, sizes: sizes, largest: largest, scans: scans, events: events }
 }
 
 // Independent of `run`: union-find over the edges, with no search. Both ends of every edge carry
@@ -106,10 +112,12 @@ fn check(input, output) {
     for e in input.edges {
         let a = e[0];
         while root[a] != a {
+            root[a] = root[root[a]];
             a = root[a];
         }
         let b = e[1];
         while root[b] != b {
+            root[b] = root[root[b]];
             b = root[b];
         }
         if a != b {

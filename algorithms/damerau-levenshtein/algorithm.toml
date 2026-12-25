@@ -1,0 +1,72 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "damerau-levenshtein"
+title = "Damerau–Levenshtein distance"
+status = "live"
+engine = "string"
+taxonomy = "strings/similarity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field a (string) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.damerau-levenshtein"
+tool = "algoglyph_damerau-levenshtein"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/damerau-levenshtein/algorithm.rhai"
+digest = "sha256:c695cf7e035dceff8fc64ba394b1f38c0fb2e328cc4ee75ad2f51f073bbb9cc8"
+contract_digest = "sha256:b28037fa3bd350cad4332dcd4a59957a3bb944d73e1aa32eb7c32bc621474556"
+check = true
+
+[[capability.params]]
+default = "recieve"
+help = "the rows, at most 64 characters"
+label = "First string"
+path = "a"
+type = "string"
+
+[[capability.params]]
+default = "receive"
+help = "the columns, at most 64 characters"
+label = "Second string"
+path = "b"
+type = "string"
+
+[[capability.params]]
+default = "unrestricted"
+help = "whether characters between two swapped ones may be edited too"
+label = "Variant"
+options = ["unrestricted", "restricted"]
+path = "variant"
+type = "string"
+
+[[capability.views]]
+keys = ["cells", "distance", "swaps"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["column", "cost", "distance", "from", "op", "row", "to"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "table"
+kind = "grid"

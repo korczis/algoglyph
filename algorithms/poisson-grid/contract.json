@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "poisson-grid",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -34,8 +34,16 @@
         "adapter": "cg-residuals"
       },
       "formal": {
-        "relation_to_rhai": "none",
-        "scope": "There is no Lean file for poisson-grid (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a Gauss–Seidel solve written apart from it within the bound the operator's least eigenvalue gives, and every MCP answer is certified by its residual recomputed from the potential."
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, over exact rationals, the maximum principle for the five-point equations, that they have one solution at most, that a potential missing each of them by at most r is within r·c²/8 of it, and that any solution lies within the stated tolerance of every reference value. Nothing proves that a solution exists, that conjugate gradients converge, or that algorithm.rhai computes its residual rightly; the Rhai is conformance-tested against a Gauss–Seidel solve written apart from it within the bound the operator's least eigenvalue gives, and every MCP answer is certified by its residual recomputed from the potential.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.PoissonGrid",
+          "title": "Poisson's equation on a grid, the reference cases stated to Lean",
+          "statement": "Answers {cells} {charges[i,j,q]} {electrodes[i0,j0,i1,j1,v]} {phi_at[i,j,value]} {tolerance}",
+          "proof": "accepts_sound (24 * 10 ^ 13) 70 (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -142,13 +150,13 @@
     },
     "complexity": "O(n) conjugate-gradient iterations of O(n²) work each on an n × n grid"
   },
-  "declarations_digest": "sha256:6a9d42e73feb7b7201acdc47582b117e9dd0b8caa7709fe238ed7e8b1aa7c580",
+  "declarations_digest": "sha256:24ba013c3bcbee1f174283e6d7dabb8ede947d45b36cb911bb8cf93a97128c54",
   "sources": {
-    "entry": "sha256:8f9713f064f9acbf09a078a195749cfd597e47cdea9832add9adbbd29dbf35f3",
-    "rhai": "sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1",
+    "entry": "sha256:3f35ac466112abd073232e09fcb28925ec52c934b5d51a38a41e4e7761008b4b",
+    "rhai": "sha256:e0ca551730c245469433d86f8e2b416613d3d5658e2aefc2dde5c03da37555fd",
     "cases": "sha256:8a22c9e8ea14766275018517c58d0af47c0a92f824e9b96d361bc95d09603350",
-    "readme": "sha256:8f9713f064f9acbf09a078a195749cfd597e47cdea9832add9adbbd29dbf35f3",
-    "lean": null
+    "readme": "sha256:3f35ac466112abd073232e09fcb28925ec52c934b5d51a38a41e4e7761008b4b",
+    "lean": "sha256:11458a3cb23d295f42ec0a6b0585e62c321f408fcce2a5ab36c6e16b1eb429fd"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -175,7 +183,12 @@
     "adapter": "cg-residuals"
   },
   "evidence": {
-    "lean": null,
+    "lean": {
+      "file": "algorithms/poisson-grid/algorithm.lean",
+      "digest": "sha256:11458a3cb23d295f42ec0a6b0585e62c321f408fcce2a5ab36c6e16b1eb429fd",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
     "tests": [
       "test/contract.test.ts",
       "test/contract-gate.test.ts"
@@ -185,18 +198,23 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 1,
-      "name": "none",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 6 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
-    "relation_to_rhai": "none",
+    "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
   "history": [
     {
       "version": 1,
       "digest": "sha256:6a9d42e73feb7b7201acdc47582b117e9dd0b8caa7709fe238ed7e8b1aa7c580"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:24ba013c3bcbee1f174283e6d7dabb8ede947d45b36cb911bb8cf93a97128c54"
     }
   ],
-  "digest": "sha256:67cb92eb43ea7956b8abd810071a8b921237ebcccfa39fa62ed0df3fd0d00a7c"
+  "digest": "sha256:1ebe2fa4609b8cf324b227b964f784d4797469ddf804221fb3ee69b6de89dba6"
 }

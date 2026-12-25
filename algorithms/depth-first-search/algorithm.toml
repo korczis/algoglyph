@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_depth-first-search"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/depth-first-search/algorithm.rhai"
-digest = "sha256:4d6a9f91b5dbaf180bacf2f5995656743e627dfe1775e5035b56a185bf06bbdb"
-contract_digest = "sha256:dbbc37e58fb13bcf1f3b9f42d0715aae55bffeb5de778b493166f2d40c128c42"
+digest = "sha256:99313f03257b6c935669d150b873be1601b3684b59ac0e2f62e0cac078585ab6"
+contract_digest = "sha256:ef60f356cd0c74a4fc0812bc3651680d03273ef3f4df0e1df78208a173d3fafc"
 check = true
 
 [[capability.params]]
@@ -71,6 +71,11 @@ type = "integer"
 [[capability.views]]
 keys = ["back", "scans", "trees"]
 kind = "readouts"
+
+[[capability.views]]
+columns = ["depth", "event", "other", "vertex"]
+key = "events"
+kind = "table"
 
 [[capability.views]]
 key = "parent"

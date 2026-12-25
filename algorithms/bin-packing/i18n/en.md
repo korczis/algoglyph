@@ -48,7 +48,9 @@ Ask learners to pack the items by hand before they run the request, then compare
 exercise lets the fit test accept one unit too many: every item still has exactly one bin, so only
 the independent re-addition of the loads against the capacity exposes it. Point out the any-fit
 property the certificate checks: no two bins of a first-fit packing would fit together, which is why
-it never uses more than twice the optimum. Say aloud that there is no Lean proof for this package.
+it never uses more than twice the optimum. Say aloud that the
+Lean file proves both for its own model of first fit, and that nothing proves the script to be that
+model.
 
 ## accessibility
 

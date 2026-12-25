@@ -47,7 +47,7 @@ pedagogy:
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [sorted-is-permutation]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -68,6 +68,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: Lean proves that its own list model of selection sort returns an ascending permutation of its input with the same count of every key; nothing proves that algorithm.rhai computes that model, nor its comparison, exchange and write counts.
+    case_theorems:
+      file: cases.lean
+      namespace: SelectionSort
+      title: Selection sort, the reference cases stated to Lean
+      statement: 'selectionSort {keys} = {sorted}'
+      proof: 'selectionSort_of_merged (by decide +kernel)'
   cases: cases.json
   walk:
     edit: { find: 'a[min] = t;', replace: 'a[min] = t + 1;' }

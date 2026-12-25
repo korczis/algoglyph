@@ -54,6 +54,9 @@ capability and the gate read.
 - **Honest runtime.** Live recompute re-executes the AST in the WASM worker; it is not a JIT and
   the UI and docs say so. A result shown beside an edited source it was not computed from is
   marked stale.
+- **Every contract is a lesson.** The Academy (`#/book`) and `lessons.json` derive one lesson from
+  each contract's `pedagogy`; a contract without an objective or an exercise fails the build
+  (`scripts/lib/lessons.mjs`, `test/lessons.test.ts`), and a lesson is never listed by hand.
 - **A rule needs a real validator.** A rule that says it is ENFORCED by a file, naming the file in
   backticks, must name an existing file that `scripts/verify-all.sh`, `.github/workflows/ci.yml` and `package.json` all run.
 
