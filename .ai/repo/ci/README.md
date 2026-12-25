@@ -25,3 +25,8 @@ The gates `doctrine`, `doctrine-negative-control`, `coverage` and `coverage-nega
 `ui-and-catalogue` plans them in `majordomus check`. The browser half of the doctrine runs inside the
 browser gate (`scripts/audit-ui.mjs`, section `doctrine`). A job renamed in `ci.yml` is renamed here in
 the same commit.
+
+On a pull request the browser gate runs two of its parts at a time and the doctrine gate three
+(`max-parallel` in `ci.yml`), so one run holds at most 5 of the hosted runners this account shares
+with its other repositories. A deploy of main runs every part at once. The bound is held by
+`test/pages-concurrency.test.ts`.
