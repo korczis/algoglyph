@@ -104,6 +104,26 @@ fn files_are_served_with_their_types_and_nothing_outside_the_directory_is() {
 }
 
 #[test]
+fn connections_that_stay_silent_do_not_hold_up_the_next_ones() {
+    let dir = folder("serve-silent");
+    let (_server, addr) = start(&dir.join("site"));
+    // a browser opens connections ahead of need; more of them than any small pool has threads
+    let silent: Vec<TcpStream> = (0..32).map(|_| TcpStream::connect(&addr).unwrap()).collect();
+    let (tell, told) = std::sync::mpsc::channel();
+    for _ in 0..32 {
+        let (addr, tell) = (addr.clone(), tell.clone());
+        std::thread::spawn(move || tell.send(ask(&addr, "GET", "/")));
+    }
+    for i in 0..32 {
+        let got = told
+            .recv_timeout(std::time::Duration::from_secs(20))
+            .unwrap_or_else(|e| panic!("answer {i} of 32: {e}"));
+        assert!(got.starts_with("http/1.1 200"), "{got}");
+    }
+    drop(silent);
+}
+
+#[test]
 fn a_missing_directory_a_file_and_a_bad_address_are_refused() {
     let dir = folder("serve-refusals");
     let run = |args: &[&std::ffi::OsStr]| {

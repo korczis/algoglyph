@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_connected-components"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/connected-components/algorithm.rhai"
-digest = "sha256:f631322944d832a14229359cea691c5c960e2ff26177c7fef8b952d59e702895"
-contract_digest = "sha256:78c25b639f5649244f1badcaf8641b500d4ecac02659837b69d69adb260efd62"
+digest = "sha256:7560bdce5d09a57f2c5db543eed893b195b387ca22d6464d49a9dd213475e890"
+contract_digest = "sha256:c91f09c093405532dd2e1fa173ff61656a6f98d1694ca1ec6b56959edf73a1ce"
 check = true
 
 [[capability.params]]
@@ -60,6 +60,11 @@ kind = "readouts"
 [[capability.views]]
 key = "comp"
 kind = "chart"
+
+[[capability.views]]
+columns = ["event", "label", "other", "vertex"]
+key = "events"
+kind = "table"
 
 [[capability.views]]
 key = "sizes"

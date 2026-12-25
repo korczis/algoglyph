@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_breadth-first-search"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/breadth-first-search/algorithm.rhai"
-digest = "sha256:7a9e6501423868fe8944229497932658dfb7745acc195cb512bf2debbf0759f7"
-contract_digest = "sha256:bc867fce1febe1345ab428afc50da291d32af5d2d01f1627a8e049a5f0b31742"
+digest = "sha256:fc099d6dd18c9a4cd233948f1e3c811433d6bd04aed502dbdc8875d56d508b72"
+contract_digest = "sha256:aaf0aa96397898c6b0dc56ef9dbdac36382ac7c82f3c06e081dfefdd5fc65d56"
 check = true
 
 [[capability.params]]
@@ -80,6 +80,11 @@ kind = "readouts"
 [[capability.views]]
 key = "distances"
 kind = "grid"
+
+[[capability.views]]
+columns = ["distance", "event", "queue", "x", "y"]
+key = "events"
+kind = "table"
 
 [[capability.views]]
 key = "path"

@@ -5,13 +5,17 @@
 //! The address actually bound is the first line on standard output, so a caller that asks for port
 //! 0 reads its own server's port and never another job's. Only GET and HEAD are answered, and only
 //! with files inside the directory: a path that leaves it, by `..` or by a symbolic link, is a 404.
+//!
+//! One thread a connection, one answer a connection. A pool that keeps idle connections open can
+//! queue a new one behind them: a browser opens several at once, and its page then never finishes
+//! loading (tiny_http 0.12 did, and the MCP proof timed out on it).
 
 use std::fs;
-use std::io::Write;
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-
-use tiny_http::{Header, Method, Request, Response, Server};
+use std::time::Duration;
 
 use crate::maze::decode;
 
@@ -66,25 +70,47 @@ fn find(root: &Path, url: &str) -> Option<PathBuf> {
     (file.starts_with(root) && file.is_file()).then_some(file)
 }
 
-fn respond(root: &Path, request: Request) {
-    let header = |k: &str, v: &str| Header::from_bytes(k, v).expect("a header");
-    let text = |status: u16, body: &str| {
-        Response::from_string(body)
-            .with_status_code(status)
-            .with_header(header("content-type", "text/plain; charset=utf-8"))
+/// The longest request head read, and how long a silent client is waited for: a browser opens
+/// connections it may never use, and each costs one parked thread until then.
+const MAX_HEAD: u64 = 64 * 1024;
+const PATIENCE: Duration = Duration::from_secs(60);
+
+fn send(mut to: &TcpStream, status: &str, kind: &str, body: &[u8], head_only: bool) -> io::Result<()> {
+    write!(
+        to,
+        "HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    )?;
+    if !head_only {
+        to.write_all(body)?;
+    }
+    to.flush()
+}
+
+/// Read one request and answer it. Dropping the stream closes the connection.
+fn respond(root: &Path, stream: &TcpStream) -> io::Result<()> {
+    const TEXT: &str = "text/plain; charset=utf-8";
+    stream.set_read_timeout(Some(PATIENCE))?;
+    let mut lines = BufReader::new(stream.take(MAX_HEAD));
+    let mut request = String::new();
+    lines.read_line(&mut request)?;
+    // the headers are read to their end, so that closing does not reset a client still writing
+    let mut line = String::new();
+    while lines.read_line(&mut line)? > 0 && !line.trim_end().is_empty() {
+        line.clear();
+    }
+    let mut words = request.split_whitespace();
+    let (Some(method), Some(url)) = (words.next(), words.next()) else {
+        return Ok(()); // opened and closed without a request
     };
-    let answered = if !matches!(request.method(), Method::Get | Method::Head) {
-        request.respond(text(405, "only GET and HEAD\n"))
-    } else {
-        match find(root, request.url()).and_then(|p| fs::read(&p).ok().map(|body| (p, body))) {
-            Some((path, body)) => request.respond(
-                Response::from_data(body).with_header(header("content-type", media(&path))),
-            ),
-            None => request.respond(text(404, "not found\n")),
-        }
-    };
-    // the client went away before it had read the answer: nothing to tell it
-    let _ = answered;
+    let head_only = method == "HEAD";
+    if !head_only && method != "GET" {
+        return send(stream, "405 Method Not Allowed", TEXT, b"only GET and HEAD\n", false);
+    }
+    match find(root, url).and_then(|p| fs::read(&p).ok().map(|body| (p, body))) {
+        Some((path, body)) => send(stream, "200 OK", media(&path), &body, head_only),
+        None => send(stream, "404 Not Found", TEXT, b"not found\n", head_only),
+    }
 }
 
 pub fn run(args: &Args) -> Result<ExitCode, String> {
@@ -95,14 +121,16 @@ pub fn run(args: &Args) -> Result<ExitCode, String> {
     if !root.is_dir() {
         return Err(format!("{}: not a directory", args.dir.display()));
     }
-    let server = Server::http(&args.addr).map_err(|e| format!("{}: {e}", args.addr))?;
-    let mut out = std::io::stdout();
-    writeln!(out, "http://{}/", server.server_addr())
+    let server = TcpListener::bind(&args.addr).map_err(|e| format!("{}: {e}", args.addr))?;
+    let bound = server.local_addr().map_err(|e| format!("{}: {e}", args.addr))?;
+    let mut out = io::stdout();
+    writeln!(out, "http://{}/", bound)
         .and_then(|()| out.flush())
         .map_err(|e| format!("standard output: {e}"))?;
-    for request in server.incoming_requests() {
+    for stream in server.incoming().flatten() {
         let root = root.clone();
-        std::thread::spawn(move || respond(&root, request));
+        // a client that went away before it had read the answer has nobody to tell
+        std::thread::spawn(move || respond(&root, &stream));
     }
     Ok(ExitCode::SUCCESS)
 }
