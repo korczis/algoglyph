@@ -15820,6 +15820,420 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:c9661170a12004392f65b91a6e1a0cca2b13bcfd02b73ae1ed1374ba591d7c2e",
+        "origin": {
+          "check": true,
+          "digest": "sha256:55b920ddb40787237f1aff9f66041acbdd3ac45728b0ffaebda1c5a2cc90c2f1",
+          "entry": "kahn-waves",
+          "kind": "rhai",
+          "package": "kahn-waves",
+          "path": "algorithms/kahn-waves/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                8,
+                5
+              ]
+            ],
+            "help": "directed edges [from, to]: to depends on from",
+            "label": "Edges",
+            "max_items": 3000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 300,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "acyclic",
+              "count",
+              "edges",
+              "edges_examined",
+              "removed",
+              "vertices",
+              "widest"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "event",
+              "vertex",
+              "wave"
+            ],
+            "key": "events",
+            "kind": "table"
+          },
+          {
+            "key": "wave",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                8,
+                5
+              ]
+            ],
+            "vertices": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "vertices": 6
+          },
+          "name": "cycle"
+        }
+      ],
+      "id": "algoglyph.kahn-waves",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to]: to depends on from",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "vertices"
+        ],
+        "title": "Kahn's algorithm and parallel waves request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "acyclic": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "cycle": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "type": "integer"
+          },
+          "edges_examined": {
+            "type": "integer"
+          },
+          "events": {
+            "items": {
+              "properties": {
+                "event": {
+                  "type": "string"
+                },
+                "vertex": {
+                  "type": "integer"
+                },
+                "wave": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "event",
+                "vertex",
+                "wave"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "left": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "type": "integer"
+          },
+          "vertices": {
+            "type": "integer"
+          },
+          "wave": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "waves": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "widest": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "acyclic",
+          "count",
+          "cycle",
+          "edges",
+          "edges_examined",
+          "events",
+          "left",
+          "removed",
+          "vertices",
+          "wave",
+          "waves",
+          "widest"
+        ],
+        "title": "Kahn's algorithm and parallel waves result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Remove every vertex without incoming edges at once, again and again: each round is a wave whose vertices depend on nothing among themselves and can be done in parallel.",
+      "title": "Kahn's algorithm and parallel waves"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394",
         "origin": {
           "check": true,

@@ -36,6 +36,10 @@ geo = []
 # of algorithms/tarjan-scc, the same search, numbering and answer as its Rhai. No dependency and no
 # export: meant for Majordomus's dependency graphs, with default-features = false.
 components = []
+# The waves of a directed graph and its smallest order under a rank (src/waves.rs), Kahn's algorithm:
+# the kernel of algorithms/kahn-waves. No dependency and no export: meant for Majordomus's plans,
+# with default-features = false.
+waves = ["components"]
 # The dominator tree of a flowgraph (src/dominators.rs), Lengauer and Tarjan's simple algorithm:
 # the kernel of algorithms/dominator-tree, the same search and answer as its Rhai. No dependency
 # and no export: meant for Grand Finale, with default-features = false.

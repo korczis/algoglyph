@@ -6030,6 +6030,20 @@
    "chapters": []
   },
   {
+   "id": "kahn-1962-topological-sorting",
+   "title": "Topological sorting of large networks (Communications of the ACM 5(11), 558–562)",
+   "author": "A. B. Kahn",
+   "publisher": null,
+   "year": 1962,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/368996.369025",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "schwarzschild-1916-interior",
    "title": "Über das Gravitationsfeld einer Kugel aus inkompressibler Flüssigkeit nach der Einsteinschen Theorie (Sitzungsberichte der Königlich Preußischen Akademie der Wissenschaften, 424–434)",
    "author": "Karl Schwarzschild",

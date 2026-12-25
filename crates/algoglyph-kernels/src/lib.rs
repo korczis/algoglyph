@@ -42,3 +42,5 @@ pub mod workflow;
 pub mod sorting_abi;
 #[cfg(all(target_arch = "wasm32", feature = "fluids"))]
 pub mod wasm;
+#[cfg(feature = "waves")]
+pub mod waves;

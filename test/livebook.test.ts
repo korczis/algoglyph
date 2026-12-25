@@ -33,7 +33,7 @@ const edit = (doc: Doc, id: string, source: string): Doc => {
 
 describe('the format', () => {
   it('reads every shipped document, and each is written back byte for byte', () => {
-    expect(BOOKS.map((b) => b.id).sort()).toEqual(['pathfinding-laboratory', 'pathfinding-verification']);
+    expect(BOOKS.map((b) => b.id).sort()).toEqual(['pathfinding-laboratory', 'pathfinding-verification', 'what-waits-for-what']);
     for (const b of BOOKS) {
       expect(serialize(b.doc), `${b.file} is not canonical; run LIVEBOOK_WRITE=1`).toBe(b.text);
       expect(parse(serialize(b.doc))).toEqual(b.doc);
@@ -319,6 +319,51 @@ describe('a session on the Pathfinding Laboratory', () => {
     expect(bad.states.get('square')!.error!.reason).toBe('invalid_package');
     expect(bad.states.get('seven')!.status).toBe('blocked');
     bad.close();
+  });
+});
+
+describe('the tutorial What waits for what', () => {
+  const PLAN = book('what-waits-for-what')!.doc;
+  const value = (s: Session, id: string) => s.states.get(id)!.result?.value as Record<string, never> | undefined;
+  const plan = (change: (p: { tasks: string[]; waits: string[][] }) => void) => {
+    const p = JSON.parse(cells(PLAN).find(({ cell }) => cell.id === 'plan')!.cell.source);
+    change(p);
+    return edit(PLAN, 'plan', JSON.stringify(p));
+  };
+  const run = async (doc: Doc) => { const s = session(doc); await s.evaluateAll(); return s; };
+
+  it('computes what its text says: six rounds, then a knot of four that two packages agree on', async () => {
+    const s = await run(PLAN);
+    for (const { cell } of cells(PLAN)) expect(s.states.get(cell.id)!.status, cell.id).toBe('evaluated');
+    expect(value(s, 'schedule')).toMatchObject({ helpers_that_make_a_difference: 2 });
+    expect((value(s, 'schedule') as unknown as { rounds: { together: string[] }[] }).rounds.map((r) => r.together))
+      .toEqual([['write'], ['review', 'test'], ['translate'], ['package'], ['publish'], ['announce']]);
+    expect(value(s, 'to_untangle')).toEqual({ can_go_on: ['write', 'review', 'test'], waits_for_itself: [expect.any(Array)] });
+    expect([...(value(s, 'to_untangle') as unknown as { waits_for_itself: string[][] }).waits_for_itself[0]].sort())
+      .toEqual(['announce', 'package', 'publish', 'translate']);
+    for (const id of ['schedule_holds', 'both_agree']) expect(Object.values(value(s, id)!), id).toEqual([true, true, true]);
+    s.close();
+  });
+
+  it('answers its own exercises: a shorter wait, a free task, an empty first wave', async () => {
+    const shorter = await run(plan((p) => { p.waits = p.waits.filter(([a]) => a !== 'translate'); }));
+    expect((value(shorter, 'schedule') as unknown as { rounds: unknown[] }).rounds).toHaveLength(5);
+    shorter.close();
+    const free = await run(plan((p) => { p.tasks.push('rest'); }));
+    expect((value(free, 'schedule') as unknown as { rounds: { together: string[] }[] }).rounds.map((r) => r.together.length)).toEqual([2, 2, 1, 1, 1, 1]);
+    free.close();
+    const stuck = await run(plan((p) => { p.waits.push(['write', 'announce']); }));
+    expect(value(stuck, 'waves')).toMatchObject({ acyclic: false, count: 0, removed: 0 });
+    expect(value(stuck, 'schedule_holds')).toMatchObject({ everything_is_scheduled: false });
+    stuck.close();
+  });
+
+  it('stops at a name that is no task, with the name', async () => {
+    const s = await run(plan((p) => { p.waits.push(['publish', 'lunch']); }));
+    expect(s.states.get('graph')!.status).toBe('failed');
+    expect(JSON.stringify(s.states.get('graph'))).toContain('lunch');
+    expect(s.states.get('waves')!.status).toBe('blocked');
+    s.close();
   });
 });
 

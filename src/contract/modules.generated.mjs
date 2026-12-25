@@ -25,6 +25,7 @@ import * as m_gnome_sort from './gnome-sort.mjs';
 import * as m_heapsort from './heapsort.mjs';
 import * as m_insertion_sort from './insertion-sort.mjs';
 import * as m_interval_cover from './interval-cover.mjs';
+import * as m_kahn_waves from './kahn-waves.mjs';
 import * as m_kepler_orbits from './kepler-orbits.mjs';
 import * as m_knuth_morris_pratt from './knuth-morris-pratt.mjs';
 import * as m_library_sort from './library-sort.mjs';
@@ -73,6 +74,7 @@ export const MODULES = {
   'heapsort.mjs': m_heapsort,
   'insertion-sort.mjs': m_insertion_sort,
   'interval-cover.mjs': m_interval_cover,
+  'kahn-waves.mjs': m_kahn_waves,
   'kepler-orbits.mjs': m_kepler_orbits,
   'knuth-morris-pratt.mjs': m_knuth_morris_pratt,
   'library-sort.mjs': m_library_sort,
