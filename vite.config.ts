@@ -11,6 +11,7 @@ import { contracts } from './scripts/lib/vite-contracts.mjs';
 import { diagramChunks } from './scripts/lib/vite-diagrams.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
+import { lessons } from './scripts/lib/vite-lessons.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { siteFilesPlugin } from './scripts/lib/vite-site-files.mjs';
@@ -83,7 +84,7 @@ export default defineConfig({
   // whose tool files a plate's sources name (ADR 0019); robots.txt, sitemap.xml, llms.txt and
   // 404.html from the written output, before the worker's list (scripts/lib/site-files.mjs)
   plugins: [
-    tailwindcss(), catalogue(), contracts(), pacing(), webmcp(), revision(), certifiedFile(),
+    tailwindcss(), catalogue(), contracts(), lessons(), pacing(), webmcp(), revision(), certifiedFile(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
     sources({ revision: gitRevision }), siteFilesPlugin({ later: ['revision.txt', PUBLISHED] }),
     offline({ revision: gitRevision }), sourceMaps(),

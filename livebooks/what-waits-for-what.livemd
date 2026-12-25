@@ -1,0 +1,208 @@
+<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"what-waits-for-what","kind":"livebook"} -->
+
+# What waits for what: a plan in waves
+
+A plan is a list of tasks, some of which wait for others. This tutorial turns one into waves: what
+can start now, what comes next, how many rounds it takes at the least, and what can never start
+because it waits for itself. Two algorithm packages do the work, each checked by the other.
+
+It takes about ten minutes. Press **Evaluate all**, read from the top, and edit the plan as you go:
+every cell that depends on it turns stale until you evaluate it again.
+
+## The plan
+
+Seven steps of a software release. Each pair in `waits` is a task and what it waits for, by name, the
+way a person writes it down.
+
+<!-- algoglyph:{"cell":"plan","kind":"input"} -->
+
+```json
+{
+  "tasks": ["write", "review", "test", "translate", "package", "announce", "publish"],
+  "waits": [
+    ["review", "write"],
+    ["test", "write"],
+    ["translate", "review"],
+    ["package", "test"],
+    ["package", "translate"],
+    ["publish", "package"],
+    ["announce", "publish"]
+  ]
+}
+```
+
+## From names to a graph
+
+The packages number the tasks from 0 and read an edge as [first, then]. So "review waits for write"
+becomes an edge from write to review: the arrow points the way the work flows. A name that is not a
+task stops here with a message, and not later with a wrong answer.
+
+<!-- algoglyph:{"cell":"graph","kind":"rhai"} -->
+
+```rhai
+let edges = [];
+for pair in plan.waits {
+    let after = plan.tasks.index_of(pair[0]);
+    let before = plan.tasks.index_of(pair[1]);
+    if after < 0 || before < 0 {
+        throw "not a task of the plan: " + pair[0] + " or " + pair[1];
+    }
+    edges.push([before, after]);
+}
+#{ vertices: plan.tasks.len(), edges: edges }
+```
+
+## Waves
+
+Kahn's algorithm takes everything that waits for nothing, removes it, and looks again. Each round is
+a wave, and the tasks of one wave can be done at the same time.
+
+<!-- algoglyph:{"cell":"waves","kind":"smart","capability":"algoglyph.kahn-waves","version":1,"bind":{"edges":"graph.edges","vertices":"graph.vertices"}} -->
+
+```json
+{}
+```
+
+The same result with the names back. Which task decides how long the release takes? Not the one with
+the most work, but the longest chain: write, review, translate, package, publish, announce.
+
+<!-- algoglyph:{"cell":"schedule","kind":"rhai"} -->
+
+```rhai
+let rounds = [];
+for w in 0..waves.count {
+    let names = [];
+    for v in waves.waves[w] {
+        names.push(plan.tasks[v]);
+    }
+    rounds.push(#{ round: w + 1, together: names });
+}
+#{ rounds: rounds, helpers_that_make_a_difference: waves.widest }
+```
+
+## Check it without trusting it
+
+A correct schedule can be recognised without knowing how it was made. Every task comes after what it
+waits for, and every task past the first round has something in the round just before, so it could not
+have started earlier. `algorithms/kahn-waves/algorithm.lean` proves that this is enough.
+
+<!-- algoglyph:{"cell":"schedule_holds","kind":"assert"} -->
+
+```rhai
+let late = 0;
+let held = [];
+for v in 0..graph.vertices {
+    held.push(waves.wave[v] == 0);
+}
+for e in graph.edges {
+    if waves.wave[e[0]] >= waves.wave[e[1]] {
+        late += 1;
+    }
+    if waves.wave[e[0]] == waves.wave[e[1]] - 1 {
+        held[e[1]] = true;
+    }
+}
+#{
+    everything_is_scheduled: waves.acyclic && waves.removed == graph.vertices,
+    nothing_before_what_it_waits_for: late == 0,
+    nothing_waits_longer_than_it_must: held.all(|h| h),
+}
+```
+
+<!-- algoglyph:{"branch":"from-names-to-a-graph"} -->
+## What if the texts wait for the announcement
+
+Somebody adds one more line: the translation should wait for the announcement, to use its wording.
+It sounds harmless. Before you evaluate, say which tasks can still be done.
+
+<!-- algoglyph:{"cell":"tangled","kind":"rhai"} -->
+
+```rhai
+let edges = graph.edges;
+edges.push([plan.tasks.index_of("announce"), plan.tasks.index_of("translate")]);
+#{ vertices: graph.vertices, edges: edges }
+```
+
+<!-- algoglyph:{"cell":"stuck","kind":"smart","capability":"algoglyph.kahn-waves","version":1,"bind":{"edges":"tangled.edges","vertices":"tangled.vertices"}} -->
+
+```json
+{}
+```
+
+The waves stop after three tasks. What is left is either on the circle or waiting behind it, and the
+waves alone do not say which is which. Strong components do: the largest sets in which everything
+waits for everything else.
+
+<!-- algoglyph:{"cell":"knots","kind":"smart","capability":"algoglyph.tarjan-scc","version":1,"bind":{"edges":"tangled.edges","vertices":"tangled.vertices"}} -->
+
+```json
+{}
+```
+
+<!-- algoglyph:{"cell":"to_untangle","kind":"rhai"} -->
+
+```rhai
+let knots_by_name = [];
+for c in knots.cyclic {
+    let names = [];
+    for v in knots.components[c] {
+        names.push(plan.tasks[v]);
+    }
+    knots_by_name.push(names);
+}
+let can_go_on = [];
+for wave in stuck.waves {
+    for v in wave {
+        can_go_on.push(plan.tasks[v]);
+    }
+}
+#{ can_go_on: can_go_on, waits_for_itself: knots_by_name }
+```
+
+The two packages share no code, and must agree: a plan has a knot exactly when the waves leave
+something over, and every task of a knot is among what they left.
+
+<!-- algoglyph:{"cell":"both_agree","kind":"assert"} -->
+
+```rhai
+let inside = true;
+for c in knots.cyclic {
+    for v in knots.components[c] {
+        if stuck.left.index_of(v) < 0 {
+            inside = false;
+        }
+    }
+}
+#{
+    a_knot_exactly_when_something_is_left: (knots.cyclic.len() > 0) == !stuck.acyclic,
+    every_knot_is_left_over: inside,
+    the_named_circle_is_in_one_knot: stuck.cycle.all(|v| knots.component[v] == knots.component[stuck.cycle[0]]),
+}
+```
+
+## Try it yourself
+
+1. Remove `["translate", "review"]` from the plan. The number of rounds changes; say to what before you evaluate.
+2. Add a task that waits for nothing. Which cells turn stale, and does the last round move?
+3. Let `write` wait for `announce`. Now the first wave is empty: find the cell that says so first.
+4. Open [the waves](#/ide/kahn-waves) and [the strong components](#/ide/tarjan-scc) in the editor, break one line and see which property the judge names.
+
+The Rust functions behind the same answers are `algoglyph_kernels::waves::waves` and
+`algoglyph_kernels::components::strong_components`; a program can use them without this page.
+
+<!-- algoglyph:lock
+{
+  "capabilities": {
+    "algoglyph.kahn-waves": {
+      "version": 1,
+      "contract_digest": "sha256:c9661170a12004392f65b91a6e1a0cca2b13bcfd02b73ae1ed1374ba591d7c2e",
+      "digest": "sha256:55b920ddb40787237f1aff9f66041acbdd3ac45728b0ffaebda1c5a2cc90c2f1"
+    },
+    "algoglyph.tarjan-scc": {
+      "version": 1,
+      "contract_digest": "sha256:e0f5398e606c63545dd702d4b447a494747d5096cad62a838c5a2c4b307b24c6",
+      "digest": "sha256:0c4b3ef7d2095aa665a16a083b0c17b71d235f1093576009dd552a6549157ac3"
+    }
+  }
+}
+-->

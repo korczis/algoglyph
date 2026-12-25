@@ -14,6 +14,7 @@ import * as m_comb_sort from './comb-sort.mjs';
 import * as m_counting_sort from './counting-sort.mjs';
 import * as m_cycle_sort from './cycle-sort.mjs';
 import * as m_dag_path_labels from './dag-path-labels.mjs';
+import * as m_damerau_levenshtein from './damerau-levenshtein.mjs';
 import * as m_dijkstra from './dijkstra.mjs';
 import * as m_direction_optimizing_bfs from './direction-optimizing-bfs.mjs';
 import * as m_dominator_tree from './dominator-tree.mjs';
@@ -26,6 +27,7 @@ import * as m_gnome_sort from './gnome-sort.mjs';
 import * as m_heapsort from './heapsort.mjs';
 import * as m_insertion_sort from './insertion-sort.mjs';
 import * as m_interval_cover from './interval-cover.mjs';
+import * as m_kahn_waves from './kahn-waves.mjs';
 import * as m_kepler_orbits from './kepler-orbits.mjs';
 import * as m_knuth_morris_pratt from './knuth-morris-pratt.mjs';
 import * as m_library_sort from './library-sort.mjs';
@@ -34,6 +36,7 @@ import * as m_n_queens from './n-queens.mjs';
 import * as m_odd_even_sort from './odd-even-sort.mjs';
 import * as m_one_euro_filter from './one-euro-filter.mjs';
 import * as m_pair_insertion_sort from './pair-insertion-sort.mjs';
+import * as m_pcg_random from './pcg-random.mjs';
 import * as m_poisson_grid from './poisson-grid.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
@@ -44,6 +47,7 @@ import * as m_shellsort_knuth from './shellsort-knuth.mjs';
 import * as m_shellsort_sedgewick from './shellsort-sedgewick.mjs';
 import * as m_sieve_of_eratosthenes from './sieve-of-eratosthenes.mjs';
 import * as m_stooge_sort from './stooge-sort.mjs';
+import * as m_tarjan_scc from './tarjan-scc.mjs';
 import * as m_topological_sort from './topological-sort.mjs';
 import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
 
@@ -62,6 +66,7 @@ export const MODULES = {
   'counting-sort.mjs': m_counting_sort,
   'cycle-sort.mjs': m_cycle_sort,
   'dag-path-labels.mjs': m_dag_path_labels,
+  'damerau-levenshtein.mjs': m_damerau_levenshtein,
   'dijkstra.mjs': m_dijkstra,
   'direction-optimizing-bfs.mjs': m_direction_optimizing_bfs,
   'dominator-tree.mjs': m_dominator_tree,
@@ -74,6 +79,7 @@ export const MODULES = {
   'heapsort.mjs': m_heapsort,
   'insertion-sort.mjs': m_insertion_sort,
   'interval-cover.mjs': m_interval_cover,
+  'kahn-waves.mjs': m_kahn_waves,
   'kepler-orbits.mjs': m_kepler_orbits,
   'knuth-morris-pratt.mjs': m_knuth_morris_pratt,
   'library-sort.mjs': m_library_sort,
@@ -82,6 +88,7 @@ export const MODULES = {
   'odd-even-sort.mjs': m_odd_even_sort,
   'one-euro-filter.mjs': m_one_euro_filter,
   'pair-insertion-sort.mjs': m_pair_insertion_sort,
+  'pcg-random.mjs': m_pcg_random,
   'poisson-grid.mjs': m_poisson_grid,
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
@@ -92,6 +99,7 @@ export const MODULES = {
   'shellsort-sedgewick.mjs': m_shellsort_sedgewick,
   'sieve-of-eratosthenes.mjs': m_sieve_of_eratosthenes,
   'stooge-sort.mjs': m_stooge_sort,
+  'tarjan-scc.mjs': m_tarjan_scc,
   'topological-sort.mjs': m_topological_sort,
   'two-way-insertion-sort.mjs': m_two_way_insertion_sort,
 };

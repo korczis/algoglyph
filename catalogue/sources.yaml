@@ -199,6 +199,12 @@ sources:
     year: 1984
     kind: paper
     url: https://doi.org/10.1145/62.2160
+  - id: kahn-1962-topological-sorting
+    title: 'Topological sorting of large networks (Communications of the ACM 5(11), 558–562)'
+    author: A. B. Kahn
+    year: 1962
+    kind: paper
+    url: https://doi.org/10.1145/368996.369025
   - id: tarjan-1972-dfs
     title: 'Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing 1(2), 146–160)'
     author: R. Tarjan
@@ -2050,6 +2056,12 @@ sources:
     year: 2012
     kind: paper
     url: http://www.scottbeamer.net/pubs/beamer-sc2012.pdf
+  - id: oneill-2014-pcg
+    title: 'PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation (Harvey Mudd College, HMC-CS-2014-0905)'
+    author: Melissa E. O'Neill
+    year: 2014
+    kind: paper
+    url: https://www.pcg-random.org/pdf/hmc-cs-2014-0905.pdf
   - id: lengauer-tarjan-1979
     title: 'A Fast Algorithm for Finding Dominators in a Flowgraph (ACM Transactions on Programming Languages and Systems 1(1), 121–141)'
     author: Thomas Lengauer, Robert Endre Tarjan
@@ -2073,3 +2085,15 @@ sources:
     year: 1977
     kind: paper
     url: https://doi.org/10.2307/2318871
+  - id: damerau-1964
+    title: 'A technique for computer detection and correction of spelling errors (Communications of the ACM 7(3), 171–176)'
+    author: Fred J. Damerau
+    year: 1964
+    kind: paper
+    url: https://doi.org/10.1145/363958.363994
+  - id: lowrance-wagner-1975
+    title: 'An Extension of the String-to-String Correction Problem (Journal of the ACM 22(2), 177–183)'
+    author: Roy Lowrance, Robert A. Wagner
+    year: 1975
+    kind: paper
+    url: https://doi.org/10.1145/321879.321880

@@ -269,13 +269,14 @@ export function discoverCode(root, errors = []) {
     for (const f of list(join(root, 'src/kernels', engine), (_, f) => f.endsWith('.ts')
       && !f.startsWith('_'))) kernels.push({ engine, id: basename(f, '.ts') });
   }
-  for (const id of folderIds(root)) {
-    const file = `algorithms/${id}/plate/array.ts`;
+  // the engines whose kernels may live in their algorithm's folder; src/registry.ts globs the same
+  for (const id of folderIds(root)) for (const engine of ['array', 'string']) {
+    const file = `algorithms/${id}/plate/${engine}.ts`;
     if (!existsSync(join(root, file))) continue;
     if (kernels.some((k) => k.id === id) || plates.includes(id)) {
       errors.push(`${file}: another implementation already plays ${id}`);
     }
-    kernels.push({ engine: 'array', id });
+    kernels.push({ engine, id });
   }
   const engines = list(join(root, 'src/engines'), (p) => statSync(p).isDirectory()
     && existsSync(join(p, 'index.ts')));
