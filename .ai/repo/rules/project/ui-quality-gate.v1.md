@@ -29,7 +29,9 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   (beside, over, below) with the charts never covering the side column or the article at any
   scroll offset, and at 1440 px finds the canvas and the first chart in view together in beside
   and over, in full screen as well (plate and lab), the overlay inside the canvas, the choice
-  surviving a reload and `C` cycling it (and doing nothing on a plate without charts).
+  surviving a reload and `C` cycling it (and doing nothing on a plate without charts). A chart
+  keeps its panel while its title changes, the first of a reader's runs is drawn as its point, and
+  no text on the canvas is cut by its edge (`scripts/lib/audit-charts.mjs`).
 - The landing shows every wing at once as a card (`src/ui/wing-gallery.ts`, ADR 0029, rule
   `project.nothing-moves-unprompted`): the `landing` section (`scripts/lib/audit-wing-gallery.mjs`)
   proves that the cards equal the catalogue's derivation, each links its wing, its plate and its
