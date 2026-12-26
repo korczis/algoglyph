@@ -158,10 +158,6 @@ fn labels(n: usize, m: u32, seed: u64) -> Vec<u32> {
 /// The symbol error rate theory has for a row's receiver at an energy a symbol of `es` times the noise's
 /// density, carrier and clock known.
 pub fn expected(recipe: &Recipe, es: f64) -> Expected {
-    // `m` pulses that differ from each other by the energy `apart` of how many steps lie between
-    let pulses = |m: u32, apart: &dyn Fn(f64) -> f64| {
-        Expected::AtMost((1..m).map(|k| 2.0 * f64::from(m - k) / f64::from(m) * theory::q((apart(f64::from(k)) * es / 2.0).sqrt())).sum())
-    };
     match *recipe {
         Recipe::Linear { map, .. } => match (map, map.points()) {
             (Map::Psk(m, _), _) => Expected::Exact(theory::phases(m, es)),
@@ -175,12 +171,9 @@ pub fn expected(recipe: &Recipe, es: f64) -> Expected {
         Recipe::Tones { p: 1, q: 2, pulse: FrequencyPulse::Rect, .. } => Expected::Near(2.0 * theory::q((2.0 * es).sqrt())),
         Recipe::Tones { .. } => Expected::Unknown("the rate follows from the distances between phase paths, not from a closed form"),
         Recipe::Pulse { kind, m } => {
-            let step = f64::from(m - 1).recip();
             match kind {
-                PulseKind::Amplitude => Expected::Exact(theory::levels(m, step, es)),
-                PulseKind::Width { least, most } => pulses(m, &|k| k * step * (most - least)),
-                // two places share what overlaps
-                PulseKind::Position { width } => pulses(m, &|k| 2.0 * (k * step * (1.0 - width)).min(width)),
+                PulseKind::Amplitude => Expected::Exact(theory::levels(m, f64::from(m - 1).recip(), es)),
+                PulseKind::Width { .. } | PulseKind::Position { .. } => Expected::AtMost(pulses(kind, m, es)),
             }
         }
         Recipe::Carriers { .. } => Expected::Exact(theory::square(16, es)),
@@ -192,6 +185,25 @@ pub fn expected(recipe: &Recipe, es: f64) -> Expected {
         Recipe::Audio(_) => Expected::Unknown("the outer receiver shapes the noise before the tones are read"),
         _ => Expected::Unknown("the answer is no symbol"),
     }
+}
+
+/// Pulses of `m` values, each against each other, added up. The distances are those of the samples
+/// sent: an edge inside a sample gives it a share f of the pulse, which counts f^2 in the distance and
+/// not f, so the widths alone would say too much and the sum would be no bound.
+fn pulses(kind: PulseKind, m: u32, es: f64) -> f64 {
+    let frame = samples_a_symbol(&Recipe::Pulse { kind, m });
+    let values: Vec<f64> = (0..m).map(|k| f64::from(k) / f64::from(m - 1)).collect();
+    let mut x = Vec::new();
+    Pulsed { kind, frame: frame as u32 }.modulate(&values, &mut x).expect("a fixed row is valid");
+    let sent: Vec<&[f32]> = x.chunks_exact(frame).collect();
+    let mut sum = 0.0;
+    for (i, a) in sent.iter().enumerate() {
+        for b in &sent[..i] {
+            let apart = a.iter().zip(*b).map(|(a, b)| f64::from(a - b).powi(2)).sum::<f64>() / frame as f64;
+            sum += 2.0 * theory::q((apart * es / 2.0).sqrt());
+        }
+    }
+    (sum / f64::from(m)).min(1.0)
 }
 
 /// Send `count` symbols and read them.
@@ -630,6 +642,25 @@ mod tests {
                 Expected::Unknown(_) => assert!(e.rate() < 0.2, "{what}"),
             }
             assert!(r.bit_errors().rate() <= e.rate() + 1e-12, "{what}");
+        }
+    }
+
+    /// A bound by the widths of the pulses alone said 1.65 % for PWM at 16 dB, where 1.74 % are wrong:
+    /// few enough of 2000 symbols to pass for chance, not of these 360,000.
+    #[test]
+    fn the_bounds_of_pulses_are_bounds() {
+        for id in ["pwm", "ppm"] {
+            let (recipe, db) = (recipe(id), 16.0);
+            let Expected::AtMost(bound) = expected(&recipe, 10f64.powf(db / 10.0)) else { panic!("{id} has a bound") };
+            let mut e = Errors::default();
+            for seed in 1..=3 {
+                let r = symbols(&recipe, 120_000, &Channel { noise_db: Some(db), seed, ..Channel::CLEAN }).unwrap().errors();
+                e = Errors { wrong: e.wrong + r.wrong, of: e.of + r.of };
+            }
+            let (lo, hi) = e.interval(2.0);
+            assert!(lo <= bound && bound < 1.1 * hi, "{id}: {e:?}, {lo} to {hi}, against {bound}");
+            // no noise tells nothing apart, and a share is at most 1
+            assert_eq!(expected(&recipe, 0.0), Expected::AtMost(1.0));
         }
     }
 
