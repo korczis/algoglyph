@@ -15,6 +15,7 @@ import { CARD_FILE, INDEX_FILE, TOOLS_FILE } from '../../src/mcp-routes/routes.t
 import { MANIFEST_FILE } from '../../src/ide/sources.ts';
 import { PUBLISHED } from './certified-labs-data.mjs';
 import { RESERVED_ROUTES } from './catalogue.mjs';
+import { LESSONS_FILE } from './lessons.mjs';
 import { API_FILE } from './sources-api.mjs';
 
 export const ROBOTS = 'robots.txt';
@@ -31,6 +32,7 @@ export const ABOUT = {
   'capabilities.json': 'every capability the runtime computes, with its input and output JSON Schema and examples',
   'capability-coverage.json': 'what each capability, lab and algorithm folder has, with the evidence of every cell',
   'contracts/index.json': 'the algorithm contracts, each with its digest and its file',
+  [LESSONS_FILE]: 'the lessons of the Academy: what each algorithm package teaches, and its exercises',
   [PUBLISHED]: 'the certified labs and the evidence they show',
   [API_FILE]: 'the cited works and the entries that cite them',
   [MANIFEST_FILE]: 'the source files that make each plate',

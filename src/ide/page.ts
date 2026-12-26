@@ -652,7 +652,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     }
     renderLang();
     const chosen = localeDocs(data.plate.files).find((d) => d.lang === st.lang)?.path;
-    const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file : chosen ?? docsFile(opts.id, codeDocs);
+    const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file
+      // an exercise changes the script, so its link shows the script
+      : st.ex && data.plate.rhai ? data.plate.rhai : chosen ?? docsFile(opts.id, codeDocs);
     if (first !== data.plate.rhai && data.plate.rhai) {
       // the Rhai tab is open beside the first file, ready to run
       const rt = tabs[0];
@@ -691,6 +693,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       setSource: setRhai,
       lab: () => (lab ??= workerClient()),
       state: { mode: st.mode, step: st.step, max: st.cmax },
+      exercise: st.ex,
+      onExercise: (id) => { st.ex = id; write(); },
       onState: (s) => { st.mode = s.mode; st.step = s.step; st.cmax = s.max; write(); },
       onSource: (f) => sourceListeners.push(f),
     });
@@ -707,11 +711,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       if (langDoc) next.file = langDoc;
       const fileChanged = next.file && next.file !== st.file;
       const viewChanged = next.view !== st.view;
+      const exercise = next.ex !== st.ex ? next.ex : '';
       st = next;
       applyTheme();
       applyMax();
       term?.setState(st.shell);
       contract?.setState({ mode: st.mode, step: st.step, max: st.cmax });
+      if (exercise) { contract?.openExercise(exercise); if (!next.file && data?.plate.rhai) void open(data.plate.rhai); }
       if (fileChanged || viewChanged) void open(st.file);
       else if (st.h) document.getElementById(st.h)?.scrollIntoView({ block: 'start' });
     },
