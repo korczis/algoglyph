@@ -197,7 +197,7 @@ Cross-target comparison is exact for integers and bits, and within a derived tol
 | Code | Measured by | Bar |
 |---|---|---|
 | Rust in `modem` | `cargo llvm-cov`, a new gate in CI and pre-push | every line and region; no baseline for this module |
-| Rhai packages | `crates/algoglyph-rhai-coverage` (#184) | every statement; `check` refuses every planted lie |
+| Rhai packages | the Rhai coverage crate of #184 | every statement; `check` refuses every planted lie |
 | wasm | the same fixtures through the C ABI in Node and in a browser | every exported function, and agreement with native |
 | TypeScript and UI | `scripts/coverage.mjs`, Playwright on real pages | every changed line |
 | API and MCP | `just mcp-contract`, `test/mcp-certificates.test.ts` | every capability, example and refusal, on every transport |
