@@ -1,6 +1,6 @@
 {
   "contract_version": 1,
-  "seconds": 2,
+  "seconds": 1,
   "rate_hz": 400000,
   "offset_hz": 0,
   "stereo": true,

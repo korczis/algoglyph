@@ -33129,7 +33129,7 @@
         "fm-quadrature-demodulation"
       ],
       "cell": {
-        "contract_digest": "sha256:733de828797500574bcabaf053bff0d155dae33c6a0b4a249bd3a74ab9b49178",
+        "contract_digest": "sha256:950296638b36e0556b70e660dcb25ab15323b05d46c0ee3be092a5de55ab577a",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -33219,7 +33219,7 @@
             "type": "number"
           },
           {
-            "default": 2,
+            "default": 1,
             "help": "How long the station is received, in seconds, from 0.5 to 3; 1 when absent.",
             "label": "Seconds",
             "path": "seconds",
@@ -33435,7 +33435,7 @@
               "rt": ""
             },
             "right_hz": 3000,
-            "seconds": 2,
+            "seconds": 1,
             "seed": 7,
             "stereo": true,
             "tau_us": 50
