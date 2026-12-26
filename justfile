@@ -209,7 +209,7 @@ dsp-fixtures:
     cargo test --quiet -p algoglyph-kernels --lib dsp::capability -- --ignored write_fixtures
 
 [group('rust')]
-[doc('Time the FFT, the spectrum analyser and the Mode S receiver (with its decode rates) at opt-level 3, as waveglass builds them; the numpy version: fixtures/dsp-spectrum/numpy.py --bench')]
+[doc('Time the FFT, the spectrum analyser and the Mode S receiver (with its decode rates) at opt-level 3, as waveglass builds them')]
 dsp-bench:
     CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_TARGET_DIR=target/dsp-bench cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp --lib -- --ignored --nocapture --test-threads=1 throughput
 
@@ -243,17 +243,18 @@ mcp-e2e-real native='target/debug/algoglyph':
     [ -x "{{native}}" ] || { echo "mcp-e2e-real: no native server at {{native}} (cargo build -p algoglyph-cli)" >&2; exit 2; }
     rev="$(git rev-parse HEAD)"
     [ "$(tr -d '[:space:]' < dist/revision.txt 2>/dev/null)" = "$rev" ] || { echo "mcp-e2e-real: dist/ is not the build of $rev (npm run build)" >&2; exit 2; }
-    port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
-    python3 -m http.server "$port" --bind 127.0.0.1 --directory dist >/dev/null 2>&1 & srv=$!
-    trap 'kill $srv' EXIT
-    until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
+    at="$(mktemp)"
+    "{{native}}" serve dist > "$at" & srv=$!
+    trap 'kill $srv; rm -f "$at"' EXIT
+    until [ -s "$at" ]; do kill -0 $srv; sleep 0.2; done
+    url="$(cat "$at")"
     node examples/pathfinding/mcp-client.mjs "{{native}}"
     node examples/workflow/mcp-client.mjs "{{native}}"
     node examples/output-schema/mcp-client.mjs "{{native}}"
     AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native "{{native}}"
     AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native "{{native}}"
-    AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native "{{native}}"
-    node scripts/install-check.mjs --base "http://127.0.0.1:$port/" --revision "$rev" --real-claude
+    AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "$url" --native "{{native}}"
+    node scripts/install-check.mjs --base "$url" --revision "$rev" --real-claude
     echo "mcp-e2e-real: ok ($rev)"
 
 # ---- delivery -----------------------------------------------------------------------------
