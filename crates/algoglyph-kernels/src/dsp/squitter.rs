@@ -5,14 +5,20 @@
 //!
 //! The layouts are RTCA DO-260B's, as "The 1090 Megahertz Riddle" (mode-s.org) writes them down.
 //! Read: identification, airborne position (barometric and GNSS height), airborne velocity. Not
-//! read: surface position, altitude in 100 ft Gillham code, status messages; such a frame still
-//! gives its address and type.
+//! read: surface position, status messages; such a frame still gives its address and type.
+//!
+//! [`Message::reply`] reads what an aircraft answers a radar: its height or its squawk. Those
+//! answers carry the address only mixed into the parity, so they are read only of aircraft known
+//! already. That rule, the squawk and Gillham's code are ported from dump1090 (Copyright 2012
+//! Salvatore Sanfilippo, BSD 3-clause; NOTICE.md has the licence).
 
 /// The CRC's generator polynomial, x^24 and all.
 pub const GENERATOR: u32 = 0x1FF_F409;
 /// An even and an odd report older than this many seconds are not paired: the aircraft may have
 /// crossed into another zone between them, and the position would lie far off.
 pub const PAIRING_S: f64 = 10.0;
+/// An aircraft whose own parity held this many seconds ago or less may be taken at a reply's word.
+pub const KNOWN_S: f64 = 60.0;
 /// The aircraft a [`Tracker`] remembers; a new one past them replaces the one heard longest ago.
 pub const AIRCRAFT: usize = 512;
 /// The bytes of a long frame.
@@ -115,7 +121,8 @@ pub struct Altitude {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Message {
     /// The downlink format: 11 an all-call reply, 17 an aircraft's squitter, 18 one of a ground
-    /// station or of a transmitter that is no transponder.
+    /// station or of a transmitter that is no transponder; 0, 4, 5, 16, 20 and 21 a reply to a radar
+    /// or to another aircraft.
     pub df: u8,
     /// The 24-bit address: the aircraft's own in formats 11 and 17.
     pub icao: u32,
@@ -130,6 +137,19 @@ pub struct Message {
     pub altitude: Option<Altitude>,
     pub cpr: Option<Cpr>,
     pub velocity: Option<Velocity>,
+    /// The four digits the pilot set, as they are read: 7700 is an emergency.
+    pub squawk: Option<u16>,
+    /// Whether a reply says it stands on the ground.
+    pub on_ground: Option<bool>,
+}
+
+/// The bytes of a frame of this downlink format; `None` for one that is not read.
+pub fn length(df: u8) -> Option<usize> {
+    match df {
+        0 | 4 | 5 | 11 => Some(SHORT),
+        16 | 17 | 18 | 20 | 21 => Some(LONG),
+        _ => None,
+    }
 }
 
 /// The six-bit characters of a callsign; `?` stands where the code has none.
@@ -148,21 +168,58 @@ impl Message {
         if left >= if long { 1 } else { 0x80 } {
             return None;
         }
-        let mut m = Self {
+        let mut m = Self::empty(df, field(frame, 8, 24));
+        m.interrogator = left as u8;
+        // formats 18 of control fields 3, 4 and 7 lay their bits out another way
+        if long && !(df == 18 && matches!(frame[0] & 7, 3 | 4 | 7)) {
+            m.squitter(frame);
+        }
+        Some(m)
+    }
+
+    fn empty(df: u8, icao: u32) -> Self {
+        Self {
             df,
-            icao: field(frame, 8, 24),
-            interrogator: left as u8,
+            icao,
+            interrogator: 0,
             type_code: 0,
             category: None,
             callsign: None,
             altitude: None,
             cpr: None,
             velocity: None,
-        };
-        // formats 18 of control fields 3, 4 and 7 lay their bits out another way
-        if long && !(df == 18 && matches!(frame[0] & 7, 3 | 4 | 7)) {
-            m.squitter(frame);
+            squawk: None,
+            on_ground: None,
         }
+    }
+
+    /// Read a reply: format 0, 4 or 5 (7 bytes), 16, 20 or 21 (14 bytes). Its parity is mixed with
+    /// the address, so any bits give some address, and only `known` tells a reply from noise.
+    /// `None` for an address it does not know, and for another format or length.
+    pub fn reply(frame: &[u8], known: impl Fn(u32) -> bool) -> Option<Self> {
+        let df = frame.first()? >> 3;
+        if matches!(df, 11 | 17 | 18) || length(df) != Some(frame.len()) {
+            return None;
+        }
+        let icao = syndrome(frame);
+        if !known(icao) {
+            return None;
+        }
+        let mut m = Self::empty(df, icao);
+        let code = field(frame, 19, 13);
+        if matches!(df, 5 | 21) {
+            m.squawk = Some(squawk(code));
+        } else {
+            m.altitude = altitude_13(code);
+        }
+        m.on_ground = match (df, frame[0] & 7) {
+            // between aircraft one bit says it
+            (0 | 16, _) => Some(field(frame, 5, 1) == 1),
+            (_, 0 | 2) => Some(false),
+            (_, 1 | 3) => Some(true),
+            // an alert or an ident is given in the air and on the ground alike
+            _ => None,
+        };
         Some(m)
     }
 
@@ -194,10 +251,51 @@ fn altitude(code: u32, gnss: bool) -> Option<Altitude> {
         // metres; 0 says there is none
         (code != 0).then(|| f64::from(code) / 0.3048)
     } else {
-        // bit 4 says steps of 25 ft; without it the code is Gillham's
-        (code & 0x10 != 0).then(|| f64::from(((code >> 5) << 4) | (code & 0xF)) * 25.0 - 1000.0)
+        // the 13 bits of a reply without the one that says metres
+        return altitude_13((code >> 6) << 7 | (code & 0x3F));
     };
     feet.map(|feet| Altitude { feet, gnss })
+}
+
+/// The height a 13-bit code gives: C1 A1 C2 A2 C4 A4 M B1 Q B2 D2 B4 D4.
+fn altitude_13(code: u32) -> Option<Altitude> {
+    let feet = if code & 0x40 != 0 {
+        None // metres, which nobody has said how to count
+    } else if code & 0x10 != 0 {
+        // Q says steps of 25 ft in the eleven bits left
+        let n = ((code >> 7) << 5) | ((code >> 1) & 0x10) | (code & 0xF);
+        Some(f64::from(n) * 25.0 - 1000.0)
+    } else {
+        gillham(code)
+    };
+    feet.map(|feet| Altitude { feet, gnss: false })
+}
+
+/// The bits of `code` at these places, the first the highest.
+fn gather(code: u32, places: &[u32]) -> u32 {
+    places.iter().fold(0, |v, p| (v << 1) | ((code >> p) & 1))
+}
+
+/// Gillham's code: hundreds of feet in two Gray codes, one of 500 ft and one of 100 ft within it.
+/// `None` for a code no height has.
+fn gillham(code: u32) -> Option<f64> {
+    let plain = |gray: u32| (0..8).fold(0, |v, k| v ^ (gray >> k));
+    // D2 D4 A1 A2 A4 B1 B2 B4, and C1 C2 C4
+    let fives = plain(gather(code, &[2, 0, 11, 9, 7, 5, 3, 1]));
+    let ones = match plain(gather(code, &[12, 10, 8])) {
+        n @ 1..=4 => n,
+        7 => 5,
+        _ => return None,
+    };
+    // the hundreds count back in every other step of 500
+    let ones = if fives % 2 == 1 { 6 - ones } else { ones };
+    Some(f64::from(500 * fives + 100 * ones) - 1300.0)
+}
+
+/// The squawk of a 13-bit identity code: C1 A1 C2 A2 C4 A4 - B1 D1 B2 D2 B4 D4.
+fn squawk(code: u32) -> u16 {
+    let digits = [[7, 9, 11], [1, 3, 5], [8, 10, 12], [0, 2, 4]];
+    digits.iter().fold(0, |v, d| 10 * v + gather(code, d) as u16)
 }
 
 fn velocity(f: &[u8]) -> Option<Velocity> {
@@ -280,6 +378,8 @@ pub fn position(even: Cpr, odd: Cpr, newest_odd: bool) -> Option<(f64, f64)> {
 struct Track {
     icao: u32,
     heard: f64,
+    /// When a frame last proved its address by a parity of its own.
+    proven: f64,
     /// The last even and the last odd report, each with its time.
     reports: [Option<(Cpr, f64)>; 2],
 }
@@ -308,12 +408,21 @@ impl Tracker {
         self.tracks.iter().any(|t| t.icao == icao)
     }
 
+    /// Whether this address proved itself within [`KNOWN_S`] before `at`. A reply does not count: it
+    /// was believed for being known, and would keep itself known for ever.
+    pub fn proven(&self, icao: u32, at: f64) -> bool {
+        self.tracks.iter().any(|t| t.icao == icao && at - t.proven <= KNOWN_S)
+    }
+
     /// Take a message received `at` seconds, a clock that never runs back; the position it
     /// completes: its own report with the newest of the other parity, at most [`PAIRING_S`] old.
     pub fn take(&mut self, m: &Message, at: f64) -> Option<(f64, f64)> {
         let i = self.slot(m.icao, at);
         let t = &mut self.tracks[i];
         t.heard = at;
+        if matches!(m.df, 11 | 17 | 18) && m.interrogator == 0 {
+            t.proven = at;
+        }
         let cpr = m.cpr?;
         t.reports[usize::from(cpr.odd)] = Some((cpr, at));
         let [(even, te), (odd, to)] = [t.reports[0]?, t.reports[1]?];
@@ -331,6 +440,7 @@ impl Tracker {
         let new = Track {
             icao,
             heard: at,
+            proven: f64::NEG_INFINITY,
             reports: [None; 2],
         };
         if self.tracks.len() < AIRCRAFT {
@@ -396,6 +506,76 @@ pub(crate) mod tests {
             }
         }
         assert!(seen > 30, "{seen}");
+    }
+
+    #[test]
+    fn replies_read_as_the_reference_reads_them() {
+        let mut seen = 0;
+        for line in VECTORS.lines().filter(|l| l.starts_with("reply ")) {
+            let words: Vec<&str> = line.split(' ').skip(1).collect();
+            let icao = words[2].strip_prefix("icao=").unwrap();
+            let address = u32::from_str_radix(icao, 16).unwrap();
+            let bytes = hex(words[0]);
+            let m = Message::reply(&bytes, |a| a == address).unwrap_or_else(|| panic!("{line}"));
+            assert_eq!((format!("df={}", m.df), format!("{:06X}", m.icao)), (words[1].into(), icao.into()));
+            match words[3].split_once('=').unwrap() {
+                ("squawk", v) => assert_eq!((m.squawk, m.altitude), (Some(v.parse().unwrap()), None), "{line}"),
+                (_, v) => {
+                    let feet = v.parse().unwrap();
+                    assert_eq!((m.altitude, m.squawk), (Some(Altitude { feet, gnss: false }), None), "{line}");
+                }
+            }
+            assert_eq!(Message::reply(&bytes, |_| false), None, "nobody knows it");
+            assert_eq!(Message::read(&bytes), None, "it proves nothing by itself");
+            seen += 1;
+        }
+        assert!(seen > 20, "{seen}");
+    }
+
+    #[test]
+    fn every_hundred_feet_has_one_gillham_code_and_neighbours_differ_in_one_bit() {
+        let mut codes: Vec<(i64, u32)> = (0..1 << 13)
+            .filter(|c| c & 0x50 == 0)
+            .filter_map(|c| altitude_13(c).map(|a| (a.feet as i64, c)))
+            .collect();
+        codes.sort_unstable();
+        assert_eq!((codes.len(), codes[0].0, codes[codes.len() - 1].0), (1280, -1200, 126_700));
+        for w in codes.windows(2) {
+            assert_eq!(w[1].0 - w[0].0, 100);
+            assert_eq!((w[0].1 ^ w[1].1).count_ones(), 1, "{w:?}");
+        }
+        assert_eq!(altitude_13(0x40), None, "metres");
+        assert_eq!(altitude_13(0), None);
+        // the 12 bits of a squitter are the 13 of a reply without the metres
+        for (feet, c) in codes.iter().copied() {
+            let short = (c >> 7) << 6 | (c & 0x3F);
+            assert_eq!(altitude(short, false).map(|a| a.feet as i64), Some(feet));
+        }
+    }
+
+    #[test]
+    fn a_squawk_is_its_four_digits_and_the_ground_is_told_where_it_is_said() {
+        let mut all: Vec<u16> = (0..1 << 13).filter(|c| c & 0x40 == 0).map(squawk).collect();
+        all.sort_unstable();
+        all.dedup();
+        assert_eq!((all.len(), all[0], all[4095]), (4096, 0, 7777));
+        assert!(all.iter().all(|s| [1, 10, 100, 1000].iter().all(|d| s / d % 10 < 8)));
+        assert_eq!(squawk(0x0AAA), 7700);
+        let ground = |first: u8, len: usize| {
+            let mut f = vec![0; len];
+            f[0] = first;
+            Message::reply(&f, |_| true).unwrap().on_ground
+        };
+        let said = [0, 1, 2, 3, 4, 5].map(|status| ground(4 << 3 | status, SHORT));
+        assert_eq!(said, [Some(false), Some(true), Some(false), Some(true), None, None]);
+        assert_eq!((ground(0, SHORT), ground(4, SHORT), ground(16 << 3 | 4, LONG)), (Some(false), Some(true), Some(true)));
+        // a squitter is no reply, nor is a cut frame or a format nobody reads
+        for (first, len) in [(17 << 3, LONG), (11 << 3, SHORT), (4 << 3, LONG), (20 << 3, SHORT), (24 << 3, LONG)] {
+            let mut f = vec![0; len];
+            f[0] = first;
+            assert_eq!(Message::reply(&f, |_| true), None);
+        }
+        assert_eq!(Message::reply(&[], |_| true), None);
     }
 
     #[test]
