@@ -1,0 +1,130 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "polyphase-resampler"
+title = "Polyphase rational resampling"
+status = "live"
+engine = "signal"
+taxonomy = "signals/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "filter"
+label = "Filter"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["multiplications", "stuffed"]
+
+[[flow.outputs]]
+id = "gains"
+label = "Gains"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "down"
+label = "Down"
+kind = "range"
+min = 1
+max = 64
+step = 1
+value = 2
+
+[[flow.params]]
+key = "up"
+label = "Up"
+kind = "range"
+min = 1
+max = 64
+step = 1
+value = 3
+
+[capability]
+id = "algoglyph.polyphase-resampler"
+tool = "algoglyph_polyphase-resampler"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/polyphase-resampler/algorithm.rhai"
+digest = "sha256:f4890d4a1b7fadf361317f6a98d3009aca8618bea3fa2995e95871f51233f164"
+contract_digest = "sha256:032082c9aca200f0f3dba470d64a1954d1e55e4ef52bac2a8fda347c36051527"
+check = true
+
+[[capability.params]]
+default = 2
+help = "how many times it goes down after that, M"
+label = "Down"
+max = 64
+min = 1
+path = "down"
+type = "integer"
+
+[[capability.params]]
+default = [1, 2, 3, 2, 1]
+help = "the low-pass filter at the fast rate, 1 to 1024 coefficients that add up to about up"
+label = "Filter"
+max_items = 1024
+path = "filter"
+type = "json"
+
+[[capability.params]]
+default = [0, 3, 6, 3, 0, -3, -6, -3]
+help = "the signal, 1 to 512 values within ±1e6"
+label = "Samples"
+max_items = 512
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 3
+help = "how many times the rate goes up, L"
+label = "Up"
+max = 64
+min = 1
+path = "up"
+type = "integer"
+
+[[capability.views]]
+keys = ["multiplications", "stuffed"]
+kind = "readouts"
+
+[[capability.views]]
+key = "gains"
+kind = "chart"
+
+[[capability.views]]
+columns = ["m", "newest", "phase", "value"]
+key = "steps"
+kind = "table"

@@ -1,0 +1,227 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "de-emphasis",
+  "note": "Reference cases written apart from algorithm.rhai, in whole numbers: with a time constant of p/q samples the receiver's n-th value is values[n] over (p + q)^(n + 1), and the station's is values[n] over q. Every value is proved in Lean (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "a-step",
+      "why": "half of what is missing is made up at every sample",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "sample_rate": 20000,
+        "tau": 50,
+        "boost": false
+      },
+      "expect": {
+        "values": [
+          1,
+          3,
+          7,
+          15
+        ],
+        "up": 0,
+        "p": 1,
+        "q": 1
+      }
+    },
+    {
+      "id": "one-kick",
+      "why": "it dies away by three quarters a sample",
+      "input": {
+        "samples": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 60000,
+        "tau": 50,
+        "boost": false
+      },
+      "expect": {
+        "values": [
+          4,
+          12,
+          36,
+          108,
+          324
+        ],
+        "up": 0,
+        "p": 3,
+        "q": 1
+      }
+    },
+    {
+      "id": "the-station-on-a-step",
+      "why": "an edge gets a peak four times as high",
+      "input": {
+        "samples": [
+          0,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "sample_rate": 60000,
+        "tau": 50,
+        "boost": true
+      },
+      "expect": {
+        "values": [
+          0,
+          4,
+          1,
+          1,
+          -3,
+          0
+        ],
+        "up": 1,
+        "p": 3,
+        "q": 1
+      }
+    },
+    {
+      "id": "the-receiver-after-it",
+      "why": "and the step is back",
+      "input": {
+        "samples": [
+          0,
+          4,
+          1,
+          1,
+          -3,
+          0
+        ],
+        "sample_rate": 60000,
+        "tau": 50,
+        "boost": false
+      },
+      "expect": {
+        "values": [
+          0,
+          16,
+          64,
+          256,
+          0,
+          0
+        ],
+        "up": 0,
+        "p": 3,
+        "q": 1
+      }
+    },
+    {
+      "id": "the-american-constant",
+      "why": "75 microseconds at 80 kHz are six samples",
+      "input": {
+        "samples": [
+          7,
+          -7,
+          14,
+          0,
+          7
+        ],
+        "sample_rate": 80000,
+        "tau": 75,
+        "boost": false
+      },
+      "expect": {
+        "values": [
+          7,
+          -7,
+          644,
+          3864,
+          39991
+        ],
+        "up": 0,
+        "p": 6,
+        "q": 1
+      }
+    },
+    {
+      "id": "shorter-than-a-sample",
+      "why": "a constant of half a sample",
+      "input": {
+        "samples": [
+          3,
+          3,
+          -3,
+          6
+        ],
+        "sample_rate": 20000,
+        "tau": 25,
+        "boost": false
+      },
+      "expect": {
+        "values": [
+          6,
+          24,
+          -30,
+          294
+        ],
+        "up": 0,
+        "p": 1,
+        "q": 2
+      }
+    },
+    {
+      "id": "the-station-shorter-than-a-sample",
+      "why": "the same the other way",
+      "input": {
+        "samples": [
+          2,
+          4,
+          -2,
+          0
+        ],
+        "sample_rate": 20000,
+        "tau": 25,
+        "boost": true
+      },
+      "expect": {
+        "values": [
+          6,
+          10,
+          -10,
+          2
+        ],
+        "up": 1,
+        "p": 1,
+        "q": 2
+      }
+    },
+    {
+      "id": "the-fastest-alternation",
+      "why": "the station raises it, the more the longer the constant",
+      "input": {
+        "samples": [
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "sample_rate": 60000,
+        "tau": 50,
+        "boost": true
+      },
+      "expect": {
+        "values": [
+          4,
+          -7,
+          7,
+          -7
+        ],
+        "up": 1,
+        "p": 3,
+        "q": 1
+      }
+    }
+  ]
+}

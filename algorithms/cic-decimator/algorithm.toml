@@ -1,0 +1,139 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "cic-decimator"
+title = "CIC decimation filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["gain", "needed", "wraps"]
+
+[[flow.params]]
+key = "bits"
+label = "Bits"
+kind = "range"
+min = 2
+max = 48
+step = 1
+value = 6
+
+[[flow.params]]
+key = "delay"
+label = "Delay"
+kind = "range"
+min = 1
+max = 2
+step = 1
+value = 1
+
+[[flow.params]]
+key = "down"
+label = "Down"
+kind = "range"
+min = 1
+max = 64
+step = 1
+value = 4
+
+[[flow.params]]
+key = "stages"
+label = "Stages"
+kind = "range"
+min = 1
+max = 6
+step = 1
+value = 2
+
+[capability]
+id = "algoglyph.cic-decimator"
+tool = "algoglyph_cic-decimator"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/cic-decimator/algorithm.rhai"
+digest = "sha256:6fc4c76912c846319a13db2e284a9f81163dc1cab8df1e753844006f703c3df8"
+contract_digest = "sha256:c82eef779cfd141e63c1d17ed87feae283f0c8f6823d2450e33cc12d45d67584"
+check = true
+
+[[capability.params]]
+default = 6
+help = "bits of every register, its sign included"
+label = "Bits"
+max = 48
+min = 2
+path = "bits"
+type = "integer"
+
+[[capability.params]]
+default = 1
+help = "kept values a difference reaches back over, M"
+label = "Delay"
+max = 2
+min = 1
+path = "delay"
+type = "integer"
+
+[[capability.params]]
+default = 4
+help = "how many samples go into one, R"
+label = "Down"
+max = 64
+min = 1
+path = "down"
+type = "integer"
+
+[[capability.params]]
+default = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+help = "the signal, 1 to 1024 whole numbers that fit a register"
+label = "Samples"
+max_items = 1024
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 2
+help = "running sums, and as many differences, N"
+label = "Stages"
+max = 6
+min = 1
+path = "stages"
+type = "integer"
+
+[[capability.views]]
+keys = ["fits", "gain", "needed", "wraps"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["m", "sum", "value"]
+key = "steps"
+kind = "table"

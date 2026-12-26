@@ -1,0 +1,101 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "am-envelope-detector"
+title = "AM envelope detection"
+status = "live"
+engine = "signal"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "i"
+label = "I"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "q"
+label = "Q"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["carrier", "depth", "peak", "valley"]
+
+[[flow.params]]
+key = "average"
+label = "Average"
+kind = "range"
+min = 1
+max = 4096
+step = 1
+value = 4
+
+[capability]
+id = "algoglyph.am-envelope-detector"
+tool = "algoglyph_am-envelope-detector"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/am-envelope-detector/algorithm.rhai"
+digest = "sha256:d911fb2ca3a0e48b6eb4189974810b6023b5b89ed7619f797739a5e1fff3c108"
+contract_digest = "sha256:8aaa97a67f19478d9ec003d40f9190c47cd2564c8ae540f954551db8d858b820"
+check = true
+
+[[capability.params]]
+default = 4
+help = "over how many samples the carrier is averaged; 1 follows every sample and leaves no sound"
+label = "Average"
+max = 4096
+min = 1
+path = "average"
+type = "integer"
+
+[[capability.params]]
+default = [4, 6, 8, 6, 4, 2, 0, 2, 4]
+help = "the in-phase part of every sample, 1 to 512 values within ±1e6"
+label = "I"
+max_items = 512
+path = "i"
+type = "json"
+
+[[capability.params]]
+default = [3, 8, 15, 8, 3, 0, 1, 0, 3]
+help = "the quadrature part, one value for every in-phase one"
+label = "Q"
+max_items = 512
+path = "q"
+type = "json"
+
+[[capability.views]]
+keys = ["carrier", "depth", "peak", "valley"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["audio", "carrier", "envelope", "n"]
+key = "steps"
+kind = "table"

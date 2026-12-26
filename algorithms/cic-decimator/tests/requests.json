@@ -1,0 +1,25 @@
+{
+  "requests": [
+    {"id":"no-samples","input":{"samples":[],"down":2,"stages":1,"delay":1,"bits":4},"refused":"there are no samples"},
+    {"id":"a-sample-too-large","input":{"samples":[8],"down":2,"stages":1,"delay":1,"bits":4},"refused":"a sample does not fit the register"},
+    {"id":"a-sample-too-small","input":{"samples":[-9],"down":2,"stages":1,"delay":1,"bits":4},"refused":"a sample does not fit the register"},
+    {"id":"too-much-gain","input":{"samples":[1],"down":64,"stages":6,"delay":2,"bits":48},"refused":"the gain is above 2^40"},
+    {"id":"wraps-both-ways","input":{"samples":[7,7,7,7,-8,-8,-8,-8,-8,-8,-8,-8,7,7,7,7],"down":2,"stages":3,"delay":2,"bits":4}},
+    {"id":"nothing-but-zeros","input":{"samples":[0,0,0],"down":3,"stages":2,"delay":1,"bits":2}}
+  ],
+  "lies": [
+    {"id":"another-gain","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/gain":4}},
+    {"id":"an-output-left-out","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps":[]}},
+    {"id":"said-not-to-fit","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/fits":false}},
+    {"id":"fewer-than-no-wraps","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/wraps":-1}},
+    {"id":"too-few-bits","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/needed":3}},
+    {"id":"too-many-bits","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/needed":5}},
+    {"id":"out-of-order","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/1/m":0}},
+    {"id":"a-value-past-the-end","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/value":35}},
+    {"id":"a-value-before-the-start","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/value":-29}},
+    {"id":"another-value","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/value":4}},
+    {"id":"a-whole-register-off","input":{"samples":[3,3],"down":2,"stages":1,"delay":1,"bits":3},"set":{"/steps/0/value":-1}},
+    {"id":"a-sum-past-the-end","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/sum":16}},
+    {"id":"a-sum-before-the-start","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/sum":-17}}
+  ]
+}

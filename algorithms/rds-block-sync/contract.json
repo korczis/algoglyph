@@ -1,0 +1,174 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "rds-block-sync",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "stream-of-bits",
+          "statement": "bits is a text of 26 to 4096 characters, every one 0 or 1."
+        },
+        {
+          "id": "repair-up-to-five",
+          "statement": "repair is a whole number from 0 to 5."
+        }
+      ],
+      "oracle": "rows-of-the-check-matrix",
+      "properties": [
+        "starts-at-the-first-pair",
+        "a-block-every-26-bits",
+        "only-short-bursts-repaired",
+        "station-name-and-losses"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "blocks-read"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over single bits, that a block comes in with the syndrome of its errors added to its own offset word whatever its data, that the five offset words differ, that no burst of up to 10 bits leaves the syndrome zero, that no two bursts of up to 5 bits in a block leave the same one, and that the blocks of each reference case have the syndromes and the data stated. Nothing proves that the search finds the right start in noise, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.RdsBlockSync",
+          "title": "RDS block synchronisation, the reference cases stated to Lean",
+          "statement": "Answers {ones} {at} {syndromes} {words}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "word ^= burst << after;",
+          "replace": "word ^= burst << (after + 1);"
+        },
+        "editViolates": "only-short-bursts-repaired",
+        "editLabel": "the repair",
+        "stepWord": "Block",
+        "lieViolates": [
+          "only-short-bursts-repaired"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain how check bits can mark where a block begins, with no other mark in the stream.",
+        "Work out which error patterns a syndrome can stand for, and which it hides.",
+        "Weigh a repair that saves blocks against the wrong data it lets in."
+      ],
+      "misconceptions": [
+        "The offset word is not sent beside the block; it is added into the check bits and costs nothing.",
+        "A block with the right syndrome is not certainly right; one in 1024 wild blocks has it by chance.",
+        "Repairing more is not always better; a repair guesses the likeliest burst, and with many errors the guess is often wrong."
+      ],
+      "exercises": [
+        {
+          "id": "starts-at-one-block",
+          "prompt": "Take the first place where a single block looks right, without asking for its follower, then run it and read which property the independent oracle names. In a long stream of noise one place in two hundred looks right by chance; here a stray block B stands before the first group.",
+          "input": {
+            "bits": "0000010000001000011110101100100011001010100010000001000001000000100001111010111110000011001101011110100101010010010000010001101110",
+            "repair": 0
+          },
+          "mutations": [
+            {
+              "find": "follows[name].some(|next| at[i + 26].syndrome == offset_words()[next])",
+              "replace": "follows[name].len() > 0"
+            }
+          ],
+          "violates": [
+            "starts-at-the-first-pair"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The repair broken so that it takes back a burst one place off, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "bits": "00100011001010100010000001000001000000100001111010111110000001001101011110100101010010010000010001101110",
+            "repair": 2
+          },
+          "mutations": [
+            {
+              "find": "word ^= burst << after;",
+              "replace": "word ^= burst << (after + 1);"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "only-short-bursts-repaired"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) divisions of 26 bits for a stream of n bits, and for a block with errors one more for each of up to 367 bursts"
+  },
+  "declarations_digest": "sha256:585fca93ee91e4445fbf7a3d6bd8013cbe1be3b8e74bd29a29e53d27cbfe2ec3",
+  "sources": {
+    "entry": "sha256:034d848eadf34753f2b3d1a109aedb97a36c6b65d45e6f6f50dc3f7444f5cdc4",
+    "rhai": "sha256:9109ac479de77bd3c698db89a60d2e221d613475188739b06ef69f889cd4115c",
+    "cases": "sha256:b7d5ec432713cb4e8bea42a22d9dce40cc60fb345bcfc0eacaa06fc70765bd58",
+    "readme": "sha256:034d848eadf34753f2b3d1a109aedb97a36c6b65d45e6f6f50dc3f7444f5cdc4",
+    "lean": "sha256:000e102265cf2fd6e593910aabbd1f41113974a83d7baa8f99ecda8126852be0"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:85ae3078807c47feb77a11855e949846df6dfa8aba717517e99d9b1a9fbae3d9"
+    }
+  },
+  "registry": {
+    "validators": [
+      "stream-of-bits",
+      "repair-up-to-five"
+    ],
+    "oracle": "rows-of-the-check-matrix",
+    "properties": [
+      "starts-at-the-first-pair",
+      "a-block-every-26-bits",
+      "only-short-bursts-repaired",
+      "station-name-and-losses"
+    ],
+    "adapter": "blocks-read"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/rds-block-sync/algorithm.lean",
+      "digest": "sha256:000e102265cf2fd6e593910aabbd1f41113974a83d7baa8f99ecda8126852be0",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:585fca93ee91e4445fbf7a3d6bd8013cbe1be3b8e74bd29a29e53d27cbfe2ec3"
+    }
+  ],
+  "digest": "sha256:cb76e1fdde4ceb70db9ed82bf35457ca6214a4306be77d849320b9e0ea0aa04c"
+}

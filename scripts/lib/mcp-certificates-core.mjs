@@ -862,6 +862,250 @@ export function predictKepler(req) {
   return { iterations, eccentric_anomaly: E };
 }
 
+/** 1 to 80 IQ samples of any strength, some with silence in front, and an average from one sample to thousands. */
+export function randomIq(seed) {
+  const r = rng(seed), N = 1 + Math.floor(r() * 80), loud = 10 ** Math.floor(r() * 6), quiet = r() < 0.3 ? Math.floor(r() * N) : 0;
+  const part = () => Array.from({ length: N }, (_, n) => (n < quiet ? 0 : Math.round(loud * (2 * r() - 1) * 1000) / 1000));
+  return { i: part(), q: part(), average: [1, 2, 1 + Math.floor(r() * 64), 1 + Math.floor(r() * 4096)][Math.floor(r() * 4)] };
+}
+
+/**
+ * Every envelope by the host's hypotenuse, every carrier as one weighted sum of the envelopes before it,
+ * and the audio, the depth and the extremes from those. Certifies algoglyph.am-envelope-detector.
+ */
+export function certifyEnvelope(req, ans) {
+  const env = req.i.map((re, n) => Math.hypot(re, req.q[n])), peak = Math.max(...env), valley = Math.min(...env), keep = 1 - 1 / req.average;
+  const from = env.findIndex((e) => e > 0), slack = 1e-11 * peak, reasons = [], near = (a, b, by) => typeof a === 'number' && Math.abs(a - b) <= by;
+  if (!Array.isArray(ans.steps) || ans.steps.length !== env.length) return { ok: false, reasons: [`${ans.steps?.length} steps for ${env.length} samples`] };
+  ans.steps.forEach((s, n) => {
+    let carrier = 0;
+    if (from >= 0 && n >= from) {
+      carrier = keep ** (n - from + 1) * env[from];
+      for (let k = from; k <= n; k++) carrier += (keep ** (n - k) * env[k]) / req.average;
+    }
+    if (s.n !== n || !near(s.envelope, env[n], slack)) reasons.push(`sample ${n}: envelope ${s.envelope}, not ${env[n]}`);
+    if (!near(s.carrier, carrier, slack)) reasons.push(`sample ${n}: carrier ${s.carrier}, not ${carrier}`);
+    if (!(carrier > 0 ? near(s.audio * carrier, env[n] - carrier, 4 * slack) : s.audio === 0)) reasons.push(`sample ${n}: audio ${s.audio}`);
+  });
+  if (ans.carrier !== ans.steps.at(-1).carrier) reasons.push(`carrier ${ans.carrier} is not the last step's`);
+  if (!near(ans.peak, peak, slack) || !near(ans.valley, valley, slack)) reasons.push(`peak ${ans.peak} and valley ${ans.valley}, not ${peak} and ${valley}`);
+  if (!near(ans.depth, peak > 0 ? (peak - valley) / (peak + valley) : 0, 1e-11)) reasons.push(`depth ${ans.depth}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** The carriers to the last bit, by the package's own recursion. */
+export function predictCarriers(req) {
+  let c = 0;
+  return req.i.map((re, n) => {
+    const e = Math.sqrt(re * re + req.q[n] * req.q[n]);
+    if (c === 0) c = e;
+    return (c += (e - c) / req.average);
+  });
+}
+
+/** 1 to 60 samples of a tone of any strength with some noise, or a gap, and gains where the loop is stable. */
+export function randomLoop(seed) {
+  const r = rng(seed), N = 1 + Math.floor(r() * 60), f = 0.6 * (r() - 0.5), begin = r(), loud = 10 ** (6 * r() - 1), kp = 0.02 + 1.6 * r(), gap = r() < 0.3 ? Math.floor(r() * N) : -9;
+  const at = (n) => 2 * Math.PI * (begin + f * n + 0.05 * (r() - 0.5)), i = [], q = [];
+  for (let n = 0; n < N; n++) { const a = at(n), here = n >= gap && n < gap + 3 ? 0 : loud; i.push(Math.round(1e6 * here * Math.cos(a)) / 1e6 || 0); q.push(Math.round(1e6 * here * Math.sin(a)) / 1e6 || 0); }
+  return { i, q, sample_rate: [8000, 48000, 2.4e6][Math.floor(r() * 3)], kp, ki: 0.002 + r() * 0.5 * (4 - 2 * kp), start: Math.round(3000 * (r() - 0.5)) };
+}
+
+/**
+ * Every error by the host's arctangent against the phase answered, every phase and frequency from the
+ * errors before it, round the circle. Certifies algoglyph.digital-pll.
+ */
+export function certifyLoop(req, ans) {
+  const turn = 2 * Math.PI, wrap = (v) => v - Math.floor(v + 0.5), fs = req.sample_rate, reasons = [];
+  if (!Array.isArray(ans.steps) || ans.steps.length !== req.i.length) return { ok: false, reasons: [`${ans.steps?.length} steps for ${req.i.length} samples`] };
+  let sum = 0, phase = 0, calm = 0;
+  ans.steps.forEach((s, n) => {
+    const none = req.i[n] === 0 && req.q[n] === 0, f = req.start / fs + req.ki * sum, left = none ? s.error : wrap(Math.atan2(req.q[n], req.i[n]) / turn - s.phase - s.error);
+    if (s.n !== n || !(Math.abs(s.error) <= 0.5) || (none ? s.error !== 0 : !(Math.abs(left) <= 1e-11))) reasons.push(`sample ${n}: error ${s.error} is not the angle left`);
+    if (!(Math.abs(s.phase) <= 0.5 && Math.abs(wrap(s.phase - phase)) <= 1e-9)) reasons.push(`sample ${n}: phase ${s.phase}, not ${phase}`);
+    if (!(Math.abs(s.frequency / fs - f) <= 1e-10)) reasons.push(`sample ${n}: frequency ${s.frequency}, not ${f * fs}`);
+    calm = Math.abs(s.error) <= 0.01 ? calm + 1 : 0;
+    sum += s.error;
+    phase = wrap(s.phase + req.start / fs + req.ki * sum + req.kp * s.error);
+  });
+  if (!(Math.abs(ans.frequency / fs - req.start / fs - req.ki * sum) <= 1e-10)) reasons.push(`frequency ${ans.frequency}`);
+  if (!(Math.abs(ans.damping - req.kp / (2 * Math.sqrt(req.ki))) <= 1e-12 * ans.damping)) reasons.push(`damping ${ans.damping}`);
+  if (ans.settled !== calm) reasons.push(`settled ${ans.settled}, not ${calm}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** 1 to 40 samples, a ratio of numbers up to 9 and a filter of up to 60 coefficients of either sign. */
+export function randomResampling(seed) {
+  const r = rng(seed), some = (n, by) => Array.from({ length: n }, () => Math.round(1000 * by * (2 * r() - 1)) / 1000), upTo = (n) => 1 + Math.floor(r() * n);
+  return { samples: some(upTo(40), 10 ** Math.floor(r() * 5)), up: upTo(9), down: upTo(9), filter: some(upTo(60), 3) };
+}
+
+/** The zeros written, the whole filter over them, every down-th value kept. Certifies algoglyph.polyphase-resampler. */
+export function certifyResampling(req, ans) {
+  const { samples, up, down, filter } = req, wide = samples.flatMap((x) => [x, ...Array(up - 1).fill(0)]), reasons = [], gains = Array(up).fill(0);
+  const size = filter.reduce((s, c) => s + Math.abs(c), 0), slack = 1e-12 * size * Math.max(...samples.map(Math.abs));
+  filter.forEach((c, j) => { gains[j % up] += c; });
+  let met = 0, m = 0;
+  if (!Array.isArray(ans.steps) || ans.steps.length !== Math.ceil(wide.length / down)) return { ok: false, reasons: [`${ans.steps?.length} outputs`] };
+  for (let at = 0; at < wide.length; at += down, m++) {
+    let sum = 0;
+    for (let i = Math.max(0, at - filter.length + 1); i <= at; i++) { sum += wide[i] * filter[at - i]; if (i % up === 0) met++; }
+    const s = ans.steps[m];
+    if (s.m !== m || s.phase !== at % up || s.newest !== Math.floor(at / up)) reasons.push(`output ${m}: sample ${s.newest}, phase ${s.phase}`);
+    if (!(Math.abs(s.value - sum) <= slack)) reasons.push(`output ${m}: ${s.value}, the convolution gives ${sum}`);
+  }
+  if (ans.gains?.length !== up || !gains.every((g, p) => Math.abs(g - ans.gains[p]) <= 1e-12 * size)) reasons.push(`gains ${ans.gains}`);
+  if (ans.multiplications !== met || ans.stuffed !== wide.length * filter.length) reasons.push(`${ans.multiplications} of ${ans.stuffed} products, not ${met} of ${wide.length * filter.length}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** The outputs to the last bit, by the package's own order of products. */
+export function predictResampling({ samples, up, down, filter }) {
+  const out = [];
+  for (let at = 0; at < samples.length * up; at += down) {
+    let sum = 0;
+    for (let j = at % up, k = Math.floor(at / up); j < filter.length && k >= 0; j += up, k--) sum += filter[j] * samples[k];
+    out.push(sum);
+  }
+  return out;
+}
+
+/** 1 to 120 whole samples of 8 bits, down by 1 to 9 in up to 5 stages, with registers of 8 to 34 bits. */
+export function randomCic(seed) {
+  const r = rng(seed), upTo = (n) => 1 + Math.floor(r() * n), loud = 2 ** Math.floor(8 * r());
+  return { samples: Array.from({ length: upTo(120) }, () => Math.floor(r() * 2 * loud) - loud), down: upTo(9), stages: upTo(5), delay: upTo(2), bits: 7 + upTo(27) };
+}
+
+/**
+ * The moving sums really taken in whole numbers of any size, each output equal to them modulo the
+ * register, and the additions run once more to count those that wrap. Certifies algoglyph.cic-decimator.
+ */
+export function certifyCic(req, ans) {
+  const { samples, down, stages, delay, bits } = req, L = down * delay, reasons = [], fits = (v) => BigInt.asIntN(bits, BigInt(v)) === BigInt(v);
+  let row = samples.map(BigInt);
+  for (let s = 0; s < stages; s++) row = row.map((_, n) => { let sum = 0n; for (let i = Math.max(0, n - L + 1); i <= n; i++) sum += row[i]; return sum; });
+  const want = row.filter((_, n) => (n + 1) % down === 0), top = samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0) * L ** stages;
+  let needed = 1;
+  while (2 ** (needed - 1) <= top) needed++;
+  if (!Array.isArray(ans.steps) || ans.steps.length !== want.length) return { ok: false, reasons: [`${ans.steps?.length} outputs, not ${want.length}`] };
+  const { wraps, sums } = predictCic(req);
+  ans.steps.forEach((s, m) => {
+    if (s.m !== m || !Number.isInteger(s.value) || !fits(s.value) || (BigInt(s.value) - want[m]) % 2n ** BigInt(bits) !== 0n) reasons.push(`output ${m}: ${s.value}, the moving sums give ${want[m]}`);
+    else if (bits >= needed && BigInt(s.value) !== want[m]) reasons.push(`output ${m}: ${s.value} is not exact`);
+    if (s.sum !== sums[m]) reasons.push(`output ${m}: running sum ${s.sum}, not ${sums[m]}`);
+  });
+  if (ans.gain !== L ** stages || ans.needed !== needed || ans.fits !== (bits >= needed)) reasons.push(`gain ${ans.gain} in ${ans.needed} bits, not ${L ** stages} in ${needed}`);
+  if (ans.wraps !== wraps) reasons.push(`${ans.wraps} wraps, not ${wraps}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** The registers run through once more: the running sums kept and the additions that wrapped. */
+export function predictCic({ samples, down, stages, delay, bits }) {
+  const acc = Array(stages).fill(0n), lines = acc.map(() => Array(delay).fill(0n)), sums = [];
+  let wraps = 0;
+  const reg = (v) => { const w = BigInt.asIntN(bits, v); wraps += w === v ? 0 : 1; return w; };
+  samples.forEach((x, n) => {
+    let v = BigInt(x);
+    acc.forEach((a, s) => { v = reg(a + v); acc[s] = v; });
+    if ((n + 1) % down) return;
+    sums.push(Number(v));
+    for (const line of lines) { line.push(v); v = reg(v - line.shift()); }
+  });
+  return { sums, wraps };
+}
+
+/** 1 to 80 samples of any strength and 1 to 12 coefficients a side. */
+export function randomHalfband(seed) {
+  const r = rng(seed), some = (n, by) => Array.from({ length: 1 + Math.floor(r() * n) }, () => Math.round(1e5 * by * (2 * r() - 1)) / 1e5);
+  return { samples: some(80, 10 ** Math.floor(r() * 6)), side: some(12, 0.5) };
+}
+
+/** The filter written out with its zeros over the samples, every second value. Certifies algoglyph.halfband-decimation. */
+export function certifyHalfband(req, ans) {
+  const { samples, side } = req, K = side.length, reasons = [], coefficient = (d) => (d === 0 ? 0.5 : d % 2 ? side[(Math.abs(d) - 1) / 2] : 0);
+  const size = 0.5 + 2 * side.reduce((s, c) => s + Math.abs(c), 0), slack = 1e-12 * size * samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+  if (!Array.isArray(ans.steps) || ans.steps.length !== samples.length >> 1) return { ok: false, reasons: [`${ans.steps?.length} outputs`] };
+  ans.steps.forEach((s, m) => {
+    const mid = 2 * m + 2 - 2 * K;
+    let sum = 0;
+    samples.forEach((x, n) => { if (Math.abs(n - mid) < 2 * K) sum += coefficient(n - mid) * x; });
+    if (s.m !== m || s.centre !== (samples[mid] ?? 0)) reasons.push(`output ${m}: ${s.centre} in the middle`);
+    if (!(Math.abs(s.value - sum) <= slack && Math.abs(s.centre / 2 + s.pairs - sum) <= slack)) reasons.push(`output ${m}: ${s.value}, the filter gives ${sum}`);
+  });
+  const sum = 2 * side.reduce((s, c) => s + c, 0);
+  if (!(Math.abs(ans.passes - 0.5 - sum) <= 1e-12 * size && Math.abs(ans.stops - 0.5 + sum) <= 1e-12 * size)) reasons.push(`gains ${ans.passes} and ${ans.stops}`);
+  if (ans.multiplications !== K + 1 || ans.whole !== 4 * K - 1) reasons.push(`${ans.multiplications} of ${ans.whole} multiplications`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** Up to 6 groups after some stray bits, any bit turned with a chance of 0 to 4 in 100. */
+export function randomRds(seed) {
+  const r = rng(seed), any = (n) => Math.floor(r() * n), p = any(5) / 100;
+  let bits = Array.from({ length: any(40) }, () => any(2)).join('');
+  for (let g = any(6) + 1; g > 0; g--) {
+    const b = r() < 0.7 ? any(0x1000) : any(0x10000);
+    for (const [data, word] of [[any(0x10000), 0x0fc], [b, 0x198], [any(0x10000), b & 0x800 ? 0x350 : 0x168], [any(0x10000), 0x1b4]]) {
+      let left = data << 10;
+      for (let i = 25; i > 9; i--) if ((left >> i) & 1) left ^= 0x5b9 << (i - 10);
+      bits += (((data << 10) | (left ^ word)) >>> 0).toString(2).padStart(26, '0');
+    }
+  }
+  return { bits: [...bits].map((c) => (r() < p ? String(1 - c) : c)).join(''), repair: any(6) };
+}
+
+/**
+ * The stream read again without a division: every syndrome added up from one row a bit, every burst looked
+ * up in a table of them all. Certifies algoglyph.rds-block-sync.
+ */
+export function certifyRds({ bits, repair }, ans) {
+  const rows = [1], reasons = [], words = { A: 0x0fc, B: 0x198, C: 0x168, C2: 0x350, D: 0x1b4 }, bursts = new Map();
+  while (rows.length < 26) rows.unshift(rows[0] & 0x200 ? (rows[0] * 2) ^ 0x5b9 : rows[0] * 2);
+  const sum = (w) => [...w].reduce((s, c, k) => (c === '1' ? s ^ rows[k] : s), 0), at = (p) => sum(bits.slice(p, p + 26));
+  for (let m = 1; m < 2 ** repair; m += 2) for (let up = 0; m * 2 ** up < 2 ** 26; up++) { const w = (m * 2 ** up).toString(2).padStart(26, '0'); bursts.set(sum(w), parseInt(w, 2)); }
+  const turn = (s) => 'ABCD'.indexOf(Object.keys(words).find((k) => words[k] === s)?.[0] ?? 'x');
+  let start = 0;
+  while (start + 52 <= bits.length && !(turn(at(start)) >= 0 && turn(at(start + 26)) === (turn(at(start)) + 1) % 4)) start++;
+  if (start + 52 > bits.length) start = -1;
+  const count = start < 0 ? 0 : Math.floor((bits.length - start) / 26), name = [...'________'];
+  if (ans.start !== start || ans.steps?.length !== count) return { ok: false, reasons: [`${ans.steps?.length} blocks from ${ans.start}, not ${count} from ${start}`] };
+  let station = -1, lost = 0, b = -1;
+  ans.steps.forEach((s, k) => {
+    const p = start + 26 * k, syndrome = at(p), t = (turn(at(start)) + k) % 4, came = parseInt(bits.slice(p, p + 26), 2);
+    if (t === 0) b = -1;
+    const block = t !== 2 ? 'ABCD'[t] : syndrome === words.C2 || (syndrome !== words.C && b >= 0 && b & 0x800) ? 'C2' : 'C';
+    const wrong = syndrome ^ words[block], burst = wrong ? bursts.get(wrong) : 0, data = burst === undefined ? -1 : (came ^ burst) >> 10;
+    const state = !wrong ? 'good' : burst === undefined ? 'lost' : 'repaired';
+    if (s.at !== p || s.block !== block || s.syndrome !== syndrome || s.data !== data || s.state !== state) reasons.push(`block ${k}: ${JSON.stringify(s)}, not ${block} at ${p}, ${state} with ${data}`);
+    lost += data < 0 ? 1 : 0;
+    if (t === 0 && station < 0) station = data;
+    if (t === 1) b = data;
+    if (t === 3 && data >= 0 && b >= 0 && b < 0x1000) [data >> 8, data & 255].forEach((c, i) => { name[2 * (b & 3) + i] = c > 31 && c < 127 ? String.fromCharCode(c) : '?'; });
+    if (t === 3) b = -1;
+  });
+  if (ans.station !== station || ans.name !== name.join('') || ans.lost !== lost) reasons.push(`station ${ans.station} "${ans.name}", ${ans.lost} lost, not ${station} "${name.join('')}", ${lost}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** 1 to 80 samples through either side, at a rate and a constant of 0.05 to 20 samples. */
+export function randomEmphasis(seed) {
+  const r = rng(seed), loud = 10 ** Math.floor(r() * 5);
+  return { samples: Array.from({ length: 1 + Math.floor(r() * 80) }, () => Math.round(1000 * loud * (2 * r() - 1)) / 1000), sample_rate: [8000, 48000, 192000, 400000][Math.floor(r() * 4)], tau: [10, 25, 50, 75][Math.floor(r() * 4)], boost: r() < 0.4 };
+}
+
+/** Every value put into the one equation of both sides, sent = own + d (own - own before). Certifies algoglyph.de-emphasis. */
+export function certifyEmphasis(req, ans) {
+  const { samples, sample_rate, tau, boost } = req, d = (tau * sample_rate) / 1e6, reasons = [];
+  const slack = 1e-12 * (1 + d) * samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+  if (!Array.isArray(ans.steps) || ans.steps.length !== samples.length) return { ok: false, reasons: [`${ans.steps?.length} values for ${samples.length} samples`] };
+  const values = ans.steps.map((s) => s.value), [sent, own] = boost ? [values, samples] : [samples, values];
+  own.forEach((y, n) => {
+    if (!(Math.abs(y + d * (y - (own[n - 1] ?? 0)) - sent[n]) <= slack)) reasons.push(`sample ${n}: ${values[n]} does not solve the equation`);
+    if (ans.steps[n].n !== n || !(Math.abs(ans.steps[n].change - values[n] + (values[n - 1] ?? 0)) <= slack)) reasons.push(`sample ${n}: change ${ans.steps[n].change}`);
+  });
+  if (!(Math.abs(ans.keep * (1 + d) - d) <= 1e-12 * d) || !(Math.abs(ans.corner * 2 * Math.PI * tau - 1e6) <= 1e-5)) reasons.push(`keep ${ans.keep}, corner ${ans.corner}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
 /** Register, table and output widths at random, and a tuning word below half of the range. */
 export function randomSynthesis(seed) {
   const r = rng(seed), accumulator_bits = 2 + Math.floor(r() * 31), int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
@@ -1371,6 +1615,99 @@ export const CERTIFIED = {
       if (k !== undefined) m['a free node moved'] = { ...a, phi: a.phi.map((row, j) => row.map((v, i) => (j * n + i === k ? v + big : v))) };
       return m;
     },
+  },
+  'algoglyph_am-envelope-detector': {
+    gen: randomIq,
+    certify: certifyEnvelope,
+    predict: (req, a) => `${predictCarriers(req)}` === `${a.steps.map((s) => s.carrier)}`,
+    mutants: (a) => ({
+      'the peak one more': { ...a, peak: a.peak + 1 },
+      'the valley one less': { ...a, valley: a.valley - 1 },
+      'the depth 0.01 more': { ...a, depth: a.depth + 0.01 },
+      'another carrier answered': { ...a, carrier: a.carrier + 1 },
+      'the last sample left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the first envelope one more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, envelope: s.envelope + 1 })) },
+      'the last carrier one more': { ...a, carrier: a.carrier + 1, steps: a.steps.map((s, n) => (n === a.steps.length - 1 ? { ...s, carrier: s.carrier + 1 } : s)) },
+      'the last audio one more': { ...a, steps: a.steps.map((s, n) => (n === a.steps.length - 1 ? { ...s, audio: s.audio + 1 } : s)) },
+    }),
+  },
+  'algoglyph_cic-decimator': {
+    gen: randomCic,
+    certify: certifyCic,
+    predict: (req, a) => { const p = predictCic(req); return p.wraps === a.wraps && `${p.sums}` === `${a.steps.map((s) => s.sum)}`; },
+    mutants: (a) => ({
+      'one wrap more': { ...a, wraps: a.wraps + 1 },
+      'one bit less needed': { ...a, needed: a.needed - 1 },
+      'said to fit when it does not, and the reverse': { ...a, fits: !a.fits },
+      'the gain doubled': { ...a, gain: 2 * a.gain },
+      ...(a.steps.length && {
+        'the last output left out': { ...a, steps: a.steps.slice(0, -1) },
+        'the last value one more': { ...a, steps: a.steps.map((s, m) => (m === a.steps.length - 1 ? { ...s, value: s.value + 1 } : s)) },
+      }),
+    }),
+  },
+  'algoglyph_halfband-decimation': {
+    gen: randomHalfband,
+    certify: certifyHalfband,
+    predict: (_, a) => a.steps.every((s) => s.value === 0.5 * s.centre + s.pairs),
+    mutants: (a) => ({
+      'one product more': { ...a, multiplications: a.multiplications + 1 },
+      'a longer filter': { ...a, whole: a.whole + 4 },
+      'the two gains exchanged and one added': { ...a, passes: a.stops + 1, stops: a.passes },
+      'one output too many': { ...a, steps: [...a.steps, { m: a.steps.length, centre: 0, pairs: 0, value: 0 }] },
+      ...(a.steps.length && { 'the first value one more': { ...a, steps: a.steps.map((s, m) => (m ? s : { ...s, value: s.value + 1 })) } }),
+    }),
+  },
+  'algoglyph_de-emphasis': {
+    gen: randomEmphasis,
+    certify: certifyEmphasis,
+    predict: (req, a) => { const d = (req.tau * req.sample_rate) / 1e6; return a.keep === d / (1 + d); },
+    mutants: (a) => ({
+      'another share': { ...a, keep: a.keep / 2 },
+      'the corner without its 2 pi': { ...a, corner: a.corner * 2 * Math.PI },
+      'the last value left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the first value a thousand more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1000, change: s.change + 1000 })) },
+      'another change': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, change: s.change + 1 })) },
+    }),
+  },
+  'algoglyph_rds-block-sync': {
+    gen: randomRds,
+    certify: certifyRds,
+    predict: (req, a) => a.steps.length === (a.start < 0 ? 0 : Math.floor((req.bits.length - a.start) / 26)),
+    mutants: (a) => ({
+      'another start': { ...a, start: a.start + 1 },
+      'one more lost': { ...a, lost: a.lost + 1 },
+      'another station': { ...a, station: a.station + 1 },
+      'another letter': { ...a, name: `~${a.name.slice(1)}` },
+      'one block too many': { ...a, steps: [...a.steps, { at: 0, block: 'A', syndrome: 0, data: 0, state: 'good' }] },
+      ...(a.steps.length && { 'another syndrome': { ...a, steps: a.steps.map((s, k) => (k ? s : { ...s, syndrome: s.syndrome ^ 1 })) } }),
+    }),
+  },
+  'algoglyph_digital-pll': {
+    gen: randomLoop,
+    certify: certifyLoop,
+    predict: (req, a) => a.damping === req.kp / (2 * Math.sqrt(req.ki)),
+    mutants: (a, req) => ({
+      'another frequency found': { ...a, frequency: a.frequency + 0.01 * req.sample_rate },
+      'the damping doubled': { ...a, damping: 2 * a.damping },
+      'settled one sample more': { ...a, settled: a.settled + 1 },
+      'the last sample left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the last error 0.01 less': { ...a, steps: a.steps.map((s, n) => (n === a.steps.length - 1 ? { ...s, error: s.error - 0.01 } : s)) },
+      'the last phase 0.01 off': { ...a, steps: a.steps.map((s, n) => (n === a.steps.length - 1 ? { ...s, phase: s.phase > 0 ? s.phase - 0.01 : s.phase + 0.01 } : s)) },
+    }),
+  },
+  'algoglyph_polyphase-resampler': {
+    gen: randomResampling,
+    certify: certifyResampling,
+    predict: (req, a) => `${predictResampling(req)}` === `${a.steps.map((s) => s.value)}`,
+    mutants: (a) => ({
+      'one product more': { ...a, multiplications: a.multiplications + 1 },
+      'another count with the zeros': { ...a, stuffed: a.stuffed + 1 },
+      'the first gain one more': { ...a, gains: a.gains.map((g, r) => (r ? g : g + 1)) },
+      'the last output left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the first output one more': { ...a, steps: a.steps.map((s, m) => (m ? s : { ...s, value: s.value + 1 })) },
+      'the last phase one more': { ...a, steps: a.steps.map((s, m) => (m === a.steps.length - 1 ? { ...s, phase: s.phase + 1 } : s)) },
+    }),
   },
   'algoglyph_direct-digital-synthesis': {
     gen: randomSynthesis,

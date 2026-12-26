@@ -17,6 +17,13 @@ import { coefficient, ideal, overshoot, partialSum } from '../src/kernels/signal
 import { design, measuredResponse, roots, type Kind } from '../src/kernels/signal/biquad-filters';
 import { dwt, FILTERS, highpass, idwt } from '../src/kernels/signal/daubechies-dwt';
 import { predicted, sidebands, spectrum } from '../src/kernels/signal/fm-synthesis';
+import { envelope } from '../algorithms/am-envelope-detector/plate/signal';
+import { lock } from '../algorithms/digital-pll/plate/signal';
+import { design as lowpass, resample } from '../algorithms/polyphase-resampler/plate/signal';
+import { decimate, wordLength } from '../algorithms/cic-decimator/plate/signal';
+import { bursts, encode, remainder } from '../algorithms/rds-block-sync/plate/signal';
+import { boost, undo } from '../algorithms/de-emphasis/plate/signal';
+import { gainAt, halve } from '../algorithms/halfband-decimation/plate/signal';
 import { synthesise } from '../algorithms/direct-digital-synthesis/plate/signal';
 import { goertzel } from '../algorithms/goertzel-algorithm/plate/signal';
 import { analytic } from '../src/kernels/signal/hilbert-analytic';
@@ -68,6 +75,62 @@ const bitsOfBytes = (b: Uint8Array, n: number) => Array.from({ length: n }, (_, 
 
 /** One independent check per live entry; the harness refuses a live entry without one. */
 const REFERENCES: Record<string, () => void> = {
+  'am-envelope-detector': () => {
+    // the length of a sample is its projection on its own direction
+    const rnd = mulberry32(17);
+    const re = Float64Array.from({ length: 500 }, () => rnd() - 0.5);
+    const im = Float64Array.from(re, () => rnd() - 0.5);
+    envelope({ re, im }).forEach((e, n) => {
+      const a = Math.atan2(im[n], re[n]);
+      expect(Math.abs(e - (re[n] * Math.cos(a) + im[n] * Math.sin(a)))).toBeLessThan(1e-15);
+    });
+  },
+  'cic-decimator': () => {
+    // full-scale samples of one sign, the worst there is: exact in the register the formula gives
+    for (const [down, stages, delay] of [[2, 6, 2], [16, 3, 1], [7, 2, 2]]) {
+      const bits = wordLength(down, stages, delay, 8);
+      const t = decimate(new Float64Array(down * 40).fill(-128), down, stages, delay, bits);
+      expect(t.y[39]).toBe(-128 * (down * delay) ** stages);
+      expect(t.wraps).toBeGreaterThan(0);
+    }
+  },
+  'rds-block-sync': () => {
+    // block A of the station 232A, its check bits divided out by hand, and what the code promises of bursts
+    expect(remainder(encode(0x232a, 0x0fc))).toBe(0x0fc);
+    expect(remainder(encode(0xffff, 0x1b4) ^ (1 << 7))).toBe(0x1b4 ^ (1 << 7));
+    expect(bursts(5).size).toBe(26 + 25 + 2 * 24 + 4 * 23 + 8 * 22);
+    expect(bursts(5).has(0)).toBe(false);
+  },
+  'de-emphasis': () => {
+    // of a step the share d/(1 + d) to the power of the samples so far is missing; the station's side undoes it
+    const y = undo(new Float64Array(30).fill(1), 9);
+    y.forEach((v, n) => expect(1 - v).toBeCloseTo(0.9 ** (n + 1), 13));
+    boost(y, 9).forEach((v) => expect(v).toBeCloseTo(1, 12));
+  },
+  'halfband-decimation': () => {
+    // what folds onto a tone passes at one less the tone's own gain, for a side of any numbers
+    const side = Float64Array.of(0.31, -0.07, 0.02);
+    for (const f of [0, 0.05, 0.13, 0.25]) expect(gainAt(side, f) + gainAt(side, 0.5 - f)).toBeCloseTo(1, 14);
+    expect(halve(new Float64Array(40).fill(1), side)[19]).toBeCloseTo(gainAt(side, 0), 14);
+  },
+  'digital-pll': () => {
+    // a locked loop holds the tone's frequency and its phase to rounding, wherever it began
+    for (const [f, begin] of [[0.01, 0.2], [-0.02, 0.4], [0.003, -0.3]]) {
+      const at = (n: number) => 2 * Math.PI * (begin + f * n);
+      const t = lock(Float64Array.from({ length: 2000 }, (_, n) => Math.cos(at(n))), Float64Array.from({ length: 2000 }, (_, n) => Math.sin(at(n))), 0.2, 0.01);
+      expect(Math.abs(t.frequency[1999] - f)).toBeLessThan(1e-12);
+      expect(Math.abs(t.error[1999])).toBeLessThan(1e-12);
+    }
+  },
+  'polyphase-resampler': () => {
+    // a tone well inside the band comes out as the same tone, sampled at the new places
+    for (const [up, down] of [[3, 5], [5, 3], [2, 1], [7, 8]]) {
+      const h = lowpass(up, down, 24, 100);
+      const f = 0.1 * Math.min(1, up / down);
+      const y = resample((n) => Math.sin(2 * Math.PI * f * n), h, up, down, 400);
+      y.forEach((v, m) => expect(Math.abs(v - Math.sin((2 * Math.PI * f * (m * down - (h.length - 1) / 2)) / up))).toBeLessThan(2e-5));
+    }
+  },
   'direct-digital-synthesis': () => {
     // with no bit cut off and 16 output bits, the output is the sine to half a step at every sample
     for (const word of [1, 331, 1024, 2047]) {

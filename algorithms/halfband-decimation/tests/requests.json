@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {"id":"no-signal","input":{"samples":[],"side":[0.25]},"refused":"the signal and the side each need at least one value"},
+    {"id":"no-side","input":{"samples":[1,2],"side":[]},"refused":"the signal and the side each need at least one value"},
+    {"id":"a-single-sample","input":{"samples":[1],"side":[0.25]}}
+  ],
+  "lies": [
+    {"id":"an-output-left-out","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/steps":[]}},
+    {"id":"another-length","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/whole":4}},
+    {"id":"another-count","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/multiplications":3}},
+    {"id":"another-gain","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/passes":0.5}},
+    {"id":"another-gain-above","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/stops":0.5}},
+    {"id":"out-of-order","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/steps/1/m":0}},
+    {"id":"another-middle","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/steps/0/centre":2}},
+    {"id":"other-pairs","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/steps/0/pairs":1}},
+    {"id":"another-value","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/steps/0/value":2}},
+    {"id":"pairs-and-value-alike","input":{"samples":[1,2,3,4],"side":[0.25]},"set":{"/steps/0/pairs":1,"/steps/0/value":1.5}}
+  ]
+}

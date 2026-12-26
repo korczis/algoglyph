@@ -2,6 +2,7 @@
 // Never edited; a stale copy is refused (rule project.algorithm-contract).
 import * as m_ach_matrix from './ach-matrix.mjs';
 import * as m_additive_congruential from './additive-congruential.mjs';
+import * as m_am_envelope_detector from './am-envelope-detector.mjs';
 import * as m_articulation_points from './articulation-points.mjs';
 import * as m_avl_tree_sort from './avl-tree-sort.mjs';
 import * as m_bayes_update from './bayes-update.mjs';
@@ -15,6 +16,7 @@ import * as m_bridges from './bridges.mjs';
 import * as m_bubble_sort from './bubble-sort.mjs';
 import * as m_cartesian_tree_sort from './cartesian-tree-sort.mjs';
 import * as m_ccw_intersection from './ccw-intersection.mjs';
+import * as m_cic_decimator from './cic-decimator.mjs';
 import * as m_circle_sort from './circle-sort.mjs';
 import * as m_civil_days from './civil-days.mjs';
 import * as m_comb_sort from './comb-sort.mjs';
@@ -25,7 +27,9 @@ import * as m_cycle_sort from './cycle-sort.mjs';
 import * as m_dag_path_labels from './dag-path-labels.mjs';
 import * as m_dag_shortest_paths from './dag-shortest-paths.mjs';
 import * as m_damerau_levenshtein from './damerau-levenshtein.mjs';
+import * as m_de_emphasis from './de-emphasis.mjs';
 import * as m_depth_first_search from './depth-first-search.mjs';
+import * as m_digital_pll from './digital-pll.mjs';
 import * as m_dijkstra from './dijkstra.mjs';
 import * as m_direct_digital_synthesis from './direct-digital-synthesis.mjs';
 import * as m_direction_optimizing_bfs from './direction-optimizing-bfs.mjs';
@@ -41,6 +45,7 @@ import * as m_gift_wrapping from './gift-wrapping.mjs';
 import * as m_gnome_sort from './gnome-sort.mjs';
 import * as m_goertzel_algorithm from './goertzel-algorithm.mjs';
 import * as m_graham_scan from './graham-scan.mjs';
+import * as m_halfband_decimation from './halfband-decimation.mjs';
 import * as m_hamilton_path from './hamilton-path.mjs';
 import * as m_heapsort from './heapsort.mjs';
 import * as m_horner_evaluation from './horner-evaluation.mjs';
@@ -66,10 +71,12 @@ import * as m_path_compression from './path-compression.mjs';
 import * as m_pcg_random from './pcg-random.mjs';
 import * as m_point_in_polygon from './point-in-polygon.mjs';
 import * as m_poisson_grid from './poisson-grid.mjs';
+import * as m_polyphase_resampler from './polyphase-resampler.mjs';
 import * as m_quick_find from './quick-find.mjs';
 import * as m_quick_union from './quick-union.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
+import * as m_rds_block_sync from './rds-block-sync.mjs';
 import * as m_roots_and_logarithms from './roots-and-logarithms.mjs';
 import * as m_selection_sort from './selection-sort.mjs';
 import * as m_selection from './selection.mjs';
@@ -92,6 +99,7 @@ import * as m_weighted_quick_union from './weighted-quick-union.mjs';
 export const MODULES = {
   'ach-matrix.mjs': m_ach_matrix,
   'additive-congruential.mjs': m_additive_congruential,
+  'am-envelope-detector.mjs': m_am_envelope_detector,
   'articulation-points.mjs': m_articulation_points,
   'avl-tree-sort.mjs': m_avl_tree_sort,
   'bayes-update.mjs': m_bayes_update,
@@ -105,6 +113,7 @@ export const MODULES = {
   'bubble-sort.mjs': m_bubble_sort,
   'cartesian-tree-sort.mjs': m_cartesian_tree_sort,
   'ccw-intersection.mjs': m_ccw_intersection,
+  'cic-decimator.mjs': m_cic_decimator,
   'circle-sort.mjs': m_circle_sort,
   'civil-days.mjs': m_civil_days,
   'comb-sort.mjs': m_comb_sort,
@@ -115,7 +124,9 @@ export const MODULES = {
   'dag-path-labels.mjs': m_dag_path_labels,
   'dag-shortest-paths.mjs': m_dag_shortest_paths,
   'damerau-levenshtein.mjs': m_damerau_levenshtein,
+  'de-emphasis.mjs': m_de_emphasis,
   'depth-first-search.mjs': m_depth_first_search,
+  'digital-pll.mjs': m_digital_pll,
   'dijkstra.mjs': m_dijkstra,
   'direct-digital-synthesis.mjs': m_direct_digital_synthesis,
   'direction-optimizing-bfs.mjs': m_direction_optimizing_bfs,
@@ -131,6 +142,7 @@ export const MODULES = {
   'gnome-sort.mjs': m_gnome_sort,
   'goertzel-algorithm.mjs': m_goertzel_algorithm,
   'graham-scan.mjs': m_graham_scan,
+  'halfband-decimation.mjs': m_halfband_decimation,
   'hamilton-path.mjs': m_hamilton_path,
   'heapsort.mjs': m_heapsort,
   'horner-evaluation.mjs': m_horner_evaluation,
@@ -156,10 +168,12 @@ export const MODULES = {
   'pcg-random.mjs': m_pcg_random,
   'point-in-polygon.mjs': m_point_in_polygon,
   'poisson-grid.mjs': m_poisson_grid,
+  'polyphase-resampler.mjs': m_polyphase_resampler,
   'quick-find.mjs': m_quick_find,
   'quick-union.mjs': m_quick_union,
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
+  'rds-block-sync.mjs': m_rds_block_sync,
   'roots-and-logarithms.mjs': m_roots_and_logarithms,
   'selection-sort.mjs': m_selection_sort,
   'selection.mjs': m_selection,
