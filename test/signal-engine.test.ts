@@ -11,10 +11,10 @@ import { mulberry32 } from '../src/core/random';
 import { engine, SETTLE_FRAMES, STEPS_PER_FRAME } from '../src/engines/signal';
 import type { Run, SignalKernel } from '../src/engines/signal/trace';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
+import { kernelOf } from './support/signal-kernels';
 
 installBrowserStubs();
 
-const modules = import.meta.glob<SignalKernel>('../src/kernels/signal/[!_]*.ts', { import: 'kernel', eager: true });
 const live = ENTRIES.filter((e) => e.engine === 'signal' && e.status === 'live');
 const DRAG = 30;
 
@@ -49,7 +49,7 @@ const recording = (s: Stat[]) => s.some((r) => r.label === 'Recorded view' && /r
 
 describe('signal engine: recording off the frame path', () => {
   for (const e of live) {
-    const kernel = modules[`../src/kernels/signal/${e.id}.ts`];
+    const kernel = kernelOf(e.id);
     const ranges = (kernel.params ?? []).filter((d) => d.kind === 'range' && !d.rebuild);
     it(`${e.id}: create records nothing; a drag re-records once, after it settles`, () => {
       const { c, k } = counted(kernel);

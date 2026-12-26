@@ -1,0 +1,195 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "goertzel-algorithm",
+  "note": "Reference cases written apart from algorithm.rhai, at the frequencies whose coefficient 2cos ω is an integer (a quarter, a sixth and a third of the sample rate), where |X|² of integer samples is an integer: each is summed by the transform's definition and proved in Lean (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "quarter-rate-tone",
+      "why": "a cosine at a quarter of the sample rate over two periods: X = N/2 = 4, so |X|² = 16",
+      "input": {
+        "samples": [
+          1,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          -1,
+          0
+        ],
+        "sample_rate": 4000,
+        "frequency": 1000
+      },
+      "expect": {
+        "coefficient": 0,
+        "power": 16
+      }
+    },
+    {
+      "id": "quarter-rate-of-a-constant",
+      "why": "a constant has nothing at a quarter of the sample rate over whole periods",
+      "input": {
+        "samples": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "sample_rate": 4000,
+        "frequency": 1000
+      },
+      "expect": {
+        "coefficient": 0,
+        "power": 0
+      }
+    },
+    {
+      "id": "silence",
+      "why": "no signal, no power, and the share of an empty block is 0",
+      "input": {
+        "samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 4000,
+        "frequency": 1000
+      },
+      "expect": {
+        "coefficient": 0,
+        "power": 0
+      }
+    },
+    {
+      "id": "impulse",
+      "why": "one impulse holds every frequency equally: |X|² = 5² wherever it is asked",
+      "input": {
+        "samples": [
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 6000,
+        "frequency": 1000
+      },
+      "expect": {
+        "coefficient": 1,
+        "power": 25
+      }
+    },
+    {
+      "id": "sixth-rate-tone",
+      "why": "2cos(2πn/6) is the integers 2, 1, −1, −2, −1, 1: X = N = 12 at a sixth of the rate",
+      "input": {
+        "samples": [
+          2,
+          1,
+          -1,
+          -2,
+          -1,
+          1,
+          2,
+          1,
+          -1,
+          -2,
+          -1,
+          1
+        ],
+        "sample_rate": 6000,
+        "frequency": 1000
+      },
+      "expect": {
+        "coefficient": 1,
+        "power": 144
+      }
+    },
+    {
+      "id": "third-rate-tone",
+      "why": "2cos(2πn/3) is the integers 2, −1, −1: X = N = 9 at a third of the rate",
+      "input": {
+        "samples": [
+          2,
+          -1,
+          -1,
+          2,
+          -1,
+          -1,
+          2,
+          -1,
+          -1
+        ],
+        "sample_rate": 6000,
+        "frequency": 2000
+      },
+      "expect": {
+        "coefficient": -1,
+        "power": 81
+      }
+    },
+    {
+      "id": "between-two-bins",
+      "why": "eight samples asked at a sixth of the rate, bin 1⅓ of their transform: the recursion needs no bin",
+      "input": {
+        "samples": [
+          3,
+          1,
+          -4,
+          1,
+          5,
+          -9,
+          2,
+          6
+        ],
+        "sample_rate": 6000,
+        "frequency": 1000
+      },
+      "expect": {
+        "coefficient": 1,
+        "power": 43
+      }
+    },
+    {
+      "id": "two-samples",
+      "why": "the shortest block",
+      "input": {
+        "samples": [
+          7,
+          -2
+        ],
+        "sample_rate": 6000,
+        "frequency": 2000
+      },
+      "expect": {
+        "coefficient": -1,
+        "power": 67
+      }
+    },
+    {
+      "id": "large-samples",
+      "why": "values at the declared bound",
+      "input": {
+        "samples": [
+          1000000,
+          -1000000,
+          1000000,
+          1000000,
+          -1000000
+        ],
+        "sample_rate": 4000,
+        "frequency": 1000
+      },
+      "expect": {
+        "coefficient": 0,
+        "power": 5000000000000
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Migrating a kernel of the array or the string engine opts it into the full package contract. Dropping a declared part
+// Migrating a kernel of the array, the string or the signal engine opts it into the full package contract. Dropping a declared part
 // must fail even when each optional gate by itself would just stop discovering this package.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { entry } from '../src/core/catalogue';
 import { parseToml } from '../src/core/toml';
 import { kernelLoader } from '../src/registry';
 
-const folders = import.meta.glob('../algorithms/*/plate/{array,string}.ts');
+const folders = import.meta.glob('../algorithms/*/plate/{array,string,signal}.ts');
 const read = (file: string) => readFileSync(file, 'utf8');
 
 for (const path of Object.keys(folders)) {

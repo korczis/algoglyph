@@ -29,6 +29,7 @@ import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
 import * as m_gnome_sort from './gnome-sort.mjs';
+import * as m_goertzel_algorithm from './goertzel-algorithm.mjs';
 import * as m_heapsort from './heapsort.mjs';
 import * as m_insertion_sort from './insertion-sort.mjs';
 import * as m_interval_cover from './interval-cover.mjs';
@@ -86,6 +87,7 @@ export const MODULES = {
   'exchange-sort.mjs': m_exchange_sort,
   'geofence-margin.mjs': m_geofence_margin,
   'gnome-sort.mjs': m_gnome_sort,
+  'goertzel-algorithm.mjs': m_goertzel_algorithm,
   'heapsort.mjs': m_heapsort,
   'insertion-sort.mjs': m_insertion_sort,
   'interval-cover.mjs': m_interval_cover,
