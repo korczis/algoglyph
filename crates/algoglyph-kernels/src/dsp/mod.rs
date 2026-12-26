@@ -23,6 +23,8 @@
 //! - [`fft`]: the planned in-place FFT, in `f32` or `f64`.
 //! - [`spectrum`]: [`spectrum::SpectrumAnalyzer`], a stream's averaged power spectrum in dBFS at a
 //!   display's bins, its noise floor and its peaks.
+//! - [`floor`]: the noise floor as a curve along the band ([`floor::LocalFloor`]), the level noise
+//!   exceeds with a chosen probability, and [`floor::Floor`], the place to plug in another.
 //! - [`measure`]: tone power and SINAD.
 //! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM, and
 //!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise), and
@@ -39,6 +41,7 @@ pub mod burst;
 pub mod decim;
 pub mod fft;
 pub mod fir;
+pub mod floor;
 pub mod fm;
 pub mod measure;
 pub mod mode_s;

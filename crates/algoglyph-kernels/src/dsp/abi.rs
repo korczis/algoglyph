@@ -57,6 +57,15 @@
 //!   ag_dsp_spectrum_averages(h) -> u32          the blocks averaged in the last take
 //!   ag_dsp_spectrum_floor(h) -> f32             its noise floor (the median bin), dBFS; NaN
 //!                                               before the first take
+//!   ag_dsp_spectrum_local_floor(h, points, reach, rank) -> u32
+//!                                               measure the floor of the last take as a curve
+//!                                               along the band (0, 0, 0: the usual rules); peaks
+//!                                               are then held against it. How many f32 it has, one
+//!                                               a bin; 0, and nothing changes, before the first
+//!                                               take or when the rules are out of range
+//!   ag_dsp_spectrum_floor_data(h) -> *f32       that curve, dBFS, the median everywhere after a
+//!                                               take: read it, or write another in its place for
+//!                                               the next search; valid until the next take
 //!   ag_dsp_spectrum_dropped(h) -> u32           the blocks dropped since new for a sample that is
 //!                                               no number (they are in no average)
 //!   ag_dsp_spectrum_peaks(h, count, min_separation, margin_db) -> u32
@@ -138,6 +147,7 @@ use super::burst::{self, BurstReceiver};
 use super::fm::{Channelizer, WfmReceiver};
 use super::mode_s::{self, ModeSReceiver};
 use super::narrow::{AmReceiver, NfmReceiver};
+use super::floor::{FloorRules, LocalFloor};
 use super::spectrum::{PeakRules, SpectrumAnalyzer};
 use super::squitter::LONG;
 use super::synth::{rds_bits, Aircraft, Keyer, Keyers, Modulation, Squitters, Transmitter};
@@ -610,6 +620,29 @@ pub extern "C" fn ag_dsp_spectrum_floor(h: u32) -> f32 {
 }
 
 #[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_local_floor(h: u32, points: u32, reach: f64, rank: f64) -> u32 {
+    let rules = if (points, reach, rank) == (0, 0.0, 0.0) {
+        FloorRules::default()
+    } else {
+        FloorRules { points: points as usize, reach, rank }
+    };
+    spectrum(h, |a, _| {
+        let floor = LocalFloor::new(a.size(), rules);
+        a.last().zip(floor).map_or(0, |(s, mut f)| {
+            s.refloor(&mut f);
+            s.floor().len() as u32
+        })
+    })
+    .unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_spectrum_floor_data(h: u32) -> *mut f32 {
+    spectrum(h, |a, _| a.last().map_or(core::ptr::null_mut(), |s| s.floor_mut().as_mut_ptr()))
+        .unwrap_or(core::ptr::null_mut())
+}
+
+#[no_mangle]
 pub extern "C" fn ag_dsp_spectrum_dropped(h: u32) -> u32 {
     spectrum(h, |a, _| a.dropped().min(u64::from(u32::MAX)) as u32).unwrap_or(0)
 }
@@ -1026,6 +1059,8 @@ mod tests {
         assert_eq!(ag_dsp_spectrum_averages(h), 0);
         assert_eq!(ag_dsp_spectrum_peaks(h, 5, 8, 6.0), 0);
         assert!(ag_dsp_spectrum_floor(h).is_nan() && ag_dsp_output(h).is_null());
+        assert_eq!(ag_dsp_spectrum_local_floor(h, 0, 0.0, 0.0), 0);
+        assert!(ag_dsp_spectrum_floor_data(h).is_null());
         for kind in 0..3 {
             let mut blocks = 0;
             for c in grid.chunks(5000) {
@@ -1071,6 +1106,25 @@ mod tests {
         assert!((p[2] + 6.02).abs() < 0.05 && (p[3] - 0.125).abs() < 1e-6, "{p:?}");
         assert!(p[4] == 0.0 && p[7].is_nan(), "{p:?}");
 
+        // the floor as a curve: flat, then measured, then the host's own
+        let floor = |h| {
+            // SAFETY: the curve holds `bins` values until the next take on h.
+            unsafe { core::slice::from_raw_parts_mut(ag_dsp_spectrum_floor_data(h), bins) }
+        };
+        assert_eq!(floor(h), vec![want.floor_db(); bins]);
+        for (points, reach, rank) in [(1, 0.25, 0.2), (33, 2.0, 0.2), (33, 0.25, 0.9)] {
+            assert_eq!(ag_dsp_spectrum_local_floor(h, points, reach, rank), 0);
+        }
+        assert_eq!(floor(h), vec![want.floor_db(); bins], "refused rules change nothing");
+        want.refloor(&mut LocalFloor::new(size, FloorRules::default()).unwrap());
+        assert_eq!(ag_dsp_spectrum_local_floor(h, 0, 0.0, 0.0) as usize, bins);
+        assert_eq!(floor(h), want.floor());
+        want.refloor(&mut LocalFloor::new(size, FloorRules { points: 9, reach: 0.5, rank: 0.3 }).unwrap());
+        assert_eq!(ag_dsp_spectrum_local_floor(h, 9, 0.5, 0.3) as usize, bins);
+        assert_eq!(floor(h), want.floor());
+        floor(h).fill(0.0);
+        assert_eq!(ag_dsp_spectrum_peaks(h, 5, 8, 6.0), 0, "nothing stands above full scale");
+
         write_f32(h, &vec![C32::new(f32::NAN, 0.0); size]);
         assert_eq!((ag_dsp_run(h, size), ag_dsp_spectrum_dropped(h)), (0, 1));
         assert_eq!(ag_dsp_spectrum_take(h), 0);
@@ -1088,6 +1142,8 @@ mod tests {
             assert_eq!(ag_dsp_spectrum_dropped(other), 0);
             assert_eq!(ag_dsp_spectrum_peaks(other, 5, 8, 6.0), 0);
             assert!(ag_dsp_spectrum_floor(other).is_nan());
+            assert_eq!(ag_dsp_spectrum_local_floor(other, 0, 0.0, 0.0), 0);
+            assert!(ag_dsp_spectrum_floor_data(other).is_null());
             assert!(ag_dsp_spectrum_peaks_data(other).is_null());
         }
         ag_dsp_free(c);
