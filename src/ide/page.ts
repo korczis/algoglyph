@@ -166,7 +166,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const cursor = h('span', { 'data-ide-cursor': '' }, 'Ln 1, Col 1');
   const statusLang = h('span', { 'data-ide-lang': '' });
   const statusRev = h('span', { class: 'ml-auto truncate', 'data-ide-revision': '' });
-  const statusFault = h('button', { type: 'button', class: 'truncate enabled:underline disabled:cursor-default', 'data-ide-fault': 'unknown', disabled: true }) as HTMLButtonElement;
+  // hidden until the script is analysed: until then it has nothing to say, and so no name
+  const statusFault = h('button', { type: 'button', class: 'truncate enabled:underline disabled:cursor-default', 'data-ide-fault': 'unknown', disabled: true, hidden: true }) as HTMLButtonElement;
   status.append(cursor, statusLang, statusFault, statusRev);
 
   const completeRhai = (ctx: CompletionContext) => {
@@ -182,6 +183,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     statusFault.dataset.ideFault = !a ? 'unknown' : fault ? 'error' : 'none';
     statusFault.textContent = !a ? '' : fault ? `Line ${fault.line}: ${fault.message}` : 'No problems';
     statusFault.disabled = !fault;
+    statusFault.hidden = !a;
     statusFault.onclick = () => {
       if (!fault) return;
       view.dispatch({ selection: { anchor: faultRange(view.state.doc.toString(), fault).from }, scrollIntoView: true });
