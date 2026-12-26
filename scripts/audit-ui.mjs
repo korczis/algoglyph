@@ -118,7 +118,7 @@ import { loadLessons } from './lib/lessons.mjs';
 import { auditFlowCells, auditLeave, auditLock, auditProse, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
-import { auditContract } from './lib/audit-contract.mjs';
+import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
@@ -142,7 +142,7 @@ import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
-import { placeSolo, unmeasured } from './lib/shard-plan.mjs';
+import { deal, placeSolo, unmeasured } from './lib/shard-plan.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -170,7 +170,7 @@ for (const [flag, list] of [['--only', ONLY], ['--skip', SKIP]]) {
 if (ONLY.length && SKIP.length) { console.error('audit-ui: --only and --skip together: pass one'); process.exit(2); }
 const section = (s) => (ONLY.length === 0 || ONLY.includes(s)) && !SKIP.includes(s);
 // --shard k/n: the k-th of n parts, so CI can run the gate as n jobs side by side. Plates, wings,
-// data pages, labs and the doctrine pass's routes are dealt round-robin (each part gets every n-th),
+// data pages, labs, contracts and the doctrine pass's routes are dealt round-robin (each part gets every n-th),
 // the wing pages by their cards (the thumbnails each proves), heaviest first to the lightest part.
 // Every other section runs once per pass, and each (section, pass) runs in one part: the part with
 // the fewest measured seconds placed so far, heaviest first (config/budgets.yaml browser.solo_s).
@@ -183,7 +183,7 @@ if (!(Number.isInteger(K) && Number.isInteger(N) && K >= 1 && K <= N)) {
   console.error(`audit-ui: --shard ${SHARD}: not k/n with 1 <= k <= n`);
   process.exit(2);
 }
-const share = (list) => list.filter((_, i) => i % N === K - 1);
+const share = (list) => deal(list, K, N);
 /** The items of part k when each item weighs `weight`: heaviest first, each to the lightest part. */
 const shareBy = (list, weight) => {
   const load = Array(N).fill(0);
@@ -417,7 +417,7 @@ const passLabel = (theme, w) => `${theme} ${w}px`;
 // The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
 // placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
 // (config/budgets.yaml browser.solo_s), so no part carries them all.
-const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'contract', 'i18n', 'json'];
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'i18n', 'json'];
 const SOLO_S = BROWSER.solo_s ?? {};
 const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
 const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
@@ -1848,8 +1848,9 @@ try {
         await guarded(`${label} coverage`, () => auditCapabilityCoverage({ context, base, label, page, fail, axe, overflow, log, model, desktop }));
       }
       lap(label, 'contract');
-      if (alone('contract', label)) {
-        await guarded(`${label} contract`, () => auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w }));
+      // dealt to the parts: walked whole in one part it took 990 s and later crashed (job 160394994141 has the time)
+      if (section('contract')) {
+        await guarded(`${label} contract`, () => auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, ids: share(contractSample()) }));
       }
       lap(label, 'i18n');
       if (alone('i18n', label)) {
