@@ -378,7 +378,6 @@ owed:
   two-slit-classical: [tests, rhai, lines, judged, lean, contract, docs]
   two-three-four-tree: [tests, rhai, lines, judged, lean, contract, docs]
   union-by-rank: [rhai, lines, judged, lean, contract, docs]
-  union-find-entity-merge: [contract, docs]
   var-cvar: [tests, rhai, lines, judged, lean, contract, docs]
   vector-algebra: [rhai, lines, judged, lean, contract, docs]
   vector-calculus: [rhai, lines, judged, lean, contract, docs]

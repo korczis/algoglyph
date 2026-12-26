@@ -61,6 +61,7 @@ import * as m_strassen from './strassen.mjs';
 import * as m_tarjan_scc from './tarjan-scc.mjs';
 import * as m_topological_sort from './topological-sort.mjs';
 import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
+import * as m_union_find_entity_merge from './union-find-entity-merge.mjs';
 
 export const MODULES = {
   'additive-congruential.mjs': m_additive_congruential,
@@ -124,4 +125,5 @@ export const MODULES = {
   'tarjan-scc.mjs': m_tarjan_scc,
   'topological-sort.mjs': m_topological_sort,
   'two-way-insertion-sort.mjs': m_two_way_insertion_sort,
+  'union-find-entity-merge.mjs': m_union_find_entity_merge,
 };

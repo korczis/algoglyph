@@ -9,6 +9,9 @@
     {"id":"nothing-alike-nothing-merged","input":{"entities":[0,1],"pairs":[[0,1]],"similarity":[0.1],"threshold":0.45}}
   ],
   "lies": [
+    {"id":"no-pairs-told","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/steps":[]}},
+    {"id":"pair-told-twice","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/steps/1/pair":0}},
+    {"id":"pair-below-the-threshold-told-as-merged","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/steps/2/outcome":"merged"}},
     {"id":"alike-pair-invented","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/alike":1}},
     {"id":"no-clusters","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/comp":[]}},
     {"id":"match-below-the-threshold-counted","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/matches":3}},
