@@ -70,8 +70,8 @@ export const kernel: SignalKernel = {
       yield {
         layout: [[0], [1]],
         panels: [
-          { kind: 'xy', title: 'the error power as it learns, and the level it should settle at', range: [0, SHOWN, low, 10], xLabel: 'sample', yLabel: 'dB', lines: [{ pts: [0, db(law), SHOWN, db(law)], tone: -1, alpha: 0.5 }, { pts: curve(upto), tone: 0.75, weight: 1.5 }] },
-          { kind: 'xy', title: 'the weights (strong) on the path to be found', range: [-0.7, taps - 0.3, -0.9, 1.3], xLabel: 'samples ago', yLabel: '', lines: [{ pts: [-0.7, 0, taps - 0.3, 0], tone: -1, alpha: 0.4 }], dots: [...Array.from({ length: taps }, (_, i) => ({ x: i, y: PATH[i] ?? 0, tone: 0.3, r: 6 })), ...Array.from(now, (w, i) => ({ x: i, y: w, tone: 0.75, r: 3 }))] },
+          { kind: 'xy', title: 'the error power as it learns, and the level it should settle at', range: [0, SHOWN, low, 10], xLabel: 'sample', yLabel: 'dB', lines: [{ pts: [0, db(law), SHOWN, db(law)], tone: -1, alpha: 128 }, { pts: curve(upto), tone: 0.75, weight: 1.5 }] },
+          { kind: 'xy', title: 'the weights (strong) on the path to be found', range: [-0.7, taps - 0.3, -0.9, 1.3], xLabel: 'samples ago', yLabel: '', lines: [{ pts: [-0.7, 0, taps - 0.3, 0], tone: -1, alpha: 102 }], dots: [...Array.from({ length: taps }, (_, i) => ({ x: i, y: PATH[i] ?? 0, tone: 0.3, r: 6 })), ...Array.from(now, (w, i) => ({ x: i, y: w, tone: 0.75, r: 3 }))] },
         ],
         stats: [
           { label: 'Error power, settled (measured)', value: `${db(power).toFixed(2)} dB` },

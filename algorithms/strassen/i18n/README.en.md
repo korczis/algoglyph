@@ -107,7 +107,7 @@ not commute, while the counts stay the same.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves that the seven-product formula equals the ordinary product of 2 × 2 block matrices over every ring, and the closed forms of both counts; the recursion as a whole and the reference cases are not stated to Lean, and nothing proves that algorithm.rhai computes that model.
+Lean proves that the seven-product formula equals the ordinary product of 2 × 2 block matrices over every ring, the closed forms of both counts, and every reference case by the whole recursion; that the recursion is right at every size is not proved, and nothing proves that algorithm.rhai computes that model.
 
 ## Teaching notes
 
@@ -142,7 +142,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:7a20c9c642f604dc5bc7346c8c0d700a1daee4a4c7e4af1a6a0634d6ee2009a7` |
+| Contract | version 2, `sha256:d7824ab4482500089b849e5c47c33ff70d15c1273520e213fea4c29dbbf1c99b` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/strassen/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

@@ -87,7 +87,7 @@ export const kernel: SignalKernel = {
     // the delays at which the tone and its copy stand against each other
     const against: { pts: number[]; tone: number; alpha: number }[] = [];
     const first = dip(s.mix, s.back);
-    for (let k = first ?? Infinity; k / f <= longest + 2; k++) against.push({ pts: [0, k / f, s.period, k / f], tone: 0.75, alpha: 0.6 });
+    for (let k = first ?? Infinity; k / f <= longest + 2; k++) against.push({ pts: [0, k / f, s.period, k / f], tone: 0.75, alpha: 153 });
     const heard = pitch(f, s);
     const least = seen.indexOf(Math.min(...seen));
     for (let v = 1; v <= VIEWS; v++) {

@@ -72,7 +72,7 @@ export const kernel: SignalKernel = {
       // many short blocks are shown a few at a time
       if (count > 60 && b % Math.ceil(count / 60) && b < count) continue;
       const end = Math.min(b * hop, COUNT);
-      const lines = Array.from({ length: b }, (_, k) => k * hop).slice(-60).map((from) => ({ pts: [from, -1.9, from, 1.9], tone: -1, alpha: 0.25 }));
+      const lines = Array.from({ length: b }, (_, k) => k * hop).slice(-60).map((from) => ({ pts: [from, -1.9, from, 1.9], tone: -1, alpha: 64 }));
       yield {
         layout: [[0], [1]],
         panels: [

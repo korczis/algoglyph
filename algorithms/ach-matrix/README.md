@@ -6,6 +6,7 @@ status: live
 engine: custom
 sources:
   - id: heuer-psychology
+    ref: "Chapter 8: Analysis of Competing Hypotheses"
 tags:
   - hypotheses
   - evidence

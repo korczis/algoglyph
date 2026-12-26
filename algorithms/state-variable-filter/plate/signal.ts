@@ -92,7 +92,7 @@ export const kernel: SignalKernel = {
         layout: [[0], [1]],
         panels: [
           { kind: 'xy', title: 'low, band and high: the curves and the tones as measured', range: [0, 0.5, -50, top], xLabel: 'share of the rate', yLabel: 'dB', lines, dots: [...dots] },
-          { kind: 'xy', title: 'struck once, the frequency thrown about in every sample: the energy held', range: [0, WILD, -80, 5], xLabel: 'samples', yLabel: 'dB', lines: [{ pts: [0, 0, WILD, 0], tone: -1, alpha: 0.4 }, { pts: fall, tone: 0.4, weight: 1.5 }] },
+          { kind: 'xy', title: 'struck once, the frequency thrown about in every sample: the energy held', range: [0, WILD, -80, 5], xLabel: 'samples', yLabel: 'dB', lines: [{ pts: [0, 0, WILD, 0], tone: -1, alpha: 102 }, { pts: fall, tone: 0.4, weight: 1.5 }] },
         ],
         stats: [
           { label: 'Band at its frequency (measured)', value: `${peak[1].toFixed(3)} times` },

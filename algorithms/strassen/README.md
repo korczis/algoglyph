@@ -89,7 +89,7 @@ pedagogy:
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [matrix-matches-row-by-column]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -104,8 +104,14 @@ contract:
     adapter: recursion-depth-rows
   formal:
     lean: algorithm.lean
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.Strassen
+      title: Strassen's matrix multiplication, the reference cases stated to Lean
+      statement: 'product {a} {b} = ({c}, {multiplications})'
+      proof: 'by decide +kernel'
     relation_to_rhai: model-only
-    scope: Lean proves that the seven-product formula equals the ordinary product of 2 × 2 block matrices over every ring, and the closed forms of both counts; the recursion as a whole and the reference cases are not stated to Lean, and nothing proves that algorithm.rhai computes that model.
+    scope: Lean proves that the seven-product formula equals the ordinary product of 2 × 2 block matrices over every ring, the closed forms of both counts, and every reference case by the whole recursion; that the recursion is right at every size is not proved, and nothing proves that algorithm.rhai computes that model.
   cases: cases.json
   walk:
     edit: { find: 'plus(plus(plus(m1.c, m4.c, 1), m5.c, -1), m7.c, 1)', replace: 'plus(plus(plus(m1.c, m4.c, 1), m5.c, 1), m7.c, 1)' }

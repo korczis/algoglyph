@@ -86,8 +86,8 @@ export const kernel: SignalKernel = {
       yield {
         layout: [[0], [1]],
         panels: [
-          { kind: 'xy', title: 'the analog filter (pale), the digital one, and tones sent through it', range: [0, 0.5, -60, 5], xLabel: 'share of the rate', yLabel: 'dB', lines: [{ pts: analog, tone: -1, weight: 2, alpha: 0.7 }, { pts: made, tone: 0.4, weight: 1.5 }, { pts: [at, -60, at, 5], tone: -1, alpha: 0.4 }], dots: [...dots] },
-          { kind: 'xy', title: 'where every analog frequency ends up', range: [0, 1.5, 0, 0.55], xLabel: 'analog, share of the rate', yLabel: 'digital', lines: [{ pts: [0, 0, 0.5, 0.5], tone: -1, alpha: 0.5 }, { pts: [0, 0.5, 1.5, 0.5], tone: -1, alpha: 0.4 }, { pts: squeeze, tone: 0.4, weight: 1.5 }], dots: [{ x: at, y: lands(at), tone: 0.75, r: 5 }] },
+          { kind: 'xy', title: 'the analog filter (pale), the digital one, and tones sent through it', range: [0, 0.5, -60, 5], xLabel: 'share of the rate', yLabel: 'dB', lines: [{ pts: analog, tone: -1, weight: 2, alpha: 179 }, { pts: made, tone: 0.4, weight: 1.5 }, { pts: [at, -60, at, 5], tone: -1, alpha: 102 }], dots: [...dots] },
+          { kind: 'xy', title: 'where every analog frequency ends up', range: [0, 1.5, 0, 0.55], xLabel: 'analog, share of the rate', yLabel: 'digital', lines: [{ pts: [0, 0, 0.5, 0.5], tone: -1, alpha: 128 }, { pts: [0, 0.5, 1.5, 0.5], tone: -1, alpha: 102 }, { pts: squeeze, tone: 0.4, weight: 1.5 }], dots: [{ x: at, y: lands(at), tone: 0.75, r: 5 }] },
         ],
         stats: [
           { label: 'Strength at the edge (measured)', value: `${edge.toFixed(4)} times` },

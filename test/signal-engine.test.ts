@@ -9,9 +9,9 @@ import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import type { Params, PlateContext, Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
 import { engine, SETTLE_FRAMES, STEPS_PER_FRAME } from '../src/engines/signal';
-import type { Run, SignalKernel } from '../src/engines/signal/trace';
+import { Meter, type Run, type SignalKernel } from '../src/engines/signal/trace';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
-import { kernelOf } from './support/signal-kernels';
+import { KERNELS, kernelOf } from './support/signal-kernels';
 
 installBrowserStubs();
 
@@ -103,6 +103,28 @@ describe('signal engine: recording off the frame path', () => {
         // a raw frame budget here failed the deploy of d40a563 at 42.2 ms on a loaded runner
         void worst;
       }
+    });
+  }
+});
+
+/** The alphas of a view too faint to see: the engine reads 0..255, so a share like 0.5 draws nothing. */
+const faint = (v: unknown): number[] => (typeof v !== 'object' || v === null || ArrayBuffer.isView(v) || (Array.isArray(v) && typeof v[0] === 'number') ? []
+  : Object.entries(v).flatMap(([k, x]) => (k === 'alpha' && typeof x === 'number' && x < 16 ? [x] : faint(x))));
+
+describe('signal engine: every line a plate draws can be seen', () => {
+  it('refuses a share of one where an alpha of 0..255 is read', () => {
+    expect(faint({ panels: [{ lines: [{ pts: [0, 1], alpha: 0.5 }, { pts: [0, 1], alpha: 128 }] }] })).toEqual([0.5]);
+  });
+  for (const [id, kernel] of Object.entries(KERNELS)) {
+    it(id, () => {
+      const params = Object.fromEntries((kernel.params ?? []).map((d) => [d.key, d.value])) as Params;
+      let views = 0;
+      for (const view of kernel.run(params, 7, new Meter())) {
+        if (!view) continue;
+        expect(faint(view)).toEqual([]);
+        if (++views === 2) break;
+      }
+      expect(views).toBeGreaterThan(0);
     });
   }
 });

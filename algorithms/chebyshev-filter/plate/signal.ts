@@ -2,6 +2,7 @@
 // held against the polynomial and against a Butterworth filter of as many poles, with a square wave beside it.
 import { fmtHz, MUL, type Meter, type SignalKernel, type View } from '../../../src/engines/signal/trace';
 import { mulberry32, noise } from '../../../src/engines/signal/input';
+import { fft } from '../../../src/kernels/signal/_fft';
 
 const RATE = 48000;
 const BLOCK = 1024;
@@ -84,13 +85,10 @@ export function spectrum(x: Float64Array): Float64Array {
   const p = new Float64Array(BLOCK / 2);
   const cos = Float64Array.from({ length: BLOCK }, (_, n) => Math.cos((2 * Math.PI * n) / BLOCK));
   for (let b = 0; b + BLOCK <= x.length; b += BLOCK) {
-    const s = x.subarray(b, b + BLOCK).map((v, n) => v * (1 - cos[n]));
-    for (let k = 1; k < p.length; k++) {
-      let re = 0;
-      let im = 0;
-      for (let n = 0, a = 0; n < BLOCK; n++, a = (a + k) % BLOCK) { re += s[n] * cos[a]; im += s[n] * cos[(a + BLOCK / 4) % BLOCK]; }
-      p[k] += re * re + im * im;
-    }
+    const re = Float64Array.from(cos, (c, n) => x[b + n] * (1 - c));
+    const im = new Float64Array(BLOCK);
+    fft(re, im);
+    for (let k = 1; k < p.length; k++) p[k] += re[k] * re[k] + im[k] * im[k];
   }
   return p;
 }
@@ -151,7 +149,7 @@ export const kernel: SignalKernel = {
         layout: [[0], [1]],
         panels: [
           { kind: 'xy', title: `a square wave through the filter`, range: [0, (1000 * SHOWN) / RATE, -1.5, 1.5], xLabel: 'ms', yLabel: '', lines: [{ pts: wave(square, SHOWN), tone: -1 }, { pts: wave(passed, upto), tone: 0.75, weight: 1.5 }] },
-          { kind: 'xy', title: 'the gain measured on noise, the law, and an unrippled filter of as many poles', range: [0, RATE / 2000, FLOOR, 5], xLabel: 'kHz', yLabel: 'dB', lines: [{ pts: measured.slice(0, 2 * Math.round((v * measured.length) / 2 / VIEWS)), tone: 0.75 }, { pts: law, tone: -1, weight: 1.5 }, { pts: flat, tone: 0.5, alpha: 0.6 }] },
+          { kind: 'xy', title: 'the gain measured on noise, the law, and an unrippled filter of as many poles', range: [0, RATE / 2000, FLOOR, 5], xLabel: 'kHz', yLabel: 'dB', lines: [{ pts: measured.slice(0, 2 * Math.round((v * measured.length) / 2 / VIEWS)), tone: 0.75 }, { pts: law, tone: -1, weight: 1.5 }, { pts: flat, tone: 0.5, alpha: 153 }] },
         ],
         stats: [
           { label: 'Edge of the band', value: fmtHz(c * RATE) },

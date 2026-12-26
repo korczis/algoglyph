@@ -72,7 +72,7 @@ export const kernel: SignalKernel = {
       yield {
         panels: [{
           kind: 'xy', title: 'the spectrum of the whole signal at once (faint), and the mean over its segments (strong)', range: [0, 0.5, -25, top], xLabel: 'share of the rate', yLabel: 'dB',
-          lines: [{ pts: single.flat(), tone: -1, alpha: 0.45 }, { pts: smooth.slice(0, Math.max(2, Math.ceil((smooth.length * v) / VIEWS))).flat(), tone: 0.75, weight: 2 }],
+          lines: [{ pts: single.flat(), tone: -1, alpha: 115 }, { pts: smooth.slice(0, Math.max(2, Math.ceil((smooth.length * v) / VIEWS))).flat(), tone: 0.75, weight: 2 }],
         }],
         stats: [
           { label: 'Segments averaged', value: `${mean.count}` },

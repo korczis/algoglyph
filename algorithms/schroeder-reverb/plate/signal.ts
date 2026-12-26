@@ -105,8 +105,8 @@ export const kernel: SignalKernel = {
       yield {
         layout: [[0], [1]],
         panels: [
-          { kind: 'xy', title: 'what one click leaves in the hall', range: [0, count / RATE, -top, top], xLabel: 's', yLabel: '', lines: [{ pts: [0, 0, count / RATE, 0], tone: -1, alpha: 0.4 }, ...stems(value, upto, wide).map((pts) => ({ pts: [pts[0], 0, pts[2], Math.max(-top, Math.min(top, pts[3]))], tone: 0.75, weight: 1 }))] },
-          { kind: 'xy', title: 'the energy still to come, and the fall asked for', range: [0, count / RATE, -70, 3], xLabel: 's', yLabel: 'dB', lines: [{ pts: law.flat(), tone: -1, alpha: 0.7 }, { pts: fall, tone: 0.4, weight: 1.5 }] },
+          { kind: 'xy', title: 'what one click leaves in the hall', range: [0, count / RATE, -top, top], xLabel: 's', yLabel: '', lines: [{ pts: [0, 0, count / RATE, 0], tone: -1, alpha: 102 }, ...stems(value, upto, wide).map((pts) => ({ pts: [pts[0], 0, pts[2], Math.max(-top, Math.min(top, pts[3]))], tone: 0.75, weight: 1 }))] },
+          { kind: 'xy', title: 'the energy still to come, and the fall asked for', range: [0, count / RATE, -70, 3], xLabel: 's', yLabel: 'dB', lines: [{ pts: law.flat(), tone: -1, alpha: 179 }, { pts: fall, tone: 0.4, weight: 1.5 }] },
         ],
         stats: [
           { label: 'Time to lose 60 dB (measured)', value: `${found.toFixed(3)} s` },

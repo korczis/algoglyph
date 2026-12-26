@@ -106,7 +106,7 @@ number, and change the seed: the count does not move.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own sequence, that every number lies below 2^30, that the lowest bit is the exclusive or of the two lagged ones, and that the circular table computes the sequence; the table's seeding, the statistics and the reference cases are not stated to Lean, and nothing proves that algorithm.rhai computes that model.
+Lean proves, for its own sequence, that every number lies below 2^30, that the lowest bit is the exclusive or of the two lagged ones, and that the circular table computes the sequence, and it states every reference case, seeding included; the statistics are not stated to Lean, and nothing proves that algorithm.rhai computes that model.
 
 ## Teaching notes
 
@@ -141,7 +141,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:7a857bae5103a1bb0f6a8b41bfbe1b2ad23e48a3deef1c38b7e2da47f97d172a` |
+| Contract | version 2, `sha256:27c04d2626441ce84e4a247218bfe54a716d60e6ceaf587327cb146e4456b98d` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/additive-congruential/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
