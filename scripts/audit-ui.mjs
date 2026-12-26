@@ -115,7 +115,7 @@ import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditLessons } from './lib/audit-lessons.mjs';
 import { loadLessons } from './lib/lessons.mjs';
-import { auditLeave, auditLock, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditFlowCells, auditLeave, auditLock, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
@@ -1291,6 +1291,7 @@ try {
           if (!(await cellsAre('evaluated'))) fail(where, 'the package and its Smart Cell did not evaluate in the browser');
           if ((await bp.textContent('[data-cell="nine"] [data-readout="y"] dd'))?.trim() !== '81') fail(where, 'user.square(9) is not 81');
           await bp.click('[data-revert]');
+          await auditFlowCells(bp, { base, where, fail, until, axe, overflow });
           // the runbook waits for approval, then runs the laboratory and reports
           await bp.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
           await bp.click('[data-run-runbook]');

@@ -15,7 +15,9 @@ import { BOOKS, book } from './books';
 import { workerClient, type LabClient, type LabState } from './client';
 import { rhaiAssist } from '../ide/rhai-assist';
 import { cells, FormatError, parse, pretty, serialize, slug, type Cell, type Doc, type Section } from './format';
+import { addFlow, flowRef } from './flow';
 import { digestText, fetchGist, gistRoute, parseGistRef } from './gist';
+import type { Envelope } from './lab';
 import { find, lessonHref, lessons } from './lessons';
 import { buildManifest, staticManifest } from './manifest';
 import { prose } from './prose';
@@ -61,7 +63,7 @@ const ALERT: Record<'info' | 'warn' | 'error' | 'ok', string> = {
 };
 const alert = (kind: keyof typeof ALERT, ...kids: (Node | string | null)[]) => h('div', { class: `p-4 mb-4 text-sm rounded-lg ${ALERT[kind]}`, role: kind === 'error' ? 'alert' : 'status' }, ...kids);
 const KIND_WORDS: Record<Cell['kind'], string> = {
-  input: 'Input', smart: 'Smart Cell', rhai: 'Rhai', assert: 'Assertions', package: 'Algorithm package', notebook: 'Livebook run', foreign: 'Elixir',
+  input: 'Input', smart: 'Smart Cell', rhai: 'Rhai', assert: 'Assertions', package: 'Algorithm package', notebook: 'Livebook run', flow: 'Flow workflow', foreign: 'Elixir',
 };
 
 function download(name: string, type: string, text: string) {
@@ -147,7 +149,8 @@ export const ACADEMY: { id: string; title: string; text: string; book: string; s
   { id: 'assertions', title: 'Independent assertions', text: 'Breadth-first search, an algorithm package written apart from the kernel, checks every cost and path the kernel returns.', book: 'pathfinding-laboratory', section: 'an-independent-check' },
   { id: 'reproducibility', title: 'Reproducibility and provenance', text: 'Every result names its capability, contract digest, source digest, input and output digests and the lab build; the document\'s lock pins the contracts.', book: 'pathfinding-laboratory', section: 'provenance' },
   { id: 'gists', title: 'Sharing through a gist', text: 'Share copies the document; the link is pinned to the gist\'s revision and the SHA-256 of its text, and opens as a preview that runs nothing until trusted.', book: 'pathfinding-laboratory', section: 'provenance' },
-  { id: 'packages', title: 'Algorithm packages in WebAssembly', text: 'One Rhai file is one algorithm: contract, controls, views and README follow from it. Open one as a Smart Cell and change its request.', book: 'cell/algoglyph.euclid-gcd' },
+  { id: 'packages', title: 'Algorithm packages in WebAssembly', text: 'One Rhai file is one algorithm: contract, controls, views and README follow from it. Open one as a Smart Cell and change its request. A package cell shows what it declares before you install it.', book: 'cell/algoglyph.euclid-gcd' },
+  { id: 'flows', title: 'Flow workflows in a livebook', text: 'A cell names a workflow of the flow studio and pins the digest of what it computes. Other cells set its parameters and read its results, and an exported document carries it.', book: 'count-a-sort', section: 'the-keys-and-the-workflow' },
   { id: 'runbooks', title: 'Runbooks', text: 'Steps with preconditions, an action and postconditions, an approval given only in this tab, bounded retries and a report with the evidence.', book: 'pathfinding-verification', section: 'run-the-experiment' },
   { id: 'privacy', title: 'Privacy and security', text: 'Nothing leaves the browser: drafts and results stay in IndexedDB, a shared document carries no session, a package installs only into this tab\'s workers, and a cell can call only shipped capabilities, packages and Rhai.', book: 'new' },
 ];
@@ -487,16 +490,18 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     };
     const shareBox = h('div', { class: 'hidden', 'data-share': '' });
     const sourceBox = h('div', { class: 'hidden', 'data-source': '' });
-    const exported = () => serialize({ ...doc(), lock: { lab: LAB_DIGEST, capabilities: { ...lockOf(doc(), s.manifest).capabilities, ...doc().lock.capabilities } } });
+    /** The text that leaves the page: with its lock, and with every workflow its cells name (ADR 0043). */
+    const exported = async () => serialize({ ...(doc().flows || cells(doc()).some((x) => x.cell.kind === 'flow') ? (await import('./flow-run')).withFlows(doc()) : doc()), lock: { lab: LAB_DIGEST, capabilities: { ...lockOf(doc(), s.manifest).capabilities, ...doc().lock.capabilities } } });
     const tools = h('div', { class: 'flex flex-wrap gap-2 mb-4', role: 'toolbar', 'aria-label': 'Document' },
       doc().kind === 'runbook' ? tb('Run runbook', () => void runRb(), true, { 'data-run-runbook': '' }) : tb('Evaluate all', () => void s.evaluateAll(), true, { 'data-evaluate-all': '' }),
       tb('Evaluate stale', () => void s.evaluateStale(), false, { 'data-evaluate-stale': '' }),
       tb('Cancel', () => s.cancel(), false, { 'data-cancel': '' }),
       tb('Reset', () => s.reset(), false, { 'data-reset': '' }),
-      tb('Export', () => download(`${doc().id}.livemd`, 'text/markdown', exported()), false, { 'data-export': '' }),
+      tb('Export', () => void exported().then((text) => download(`${doc().id}.livemd`, 'text/markdown', text)), false, { 'data-export': '' }),
       tb('Evidence', () => download(`${doc().id}.evidence.json`, 'application/json', `${JSON.stringify(s.evidence(), null, 2)}\n`), false, { 'data-evidence': '' }),
       doc().kind === 'runbook' ? tb('Report', () => report && download(`${doc().id}.report.md`, 'text/markdown', reportMarkdown(report)), false, { 'data-report': '' }) : null,
       tb('Share', () => shareBox.classList.toggle('hidden'), false, { 'data-share-toggle': '' }),
+      doc().foreign ? null : tb('Add a flow', () => void openFlows(), false, { 'data-flow-toggle': '' }),
       tb('Source', () => { sourceBox.classList.toggle('hidden'); fillSource(); }, false, { 'data-source-toggle': '' }),
       tb('Update lock', updateLock, false, { 'data-update-lock': '', title: 'Accept the contracts this build has as the document\'s pins' }),
     );
@@ -504,14 +509,14 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     // share through a gist: manual, no token
     const gistAt = h('input', { id: 'gist-made', type: 'text', class: INPUT, placeholder: 'https://gist.github.com/<user>/<id>' }) as HTMLInputElement;
     const shareOut = h('div', { class: 'mt-3 text-sm', role: 'status' });
-    const copyBtn = h('button', { type: 'button', class: BTN, onclick: () => void copy(exported(), copyBtn) }, 'Copy the document');
+    const copyBtn = h('button', { type: 'button', class: BTN, onclick: () => void exported().then((text) => copy(text, copyBtn)) }, 'Copy the document');
     shareBox.append(h('div', { class: `${CARD} p-5 mb-4` },
       h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, 'Share as a GitHub Gist'),
       h('ol', { class: 'mb-3 space-y-1 text-sm list-decimal ps-5 text-gray-700 dark:text-gray-300' },
         h('li', {}, 'Copy the document (it carries its lock: the contract and source digests it ran with).'),
         h('li', {}, 'Create a gist with it, file name ', h('code', {}, `${doc().id}.livemd`), ', on ', h('a', { href: 'https://gist.github.com/', class: 'font-medium underline text-primary-700 dark:text-primary-400', rel: 'noopener noreferrer', target: '_blank' }, 'gist.github.com'), '.'),
         h('li', {}, 'Paste its address here: the page reads it back and makes a link pinned to that revision and that text.')),
-      h('div', { class: 'flex flex-wrap gap-2 mb-3' }, copyBtn, tb('Download', () => download(`${doc().id}.livemd`, 'text/markdown', exported()))),
+      h('div', { class: 'flex flex-wrap gap-2 mb-3' }, copyBtn, tb('Download', () => void exported().then((text) => download(`${doc().id}.livemd`, 'text/markdown', text)))),
       h('form', { class: 'flex flex-col gap-2 sm:flex-row sm:items-end', onsubmit: async (e: Event) => {
         e.preventDefault();
         const ref = parseGistRef(gistAt.value);
@@ -520,7 +525,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         try {
           const g = await fetchGist(ref);
           const link = `${location.origin}${location.pathname}${gistRoute(g)}`;
-          const same = g.digest === digestText(exported());
+          const same = g.digest === digestText(await exported());
           const lc = h('button', { type: 'button', class: BTN, onclick: () => void copy(link, lc) }, 'Copy link');
           shareOut.replaceChildren(same ? '' : alert('warn', 'The gist holds other text than this document now; the link opens what the gist holds.'),
             h('a', { href: gistRoute(g), class: 'font-mono break-all text-primary-700 underline dark:text-primary-400', 'data-pinned-link': '' }, link), ' ', lc);
@@ -529,6 +534,45 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         }
       } }, h('div', { class: 'flex-1' }, h('label', { for: 'gist-made', class: LABEL }, 'The gist you made'), gistAt), h('button', { type: 'submit', class: BTN_PRIMARY }, 'Make the link')),
       shareOut));
+
+    // a flow cell: one of the studio's starting graphs, or any workflow by its link (ADR 0043)
+    const flowBox = h('div', { class: 'hidden', 'data-flow-add': '' });
+    const openFlows = async () => {
+      if (!flowBox.classList.toggle('hidden') && !flowBox.childElementCount) {
+        const { linkedFlow, startingFlows } = await import('./flow-run');
+        const all = startingFlows();
+        const pick = h('select', { id: 'flow-start', class: INPUT }, ...all.map((f) => h('option', { value: f.flow }, `${f.title}: ${f.summary}`))) as HTMLSelectElement;
+        const link = h('input', { id: 'flow-link', type: 'text', class: INPUT, placeholder: '…#/flow?g=ag2…', autocomplete: 'off' }) as HTMLInputElement;
+        const name = h('input', { id: 'flow-name', type: 'text', class: INPUT, value: 'my-flow', autocomplete: 'off' }) as HTMLInputElement;
+        const msg = h('p', { class: 'mt-3 text-sm text-gray-700 dark:text-gray-300', role: 'status' });
+        const add = (ref: { flow: string; digest: string }, carried?: string) => {
+          if (!s.trusted) { msg.textContent = 'Trust the document before you change it.'; return; }
+          const bad = flowRef(JSON.stringify(ref));
+          if (typeof bad === 'string') { msg.textContent = `Not added: ${bad}.`; return; }
+          const next = addFlow(doc(), ref, carried);
+          change(next.doc);
+          mountCells();
+          msg.textContent = `Added the cell ${next.id}.`;
+          document.getElementById(`cell-${next.id}`)?.scrollIntoView({ block: 'center' });
+        };
+        flowBox.append(h('div', { class: `${CARD} p-5 mb-4` },
+          h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, 'Add a flow workflow'),
+          h('p', { class: 'mb-3 max-w-3xl text-sm text-gray-700 dark:text-gray-300' }, 'The cell names the workflow and pins the digest of what it computes. It runs in the engine of the ',
+            h('a', { href: '#/flow', class: 'font-medium underline text-primary-700 dark:text-primary-400' }, 'flow studio'), '. An exported document carries the workflow with it.'),
+          h('form', { class: 'flex flex-col gap-2 mb-4 sm:flex-row sm:items-end', 'data-flow-start': '', onsubmit: (e: Event) => { e.preventDefault(); add(all.find((f) => f.flow === pick.value)!); } },
+            h('div', { class: 'flex-1 min-w-0' }, h('label', { for: 'flow-start', class: LABEL }, 'A starting graph'), pick), h('button', { type: 'submit', class: BTN_PRIMARY }, 'Add the graph')),
+          h('form', { class: 'flex flex-col gap-2 sm:flex-row sm:items-end', 'data-flow-linked': '', onsubmit: (e: Event) => {
+            e.preventDefault();
+            const r = linkedFlow(link.value);
+            if (r.ok) add({ flow: name.value.trim(), digest: r.digest }, r.link);
+            else msg.textContent = `Not added: ${r.message}.`;
+          } },
+            h('div', { class: 'flex-1 min-w-0' }, h('label', { for: 'flow-link', class: LABEL }, 'Or your own, by its link'), link),
+            h('div', { class: 'sm:w-40' }, h('label', { for: 'flow-name', class: LABEL }, 'Its name here'), name),
+            h('button', { type: 'submit', class: BTN }, 'Add from the link')),
+          msg));
+      }
+    };
 
     // the whole document as text
     const srcArea = h('textarea', { rows: 18, spellcheck: 'false', class: `${INPUT} font-mono text-xs`, 'aria-label': 'The document as Live Markdown' }) as HTMLTextAreaElement;
@@ -594,6 +638,18 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       });
       return b;
     };
+    /** What a flow cell runs, and the way to the studio with that workflow open. */
+    const flowNote = (c: Cell): HTMLElement => {
+      const p = h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300', 'data-flow-note': c.id });
+      const ref = flowRef(c.source);
+      if (typeof ref === 'string') return p;
+      void import('./flow-run').then(({ studioHref }) => {
+        const href = studioHref(ref, doc().flows);
+        p.replaceChildren('Runs the workflow ', href ? h('a', { href, class: 'font-medium underline text-primary-700 dark:text-primary-400', 'data-flow-open': c.id }, ref.flow) : ref.flow,
+          href ? ' in the flow studio\'s engine, on this page.' : ', which is not found here under that digest.');
+      });
+      return p;
+    };
     const cellView = (c: Cell): HTMLElement => {
       const badge = h('span', { class: PILL, 'data-cell-status': '' });
       const origin = h('span', { class: 'text-xs text-gray-600 dark:text-gray-400', 'data-cell-origin': '' });
@@ -611,10 +667,23 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         c.capability ? h('code', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `${c.capability}@${c.version}`) : null,
         badge, origin,
         h('div', { class: 'flex gap-2 ms-auto' },
-          c.kind !== 'foreign' ? h('button', { type: 'button', class: BTN, 'data-evaluate': c.id, onclick: () => void s.evaluate([c.id]) }, 'Evaluate') : null,
+          c.kind !== 'foreign' ? h('button', { type: 'button', class: BTN, 'data-evaluate': c.id, onclick: () => void s.evaluate([c.id]) }, c.kind === 'package' ? 'Install' : 'Evaluate') : null,
+          c.kind === 'package' ? h('button', { type: 'button', class: BTN, 'data-preview': c.id, 'aria-expanded': 'false', 'aria-controls': `preview-${c.id}`, title: 'What the package declares, read without installing it', onclick: (e: Event) => void preview(e.currentTarget as HTMLElement) }, 'Preview') : null,
           c.kind !== 'foreign' ? h('button', { type: 'button', class: BTN, 'data-reevaluate': c.id, title: 'Run it again even with a current result', onclick: () => void s.evaluate([c.id], true) }, 'Re-evaluate') : null,
           reads.length ? h('button', { type: 'button', class: BTN, 'data-evaluate-deps': c.id, title: `Evaluate only what it reads: ${reads.join(', ')}`, onclick: () => void s.evaluateDeps(c.id) }, 'Inputs') : null));
       const parts: (Node | null)[] = [header];
+      const shownPackage = h('div', { id: `preview-${c.id}`, class: 'hidden mb-3', role: 'status', 'data-package-preview': c.id });
+      if (c.kind === 'package') parts.push(shownPackage);
+      // optional, and before the install (ADR 0043): the lab reads the source and registers nothing
+      const preview = async (button: HTMLElement) => {
+        const open = !shownPackage.classList.toggle('hidden');
+        button.setAttribute('aria-expanded', String(open));
+        if (!open) return;
+        if (!s.trusted) { shownPackage.replaceChildren(alert('warn', 'An imported document: nothing of it runs, a preview included, until you trust it.')); return; }
+        shownPackage.replaceChildren(alert('info', 'Reading the package…'));
+        const source = (s.g.nodes.get(c.id)?.cell ?? c).source;
+        shownPackage.replaceChildren(packagePreview(await (assistant ??= workerClient()).ask({ op: 'describe', name: c.id, source })));
+      };
       if (reads.length) parts.push(h('p', { class: 'mb-2 text-xs text-gray-600 dark:text-gray-400' }, 'Reads ', ...reads.flatMap((d, i) => [i ? ', ' : '', h('a', { href: `#cell-${d}`, class: 'font-mono underline', onclick: (e: Event) => { e.preventDefault(); document.getElementById(`cell-${d}`)?.scrollIntoView({ behavior: 'smooth' }); } }, d)])));
       const readonly = !s.trusted || c.kind === 'foreign' || !!doc().foreign;
       if (c.kind === 'smart' && card) {
@@ -634,6 +703,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         const b = book(c.source.trim());
         parts.push(h('p', { class: 'text-sm text-gray-700 dark:text-gray-300' }, 'Runs the livebook ', b ? h('a', { href: `#/book/${b.id}`, class: 'font-medium underline text-primary-700 dark:text-primary-400' }, b.doc.title) : c.source.trim(), ' whole, in a session of its own.'));
       } else {
+        if (c.kind === 'flow') parts.push(flowNote(c));
         let t = 0;
         const onChange = (text: string) => { clearTimeout(t); t = window.setTimeout(() => setSource(c.id, text), 400); };
         const onRun = () => { clearTimeout(t); setSource(c.id, ed.view.state.doc.toString()); void s.evaluate([c.id]); };
@@ -720,7 +790,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         h('span', { class: `${PILL} ${d0.kind === 'runbook' ? BADGE.blocked : BADGE.ready}` }, d0.kind === 'runbook' ? 'Runbook' : 'Livebook'),
         h('code', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `lab ${LAB_DIGEST.slice(7, 19)}`), labBadge),
       h('h1', { id: 'book-title', class: 'mb-3 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white' }, d0.title),
-      labNote, banners, lockNote, draftNote, tools, shareBox, sourceBox, reportBox, status,
+      labNote, banners, lockNote, draftNote, tools, flowBox, shareBox, sourceBox, reportBox, status,
       h('div', { class: 'flex gap-8 mt-4' }, outline, h('div', { class: 'flex-1 min-w-0 space-y-6' }, prose(d0.intro), sectionsBox)),
     );
     trustBanner();
@@ -753,6 +823,21 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     },
   };
   return { unmount: () => page.unmount() };
+}
+
+/** What the lab read of a package: what it declares, or the refusal an install would give. */
+export function packagePreview(env: Envelope<unknown>): HTMLElement {
+  if (!env.ok) return alert('error', h('strong', {}, `${env.error.reason}: `), env.error.message);
+  const { descriptor: d, cell } = env.result as { descriptor: { id: string; title: string; summary: string; contract_version: number }; cell: CapabilityCard['cell'] };
+  const row = (k: string, v: string) => h('div', { class: 'flex flex-col gap-1 sm:flex-row sm:gap-2' }, h('dt', { class: 'w-32 shrink-0 font-medium text-gray-900 dark:text-white' }, k), h('dd', { class: 'min-w-0 break-words' }, v));
+  return h('div', { class: 'p-4 text-sm text-gray-700 rounded-lg bg-gray-50 dark:bg-gray-700 dark:text-gray-300', 'data-preview-id': d.id },
+    h('p', { class: 'mb-1 font-semibold text-gray-900 dark:text-white' }, d.title), h('p', { class: 'mb-3' }, d.summary),
+    h('dl', { class: 'space-y-1' },
+      row('installs as', `${d.id}, version ${d.contract_version}`),
+      row('parameters', cell.params.map((p) => `${p.path} = ${JSON.stringify(p.default)}`).join(', ') || 'none'),
+      row('views', cell.views.map((v) => v.kind).join(', ') || 'none'),
+      row('own check', cell.origin.check ? 'yes' : 'no'),
+      row('contract', cell.contract_digest), row('source', cell.origin.digest ?? '')));
 }
 
 export function mountBook(host: HTMLElement, opts: BookOptions): BookPage {
