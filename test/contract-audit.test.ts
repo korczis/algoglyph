@@ -3,7 +3,7 @@
 // picture, an oracle that names nothing, a Lean label that overclaims, a draft that left the machine).
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { contractSample, judge } from '../scripts/lib/audit-contract.mjs';
+import { auditContract, contractSample, judge } from '../scripts/lib/audit-contract.mjs';
 
 const snap = (o: object = {}) => ({ stamp: 's0', fresh: 'true', verdict: 'ok', violations: [] as string[], frames: 4, shown: 4, own: 'passed', epistemic: 'conformance-tested', previewFresh: 'true', stale: false, caption: '', ...o });
 const good = () => ({
@@ -115,4 +115,25 @@ describe('the browser gate judge', () => {
     });
   }
   it('walks every contracted algorithm', () => expect(contractSample()).toContain('binary-search'));
+});
+
+describe('the contract section', () => {
+  it('gives each algorithm a page of its own, closes it, and goes on when one dies', async () => {
+    const opened: string[] = [], closed: string[] = [], failed: string[] = [], logged: string[] = [];
+    const page = async (_: unknown, where: string) => {
+      opened.push(where);
+      if (where.endsWith('contract b')) throw new Error('no page');
+      return { route: async () => {}, goto: async () => { throw new Error('Page crashed'); }, close: async () => { closed.push(where); } };
+    };
+    const ids = ['a', 'b', 'c'];
+    const walked = await auditContract({ context: {}, base: '/', label: 'light 390px', page, fail: (w: string, m: string) => failed.push(`${w}: ${m}`), axe: async () => {}, overflow: async () => {}, log: (m: string) => logged.push(m), shots: '', theme: 'light', width: 390, ids });
+    const names = ['a early run', 'a', 'b', 'c'].map((x) => `light 390px contract ${x}`);
+    expect(walked).toEqual(ids);
+    expect(opened).toEqual(names);
+    expect(closed).toEqual(names.filter((n) => !n.endsWith(' b')));
+    expect(failed).toEqual(names.map((n) => `${n}: stopped: ${n.endsWith(' b') ? 'no page' : 'Page crashed'}`));
+    // each is named before it is walked, so the last line of a run that dies says where
+    expect(logged.slice(0, 4)).toEqual(names);
+    expect(logged.at(-1)).toContain(`: ${ids.length} algorithm(s)`);
+  });
 });

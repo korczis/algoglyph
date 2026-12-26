@@ -20,7 +20,7 @@ translates:
   property.lowest-bit-relation-counted: "sha256:9afecee5526e9d7e"
   property.lagged-statistics: "sha256:872ab665a7f9ef0d"
   property.lagged-trace-replays: "sha256:8e51d82e51c8e6c1"
-  formal.scope: "sha256:8e37aa2d4354b9b2"
+  formal.scope: "sha256:246d5894e4293772"
   param.count: "sha256:6d710f9569453c8f"
   param.seed: "sha256:9a854d052da46f92"
   motivation: "sha256:0ea9d3dfe2eef77e"
@@ -176,9 +176,9 @@ první řádky ukazují obě slova každého součtu a to, zda dosáhl 2^30
 ## formal.scope
 
 Lean pro vlastní posloupnost dokazuje, že každé číslo je menší než 2^30, že nejnižší bit je výlučným
-součtem obou zpožděných bitů a že kruhová tabulka tuto posloupnost počítá; plnění tabulky, statistiky
-ani referenční případy ve větách Leanu nejsou a nic nedokazuje, že algorithm.rhai počítá právě tento
-model.
+součtem obou zpožděných bitů a že kruhová tabulka tuto posloupnost počítá, a uvádí každý referenční
+případ i s plněním tabulky; statistiky ve větách Leanu nejsou a nic nedokazuje, že algorithm.rhai
+počítá právě tento model.
 
 ## param.seed
 

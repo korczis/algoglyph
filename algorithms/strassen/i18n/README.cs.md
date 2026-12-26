@@ -118,8 +118,9 @@ komutativní, kdežto počty zůstanou stejné.
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
 Lean dokazuje, že vzorec se sedmi součiny se rovná obyčejnému součinu blokových matic 2 × 2 nad
-libovolným okruhem, a uzavřené vzorce obou počtů; rekurze jako celek ani referenční případy ve větách
-Leanu nejsou a nic nedokazuje, že algorithm.rhai počítá právě tento model.
+libovolným okruhem, dále uzavřené vzorce obou počtů a každý referenční případ celou rekurzí; že je
+rekurze správná pro každou velikost, dokázáno není a nic nedokazuje, že algorithm.rhai počítá právě
+tento model.
 
 ## Poznámky pro výuku
 
@@ -154,7 +155,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:7a20c9c642f604dc5bc7346c8c0d700a1daee4a4c7e4af1a6a0634d6ee2009a7` |
+| Kontrakt | verze 2, `sha256:d7824ab4482500089b849e5c47c33ff70d15c1273520e213fea4c29dbbf1c99b` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/strassen/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
