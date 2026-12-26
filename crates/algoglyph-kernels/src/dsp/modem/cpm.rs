@@ -5,6 +5,7 @@ use core::f64::consts::TAU;
 
 use super::super::C32;
 use super::bits::{gray, ungray};
+use super::pulse::raised_cosine;
 
 /// How the frequency moves over a symbol.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -14,6 +15,10 @@ pub enum FrequencyPulse {
     /// That through a Gaussian filter of bandwidth-time product `bt`, cut to `span` symbols (1 to 5):
     /// GFSK, and GMSK at the index 1/2.
     Gaussian { bt: f64, span: u32 },
+    /// A raised cosine of roll-off `roll` (0 to 1) cut to `span` symbols (even, 2 to 16): the
+    /// frequency stands on its level in the middle of every symbol, as the 4-level FSK of land mobile
+    /// radio does after the receiver's filter.
+    RaisedCosine { roll: f64, span: u32 },
 }
 
 /// A continuous-phase modulation of index `p / q`.
@@ -58,7 +63,7 @@ impl Cpm {
     fn span(&self) -> usize {
         match self.pulse {
             FrequencyPulse::Rect => 1,
-            FrequencyPulse::Gaussian { span, .. } => span as usize,
+            FrequencyPulse::Gaussian { span, .. } | FrequencyPulse::RaisedCosine { span, .. } => span as usize,
         }
     }
 
@@ -69,10 +74,13 @@ impl Cpm {
         if !(1..=64).contains(&self.p) || !(1..=64).contains(&self.q) {
             return Err(CpmError::Index);
         }
-        if let FrequencyPulse::Gaussian { bt, span } = self.pulse {
-            if !(0.1..=10.0).contains(&bt) || !(1..=5).contains(&span) {
-                return Err(CpmError::Pulse);
-            }
+        let shaped = match self.pulse {
+            FrequencyPulse::Rect => true,
+            FrequencyPulse::Gaussian { bt, span } => (0.1..=10.0).contains(&bt) && (1..=5).contains(&span),
+            FrequencyPulse::RaisedCosine { roll, span } => (0.0..=1.0).contains(&roll) && span % 2 == 0 && (2..=16).contains(&span),
+        };
+        if !shaped {
+            return Err(CpmError::Pulse);
         }
         // the outermost tones and a symbol rate beside each must fit
         let band = f64::from(self.m - 1) * f64::from(self.p) / f64::from(self.q) + 2.0;
@@ -94,6 +102,7 @@ impl Cpm {
                 let k = TAU * bt / 2f64.ln().sqrt();
                 normal(k * (t + 0.5)) - normal(k * (t - 0.5))
             }
+            FrequencyPulse::RaisedCosine { roll, .. } => raised_cosine(t, roll),
         };
         let mut sum = 0.0;
         let mut at = Vec::with_capacity(n);
@@ -193,8 +202,8 @@ impl CpmSequence {
     pub fn new(spec: Cpm) -> Result<Self, CpmError> {
         spec.check()?;
         let (m, span, sps) = (spec.m as usize, spec.span(), spec.sps as usize);
-        let (phases, tails) = (2 * spec.q as usize, m.pow(span as u32 - 1));
-        if phases * tails > MAX_STATES {
+        let (phases, tails) = (2 * spec.q as usize, m.saturating_pow(span as u32 - 1));
+        if phases.saturating_mul(tails) > MAX_STATES {
             return Err(CpmError::States);
         }
         let (response, h) = (spec.response(), f64::from(spec.p) / f64::from(spec.q));
@@ -418,6 +427,28 @@ mod tests {
     }
 
     #[test]
+    fn a_raised_cosine_stands_on_its_level_in_the_middle_of_every_symbol() {
+        let spec = Cpm { m: 4, p: 1, q: 2, pulse: FrequencyPulse::RaisedCosine { roll: 0.2, span: 16 }, sps: 32 };
+        let data = labels(400, 4);
+        let iq = sent(spec, &data);
+        assert!(iq.iter().all(|z| (z.norm_sqr() - 1.0).abs() < 1e-5));
+        // a symbol is in its middle span / 2 symbols after it began to turn
+        for (k, &l) in data[..380].iter().enumerate() {
+            let at = (k + 8) * 32;
+            let turns = f64::from((iq[at] * iq[at - 1].conj()).arg()) / TAU * 32.0;
+            let level = f64::from(2 * ungray(l) as i32 - 3) * 0.25;
+            assert!((turns - level).abs() < 0.02, "{k}: {turns} for {level}");
+        }
+        assert_eq!(CpmSequence::new(spec).err(), Some(CpmError::States), "4 ^ 15 tails");
+        let most = Cpm { m: 64, sps: 64, p: 1, q: 2, pulse: FrequencyPulse::RaisedCosine { roll: 0.2, span: 16 } };
+        assert_eq!(CpmSequence::new(most).err(), Some(CpmError::States), "more tails than a number holds");
+        // and the sequence detector reads one it has the states for
+        let short = Cpm { m: 2, pulse: FrequencyPulse::RaisedCosine { roll: 0.5, span: 6 }, sps: 8, ..spec };
+        let bits = labels(1500, 2);
+        assert_eq!(sequence(short, &bits, None), bits);
+    }
+
+    #[test]
     fn the_sequence_comes_back() {
         for spec in [
             Cpm::msk(4), Cpm::gmsk(0.3, 8), Cpm::gmsk(0.5, 4), GFSK,
@@ -499,10 +530,12 @@ mod tests {
     fn refusals() {
         let msk = Cpm::msk(8);
         let gauss = |bt, span| Cpm { pulse: FrequencyPulse::Gaussian { bt, span }, ..msk };
+        let cosine = |roll, span| Cpm { pulse: FrequencyPulse::RaisedCosine { roll, span }, ..msk };
         for (spec, why) in [
             (Cpm { m: 3, ..msk }, CpmError::Order), (Cpm { m: 128, ..msk }, CpmError::Order),
             (Cpm { p: 0, ..msk }, CpmError::Index), (Cpm { q: 65, ..msk }, CpmError::Index),
             (gauss(f64::NAN, 3), CpmError::Pulse), (gauss(0.3, 6), CpmError::Pulse),
+            (cosine(1.1, 8), CpmError::Pulse), (cosine(0.2, 7), CpmError::Pulse), (cosine(0.2, 18), CpmError::Pulse),
             (Cpm { sps: 1, ..msk }, CpmError::Rate), (Cpm { m: 16, q: 1, ..msk }, CpmError::Rate),
         ] {
             assert_eq!(CpmModulator::new(spec).err(), Some(why));

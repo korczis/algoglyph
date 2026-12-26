@@ -107,6 +107,32 @@ pub fn hop(x: &mut [C32], hops: &[f64], dwell: usize, from: usize, back: bool) {
     }
 }
 
+/// The rising chirp of `2^factor` chips, `grain` samples each. The phase after `x` chips of `n` is
+/// x^2 / (2 n) - x / 2 turns: from half the band below to half above. In whole numbers modulo
+/// 2 n grain^2, so nothing is lost for a large x.
+fn rising(factor: u32, grain: usize) -> Option<Vec<C32>> {
+    if !(5..=12).contains(&factor) || !(1..=64).contains(&grain) {
+        return None;
+    }
+    let (n, g) = (1u64 << factor, grain as u64);
+    let circle = 2 * n * g * g;
+    Some((0..n * g).map(|i| {
+        let (s, c) = (TAU * ((i * i + (circle - n * g) * i) % circle) as f64 / circle as f64).sin_cos();
+        C32::new(c as f32, s as f32)
+    }).collect())
+}
+
+/// Append the chirps of `symbols` at `grain` samples a chip (1 to 64), as a transmitter sends them and
+/// as they are drawn: every `grain`th sample is that of [`Chirps::modulate`]. `None` for a factor that
+/// is not 5 to 12, or another grain.
+pub fn chirps(factor: u32, grain: usize, symbols: &[u32], out: &mut Vec<C32>) -> Option<()> {
+    let up = rising(factor, grain)?;
+    for &s in symbols {
+        out.extend((0..up.len()).map(|i| up[(i + s as usize * grain) % up.len()]));
+    }
+    Some(())
+}
+
 /// Chirp spread spectrum: a symbol is one of `2^factor` places at which a rising chirp starts, one
 /// sample a chip.
 #[derive(Clone, Debug)]
@@ -118,17 +144,8 @@ pub struct Chirps {
 impl Chirps {
     /// `factor` is 5 to 12.
     pub fn new(factor: u32) -> Option<Self> {
-        if !(5..=12).contains(&factor) {
-            return None;
-        }
-        let n = 1usize << factor;
-        // the phase i^2 / (2 n) - i / 2 in turns: from half the band below to half above. Whole
-        // numbers modulo 2 n, so nothing is lost for a large i.
-        let up = (0..n).map(|i| {
-            let (s, c) = (TAU * ((i * i + n * i) % (2 * n)) as f64 / (2 * n) as f64).sin_cos();
-            C32::new(c as f32, s as f32)
-        }).collect();
-        Some(Self { fft: Fft::new(n)?, up })
+        let up = rising(factor, 1)?;
+        Some(Self { fft: Fft::new(up.len())?, up })
     }
 
     /// Samples a symbol, and the number of symbols there are.
@@ -243,6 +260,25 @@ mod tests {
         hop(&mut x, &[], 40, 0, true);
         hop(&mut x, &hops, 0, 0, true);
         assert!(x == before);
+    }
+
+    #[test]
+    fn finer_chirps_are_the_same_chirps_and_stay_in_their_band() {
+        let sent = labels(20, 128);
+        let (mut coarse, mut fine) = (Vec::new(), Vec::new());
+        Chirps::new(7).unwrap().modulate(&sent, &mut coarse);
+        chirps(7, 4, &sent, &mut fine).unwrap();
+        assert_eq!(fine.len(), 4 * coarse.len());
+        for (a, b) in coarse.iter().zip(fine.iter().step_by(4)) {
+            assert!((a.re - b.re).abs() < 1e-5 && (a.im - b.im).abs() < 1e-5);
+        }
+        for part in fine.chunks(512) {
+            // a quarter of the band a sample: the frequency in chip rates stays within half of one
+            assert!(part.windows(2).all(|w| f64::from((w[1] * w[0].conj()).arg()).abs() / TAU * 4.0 < 0.501));
+        }
+        for (factor, grain) in [(4, 4), (13, 4), (7, 0), (7, 65)] {
+            assert!(chirps(factor, grain, &sent, &mut fine).is_none());
+        }
     }
 
     #[test]
