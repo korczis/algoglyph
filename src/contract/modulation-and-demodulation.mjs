@@ -25,6 +25,13 @@ export function pointOf(input, n) {
 /** How far a value in hundredths lies from its nearest level. */
 const nearestDistance = (value, levels) => Math.min(...Array.from({ length: levels }, (_, l) => Math.abs(value - 100 * coordinateOf(l, levels))));
 
+/** The level a value in hundredths is read as: a search over the table, the upper of two as near. */
+function readOf(value, levels) {
+  let best = 1 - levels;
+  for (let l = 1; l < levels; l++) if (Math.abs(value - 100 * coordinateOf(l, levels)) <= Math.abs(value - 100 * best)) best = coordinateOf(l, levels);
+  return best;
+}
+
 /** The bits a list of read points stands for. */
 export function bitsOf(input, steps) {
   const seq = labels(input.bits_per_axis); const levels = seq.length;
@@ -108,7 +115,8 @@ export const ORACLES = {
     caseError(c) {
       for (const v of Object.values(VALIDATORS)) if (v.check(c?.input)) return 'the case input breaks a precondition';
       const levels = 2 ** c.input.bits_per_axis; const n = c.input.bits.length / (2 * c.input.bits_per_axis) - 1;
-      const want = { levels, mean_energy: energyOf(levels), last_i: pointOf(c.input, n)[0], last_q: pointOf(c.input, n)[1] };
+      const read = Array.from({ length: n + 1 }, (_, m) => pointOf(c.input, m)).map(([i, q]) => ({ read_i: readOf(100 * i + c.input.push_i, levels), read_q: readOf(100 * q + c.input.push_q, levels) }));
+      const want = { levels, mean_energy: energyOf(levels), bit_errors: wrongIn(c.input, bitsOf(c.input, read)), last_i: pointOf(c.input, n)[0], last_q: pointOf(c.input, n)[1] };
       for (const [k, v] of Object.entries(want)) if (c.expect?.[k] !== v) return `expects ${k} ${c.expect?.[k]}, the table gives ${v}`;
       return null;
     },

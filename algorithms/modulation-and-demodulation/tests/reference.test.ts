@@ -90,7 +90,7 @@ describe('modulation-and-demodulation (algorithm.rhai)', () => {
   it('refuses a case or an answer that is not what it says', () => {
     const c = cases[0];
     expect(oracle.caseError({ ...c, input: { ...c.input, bits: [] } })).toMatch(/precondition/);
-    for (const k of ['levels', 'mean_energy', 'last_i', 'last_q']) expect(oracle.caseError({ ...c, expect: { ...c.expect, [k]: 99 } })).toMatch(new RegExp(k));
+    for (const k of ['levels', 'mean_energy', 'bit_errors', 'last_i', 'last_q']) expect(oracle.caseError({ ...c, expect: { ...c.expect, [k]: 99 } })).toMatch(new RegExp(k));
     const judge = (property: string, out: unknown) => oracle.judge(c.input, out as never, [property]).violations[0].message;
     expect(judge('points-are-gray-labelled', { steps: [] })).toMatch(/0 steps for 4/);
     expect(judge('points-are-gray-labelled', {})).toMatch(/undefined steps/);
