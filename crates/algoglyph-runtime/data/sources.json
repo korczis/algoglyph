@@ -3314,6 +3314,20 @@
    "chapters": []
   },
   {
+   "id": "goertzel-1958",
+   "title": "An Algorithm for the Evaluation of Finite Trigonometric Series (American Mathematical Monthly 65(1), 34–35)",
+   "author": "Gerald Goertzel",
+   "publisher": null,
+   "year": 1958,
+   "kind": "paper",
+   "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "dobosiewicz-1980",
    "title": "An efficient variation of bubble sort",
    "author": "W. Dobosiewicz",

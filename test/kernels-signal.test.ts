@@ -6,8 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { ENTRIES } from '../src/core/catalogue';
 import { mulberry32 } from '../src/core/random';
+import { KERNELS, kernelOf } from './support/signal-kernels';
 import { labWork } from '../src/engines/signal';
-import { Meter, recordAll, type SignalKernel } from '../src/engines/signal/trace';
+import { Meter, MUL, recordAll } from '../src/engines/signal/trace';
 import { cprDecode, cprEncode, crc24, fields, flip, fromHex, positionFrame, repair, syndrome } from '../src/kernels/signal/_adsb';
 import { amplitude, fft, welch, windowOf } from '../src/kernels/signal/_fft';
 import { addNoise, tones } from '../src/engines/signal/input';
@@ -16,6 +17,7 @@ import { coefficient, ideal, overshoot, partialSum } from '../src/kernels/signal
 import { design, measuredResponse, roots, type Kind } from '../src/kernels/signal/biquad-filters';
 import { dwt, FILTERS, highpass, idwt } from '../src/kernels/signal/daubechies-dwt';
 import { predicted, sidebands, spectrum } from '../src/kernels/signal/fm-synthesis';
+import { goertzel } from '../algorithms/goertzel-algorithm/plate/signal';
 import { analytic } from '../src/kernels/signal/hilbert-analytic';
 import { frequencies, simulate } from '../src/kernels/signal/kuramoto';
 import { figure, read } from '../src/kernels/signal/lissajous';
@@ -26,9 +28,7 @@ import { lobes } from '../src/kernels/signal/window-leakage';
 import { align, captures } from '../src/kernels/signal/xcorr-alignment';
 import { FS as YIN_FS, kernel as yinKernel, TAU_MAX, voice, yin } from '../src/kernels/signal/yin-pitch';
 
-const modules = import.meta.glob<SignalKernel>('../src/kernels/signal/[!_]*.ts', { import: 'kernel', eager: true });
 const live = ENTRIES.filter((e) => e.engine === 'signal' && e.status === 'live');
-const kernelOf = (id: string) => modules[`../src/kernels/signal/${id}.ts`];
 
 /** The transform by its definition, O(N²). */
 function naiveDft(re: ArrayLike<number>, im: ArrayLike<number>): [Float64Array, Float64Array] {
@@ -67,6 +67,20 @@ const bitsOfBytes = (b: Uint8Array, n: number) => Array.from({ length: n }, (_, 
 
 /** One independent check per live entry; the harness refuses a live entry without one. */
 const REFERENCES: Record<string, () => void> = {
+  'goertzel-algorithm': () => {
+    const rnd = mulberry32(11);
+    for (let n = 2; n <= 300; n += 7) {
+      const x = Float64Array.from({ length: n }, () => rnd() - 0.5);
+      const [R, I] = naiveDft(x, new Float64Array(n));
+      const m = new Meter();
+      const most = n * x.reduce((s, v) => s + v * v, 0);
+      for (let k = 1; k < n / 2; k++) {
+        const p = goertzel(x, (2 * Math.PI * k) / n, k === 1 ? m : undefined);
+        expect(Math.abs(p - (R[k] ** 2 + I[k] ** 2)) / most).toBeLessThan(1e-12);
+      }
+      if (n > 2) expect(m.get(MUL)).toBe(n + 4);
+    }
+  },
   'fft-butterfly': () => {
     const rnd = mulberry32(3);
     for (let n = 1; n <= 512; n *= 2) {
@@ -387,7 +401,7 @@ const REFERENCES: Record<string, () => void> = {
 
 describe('signal kernels', () => {
   it('every live signal entry has its kernel and every kernel its entry', () => {
-    const files = Object.keys(modules).map((f) => f.replace(/^.*\/(.*)\.ts$/, '$1')).sort();
+    const files = Object.keys(KERNELS).sort();
     expect(files).toEqual(live.map((e) => e.id).sort());
   });
 
@@ -436,6 +450,7 @@ describe('signal lab', () => {
       return Math.log(pts[1] / pts[0]) / Math.log(8);
     };
     if (kernelOf('fft-butterfly')) expect(slope('fft-butterfly')).toBeGreaterThan(1.05);
+    expect(Math.abs(slope('goertzel-algorithm') - 1)).toBeLessThan(0.01);
     if (kernelOf('daubechies-dwt')) expect(Math.abs(slope('daubechies-dwt') - 1)).toBeLessThan(0.02);
   });
 });

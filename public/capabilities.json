@@ -14000,6 +14000,329 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:8bfd1264b53d35f869d478e4f1b000178cb6222564ac72e4a3d69721d442bf51",
+        "origin": {
+          "check": true,
+          "digest": "sha256:37f931ef9cfa2552126f783aa64869b89eb6256ca64fbf22f5999ef7de1809ee",
+          "entry": "goertzel-algorithm",
+          "kind": "rhai",
+          "package": "goertzel-algorithm",
+          "path": "algorithms/goertzel-algorithm/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 1000.0,
+            "help": "the frequency asked about, in Hz, above 0 and below half the sample rate",
+            "label": "Frequency",
+            "max": 500000000,
+            "min": 1e-6,
+            "path": "frequency",
+            "type": "number"
+          },
+          {
+            "default": 8000.0,
+            "help": "samples a second",
+            "label": "Sample rate",
+            "max": 1000000000,
+            "min": 1,
+            "path": "sample_rate",
+            "type": "number"
+          },
+          {
+            "default": [
+              0.0,
+              7.0,
+              10.0,
+              7.0,
+              0.0,
+              -7.0,
+              -10.0,
+              -7.0,
+              0.0,
+              7.0,
+              10.0,
+              7.0,
+              0.0,
+              -7.0,
+              -10.0,
+              -7.0
+            ],
+            "help": "the block, 2 to 512 values within ±1e6",
+            "label": "Samples",
+            "max_items": 512,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "amplitude",
+              "coefficient",
+              "power",
+              "share"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "n",
+              "s",
+              "x"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "frequency": 1000.0,
+            "sample_rate": 8000.0,
+            "samples": [
+              0.0,
+              7.0,
+              10.0,
+              7.0,
+              0.0,
+              -7.0,
+              -10.0,
+              -7.0,
+              0.0,
+              7.0,
+              10.0,
+              7.0,
+              0.0,
+              -7.0,
+              -10.0,
+              -7.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "frequency": 1500.0,
+            "sample_rate": 8000.0,
+            "samples": [
+              0.0,
+              7.0,
+              10.0,
+              7.0,
+              0.0,
+              -7.0,
+              -10.0,
+              -7.0,
+              0.0,
+              7.0,
+              10.0,
+              7.0,
+              0.0,
+              -7.0,
+              -10.0,
+              -7.0
+            ]
+          },
+          "name": "absent"
+        },
+        {
+          "input": {
+            "frequency": 1234.5,
+            "sample_rate": 8000.0,
+            "samples": [
+              3.0,
+              1.0,
+              -4.0,
+              1.0,
+              5.0,
+              -9.0,
+              2.0,
+              6.0
+            ]
+          },
+          "name": "between"
+        }
+      ],
+      "id": "algoglyph.goertzel-algorithm",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "frequency": {
+            "description": "the frequency asked about, in Hz, above 0 and below half the sample rate",
+            "maximum": 500000000,
+            "minimum": 1e-6,
+            "type": "number"
+          },
+          "sample_rate": {
+            "description": "samples a second",
+            "maximum": 1000000000,
+            "minimum": 1,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the block, 2 to 512 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "frequency",
+          "sample_rate",
+          "samples"
+        ],
+        "title": "The Goertzel algorithm request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "amplitude": {
+            "type": "number"
+          },
+          "coefficient": {
+            "type": "number"
+          },
+          "power": {
+            "type": "number"
+          },
+          "share": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "n": {
+                  "type": "integer"
+                },
+                "s": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "n",
+                "s",
+                "x"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "amplitude",
+          "coefficient",
+          "power",
+          "share",
+          "steps"
+        ],
+        "title": "The Goertzel algorithm result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "How much of one frequency a block of samples holds, without a whole Fourier transform: a two-term recursion runs over the samples, and its last two values give |X(ω)|².",
+      "title": "The Goertzel algorithm"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:2c57479b303e1acda930ab7df07b1bb144c41749dc377500a7402fcf62fb0fb1",
         "origin": {
           "check": true,

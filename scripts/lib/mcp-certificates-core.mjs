@@ -862,6 +862,45 @@ export function predictKepler(req) {
   return { iterations, eccentric_anomaly: E };
 }
 
+/** A block of 2 to 80 samples asked at a frequency anywhere below half the rate, on a bin or not. */
+export function randomToneQuestion(seed) {
+  const r = rng(seed), N = 2 + Math.floor(r() * 79), fs = [8000, 44100, 48000][Math.floor(r() * 3)];
+  const frequency = fs * (0.001 + 0.498 * r()), loud = 10 ** Math.floor(r() * 5);
+  const samples = Array.from({ length: N }, (_, n) => Math.round(loud * (Math.sin((2 * Math.PI * frequency * n) / fs) + r() - 0.5) * 1000) / 1000);
+  return { samples, sample_rate: fs, frequency };
+}
+
+/**
+ * |X(ω)|² summed by the transform's definition with the host's sine and cosine, and the recursion
+ * replayed from the answer's coefficient. Certifies algoglyph.goertzel-algorithm.
+ */
+export function certifyGoertzel(req, ans) {
+  const x = req.samples, N = x.length, w = (2 * Math.PI * req.frequency) / req.sample_rate, c = ans.coefficient, reasons = [];
+  let re = 0, im = 0, energy = 0, s1 = 0, s2 = 0;
+  if (!(Math.abs(c - 2 * Math.cos(w)) <= 1e-14)) reasons.push(`coefficient ${c} is not 2·cos ω = ${2 * Math.cos(w)}`);
+  if (!Array.isArray(ans.steps) || ans.steps.length !== N) return { ok: false, reasons: [...reasons, `${ans.steps?.length} steps for ${N} samples`] };
+  x.forEach((v, n) => {
+    re += v * Math.cos(w * n); im -= v * Math.sin(w * n); energy += v * v;
+    const s = v + c * s1 - s2, t = ans.steps[n];
+    if (t.n !== n || t.x !== v || t.s !== s) reasons.push(`step ${n} is not the recursion's: ${t.s}, not ${s}`);
+    s2 = s1; s1 = s;
+  });
+  const power = re * re + im * im, slack = 1e-9 * N * energy;
+  if (!(ans.power >= 0 && Math.abs(ans.power - power) <= slack)) reasons.push(`power ${ans.power}, the definition gives ${power}`);
+  const amplitude = (2 * Math.sqrt(ans.power)) / N, share = energy > 0 ? (2 * ans.power) / (N * energy) : 0;
+  if (!(Math.abs(ans.amplitude - amplitude) <= 1e-12 * amplitude)) reasons.push(`amplitude ${ans.amplitude} is not 2·√power/N = ${amplitude}`);
+  if (!(Math.abs(ans.share - share) <= 1e-12 * share)) reasons.push(`share ${ans.share} is not 2·power/(N·Σx²) = ${share}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** The coefficient and the power to the last bit, the package's series and order of operations. */
+export function predictGoertzel(req) {
+  const c = 2 * seriesSinCos((4 * 1.5707963267948966 * req.frequency) / req.sample_rate)[1];
+  let s1 = 0, s2 = 0;
+  for (const v of req.samples) { const s = v + c * s1 - s2; s2 = s1; s1 = s; }
+  return { coefficient: c, power: Math.max(s1 * s1 + s2 * s2 - c * s1 * s2, 0) };
+}
+
 /** An eccentricity in [0, 0.99] (a fifth of them past 0.9), a mean anomaly in [0, 2π], a tolerance. */
 export function randomOrbit(seed) {
   const r = rng(seed), e = r() < 0.2 ? 0.9 + r() * 0.09 : r() * 0.99;
@@ -1251,6 +1290,19 @@ export const CERTIFIED = {
       if (k !== undefined) m['a free node moved'] = { ...a, phi: a.phi.map((row, j) => row.map((v, i) => (j * n + i === k ? v + big : v))) };
       return m;
     },
+  },
+  'algoglyph_goertzel-algorithm': {
+    gen: randomToneQuestion,
+    certify: certifyGoertzel,
+    predict: (req, a) => { const p = predictGoertzel(req); return p.coefficient === a.coefficient && p.power === a.power; },
+    mutants: (a) => ({
+      'the power doubled': { ...a, power: 2 * a.power + 1 },
+      'the coefficient 1e-6 more': { ...a, coefficient: a.coefficient + 1e-6 },
+      'the amplitude halved': { ...a, amplitude: a.amplitude / 2 + 1 },
+      'the share 0.01 more': { ...a, share: a.share + 0.01 },
+      'the last step left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the last value 1 more': { ...a, steps: a.steps.map((s, n) => (n === a.steps.length - 1 ? { ...s, s: s.s + 1 } : s)) },
+    }),
   },
   'algoglyph_kepler-orbits': {
     gen: randomOrbit,

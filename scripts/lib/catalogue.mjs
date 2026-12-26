@@ -281,7 +281,7 @@ export function discoverCode(root, errors = []) {
       && !f.startsWith('_'))) kernels.push({ engine, id: basename(f, '.ts') });
   }
   // the engines whose kernels may live in their algorithm's folder; src/registry.ts globs the same
-  for (const id of folderIds(root)) for (const engine of ['array', 'string']) {
+  for (const id of folderIds(root)) for (const engine of ['array', 'string', 'signal']) {
     const file = `algorithms/${id}/plate/${engine}.ts`;
     if (!existsSync(join(root, file))) continue;
     if (kernels.some((k) => k.id === id) || plates.includes(id)) {

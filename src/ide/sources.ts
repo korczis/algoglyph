@@ -338,7 +338,7 @@ export function buildManifest(input: ManifestInput): Built {
     const push = (k: string) => { if (!list.includes(k)) list.push(k); };
     const back = input.sidecar[e.id];
     const localKernel = `algorithms/${e.id}/plate/${e.engine}.ts`;
-    const kernelFile = ['array', 'string'].includes(e.engine) && tree.read(localKernel) !== null
+    const kernelFile = ['array', 'string', 'signal'].includes(e.engine) && tree.read(localKernel) !== null
       ? localKernel : `src/kernels/${e.engine}/${e.id}.ts`;
     // the algorithm's own folder (ADR 0021) first, then where its parts lived before it
     const folder = `algorithms/${e.id}`;

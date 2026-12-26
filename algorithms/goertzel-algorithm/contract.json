@@ -1,0 +1,196 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "goertzel-algorithm",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "block-of-samples",
+          "statement": "samples is a list of 2 to 512 numbers within ±1e6, the package's declared bounds."
+        },
+        {
+          "id": "frequency-below-nyquist",
+          "statement": "sample_rate is a number from 1 to 1e9 and frequency a number from 1e-6 to below half the sample rate."
+        }
+      ],
+      "oracle": "direct-transform",
+      "properties": [
+        "power-is-the-transform",
+        "coefficient-is-twice-the-cosine",
+        "readings-follow-from-power",
+        "steps-are-the-recursion"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "recursion-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over every commutative ring, that the power read from the recursion's last two values is the transform of the samples at that one frequency times the transform at the opposite one, which for real samples is its squared magnitude, for every list of samples and whether or not the frequency is a bin; and that each reference case has the power stated. Nothing proves that twice the cosine is the sum of the two turns, which is known analysis, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Goertzel",
+          "title": "The Goertzel algorithm, the reference cases stated to Lean",
+          "statement": "Answers {samples} ({coefficient}) {power}",
+          "proof": "answers_of_run (by decide +kernel)"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "+ s2 * s2 - c * s1 * s2, 0.0)",
+          "replace": "+ s2 * s2, 0.0)"
+        },
+        "editViolates": "power-is-the-transform",
+        "editLabel": "the power",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "power-is-the-transform"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read the squared magnitude of a transform at one frequency off a recursion of two values.",
+        "Predict what the recursion answers when the asked frequency lies off the tone, on a bin and between two.",
+        "Decide from the number of frequencies wanted whether the recursion or a fast transform costs less."
+      ],
+      "misconceptions": [
+        "The asked frequency need not be a bin of the block; the recursion answers any frequency below half the sample rate.",
+        "The value the recursion carries is not the power at that moment; it swings and grows with the block, and only the last two values together give the power.",
+        "A longer block does not only hear better, it hears narrower; a tone slightly off the asked frequency is lost in it."
+      ],
+      "exercises": [
+        {
+          "id": "forgotten-cross-term",
+          "prompt": "Leave the product of the last two values out of the power, then run it and read which properties the independent oracle names. The recursion itself is still right.",
+          "input": {
+            "samples": [
+              3,
+              1,
+              -4,
+              1,
+              5,
+              -9,
+              2,
+              6
+            ],
+            "sample_rate": 8000,
+            "frequency": 1234.5
+          },
+          "mutations": [
+            {
+              "find": "+ s2 * s2 - c * s1 * s2, 0.0)",
+              "replace": "+ s2 * s2, 0.0)"
+            }
+          ],
+          "violates": [
+            "power-is-the-transform",
+            "steps-are-the-recursion"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same power without its product, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              3,
+              1,
+              -4,
+              1,
+              5,
+              -9,
+              2,
+              6
+            ],
+            "sample_rate": 8000,
+            "frequency": 1234.5
+          },
+          "mutations": [
+            {
+              "find": "+ s2 * s2 - c * s1 * s2, 0.0)",
+              "replace": "+ s2 * s2, 0.0)"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "power-is-the-transform",
+            "steps-are-the-recursion"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(N) for one frequency, one multiplication a sample"
+  },
+  "declarations_digest": "sha256:95d401e2466d3ec67caa09dd6a73d4c053026dce501d79aea1c64e06843be4ee",
+  "sources": {
+    "entry": "sha256:27854ac582333ce01a959f239198e9d5e90f9d2f59950604c5c34c3a13f0e79c",
+    "rhai": "sha256:37f931ef9cfa2552126f783aa64869b89eb6256ca64fbf22f5999ef7de1809ee",
+    "cases": "sha256:92b6f7fd70448b5554db52730c38e531e23bbc2144e68fe9344588a55851263f",
+    "readme": "sha256:27854ac582333ce01a959f239198e9d5e90f9d2f59950604c5c34c3a13f0e79c",
+    "lean": "sha256:80ed162d7d957f688b479b22d7cc55886bafc17d138c1fba3cd266c8f09c37fa"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:8bfd1264b53d35f869d478e4f1b000178cb6222564ac72e4a3d69721d442bf51"
+    }
+  },
+  "registry": {
+    "validators": [
+      "block-of-samples",
+      "frequency-below-nyquist"
+    ],
+    "oracle": "direct-transform",
+    "properties": [
+      "power-is-the-transform",
+      "coefficient-is-twice-the-cosine",
+      "readings-follow-from-power",
+      "steps-are-the-recursion"
+    ],
+    "adapter": "recursion-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/goertzel-algorithm/algorithm.lean",
+      "digest": "sha256:80ed162d7d957f688b479b22d7cc55886bafc17d138c1fba3cd266c8f09c37fa",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 2,
+      "digest": "sha256:95d401e2466d3ec67caa09dd6a73d4c053026dce501d79aea1c64e06843be4ee"
+    }
+  ],
+  "digest": "sha256:a94f865414682592113b24db83b2852a41a5945779b3b9e853a1b7ae2112f75f"
+}
