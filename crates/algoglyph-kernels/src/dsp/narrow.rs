@@ -3,6 +3,8 @@
 //! receiver, decimate to [`NARROW_RATE`], filter the channel, detect, and resample to
 //! [`AUDIO_RATE`].
 
+use super::afc::{stay, Afc, AfcRules, Tuned, Tuner};
+use super::ctcss::Ctcss;
 use super::decim::Decimator;
 use super::fir::lowpass;
 use super::fm::{Channelizer, Discriminator, PlanError, AUDIO_RATE, COMPOSITE_RATE};
@@ -38,11 +40,12 @@ fn audio_resampler(pass: f64, stop: f64) -> Resampler<f32> {
     )
 }
 
-fn power_db(x: &[C32]) -> Option<f32> {
-    (!x.is_empty()).then(|| {
-        let p = x.iter().map(|v| v.norm_sqr() as f64).sum::<f64>() / x.len() as f64;
-        (10.0 * (p + 1e-12).log10()) as f32
-    })
+fn energy(x: &[C32]) -> f64 {
+    x.iter().map(|v| v.norm_sqr() as f64).sum()
+}
+
+fn mean_db(energy: f64, samples: usize) -> f32 {
+    (10.0 * (energy / samples as f64 + 1e-12).log10()) as f32
 }
 
 fn nfm_takes(channel_pass: f64) -> bool {
@@ -87,6 +90,8 @@ pub struct NfmReceiver {
     chan: Vec<C32>,
     base: Vec<f32>,
     squelch: Option<Squelch>,
+    afc: Afc,
+    ctcss: Option<Ctcss>,
     gated: Vec<f32>,
     /// The channel's power after the channel filter, dBFS.
     pub level_db: f32,
@@ -119,6 +124,8 @@ impl NfmReceiver {
             chan: Vec::new(),
             base: Vec::new(),
             squelch: None,
+            afc: Afc::new(),
+            ctcss: None,
             gated: Vec::new(),
             level_db: -120.0,
         })
@@ -156,6 +163,33 @@ impl NfmReceiver {
         self.squelch = made.or(self.squelch.take());
         fits
     }
+
+    /// Look for a CTCSS tone under the voice, or (`None`) no longer.
+    pub fn set_ctcss(&mut self, tones: Option<Ctcss>) {
+        self.ctcss = tones;
+    }
+
+    /// The CTCSS tone that is there now, where one is looked for.
+    pub fn tone_hz(&self) -> Option<f32> {
+        self.ctcss.as_ref().and_then(Ctcss::tone_hz)
+    }
+
+    /// Follow a carrier that lies beside the channel's middle, or (`None`) stay where the channel is.
+    /// False, and nothing changes, for rules out of range. The usual rules need a squelch.
+    pub fn set_afc(&mut self, rules: Option<AfcRules>) -> bool {
+        self.afc.set_rules(rules)
+    }
+
+    /// The carrier's offset, read with or without rules, and the correction.
+    pub fn afc(&self) -> &Afc {
+        &self.afc
+    }
+
+    /// The same, to move the channel by hand ([`Afc::correct`]).
+    pub fn afc_mut(&mut self) -> &mut Afc {
+        &mut self.afc
+    }
+
     /// The squelch, when there is one: its rules and what it last heard.
     pub fn squelch(&self) -> Option<&Squelch> {
         self.squelch.as_ref()
@@ -175,26 +209,55 @@ impl NfmReceiver {
     /// [`Self::process`] with `gate` in the place of the squelch's own rules; without a squelch
     /// nobody asks it.
     pub fn process_by(&mut self, iq: &[C32], out: &mut Vec<f32>, gate: &mut dyn Gate) {
+        match self.afc.rules {
+            Some(mut rules) => self.process_with(iq, out, gate, &mut rules),
+            None => self.process_with(iq, out, gate, &mut |t: &Tuned| stay(t)),
+        }
+    }
+
+    /// [`Self::process_by`] with `tuner` in the place of the AFC's rules, asked every frame.
+    pub fn process_with(
+        &mut self,
+        iq: &[C32],
+        out: &mut Vec<f32>,
+        gate: &mut dyn Gate,
+        tuner: &mut dyn Tuner,
+    ) {
         self.comp.clear();
         self.front.process(iq, &mut self.comp);
         self.nb.clear();
         self.narrow.process(&self.comp, &mut self.nb);
-        self.chan.clear();
-        self.channel.process(&self.nb, &mut self.chan);
-        if let Some(db) = power_db(&self.chan) {
-            self.level_db = db;
-        }
-        self.base.clear();
-        self.disc.process(&self.chan, &mut self.base);
-        let sound = match &mut self.squelch {
-            Some(s) => {
-                self.gated.clear();
-                s.process(&self.chan, &self.base, &self.base, gate, &mut self.gated);
-                &self.gated
+        let (mut power, mut from) = (0.0, 0);
+        // frame by frame, so what is decided at a frame's end holds from the next sample
+        while from < self.nb.len() {
+            let n = self.afc.left().min(self.nb.len() - from);
+            let piece = &mut self.nb[from..from + n];
+            self.afc.mix(piece);
+            self.chan.clear();
+            self.channel.process(piece, &mut self.chan);
+            power += energy(&self.chan);
+            self.base.clear();
+            self.disc.process(&self.chan, &mut self.base);
+            if let Some(c) = &mut self.ctcss {
+                c.process_moved(&self.base, (self.afc.correction_hz() / self.deviation) as f32);
             }
-            None => &self.base,
-        };
-        self.resampler.process(sound, out);
+            let tone = self.tone_hz();
+            self.squelch.iter_mut().for_each(|s| s.set_tone(tone));
+            let sound = match &mut self.squelch {
+                Some(s) => {
+                    self.gated.clear();
+                    s.process(&self.chan, &self.base, &self.base, gate, &mut self.gated);
+                    &self.gated
+                }
+                None => &self.base,
+            };
+            self.resampler.process(sound, out);
+            self.afc.read(&self.chan, self.squelch.as_ref().map(Squelch::heard), tuner);
+            from += n;
+        }
+        if from > 0 {
+            self.level_db = mean_db(power, from);
+        }
     }
 }
 
@@ -217,6 +280,7 @@ pub struct AmReceiver {
     env: Vec<f32>,
     base: Vec<f32>,
     squelch: Option<Squelch>,
+    afc: Afc,
     gated: Vec<f32>,
     /// The channel's power after the channel filter, dBFS.
     pub level_db: f32,
@@ -244,6 +308,7 @@ impl AmReceiver {
             env: Vec::new(),
             base: Vec::new(),
             squelch: None,
+            afc: Afc::new(),
             gated: Vec::new(),
             level_db: -120.0,
         })
@@ -284,6 +349,23 @@ impl AmReceiver {
         self.squelch = made.or(self.squelch.take());
         fits
     }
+
+    /// Follow a carrier that lies beside the channel's middle, or (`None`) stay where the channel is.
+    /// False, and nothing changes, for rules out of range. The usual rules need a squelch.
+    pub fn set_afc(&mut self, rules: Option<AfcRules>) -> bool {
+        self.afc.set_rules(rules)
+    }
+
+    /// The carrier's offset, read with or without rules, and the correction.
+    pub fn afc(&self) -> &Afc {
+        &self.afc
+    }
+
+    /// The same, to move the channel by hand ([`Afc::correct`]).
+    pub fn afc_mut(&mut self) -> &mut Afc {
+        &mut self.afc
+    }
+
     /// The squelch, when there is one: its rules and what it last heard.
     pub fn squelch(&self) -> Option<&Squelch> {
         self.squelch.as_ref()
@@ -303,36 +385,60 @@ impl AmReceiver {
     /// [`Self::process`] with `gate` in the place of the squelch's own rules; without a squelch
     /// nobody asks it.
     pub fn process_by(&mut self, iq: &[C32], out: &mut Vec<f32>, gate: &mut dyn Gate) {
+        match self.afc.rules {
+            Some(mut rules) => self.process_with(iq, out, gate, &mut rules),
+            None => self.process_with(iq, out, gate, &mut |t: &Tuned| stay(t)),
+        }
+    }
+
+    /// [`Self::process_by`] with `tuner` in the place of the AFC's rules, asked every frame.
+    pub fn process_with(
+        &mut self,
+        iq: &[C32],
+        out: &mut Vec<f32>,
+        gate: &mut dyn Gate,
+        tuner: &mut dyn Tuner,
+    ) {
         self.comp.clear();
         self.front.process(iq, &mut self.comp);
         self.nb.clear();
         self.narrow.process(&self.comp, &mut self.nb);
-        self.chan.clear();
-        self.channel.process(&self.nb, &mut self.chan);
-        if let Some(db) = power_db(&self.chan) {
-            self.level_db = db;
-        }
-        self.base.clear();
-        self.env.clear();
-        self.env.extend(self.chan.iter().map(|v| v.norm_sqr().sqrt()));
-        for &env in &self.env {
-            // full modulation reaches twice the carrier: four times is another one, there at once
-            if self.carrier == 0.0 || env > 4.0 * self.carrier {
-                self.carrier = env;
+        let (mut power, mut from) = (0.0, 0);
+        // frame by frame, so what is decided at a frame's end holds from the next sample
+        while from < self.nb.len() {
+            let n = self.afc.left().min(self.nb.len() - from);
+            let piece = &mut self.nb[from..from + n];
+            self.afc.mix(piece);
+            self.chan.clear();
+            self.channel.process(piece, &mut self.chan);
+            power += energy(&self.chan);
+            self.base.clear();
+            self.env.clear();
+            self.env.extend(self.chan.iter().map(|v| v.norm_sqr().sqrt()));
+            for &env in &self.env {
+                // full modulation reaches twice the carrier: four times is another one, there at once
+                if self.carrier == 0.0 || env > 4.0 * self.carrier {
+                    self.carrier = env;
+                }
+                self.carrier += self.k * (env - self.carrier);
+                self.base
+                    .push(0.5 * (env - self.carrier) / self.carrier.max(1e-9));
             }
-            self.carrier += self.k * (env - self.carrier);
-            self.base
-                .push(0.5 * (env - self.carrier) / self.carrier.max(1e-9));
+            let sound = match &mut self.squelch {
+                Some(s) => {
+                    self.gated.clear();
+                    s.process(&self.chan, &self.env, &self.base, gate, &mut self.gated);
+                    &self.gated
+                }
+                None => &self.base,
+            };
+            self.resampler.process(sound, out);
+            self.afc.read(&self.chan, self.squelch.as_ref().map(Squelch::heard), tuner);
+            from += n;
         }
-        let sound = match &mut self.squelch {
-            Some(s) => {
-                self.gated.clear();
-                s.process(&self.chan, &self.env, &self.base, gate, &mut self.gated);
-                &self.gated
-            }
-            None => &self.base,
-        };
-        self.resampler.process(sound, out);
+        if from > 0 {
+            self.level_db = mean_db(power, from);
+        }
     }
 }
 

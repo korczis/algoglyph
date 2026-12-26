@@ -5454,7 +5454,8 @@ response, `algoglyph.dsp.spectrum` averages the spectrum of IQ samples and names
 floor and its peaks, and `algoglyph.dsp.mode-s` receives aircraft on 1090 MHz (Mode S, ADS-B) or
 reads their frames. The narrowband receivers carry a squelch that reads the noise above the voice, so
 the radio's gain does not move it; what decides is a `Gate` a closure can replace (`cargo run -p
-algoglyph-kernels --example squelch`). All four capabilities are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
+algoglyph-kernels --example squelch`). They also read how far a carrier lies from where they were tuned, follow it if asked, and
+name the CTCSS tone under a voice (`--example who_calls`); a `Tuner` of your own may take the AFC's place. All four capabilities are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
 **An MCP server in the page.** In a browser that offers WebMCP, the site registers every tool

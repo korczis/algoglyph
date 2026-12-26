@@ -48,7 +48,7 @@ use super::C32;
 pub const FRAME_S: f64 = 0.01;
 /// How many frames the sound waits for the gate.
 pub const AHEAD: usize = 3;
-const FRAME: usize = (NARROW_RATE as f64 * FRAME_S) as usize;
+pub(super) const FRAME: usize = (NARROW_RATE as f64 * FRAME_S) as usize;
 /// Voice ends below this; the band the noise is read in starts here or higher.
 const VOICE_HZ: f64 = 3_600.0;
 const BAND_HZ: f64 = 3_000.0;
@@ -66,6 +66,8 @@ pub struct Heard {
     pub level_db: f32,
     /// Whether the squelch is open now, the hang included.
     pub open: bool,
+    /// The CTCSS tone under the voice, where the receiver looks for one.
+    pub tone_hz: Option<f32>,
 }
 
 /// What decides whether a frame is let through. A closure of the same argument is one.
@@ -200,8 +202,13 @@ impl Squelch {
             level: 0.0,
             left: 0,
             gain: 0.0,
-            heard: Heard { noise_db: 0.0, level_db: -120.0, open: false },
+            heard: Heard { noise_db: 0.0, level_db: -120.0, open: false, tone_hz: None },
         })
+    }
+
+    /// The tone the gate is told of from now on.
+    pub(super) fn set_tone(&mut self, tone_hz: Option<f32>) {
+        self.heard.tone_hz = tone_hz;
     }
 
     /// What the last whole frame gave, and whether the squelch is open.

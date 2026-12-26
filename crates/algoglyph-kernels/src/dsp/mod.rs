@@ -16,6 +16,8 @@
 //! - [`stereo`]: the pilot's phase-locked loop, the L-R channel and how much of it to mix in.
 //! - [`rds`]: the Radio Data System: biphase BPSK at 1187.5 bit/s, blocks, station name, text.
 //! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
+//! - [`afc`]: a carrier's offset, and a channel that follows it by rules or a [`afc::Tuner`];
+//! - [`ctcss`]: the low tone under a voice that names whom it calls;
 //! - [`squelch`]: silence while nobody transmits, by the noise above the voice, with a
 //!   [`squelch::Gate`] anyone may replace.
 //! - [`mode_s`]: a receiver of the squitters aircraft send on 1090 MHz, and [`squitter`]: what they
@@ -33,7 +35,9 @@
 //!
 //! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
 
+pub mod afc;
 pub mod blend;
+pub mod ctcss;
 pub mod decim;
 pub mod fft;
 pub mod fir;
