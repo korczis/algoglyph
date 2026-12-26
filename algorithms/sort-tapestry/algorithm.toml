@@ -1,0 +1,68 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "sort-tapestry"
+title = "Sort Tapestry"
+status = "live"
+engine = "custom"
+taxonomy = "sorting/overview"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = false
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "keys"
+label = "Keys"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["n"]
+
+[capability]
+id = "algoglyph.sort-tapestry"
+tool = "algoglyph_sort-tapestry"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/sort-tapestry/algorithm.rhai"
+digest = "sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098"
+contract_digest = "sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6"
+check = true
+
+[[capability.params]]
+default = [9, 3, 14, 0, 11, 6, 15, 1, 12, 7, 4, 13, 2, 10, 5, 8]
+help = "one row of non-negative integer keys, in their input order"
+label = "Keys"
+max_items = 192
+path = "keys"
+type = "json"
+
+[[capability.views]]
+keys = ["n"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["algorithm", "comparisons", "writes"]
+key = "algorithms"
+kind = "table"

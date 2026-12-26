@@ -1,26 +1,45 @@
 ---
-# Derived by `just algorithms readme` from algorithm.rhai: edit the script, never this file.
-check: true
-contract_digest: sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6
-contract_version: 1
-digest: sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098
-entry: sort-tapestry
-id: algoglyph.sort-tapestry
-params:
-- keys
-source: algorithm.rhai
-summary: Sort one row of non-negative integer keys with each of the tapestry's algorithms (bubble, cocktail shaker, insertion, selection, Shell with Ciura's gaps, comb, Lomuto quicksort, heapsort, bottom-up merge and LSD radix in base 4) and set their costs side by side, counted as the tapestry counts them.
+id: sort-tapestry
 title: Sort Tapestry
-views:
-- readouts
-- table
+taxonomy: sorting/overview
+status: live
+engine: custom
+sources:
+  - id: knuth-taocp-3
+  - id: cormen-2022
+tags:
+  - sorting
+  - generators
+  - permutations
+complexity: see the algorithm
+interaction: 'The Algorithm menu picks the sort that every row runs, and with it the pattern the cloth passes through. The Rows slider sets how many shuffles are sorted side by side, the Values per row slider how finely each is cut.'
+schema: algoglyph.entry/v2
+pedagogy:
+  difficulty: introductory
+  objectives:
+  - 'Choose Radix LSD, base 4, at 96 values per row: 0 comparisons / row and 384 writes / row, one pass of n writes per base-4 digit of n − 1, four at 96.'
+  - 'Choose Selection at 96 values per row: 4,560 comparisons / row, n(n − 1)/2 on every row, and at most 2(n − 1) writes.'
+  misconceptions:
+  - 'Every sort compares keys; radix sort sorts every row with no comparison at all, only writes.'
+claims:
+  - id: radix-writes-one-pass-per-digit
+    statement: >-
+      With Radix LSD, base 4, at 96 values per row the tapestry reads 384 writes per row once every row is sorted: four passes of 96 writes, one per base-4 digit of 95, and no comparison.
+    readout: writes / row
+    expect: { value: 384 }
+    setup:
+      params: { algorithm: radix, n: 96 }
 ---
 
-# Sort Tapestry
+Every row is its own shuffled spectrum, sorted in lockstep by one algorithm: its fingerprint is woven into the cloth.
 
-Sort one row of non-negative integer keys with each of the tapestry's algorithms (bubble, cocktail shaker, insertion, selection, Shell with Ciura's gaps, comb, Lomuto quicksort, heapsort, bottom-up merge and LSD radix in base 4) and set their costs side by side, counted as the tapestry counts them.
+Each row holds a permutation of n values coloured along the palette. All rows run the same algorithm from different shuffles, advancing the same number of operations per frame.
 
-Each row of `algorithms` is one algorithm on the same keys: its comparisons and its writes, an exchange two writes, a merge or radix placement one, and the keys it leaves. The quadratic sorts pay n(n − 1)/2 comparisons or close to it, the n log n ones about n lg n, and radix sort none at all: one pass of n writes per base-4 digit of the largest key.
+Quadratic sorts drift like sand; quicksort tears the cloth into blocks; heapsort first arranges the heap, a rough slope from the largest values at the left edge, then peels it from the right; radix never compares at all and sorts by base-4 digit, one pass per digit: four passes from 65 values up to 256, three at 64.
+
+The readout counts comparisons and writes exactly as the generators perform them, averaged over the rows.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
 ## Parameters
 
@@ -58,3 +77,5 @@ One contract on every interface (ADR 0013); the browser runs this script in the 
 | Rhai | `sort_tapestry(#{ … })` or `invoke("algoglyph.sort-tapestry", #{ … })` |
 | HTTP | `POST /capabilities/algoglyph.sort-tapestry/invoke` on `just capabilities http` |
 | MCP | the tool `algoglyph_sort-tapestry` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

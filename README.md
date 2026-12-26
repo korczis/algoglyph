@@ -5598,7 +5598,7 @@ and refuses `completed` until it exits 0.
 | Plate contract, stage, palettes, RNG, catalogue model | `src/core/` |
 | Engines (one family's input, drawing, measurement, lab) | `src/engines/<engine>/` |
 | Kernels (one algorithm, no drawing) | `src/kernels/<engine>/<id>.ts` |
-| Bespoke plates (until each moves to `algorithms/<id>/plate/`) | `src/plates/<id>/` |
+| Bespoke plates (`algorithms/<id>/plate/`), and what several of them share | `src/plates/_shared/` |
 | Runtime capabilities: contract and engine, registry, HTTP, MCP, Rhai | `crates/algoglyph-kernels/src/{contract.rs,pathfinding/,filter/}`, `crates/algoglyph-runtime/` |
 | Algorithm folders: entry, manifest, Rhai, Lean, plate, Rust, tests, benches (ADR 0021) | `algorithms/<id>/`, `catalogue/schema/algorithm.yaml`, `scripts/algo.mjs`, `scripts/lib/algo.mjs` |
 | Livebooks: documents, the lab module, the pages | `livebooks/`, `crates/algoglyph-lab/`, `src/livebook/` |
@@ -5821,7 +5821,7 @@ The older route, for an engine kernel and a planned entry:
 2. For an engine that exists, write `src/kernels/<engine>/<id>.ts`: the algorithm only, through
    the engine's instrumented operations. The engine's harness test checks it against an
    independent reference on every input shape without a line of new test code.
-3. For a bespoke plate, write `src/plates/<id>/plate.ts` with a default export: parameters and
+3. For a bespoke plate, write `algorithms/<id>/plate/plate.ts` with a default export: parameters and
    `create()` returning `setup()`/`draw()`, drawing only through the context.
 4. Write the summary and reading notes in the entry's body, set `status: live`, then
    `npm run readme`, `npm run catalogue -- plan --write` and `npm run verify`.

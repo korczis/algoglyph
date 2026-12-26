@@ -63,7 +63,11 @@ export function inventory(root) {
   // a Rhai package is a folder with algorithm.rhai; a folder without one is an entry that moved (ADR 0021), still legacy
   const pkgIds = new Set(dirs(root, 'algorithms').filter((x) => x.isDirectory() && has(root, `algorithms/${x.name}/algorithm.rhai`)).map((x) => x.name));
   const tests = testIndex(root);
-  const plates = new Set(dirs(root, 'src/plates').filter((x) => x.isDirectory()).map((x) => x.name));
+  // a custom plate, in its algorithm's folder (ADR 0021) or not yet
+  const plates = new Map([
+    ...dirs(root, 'src/plates').filter((x) => x.isDirectory()).map((x) => [x.name, `src/plates/${x.name}`]),
+    ...dirs(root, 'algorithms').filter((x) => has(root, `algorithms/${x.name}/plate/plate.ts`)).map((x) => [x.name, `algorithms/${x.name}/plate`]),
+  ]);
   const ids = [...new Set([...entries.keys(), ...pkgIds])].sort();
   const items = ids.map((id) => {
     const e = entries.get(id) ?? null;
@@ -104,7 +108,7 @@ export function inventory(root) {
       'doc-cs': locale('cs'),
       trace: e?.hasTrace ? d('real') : pkg ? d('missing', 'no declared trace adapter') : d('n/a', 'no package'),
       visualization: localKernel ? d('real', `${base}/plate/${e.engine}.ts via the ${e.engine} engine`)
-        : plates.has(id) ? d('real', `src/plates/${id}`) : pkg ? d('partial', 'generic Smart Cell views only') : e?.status === 'live' ? d('partial', 'engine-generic plate') : d('n/a', 'planned entry'),
+        : plates.has(id) ? d('real', plates.get(id)) : pkg ? d('partial', 'generic Smart Cell views only') : e?.status === 'live' ? d('partial', 'engine-generic plate') : d('n/a', 'planned entry'),
       'smart-cell': pkg ? d('real', 'derived from the package (ADR 0015)') : d('n/a', 'no package'),
       wasm: pkg ? d('real', 'same runtime as WebAssembly (ADR 0015)') : d('n/a', 'no package'),
       mcp: pkg ? d('real', `capability algoglyph.${id} (ADR 0015)`) : d('n/a', 'no package'),

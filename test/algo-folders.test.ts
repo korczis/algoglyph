@@ -405,6 +405,46 @@ describe('migrate', () => {
     expect(readFileSync(join(root, 'docs/long.md'), 'utf8')).toBe(`See algorithms/m/plate.\n${filler}\nthe end\n`);
   });
 
+  it('rewrites a module a moved test mocks by a quoted path, and no other quoted text', () => {
+    const root = repo({
+      ...files,
+      'src/kernels/fft.ts': 'export const fft = 1;\n',
+      'test/m.test.ts': "const MOCKED = '../src/kernels/fft';\nvi.doMock('../src/plates/m/local', () => ({}));\nvi.doUnmock('../src/plates/m/local');\nconst text = '../not/a/file';\nconst lazy = () => import('../src/plates/m/plate');\n",
+    });
+    algo.migrate(root, 'm');
+    expect(readFileSync(join(root, 'algorithms/m/tests/m.test.ts'), 'utf8')).toBe(
+      "const MOCKED = '../../../src/kernels/fft';\nvi.doMock('../plate/local', () => ({}));\nvi.doUnmock('../plate/local');\nconst text = '../not/a/file';\nconst lazy = () => import('../plate/plate');\n");
+  });
+
+  it('writes the bench file of a live algorithm that has none, once', () => {
+    const root = repo({ ...files, 'catalogue/entries/p.md': ENTRY('p', 'planned') });
+    algo.migrate(root, 'm');
+    const ctx = algo.loadContext(root);
+    expect(algo.syncBench(ctx, 'm')).toBe(true);
+    expect(readFileSync(join(root, 'algorithms/m/benches/m.bench.ts'), 'utf8')).toBe("import { bench } from '../../../test/support/bench';\n\nbench('m');\n");
+    expect(algo.syncBench(ctx, 'm')).toBe(false);
+    expect(algo.syncBench(ctx, 'p')).toBe(false);
+    expect(existsSync(join(root, 'algorithms/p'))).toBe(false);
+  });
+
+  it('moves several ids in one pass, to the tree that one at a time gives', () => {
+    const two = {
+      ...files,
+      'catalogue/entries/n.md': ENTRY('n'),
+      'src/plates/n/plate.ts': "import { local } from '../m/local';\nexport default { id: 'n', mode: '2d', local };\n",
+      'test/n.test.ts': "import plate from '../src/plates/n/plate';\nvoid plate;\n",
+    };
+    const [one, all] = [repo(two), repo(two)];
+    algo.migrate(one, 'm');
+    algo.migrate(one, 'n');
+    const r = algo.migrateAll(all, ['m', 'n']);
+    expect(r.wrote).toEqual(['algorithms/m/algorithm.toml', 'algorithms/n/algorithm.toml']);
+    expect(git(all, 'write-tree')).toBe(git(one, 'write-tree'));
+    expect(readFileSync(join(all, 'algorithms/n/plate/plate.ts'), 'utf8')).toContain("from '../../m/plate/local'");
+    expect(algo.migrateAll(all, ['m', 'n'])).toMatchObject({ moves: [], edits: [], wrote: [] });
+    expect(() => algo.migrateAll(repo(two), ['m', 'm'])).toThrow(/2 algorithms: catalogue\/entries\/m\.md belongs to two of them/);
+  });
+
   it('merges an old derived package README into the entry as its region', () => {
     const root = repo({
       'catalogue/entries/k.md': ENTRY('k', 'live', 'graph'),
@@ -476,13 +516,14 @@ describe('just algo (scripts/algo.mjs)', () => {
     expect(cli(root, 'baseline').stdout).toMatch(/0 id\(s\), 1 removed/);
     expect(cli(root, 'check').status).toBe(0);
     writeFileSync(join(root, 'algorithms/m/algorithm.toml'), '');
-    expect(cli(root, 'sync', 'm').stdout).toMatch(/1 manifest\(s\), 1 written/);
+    expect(cli(root, 'bench', 'm')).toMatchObject({ status: 2, stderr: expect.stringMatching(/algorithms\/m\/benches\/ is missing \(just algo sync writes it\)/) });
+    expect(cli(root, 'sync', 'm').stdout).toMatch(/wrote algorithms\/m\/benches\/m\.bench\.ts\n[^]*1 manifest\(s\), 1 written/);
     expect(cli(root, 'new', 'n2', '--title', 'N two', '--taxonomy', 'w/s', '--engine', 'graph').stdout).toMatch(/wrote algorithms\/n2\/README\.md/);
     expect(cli(root, 'new').status).toBe(2);
     expect(cli(root, 'new', 'n2', '--title', 'N', '--taxonomy', 'w/s', '--engine', 'graph').stderr).toMatch(/n2 exists/);
     expect(cli(root, 'migrate').status).toBe(2);
     expect(cli(root, 'migrate', 'ghost').stderr).toMatch(/ghost is not a catalogue entry/);
-    expect(cli(root, 'bench', 'm').status).toBe(2);
+    expect(cli(root, 'bench').status).toBe(2);
     expect(cli(root, 'frobnicate').stderr).toMatch(/unknown verb frobnicate/);
   });
 

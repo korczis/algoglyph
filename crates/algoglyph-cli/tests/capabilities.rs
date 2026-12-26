@@ -1,5 +1,5 @@
 //! Every public interface of every capability against its one committed reference: the native
-//! outputs in crates/algoglyph-kernels/fixtures/, which test/pathfinding-compare.test.ts and
+//! outputs in crates/algoglyph-kernels/fixtures/, which algorithms/pathfinding-compare/tests/pathfinding-compare.test.ts and
 //! algorithms/one-euro-filter/tests/one-euro-filter.test.ts (and test/capability-host.test.ts for the radio's
 //! dsp capabilities) also hold the wasm build to, byte for byte. Here the real binary is run as a client would run
 //! it: `invoke`, a Rhai script, the HTTP host over a raw socket and the MCP server over stdio. The

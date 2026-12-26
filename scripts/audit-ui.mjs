@@ -829,7 +829,7 @@ try {
           if (await readouts() !== at) fail(where, `${what}: the run moved on its own`);
         };
         // one Step moves the run and leaves it paused (that it moves each search by exactly one
-        // cell is test/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
+        // cell is algorithms/pathfinding-compare/tests/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
         const unstepped = await readouts();
         await p.click('button[data-step]');
         await p.waitForFunction((b) => [...document.querySelectorAll('#main dl [data-readout]')]

@@ -2,11 +2,11 @@
 // growth faster than any fixed power, and Broder and Stolfi's observation that it never adds an
 // inversion.
 import { describe, expect, it } from 'vitest';
-import plate from '../src/plates/slowsort/plate';
-import { slowComparisons, slowRun } from '../src/plates/slowsort/slowsort';
+import plate from '../algorithms/slowsort/plate/plate';
+import { slowComparisons, slowRun } from '../algorithms/slowsort/plate/slowsort';
 import { input, inversions } from '../src/plates/_shared/sort-input/input';
 import { items, Stepper, Tracer } from '../src/plates/_shared/kernel-mirror/tracer';
-import { slowsort } from '../src/plates/slowsort/slowsort';
+import { slowsort } from '../algorithms/slowsort/plate/slowsort';
 import { scalingSuite } from './support/scaling';
 
 describe('slowsort plate', () => {

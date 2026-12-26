@@ -9,9 +9,9 @@ import { describe, expect, it } from 'vitest';
 import { input } from '../src/engines/string/inputs';
 import { trace, type StringKernel } from '../src/engines/string/trace';
 import { kernel as infixToPostfix } from '../src/kernels/string/infix-to-postfix';
-import { josephus } from '../src/plates/josephus-circle/josephus';
-import { heap, johnsonTrotter } from '../src/plates/permutation-generation/perm';
-import { hanoi } from '../src/plates/towers-of-hanoi/hanoi';
+import { josephus } from '../algorithms/josephus-circle/plate/josephus';
+import { heap, johnsonTrotter } from '../algorithms/permutation-generation/plate/perm';
+import { hanoi } from '../algorithms/towers-of-hanoi/plate/hanoi';
 
 const fact = (n: number): number => (n <= 1 ? 1 : n * fact(n - 1));
 

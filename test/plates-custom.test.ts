@@ -9,19 +9,19 @@ import {
   type Matrix, type Rating,
 }
   from '../algorithms/ach-matrix/plate/ach';
-import { machine, sortExternally } from '../src/plates/balanced-multiway-merge/merge';
+import { machine, sortExternally } from '../algorithms/balanced-multiway-merge/plate/merge';
 import { chartGate } from '../src/plates/_shared/publish';
 import { ProbeMap } from '../src/plates/_shared/sorted-search/probe-map';
 import { binarySearch, query, sortedKeys } from '../src/plates/_shared/sorted-search/search';
-import { RingQueue, tick as queueTick, traffic } from '../src/plates/circular-queue/ring';
-import { Isam } from '../src/plates/indexed-sequential-access/isam';
-import { interpolationSearch } from '../src/plates/interpolation-search/interpolate';
-import { josephus } from '../src/plates/josephus-circle/josephus';
-import { heap, johnsonTrotter } from '../src/plates/permutation-generation/perm';
-import { ruler, type Order } from '../src/plates/ruler-drawing/ruler';
-import { SequentialList, draw, zipf } from '../src/plates/sequential-search/sequential';
-import { SkipList } from '../src/plates/skip-list/skiplist';
-import { apply, hanoi, pegs, type Move } from '../src/plates/towers-of-hanoi/hanoi';
+import { RingQueue, tick as queueTick, traffic } from '../algorithms/circular-queue/plate/ring';
+import { Isam } from '../algorithms/indexed-sequential-access/plate/isam';
+import { interpolationSearch } from '../algorithms/interpolation-search/plate/interpolate';
+import { josephus } from '../algorithms/josephus-circle/plate/josephus';
+import { heap, johnsonTrotter } from '../algorithms/permutation-generation/plate/perm';
+import { ruler, type Order } from '../algorithms/ruler-drawing/plate/ruler';
+import { SequentialList, draw, zipf } from '../algorithms/sequential-search/plate/sequential';
+import { SkipList } from '../algorithms/skip-list/plate/skiplist';
+import { apply, hanoi, pegs, type Move } from '../algorithms/towers-of-hanoi/plate/hanoi';
 
 describe('ring-buffer queue', () => {
   it('behaves like an unbounded FIFO while it has room, refuses when full', () => {
@@ -587,7 +587,7 @@ describe('ruler readouts', () => {
   const stub = new Proxy({}, { get: () => () => undefined }) as unknown as p5;
 
   async function run(order: string): Promise<Stat[][]> {
-    const code = (await import('../src/plates/ruler-drawing/plate')).default;
+    const code = (await import('../algorithms/ruler-drawing/plate/plate')).default;
     const params: Params = {};
     for (const d of code.params) params[d.key] = d.value;
     params.order = order;
@@ -649,7 +649,7 @@ describe('chart gate and restarts', () => {
   });
 
   it('a looped merge replaces the last run\'s chart with the new, empty one', async () => {
-    const code = (await import('../src/plates/balanced-multiway-merge/plate')).default;
+    const code = (await import('../algorithms/balanced-multiway-merge/plate/plate')).default;
     const { sim, charts } = mount(code, { records: 20, memory: 4, ways: 2, pace: PACING.pace.max, loop: true });
     let restartAt = -1;
     for (let f = 0; f < 400 && restartAt < 0; f++) {

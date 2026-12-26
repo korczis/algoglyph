@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { input, SHAPES, trace, type ArrayKernel } from '../src/engines/array/trace';
 import { sidecarKernel } from '../src/kernels/sorting-wasm/_adapter';
-import { ALGORITHMS, type Counter } from '../src/plates/sort-tapestry/algorithms';
+import { ALGORITHMS, type Counter } from '../algorithms/sort-tapestry/plate/algorithms';
 import { testClient } from './support/lab';
 
 const files = import.meta.glob<ArrayKernel>('../src/kernels/array/[!_]*.ts',

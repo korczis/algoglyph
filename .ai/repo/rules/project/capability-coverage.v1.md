@@ -31,7 +31,7 @@ cell missing and nobody could say how many (review 2026-12-10).
   the folder, read from data the registry owns: a Rhai package's `cell.origin.path`
   (`algorithms/<folder>/algorithm.rhai`), a Rust kernel's `catalogue` (its origin names only the
   crate). When a folder's README names its capability in front matter, the registry must agree.
-  A folder without a tool has one line in `config/algorithm-mcp-reasons.txt` (`<folder>: <reason>`),
+  A folder without a tool has one line in `config/algorithm-mcp-reasons.txt` (`<folder>: <reason>`) or owes its package in `config/algorithm-completeness.yaml`,
   printed on every run; a folder with neither, and a reason for a folder that has a tool or no
   longer exists, fail. The ceiling is the count of those lines and only falls (issue #92).
 - **Every comparison lab can be called, or says why not** (issue #68, ADR 0038). A lab's `mcp` and

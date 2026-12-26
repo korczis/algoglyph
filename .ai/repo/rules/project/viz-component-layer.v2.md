@@ -4,7 +4,7 @@ version: 2
 kind: rule
 title: Every visualisation is a plate on the shared stage, discovered from its path
 description: Visualisations exist only as engine kernels or bespoke plates, found by convention and joined with their catalogue entry; only the stage creates p5 instances, sizes canvases, pauses them and picks the ground colours.
-statement: Add a visualisation as a kernel src/kernels/<engine>/<id>.ts for an existing engine, or as a bespoke plate src/plates/<id>/plate.ts with a default export, drawing only through the PlateContext it is given; never list it by hand, and never call `new p5`, createCanvas, pixelDensity or choose a background colour outside src/core/stage.ts and src/core/palette.ts.
+statement: Add a visualisation as a kernel src/kernels/<engine>/<id>.ts for an existing engine, or as a bespoke plate algorithms/<id>/plate/plate.ts with a default export, drawing only through the PlateContext it is given; never list it by hand, and never call `new p5`, createCanvas, pixelDensity or choose a background colour outside src/core/stage.ts and src/core/palette.ts.
 status: active
 class: blocking
 depends_on: [fleet.ui-uses-flowbite-pro@1]
@@ -25,11 +25,11 @@ hand can no longer disagree with the code, and a family of algorithms shares one
 - An engine (`src/engines/<engine>/index.ts`) turns a kernel into a plate and several into a
   lab; a kernel holds the algorithm only, working through the engine's instrumented
   operations, so its readouts are counted from its own run.
-- A bespoke plate is `src/plates/<id>/plate.ts` with a default `PlateCode` export; pure
+- A bespoke plate is `algorithms/<id>/plate/plate.ts` with a default `PlateCode` export; pure
   algorithm or integrator code lives beside it in its own module so it can be unit tested.
   Code shared by several bespoke plates lives in `src/plates/_shared/<name>/`, which has no
   `plate.ts` and so is never discovered as a plate; a plate never imports another plate, which
-  `test/plate-boundaries.test.ts` checks for every file under `src/plates/`.
+  `test/plate-boundaries.test.ts` checks for every file of `algorithms/*/plate/` and `src/plates/`.
 - The directory or file name is the catalogue entry's `id`; `src/registry.ts` joins them and
   numbering comes from the catalogue's taxonomy order, never from code.
 - Randomness comes only from `ctx.rnd` or a `mulberry32` seeded from `ctx.seed`; a URL with

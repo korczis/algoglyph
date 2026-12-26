@@ -1,12 +1,12 @@
-// Every exact count the overview shelf (sorting/overview) states (catalogue/entries/sort-tapestry.md,
+// Every exact count the overview shelf (sorting/overview) states (algorithms/sort-tapestry/README.md,
 // ADR 0006 §4), in the units of the Sort Tapestry plate: comparisons / row and writes / row, the
-// counts of the plate's own generators (src/plates/sort-tapestry/algorithms.ts) averaged over its
+// counts of the plate's own generators (algorithms/sort-tapestry/plate/algorithms.ts) averaged over its
 // rows. Each generator is run on the rows the plate shuffles, at every size of its slider, and the
 // plate itself headless until every row is sorted. That every generator sorts every permutation it
 // is given is test/algorithms.test.ts ("sorting generators").
 import { describe, expect, it } from 'vitest';
-import plate from '../src/plates/sort-tapestry/plate';
-import { ALGORITHMS, type Counter } from '../src/plates/sort-tapestry/algorithms';
+import plate from '../algorithms/sort-tapestry/plate/plate';
+import { ALGORITHMS, type Counter } from '../algorithms/sort-tapestry/plate/algorithms';
 import { mulberry32, shuffle } from '../src/core/random';
 import { headless } from './support/esoteric';
 

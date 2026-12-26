@@ -11,7 +11,7 @@ import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import { defaults, type Params, type Plate, type PlateContext, type Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
 import { parse, serialise } from '../src/core/share';
-import { PRESETS } from '../src/plates/gray-scott/grayscott';
+import { PRESETS } from '../algorithms/gray-scott/plate/grayscott';
 import { loadPlate } from '../src/registry';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';

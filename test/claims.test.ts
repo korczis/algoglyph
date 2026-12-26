@@ -178,7 +178,7 @@ describe('the claims schema', () => {
     cpSync('catalogue', join(root, 'catalogue'), { recursive: true });
     // entries moved into their folders (ADR 0021) are part of the catalogue too
     cpSync('algorithms', join(root, 'algorithms'), { recursive: true });
-    const file = join(root, 'catalogue', 'entries', 'bootstrap-ci.md');
+    const file = join(root, 'algorithms', 'bootstrap-ci', 'README.md');
     const text = readFileSync(file, 'utf8').replace(/\nclaims:\n(?: {2}.*\n)+/, '\n');
     writeFileSync(file, text.replace(/\n---\n/, `\n${claimsYaml}---\n`));
     return (loadCatalogue(root, { code: false }) as { errors: string[] }).errors;
