@@ -1825,6 +1825,11 @@ sources:
     author: Gerald Goertzel
     year: 1958
     kind: paper
+  - id: tierney-rader-gold-1971
+    title: A Digital Frequency Synthesizer (IEEE Transactions on Audio and Electroacoustics 19(1), 48–57)
+    author: Joseph Tierney, Charles M. Rader, Bernard Gold
+    year: 1971
+    kind: paper
   - id: lyons-udsp-2010
     title: Understanding Digital Signal Processing (third edition)
     author: Richard G. Lyons

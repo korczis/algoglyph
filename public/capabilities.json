@@ -9901,6 +9901,325 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:a0e8db1366bddbae00339416d05ec6dcb923283bc1d707052f3ca72503e82f99",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b07f8e1b8ce416403784d34b608a3d015c94acc5ce6b606c8febd0b7fbe66202",
+          "entry": "direct-digital-synthesis",
+          "kind": "rhai",
+          "package": "direct-digital-synthesis",
+          "path": "algorithms/direct-digital-synthesis/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 16,
+            "help": "the width of the phase register",
+            "label": "Accumulator bits",
+            "max": 32,
+            "min": 2,
+            "path": "accumulator_bits",
+            "type": "integer"
+          },
+          {
+            "default": 8,
+            "help": "the width of a table entry, its sign included",
+            "label": "Output bits",
+            "max": 16,
+            "min": 2,
+            "path": "output_bits",
+            "type": "integer"
+          },
+          {
+            "default": 48000.0,
+            "help": "samples a second",
+            "label": "Sample rate",
+            "max": 1000000000,
+            "min": 1,
+            "path": "sample_rate",
+            "type": "number"
+          },
+          {
+            "default": 32,
+            "help": "how many samples to make",
+            "label": "Samples",
+            "max": 512,
+            "min": 1,
+            "path": "samples",
+            "type": "integer"
+          },
+          {
+            "default": 6,
+            "help": "how many of the register's top bits address the sine table, at most all of them",
+            "label": "Table bits",
+            "max": 12,
+            "min": 1,
+            "path": "table_bits",
+            "type": "integer"
+          },
+          {
+            "default": 3000,
+            "help": "what the register grows by at every sample, below half of its range",
+            "label": "Tuning word",
+            "max": 2147483647,
+            "min": 1,
+            "path": "tuning_word",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "frequency",
+              "period",
+              "resolution"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "address",
+              "n",
+              "phase",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "accumulator_bits": 16,
+            "output_bits": 8,
+            "sample_rate": 48000.0,
+            "samples": 32,
+            "table_bits": 6,
+            "tuning_word": 3000
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "accumulator_bits": 8,
+            "output_bits": 12,
+            "sample_rate": 48000.0,
+            "samples": 64,
+            "table_bits": 8,
+            "tuning_word": 12
+          },
+          "name": "exact"
+        },
+        {
+          "input": {
+            "accumulator_bits": 32,
+            "output_bits": 14,
+            "sample_rate": 10000000.0,
+            "samples": 20,
+            "table_bits": 10,
+            "tuning_word": 429496730
+          },
+          "name": "fine"
+        }
+      ],
+      "id": "algoglyph.direct-digital-synthesis",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "accumulator_bits": {
+            "description": "the width of the phase register",
+            "maximum": 32,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "output_bits": {
+            "description": "the width of a table entry, its sign included",
+            "maximum": 16,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "sample_rate": {
+            "description": "samples a second",
+            "maximum": 1000000000,
+            "minimum": 1,
+            "type": "number"
+          },
+          "samples": {
+            "description": "how many samples to make",
+            "maximum": 512,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "table_bits": {
+            "description": "how many of the register's top bits address the sine table, at most all of them",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tuning_word": {
+            "description": "what the register grows by at every sample, below half of its range",
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accumulator_bits",
+          "output_bits",
+          "sample_rate",
+          "samples",
+          "table_bits",
+          "tuning_word"
+        ],
+        "title": "Direct digital synthesis request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "frequency": {
+            "type": "number"
+          },
+          "period": {
+            "type": "integer"
+          },
+          "resolution": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "address": {
+                  "type": "integer"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "phase": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "address",
+                "n",
+                "phase",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "frequency",
+          "period",
+          "resolution",
+          "steps"
+        ],
+        "title": "Direct digital synthesis result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A tunable sine wave from integers alone: a register of phase grows by the same word at every sample and overflows once a cycle, and its top bits look the sine up in a table.",
+      "title": "Direct digital synthesis"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:566fdfa447d0fe093d1ebc7fec3518705f72ada4e4d4b234a958e9ba6f10843e",
         "origin": {
           "check": true,

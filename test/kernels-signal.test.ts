@@ -17,6 +17,7 @@ import { coefficient, ideal, overshoot, partialSum } from '../src/kernels/signal
 import { design, measuredResponse, roots, type Kind } from '../src/kernels/signal/biquad-filters';
 import { dwt, FILTERS, highpass, idwt } from '../src/kernels/signal/daubechies-dwt';
 import { predicted, sidebands, spectrum } from '../src/kernels/signal/fm-synthesis';
+import { synthesise } from '../algorithms/direct-digital-synthesis/plate/signal';
 import { goertzel } from '../algorithms/goertzel-algorithm/plate/signal';
 import { analytic } from '../src/kernels/signal/hilbert-analytic';
 import { frequencies, simulate } from '../src/kernels/signal/kuramoto';
@@ -67,6 +68,13 @@ const bitsOfBytes = (b: Uint8Array, n: number) => Array.from({ length: n }, (_, 
 
 /** One independent check per live entry; the harness refuses a live entry without one. */
 const REFERENCES: Record<string, () => void> = {
+  'direct-digital-synthesis': () => {
+    // with no bit cut off and 16 output bits, the output is the sine to half a step at every sample
+    for (const word of [1, 331, 1024, 2047]) {
+      const { y } = synthesise(word, 12, 16, 4096);
+      y.forEach((v, n) => expect(Math.abs(v - Math.sin((2 * Math.PI * word * n) / 4096))).toBeLessThan(0.51 / 32767));
+    }
+  },
   'goertzel-algorithm': () => {
     const rnd = mulberry32(11);
     for (let n = 2; n <= 300; n += 7) {
