@@ -12,12 +12,15 @@ also_calls:
   - algoglyph.dsp.modulations
   - algoglyph.dsp.modem-audio
   - algoglyph.dsp.modem-echo
+  - algoglyph.dsp.spectrum
 sources:
   - id: proakis-salehi-2008
+    ref: "Chapter 3: Digital Modulation Schemes; Chapter 4: Optimum Receivers for AWGN Channels"
     purpose: algorithm-reference
   - id: etsi-en-302-307-2
     purpose: algorithm-reference
   - id: lyons-udsp-2010
+    ref: "Chapter 8: Quadrature Signals"
     purpose: further-reading
 tags:
   - modulation
@@ -46,7 +49,7 @@ pedagogy:
     - Spreading a signal does not make it stronger against white noise; DSSS at the same energy a symbol errs as BPSK does.
   exercises:
   - id: plain-labels
-    prompt: Number the levels in plain binary instead of by Gray labels, then run it and read which property the independent oracle names. The points are the same; only their names changed, and now a slip to the next level can cost two bits.
+    prompt: Let the sender number the levels in plain binary while the receiver still reads Gray labels, then run it and read which property the independent oracle names. Every point is read right, yet four bits come back wrong; the two sides must agree on the names, not only on the points.
     input: { bits_per_axis: 2, bits: [0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0], push_i: 60, push_q: -80 }
     mutations:
     - { find: '2 * level_of(label) - (2 ** count - 1)', replace: '2 * label - (2 ** count - 1)' }
@@ -134,7 +137,7 @@ Choose the figure. The decision points show what the receiver judged. The eye di
 
 The tables of 16 to 256 APSK are those of DVB-S2 and DVB-S2X, read from the standards, because a number of points does not say where they stand. There is no 8-QAM here for the same reason: no one shape is meant by it. AFSK is always named with what carries it. A name such as GMSK is used by whole systems with their own framing, filters and codes; nothing here receives those systems.
 
-The script of this page is the square table alone, in whole numbers: bits to Gray labels, labels to a point, a push by the channel and the nearest point back to bits. It runs in the IDE, where a step is a symbol, and an independent judge writes the table out and searches every level. The kernel does the same for its square tables among all the others, and its own tests hold it to that.
+The script of this page is the square table alone, in whole numbers: bits to Gray labels, labels to a point, a push by the channel and the nearest point back to bits. It runs in the IDE, where a step is a symbol, and an independent judge writes the table out and searches every level. The kernel's square tables, among all its others, have the same points and the same nearest-point decision, but name them as 3GPP TS 38.211 does: the bits of the two axes take turns and a leading 0 is the positive side. A label read here is therefore not the kernel's label of the same point.
 
 The signals are synthetic, white noise and a steady offset are all that disturbs them, and nothing is sent to a radio. The computation is the kernel of the capabilities algoglyph.dsp.modulations and algoglyph.dsp.modem-symbols, -audio and -echo, the same code the command line, scripts, the local HTTP host and the MCP server call.
 

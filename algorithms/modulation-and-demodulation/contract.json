@@ -68,7 +68,7 @@
       "exercises": [
         {
           "id": "plain-labels",
-          "prompt": "Number the levels in plain binary instead of by Gray labels, then run it and read which property the independent oracle names. The points are the same; only their names changed, and now a slip to the next level can cost two bits.",
+          "prompt": "Let the sender number the levels in plain binary while the receiver still reads Gray labels, then run it and read which property the independent oracle names. Every point is read right, yet four bits come back wrong; the two sides must agree on the names, not only on the points.",
           "input": {
             "bits_per_axis": 2,
             "bits": [
@@ -146,12 +146,12 @@
     },
     "complexity": "O(N) samples each way; a symbol costs O(1) to decide on a square lattice, O(M) on any other table and O(states) for the likeliest sequence"
   },
-  "declarations_digest": "sha256:75db2590c49d6ab8219d848c48ba08fb52fb79faa36200cce85454995d5ace3c",
+  "declarations_digest": "sha256:5dcab3b2ad62369a2e107564dc8991491984231a3f1654f011d93de64943f1c7",
   "sources": {
-    "entry": "sha256:93af859c485fb94e85f8246a1b62dab21e48a803a2dbce4631f6d6c491c7b428",
+    "entry": "sha256:7c4a2deb9534e9e0f8858a41dc47f772bbce2b740afa76bd6441c84783f8e98c",
     "rhai": "sha256:4966e011c406f889f9b150f30c8e1e5ecd0a26359c42fcb5b625fd7a5cd444ac",
     "cases": "sha256:df6a2809da386a31b6e5aaa7dd534034be8667ccdc07af60b11338fd9b8b4882",
-    "readme": "sha256:93af859c485fb94e85f8246a1b62dab21e48a803a2dbce4631f6d6c491c7b428",
+    "readme": "sha256:7c4a2deb9534e9e0f8858a41dc47f772bbce2b740afa76bd6441c84783f8e98c",
     "lean": "sha256:791cf98c90c65069241d8f8d2bf2136f4077523e7319ed7665118ae003f29866"
   },
   "versions": {
@@ -204,8 +204,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:75db2590c49d6ab8219d848c48ba08fb52fb79faa36200cce85454995d5ace3c"
+      "digest": "sha256:5dcab3b2ad62369a2e107564dc8991491984231a3f1654f011d93de64943f1c7"
     }
   ],
-  "digest": "sha256:fe5c98bf72aa3d7a1ff1f6ccc0d01eab8dbb8396b569784bb2c04a90793334b2"
+  "digest": "sha256:f074d6f44adfac40b5d828914dfd7db1513d4ffb94ae7c6421158f7e6000a920"
 }

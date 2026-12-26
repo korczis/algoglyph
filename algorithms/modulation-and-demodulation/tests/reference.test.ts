@@ -97,7 +97,7 @@ describe('modulation-and-demodulation (algorithm.rhai)', () => {
     expect(judge('points-are-gray-labelled', { steps: Array(4).fill({ n: 0, i: 0.5, q: 1, read_i: 1, read_q: 1 }) })).toMatch(/step 0/);
     expect(judge('decisions-are-the-nearest-points', { steps: [{ n: 0, i: 1, q: 1, read_i: 2, read_q: 1 }] })).toMatch(/read as 2/);
     expect(judge('received-bits-name-the-decisions', {})).toMatch(/not the labels/);
-    expect(bitsOf(c.input, [{ n: 0, i: 1, q: 1, read_i: 7, read_q: -1 }])).toEqual([0]);
+    expect(bitsOf(c.input, [{ read_i: 7, read_q: -1 }])).toEqual([0]);
   });
 });
 

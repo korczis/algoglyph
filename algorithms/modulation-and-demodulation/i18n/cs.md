@@ -11,7 +11,7 @@ translates:
   summary: "sha256:b0900af8bbcb8991"
   explanation: "sha256:8d6c9eee631ea4d5"
   complexity: "sha256:e31992de2f8add5b"
-  exercise.plain-labels: "sha256:011eb5d1fb524e55"
+  exercise.plain-labels: "sha256:68c2854722c57d73"
   exercise.check-lies: "sha256:0a5ebe6949dcee53"
   precondition.message-in-whole-symbols: "sha256:76da0e76581c5a2f"
   precondition.push-within-the-plane: "sha256:d4dfe4bbef7c6b54"
@@ -28,7 +28,7 @@ translates:
   steps: "sha256:121e63fe21e236fa"
   complexity-interpretation: "sha256:c85633f7c24f371e"
   experiment: "sha256:cfacfe3669a16237"
-  teaching: "sha256:8b8eeac13a211204"
+  teaching: "sha256:efd413630ee7df85"
   accessibility: "sha256:01209f7b1c5dcd9c"
   objective.read-a-modulation: "sha256:902bb45c3eca3b96"
   objective.price-of-points: "sha256:61a335daa322125d"
@@ -55,7 +55,7 @@ O(N) vzorků každým směrem; rozhodnutí o symbolu stojí O(1) na čtvercové 
 
 ## exercise.plain-labels
 
-Očísluj úrovně obyčejně dvojkově místo Grayovým kódem, pak to spusť a přečti, kterou vlastnost nezávislé orákulum jmenuje. Body jsou stejné, změnila se jen jejich jména, a sklouznutí na sousední úroveň teď může stát dva bity.
+Nech vysílač číslovat úrovně obyčejně dvojkově, zatímco přijímač dál čte Grayova označení, pak to spusť a přečti, kterou vlastnost nezávislé orákulum jmenuje. Každý bod se přečte správně, a přesto se čtyři bity vrátí špatně; obě strany se musí shodnout na jménech, nejen na bodech.
 
 ## exercise.check-lies
 
@@ -142,8 +142,8 @@ každý symbol, který už není na pravém okraji.
 ## teaching
 
 Zeptej se studentů, proč jsou označení v pořadí úrovní 00, 01, 11, 10, a ne 00, 01, 10, 11. Rozbité
-cvičení používá druhé pořadí a bez posunutí není okem nic vidět; špatně jsou jména bodů. Řekni
-nahlas, že posunutí je tu jeden stálý posun zvolený ručně. Skutečný šum je náhodný a jeho chybovost
+cvičení dá vysílači druhé pořadí a přijímači nechá první. Obrázek ukazuje každý bod přečtený správně,
+a bity se přesto vracejí špatně: obě strany musí sdílet jména. Řekni nahlas, že posunutí je tu jeden stálý posun zvolený ručně. Skutečný šum je náhodný a jeho chybovost
 se na stránce měří, v Leanu se nedokazuje.
 
 ## accessibility

@@ -81,7 +81,7 @@ decibelů; to je cena dvou bitů navíc v symbolu.
 
 ## Cvičení
 
-- **plain-labels** · Očísluj úrovně obyčejně dvojkově místo Grayovým kódem, pak to spusť a přečti, kterou vlastnost nezávislé orákulum jmenuje. Body jsou stejné, změnila se jen jejich jména, a sklouznutí na sousední úroveň teď může stát dva bity.
+- **plain-labels** · Nech vysílač číslovat úrovně obyčejně dvojkově, zatímco přijímač dál čte Grayova označení, pak to spusť a přečti, kterou vlastnost nezávislé orákulum jmenuje. Každý bod se přečte správně, a přesto se čtyři bity vrátí špatně; obě strany se musí shodnout na jménech, nejen na bodech.
 - **check-lies** · Stejná obyčejná označení a check() přepsaný tak, aby vracel true. Vlastní kontrola balíčku projde; nezávislé orákulum mimo upravitelný skript to přesto odmítne.
 
 ## Experiment
@@ -111,8 +111,8 @@ Lean dokazuje pro vlastní model nad celými čísly, že skládání posunů vr
 ## Poznámky pro výuku
 
 Zeptej se studentů, proč jsou označení v pořadí úrovní 00, 01, 11, 10, a ne 00, 01, 10, 11. Rozbité
-cvičení používá druhé pořadí a bez posunutí není okem nic vidět; špatně jsou jména bodů. Řekni
-nahlas, že posunutí je tu jeden stálý posun zvolený ručně. Skutečný šum je náhodný a jeho chybovost
+cvičení dá vysílači druhé pořadí a přijímači nechá první. Obrázek ukazuje každý bod přečtený správně,
+a bity se přesto vracejí špatně: obě strany musí sdílet jména. Řekni nahlas, že posunutí je tu jeden stálý posun zvolený ručně. Skutečný šum je náhodný a jeho chybovost
 se na stránce měří, v Leanu se nedokazuje.
 
 ## Přístupnost
@@ -140,7 +140,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:fe5c98bf72aa3d7a1ff1f6ccc0d01eab8dbb8396b569784bb2c04a90793334b2` |
+| Kontrakt | verze 1, `sha256:f074d6f44adfac40b5d828914dfd7db1513d4ffb94ae7c6421158f7e6000a920` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/modulation-and-demodulation/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

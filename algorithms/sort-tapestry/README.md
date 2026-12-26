@@ -6,7 +6,9 @@ status: live
 engine: custom
 sources:
   - id: knuth-taocp-3
+    ref: "5.2 Internal sorting"
   - id: cormen-2022
+    ref: "Chapter 2: insertion sort; Chapter 6: Heapsort; Chapter 7: Quicksort; Chapter 8: Sorting in linear time"
 tags:
   - sorting
   - generators

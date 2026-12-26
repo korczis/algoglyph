@@ -46,8 +46,8 @@ that is not already at the right edge.
 ## teaching
 
 Ask learners why the labels in the order of the levels are 00, 01, 11, 10 and not 00, 01, 10, 11.
-The broken exercise uses the second order, and without a push nothing seems wrong to the eye; it is
-the names of the points that are wrong. Say aloud that the push here is one steady shift, chosen by
+The broken exercise gives the sender the second order and leaves the receiver the first. The picture
+shows every point read right, and bits still come back wrong: the two sides must share the names. Say aloud that the push here is one steady shift, chosen by
 hand. Real noise is random, and its error rates are measured on the plate, not proved in Lean.
 
 ## accessibility
