@@ -20,7 +20,7 @@ i18n = false
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -98,7 +98,7 @@ tool = "algoglyph_linear-congruential"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/linear-congruential/algorithm.rhai"
-digest = "sha256:d6333997cd4df6cff4717a4917dec2828ff54c226c1e843cc9ecfdbb86379644"
+digest = "sha256:0a200efa2ce263340c739d05cd776ed29c484ca314a0f624955485c1e5cfe9d7"
 contract_digest = "sha256:36ac9c6dc05cdaeeddebd527d78f921ce2aad018fd92e770b92707adb718f03f"
 check = true
 

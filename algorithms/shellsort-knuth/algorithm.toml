@@ -60,7 +60,7 @@ tool = "algoglyph_shellsort-knuth"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/shellsort-knuth/algorithm.rhai"
-digest = "sha256:9d9b2b6bf19b5c3fffb8abc9e351b12ff111c52a8ff28b7be771fe7d2cac128f"
+digest = "sha256:41193edd50346753e447c21ff52cc1b1e347e4d2fb96942843e8c6a0d0c0ea35"
 contract_digest = "sha256:b9e50a47f095be8e389af7913935909a31e27c36538f667dec41c4883f07afd4"
 check = true
 

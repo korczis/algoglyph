@@ -32,7 +32,7 @@ tool = "algoglyph_kahn-waves"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/kahn-waves/algorithm.rhai"
-digest = "sha256:55b920ddb40787237f1aff9f66041acbdd3ac45728b0ffaebda1c5a2cc90c2f1"
+digest = "sha256:f89e95ba76db835c0126b91645ffc7476c1fc1659f778cb3fdc8e2e925c7359c"
 contract_digest = "sha256:c9661170a12004392f65b91a6e1a0cca2b13bcfd02b73ae1ed1374ba591d7c2e"
 check = true
 

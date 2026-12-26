@@ -264,11 +264,114 @@ fn way(f, a, b) {
     edges
 }
 
+// One name for the pair of vertices, whichever comes first.
+fn pair(a, b) {
+    if a < b { `${a} ${b}` } else { `${b} ${a}` }
+}
+
+// Whether `events` tells a depth-first search of this graph that ends in the reported blocks: the
+// open vertices are kept on a stack, each edge between two vertices is used by exactly one step, to
+// enter a vertex or to climb to an open one, and blocks are numbered as they close. That makes
+// `scans` exact: an edge is met from both its ends, a loop once, and the edge a vertex was entered
+// by is not met again from below. The order in which a vertex's edges are tried is not judged.
+fn replays(input, output, roots) {
+    let n = input.vertices;
+    let between = #{};
+    let joins = 0;
+    for i in 0..input.edges.len() {
+        let e = input.edges[i];
+        if e[0] == e[1] {
+            continue;
+        }
+        joins += 1;
+        let key = pair(e[0], e[1]);
+        if key in between {
+            between[key].unused += 1;
+        } else {
+            between[key] = #{ unused: 1, block: output.block[i] };
+        }
+    }
+    if output.scans != joins + input.edges.len() - (n - roots) {
+        return false;
+    }
+    let entered = [];
+    entered.pad(n, -1);
+    let low = [];
+    low.pad(n, -1);
+    let open = [];
+    let is_open = [];
+    is_open.pad(n, false);
+    let clock = 0;
+    let first = 0;
+    let used = 0;
+    let closed = 0;
+    for e in output.events {
+        let v = e.vertex;
+        let u = e.other;
+        if v < 0 || v >= n {
+            return false;
+        }
+        let top = if open.len() > 0 { open[open.len() - 1] } else { -1 };
+        let block = -1;
+        if e.event == "finish" {
+            open.pop();
+            let under = if open.len() > 0 { open[open.len() - 1] } else { -1 };
+            if v != top || u != under {
+                return false;
+            }
+            is_open[v] = false;
+            if u != -1 {
+                low[u] = min(low[u], low[v]);
+                if low[v] >= entered[u] {
+                    block = closed;
+                    closed += 1;
+                    if between[pair(u, v)].block != block {
+                        return false;
+                    }
+                }
+            }
+        } else {
+            if u != -1 {
+                let key = pair(u, v);
+                if !(key in between) || between[key].unused == 0 {
+                    return false;
+                }
+                between[key].unused -= 1;
+                used += 1;
+            }
+            if e.event == "enter" {
+                while first < n && entered[first] >= 0 {
+                    first += 1;
+                }
+                // a search begins at the start, and later ones at the first vertex not entered
+                let root = if clock == 0 { input.start } else { first };
+                if entered[v] >= 0 || u != top || (u == -1 && v != root) {
+                    return false;
+                }
+                entered[v] = clock;
+                low[v] = clock;
+                clock += 1;
+                open.push(v);
+                is_open[v] = true;
+            } else {
+                if e.event != "back" || v != top || u == -1 || !is_open[u] {
+                    return false;
+                }
+                low[v] = min(low[v], entered[u]);
+            }
+        }
+        if e.low != low[v] || e.block != block {
+            return false;
+        }
+    }
+    clock == n && open.len() == 0 && used == joins
+}
+
 // Independent of `run`, with no low points. Two edges belong to one block exactly when a chain of
 // cycles joins them, and the cycles that single edges off a spanning forest close are enough: each
 // one's edges are put in one set. The output's blocks must be those sets, each label used, a loop in
 // none; a vertex is a cut vertex exactly when its edges lie in two blocks or more; and `on_cycle`
-// counts the cut vertices that lie in a block of two edges or more.
+// counts the cut vertices that lie in a block of two edges or more. `replays` judges the search itself.
 fn check(input, output) {
     let n = input.vertices;
     let m = input.edges.len();
@@ -291,9 +394,6 @@ fn check(input, output) {
             continue;
         }
         let a = i;
-        while set[a] != a {
-            a = set[a];
-        }
         for x in way(f, e[0], e[1]) {
             let b = x;
             while set[b] != b {
@@ -377,5 +477,5 @@ fn check(input, output) {
             }
         }
     }
-    listed == output.points.len() && on_cycle == output.on_cycle
+    listed == output.points.len() && on_cycle == output.on_cycle && replays(input, output, f.roots)
 }

@@ -20,7 +20,7 @@ i18n = false
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -61,7 +61,7 @@ tool = "algoglyph_horner-evaluation"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/horner-evaluation/algorithm.rhai"
-digest = "sha256:168c06e2acb28da7b674ab194fa4805634d888153e34a4756cc78a756ab6d79a"
+digest = "sha256:a6331a78fe0919fab248c0744035ea03150f454d99623cd6b462dbf7f93aa2f4"
 contract_digest = "sha256:7b8fc66260a38fbd3317343a6a69261a5adf75cf90c1edf51d89a7b84e570b45"
 check = true
 

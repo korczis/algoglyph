@@ -155,6 +155,9 @@ fn check(input, output) {
     if (1 << output.levels) != n || n < a.len() || n < b.len() || (n > 1 && n / 2 >= a.len() && n / 2 >= b.len()) {
         return false;
     }
+    if output.schoolbook != a.len() * b.len() {
+        return false;
+    }
     if output.multiplications != p3 || 2 * output.additions != 19 * p3 - 24 * n + 5 {
         return false;
     }

@@ -20,7 +20,7 @@ i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_one-euro-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/one-euro-filter/algorithm.rhai"
-digest = "sha256:a0d1cd4e38a434278051f05ad43395fcd3b04bc376a0620cc725c86d4fef933b"
+digest = "sha256:d83b4932d129e27a1eddc679e702b1563c1061426ae8342fac5639f685ef9239"
 contract_digest = "sha256:3f6211a68c4dfe3a0f798768282829bc3fcb614ac0225d4b993a96d6d5e3c5c3"
 check = true
 

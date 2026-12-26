@@ -118,7 +118,9 @@ fn run(input) {
 // Independent of `run`: every reported position matches character by character and a naive scan
 // of every position finds no other; and every window's hash, evaluated afresh as a base-R number
 // (Horner's rule, no rolling), equals the rolled one; the hits are exactly the windows whose hash
-// equals the pattern's, and the spurious ones are those hits that are not matches.
+// equals the pattern's, and the spurious ones are those hits that are not matches. A hit costs the
+// characters it shares with the pattern and the one that differs. Every character of the pattern
+// and of the text enters one hash update.
 fn check(input, output) {
     let t = input.text.to_chars();
     let p = input.pattern.to_chars();
@@ -127,18 +129,21 @@ fn check(input, output) {
     let r = input.radix;
     let q = input.modulus;
     let found = [];
+    // alike[s]: how many characters from s on are the pattern's before one differs
+    let alike = [];
     let s = 0;
     while s + m <= n {
-        let ok = true;
+        let same = m;
         for j in 0..m {
             if t[s + j] != p[j] {
-                ok = false;
+                same = j;
                 break;
             }
         }
-        if ok {
+        if same == m {
             found.push(s);
         }
+        alike.push(same);
         s += 1;
     }
     if found != output.matches || output.count != found.len() {
@@ -165,9 +170,21 @@ fn check(input, output) {
             hit_at.push(s);
         }
     }
-    let listed = [];
-    for h in output.hits {
-        listed.push(h.at);
+    if output.hits.len() != hit_at.len() || output.hash_hits != hit_at.len() {
+        return false;
     }
-    output.pattern_hash == hp && listed == hit_at && output.spurious == hit_at.len() - found.len()
+    let comparisons = 0;
+    for k in 0..hit_at.len() {
+        let h = output.hits[k];
+        let same = alike[hit_at[k]];
+        let whole = same == m;
+        if h.at != hit_at[k] || h.hash != hp || h.matched != whole
+            || h.comparisons != (if whole { m } else { same + 1 }) {
+            return false;
+        }
+        comparisons += h.comparisons;
+    }
+    output.n == n && output.m == m && output.pattern_hash == hp && output.comparisons == comparisons
+        && output.hash_updates == m + (if m <= n { n } else { 0 })
+        && output.spurious == hit_at.len() - found.len()
 }

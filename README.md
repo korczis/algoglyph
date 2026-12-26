@@ -5513,6 +5513,13 @@ names every part a folder lacks and refuses a live algorithm outside a conformin
 only shrinks. A folder whose manifest declares a flow block appears in the flow studio's library
 with exactly the manifest's ports and parameters.
 
+**Complete, or on a list.** `just algo complete` says what each live algorithm still owes: tests, a
+Rhai package, every line of it run by its own requests, a `check` that judges every field of the
+answer, a Lean proof, a contract, docs in both languages and benchmarks (ADR 0042, rule
+`project.algorithm-complete`). `config/algorithm-completeness.yaml` lists the older ones that owe
+something; it only shrinks, and a new algorithm that lacks a part is refused. `just algo bench --all`
+times every algorithm: calls per second, average, deviation, median and 99th percentile.
+
 **Offline.** After the first visit the site works with the network off, a cold reload
 included: a service worker (`src/sw.ts`) keeps every file of the build, the wasm kernels and
 the lab module among them, in a cache named by the build's revision, derived from the build
@@ -5794,8 +5801,8 @@ A new live algorithm gets its own folder from its first commit (ADR 0021, rule
 2. Add its implementation in the folder: `plate/plate.ts` for a bespoke plate,
    `algorithm.rhai` for a Rhai package; its tests in `tests/`, benchmarks in `benches/`
    (`just algo bench <id>`). Write the summary and reading notes in the README, set
-   `status: live`, then `just algo sync` and `just algo check <id>`, which names every part
-   still missing.
+   `status: live`, then `just algo sync`, `just algo check <id>` and `just algo complete <id>`,
+   which name every part still missing.
 3. `just algo migrate <id>` moves an algorithm that is still scattered (its entry, plate and
    tests) into its folder with `git mv`, rewriting every import and path to the moved files;
    `--guard <branch>` refuses when an open branch changes a file it would move, or changes a

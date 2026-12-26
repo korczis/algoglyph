@@ -284,7 +284,7 @@ fn round9(x) {
     (x * 1e9).round() / 1e9
 }
 
-// The least-squares slope of y against x; () with fewer than two points.
+// The least-squares slope of y against x, no two x equal; () with fewer than two points.
 fn slope(pts) {
     if pts.len() < 2 {
         return ();
@@ -303,14 +303,15 @@ fn slope(pts) {
         sxy += (p[0] - mx) * (p[1] - my);
         sxx += (p[0] - mx) * (p[0] - mx);
     }
-    if sxx == 0.0 { () } else { round9(sxy / sxx) }
+    round9(sxy / sxx)
 }
 
 // Independent of `run`: the reference root r satisfies r² ≤ T < (r + 1)², so it is ⌊√T⌋; every
 // Newton iterate after the start is at least r and none rises except from r to r + 1, as the integer iteration's
 // arithmetic–geometric mean bound says; bisection keeps lo² ≤ T and never moves down; each rung
 // satisfies r_k² ≤ r_{k−1}·S < (r_k + 1)²; the sums are the bits times S/2^k, the ln 10 estimates
-// are 2^k(r_k − S), and every digit count lies in [0, digits].
+// are 2^k(r_k − S), both references are the library's logarithms and the sums end within the last
+// rung of log₁₀ a; and every digit count, raised back to a power of ten, gives its value's error.
 fn check(input, output) {
     let s = output.scale;
     let t = input.a * s * s;
@@ -337,6 +338,9 @@ fn check(input, output) {
             return false;
         }
     }
+    if output.ladder_rungs.len() != input.rungs {
+        return false;
+    }
     let prev = 10 * s;
     let sum = 0;
     for i in 0..output.ladder_rungs.len() {
@@ -355,11 +359,33 @@ fn check(input, output) {
         }
         prev = q;
     }
-    for list in [output.digits_newton, output.digits_secant, output.digits_bisection, output.digits_bits, output.digits_corrected] {
-        for d in list {
-            if d < 0.0 || d > input.digits.to_float() {
-                return false;
-            }
+    // truncation costs the series a few units of the last place: at most 30 of ln 10, 2 of log₁₀ a
+    let scale = s.to_float();
+    let exact = input.a.to_float().log() * scale;
+    if (output.ln10_reference.to_float() - 10.0.ln() * scale).abs() > 40.0
+        || (output.log10_reference.to_float() - exact).abs() > 4.0
+        || (sum.to_float() - exact).abs() > scale / (1 << input.rungs).to_float() + 4.0 {
+        return false;
+    }
+    let lg = output.log10_reference;
+    digits_hold(output.digits_newton, nw, r, input.digits)
+        && digits_hold(output.digits_secant, output.secant, r, input.digits)
+        && digits_hold(output.digits_bisection, bs, r, input.digits)
+        && digits_hold(output.digits_bits, output.ladder_sums, lg, input.digits)
+        && digits_hold(output.digits_corrected, output.ladder_corrected, lg, input.digits)
+}
+
+// Whether d correct digits say |x − r| = r/10^d of each x, with no logarithm taken: x may be nearer
+// only where d is cut off at the cap, and farther only where it is cut off at 0.
+fn digits_hold(ds, xs, r, cap) {
+    if ds.len() != xs.len() {
+        return false;
+    }
+    for i in 0..xs.len() {
+        let d = ds[i];
+        let part = (xs[i] - r).abs().to_float() * 10.0 ** d / r.to_float();
+        if d < 0 || d > cap || (d > 0 && part > 1.000001) || (d < cap && part < 0.999999) {
+            return false;
         }
     }
     true

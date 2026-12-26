@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {"id":"no-channel","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[1000],"channels":[],"missing":[]},"refused":"a recording needs at least one sample of one channel"},
+    {"id":"channel-shorter-than-the-clock","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[1000,1000],"channels":[[-7.25]],"missing":[]},"refused":"a channel has 1 values for 2 times"},
+    {"id":"missing-names-no-sample","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[0,20],"channels":[[9,10]],"missing":[[]]},"refused":"missing names [], which is not a [channel, sample] of the recording"},
+    {"id":"value-beyond-a-32-bit-float","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[0],"channels":[[1e+39]],"missing":[]},"refused":"the value 1e39 does not fit a 32-bit float"},
+    {"id":"time-beyond-1e15-ms","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[2000000000000000],"channels":[[1]],"missing":[]},"refused":"the time 2e15 ms lies beyond 1e15 ms"},
+    {"id":"step-in-time-too-short","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[0,0.0001],"channels":[[1,2]],"missing":[]},"refused":"time advances by 0.0001 ms; at least 0.0005, or not at all"},
+    {"id":"one-sample","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[5],"channels":[[3]],"missing":[[0,0]]}}
+  ],
+  "lies": [
+    {"id":"no-channel-answered","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[1000],"channels":[[-7.25]],"missing":[]},"set":{"/filtered":[]}},
+    {"id":"channel-without-samples","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[1000],"channels":[[-7.25]],"missing":[]},"set":{"/filtered/0":[]}},
+    {"id":"output-stays-behind-the-rest-weight","input":{"min_cutoff":1,"beta":0.05,"d_cutoff":1,"t_ms":[0,500],"channels":[[0,8]],"missing":[]},"set":{"/filtered/0/1":0}},
+    {"id":"output-ahead-of-the-plain-low-pass","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[0,20],"channels":[[0,10]],"missing":[]},"set":{"/filtered/0/1":5}},
+    {"id":"missing-sample-moves-the-output","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[0,20,40],"channels":[[0,10,10]],"missing":[[0,2]]},"set":{"/filtered/0/2":2}},
+    {"id":"speed-of-a-held-sample-changes","input":{"min_cutoff":1,"beta":0,"d_cutoff":1,"t_ms":[0,20,20],"channels":[[0,10,10]],"missing":[]},"set":{"/steps/2/speed":0}},
+    {"id":"weight-not-of-its-cutoff","input":{"min_cutoff":1,"beta":0.05,"d_cutoff":1,"t_ms":[0,20],"channels":[[0,10]],"missing":[]},"set":{"/steps/1/alpha":0.5}}
+  ]
+}

@@ -20,7 +20,7 @@ i18n = false
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_hamilton-path"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/hamilton-path/algorithm.rhai"
-digest = "sha256:6931f8c7452bfdc8927c5823a6e3da6446e0642946d4621bdf3397e729756fa0"
+digest = "sha256:07d436e6ddf150fa7e98472c229effb2bb6ceb069240393ea359533f3ec89342"
 contract_digest = "sha256:f0617fce663ee83ef123bbedc7f246d656d5ef62000d9ac2a681193e1209d34a"
 check = true
 

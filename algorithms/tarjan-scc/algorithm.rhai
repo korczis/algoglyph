@@ -201,10 +201,125 @@ fn met(root, component, next) {
     queue.len()
 }
 
+// Whether `events` tells a depth-first search that ends in the reported components, with the path and
+// the waiting vertices on two stacks. A vertex left without a component of its own is left silently, so
+// the path is cut back to the depth the next step names. Afterwards each edge must be one the search
+// could have met, and each low link the least number its vertex could have seen: its own, that of a
+// vertex of its component an edge leads to, or a child's low link. The order in which a vertex's edges
+// are tried is not judged.
+fn replays(input, output) {
+    let n = input.vertices;
+    let component = output.component;
+    let largest = 0;
+    for c in output.components {
+        largest = max(largest, c.len());
+    }
+    let between = 0;
+    for e in input.edges {
+        if component[e[0]] != component[e[1]] {
+            between += 1;
+        }
+    }
+    if output.vertices != n || output.edges != input.edges.len() || output.largest != largest
+        || output.between != between || output.edges_examined != input.edges.len() {
+        return false;
+    }
+    let number = [];
+    number.pad(n, -1);
+    let low = number;
+    let parent = number;
+    let end = number; // the last number in each vertex's subtree
+    let entered = []; // the vertices by number
+    let path = [];
+    let waiting = [];
+    let most_waiting = 0;
+    let searches = 0;
+    let first = 0;
+    let taken = 0;
+    let head = -1; // the vertex whose component is being taken off
+    for e in output.events {
+        let v = e.vertex;
+        let depth = e.depth;
+        let entering = e.event == "enter";
+        // how much of the path is left: the head is off it while its component is taken off
+        let keep = if entering || head != -1 { depth } else { depth + 1 };
+        if v < 0 || v >= n || depth < 0 || keep > path.len()
+            || (head != -1 && (e.event != "take" || depth != path.len())) {
+            return false;
+        }
+        while path.len() > keep {
+            end[path.pop()] = entered.len() - 1;
+        }
+        if entering {
+            while first < n && number[first] != -1 {
+                first += 1;
+            }
+            if number[v] != -1 || e.value != entered.len() || (depth == 0 && v != first) {
+                return false;
+            }
+            if depth == 0 {
+                searches += 1;
+            } else {
+                parent[v] = path[depth - 1];
+            }
+            number[v] = entered.len();
+            low[v] = number[v];
+            entered.push(v);
+            path.push(v);
+            waiting.push(v);
+            most_waiting = max(most_waiting, waiting.len());
+        } else if e.event == "lower" {
+            let x = e.value;
+            if path[depth] != v || x < 0 || x >= low[v] || !waiting.contains(entered[x]) {
+                return false;
+            }
+            low[v] = x;
+        } else {
+            if head == -1 {
+                head = path.pop();
+                end[head] = entered.len() - 1;
+            }
+            if e.event != "take" || waiting.pop() != v || e.value != taken || component[v] != taken
+                || (low[v] == number[v]) != (v == head) {
+                return false;
+            }
+            if v == head {
+                head = -1;
+                taken += 1;
+            }
+        }
+    }
+    if taken != output.count || searches != output.searches || most_waiting != output.most_waiting {
+        return false;
+    }
+    let least = number;
+    let joined = [];
+    joined.pad(n, false);
+    for e in input.edges {
+        let u = e[0];
+        let v = e[1];
+        if number[v] > end[u] {
+            return false;
+        }
+        if parent[v] == u {
+            joined[v] = true;
+        }
+        if component[u] == component[v] {
+            least[u] = min(least[u], if parent[v] == u { low[v] } else { number[v] });
+        }
+    }
+    for v in 0..n {
+        if low[v] != least[v] || (parent[v] != -1 && !joined[v]) {
+            return false;
+        }
+    }
+    true
+}
+
 // Independent of `run`: no edge leads into a component with a greater number, so no path does and
 // two components never reach each other; and inside each component one vertex reaches every other
 // and is reached from every other, so all of them reach each other. The two together are what a
-// strong component is.
+// strong component is. `replays` judges the search and the counts.
 fn check(input, output) {
     let n = input.vertices;
     let component = output.component;
@@ -260,5 +375,5 @@ fn check(input, output) {
             cyclic.push(c);
         }
     }
-    output.later == 0 && output.cyclic == cyclic
+    output.later == 0 && output.cyclic == cyclic && replays(input, output)
 }

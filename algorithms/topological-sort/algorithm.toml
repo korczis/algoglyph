@@ -32,7 +32,7 @@ tool = "algoglyph_topological-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/topological-sort/algorithm.rhai"
-digest = "sha256:cd6e757d919049c6c8c3f27cec9e7115de755223ce1d46294e73d261b232c7cb"
+digest = "sha256:98d97caedf7ecc194bc05d548ecb5fb5d0418554478240ad2aebee55a2671312"
 contract_digest = "sha256:74b005d3632a473b232a937e2d947acfe9e2cd8eb5317861d423d125612ea198"
 check = true
 

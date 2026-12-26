@@ -1,0 +1,25 @@
+{
+  "requests": [
+    {"id":"more-rungs-than-the-digits-carry","input":{"a":3,"digits":3,"iterations":6,"rungs":12,"steps":20},"refused":"2 to 3·digits rungs"},
+    {"id":"number-below-two","input":{"a":1,"digits":4,"iterations":6,"rungs":12,"steps":20},"refused":"a in 2 to 9 and 2 to 8 digits"},
+    {"id":"no-iterations","input":{"a":3,"digits":4,"iterations":0,"rungs":12,"steps":20},"refused":"1 to 30 iterations and 1 to 400 bisection steps"}
+  ],
+  "lies": [
+    {"id":"bisection-one-step-short","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/bisection":[10000,15000,15000,16250,16875,17187,17187,17265,17304,17304,17313,17318,17320,17320,17320,17320,17320,17320,17320,17320]}},
+    {"id":"ladder-bit-missing","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/ladder_bits":[1,1,1,1,0,1,0,0,0,1,1]}},
+    {"id":"ladder-rung-missing","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/ladder_rungs":[17782,13334,11547,10745,10365,10180,10089,10044,10021,10010,10004]}},
+    {"id":"newton-one-iterate-short","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/newton":[20000,17500,17321,17320,17320,17320]}},
+    {"id":"newton-below-the-root","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/newton/1":10000}},
+    {"id":"reference-one-too-high","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/reference":17321}},
+    {"id":"bisection-moves-down","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/bisection/10":17303}},
+    {"id":"negative-digit-count","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/digits_bisection/0":-0.625963193}},
+    {"id":"ladder-bit-negative","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/ladder_bits/0":-1}},
+    {"id":"ln10-reference-of-zero","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/ln10_reference":0}},
+    {"id":"digit-counts-missing","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/digits_secant":[]}}
+  ],
+  "unreachable": [
+    {"line":"ln10_error_ratio: if e_last == 0 { () } else { ((e_prev * 1_000_000) / e_last).to_float() / 1e6 },","why":"a guard against dividing by zero: for none of the 84 pairs of digits (2 to 8) and rungs (2 to 3·digits) does the last estimate of ln 10 equal the reference"},
+    {"line":"throw \"the rungs ran past the digits carried\";","why":"a guard against dividing by r − S = 0: rounding down costs a rung under 2 units, and 10^(1/2^k) − 1 > 2.3/2^k keeps it over 3.5 units above S for k ≤ 3·digits"},
+    {"line":"r = round9(d[k + 1] / d[k]);","why":"at 8 digits or fewer an iterate past 5 digits is followed by one above 90 % of the cap: true of both methods for all 56 pairs of a and digits over 30 iterations"}
+  ]
+}

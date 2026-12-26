@@ -20,7 +20,7 @@ i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_poisson-grid"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/poisson-grid/algorithm.rhai"
-digest = "sha256:e0ca551730c245469433d86f8e2b416613d3d5658e2aefc2dde5c03da37555fd"
+digest = "sha256:fa4dd8751f42b9c95521ef39f258461462aa10254fdc187311f4fbad04e1fb5b"
 contract_digest = "sha256:c14e03964652df92cbbc21dd84fa1b58cea7e05b447bf4b77941c5b3903e8860"
 check = true
 

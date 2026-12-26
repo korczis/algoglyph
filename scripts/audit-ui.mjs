@@ -224,8 +224,8 @@ async function served(t) {
 async function facetTools(p, f, want, where, walk) {
   const expected = Object.fromEntries(want.map((id) => [id, (f.tools?.[id] ?? []).map(toolRoute)]));
   const page = await cardTools(p, 'main', 'data-gallery-card', false);
-  if (!f.from) {
-    // negative control: a tag facet carries no tools, so its cards, here and on the landing, link none
+  if (f.from !== 'served-tools') {
+    // negative control: a tag facet, or the facet of what is complete, carries no tools, so its cards, here and on the landing, link none
     const any = Object.entries(page).filter(([, ts]) => ts.length).map(([id]) => id);
     await p.goto(base, { waitUntil: 'load' });
     await p.waitForSelector(`[data-facet-home="${f.id}"]`, { timeout: READOUT_MS }).catch(() => undefined);

@@ -1,0 +1,15 @@
+{
+  "requests": [
+    {"id":"widest-open-grid","input":{"goal":[63,63],"grid":{"height":64,"walls":[],"width":64},"start":[0,0]}},
+    {"id":"wall-listed-twice-shuts-the-goal-in","input":{"goal":[2,0],"grid":{"height":2,"walls":[[1,0],[1,0],[2,1]],"width":3},"start":[0,0]}}
+  ],
+  "lies": [
+    {"id":"wrong-cost","input":{"goal":[0,0],"grid":{"height":1,"walls":[],"width":1},"start":[0,0]},"set":{"/cost":1}},
+    {"id":"wrong-path","input":{"goal":[0,0],"grid":{"height":1,"walls":[],"width":1},"start":[0,0]},"set":{"/path":[]}},
+    {"id":"wrong-distances-0-1","input":{"goal":[2,0],"grid":{"height":1,"walls":[[1,0]],"width":3},"start":[0,0]},"set":{"/distances/0/1":0}},
+    {"id":"wrong-path-1","input":{"goal":[1,1],"grid":{"height":2,"walls":[],"width":2},"start":[0,0]},"set":{"/path/1":[1,0,1]}},
+    {"id":"second-cell-reached-before-the-first-is-taken","input":{"goal":[1,0],"grid":{"height":1,"walls":[],"width":2},"start":[0,0]},"set":{"/events/1":{"event":"reach","x":1,"y":0,"distance":1,"queue":2}}},
+    {"id":"goal-never-taken","input":{"goal":[1,0],"grid":{"height":1,"walls":[],"width":2},"start":[0,0]},"set":{"/events":[{"event":"reach","x":0,"y":0,"distance":0,"queue":1},{"event":"take","x":0,"y":0,"distance":0,"queue":0},{"event":"reach","x":1,"y":0,"distance":1,"queue":1}],"/processed":1}},
+    {"id":"another-shortest-path","input":{"goal":[1,1],"grid":{"height":2,"walls":[],"width":2},"start":[0,0]},"set":{"/path/1":[0,1]}}
+  ]
+}

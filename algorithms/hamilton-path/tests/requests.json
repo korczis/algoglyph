@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {"id":"no-vertices","input":{"edges":[],"max_steps":10,"prune":true,"vertices":0},"refused":"a graph has at least one vertex"},
+    {"id":"edge-outside-the-graph","input":{"edges":[[0,1]],"max_steps":10,"prune":true,"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
+    {"id":"isolated-vertices","input":{"edges":[],"max_steps":10,"prune":true,"vertices":5}},
+    {"id":"star-without-pruning","input":{"edges":[[0,1],[0,2],[0,3],[0,4]],"max_steps":1000,"prune":false,"vertices":5}},
+    {"id":"too-large-to-check-again","input":{"edges":[],"max_steps":10,"prune":true,"vertices":16}},
+    {"id":"starts-at-a-leaf","input":{"edges":[[1,0],[1,2]],"max_steps":10,"prune":true,"vertices":3}},
+    {"id":"two-separate-triangles","input":{"edges":[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3]],"max_steps":100,"prune":true,"vertices":6}},
+    {"id":"two-hubs-and-four-rims-cut-off","input":{"edges":[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5]],"max_steps":1000,"prune":true,"vertices":6}},
+    {"id":"out-of-steps","input":{"edges":[[0,1],[1,2]],"max_steps":1,"prune":true,"vertices":3}},
+    {"id":"one-vertex-with-a-loop","input":{"edges":[[0,0]],"max_steps":1,"prune":true,"vertices":1}}
+  ],
+  "lies": [
+    {"id":"unknown-status","input":{"edges":[],"max_steps":10,"prune":true,"vertices":5},"set":{"/status":"maybe"}},
+    {"id":"path-without-its-edges","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/edges":[]}},
+    {"id":"edge-not-between-its-vertices","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/edges/1":0}},
+    {"id":"vertex-visited-twice","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/path/1":0}},
+    {"id":"path-denied","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/status":"none","/path":[],"/edges":[]}},
+    {"id":"stopped-with-steps-left","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/status":"stopped","/path":[],"/edges":[]}}
+  ]
+}

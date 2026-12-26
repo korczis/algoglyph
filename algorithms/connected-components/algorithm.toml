@@ -20,7 +20,7 @@ i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_connected-components"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/connected-components/algorithm.rhai"
-digest = "sha256:7560bdce5d09a57f2c5db543eed893b195b387ca22d6464d49a9dd213475e890"
+digest = "sha256:a6503d48f97f1897f64c25099bd076d2a1c15defddbfdda80bc8ad8b75fb1f8b"
 contract_digest = "sha256:c91f09c093405532dd2e1fa173ff61656a6f98d1694ca1ec6b56959edf73a1ce"
 check = true
 

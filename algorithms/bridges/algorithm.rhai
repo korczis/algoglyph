@@ -217,9 +217,106 @@ fn way(f, a, b) {
     edges
 }
 
+// Whether `events` tells a depth-first search of this graph: the open vertices are kept on a stack,
+// and each edge between two vertices is used by exactly one step, to enter a vertex or to climb to an
+// open one. That makes `scans` exact: an edge is met from both its ends, a loop once, and the edge a
+// vertex was entered by is not met again from below. The order in which a vertex's edges are tried is
+// not judged.
+fn replays(input, output) {
+    let n = input.vertices;
+    let m = input.edges.len();
+    let joins = 0;
+    for e in input.edges {
+        if e[0] != e[1] {
+            joins += 1;
+        }
+    }
+    if output.scans != joins + m - (n - output.roots) {
+        return false;
+    }
+    let taken = [];
+    taken.pad(m, false);
+    let entered = [];
+    entered.pad(n, -1);
+    let low = [];
+    low.pad(n, -1);
+    let by = [];
+    by.pad(n, -1);
+    let open = [];
+    let is_open = [];
+    is_open.pad(n, false);
+    let clock = 0;
+    let first = 0;
+    let used = 0;
+    for e in output.events {
+        let v = e.vertex;
+        let u = e.other;
+        if v < 0 || v >= n {
+            return false;
+        }
+        let top = if open.len() > 0 { open[open.len() - 1] } else { -1 };
+        if e.event == "finish" {
+            open.pop();
+            let under = if open.len() > 0 { open[open.len() - 1] } else { -1 };
+            if v != top || u != under {
+                return false;
+            }
+            is_open[v] = false;
+            let found = -1;
+            if u != -1 {
+                low[u] = min(low[u], low[v]);
+                if low[v] > entered[u] {
+                    found = by[v];
+                }
+            }
+            if e.edge != found {
+                return false;
+            }
+        } else {
+            if u != -1 {
+                if e.edge < 0 || e.edge >= m || taken[e.edge] {
+                    return false;
+                }
+                let ends = input.edges[e.edge];
+                if u == v || !((ends[0] == u && ends[1] == v) || (ends[0] == v && ends[1] == u)) {
+                    return false;
+                }
+                taken[e.edge] = true;
+                used += 1;
+            }
+            if e.event == "enter" {
+                while first < n && entered[first] >= 0 {
+                    first += 1;
+                }
+                // a search begins at the start, and later ones at the first vertex not entered
+                let root = if clock == 0 { input.start } else { first };
+                if entered[v] >= 0 || u != top || (u == -1 && (v != root || e.edge != -1)) {
+                    return false;
+                }
+                entered[v] = clock;
+                low[v] = clock;
+                clock += 1;
+                by[v] = e.edge;
+                open.push(v);
+                is_open[v] = true;
+            } else {
+                if e.event != "back" || v != top || u == -1 || !is_open[u] {
+                    return false;
+                }
+                low[v] = min(low[v], entered[u]);
+            }
+        }
+        if e.low != low[v] {
+            return false;
+        }
+    }
+    clock == n && open.len() == 0 && used == joins
+}
+
 // Independent of `run`, with no low points: an edge is a bridge exactly when it lies on no cycle.
 // Every cycle is made of the ones that single edges off a spanning forest close, so the edges on
-// those are marked and the rest are the bridges. `roots` is the number of trees of the forest.
+// those are marked and the rest are the bridges. `roots` is the number of trees of the forest, and
+// `replays` judges the search itself.
 fn check(input, output) {
     let m = input.edges.len();
     if output.bridge.len() != m || output.count != output.bridges.len() {
@@ -258,5 +355,5 @@ fn check(input, output) {
             return false;
         }
     }
-    output.roots == f.roots
+    output.roots == f.roots && replays(input, output)
 }

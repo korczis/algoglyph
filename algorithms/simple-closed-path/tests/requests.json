@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {"id":"no-points","input":{"points":[]},"refused":"at least three points"},
+    {"id":"a-point-twice","input":{"points":[[0,0],[4,0],[0,4],[0,0]]},"refused":"the points are distinct"},
+    {"id":"a-point-without-coordinates","input":{"points":[[],[4,0],[0,4]]},"refused":"a point is [x, y]"},
+    {"id":"coordinate-too-large","input":{"points":[[0,0],[100000001,0],[0,4]]},"refused":"a coordinate is an integer of at most 100 000 000 in size"},
+    {"id":"all-on-one-line","input":{"points":[[0,0],[1,1],[2,2]]},"refused":"the points all lie on one line: no polygon joins them"},
+    {"id":"lowest-point-first","input":{"points":[[0,0],[4,0],[4,4],[0,4]]}},
+    {"id":"two-edges-on-one-line","input":{"points":[[0,0],[1,0],[2,0],[3,0],[1,2]]}},
+    {"id":"several-points-on-the-last-ray","input":{"points":[[6,0],[1,1],[3,4],[7,0],[3,0],[-1,2],[3,2],[5,0],[1,3]]}}
+  ],
+  "lies": [
+    {"id":"no-order","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/order":[]}},
+    {"id":"path-and-order-disagree","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/order/1":2}},
+    {"id":"point-visited-twice","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/order/1":0}},
+    {"id":"anchor-is-not-the-start","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/anchor":1}},
+    {"id":"starts-above-the-lowest","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/order":[1,2,3,0],"/path":[[4,0],[4,4],[0,4],[0,0]],"/anchor":1}},
+    {"id":"doubles-back-on-an-edge","input":{"points":[[0,0],[1,0],[2,0],[0,2]]},"set":{"/order":[0,2,1,3],"/path":[[0,0],[2,0],[1,0],[0,2]]}},
+    {"id":"diagonals-cross","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/order":[0,2,1,3],"/path":[[0,0],[4,4],[4,0],[0,4]]}},
+    {"id":"last-edge-runs-back-over-the-first","input":{"points":[[0,0],[1,0],[2,0],[3,0],[1,2]]},"set":{"/order":[0,1,4,3,2],"/path":[[0,0],[1,0],[1,2],[3,0],[2,0]]}}
+  ]
+}

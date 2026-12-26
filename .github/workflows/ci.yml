@@ -238,6 +238,13 @@ jobs:
         run: node scripts/catalogue.mjs --check
       - name: Algorithm folders (ADR 0021; layout, manifests, the ratchet of those not yet moved)
         run: node scripts/algo.mjs check
+      # ADR 0042: every line of every Rhai package run by its own requests, and what each live
+      # algorithm still owes; the list only shrinks, so a new algorithm is complete or refused.
+      - name: Algorithm completeness (rule project.algorithm-complete; planted gaps refused)
+        run: |
+          cargo test --release --quiet -p algoglyph-rhai-coverage --locked
+          node scripts/algo.mjs complete
+          node scripts/algo.mjs complete --negative-control
       - name: Algorithm contracts (rule project.algorithm-contract; planted defects refused)
         run: |
           node scripts/contract.mjs
@@ -254,6 +261,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Unit tests (algorithms against reference values, integrator invariants)
         run: npx vitest run --exclude 'test/budget/**' --exclude 'test/pacing/**'
+      - name: Every benchmark runs (two samples each; the numbers are not judged)
+        run: node scripts/algo.mjs bench --all --smoke
       # Alone, after the suite: wall-clock budgets read preemption by parallel test files on a
       # small runner as a slow plate (Pages run 43115536542: gray-scott 55 ms here, 1.9 ms alone).
       - name: Main-thread budget at the heaviest settings (test/budget/, config/budgets.yaml)

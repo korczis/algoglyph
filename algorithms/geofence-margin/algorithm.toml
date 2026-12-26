@@ -20,7 +20,7 @@ i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_geofence-margin"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/geofence-margin/algorithm.rhai"
-digest = "sha256:b8fb97fa23236defe853825aa5bce6ee028d9c0d2b55ad80faf7a104d1a44bea"
+digest = "sha256:59e3c6498992785c11125e51f0c7ce7a8e273278fd6ac8f6a3074716d697d4d2"
 contract_digest = "sha256:66ed3c7fc6a81914402d91dd36ab72b6e39e2a3e7890fdfdb2759edb420aa8d1"
 check = true
 

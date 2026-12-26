@@ -128,15 +128,10 @@ fn round_div(p, q) {
 }
 
 // The shortest nonzero (u1, u2) with u1 + a·u2 ≡ 0 (mod t), by Gauss reduction from the basis
-// (t, 0), (−a, 1).
+// (t, 0), (−a, 1), the longer first: a < t, so a² + 1 ≤ t².
 fn spectral2(a, t) {
     let u = [t, 0];
     let v = [-a, 1];
-    if u[0] * u[0] + u[1] * u[1] < v[0] * v[0] + v[1] * v[1] {
-        let w = u;
-        u = v;
-        v = w;
-    }
     loop {
         let nv = v[0] * v[0] + v[1] * v[1];
         let mu = round_div(u[0] * v[0] + u[1] * v[1], nv);
@@ -228,7 +223,8 @@ fn serial(xs, m) {
 // the first return of the start (a is prime to m, so the start lies on its cycle), and no period
 // means no return within 2^19 steps, which Brent's search would have found inside its cap; each
 // spectral vector satisfies its congruence, and no shorter one exists, by a search of its own
-// over every vector inside its length.
+// over every vector inside its length; χ² is recomputed from the sum of the squared counts, and the
+// serial correlation from raw moments.
 fn check(input, output) {
     let a = input.a;
     let c = input.c;
@@ -252,10 +248,15 @@ fn check(input, output) {
             return false;
         }
     }
-    if type_of(output.period) != "()" && y != x0 {
+    if type_of(output.period) != "()" && (output.period < 1 || y != x0) {
         return false;
     }
     let t = output.test_modulus;
+    // m ≤ 2^31 is a power of two exactly when it divides 2^31
+    let quartered = c == 0 && m >= 8 && 2147483648 % m == 0;
+    if t * (if quartered { 4 } else { 1 }) != m {
+        return false;
+    }
     let u = output.pair_vector;
     if u[0] * u[0] + u[1] * u[1] != output.nu2_squared || (u[0] == 0 && u[1] == 0)
         || ((u[0] + (a % t) * u[1]) % t) != 0 {
@@ -272,8 +273,55 @@ fn check(input, output) {
             || ((w[0] + (a % t) * w[1] + a2 * w[2]) % t) != 0 {
             return false;
         }
+    } else if type_of(output.normal) != "()" {
+        return false;
     }
-    shortest3(a % t, t, bound) >= bound
+    if shortest3(a % t, t, bound) < bound {
+        return false;
+    }
+    chi_holds(output.values, m, output.chi_square) && serial_holds(output.values, m, output.serial_correlation)
+}
+
+// Whether chi is Pearson's χ² of x/m over 16 equal bins, as (16/N)·Σ count² − N.
+fn chi_holds(xs, m, chi) {
+    let bins = [];
+    bins.pad(16, 0);
+    // the squares grow by 2k + 1 when a bin of k numbers takes one more
+    let squares = 0;
+    for x in xs {
+        let b = 16 * x / m;
+        squares += 2 * bins[b] + 1;
+        bins[b] += 1;
+    }
+    let n = xs.len().to_float();
+    let exact = 16.0 * squares.to_float() / n - n;
+    (exact - chi).abs() <= 1e-9 * (n + exact)
+}
+
+// Whether r is the lag-one correlation of x/m, read from the raw moments with no mean taken off:
+// r·√(D_u·D_v) = n·Σuv − Σu·Σv with D = n·Σu² − (Σu)². A stream that does not vary has none (0/0).
+fn serial_holds(xs, m, r) {
+    let n = (xs.len() - 1).to_float();
+    let su = 0.0;
+    let sv = 0.0;
+    let suu = 0.0;
+    let svv = 0.0;
+    let suv = 0.0;
+    for i in 1..xs.len() {
+        let u = xs[i - 1].to_float() / m.to_float();
+        let v = xs[i].to_float() / m.to_float();
+        su += u;
+        sv += v;
+        suu += u * u;
+        svv += v * v;
+        suv += u * v;
+    }
+    let d = (max(0.0, n * suu - su * su) * max(0.0, n * svv - sv * sv)).sqrt();
+    let slack = 1e-9 * n * n;
+    if type_of(r) == "()" || r != r {
+        return d <= slack;
+    }
+    (r * d - (n * suv - su * sv)).abs() <= slack
 }
 
 // The least u1² + u2² over nonzero solutions with u2² < cap, u2 ≥ 0 (the negatives mirror them).

@@ -97,7 +97,8 @@ fn run(input) {
 
 // Independent of `run`: union-find over the edges, with no search. Both ends of every edge carry
 // one label, there are exactly as many labels as union-find classes (so a label is a class), the
-// labels are numbered in the order their first vertex comes, and the sizes are the tallies.
+// labels are numbered in the order their first vertex comes, and the sizes are the tallies. The
+// steps are replayed on a stack.
 fn check(input, output) {
     let n = input.vertices;
     let comp = output.comp;
@@ -132,6 +133,7 @@ fn check(input, output) {
         return false;
     }
     let next = 0;
+    let heads = []; // the first vertex of each label
     let tally = [];
     tally.pad(output.count, 0);
     for v in 0..n {
@@ -140,6 +142,7 @@ fn check(input, output) {
         }
         if comp[v] == next {
             next += 1;
+            heads.push(v);
         }
         tally[comp[v]] += 1;
     }
@@ -152,5 +155,67 @@ fn check(input, output) {
             largest = tally[c];
         }
     }
-    largest == output.largest
+    if largest != output.largest {
+        return false;
+    }
+    // the steps: a stack filled by `seed` and `label` and emptied by `take`; at[v] counts the vertices
+    // taken before v, by[v] those taken up to the one that labelled it, 0 for a seed
+    let stack = [];
+    let at = [];
+    at.pad(n, n);
+    let by = [];
+    by.pad(n, -1);
+    let takes = 0;
+    let seeds = 0;
+    let now = -1;
+    for e in output.events {
+        let v = e.vertex;
+        if v < 0 || v >= n || e.label != comp[v] {
+            return false;
+        }
+        if e.event == "take" {
+            if stack.len() == 0 || stack.pop() != v || e.other != -1 {
+                return false;
+            }
+            now = v;
+            at[v] = takes;
+            takes += 1;
+            continue;
+        }
+        if by[v] != -1 {
+            return false;
+        }
+        if e.event == "seed" {
+            if stack.len() != 0 || e.other != -1 || seeds >= output.count || v != heads[seeds] {
+                return false;
+            }
+            seeds += 1;
+            by[v] = 0;
+        } else {
+            if e.event != "label" || now == -1 || e.other != now {
+                return false;
+            }
+            by[v] = takes;
+        }
+        stack.push(v);
+    }
+    // each edge is examined from both ends, a loop once
+    let scans = 0;
+    let soonest = [];
+    soonest.pad(n, n);
+    for e in input.edges {
+        let a = e[0];
+        let b = e[1];
+        scans += if a == b { 1 } else { 2 };
+        soonest[a] = min(soonest[a], at[b]);
+        soonest[b] = min(soonest[b], at[a]);
+    }
+    // a vertex is labelled by the first of its neighbours to be taken, and no two are taken at once,
+    // so the one named is that neighbour; the order of the labels of one take is not judged
+    for v in 0..n {
+        if by[v] > 0 && by[v] != soonest[v] + 1 {
+            return false;
+        }
+    }
+    takes == n && scans == output.scans
 }

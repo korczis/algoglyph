@@ -6,6 +6,7 @@
 #   from:  members computed from data the collection owns. `served-tools` is every live entry a
 #          served MCP tool belongs to (a Rhai package's cell.origin.path, a Rust kernel's
 #          catalogue: scripts/lib/algorithm-tools.mjs), each linked to its plate and its tool.
+#          `complete` is every live entry that config/algorithm-completeness.yaml says owes nothing.
 version: 1
 
 facets:
@@ -19,3 +20,8 @@ facets:
     title: Try it over MCP
     summary: "Every plate whose computation an AI agent can call as an MCP tool: the same kernel answers here, on the #/mcp page and in Claude Code. Each card opens the plate and its tool."
     from: served-tools
+
+  - id: complete
+    title: Complete algorithms
+    summary: "Every algorithm that owes nothing: its own tests, a script whose every line they run, a check that judges every field of the answer, a Lean proof, a contract, its documentation in English and Czech, and benchmarks. A gate refuses a new one that lacks any of them."
+    from: complete

@@ -15,11 +15,12 @@ export interface Facts {
   live: number;
   /** Live entries whose own computation a served MCP tool answers: the `served-tools` facet's members. */
   callable: number;
+  /** Live entries that owe no part of a whole algorithm: the `complete` facet's members. */
+  complete: number;
   planned: number;
   wings: number;
   shelves: number;
   labs: number;
-  tags: number;
   sources: number;
 }
 
@@ -28,11 +29,11 @@ export function facts(c: Pick<Catalogue, 'entries' | 'nodes' | 'labs' | 'sources
   return {
     live: c.entries.filter((e) => e.status === 'live').length,
     callable: c.facets.find((f) => f.from === 'served-tools')?.entries.length ?? 0,
+    complete: c.facets.find((f) => f.from === 'complete')?.entries.length ?? 0,
     planned: c.entries.filter((e) => e.status === 'planned').length,
     wings: c.nodes.filter((n) => n.depth === 1).length,
     shelves: leaves.length,
     labs: c.labs.length,
-    tags: new Set(c.entries.flatMap((e) => e.tags.map((t) => t.toLowerCase()))).size,
     sources: new Set(c.entries.flatMap((e) => e.sources.map((s) => s.id))).size,
   };
 }
@@ -47,13 +48,14 @@ export function factCards(f: Facts, firstLab = ''): Fact[] {
       detail: `${Math.round((100 * f.live) / Math.max(1, all))}% of ${all} catalogued`, href: '#/collection?status=live' },
     { key: 'callable', value: f.callable, label: 'Callable over MCP',
       detail: `of ${f.live} live: a served tool answers the plate's own computation`, href: '#/try-mcp' },
+    { key: 'complete', value: f.complete, label: 'Complete',
+      detail: `of ${f.live} live: proved in Lean, every line tested, in two languages`, href: '#/complete' },
     { key: 'planned', value: f.planned, label: 'Planned', detail: 'catalogued, not yet running',
       href: '#/collection?status=planned' },
     { key: 'wings', value: f.wings, label: plural(f.wings, 'Wing', 'Wings'),
       detail: `${f.shelves} shelves below them`, href: '#/collection?status=all' },
     { key: 'labs', value: f.labs, label: plural(f.labs, 'Lab', 'Labs'),
       detail: 'algorithms compared side by side', href: firstLab ? `#/lab/${firstLab}` : '#/collection?status=all' },
-    { key: 'tags', value: f.tags, label: 'Tags', detail: 'distinct, all searchable', href: '#/collection?status=all' },
   ];
 }
 

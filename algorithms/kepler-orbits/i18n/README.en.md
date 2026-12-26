@@ -147,11 +147,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:457dacc872ae7a999b9de1d85a317973e759ec1674fa26a3972e0211e664282e` |
+| Contract | version 2, `sha256:7b6182b17f38e8c5b25b4fe316075329fc0e6eca8a10fe9575dc0cc445c4c267` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/kepler-orbits/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:c01605945ccd0ecbf6db24df444a95efe297dc2d7c9d31e0d5a9665b23a38309` |
+| Package | `sha256:a03bb23f734a0e5e26999e9d9520314b47a12b6de8a2cae4a7623b47686e5a1c` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

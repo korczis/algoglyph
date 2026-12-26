@@ -23,7 +23,7 @@ and `just algo sync` writes the derived manifest.
 | plate | `plate/` | optional (one implementation part for live) | `src/plates/{id}/`, `src/kernels/{engine}/{id}.ts` | The TypeScript plate (plate.ts) or instrumented kernel of the array or the string engine (array.ts, string.ts) and its private modules. The registry loads each lazily. Legacy kernels under src/kernels remain scattered until migrated. |
 | rust | `rust/` | optional (one implementation part for live) | `crates/algoglyph-kernels/src/sorting/algorithms/{kernel}.rs` | The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders. |
 | tests | `tests/` | live | `test/{id}.test.ts`, `test/{id}-*.test.ts` | Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). |
-| benches | `benches/` | optional |  | Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits. |
+| benches | `benches/` | optional |  | Benchmarks, run by `just algo bench <id>` (every algorithm - `--all`) with the harness test/support/bench.ts - a warm-up, then samples for a fixed time, reported as calls per second, average, deviation, median, 99th percentile and extremes. `bench('<id>')` derives what to time from the registry and the plate. They measure; nothing compares their numbers or a float's bits. |
 
 ## `algorithm.toml`
 
@@ -103,7 +103,7 @@ and `just algo sync` writes the derived manifest.
 | `parts.plate` | boolean | yes | The TypeScript plate (plate.ts) or instrumented kernel of the array or the string engine (array.ts, string.ts) and its private modules. The registry loads each lazily. Legacy kernels under src/kernels remain scattered until migrated. |
 | `parts.rust` | boolean | yes | The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders. |
 | `parts.tests` | boolean | yes | Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). |
-| `parts.benches` | boolean | yes | Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits. |
+| `parts.benches` | boolean | yes | Benchmarks, run by `just algo bench <id>` (every algorithm - `--all`) with the harness test/support/bench.ts - a warm-up, then samples for a fixed time, reported as calls per second, average, deviation, median, 99th percentile and extremes. `bench('<id>')` derives what to time from the registry and the plate. They measure; nothing compares their numbers or a float's bits. |
 
 ## README front matter (the catalogue entry)
 

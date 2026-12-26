@@ -71,7 +71,7 @@ parts:
     path: benches
     kind: dir
     suffix: .bench.ts
-    doc: Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits.
+    doc: Benchmarks, run by `just algo bench <id>` (every algorithm - `--all`) with the harness test/support/bench.ts - a warm-up, then samples for a fixed time, reported as calls per second, average, deviation, median, 99th percentile and extremes. `bench('<id>')` derives what to time from the registry and the plate. They measure; nothing compares their numbers or a float's bits.
 # a live algorithm needs one of the parts marked `implementation` inside its folder
 implementation_required: [live]
 fields:

@@ -8,21 +8,18 @@ describe('landing-page facts', () => {
   it('counts the catalogue by an independent loop', () => {
     let live = 0;
     let planned = 0;
-    const tags: string[] = [];
     for (const e of CATALOGUE.entries) {
       if (e.status === 'live') live++;
       else planned++;
-      for (const t of e.tags) if (!tags.includes(t.toLowerCase())) tags.push(t.toLowerCase());
     }
     expect(f.live).toBe(live);
     expect(f.planned).toBe(planned);
-    expect(f.tags).toBe(tags.length);
     expect(f.wings).toBe(CATALOGUE.roots.length);
   });
 
   it('builds one card per fact with the catalogue values', () => {
     const cards = factCards(f);
-    expect(cards.map((c) => c.key)).toEqual(['live', 'callable', 'planned', 'wings', 'labs', 'tags']);
+    expect(cards.map((c) => c.key)).toEqual(['live', 'callable', 'complete', 'planned', 'wings', 'labs']);
     expect(cards[0].value).toBe(f.live);
   });
 
@@ -33,6 +30,13 @@ describe('landing-page facts', () => {
     expect(card).toMatchObject({ value: page?.entries.length, href: `#/${page?.id}` });
     expect(card?.detail).toBe(`of ${f.live} live: a served tool answers the plate's own computation`);
     expect(facts({ ...CATALOGUE, facets: [] }).callable).toBe(0);
+  });
+
+  it('counts the complete algorithms as the page that lists them does', () => {
+    const page = CATALOGUE.facets.find((x) => x.from === 'complete');
+    expect(page?.entries.length).toBeGreaterThan(0);
+    expect(factCards(f).find((c) => c.key === 'complete')).toMatchObject({ value: page?.entries.length, href: `#/${page?.id}` });
+    expect(facts({ ...CATALOGUE, facets: [] }).complete).toBe(0);
   });
 
   it('makes every card a link into what it counts', () => {

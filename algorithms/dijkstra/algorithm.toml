@@ -20,7 +20,7 @@ i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_dijkstra"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/dijkstra/algorithm.rhai"
-digest = "sha256:836d34fc4a59a4e3e356c325b1119725ea8c9a0bd4dab8cfe2a7f8e7224f83e5"
+digest = "sha256:c309e7a33927d14e3e5699fe3051b829ba24fb0461b590fb68dcef177b292d70"
 contract_digest = "sha256:d661cd0470fb934c3bab409d1a2849417a5c97ccafececa767b503e7dcc58ad0"
 check = true
 

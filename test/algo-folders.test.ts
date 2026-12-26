@@ -503,7 +503,7 @@ describe('just algo (scripts/algo.mjs)', () => {
   it('runs a folder\'s benchmarks, which measure and report', () => {
     const r = spawnSync(process.execPath, ['scripts/algo.mjs', 'bench', 'euclid-gcd'], { encoding: 'utf8' });
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/bench euclid-gcd reference: median [\d.]+ ms, min [\d.]+ ms over 20 runs/);
+    expect(r.stdout).toMatch(/bench euclid-gcd[^:]*: [\d.e+]+ ips, average [\d.]+ (ms|µs) ±[\d.]+ %, median .*, p99 .* samples/);
   });
 });
 

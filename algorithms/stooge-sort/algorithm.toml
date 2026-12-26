@@ -53,7 +53,7 @@ tool = "algoglyph_stooge-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/stooge-sort/algorithm.rhai"
-digest = "sha256:ab4efebf8b31996f7af2ae33f9394bddcf90a22b34fabd912eaf519da42cc625"
+digest = "sha256:8e27f493aa657891dbe10b1e2218fa0467dd0b725c437c83da6111c5fae41d7e"
 contract_digest = "sha256:f5c6e26195266d5824e587c016219c459135839de81a7c1e890b352cc2d1d15f"
 check = true
 

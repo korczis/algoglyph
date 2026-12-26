@@ -105,18 +105,56 @@ fn run(input) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// there are ⌊(n − 1)/2⌋ pairs, each dropped with two writes, and every shift moves a key past a
-// smaller key that came after it in the input, one inversion each: the writes lie between
-// 2⌊(n − 1)/2⌋ and that plus the inversions, counted pair by pair, plus the odd last key's drop.
+// there are ⌊(n − 1)/2⌋ pairs and, for even n, a last key alone. The keys before an insertion that
+// are larger than its smaller key, counted one by one, are the ones it shifts, once each, so its
+// writes are those and two drops; every shift is a comparison, and so is the pair against itself
+// and each of its keys that stopped at one not larger before it reached the front.
 fn check(input, output) {
     let a = input.keys;
     let n = a.len();
+    let steps = output.steps;
     let pairs = if n >= 2 { (n - 1) / 2 } else { 0 };
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
+    if !ascending(output.sorted) || !same_keys(a, output.sorted) || steps.len() != n / 2 {
+        return false;
+    }
+    for p in 0..steps.len() {
+        let r = steps[p];
+        let at = 2 * p + 1;
+        let single = at + 1 == n;
+        let big = a[at];
+        let small = if single { big } else { a[at + 1] };
+        if big < small {
+            big = small;
+            small = a[at];
+        }
+        let shifts = larger(a, at, small);
+        let comparisons = shifts;
+        if shifts < at {
+            comparisons += 1;
+        }
+        let writes = if single && shifts == 0 { 0 } else { shifts + 1 };
+        if !single {
+            writes += 1;
+            comparisons += 1;
+            if larger(a, at, big) < at {
+                comparisons += 1;
+            }
+        }
+        if r.step != p + 1
+            || r.at != at
+            || r.big != big
+            || r.small != small
+            || r.single != single
+            || r.comparisons != comparisons
+            || r.writes != writes
+        {
+            return false;
+        }
+    }
+    output.n == n
         && output.pairs == pairs
-        && output.writes >= 2 * pairs
-        && output.writes <= 2 * pairs + inversions(a) + 1
+        && output.comparisons == total(steps, "comparisons")
+        && output.writes == total(steps, "writes")
 }
 
 // True when every key of `s` is at most the key after it.
@@ -169,15 +207,21 @@ fn same_keys(a, s) {
     true
 }
 
-// The pairs i < j with a[i] > a[j], counted pair by pair.
-fn inversions(a) {
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
+}
+
+// How many of the first `m` keys of `a` are larger than `x`.
+fn larger(a, m, x) {
     let c = 0;
-    let n = a.len();
-    for i in 0..n {
-        for j in (i + 1)..n {
-            if a[i] > a[j] {
-                c += 1;
-            }
+    for j in 0..m {
+        if a[j] > x {
+            c += 1;
         }
     }
     c

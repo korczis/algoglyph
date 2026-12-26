@@ -1,0 +1,17 @@
+{
+  "requests": [
+    {"id":"edge-without-ends","input":{"edges":[[]],"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
+    {"id":"dependency-listed-twice","input":{"edges":[[0,1],[0,1]],"vertices":2}}
+  ],
+  "lies": [
+    {"id":"loop-called-acyclic","input":{"edges":[[0,0]],"vertices":1},"set":{"/acyclic":true}},
+    {"id":"cycle-not-shown","input":{"edges":[[0,0]],"vertices":1},"set":{"/cycle":[]}},
+    {"id":"cycle-walked-twice","input":{"edges":[[0,0]],"vertices":1},"set":{"/cycle":[0,0]}},
+    {"id":"widest-wave-too-wide","input":{"edges":[[0,0]],"vertices":1},"set":{"/widest":1}},
+    {"id":"left-vertex-outside-the-graph","input":{"edges":[[0,0]],"vertices":1},"set":{"/left/0":1}},
+    {"id":"vertex-listed-in-another-wave","input":{"edges":[],"vertices":1},"set":{"/wave/0":1}},
+    {"id":"empty-wave","input":{"edges":[],"vertices":1},"set":{"/waves/0":[]}},
+    {"id":"edge-inside-one-wave","input":{"edges":[[0,1]],"vertices":2},"set":{"/wave":[0,0],"/waves":[[0,1]],"/count":1,"/widest":2}},
+    {"id":"free-vertex-made-to-wait","input":{"edges":[],"vertices":2},"set":{"/wave":[0,1],"/waves":[[0],[1]],"/count":2,"/widest":1}}
+  ]
+}

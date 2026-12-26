@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "bayes-update",
-  "version": 2,
+  "version": 3,
   "declarations": {
     "contract": {
-      "version": 2,
+      "version": 3,
       "runtime": {
         "mode": "live"
       },
@@ -45,8 +45,8 @@
       "cases": "cases.json",
       "walk": {
         "edit": {
-          "find": "else { 1.0 - rates[i] }",
-          "replace": "else { rates[i] }"
+          "find": "misses.push(1.0 - x);",
+          "replace": "misses.push(x);"
         },
         "editViolates": "mean-matches-closed-form",
         "editLabel": "the conjugate closed form",
@@ -100,8 +100,8 @@
           },
           "mutations": [
             {
-              "find": "else { 1.0 - rates[i] }",
-              "replace": "else { rates[i] }"
+              "find": "misses.push(1.0 - x);",
+              "replace": "misses.push(x);"
             }
           ],
           "violates": [
@@ -140,8 +140,8 @@
           },
           "mutations": [
             {
-              "find": "else { 1.0 - rates[i] }",
-              "replace": "else { rates[i] }"
+              "find": "misses.push(1.0 - x);",
+              "replace": "misses.push(x);"
             },
             {
               "find": "fn check(input, output) {",
@@ -156,12 +156,12 @@
     },
     "complexity": "one pass over the grid per observation"
   },
-  "declarations_digest": "sha256:b8d83ae8720552ecd44a8e47e0c26fc2348963c659576392a683f0cdde3eb938",
+  "declarations_digest": "sha256:5986f2d15d22164accddb9116fe97a301412f05bf98f87a2b7be2b2239337197",
   "sources": {
-    "entry": "sha256:d26de3195fa6985a6e9504b12a683dc07264e6a6b636058d84ba0956d9817d3d",
-    "rhai": "sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468",
+    "entry": "sha256:c0f97fa2f6e6542b371ad47240bad03fc87db3029287a8b74cbee7533c6f84d4",
+    "rhai": "sha256:fd0380019f2689c4468891bb2893c10bcce967c8cb3a43912f5ee5cab2a30e41",
     "cases": "sha256:0158cdeb7e0bd2f50f94f663945102c89b30762d969d4a6f66af37ac531d6526",
-    "readme": "sha256:d26de3195fa6985a6e9504b12a683dc07264e6a6b636058d84ba0956d9817d3d",
+    "readme": "sha256:c0f97fa2f6e6542b371ad47240bad03fc87db3029287a8b74cbee7533c6f84d4",
     "lean": "sha256:0fa0c78d1eb887270e18bcd7d01663f1c3ef85698cc96236fa8787d2e517e575"
   },
   "versions": {
@@ -220,7 +220,11 @@
     {
       "version": 2,
       "digest": "sha256:b8d83ae8720552ecd44a8e47e0c26fc2348963c659576392a683f0cdde3eb938"
+    },
+    {
+      "version": 3,
+      "digest": "sha256:5986f2d15d22164accddb9116fe97a301412f05bf98f87a2b7be2b2239337197"
     }
   ],
-  "digest": "sha256:c09bacae9be584c84bdb35e7844f35d41e1b0895b64a8e980b6a9210a1446cf9"
+  "digest": "sha256:7ca6d8601ed1a9544bc7489754c2a954ac3e9f747e7d0d6a10a75c5d3f618702"
 }
