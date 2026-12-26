@@ -19,26 +19,21 @@
 //! The stream is worked through in frames counted from its first sample, so it gives the same
 //! bursts cut into pieces of any length.
 
-use super::fft::Fft;
+use super::gate::{power_of, Gate, LEARNING};
 use super::nco::Nco;
+use super::slice::crossings;
 use super::C32;
 
-/// The sample rates a receiver takes, in Hz.
-pub const RATES: (u32, u32) = (250_000, 24_000_000);
+pub use super::gate::{Counts, AT_ONCE, OPENS_DB, RATES};
+
 /// A burst ends when its frequency has been quiet this long, in seconds.
 pub const QUIET_S: f64 = 0.025;
 /// The longest burst, in seconds. A longer one is given in parts, each marked as cut.
 pub const LONGEST_S: f64 = 1.25;
 /// The fewest pulses and gaps that make a burst.
 pub const FEWEST_RUNS: usize = 8;
-/// The most bursts followed at once.
-pub const AT_ONCE: usize = 8;
 /// Two transmitters nearer than this, in Hz, are taken for one.
 pub const APART_HZ: f64 = 75_000.0;
-/// How far a bin must stand out of its noise, in dB, unless [`BurstReceiver::set_opening`] says
-/// otherwise: here noise alone opens one about once in two minutes at 2 MS/s, and what it opens
-/// has no two levels.
-pub const OPENS_DB: f64 = 13.0;
 
 /// The amplitude's sample, in seconds, before a rate rounds it.
 const STEP_S: f64 = 5e-6;
@@ -48,20 +43,12 @@ const AVERAGE: usize = 4;
 const DELAY: f64 = 0.5 + (AVERAGE - 1) as f64;
 /// Frames mixed again from before the one that opened a burst.
 const BEFORE: usize = 2;
-/// A bin this far under the strongest that stands out in the frame is that one's own splatter.
-const SPLATTER: f32 = 1e-3;
-/// The bins about 0 Hz that hold the radio's own DC.
-const DC_BINS: usize = 2;
-/// The frames that teach the noise before a bin may open a burst.
-const LEARNING: u32 = 16;
 /// The upper level must be this many times the lower.
 const CONTRAST: f32 = 2.5;
 /// Half the dead zone about the cut, as a share of the height between the levels.
 const DEAD_ZONE: f32 = 0.12;
 /// A run shorter than this, in microseconds, is a splinter of noise.
 const SPLINTER_US: f32 = 40.0;
-/// A sample past this, or not a number, counts as silence.
-const MAX_SAMPLE: f32 = 1e15;
 
 /// A burst received.
 #[derive(Clone, Debug, PartialEq)]
@@ -78,15 +65,6 @@ pub struct Burst {
     pub cut: bool,
     /// Its pulses and gaps in turn, in microseconds, a pulse first and last.
     pub runs: Vec<f32>,
-}
-
-/// What a receiver has met since it was made.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Counts {
-    /// Places in the band that stood out.
-    pub opened: u64,
-    /// Those that were bursts.
-    pub bursts: u64,
 }
 
 /// What the receiver sees at one frequency, burst or not ([`BurstReceiver::watch`]).
@@ -138,89 +116,49 @@ struct Open {
 /// A receiver of on-off keyed bursts from a stream of IQ.
 #[derive(Clone, Debug)]
 pub struct BurstReceiver {
-    rate: f64,
-    fft: Fft<f32>,
-    window: Vec<f32>,
-    /// The last frames, [`BEFORE`] of them old, then the one being filled.
-    raw: Vec<C32>,
-    filled: usize,
-    re: Vec<f32>,
-    im: Vec<f32>,
-    /// The frame's power and the noise of each bin, lowest frequency first.
-    power: Vec<f32>,
-    noise: Vec<f32>,
-    frames: u32,
+    gate: Gate,
     /// Samples in a step of the amplitude.
     down: usize,
-    /// How a bin's noise grows in one frame while something stands on it: twofold in a second.
-    grows: f32,
     quiet: usize,
     longest: usize,
-    /// The stream's sample at `raw[0]`.
-    base: i64,
     open: Vec<Open>,
     spare: Vec<Open>,
     mixed: Vec<C32>,
     bursts: Vec<Burst>,
     counts: Counts,
-    /// How many times its noise a bin's power must be to open a burst.
-    opens: f32,
     watch: Option<Box<Watch>>,
 }
 
 impl BurstReceiver {
     /// A receiver for a stream at `rate`, within [`RATES`]. `None` for another rate.
     pub fn new(rate: u32) -> Option<Self> {
-        if !(RATES.0..=RATES.1).contains(&rate) {
-            return None;
-        }
-        let fs = f64::from(rate);
-        let size = ((fs * 256e-6) as usize).next_power_of_two().max(64);
-        let down = ((fs * STEP_S).round() as usize).max(1);
-        let window = (0..size)
-            .map(|i| {
-                let w = core::f64::consts::TAU * (i as f64 + 0.5) / size as f64;
-                (0.5 - 0.5 * w.cos()) as f32
-            })
-            .collect();
-        let frame_s = size as f64 / fs;
+        let gate = Gate::new(rate, BEFORE)?;
+        let down = ((gate.rate * STEP_S).round() as usize).max(1);
         Some(Self {
-            rate: fs,
-            fft: Fft::new(size)?,
-            window,
-            raw: vec![C32::default(); (BEFORE + 1) * size],
-            filled: 0,
-            re: vec![0.0; size],
-            im: vec![0.0; size],
-            power: vec![0.0; size],
-            noise: vec![0.0; size],
-            frames: 0,
             down,
-            grows: 2f64.powf(frame_s) as f32,
-            quiet: (QUIET_S / frame_s).ceil() as usize,
-            longest: (LONGEST_S * fs) as usize / down,
-            base: -((BEFORE * size) as i64),
+            quiet: (QUIET_S / gate.frame_s()).ceil() as usize,
+            longest: (LONGEST_S * gate.rate) as usize / down,
             open: Vec::with_capacity(AT_ONCE),
             spare: Vec::with_capacity(AT_ONCE),
-            mixed: vec![C32::default(); size],
+            mixed: vec![C32::default(); gate.size()],
             bursts: Vec::new(),
             counts: Counts::default(),
-            opens: power_of(OPENS_DB),
             watch: None,
+            gate,
         })
     }
 
     /// Open a burst where a bin stands `db` out of its noise instead of [`OPENS_DB`]. Lower hears
     /// weaker bursts and follows more noise, at most [`AT_ONCE`] places of it.
     pub fn set_opening(&mut self, db: f64) {
-        self.opens = power_of(db);
+        self.gate.opens = power_of(db);
     }
 
     /// Keep what the receiver sees at `hz` from the frame now being filled on, for as long as it
     /// is fed: a picture of a short record, never of an endless stream. It changes no burst.
     pub fn watch(&mut self, hz: f64) {
         let mut open = Open::empty(0);
-        open.start(hz, self.rate, self.base + (BEFORE * self.window.len()) as i64);
+        open.start(hz, self.gate.rate, self.gate.now());
         self.watch = Some(Box::new(Watch { open, levels: Vec::new(), opens: Vec::new() }));
     }
 
@@ -228,18 +166,18 @@ impl BurstReceiver {
     pub fn watched(&self) -> Option<Watched> {
         let w = self.watch.as_ref()?;
         Some(Watched {
-            frame_s: self.window.len() as f64 / self.rate,
+            frame_s: self.gate.frame_s(),
             levels: w.levels.clone(),
             opens: w.opens.clone(),
-            from_s: (w.open.from as f64 + (1.0 - DELAY) * self.down as f64) / self.rate,
-            step_s: self.down as f64 / self.rate,
+            from_s: (w.open.from as f64 + (1.0 - DELAY) * self.down as f64) / self.gate.rate,
+            step_s: self.down as f64 / self.gate.rate,
             amplitude: w.open.amplitude.clone(),
         })
     }
 
     /// The samples after a burst's last pulse that may pass before it is out.
     pub fn latency(&self) -> usize {
-        (self.quiet + 2) * self.window.len()
+        (self.quiet + 2) * self.gate.size()
     }
 
     /// What it has met since it was made.
@@ -255,18 +193,9 @@ impl BurstReceiver {
     /// Feed `iq`, of any length; the bursts it completed.
     pub fn process(&mut self, mut iq: &[C32]) -> &[Burst] {
         self.bursts.clear();
-        let size = self.window.len();
         while !iq.is_empty() {
-            let (now, later) = iq.split_at(iq.len().min(size - self.filled));
-            let at = BEFORE * size + self.filled;
-            for (to, x) in self.raw[at..].iter_mut().zip(now) {
-                // false for NaN too
-                let good = (x.re.abs() <= MAX_SAMPLE) & (x.im.abs() <= MAX_SAMPLE);
-                *to = if good { *x } else { C32::default() };
-            }
-            self.filled += now.len();
-            if self.filled == size {
-                self.filled = 0;
+            let (whole, later) = self.gate.fill(iq);
+            if whole {
                 self.frame();
             }
             iq = later;
@@ -274,22 +203,19 @@ impl BurstReceiver {
         &self.bursts
     }
 
-    /// One whole frame lies at the end of `raw`.
+    /// The gate holds a whole frame.
     fn frame(&mut self) {
-        let size = self.window.len();
-        self.look();
+        self.gate.look();
         self.see();
         for i in (0..self.open.len()).rev() {
-            let (bin, reach) = (self.bin(self.open[i].hz), self.bins(APART_HZ / 4.0));
-            let heard = (bin.saturating_sub(reach)..=(bin + reach).min(size - 1))
-                .any(|k| self.power[k] > self.opens * self.noise[k]);
             let o = &mut self.open[i];
+            let heard = self.gate.heard(o.hz, APART_HZ / 4.0, self.gate.opens);
             o.quiet = if heard { 0 } else { o.quiet + 1 };
-            o.take(&self.raw[BEFORE * size..], &mut self.mixed, self.down);
+            o.take(self.gate.frame(), &mut self.mixed, self.down);
             let full = o.amplitude.len() >= self.longest;
             if full || o.quiet >= self.quiet {
                 let mut o = self.open.swap_remove(i);
-                if let Some(b) = o.burst(self.rate, self.down, full) {
+                if let Some(b) = o.burst(self.gate.rate, self.down, full) {
                     self.counts.bursts += 1;
                     self.bursts.push(b);
                 }
@@ -297,118 +223,41 @@ impl BurstReceiver {
                 self.spare.push(o);
             }
         }
-        if self.frames >= LEARNING {
-            self.find();
-        }
-        self.learn();
-        self.raw.copy_within(size.., 0);
-        self.base += size as i64;
+        self.find();
+        self.gate.learn(self.open.iter().map(|o| o.hz), APART_HZ);
     }
 
-    /// The frame's power, bin by bin.
-    fn look(&mut self) {
-        let size = self.window.len();
-        let frame = &self.raw[BEFORE * size..];
-        for (i, (x, w)) in frame.iter().zip(&self.window).enumerate() {
-            self.re[i] = x.re * w;
-            self.im[i] = x.im * w;
-        }
-        self.fft.forward(&mut self.re, &mut self.im);
-        for (k, p) in self.power.iter_mut().enumerate() {
-            let at = (k + size / 2) % size;
-            *p = self.re[at] * self.re[at] + self.im[at] * self.im[at];
-        }
-    }
-
-    /// The watched frequency's part of the frame, as the bins about it are judged below.
+    /// The watched frequency's part of the frame, as the bins about it are judged.
     fn see(&mut self) {
-        let Some(mut w) = self.watch.take() else { return };
-        let size = self.window.len();
-        let (bin, reach) = (self.bin(w.open.hz), self.bins(APART_HZ / 4.0));
-        let out = |k: &usize| self.power[*k] / self.noise[*k].max(f32::MIN_POSITIVE);
-        let k = (bin.saturating_sub(reach)..=(bin + reach).min(size - 1))
+        let Some(w) = self.watch.as_mut() else { return };
+        let g = &self.gate;
+        let out = |k: &usize| g.power[*k] / g.noise[*k].max(f32::MIN_POSITIVE);
+        let k = g
+            .about(w.open.hz, APART_HZ / 4.0)
             .max_by(|a, b| out(a).total_cmp(&out(b)))
             .expect("the reach holds the bin itself");
         // a carrier of full scale sums the window, whose mean is a half
-        let full = (size * size) as f32 / 4.0;
-        w.levels.push(self.power[k] / full);
-        w.opens.push(if self.frames >= LEARNING { self.opens * self.noise[k] / full } else { f32::INFINITY });
-        w.open.take(&self.raw[BEFORE * size..], &mut self.mixed, self.down);
-        self.watch = Some(w);
-    }
-
-    fn bin(&self, hz: f64) -> usize {
-        let size = self.window.len() as f64;
-        (hz / self.rate * size + size / 2.0)
-            .round()
-            .clamp(0.0, size - 1.0) as usize
-    }
-
-    fn bins(&self, hz: f64) -> usize {
-        (hz / self.rate * self.window.len() as f64).ceil() as usize
+        let full = (g.size() * g.size()) as f32 / 4.0;
+        w.levels.push(g.power[k] / full);
+        let known = g.frames >= LEARNING;
+        w.opens.push(if known { g.opens * g.noise[k] / full } else { f32::INFINITY });
+        w.open.take(g.frame(), &mut self.mixed, self.down);
     }
 
     /// Open a burst wherever a bin stands out that no open one explains.
     fn find(&mut self) {
-        let (size, apart) = (self.window.len(), self.bins(APART_HZ));
-        // what is known as noise splatters steadily, and its splatter is known as noise with it
-        let out = |k: usize| {
-            k.abs_diff(size / 2) > DC_BINS && self.power[k] > self.opens * self.noise[k]
-        };
-        let strongest = (0..size).filter(|&k| out(k)).fold(0f32, |a, k| a.max(self.power[k]));
         while self.open.len() < AT_ONCE {
-            let mut best: Option<usize> = None;
-            for k in 0..size {
-                let p = self.power[k];
-                if p > self.opens * self.noise[k]
-                    && k.abs_diff(size / 2) > DC_BINS
-                    && p > SPLATTER * strongest
-                    && best.is_none_or(|b| p > self.power[b])
-                    && self.open.iter().all(|o| self.bin(o.hz).abs_diff(k) > apart)
-                {
-                    best = Some(k);
-                }
-            }
-            let Some(k) = best else { return };
-            let hz = (k as f64 - (size / 2) as f64) * self.rate / size as f64;
+            let Some(hz) = self.gate.find(self.open.iter().map(|o| o.hz), APART_HZ) else { return };
             let mut o = self
                 .spare
                 .pop()
                 .unwrap_or_else(|| Open::empty(self.longest));
-            o.start(hz, self.rate, self.base);
-            for frame in self.raw.chunks_exact(size) {
+            o.start(hz, self.gate.rate, self.gate.base);
+            for frame in self.gate.record().chunks_exact(self.gate.size()) {
                 o.take(frame, &mut self.mixed, self.down);
             }
             self.open.push(o);
             self.counts.opened += 1;
-        }
-    }
-
-    /// Each bin's noise follows its power, and only creeps up under what stands on it: between its
-    /// pulses a burst is weak, not absent, and would teach a noise that hides the rest of it.
-    fn learn(&mut self) {
-        if self.frames == 0 {
-            // begin from the middle bin: the mean of noise is its median over ln 2
-            let mut sorted = self.power.clone();
-            let mid = sorted.len() / 2;
-            let (_, m, _) = sorted.select_nth_unstable_by(mid, f32::total_cmp);
-            self.noise
-                .fill((*m / core::f32::consts::LN_2).max(f32::MIN_POSITIVE));
-        }
-        self.frames = self.frames.saturating_add(1);
-        let apart = self.bins(APART_HZ);
-        for k in 0..self.noise.len() {
-            let (n, p) = (self.noise[k], self.power[k]);
-            let held = p > self.opens * n
-                || self
-                    .open
-                    .iter()
-                    .any(|o| self.bin(o.hz).abs_diff(k) <= apart);
-            self.noise[k] = if held {
-                n * self.grows
-            } else {
-                (n + (p - n) / 64.0).max(f32::MIN_POSITIVE)
-            };
         }
     }
 }
@@ -487,11 +336,6 @@ impl Open {
     }
 }
 
-/// `db` as a ratio of powers.
-fn power_of(db: f64) -> f32 {
-    10f64.powf(db / 10.0) as f32
-}
-
 /// The two levels an amplitude keeps to: the means of what lies under and over their middle.
 fn levels(a: &[f32]) -> Option<(f32, f32)> {
     let (mut low, mut high) = (0.0, a.iter().fold(0f32, |m, &v| m.max(v)));
@@ -514,24 +358,8 @@ fn levels(a: &[f32]) -> Option<(f32, f32)> {
 /// Where the first pulse begins, in samples, and the pulses and gaps in microseconds.
 fn runs(a: &[f32], low: f32, high: f32, step_us: f32) -> (f32, Vec<f32>) {
     let mid = (low + high) / 2.0;
-    let (up, down) = (
-        mid + DEAD_ZONE * (high - low),
-        mid - DEAD_ZONE * (high - low),
-    );
-    // the crossings of the middle that led out of the dead zone
-    let mut edges: Vec<f64> = Vec::new();
-    let (mut on, mut crossed) = (false, 0f64);
-    for i in 1..a.len() {
-        let (p, v) = (a[i - 1], a[i]);
-        if (p > mid) != (v > mid) {
-            crossed = (i - 1) as f64 + f64::from((mid - p) / (v - p));
-        }
-        if (!on && v > up) || (on && v < down) {
-            on = !on;
-            edges.push(crossed);
-        }
-    }
-    if on {
+    let mut edges = crossings(a, mid, DEAD_ZONE * (high - low), false);
+    if edges.len() % 2 == 1 {
         edges.pop(); // the last pulse has no end
     }
     // one that was already on when the record began has no beginning
