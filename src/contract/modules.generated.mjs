@@ -47,6 +47,7 @@ import * as m_odd_even_sort from './odd-even-sort.mjs';
 import * as m_one_euro_filter from './one-euro-filter.mjs';
 import * as m_pair_insertion_sort from './pair-insertion-sort.mjs';
 import * as m_pcg_random from './pcg-random.mjs';
+import * as m_point_in_polygon from './point-in-polygon.mjs';
 import * as m_poisson_grid from './poisson-grid.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
@@ -111,6 +112,7 @@ export const MODULES = {
   'one-euro-filter.mjs': m_one_euro_filter,
   'pair-insertion-sort.mjs': m_pair_insertion_sort,
   'pcg-random.mjs': m_pcg_random,
+  'point-in-polygon.mjs': m_point_in_polygon,
   'poisson-grid.mjs': m_poisson_grid,
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,

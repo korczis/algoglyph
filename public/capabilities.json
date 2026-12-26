@@ -22295,10 +22295,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:00a9bf823fc45106cbe0293743cfd8eb650e2c79b74d3684391e65225346e6b7",
+        "contract_digest": "sha256:7eac956c5d6d235ce942e2760dd563ec7870042aab9a003349ada1bd21e99fc0",
         "origin": {
           "check": true,
-          "digest": "sha256:6bc979f17022e1792aea640186f0dcea4494936e12fcec22d23f327ad994b729",
+          "digest": "sha256:05516c6bba7f3aeb3b92c4a404a5f11c222eb1d08c58f9103fb18b7f918e98ef",
           "entry": "point-in-polygon",
           "kind": "rhai",
           "package": "point-in-polygon",
@@ -22614,6 +22614,36 @@
           },
           "orientation_tests": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "crossings": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "spanning": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "crossings",
+                "outcome",
+                "spanning",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -22621,7 +22651,8 @@
           "crossings",
           "edges_examined",
           "inside",
-          "orientation_tests"
+          "orientation_tests",
+          "steps"
         ],
         "title": "Point in polygon result",
         "type": "object"

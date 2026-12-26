@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_point-in-polygon"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/point-in-polygon/algorithm.rhai"
-digest = "sha256:6bc979f17022e1792aea640186f0dcea4494936e12fcec22d23f327ad994b729"
-contract_digest = "sha256:00a9bf823fc45106cbe0293743cfd8eb650e2c79b74d3684391e65225346e6b7"
+digest = "sha256:05516c6bba7f3aeb3b92c4a404a5f11c222eb1d08c58f9103fb18b7f918e98ef"
+contract_digest = "sha256:7eac956c5d6d235ce942e2760dd563ec7870042aab9a003349ada1bd21e99fc0"
 check = true
 
 [[capability.params]]

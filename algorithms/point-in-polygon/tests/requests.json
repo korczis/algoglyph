@@ -5,9 +5,10 @@
     {"id":"coordinate-too-large","input":{"polygon":[[0,0],[4,0],[4,4],[0,4]],"points":[[100000001,2]]},"refused":"a coordinate is an integer of at most 100 000 000 in size"}
   ],
   "lies": [
+    {"id":"one-edge-too-many-at-the-height","input":{"polygon":[[0,0],[4,0],[4,4],[0,4]],"points":[[1,2],[9,2]]},"set":{"/steps/0/spanning":3}},
     {"id":"no-crossings","input":{"polygon":[[0,0],[4,0],[4,4],[0,4]],"points":[[1,2],[9,2]]},"set":{"/crossings":[]}},
     {"id":"even-crossings-called-inside","input":{"polygon":[[0,0],[4,0],[4,4],[0,4]],"points":[[1,2],[9,2]]},"set":{"/crossings/0":2}},
-    {"id":"inside-point-called-outside","input":{"polygon":[[0,0],[4,0],[4,4],[0,4]],"points":[[1,2],[9,2]]},"set":{"/inside/0":false,"/crossings/0":0,"/count_inside":0}},
+    {"id":"inside-point-called-outside","input":{"polygon":[[0,0],[4,0],[4,4],[0,4]],"points":[[1,2],[9,2]]},"set":{"/inside/0":false,"/crossings/0":0,"/count_inside":0,"/steps/0/crossings":0,"/steps/0/outcome":"outside"}},
     {"id":"one-inside-too-many","input":{"polygon":[[0,0],[4,0],[4,4],[0,4]],"points":[[1,2],[9,2]]},"set":{"/count_inside":2}},
     {"id":"one-orientation-test-too-few","input":{"polygon":[[0,0],[4,0],[4,4],[0,4]],"points":[[1,2],[9,2]]},"set":{"/orientation_tests":3}}
   ]

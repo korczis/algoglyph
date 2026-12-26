@@ -260,7 +260,6 @@ owed:
   pick-path-routing: [tests, rhai, lines, judged, lean, contract, docs]
   pigeonhole-sort: [tests, rhai, lines, judged, lean, contract, docs]
   poincare-section: [tests, rhai, lines, judged, lean, contract, docs]
-  point-in-polygon: [contract, docs]
   polarization-bench: [rhai, lines, judged, lean, contract, docs]
   polynomial-interpolation: [tests, rhai, lines, judged, lean, contract, docs]
   polyphase-merge-sort: [tests, rhai, lines, judged, lean, contract, docs]
