@@ -1,0 +1,201 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "lms-adaptive-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-and-wanted",
+          "statement": "samples and wanted hold equally many numbers within ±1000, 1 to 2048."
+        },
+        {
+          "id": "taps-and-rate",
+          "statement": "taps is a whole number from 1 to 32, rate from 0 to 2, normalised true or false."
+        }
+      ],
+      "oracle": "no-weights-kept",
+      "properties": [
+        "errors-from-the-errors-before",
+        "weights-from-the-errors"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "learning-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions and the plain rule, that asked again at once the filter is wrong by the old error times one less the step times the power, that when the wanted signal is itself such a weighted sum the squared distance to its weights falls by the step times two less the step times the power, times the squared error, that no sample therefore takes the weights further away while step times power is at most two, and that every reference case has the errors and the last weights stated. Nothing proves how fast the weights arrive, what noise does to them, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.LmsAdaptiveFilter",
+          "title": "LMS adaptive filter, the reference cases stated to Lean",
+          "statement": "Answers {taps} {rate_of} {samples} {wanted} {errNums} {errDens} {wNums} {wDens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "weights[i] += step",
+          "replace": "weights[i] -= step"
+        },
+        "editViolates": "errors-from-the-errors-before",
+        "editLabel": "the direction of the move",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "errors-from-the-errors-before"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why the error times a sample says which way to move that sample's weight.",
+        "Choose a rate between slow learning and a restless end.",
+        "Tell when the weights run away, from the rate and the power of the input."
+      ],
+      "misconceptions": [
+        "The error does not go to nothing; what the filter cannot explain stays, and the steps add to it.",
+        "More weights are not better; each one that has nothing to do still trembles.",
+        "The filter does not need to know the path; it needs a value to compare its guess with."
+      ],
+      "exercises": [
+        {
+          "id": "wrong-way",
+          "prompt": "Move the weights the other way, run it and read which property the independent oracle names. The error grows with every sample.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "wanted": [
+              2,
+              2,
+              2,
+              2
+            ],
+            "taps": 1,
+            "rate": 0.5,
+            "normalised": false
+          },
+          "mutations": [
+            {
+              "find": "weights[i] += step",
+              "replace": "weights[i] -= step"
+            }
+          ],
+          "violates": [
+            "errors-from-the-errors-before",
+            "weights-from-the-errors"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Let every weight learn from the newest sample only, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              0,
+              -1,
+              2,
+              1,
+              -1
+            ],
+            "wanted": [
+              2,
+              1,
+              -2,
+              3,
+              4,
+              -1
+            ],
+            "taps": 2,
+            "rate": 0.25,
+            "normalised": false
+          },
+          "mutations": [
+            {
+              "find": "weights[i] += step * error * held[i];",
+              "replace": "weights[i] += step * error * held[0];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "errors-from-the-errors-before"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · t) for n samples and t weights"
+  },
+  "declarations_digest": "sha256:1738b02aa5759c896488c4c4b5549b6839cbe06d1f6d9693070e3cc874fdd8f5",
+  "sources": {
+    "entry": "sha256:d2faff537c0f8b84cd7c137acec96499d248f611f35c11a2beb82aeab16e1d84",
+    "rhai": "sha256:74a350fa4bcea40cf50ef72ecb36f148cd58eacafac43a0d8635fb17b93ab4fd",
+    "cases": "sha256:9b50eb617428a779b7c50e961ac8171f5afb0fcadac0c203ddf4cb6e6f5a82ae",
+    "readme": "sha256:d2faff537c0f8b84cd7c137acec96499d248f611f35c11a2beb82aeab16e1d84",
+    "lean": "sha256:22b54350373cc0cec336ae72cb018f9a589b3775ed8a8d3385fb9843cfc1cf8e"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:0347232458f296129b257a12909278ed88d826ba30f710a51c59ca77ec912765"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-and-wanted",
+      "taps-and-rate"
+    ],
+    "oracle": "no-weights-kept",
+    "properties": [
+      "errors-from-the-errors-before",
+      "weights-from-the-errors"
+    ],
+    "adapter": "learning-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/lms-adaptive-filter/algorithm.lean",
+      "digest": "sha256:22b54350373cc0cec336ae72cb018f9a589b3775ed8a8d3385fb9843cfc1cf8e",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:1738b02aa5759c896488c4c4b5549b6839cbe06d1f6d9693070e3cc874fdd8f5"
+    }
+  ],
+  "digest": "sha256:48a251d8bfe963b7d00acae7a80c699a6973b4ec36dbbb20961dd44c9ca3b2d2"
+}

@@ -1,0 +1,204 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "metropolis-hastings",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "weights-around-the-ring",
+          "statement": "weights holds 2 to 1024 numbers, each 0 or from 1e-6 to 1e6, and start is a state whose weight is above 0."
+        },
+        {
+          "id": "chance-of-the-right",
+          "statement": "right is from 0.01 to 0.99."
+        },
+        {
+          "id": "two-numbers-a-step",
+          "statement": "uniforms holds an even count of at most 8192 numbers from 0 to just under 1."
+        }
+      ],
+      "oracle": "log-of-the-flows",
+      "properties": [
+        "proposals-to-a-neighbour",
+        "chance-from-the-weights",
+        "visits-count-every-step"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "steps-around-the-ring"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that of two flows let through by the chance exactly as much goes one way as the other, namely the smaller of the two, that walkers standing on a ring as the weights say stand on it in the same way after a step of all of them, for every ring, all weights not below 0 and every chance to propose the right neighbour, and that every reference case goes through the states stated with the chances stated. Nothing proves that a walk from one start comes to the weights or how long it takes, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.MetropolisHastings",
+          "title": "Metropolis–Hastings algorithm, the reference cases stated to Lean",
+          "statement": "Answers {weights} {right_of} {start} {grid} {picks} {states} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let back = input.weights[there] * (1.0 - forth);",
+          "replace": "let back = input.weights[there];"
+        },
+        "editViolates": "chance-from-the-weights",
+        "editLabel": "the flow of the way back",
+        "stepWord": "Step",
+        "lieViolates": [
+          "visits-count-every-step"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Work out the chance of a step from two weights and two proposal chances.",
+        "Explain why a step not taken still counts as a visit.",
+        "Tell from the walk whether the longest step is too short or too long."
+      ],
+      "misconceptions": [
+        "The walk does not climb to the top and stay; it goes down as often as the weights ask for.",
+        "The visits are not independent draws; neighbours in the walk are alike, so many steps are worth few draws.",
+        "A high share of steps taken is not a good sign by itself; steps that are too short are nearly all taken and lead nowhere."
+      ],
+      "exercises": [
+        {
+          "id": "forget-the-way-back",
+          "prompt": "Leave the way back out of the comparison and take the weights alone. Run it with a push to the right and read which property the independent oracle names. This is the rule of 1953, which holds only when both ways are alike.",
+          "input": {
+            "weights": [
+              1,
+              1,
+              1
+            ],
+            "right": 0.75,
+            "start": 0,
+            "uniforms": [
+              0.5,
+              0.5,
+              0.5,
+              0.25,
+              0.875,
+              0.875
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let back = input.weights[there] * (1.0 - forth);",
+              "replace": "let back = input.weights[there] * forth;"
+            }
+          ],
+          "violates": [
+            "chance-from-the-weights"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Count only the steps that were taken, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "weights": [
+              1,
+              2,
+              4,
+              1
+            ],
+            "right": 0.5,
+            "start": 0,
+            "uniforms": [
+              0.25,
+              0.5,
+              0.25,
+              0.75,
+              0.25,
+              0.5
+            ]
+          },
+          "mutations": [
+            {
+              "find": "visits[here] += 1;",
+              "replace": "if taken { visits[here] += 1; }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "visits-count-every-step"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) for every step; how many steps are enough depends on the weights and is not known beforehand"
+  },
+  "declarations_digest": "sha256:22c6f94d6a08068c5a39478790096998b6f1a3bcc5a2404431d09699be6da39e",
+  "sources": {
+    "entry": "sha256:38d98373fbf429c5766588320c51d7c469e3e47aa905656e2f49f9c10d229195",
+    "rhai": "sha256:eea14cf55fec0841c48ee97a0015e2a494678aec43d83797996c3b39dbb44346",
+    "cases": "sha256:21f073cfa3abaaf2bb523dd8fdbc051b6be2eb14470cb5d1e845df2685181430",
+    "readme": "sha256:38d98373fbf429c5766588320c51d7c469e3e47aa905656e2f49f9c10d229195",
+    "lean": "sha256:1e10dd817a84795256e463d46cdc60a95fa4b5064f86ee2a67b4a793366d2c5a"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:4ae322f31f087737caa98121aa269961eeceaa579535ee56edab672546e24bbe"
+    }
+  },
+  "registry": {
+    "validators": [
+      "weights-around-the-ring",
+      "chance-of-the-right",
+      "two-numbers-a-step"
+    ],
+    "oracle": "log-of-the-flows",
+    "properties": [
+      "proposals-to-a-neighbour",
+      "chance-from-the-weights",
+      "visits-count-every-step"
+    ],
+    "adapter": "steps-around-the-ring"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/metropolis-hastings/algorithm.lean",
+      "digest": "sha256:1e10dd817a84795256e463d46cdc60a95fa4b5064f86ee2a67b4a793366d2c5a",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:22c6f94d6a08068c5a39478790096998b6f1a3bcc5a2404431d09699be6da39e"
+    }
+  ],
+  "digest": "sha256:48f3d4d3cf31e0baf58ef302e5f80e7f00d6a5aceefe8d0b4cf1d6c105703600"
+}

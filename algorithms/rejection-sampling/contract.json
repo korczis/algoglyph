@@ -1,0 +1,207 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "rejection-sampling",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "curve-inside-the-box",
+          "statement": "heights holds 2 to 1024 numbers from 0 to 1e6, not all 0 and none above bound, which is at most 1e7."
+        },
+        {
+          "id": "ends-of-the-box",
+          "statement": "low is below high by at least 0.001, and both are within ±1e6."
+        },
+        {
+          "id": "two-numbers-a-try",
+          "statement": "uniforms holds an even count of at most 8192 numbers from 0 to just under 1."
+        }
+      ],
+      "oracle": "side-of-the-curve",
+      "properties": [
+        "tries-spread-over-the-box",
+        "kept-only-under-the-curve",
+        "drawn-are-the-kept",
+        "chance-is-the-area"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "tries-in-the-box"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for a box cut into columns of equally likely cells, that of each column exactly as many cells are kept as the curve is high there when the bound holds, that over all columns as many are kept as lie under the curve, that fewer are kept than the curve asks for where it rises above the box, and, for curves of straight pieces over fractions, that every reference case keeps the tries and has the values stated. Nothing proves the step from cells to a continuous curve, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.RejectionSampling",
+          "title": "Rejection sampling, the reference cases stated to Lean",
+          "statement": "Answers ({low}) ({high}) {bound} {heights} {grid} {picks} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let kept = y < top;",
+          "replace": "let kept = true;"
+        },
+        "editViolates": "kept-only-under-the-curve",
+        "editLabel": "which tries are kept",
+        "stepWord": "Try",
+        "lieViolates": [
+          "drawn-are-the-kept"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why the places kept follow the curve.",
+        "Work out from two areas how many tries a value costs.",
+        "Say what happens when the curve rises above the box."
+      ],
+      "misconceptions": [
+        "The tries thrown away are not a mistake that spoils the result; the values kept are drawn exactly from the curve.",
+        "The curve need not have an area of 1; only its form counts.",
+        "A higher box is not safer once it covers the curve; it only costs more tries."
+      ],
+      "exercises": [
+        {
+          "id": "keep-everything",
+          "prompt": "Keep every try, run it and read which property the independent oracle names. The values are then as even as the numbers.",
+          "input": {
+            "heights": [
+              0,
+              2,
+              1
+            ],
+            "bound": 2,
+            "low": 0,
+            "high": 4,
+            "uniforms": [
+              0.25,
+              0.25,
+              0.125,
+              0.75,
+              0.5,
+              0.875
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let kept = y < top;",
+              "replace": "let kept = true;"
+            }
+          ],
+          "violates": [
+            "kept-only-under-the-curve"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Draw the place of every try, kept or not, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "heights": [
+              0,
+              2,
+              1
+            ],
+            "bound": 2,
+            "low": 0,
+            "high": 4,
+            "uniforms": [
+              0.25,
+              0.25,
+              0.125,
+              0.75,
+              0.5,
+              0.875
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if kept { drawn.push(x); }",
+              "replace": "drawn.push(x);"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "drawn-are-the-kept"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) for every try, and on average the area of the box over the area of the curve in tries for each value"
+  },
+  "declarations_digest": "sha256:583b9a9bb665d400ca4137ca01296ed5cb9124fe2988752d639241287d6e1773",
+  "sources": {
+    "entry": "sha256:819b92864670c400140c0c10b7e9376bdd23d392b8a5fb9bfe4e40c3213bf542",
+    "rhai": "sha256:fce0452d1ff15469c8cb4cebe8826d3772df9e459867a9867c6b0229fc1023fc",
+    "cases": "sha256:60430c3f5f37943a64ccfccbb0ec0418953823bdbb0c2c2b77fc9bb1ed0022ea",
+    "readme": "sha256:819b92864670c400140c0c10b7e9376bdd23d392b8a5fb9bfe4e40c3213bf542",
+    "lean": "sha256:6f0593f445c49fb4873e99c7bbfb18460e9e7595c66bcdee5c0c1f70cced954a"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:8b48bf19cdb3bc9905291c2492618a40972a86853f921dc85c9f57fd87099034"
+    }
+  },
+  "registry": {
+    "validators": [
+      "curve-inside-the-box",
+      "ends-of-the-box",
+      "two-numbers-a-try"
+    ],
+    "oracle": "side-of-the-curve",
+    "properties": [
+      "tries-spread-over-the-box",
+      "kept-only-under-the-curve",
+      "drawn-are-the-kept",
+      "chance-is-the-area"
+    ],
+    "adapter": "tries-in-the-box"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/rejection-sampling/algorithm.lean",
+      "digest": "sha256:6f0593f445c49fb4873e99c7bbfb18460e9e7595c66bcdee5c0c1f70cced954a",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:583b9a9bb665d400ca4137ca01296ed5cb9124fe2988752d639241287d6e1773"
+    }
+  ],
+  "digest": "sha256:4c22e4f5248d4f106b0baf63d23ed360f9a87b3d45a9e9cbfc8b9a49f71a4c3b"
+}

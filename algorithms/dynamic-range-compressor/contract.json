@@ -1,0 +1,190 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "dynamic-range-compressor",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-of-a-sound",
+          "statement": "samples holds 1 to 4096 numbers within ±1000."
+        },
+        {
+          "id": "curve-and-shares",
+          "statement": "threshold is from -80 to 20, ratio from 1 to 100, attack and release from 0 to 0.99999."
+        }
+      ],
+      "oracle": "sum-over-the-past",
+      "properties": [
+        "reduction-from-the-past",
+        "gain-of-the-reduction"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "reduction-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions with levels in decibels, that a level up to the threshold is not turned down, that above it a ratio's worth more coming in is one decibel more going out, that what comes in louder never goes out softer for a ratio of one or more, that the reduction in force never leaves the range between where it was and where it is going, that under one level its distance from the goal shrinks by the share kept at every sample, and that every reference case has the reductions stated. Nothing proves the script's logarithm, how times relate to shares, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DynamicRangeCompressor",
+          "title": "Dynamic range compressor, the reference cases stated to Lean",
+          "statement": "Answers ({threshold}) {ratio_of} {attack_of} {release_of} {levels} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if held < asked { input.attack } else { input.release }",
+          "replace": "if held < asked { input.release } else { input.attack }"
+        },
+        "editViolates": "reduction-from-the-past",
+        "editLabel": "the two paces",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "gain-of-the-reduction"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read what goes out for any level off a threshold and a ratio.",
+        "Tell what attack and release each do to the start and the end of a loud passage.",
+        "Turn a time in milliseconds into the share kept from sample to sample."
+      ],
+      "misconceptions": [
+        "A compressor does not make soft sounds louder; it turns loud ones down, and a fixed gain afterwards lifts everything.",
+        "The attack time is not a delay before it acts; it acts at once and has gone 63 % of the way by then.",
+        "A ratio of four does not divide the level by four, only the part of it above the threshold, in decibels."
+      ],
+      "exercises": [
+        {
+          "id": "paces-swapped",
+          "prompt": "Swap attack and release, run it and read which property the independent oracle names. The gain now lets go fast and takes hold slowly.",
+          "input": {
+            "samples": [
+              0.1,
+              1,
+              -1,
+              1,
+              0.1,
+              -0.1
+            ],
+            "threshold": -20,
+            "ratio": 4,
+            "attack": 0.5,
+            "release": 0.75
+          },
+          "mutations": [
+            {
+              "find": "if held < asked { input.attack } else { input.release }",
+              "replace": "if held < asked { input.release } else { input.attack }"
+            }
+          ],
+          "violates": [
+            "reduction-from-the-past"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Raise the gain where it should fall, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              0.1,
+              1,
+              -1,
+              1,
+              0.1,
+              -0.1
+            ],
+            "threshold": -20,
+            "ratio": 4,
+            "attack": 0.5,
+            "release": 0.75
+          },
+          "mutations": [
+            {
+              "find": "10.0 ** (-held / 20.0)",
+              "replace": "10.0 ** (held / 20.0)"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "gain-of-the-reduction"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) for n samples, in constant memory"
+  },
+  "declarations_digest": "sha256:bfa0458cbb260bc50c28bdab35a83200e8473bc4ceb791e3da466537699ae728",
+  "sources": {
+    "entry": "sha256:35e97976fedaecc1984d0a404bd20abf94f6c98bc937470e3cedd85b7561f954",
+    "rhai": "sha256:04337d28379e69aae403443c6e213cc69165f1b431f37d7fe0de878bf7429dbe",
+    "cases": "sha256:c663f480a5579acaae362bf9155a0eccb9f2d265bc011db2ebc52ac18b9a1bac",
+    "readme": "sha256:35e97976fedaecc1984d0a404bd20abf94f6c98bc937470e3cedd85b7561f954",
+    "lean": "sha256:fbc942806274b2a9a9fe640dadddee352dc9dbd70591878affac5505a31b666e"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:5030e17b02cadc03f7fd2779b3430363dd63feb31c790ca2d444fcf4af97d289"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-of-a-sound",
+      "curve-and-shares"
+    ],
+    "oracle": "sum-over-the-past",
+    "properties": [
+      "reduction-from-the-past",
+      "gain-of-the-reduction"
+    ],
+    "adapter": "reduction-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/dynamic-range-compressor/algorithm.lean",
+      "digest": "sha256:fbc942806274b2a9a9fe640dadddee352dc9dbd70591878affac5505a31b666e",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:bfa0458cbb260bc50c28bdab35a83200e8473bc4ceb791e3da466537699ae728"
+    }
+  ],
+  "digest": "sha256:9095f5e8dd6c14d7b00750f4a58f0afc4edb8ee5f9ea8053fe1510d789e9ed84"
+}

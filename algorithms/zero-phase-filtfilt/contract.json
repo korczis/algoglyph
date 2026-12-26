@@ -1,0 +1,204 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "zero-phase-filtfilt",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "recording-to-filter",
+          "statement": "samples holds 1 to 4096 numbers within ±1e6, and settled is true or false."
+        },
+        {
+          "id": "sections-that-settle",
+          "statement": "sections holds 1 to 8 rows of five numbers within ±1000, with a2 within ±0.99999 and a1 below 1 + a2 in size by 0.00001 at least."
+        }
+      ],
+      "oracle": "plain-form-twice",
+      "properties": [
+        "same-pass-from-both-ends",
+        "first-pass-energy"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "both-passes-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, every signal and every row of sections, that from silence the backward pass is the forward pass turned over, that one signal has as much in common with another filtered both ways as the other has with the one, that a signal has with its own filtered self what the forward pass has of energy, never below zero, that taking a value off and giving the gain's share of it back is a section that has held it for ever, that with this start a constant comes out as itself times the squared gain at every sample, and that every reference case has the values stated. Nothing proves which frequencies pass and how strongly, that a section settles, that the ends of a recording that is no constant are right, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.ZeroPhaseFiltfilt",
+          "title": "Forward-backward filtering, the reference cases stated to Lean",
+          "statement": "Answers {sections_of} {settled_of} {samples} {forwards} {forward_dens} {values} {value_dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let n = count - 1 - m;",
+          "replace": "let n = m;"
+        },
+        "editViolates": "same-pass-from-both-ends",
+        "editLabel": "the direction of the second pass",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "same-pass-from-both-ends"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain how a second pass from the end takes back the delay of the first.",
+        "Say what two passes do to the strength of a tone at the edge.",
+        "Say why the ends of a recording need a start of their own."
+      ],
+      "misconceptions": [
+        "The two passes do not leave the strength as one pass has it; it is squared, so the edge lies lower.",
+        "It cannot be done live, because the second pass starts at the last sample.",
+        "No delay does not mean no trace of an event before it; an edge is blurred to both sides."
+      ],
+      "exercises": [
+        {
+          "id": "both-from-the-start",
+          "prompt": "Let the second pass run from the start too, run it and read which property the independent oracle names. The delay is now doubled, not undone.",
+          "input": {
+            "samples": [
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            "sections": [
+              [
+                0.5,
+                0,
+                0,
+                -0.5,
+                0
+              ]
+            ],
+            "settled": true
+          },
+          "mutations": [
+            {
+              "find": "let n = count - 1 - m;",
+              "replace": "let n = m;"
+            }
+          ],
+          "violates": [
+            "same-pass-from-both-ends"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that the first pass had no energy, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            "sections": [
+              [
+                0.5,
+                0,
+                0,
+                -0.5,
+                0
+              ]
+            ],
+            "settled": true
+          },
+          "mutations": [
+            {
+              "find": "energy: energy }",
+              "replace": "energy: 0.0 }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "first-pass-energy"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · s) for n samples and s sections"
+  },
+  "declarations_digest": "sha256:c71ded18ca7af6e606bc9627703d7abd1a9c805b22a48d27ba953f0844c36b4d",
+  "sources": {
+    "entry": "sha256:fdf8efdc1c13aa217f08bcc267d6c86cbb32983b9691dcd0005c9444b2460842",
+    "rhai": "sha256:b022bb81c3584ee6f61e00bd68ee0684b179462700f0971ee3a2a979c0126654",
+    "cases": "sha256:b25b5aeb80ec2191651091b1b68b8cc8074bc53dc72250174225f1100008a40a",
+    "readme": "sha256:fdf8efdc1c13aa217f08bcc267d6c86cbb32983b9691dcd0005c9444b2460842",
+    "lean": "sha256:1190b6149bc461747551bb3335b1411bed2a21a038d509da288c001f71ebfdfb"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:35f42f16484745f1cbb91f3d52ab5607a7d80faf26947bac0d8edb01adca80d4"
+    }
+  },
+  "registry": {
+    "validators": [
+      "recording-to-filter",
+      "sections-that-settle"
+    ],
+    "oracle": "plain-form-twice",
+    "properties": [
+      "same-pass-from-both-ends",
+      "first-pass-energy"
+    ],
+    "adapter": "both-passes-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/zero-phase-filtfilt/algorithm.lean",
+      "digest": "sha256:1190b6149bc461747551bb3335b1411bed2a21a038d509da288c001f71ebfdfb",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:c71ded18ca7af6e606bc9627703d7abd1a9c805b22a48d27ba953f0844c36b4d"
+    }
+  ],
+  "digest": "sha256:bb0ee88632e42e3fa253282580fa289f389e5dcc1580073eb36008c897573880"
+}

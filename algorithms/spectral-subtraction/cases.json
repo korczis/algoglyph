@@ -1,0 +1,440 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "spectral-subtraction",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions, for frames of four: the transform is written as sums of the samples, which are chosen so that every magnitude is a whole number (roots holds that of frequency 1 in every frame). expect holds every value as nums over dens; cases.lean proves them. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "nothing-taken",
+      "why": "over is 0: the signal passes as it came",
+      "input": {
+        "samples": [
+          3,
+          8,
+          0,
+          0,
+          5,
+          0,
+          4,
+          -6
+        ],
+        "frame": 4,
+        "quiet": 4,
+        "over": 0,
+        "floor": 0
+      },
+      "expect": {
+        "over_of": [
+          0,
+          1
+        ],
+        "floor_of": [
+          0,
+          1
+        ],
+        "roots": [
+          5,
+          4,
+          5,
+          5,
+          3
+        ],
+        "nums": [
+          3,
+          8,
+          0,
+          0,
+          5,
+          0,
+          4,
+          -6
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "noise-alone",
+      "why": "a steady noise is all there is: nothing is left of it",
+      "input": {
+        "samples": [
+          4,
+          0,
+          -4,
+          0,
+          4,
+          0,
+          -4,
+          0
+        ],
+        "frame": 4,
+        "quiet": 8,
+        "over": 1,
+        "floor": 0
+      },
+      "expect": {
+        "over_of": [
+          1,
+          1
+        ],
+        "floor_of": [
+          0,
+          1
+        ],
+        "roots": [
+          4,
+          4,
+          4,
+          4,
+          0
+        ],
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "voice-over-hum",
+      "why": "a steady hum, then a voice on top of it",
+      "input": {
+        "samples": [
+          2,
+          0,
+          -2,
+          0,
+          2,
+          0,
+          -2,
+          0,
+          12,
+          10,
+          -3,
+          18,
+          4,
+          12,
+          0,
+          14
+        ],
+        "frame": 4,
+        "quiet": 8,
+        "over": 1,
+        "floor": 0
+      },
+      "expect": {
+        "over_of": [
+          1,
+          1
+        ],
+        "floor_of": [
+          0,
+          1
+        ],
+        "roots": [
+          2,
+          2,
+          2,
+          2,
+          13,
+          5,
+          5,
+          1,
+          7
+        ],
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          5,
+          616,
+          612,
+          -8,
+          73,
+          16,
+          111,
+          0,
+          21
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          13,
+          13,
+          65,
+          65,
+          5,
+          5,
+          5,
+          10,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "a-tenth-left",
+      "why": "the same with a floor of a tenth",
+      "input": {
+        "samples": [
+          2,
+          0,
+          -2,
+          0,
+          2,
+          0,
+          -2,
+          0,
+          12,
+          10,
+          -3,
+          18,
+          4,
+          12,
+          0,
+          14
+        ],
+        "frame": 4,
+        "quiet": 8,
+        "over": 1,
+        "floor": 0.1
+      },
+      "expect": {
+        "over_of": [
+          1,
+          1
+        ],
+        "floor_of": [
+          1,
+          10
+        ],
+        "roots": [
+          2,
+          2,
+          2,
+          2,
+          13,
+          5,
+          5,
+          1,
+          7
+        ],
+        "nums": [
+          1,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          -18,
+          5,
+          616,
+          612,
+          -8,
+          73,
+          16,
+          221,
+          0,
+          211
+        ],
+        "dens": [
+          5,
+          1,
+          5,
+          1,
+          5,
+          1,
+          65,
+          13,
+          65,
+          65,
+          5,
+          5,
+          5,
+          20,
+          1,
+          20
+        ]
+      }
+    },
+    {
+      "id": "twice-the-noise",
+      "why": "twice the noise is taken: more of the voice goes too",
+      "input": {
+        "samples": [
+          2,
+          0,
+          -2,
+          0,
+          2,
+          0,
+          -2,
+          0,
+          12,
+          10,
+          -3,
+          18,
+          4,
+          12,
+          0,
+          14
+        ],
+        "frame": 4,
+        "quiet": 8,
+        "over": 2,
+        "floor": 0.25
+      },
+      "expect": {
+        "over_of": [
+          2,
+          1
+        ],
+        "floor_of": [
+          1,
+          4
+        ],
+        "roots": [
+          2,
+          2,
+          2,
+          2,
+          13,
+          5,
+          5,
+          1,
+          7
+        ],
+        "nums": [
+          1,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          -17,
+          10,
+          731,
+          227,
+          -3,
+          91,
+          5,
+          19,
+          0,
+          61
+        ],
+        "dens": [
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          26,
+          13,
+          104,
+          26,
+          8,
+          8,
+          2,
+          2,
+          1,
+          8
+        ]
+      }
+    },
+    {
+      "id": "silence-first",
+      "why": "the quiet part is silent, so nothing is taken",
+      "input": {
+        "samples": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          8,
+          8,
+          -4,
+          0,
+          6
+        ],
+        "frame": 4,
+        "quiet": 4,
+        "over": 1,
+        "floor": 0
+      },
+      "expect": {
+        "over_of": [
+          1,
+          1
+        ],
+        "floor_of": [
+          0,
+          1
+        ],
+        "roots": [
+          0,
+          0,
+          5,
+          10,
+          5,
+          3
+        ],
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          8,
+          8,
+          -4,
+          0,
+          6
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

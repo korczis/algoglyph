@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {"id":"the-tail-runs-out","input":{"shape":"normal","layers":8,"uniforms":[0,0.9999]}},
+    {"id":"the-largest-table","input":{"shape":"normal","layers":256,"uniforms":[0.5,0.5]}},
+    {"id":"zeros","input":{"shape":"normal","layers":8,"uniforms":[0,0,0,0,0,0]}},
+    {"id":"just-under-one","input":{"shape":"exponential","layers":16,"uniforms":[0.9999999999999999,0.9999999999999999,0.9999999999999999,0,0.9999999999999999,0.9999999999999999]}},
+    {"id":"one-number","input":{"shape":"normal","layers":4,"uniforms":[0.5]}}
+  ],
+  "lies": [
+    {"id":"another-area","input":{"shape":"normal","layers":8,"uniforms":[0.3,0.5]},"set":{"/area":0.2}},
+    {"id":"another-edge","input":{"shape":"normal","layers":8,"uniforms":[0.3,0.5]},"set":{"/edges/3":1.7}},
+    {"id":"a-try-left-out","input":{"shape":"normal","layers":8,"uniforms":[0.3,0.5]},"set":{"/drawn":[]}},
+    {"id":"another-place","input":{"shape":"normal","layers":8,"uniforms":[0.3,0.5]},"set":{"/steps/0/x":0.5,"/drawn/0":0.5}},
+    {"id":"another-layer","input":{"shape":"normal","layers":8,"uniforms":[0.3,0.5]},"set":{"/steps/0/layer":3}},
+    {"id":"said-to-be-missed","input":{"shape":"normal","layers":8,"uniforms":[0.3,0.5]},"set":{"/steps/0/how":"missed"}},
+    {"id":"more-numbers-used","input":{"shape":"normal","layers":8,"uniforms":[0.3,0.5]},"set":{"/steps/0/used":3}},
+    {"id":"another-number-taken","input":{"shape":"normal","layers":8,"uniforms":[0.3,0.5]},"set":{"/drawn/0":1}}
+  ]
+}

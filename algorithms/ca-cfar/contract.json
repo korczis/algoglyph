@@ -1,0 +1,199 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "ca-cfar",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "powers-in-cells",
+          "statement": "powers holds 2 to 4096 numbers from 0 to 1e12."
+        },
+        {
+          "id": "guard-leaves-neighbours",
+          "statement": "guard is a whole number from 0 to 64 with at least 2 · guard + 2 powers, train a whole number from 1 to 32."
+        },
+        {
+          "id": "rate-of-false-alarms",
+          "statement": "false_alarm is from 1e-9 to 0.5."
+        }
+      ],
+      "oracle": "neighbours-by-distance",
+      "properties": [
+        "threshold-from-the-neighbours",
+        "hits-above-the-threshold"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "cells-against-noise"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that multiplying every power by one number multiplies every threshold by it, that for a positive number the very same cells are then hits, that a cell's threshold does not depend on its own power, and that every reference case has factors that obey the law of the rate and the thresholds and hits stated. Nothing proves the law of the rate itself, which is a statement of probability about the noise, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.CaCfar",
+          "title": "Cell-averaging CFAR detection, the reference cases stated to Lean",
+          "statement": "Answers {rate_of} {factors} {guard} {train} {powers} {thresholds} {hits}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "for d in input.guard + 1..=input.guard + input.train {",
+          "replace": "for d in 1..=input.train {"
+        },
+        "editViolates": "threshold-from-the-neighbours",
+        "editLabel": "where the neighbours begin",
+        "stepWord": "Cell",
+        "lieViolates": [
+          "hits-above-the-threshold"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why the threshold is a multiple of the noise and not a level.",
+        "Say what the guard cells are for.",
+        "Tell how the count of neighbours trades a calm threshold for a sharp eye."
+      ],
+      "misconceptions": [
+        "A constant rate of false alarms is not a rate of zero; it is chosen, and the hits hold it.",
+        "The rate of targets found is not constant; it falls with their strength.",
+        "More neighbours do not always help; where the noise changes they tell of another place."
+      ],
+      "exercises": [
+        {
+          "id": "no-guard",
+          "prompt": "Let the neighbours begin right beside the cell, run it and read which property the independent oracle names. The target's own skirt now counts as noise.",
+          "input": {
+            "powers": [
+              1,
+              1,
+              1,
+              12,
+              40,
+              12,
+              1,
+              1,
+              1
+            ],
+            "guard": 1,
+            "train": 2,
+            "false_alarm": 0.05
+          },
+          "mutations": [
+            {
+              "find": "for d in input.guard + 1..=input.guard + input.train {",
+              "replace": "for d in 1..=input.train {"
+            }
+          ],
+          "violates": [
+            "threshold-from-the-neighbours"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that nothing was found, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "powers": [
+              1,
+              1,
+              1,
+              12,
+              90,
+              12,
+              1,
+              1,
+              1
+            ],
+            "guard": 1,
+            "train": 2,
+            "false_alarm": 0.05
+          },
+          "mutations": [
+            {
+              "find": "steps: steps, hits: hits }",
+              "replace": "steps: steps, hits: [] }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "hits-above-the-threshold"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · t) for n cells with t neighbours to a side; O(n) with running sums"
+  },
+  "declarations_digest": "sha256:e888cc3a6be2c8917c874e68d34df9b8fe5f9462b56066f2639d6e82aac1e155",
+  "sources": {
+    "entry": "sha256:95da313a9c20de2e81df1d152d6684a3a6307bcc7f121b69a2dc635aa88002a8",
+    "rhai": "sha256:caf9a4aea68f3ae459b957dbd1dc051ef702dc0b8de94182b09b59a5e8a7d02c",
+    "cases": "sha256:2125364f72d577b8cf3da5da0e1cbeb6252a49ae3fd9e61f4068c35be5ee03ae",
+    "readme": "sha256:95da313a9c20de2e81df1d152d6684a3a6307bcc7f121b69a2dc635aa88002a8",
+    "lean": "sha256:e819999b206172101786fa4781e12da66cd3b39220f12f78743644f03c61ae57"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:aa04ec4623a50979eb101857d1ef948f8ddf235aa582c65540fdeae34278751e"
+    }
+  },
+  "registry": {
+    "validators": [
+      "powers-in-cells",
+      "guard-leaves-neighbours",
+      "rate-of-false-alarms"
+    ],
+    "oracle": "neighbours-by-distance",
+    "properties": [
+      "threshold-from-the-neighbours",
+      "hits-above-the-threshold"
+    ],
+    "adapter": "cells-against-noise"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/ca-cfar/algorithm.lean",
+      "digest": "sha256:e819999b206172101786fa4781e12da66cd3b39220f12f78743644f03c61ae57",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:e888cc3a6be2c8917c874e68d34df9b8fe5f9462b56066f2639d6e82aac1e155"
+    }
+  ],
+  "digest": "sha256:b70f9f2a47dd040e18c2fbabbd8665ad95449b3ead2ce456cd0681d75938c626"
+}

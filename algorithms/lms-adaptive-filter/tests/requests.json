@@ -1,0 +1,17 @@
+{
+  "requests": [
+    {"id":"not-as-many","input":{"samples":[1,2],"wanted":[1],"taps":1,"rate":0.1,"normalised":false},"refused":"one value is wanted for every sample"},
+    {"id":"running-away","input":{"samples":[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],"wanted":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"taps":1,"rate":2,"normalised":false},"refused":"the weights run away; take a smaller rate"},
+    {"id":"normalised-silence","input":{"samples":[0,0],"wanted":[1,1],"taps":2,"rate":1,"normalised":true}},
+    {"id":"normalised-loud","input":{"samples":[1000,-500,800],"wanted":[1,2,3],"taps":2,"rate":1.5,"normalised":true}}
+  ],
+  "lies": [
+    {"id":"a-sample-left-out","input":{"samples":[1,2],"wanted":[2,1],"taps":1,"rate":0.1,"normalised":false},"set":{"/steps":[]}},
+    {"id":"a-weight-left-out","input":{"samples":[1,2],"wanted":[2,1],"taps":1,"rate":0.1,"normalised":false},"set":{"/weights":[]}},
+    {"id":"out-of-order","input":{"samples":[1,2],"wanted":[2,1],"taps":1,"rate":0.1,"normalised":false},"set":{"/steps/1/n":0}},
+    {"id":"another-guess","input":{"samples":[1,2],"wanted":[2,1],"taps":1,"rate":0.1,"normalised":false},"set":{"/steps/1/guess":1}},
+    {"id":"another-error","input":{"samples":[1,2],"wanted":[2,1],"taps":1,"rate":0.1,"normalised":false},"set":{"/steps/1/error":0}},
+    {"id":"another-power","input":{"samples":[1,2],"wanted":[2,1],"taps":1,"rate":0.1,"normalised":false},"set":{"/steps/1/power":1}},
+    {"id":"another-weight","input":{"samples":[1,2],"wanted":[2,1],"taps":1,"rate":0.1,"normalised":false},"set":{"/weights/0":1}}
+  ]
+}

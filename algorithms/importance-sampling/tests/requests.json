@@ -1,0 +1,24 @@
+{
+  "requests": [
+    {"id":"not-of-one-length","input":{"values":[1,2],"target":[1],"proposal":[1,1],"uniforms":[0.5]},"refused":"values, target and proposal are not of one length"},
+    {"id":"no-weight-at-all","input":{"values":[1,2],"target":[0,0],"proposal":[1,1],"uniforms":[0.5]},"refused":"the weights add up to nothing"},
+    {"id":"never-to-be-drawn","input":{"values":[1,2],"target":[1,1],"proposal":[1,0],"uniforms":[0.5]},"refused":"an entry of the target can never be drawn"},
+    {"id":"no-draws","input":{"values":[1,2],"target":[1,1],"proposal":[1,1],"uniforms":[]},"refused":"nothing is drawn"},
+    {"id":"zero-draws-the-first","input":{"values":[1,2],"target":[1,1],"proposal":[1,3],"uniforms":[0,0]}},
+    {"id":"just-under-one","input":{"values":[1,2,4],"target":[1,1,0],"proposal":[1,3,0],"uniforms":[0.9999999999999999]}},
+    {"id":"only-weightless-draws","input":{"values":[5,7],"target":[0,1],"proposal":[1,1],"uniforms":[0,0.25]}},
+    {"id":"all-values-nothing","input":{"values":[0,0],"target":[1,2],"proposal":[2,1],"uniforms":[0,0.5,0.9]}}
+  ],
+  "lies": [
+    {"id":"a-draw-left-out","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/steps":[]}},
+    {"id":"the-other-entry","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/steps/0/entry":1,"/steps/0/value":3,"/steps/0/weight":1.5}},
+    {"id":"no-such-entry","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/steps/0/entry":7}},
+    {"id":"another-value","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/steps/0/value":2}},
+    {"id":"another-weight","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/steps/0/weight":1}},
+    {"id":"another-estimate-on-the-way","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/steps/0/estimate":1}},
+    {"id":"another-estimate","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/estimate":2.6}},
+    {"id":"another-normalised-one","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/normalised":2}},
+    {"id":"every-draw-in-full","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/effective":2}},
+    {"id":"no-error-at-all","input":{"values":[1,3],"target":[1,3],"proposal":[1,1],"uniforms":[0.2,0.7]},"set":{"/error":0}}
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "bilinear-transform",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "analog-fraction",
+          "statement": "below holds 2 to 9 numbers from 0 to 1e6 with the last at least 1e-6, and above 1 to as many within ±1e6."
+        },
+        {
+          "id": "pull-of-the-match",
+          "statement": "pull is from 0.001 to 1000."
+        }
+      ],
+      "oracle": "binomials-counted",
+      "properties": [
+        "coefficients-counted-out",
+        "sounds-like-the-analog-one",
+        "powers-taken-in-turn"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "transformed-coefficients"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that for every polynomial, every pull but nothing and every q but -1 the transformed polynomial at q is the first one at the s that belongs to it, times one factor that is the same above and below the line, that the number of coefficients stays, that every point to the left of the axis of the s plane goes inside the unit circle and the axis onto it, and that every reference case has the coefficients stated. Nothing proves that the pull is the tangent of a frequency's angle, how the other frequencies are squeezed, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.BilinearTransform",
+          "title": "Bilinear transform, the reference cases stated to Lean",
+          "statement": "Answers {pull_of} {above_of} {below_of} {top} {top_dens} {low} {low_dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "low = widen(low, -1.0);",
+          "replace": "low = widen(low, 1.0);"
+        },
+        "editViolates": "coefficients-counted-out",
+        "editLabel": "the sign of the delay",
+        "stepWord": "Coefficient",
+        "lieViolates": [
+          "powers-taken-in-turn"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Say what becomes of an integral when it is added up in trapezia.",
+        "Explain why a filter that settles still settles after the transform.",
+        "Choose the pull so that one frequency stays where it was."
+      ],
+      "misconceptions": [
+        "The transform does not add an error to the strength; it moves the frequencies, and each keeps the strength it had.",
+        "Only one frequency can be matched, not the whole curve.",
+        "A higher rate does not remove the squeeze; it moves it up, out of the way."
+      ],
+      "exercises": [
+        {
+          "id": "one-sign-turned",
+          "prompt": "Take 1 + q for the powers of s below the line as well, run it and read which properties the independent oracle names. What is left below the line has no poles but at half the rate.",
+          "input": {
+            "above": [
+              1
+            ],
+            "below": [
+              1,
+              1.4,
+              1
+            ],
+            "pull": 0.5
+          },
+          "mutations": [
+            {
+              "find": "low = widen(low, -1.0);",
+              "replace": "low = widen(low, 1.0);"
+            }
+          ],
+          "violates": [
+            "coefficients-counted-out",
+            "sounds-like-the-analog-one",
+            "powers-taken-in-turn"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that the first power was never taken, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "above": [
+              1
+            ],
+            "below": [
+              1,
+              1.4,
+              1
+            ],
+            "pull": 0.5
+          },
+          "mutations": [
+            {
+              "find": "steps: steps }",
+              "replace": "steps: [] }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "powers-taken-in-turn"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(m²) for a filter of order m"
+  },
+  "declarations_digest": "sha256:e8d50f765d61beac27c88cc75c5211f3ce61f10b55a9024551580d8e3a1cef66",
+  "sources": {
+    "entry": "sha256:c7abdf9b3fba997c5cba47e927f0ced3da4588e27c91cc33e27e26ed4f173227",
+    "rhai": "sha256:8986f6b24c2fb4c8ee71cb190caacfbf918d12d14fa5e7bc34ef6d5c47b36c21",
+    "cases": "sha256:15bc1abc4fadce8ccd711907ee190cad61aa822736abdc86dfde0e26c374ce96",
+    "readme": "sha256:c7abdf9b3fba997c5cba47e927f0ced3da4588e27c91cc33e27e26ed4f173227",
+    "lean": "sha256:c1967f586f622e501cf21f53d5230b7922cf2e14fc1817b35c4f1c848cbc6c9b"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:3b9ea78796b01a2efded192a74f3b9cab84c8825fb9269a871d9bde4fd386e85"
+    }
+  },
+  "registry": {
+    "validators": [
+      "analog-fraction",
+      "pull-of-the-match"
+    ],
+    "oracle": "binomials-counted",
+    "properties": [
+      "coefficients-counted-out",
+      "sounds-like-the-analog-one",
+      "powers-taken-in-turn"
+    ],
+    "adapter": "transformed-coefficients"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/bilinear-transform/algorithm.lean",
+      "digest": "sha256:c1967f586f622e501cf21f53d5230b7922cf2e14fc1817b35c4f1c848cbc6c9b",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:e8d50f765d61beac27c88cc75c5211f3ce61f10b55a9024551580d8e3a1cef66"
+    }
+  ],
+  "digest": "sha256:2938db39dbe34ad7f4b0a54807baba5b881d6bbf59e62b21f8076624ddc446e1"
+}

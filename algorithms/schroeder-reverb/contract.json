@@ -1,0 +1,214 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "schroeder-reverb",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "dry-sound",
+          "statement": "samples holds 1 to 4096 numbers within ±1e6."
+        },
+        {
+          "id": "delays-of-the-hall",
+          "statement": "combs holds 1 to 8 and allpasses up to 4 whole numbers from 1 to 2048."
+        },
+        {
+          "id": "decay-and-reverb-gain",
+          "statement": "decay is from 0 to 0.99999 and gain from -0.99 to 0.99."
+        }
+      ],
+      "oracle": "clicks-in-a-hall",
+      "properties": [
+        "hall-of-added-echoes",
+        "combs-die-together",
+        "allpasses-add-no-energy"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "hall-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that a comb whose gain is the decay to the power of its delay turns a click into echoes that lie on the one curve of the powers of the decay, that for combs side by side the echoes of a moment add up to that power times the number of combs whose delay divides the moment, that one allpass filter gives out the energy that came in less what its line holds, that a chain of them never gives out more energy than it was given, and that every reference case has the values stated. Nothing proves that the echoes are dense enough, how long the tail is in seconds, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.SchroederReverb",
+          "title": "Schroeder reverberator, the reference cases stated to Lean",
+          "statement": "Answers {combs} {allpasses} {decay_of} {gain_of} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "combs.map(|d| decay ** d)",
+          "replace": "combs.map(|d| decay ** 2)"
+        },
+        "editViolates": "hall-of-added-echoes",
+        "editLabel": "the gains of the combs",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "combs-die-together"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Say what the combs do for the hall and what the allpass filters do.",
+        "Work out the gain of a comb from its delay and the time the hall should ring.",
+        "Explain why the delays should have no common divisor."
+      ],
+      "misconceptions": [
+        "The combs do not get the same gain; the longer one gets the smaller, so that all die away together.",
+        "The allpass filters do not make the hall ring longer to speak of; they make it denser.",
+        "A longer time is not a larger hall; the size is in the delays."
+      ],
+      "exercises": [
+        {
+          "id": "one-gain-for-all",
+          "prompt": "Give every comb the gain of the first, run it and read which properties the independent oracle names. The longer comb now rings on after the shorter one has gone.",
+          "input": {
+            "samples": [
+              16,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "combs": [
+              2,
+              3
+            ],
+            "allpasses": [
+              1
+            ],
+            "decay": 0.8,
+            "gain": 0.5
+          },
+          "mutations": [
+            {
+              "find": "combs.map(|d| decay ** d)",
+              "replace": "combs.map(|d| decay ** 2)"
+            }
+          ],
+          "violates": [
+            "hall-of-added-echoes",
+            "combs-die-together"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that the hall rings for no time at all, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              16,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "combs": [
+              2,
+              3
+            ],
+            "allpasses": [
+              1
+            ],
+            "decay": 0.8,
+            "gain": 0.5
+          },
+          "mutations": [
+            {
+              "find": "tail: tail }",
+              "replace": "tail: 0.0 }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "combs-die-together"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · (c + a)) for n samples, c combs and a allpass filters"
+  },
+  "declarations_digest": "sha256:24de559bfc6056abe6d7a1b59fba2ac7b08575038c5498227158706a63f42a6b",
+  "sources": {
+    "entry": "sha256:c23c9b41d042dddf362b8b10b27ef08f40f162f13cc8776462e4f99a34789d42",
+    "rhai": "sha256:274c5efdc7928b669c8b94a9ebae7ff4f6d9b494235f11dc41bdff45daa4f0e6",
+    "cases": "sha256:193df4c7ee20a959eec63170e7a9b936319ee3d07bfe12bd450ff464b79a01dc",
+    "readme": "sha256:c23c9b41d042dddf362b8b10b27ef08f40f162f13cc8776462e4f99a34789d42",
+    "lean": "sha256:4b16acc43831ae35ca58dba9baa549c7e24e7c1015670990c31d440dab8a2767"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:da0f9030f9f1bb37a8c8ae99a06fbfa34ae64da0c988bc755accc04efb449640"
+    }
+  },
+  "registry": {
+    "validators": [
+      "dry-sound",
+      "delays-of-the-hall",
+      "decay-and-reverb-gain"
+    ],
+    "oracle": "clicks-in-a-hall",
+    "properties": [
+      "hall-of-added-echoes",
+      "combs-die-together",
+      "allpasses-add-no-energy"
+    ],
+    "adapter": "hall-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/schroeder-reverb/algorithm.lean",
+      "digest": "sha256:4b16acc43831ae35ca58dba9baa549c7e24e7c1015670990c31d440dab8a2767",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:24de559bfc6056abe6d7a1b59fba2ac7b08575038c5498227158706a63f42a6b"
+    }
+  ],
+  "digest": "sha256:1dee966c33c413f192817a9e4d8418bd8b5a43ef30f1bad8c18ef8746207a146"
+}

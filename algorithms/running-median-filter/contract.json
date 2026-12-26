@@ -1,0 +1,188 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "running-median-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-to-smooth",
+          "statement": "samples holds 1 to 1024 numbers within ±1e9."
+        },
+        {
+          "id": "odd-width",
+          "statement": "width is an odd number from 1 to 63."
+        }
+      ],
+      "oracle": "windows-sorted-afresh",
+      "properties": [
+        "middle-of-the-sorted-window",
+        "one-out-one-in",
+        "changes-and-shifts-counted"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "median-windows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over whole numbers, that a window has one median only, that the median lies in any range that holds all but at most half of the window whatever the others are, that it goes along with any rising function, that a window which only rises has its middle value as its median, how the count below a bound changes when one value leaves and one comes, and that every value of the reference cases is the median of its window. Nothing proves that the script's sorted window holds the samples it should, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.RunningMedianFilter",
+          "title": "Running median, the reference cases stated to Lean",
+          "statement": "Answers {half} {samples} {values}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let value = window[half];",
+          "replace": "let value = window[half - 1];"
+        },
+        "editViolates": "middle-of-the-sorted-window",
+        "editLabel": "the middle",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "middle-of-the-sorted-window"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a value that is far off counts no more in a median than one that is slightly off.",
+        "Say how long a click a window of a given width removes.",
+        "Keep a window sorted while it slides, instead of sorting it anew."
+      ],
+      "misconceptions": [
+        "The median does not smooth everything; a ramp and an edge pass it unchanged.",
+        "It is not a filter with a frequency response; two signals added do not give the sum of their medians.",
+        "A wider window is not always better; what is shorter than half of it disappears, wanted or not."
+      ],
+      "exercises": [
+        {
+          "id": "one-place-off",
+          "prompt": "Take the value just below the middle of the window, run it and read which property the independent oracle names.",
+          "input": {
+            "samples": [
+              1,
+              2,
+              30,
+              1,
+              2,
+              9,
+              10
+            ],
+            "width": 3
+          },
+          "mutations": [
+            {
+              "find": "let value = window[half];",
+              "replace": "let value = window[half - 1];"
+            }
+          ],
+          "violates": [
+            "middle-of-the-sorted-window"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The sample that leaves taken one place too late, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              2,
+              30,
+              1,
+              2,
+              9,
+              10
+            ],
+            "width": 3
+          },
+          "mutations": [
+            {
+              "find": "let left = samples[max(0, n - half - 1)];",
+              "replace": "let left = samples[max(0, n - half)];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "one-out-one-in"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · w) for n samples and a window of w, of which the searches take only O(n log w)"
+  },
+  "declarations_digest": "sha256:215619eb9743cd311637c371e659650663bd32b94cbc127f39c52cfff82a3642",
+  "sources": {
+    "entry": "sha256:fb1c1b0cad8084804ca05fae5b2551ccfb812b1769640efbdfc449786b3a3c16",
+    "rhai": "sha256:bf29da227c4fbf0b56fe5115996807427050f37e9566b1d77a0ff9133c7e5d3a",
+    "cases": "sha256:9369481871078cf4bda10de85314bbf91dd97297ef61f860f30aec080bc9bc9f",
+    "readme": "sha256:fb1c1b0cad8084804ca05fae5b2551ccfb812b1769640efbdfc449786b3a3c16",
+    "lean": "sha256:590195019d465268cc1f6b239096bb63efe64ed7e6f4baf0e83c4d3a6c39a604"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:c57c72a7b6db90db11cde65235cdde52182703f232d0ee0cc9787f65bb0ce810"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-to-smooth",
+      "odd-width"
+    ],
+    "oracle": "windows-sorted-afresh",
+    "properties": [
+      "middle-of-the-sorted-window",
+      "one-out-one-in",
+      "changes-and-shifts-counted"
+    ],
+    "adapter": "median-windows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/running-median-filter/algorithm.lean",
+      "digest": "sha256:590195019d465268cc1f6b239096bb63efe64ed7e6f4baf0e83c4d3a6c39a604",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:215619eb9743cd311637c371e659650663bd32b94cbc127f39c52cfff82a3642"
+    }
+  ],
+  "digest": "sha256:154ccbaa59a39d9060b5f3e64d75974c4116aafd15b8e05c5f3a42a8c535a887"
+}

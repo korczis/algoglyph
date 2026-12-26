@@ -1,0 +1,17 @@
+{
+  "requests": [
+    {"id":"silence","input":{"samples":[0,0],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5}},
+    {"id":"below-the-floor","input":{"samples":[1e-11,1],"threshold":-80,"ratio":100,"attack":0,"release":0.9}},
+    {"id":"over-full-scale","input":{"samples":[1000,-1000],"threshold":20,"ratio":2,"attack":0.25,"release":0.25}}
+  ],
+  "lies": [
+    {"id":"a-sample-left-out","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/1/n":0}},
+    {"id":"another-level","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/level":-1}},
+    {"id":"silence-with-a-level","input":{"samples":[0],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/level":-50}},
+    {"id":"asked-below-the-threshold","input":{"samples":[0.01],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/asked":1}},
+    {"id":"asked-too-little","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/asked":10}},
+    {"id":"another-pace","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/held":9}},
+    {"id":"another-value","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/value":1}}
+  ]
+}

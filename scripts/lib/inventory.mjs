@@ -75,7 +75,7 @@ export function inventory(root) {
     const base = `algorithms/${id}`;
     const rhai = pkg && has(root, `${base}/algorithm.rhai`) ? stripComments(read(root, `${base}/algorithm.rhai`)) : null;
     const fns = rhai ? ['example', 'meta', 'run', 'check'].filter((f) => new RegExp(`\\bfn\\s+${f}\\s*\\(`).test(rhai)) : [];
-    const localKernel = ['array', 'string', 'signal'].includes(e?.engine) && has(root, `${base}/plate/${e.engine}.ts`);
+    const localKernel = ['array', 'string', 'signal', 'stochastic'].includes(e?.engine) && has(root, `${base}/plate/${e.engine}.ts`);
     const kernel = e?.engine && has(root, `src/kernels/${e.engine}/${id}.ts`);
     const named = tests.filter((t) => t.startsWith(`${id}.`) || t.startsWith(`${id}-`));
     const lean = pkg && has(root, `${base}/algorithm.lean`) ? leanStructure(read(root, `${base}/algorithm.lean`)) : null;

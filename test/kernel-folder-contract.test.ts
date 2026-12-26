@@ -8,7 +8,7 @@ import { entry } from '../src/core/catalogue';
 import { parseToml } from '../src/core/toml';
 import { kernelLoader } from '../src/registry';
 
-const folders = import.meta.glob('../algorithms/*/plate/{array,string,signal}.ts');
+const folders = import.meta.glob('../algorithms/*/plate/{array,string,signal,stochastic}.ts');
 const read = (file: string) => readFileSync(file, 'utf8');
 
 for (const path of Object.keys(folders)) {

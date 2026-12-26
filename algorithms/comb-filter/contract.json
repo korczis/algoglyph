@@ -1,0 +1,188 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "comb-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-to-comb",
+          "statement": "samples holds 1 to 4096 numbers within ±1e6."
+        },
+        {
+          "id": "two-gains-and-a-line",
+          "statement": "forward is from -1 to 1, back from -0.999 to 0.999 and delay a whole number from 1 to 1024."
+        }
+      ],
+      "oracle": "echoes-added-up",
+      "properties": [
+        "sum-of-the-echoes",
+        "peak-is-the-loudest"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "comb-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that for every signal, both gains and every line a second comb with the gains exchanged and turned round gives the signal back exactly, that one value goes out for each that comes in, that the output obeys the recursion between input and output, and that every reference case has the values stated. Nothing proves where the teeth lie or how high they are, that the output stays bounded, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.CombFilter",
+          "title": "Comb filter, the reference cases stated to Lean",
+          "statement": "Answers {delay} {forward_of} {back_of} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "line[place] = fed;",
+          "replace": "line[place] = x;"
+        },
+        "editViolates": "sum-of-the-echoes",
+        "editLabel": "what is fed into the line",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "peak-is-the-loudest"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Say from the length of the line where the teeth stand.",
+        "Tell one echo from an echo that echoes, by the shape of the teeth.",
+        "Undo a comb with another comb."
+      ],
+      "misconceptions": [
+        "A longer line does not make the teeth higher; it only puts them closer together.",
+        "A single echo of full strength does not double every pitch; it removes some completely.",
+        "The echo fed back must be weaker than the sound; at full strength it never ends."
+      ],
+      "exercises": [
+        {
+          "id": "feed-the-sample",
+          "prompt": "Feed the bare sample into the line, run it and read which property the independent oracle names. The echo comes once and no more.",
+          "input": {
+            "samples": [
+              16,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "forward": 0,
+            "back": 0.5,
+            "delay": 2
+          },
+          "mutations": [
+            {
+              "find": "line[place] = fed;",
+              "replace": "line[place] = x;"
+            }
+          ],
+          "violates": [
+            "sum-of-the-echoes"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that the peak is nothing, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              16,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "forward": 0,
+            "back": 0.5,
+            "delay": 2
+          },
+          "mutations": [
+            {
+              "find": "peak: peak }",
+              "replace": "peak: 0.0 }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "peak-is-the-loudest"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) for n samples, in memory for one line of delay"
+  },
+  "declarations_digest": "sha256:6b91b2a17312f0fe8ce00cc6881d65531c7bb1f6e9f679d61dde922e60607fe4",
+  "sources": {
+    "entry": "sha256:79d5c1261275d3b0416e48f7c83459fab293b3d11d9046fdafef9f2d7341bbec",
+    "rhai": "sha256:c71cb46750df210199e88864d1e2b8d1f9c83e05071f02091b918ea23536609f",
+    "cases": "sha256:0324acda9c87f99ab438229c22b680ed208158ba2cf6cedacacda93c51949ad0",
+    "readme": "sha256:79d5c1261275d3b0416e48f7c83459fab293b3d11d9046fdafef9f2d7341bbec",
+    "lean": "sha256:9b34291fc480b313dfd8660f1de1e92bf09a20f26c31a62bfeb370504eb9afc3"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:730580011e5d7b876125f0b9bd52c1ae27635e4f55d991dacc2f3c3fee4e6097"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-to-comb",
+      "two-gains-and-a-line"
+    ],
+    "oracle": "echoes-added-up",
+    "properties": [
+      "sum-of-the-echoes",
+      "peak-is-the-loudest"
+    ],
+    "adapter": "comb-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/comb-filter/algorithm.lean",
+      "digest": "sha256:9b34291fc480b313dfd8660f1de1e92bf09a20f26c31a62bfeb370504eb9afc3",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:6b91b2a17312f0fe8ce00cc6881d65531c7bb1f6e9f679d61dde922e60607fe4"
+    }
+  ],
+  "digest": "sha256:2004756c9ec195698f89968867d9d9f633c7e76a4be3ce2aa2961d4f07b91bea"
+}

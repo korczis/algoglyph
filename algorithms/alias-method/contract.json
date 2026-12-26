@@ -1,0 +1,190 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "alias-method",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "weights-of-a-die",
+          "statement": "weights holds 1 to 1024 numbers from 0 to 1e9 and not all of them are 0."
+        },
+        {
+          "id": "uniforms-below-one",
+          "statement": "uniforms holds at most 4096 numbers from 0 to just under 1."
+        }
+      ],
+      "oracle": "lengths-on-the-line",
+      "properties": [
+        "shares-of-the-weights",
+        "every-column-once",
+        "draws-by-the-table"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "filled-columns"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over whole numbers, that filling a column moves weight between the table and the entries and makes none, that an entry with a column's worth or more can always pay for one and is not overdrawn, that among entries with a column's worth each on average one has that much, that the average stays so after a step, and that in every reference case each entry has exactly its share of the table. Nothing proves anything about rounding, about the source of the random numbers, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.AliasMethod",
+          "title": "Alias method, the reference cases stated to Lean",
+          "statement": "Answers {weights} {keeps} {others}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "left[l] -= 1.0 - left[s];",
+          "replace": ""
+        },
+        "editViolates": "shares-of-the-weights",
+        "editLabel": "what the rich entry pays",
+        "stepWord": "Column",
+        "lieViolates": [
+          "draws-by-the-table"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a column never needs more than a pair of entries.",
+        "Build the table for a few weights by hand.",
+        "Say when a table is worth its building, and when a search along the sums is."
+      ],
+      "misconceptions": [
+        "The table is not an approximation; but for rounding every entry has exactly its share.",
+        "The table is not unique; another order of pairing gives other columns and the same shares.",
+        "One number is enough for a draw; its whole part picks the column and the rest decides within it."
+      ],
+      "exercises": [
+        {
+          "id": "debt-forgotten",
+          "prompt": "Let the rich entry pay nothing for the column it tops up, run it and read which property the independent oracle names. The rich entry is then drawn too often.",
+          "input": {
+            "weights": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "uniforms": [
+              0.05,
+              0.3,
+              0.95
+            ]
+          },
+          "mutations": [
+            {
+              "find": "left[l] -= 1.0 - left[s];",
+              "replace": ""
+            }
+          ],
+          "violates": [
+            "shares-of-the-weights"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Turn the comparison of a draw round, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "weights": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "uniforms": [
+              0.05,
+              0.3,
+              0.95
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if place - column < keep[column] { column }",
+              "replace": "if place - column >= keep[column] { column }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "draws-by-the-table"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) to build the table for n entries, O(1) for every draw"
+  },
+  "declarations_digest": "sha256:60dafa13f42659e3c4b149c1f08b3528f8ac4dea7926fa1dd34cbc9dd0091169",
+  "sources": {
+    "entry": "sha256:6b3d1fd8cb6026d9ddad1edc07e0a0e0dce23810d2d4b1f09931b52f0af5b824",
+    "rhai": "sha256:4a682020962dc536e3c5fee77cb14460da19d5181315f7adc1f7988673fd339d",
+    "cases": "sha256:231f8cdfdbc1a6056257bfa9723c93cf4a15266bd033353821a92e3ac8eeb532",
+    "readme": "sha256:6b3d1fd8cb6026d9ddad1edc07e0a0e0dce23810d2d4b1f09931b52f0af5b824",
+    "lean": "sha256:e047cdd9c02fab8a5aa7643867a494a4513fe91adee3f9ac92bab6497321e0d3"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:1e6f39de354673a64359f7b20560874915feccd9ea149b2f84c8d01b58aa0fea"
+    }
+  },
+  "registry": {
+    "validators": [
+      "weights-of-a-die",
+      "uniforms-below-one"
+    ],
+    "oracle": "lengths-on-the-line",
+    "properties": [
+      "shares-of-the-weights",
+      "every-column-once",
+      "draws-by-the-table"
+    ],
+    "adapter": "filled-columns"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/alias-method/algorithm.lean",
+      "digest": "sha256:e047cdd9c02fab8a5aa7643867a494a4513fe91adee3f9ac92bab6497321e0d3",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:60dafa13f42659e3c4b149c1f08b3528f8ac4dea7926fa1dd34cbc9dd0091169"
+    }
+  ],
+  "digest": "sha256:491474b78ce5a6fe80da7d7eceeaf6e9ba56896426dcbee1320f0410d735326e"
+}

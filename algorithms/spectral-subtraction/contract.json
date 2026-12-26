@@ -1,0 +1,205 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "spectral-subtraction",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-with-a-quiet-start",
+          "statement": "samples holds 4 to 2048 numbers within ±1e6, and the first quiet of them, at least one frame, are noise alone."
+        },
+        {
+          "id": "frame-and-what-is-taken",
+          "statement": "frame is a power of two from 4 to 256, over is from 0 to 10 and floor from 0 to 1."
+        }
+      ],
+      "oracle": "frequencies-summed-one-by-one",
+      "properties": [
+        "noise-from-the-quiet-start",
+        "values-less-the-noise",
+        "energy-of-every-frame"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "cleaned-frames"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that a frequency is never weakened below the floor nor made stronger, that no frequency of a frame gains energy, that above the floor exactly the noise is taken from its magnitude, that in frames of four samples with nothing taken the window, the transform there and back and the adding of the halves give every signal back, and that every reference case has the values stated. Nothing proves the same for longer frames, how much noise goes, that the voice survives, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.SpectralSubtraction",
+          "title": "Spectral subtraction, the reference cases stated to Lean",
+          "statement": "Answers {quiet} {over_of} {floor_of} {samples} {roots} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "1.0 - input.over * noise[k] / mag",
+          "replace": "1.0 - 2.0 * input.over * noise[k] / mag"
+        },
+        "editViolates": "values-less-the-noise",
+        "editLabel": "how much of the noise is taken",
+        "stepWord": "Frame",
+        "lieViolates": [
+          "energy-of-every-frame"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why the noise is learnt where nobody speaks.",
+        "Say why frames under a window that overlap by half give the signal back when nothing is taken.",
+        "Weigh the noise that stays against the voice that goes."
+      ],
+      "misconceptions": [
+        "Taking the mean of the noise once does not remove it; its magnitude varies around the mean, and what stands above it stays.",
+        "The phase is not cleaned; every frequency keeps the phase of the noisy signal.",
+        "Taking more is not always better; past a point more of the voice is lost than of the noise."
+      ],
+      "exercises": [
+        {
+          "id": "no-floor",
+          "prompt": "Let a frequency fall below nothing by taking the floor away, run it and read which properties the independent oracle names. Frequencies weaker than the noise come back turned over.",
+          "input": {
+            "samples": [
+              2,
+              0,
+              -2,
+              0,
+              2,
+              0,
+              -2,
+              0,
+              12,
+              10,
+              -3,
+              18
+            ],
+            "frame": 4,
+            "quiet": 8,
+            "over": 2,
+            "floor": 0.25
+          },
+          "mutations": [
+            {
+              "find": "max(input.floor.to_float(), 1.0 - input.over * noise[k] / mag)",
+              "replace": "1.0 - input.over * noise[k] / mag"
+            }
+          ],
+          "violates": [
+            "energy-of-every-frame",
+            "values-less-the-noise"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say of every frame that nothing was taken from it, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              2,
+              0,
+              -2,
+              0,
+              2,
+              0,
+              -2,
+              0,
+              12,
+              10,
+              -3,
+              18
+            ],
+            "frame": 4,
+            "quiet": 8,
+            "over": 2,
+            "floor": 0.25
+          },
+          "mutations": [
+            {
+              "find": "before: before, after: after",
+              "replace": "before: before, after: before"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "energy-of-every-frame"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n log f) for n samples in frames of f"
+  },
+  "declarations_digest": "sha256:a5eacdb72c839d1fd04072647278d2c4ca1af5c23328df790ad431c6ecb371d4",
+  "sources": {
+    "entry": "sha256:62a979941b93cf1c6619a337e1c6a418e5cba14e60aff1990bc1ea20620743b0",
+    "rhai": "sha256:026e0fc2d7c15ea51898fe3fd80e7604b47e383915337b1fdae87ac5336a99a9",
+    "cases": "sha256:236d87ee1856a147b21012541a8d8b9e4a080cfd912c6dcb6f68ae85527d0400",
+    "readme": "sha256:62a979941b93cf1c6619a337e1c6a418e5cba14e60aff1990bc1ea20620743b0",
+    "lean": "sha256:c415720b33e3371105049d66e7f70b6f6071dd514898724e72bf4e0fd2e57061"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:fe443879ebbe54fa1a807c6b0921106b0d4db57c7806d702213f11b077ccc53a"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-with-a-quiet-start",
+      "frame-and-what-is-taken"
+    ],
+    "oracle": "frequencies-summed-one-by-one",
+    "properties": [
+      "noise-from-the-quiet-start",
+      "values-less-the-noise",
+      "energy-of-every-frame"
+    ],
+    "adapter": "cleaned-frames"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/spectral-subtraction/algorithm.lean",
+      "digest": "sha256:c415720b33e3371105049d66e7f70b6f6071dd514898724e72bf4e0fd2e57061",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 6 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:a5eacdb72c839d1fd04072647278d2c4ca1af5c23328df790ad431c6ecb371d4"
+    }
+  ],
+  "digest": "sha256:04206bf28d458123cb484603e6c9c5326e29e575efe277d185020c5b301d68ce"
+}

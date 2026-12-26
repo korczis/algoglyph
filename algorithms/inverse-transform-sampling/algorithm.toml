@@ -1,0 +1,101 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "inverse-transform-sampling"
+title = "Inverse transform sampling"
+status = "live"
+engine = "stochastic"
+taxonomy = "inference/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "edges"
+label = "Edges"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "uniforms"
+label = "Uniforms"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "weights"
+label = "Weights"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "sums"
+label = "Sums"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.inverse-transform-sampling"
+tool = "algoglyph_inverse-transform-sampling"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/inverse-transform-sampling/algorithm.rhai"
+digest = "sha256:c08610774598c36518e318c5d6755f0d2ec7e700f365ec4923bcb60ea5bfbcab"
+contract_digest = "sha256:adfcf0786f11b0e4e07ea804cfcb6056e2d5e8316cf414417e913fae9b32dc0c"
+check = true
+
+[[capability.params]]
+default = [0, 1, 2, 4]
+help = "the edges of the bars from left to right, 2 to 1025 numbers within ±1e6, each at least 0.001 above the one before"
+label = "Edges"
+max_items = 1025
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = [0.0625, 0.25, 0.5, 0.75, 0.875]
+help = "one number from 0 to just under 1 for each value to draw, at most 4096"
+label = "Uniforms"
+max_items = 4096
+path = "uniforms"
+type = "json"
+
+[[capability.params]]
+default = [1, 5, 2]
+help = "the weight of every bar, one fewer than the edges, from 0 to 1e9, not all 0; they need not add up to 1"
+label = "Weights"
+max_items = 1024
+path = "weights"
+type = "json"
+
+[[capability.views]]
+columns = ["bar", "u", "value", "within"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "sums"
+kind = "chart"

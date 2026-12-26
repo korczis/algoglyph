@@ -1,0 +1,223 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "gibbs-sampling",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "table-of-weights",
+          "statement": "table holds 1 to 64 rows of the same 1 to 64 columns, every weight 0 or from 1e-6 to 1e6."
+        },
+        {
+          "id": "begins-on-a-weight",
+          "statement": "row and col name a cell of the table whose weight is above 0."
+        },
+        {
+          "id": "one-number-a-draw",
+          "statement": "uniforms holds at most 1024 numbers from 0 to just under 1."
+        }
+      ],
+      "oracle": "counted-from-the-far-end",
+      "properties": [
+        "coordinates-in-turn",
+        "drawn-from-its-line",
+        "visits-count-the-draws"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "draws-over-the-table"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model, that of the whole numbers up to the sum of a line exactly as many pick a cell as the cell weighs, that over fractions a line on which walkers stand by weight stands as before when all of them draw their cell anew, that therefore a turn for the columns and a turn for the rows each leave the whole table as it was, and that every reference case goes through the cells stated with the shares stated. Nothing proves that a walk from one start comes to the table or how long it takes, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.GibbsSampling",
+          "title": "Gibbs sampling, the reference cases stated to Lean",
+          "statement": "Answers {table} {row} {col} {grid} {picks} {rows} {cols} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let target = u * sum;",
+          "replace": "let target = u * u * sum;"
+        },
+        "editViolates": "drawn-from-its-line",
+        "editLabel": "where the number falls in the line",
+        "stepWord": "Draw",
+        "lieViolates": [
+          "drawn-from-its-line"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Draw one coordinate from a line of the table while the other is held still.",
+        "Explain why a draw of this kind leaves the table as it is when the walkers are spread by weight.",
+        "Say from the bond between two values how slowly the walk moves."
+      ],
+      "misconceptions": [
+        "No draw is refused, but that does not make the draws independent; a strong bond makes each much like the last.",
+        "The sum of the whole table is not needed, only that of the line in hand.",
+        "Not every table can be walked; a cell to which no chain of shared rows and columns leads is never reached."
+      ],
+      "exercises": [
+        {
+          "id": "always-a-column",
+          "prompt": "Draw only columns, run it and read which property the independent oracle names. The walk then never leaves its row.",
+          "input": {
+            "table": [
+              [
+                4,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                5
+              ]
+            ],
+            "row": 0,
+            "col": 0,
+            "uniforms": [
+              0.875,
+              0.5,
+              0.75,
+              0.625
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let across = k % 2 == 0;\n        let line",
+              "replace": "let across = true;\n        let line"
+            }
+          ],
+          "violates": [
+            "coordinates-in-turn"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Draw all cells of a line alike, whatever they weigh, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "table": [
+              [
+                4,
+                1,
+                0
+              ],
+              [
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                5
+              ]
+            ],
+            "row": 0,
+            "col": 0,
+            "uniforms": [
+              0.5,
+              0.5,
+              0.75,
+              0.625
+            ]
+          },
+          "mutations": [
+            {
+              "find": "below += w;",
+              "replace": "below += sum / line.len();"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "drawn-from-its-line"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(k) for a draw from a line of k cells; how many draws are enough depends on the table and is not known beforehand"
+  },
+  "declarations_digest": "sha256:6034beaacaf5116e77c1ba67c51aeb9febb6a1570ba56a49188f8bb12d32ae03",
+  "sources": {
+    "entry": "sha256:7a0bbf187d7f40c5fc77d99fd6332c26ac56a47e29d68e959a7bc5af38d840c1",
+    "rhai": "sha256:062e699afaf725d356647a347207f482c4a746bd359e2d44951cda480c422ada",
+    "cases": "sha256:6b254926d19856256c5d3530ae20cf5af20d375798de647b387559a7a8920269",
+    "readme": "sha256:7a0bbf187d7f40c5fc77d99fd6332c26ac56a47e29d68e959a7bc5af38d840c1",
+    "lean": "sha256:87933efe79fb7ddb18af1d6146bbe8868a0ea8584a751fb09bd0e9d5ce1f758d"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:ea18638479ab0f70f69180d306309d2ba5e753110d82a7397421410f33d62b6e"
+    }
+  },
+  "registry": {
+    "validators": [
+      "table-of-weights",
+      "begins-on-a-weight",
+      "one-number-a-draw"
+    ],
+    "oracle": "counted-from-the-far-end",
+    "properties": [
+      "coordinates-in-turn",
+      "drawn-from-its-line",
+      "visits-count-the-draws"
+    ],
+    "adapter": "draws-over-the-table"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/gibbs-sampling/algorithm.lean",
+      "digest": "sha256:87933efe79fb7ddb18af1d6146bbe8868a0ea8584a751fb09bd0e9d5ce1f758d",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:6034beaacaf5116e77c1ba67c51aeb9febb6a1570ba56a49188f8bb12d32ae03"
+    }
+  ],
+  "digest": "sha256:896932f93c5c305bbf82343fa5c2b49577efe04e69ead5f838a06b40d1219946"
+}

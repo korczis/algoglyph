@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {"id":"guard-too-wide","input":{"powers":[1,2],"guard":1,"train":1,"false_alarm":0.25},"refused":"the guard leaves a cell without neighbours"},
+    {"id":"two-cells","input":{"powers":[1,5],"guard":0,"train":1,"false_alarm":0.25}},
+    {"id":"silence","input":{"powers":[0,0,0,0],"guard":1,"train":3,"false_alarm":0.001}},
+    {"id":"very-loud","input":{"powers":[1e12,1e12,1e12,0,1e12],"guard":0,"train":2,"false_alarm":0.5}},
+    {"id":"very-rare","input":{"powers":[1,2,1,3,1e6,1,2,1],"guard":0,"train":32,"false_alarm":1e-9}},
+    {"id":"decimals","input":{"powers":[0.5,0.25,0.125,9.5,0.5,0.75],"guard":1,"train":2,"false_alarm":0.1}}
+  ],
+  "lies": [
+    {"id":"a-cell-left-out","input":{"powers":[1,9,1],"guard":0,"train":1,"false_alarm":0.25},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"powers":[1,9,1],"guard":0,"train":1,"false_alarm":0.25},"set":{"/steps/1/n":0}},
+    {"id":"another-noise","input":{"powers":[1,9,1],"guard":0,"train":1,"false_alarm":0.25},"set":{"/steps/1/noise":2}},
+    {"id":"another-count","input":{"powers":[1,9,1],"guard":0,"train":1,"false_alarm":0.25},"set":{"/steps/1/cells":1}},
+    {"id":"another-threshold","input":{"powers":[1,9,1],"guard":0,"train":1,"false_alarm":0.25},"set":{"/steps/1/threshold":3}},
+    {"id":"a-hit-denied","input":{"powers":[1,9,1],"guard":0,"train":1,"false_alarm":0.25},"set":{"/steps/1/hit":false}},
+    {"id":"a-hit-too-many","input":{"powers":[1,9,1],"guard":0,"train":1,"false_alarm":0.25},"set":{"/hits":[0,1]}}
+  ]
+}

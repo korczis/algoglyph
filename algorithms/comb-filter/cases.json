@@ -1,0 +1,343 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "comb-filter",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: the answer to a click is written down in closed form and folded with the signal. expect holds every value as nums over dens; cases.lean proves them for the line of delay. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "ringing-click",
+      "why": "a click fed back: half as loud every two samples",
+      "input": {
+        "samples": [
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "forward": 0,
+        "back": 0.5,
+        "delay": 2
+      },
+      "expect": {
+        "delay": 2,
+        "forward_of": [
+          0,
+          1
+        ],
+        "back_of": [
+          1,
+          2
+        ],
+        "samples": [
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          16,
+          0,
+          8,
+          0,
+          4,
+          0,
+          2,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-echo",
+      "why": "one echo and no more",
+      "input": {
+        "samples": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "forward": 0.75,
+        "back": 0,
+        "delay": 3
+      },
+      "expect": {
+        "delay": 3,
+        "forward_of": [
+          3,
+          4
+        ],
+        "back_of": [
+          0,
+          1
+        ],
+        "samples": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          4,
+          0,
+          0,
+          3,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "constant-cancelled",
+      "why": "an echo turned round cancels a constant",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "forward": -1,
+        "back": 0,
+        "delay": 2
+      },
+      "expect": {
+        "delay": 2,
+        "forward_of": [
+          -1,
+          1
+        ],
+        "back_of": [
+          0,
+          1
+        ],
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "nums": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "undone",
+      "why": "the gains are opposite: the signal passes as it came",
+      "input": {
+        "samples": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "forward": -0.5,
+        "back": 0.5,
+        "delay": 1
+      },
+      "expect": {
+        "delay": 1,
+        "forward_of": [
+          -1,
+          2
+        ],
+        "back_of": [
+          1,
+          2
+        ],
+        "samples": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "negative-feedback",
+      "why": "the feedback turns the echo round every time",
+      "input": {
+        "samples": [
+          9,
+          0,
+          0,
+          0
+        ],
+        "forward": 0,
+        "back": -0.3333333333333333,
+        "delay": 1
+      },
+      "expect": {
+        "delay": 1,
+        "forward_of": [
+          0,
+          1
+        ],
+        "back_of": [
+          -1,
+          3
+        ],
+        "samples": [
+          9,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          9,
+          -3,
+          1,
+          -1
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "why": "both paths at once",
+      "input": {
+        "samples": [
+          8,
+          -4,
+          2,
+          0,
+          6,
+          0
+        ],
+        "forward": 0.5,
+        "back": 0.25,
+        "delay": 2
+      },
+      "expect": {
+        "delay": 2,
+        "forward_of": [
+          1,
+          2
+        ],
+        "back_of": [
+          1,
+          4
+        ],
+        "samples": [
+          8,
+          -4,
+          2,
+          0,
+          6,
+          0
+        ],
+        "nums": [
+          8,
+          -4,
+          8,
+          -3,
+          9,
+          -3
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "line-too-long",
+      "why": "the line is longer than the signal: no echo yet",
+      "input": {
+        "samples": [
+          3,
+          -1,
+          2
+        ],
+        "forward": 1,
+        "back": 0.5,
+        "delay": 5
+      },
+      "expect": {
+        "delay": 5,
+        "forward_of": [
+          1,
+          1
+        ],
+        "back_of": [
+          1,
+          2
+        ],
+        "samples": [
+          3,
+          -1,
+          2
+        ],
+        "nums": [
+          3,
+          -1,
+          2
+        ],
+        "dens": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

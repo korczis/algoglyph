@@ -1,0 +1,201 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "flanger-chorus",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "sound-to-flange",
+          "statement": "samples holds 1 to 4096 numbers within ±1e6."
+        },
+        {
+          "id": "delay-that-sweeps",
+          "statement": "delay is from 1 to 1024, sweep from 0 to 1024 and period a whole number from 2 to 1000000."
+        },
+        {
+          "id": "mix-and-feedback-of-the-copy",
+          "statement": "mix is from -1 to 1 and feedback from -0.95 to 0.95."
+        }
+      ],
+      "oracle": "rounds-of-the-moving-delay",
+      "properties": [
+        "sound-plus-moving-copy",
+        "delay-on-the-triangle"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "flanged-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that the delay never leaves the stretch from the shortest one to the shortest one plus the sweep, that a reading between two samples is no larger than they are, that for every signal and every sweep the values stay below a bound given by the loudest sample, the feedback and the mix, and that every reference case has the values stated. Nothing proves where the notches stand, what happens to the pitch, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.FlangerChorus",
+          "title": "Flanger and chorus, the reference cases stated to Lean",
+          "statement": "Answers {period} {delay_of} {sweep_of} {mix_of} {back_of} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "(1.0 - part) * near + part * far",
+          "replace": "near"
+        },
+        "editViolates": "sound-plus-moving-copy",
+        "editLabel": "how the line is read between two samples",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "delay-on-the-triangle"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Say from the delay and the pitch of a tone whether the tone is raised or cancelled.",
+        "Read a line between two of its samples.",
+        "Explain why a moving delay changes the pitch."
+      ],
+      "misconceptions": [
+        "The copy is not weaker or duller; the notches come from the sum of two sounds of the same strength.",
+        "A chorus is not another circuit; it is the same one with a longer delay.",
+        "It is not the length of the delay that puts the copy out of tune, but how fast the length changes."
+      ],
+      "exercises": [
+        {
+          "id": "whole-samples-only",
+          "prompt": "Read the line at whole samples only, run it and read which property the independent oracle names. On a real sound the sweep would crackle.",
+          "input": {
+            "samples": [
+              8,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            "delay": 1,
+            "sweep": 2,
+            "period": 8,
+            "mix": 1,
+            "feedback": 0
+          },
+          "mutations": [
+            {
+              "find": "(1.0 - part) * near + part * far",
+              "replace": "near"
+            }
+          ],
+          "violates": [
+            "sound-plus-moving-copy"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that the longest delay is nothing, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              8,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            "delay": 1,
+            "sweep": 2,
+            "period": 8,
+            "mix": 1,
+            "feedback": 0
+          },
+          "mutations": [
+            {
+              "find": "longest: longest }",
+              "replace": "longest: 0.0 }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "delay-on-the-triangle"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) for n samples, in memory for the longest delay"
+  },
+  "declarations_digest": "sha256:c689126679557fe91de9b90ffa04b2a59c41204b7141027ad66cc7f2a8511d4a",
+  "sources": {
+    "entry": "sha256:38533763f5901250386de800e33e9dfdcc84fbf5e1ab62b6f9cd6f1d1ec3db60",
+    "rhai": "sha256:2b59a1dd3271c50bf9563903b7f91d029a3d43e16c796e875167233e580a81a5",
+    "cases": "sha256:46a5fe9ee9bd7137cdf084eeaa658314368be941e29618ed3d54e76b84455147",
+    "readme": "sha256:38533763f5901250386de800e33e9dfdcc84fbf5e1ab62b6f9cd6f1d1ec3db60",
+    "lean": "sha256:7095063fab9c0fc5bdf0d8c8a2a09518d4f3a7866ef14f53db29bd973e23ecb3"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:9c65f2ec23d03444379d73624fd5257c50873c25666b67b569f439ed0b25cb6a"
+    }
+  },
+  "registry": {
+    "validators": [
+      "sound-to-flange",
+      "delay-that-sweeps",
+      "mix-and-feedback-of-the-copy"
+    ],
+    "oracle": "rounds-of-the-moving-delay",
+    "properties": [
+      "sound-plus-moving-copy",
+      "delay-on-the-triangle"
+    ],
+    "adapter": "flanged-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/flanger-chorus/algorithm.lean",
+      "digest": "sha256:7095063fab9c0fc5bdf0d8c8a2a09518d4f3a7866ef14f53db29bd973e23ecb3",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:c689126679557fe91de9b90ffa04b2a59c41204b7141027ad66cc7f2a8511d4a"
+    }
+  ],
+  "digest": "sha256:858cc1f72b62b4cdba179d4f651821f0e4df7c479c9e38b0bcd1b5a6ecbccb6e"
+}

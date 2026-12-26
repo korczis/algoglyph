@@ -1843,6 +1843,164 @@ sources:
     year: 1998
     kind: report
     url: https://www.dinmedia.de/en/standard/en-50067/10130364
+  - id: butterworth-1930
+    title: 'On the Theory of Filter Amplifiers (Experimental Wireless and the Wireless Engineer 7, 536–541)'
+    author: Stephen Butterworth
+    year: 1930
+    kind: paper
+    url: https://www.changpuak.ch/electronics/downloads/On_the_Theory_of_Filter_Amplifiers.pdf
+  - id: tukey-eda-1977
+    title: Exploratory Data Analysis
+    author: John W. Tukey
+    publisher: Addison-Wesley
+    year: 1977
+    kind: book
+    url: https://archive.org/details/exploratorydataa0000tuke_7616
+  - id: savitzky-golay-1964
+    title: 'Smoothing and Differentiation of Data by Simplified Least Squares Procedures (Analytical Chemistry 36(8), 1627–1639)'
+    author: Abraham Savitzky, Marcel J. E. Golay
+    year: 1964
+    kind: paper
+    url: https://doi.org/10.1021/ac60214a047
+  - id: giannoulis-compressor-2012
+    title: 'Digital Dynamic Range Compressor Design: A Tutorial and Analysis (Journal of the Audio Engineering Society 60(6), 399–408)'
+    author: Dimitrios Giannoulis, Michael Massberg, Joshua D. Reiss
+    year: 2012
+    kind: paper
+    url: https://www.aes.org/e-lib/browse.cfm?elib=16354
+  - id: walker-alias-1977
+    title: 'An Efficient Method for Generating Discrete Random Variables with General Distributions (ACM Transactions on Mathematical Software 3(3), 253–256)'
+    author: Alastair J. Walker
+    year: 1977
+    kind: paper
+    url: https://doi.org/10.1145/355744.355749
+  - id: vose-alias-1991
+    title: 'A Linear Algorithm for Generating Random Numbers with a Given Distribution (IEEE Transactions on Software Engineering 17(9), 972–975)'
+    author: Michael D. Vose
+    year: 1991
+    kind: paper
+    url: https://doi.org/10.1109/32.92917
+  - id: widrow-hoff-1960
+    title: 'Adaptive Switching Circuits (1960 IRE WESCON Convention Record, Part 4, 96–104)'
+    author: Bernard Widrow, Marcian E. Hoff
+    year: 1960
+    kind: paper
+    url: https://isl.stanford.edu/~widrow/publications.html
+  - id: schroeder-reverb-1962
+    title: 'Natural Sounding Artificial Reverberation (Journal of the Audio Engineering Society 10(3), 219–223)'
+    author: Manfred R. Schroeder
+    year: 1962
+    kind: paper
+    url: https://aes2.org/publications/elibrary-page/?id=849
+  - id: dattorro-effects-1997
+    title: 'Effect Design, Part 2: Delay-Line Modulation and Chorus (Journal of the Audio Engineering Society 45(10), 764–788)'
+    author: Jon Dattorro
+    year: 1997
+    kind: paper
+    url: https://ccrma.stanford.edu/~dattorro/EffectDesignPart2.pdf
+  - id: smith-phasing-1984
+    title: 'An Allpass Approach to Digital Phasing and Flanging (Proceedings of the International Computer Music Conference, Paris)'
+    author: Julius O. Smith
+    year: 1984
+    kind: paper
+    url: https://ccrma.stanford.edu/files/papers/stanm21.pdf
+  - id: devroye-variates-1986
+    title: 'Non-Uniform Random Variate Generation'
+    author: Luc Devroye
+    publisher: Springer
+    year: 1986
+    kind: book
+    url: https://doi.org/10.1007/978-1-4613-8643-8
+  - id: von-neumann-digits-1951
+    title: 'Various Techniques Used in Connection with Random Digits (Monte Carlo Method, National Bureau of Standards Applied Mathematics Series 12, 36–38)'
+    author: John von Neumann
+    year: 1951
+    kind: paper
+    url: https://mcnpx.lanl.gov/pdf_files/InBook_Computing_1961_Neumann_JohnVonNeumannCollectedWorks_VariousTechniquesUsedinConnectionwithRandomDigits.pdf
+  - id: marsaglia-tsang-ziggurat-2000
+    title: 'The Ziggurat Method for Generating Random Variables (Journal of Statistical Software 5(8), 1–7)'
+    author: George Marsaglia, Wai Wan Tsang
+    year: 2000
+    kind: paper
+    url: https://doi.org/10.18637/jss.v005.i08
+  - id: kahn-marshall-1953
+    title: 'Methods of Reducing Sample Size in Monte Carlo Computations (Journal of the Operations Research Society of America 1(5), 263–278)'
+    author: Herman Kahn, Andrew W. Marshall
+    year: 1953
+    kind: paper
+    url: https://doi.org/10.1287/opre.1.5.263
+  - id: owen-importance-2013
+    title: 'Monte Carlo Theory, Methods and Examples, chapter 9: Importance Sampling'
+    author: Art B. Owen
+    year: 2013
+    kind: book
+    url: https://artowen.su.domains/mc/Ch-var-is.pdf
+  - id: zavalishin-va-filters-2020
+    title: 'The Art of VA Filter Design (revision 2.1.2)'
+    author: Vadim Zavalishin
+    year: 2020
+    kind: book
+    url: https://www.discodsp.net/VAFilterDesign_2.1.2.pdf
+  - id: finn-johnson-1968
+    title: 'Adaptive Detection Mode with Threshold Control as a Function of Spatially Sampled Clutter-Level Estimates (RCA Review 29(3), 414–464)'
+    author: H. M. Finn, R. S. Johnson
+    year: 1968
+    kind: paper
+    url: https://worldradiohistory.com/ARCHIVE-RCA/RCA-Review/RCA-Review-1968-09.pdf
+  - id: welch-1967
+    title: 'The Use of Fast Fourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging Over Short, Modified Periodograms (IEEE Transactions on Audio and Electroacoustics 15(2), 70–73)'
+    author: Peter D. Welch
+    year: 1967
+    kind: paper
+    url: https://doi.org/10.1109/TAU.1967.1161901
+  - id: tustin-time-series-1947
+    title: 'A method of analysing the behaviour of linear systems in terms of time series (Journal of the Institution of Electrical Engineers, Part IIA 94(1), 130–142)'
+    author: Arnold Tustin
+    year: 1947
+    kind: paper
+    url: https://doi.org/10.1049/ji-2a.1947.0020
+  - id: gustafsson-initial-states-1996
+    title: 'Determining the initial states in forward-backward filtering (IEEE Transactions on Signal Processing 44(4), 988–992)'
+    author: Fredrik Gustafsson
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1109/78.492552
+  - id: stockham-1966
+    title: 'High-speed convolution and correlation (AFIPS Spring Joint Computer Conference, 229–233)'
+    author: Thomas G. Stockham
+    year: 1966
+    kind: paper
+    url: https://doi.org/10.1145/1464182.1464209
+  - id: boll-1979
+    title: 'Suppression of acoustic noise in speech using spectral subtraction (IEEE Transactions on Acoustics, Speech, and Signal Processing 27(2), 113–120)'
+    author: Steven F. Boll
+    year: 1979
+    kind: paper
+    url: https://doi.org/10.1109/TASSP.1979.1163209
+  - id: metropolis-equation-1953
+    title: 'Equation of State Calculations by Fast Computing Machines (The Journal of Chemical Physics 21(6), 1087–1092)'
+    author: Nicholas Metropolis, Arianna W. Rosenbluth, Marshall N. Rosenbluth, Augusta H. Teller, Edward Teller
+    year: 1953
+    kind: paper
+    url: https://doi.org/10.1063/1.1699114
+  - id: hastings-markov-1970
+    title: 'Monte Carlo Sampling Methods Using Markov Chains and Their Applications (Biometrika 57(1), 97–109)'
+    author: W. K. Hastings
+    year: 1970
+    kind: paper
+    url: https://doi.org/10.1093/biomet/57.1.97
+  - id: geman-relaxation-1984
+    title: 'Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images (IEEE Transactions on Pattern Analysis and Machine Intelligence 6(6), 721–741)'
+    author: Stuart Geman, Donald Geman
+    year: 1984
+    kind: paper
+    url: https://doi.org/10.1109/TPAMI.1984.4767596
+  - id: gelfand-smith-marginals-1990
+    title: 'Sampling-Based Approaches to Calculating Marginal Densities (Journal of the American Statistical Association 85(410), 398–409)'
+    author: Alan E. Gelfand, Adrian F. M. Smith
+    year: 1990
+    kind: paper
+    url: https://doi.org/10.1080/01621459.1990.10476213
   - id: gardner-phaselock-2005
     title: Phaselock Techniques (third edition)
     author: Floyd M. Gardner

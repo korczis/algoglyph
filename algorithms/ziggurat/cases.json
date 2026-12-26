@@ -1,0 +1,233 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "ziggurat",
+  "note": "Reference cases written apart from algorithm.rhai: the tables are built from the top down, by the area of a layer and not by its outer end, with the tails by Simpson's rule. area and edges are in parts of a thousand million; cases.lean proves that they are layers of one area to one part in ten million, for the first terms of the series of e^x. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "four-layers",
+      "why": "the smallest table, half of the normal curve",
+      "input": {
+        "shape": "normal",
+        "layers": 4,
+        "uniforms": [
+          0.1,
+          0.1,
+          0.95,
+          0.5,
+          0.6,
+          0.99,
+          0.5,
+          0.3,
+          0.7
+        ]
+      },
+      "expect": {
+        "normal": 1,
+        "layers": 4,
+        "area": 375675842,
+        "edges": [
+          2350073251,
+          1914928264,
+          1437158831,
+          982009022,
+          0
+        ]
+      }
+    },
+    {
+      "id": "normal-eight",
+      "why": "eight layers, and one try of every kind",
+      "input": {
+        "shape": "normal",
+        "layers": 8,
+        "uniforms": [
+          0.3,
+          0.5,
+          0.95,
+          0.2,
+          0.3,
+          0.95,
+          0.6,
+          0.9,
+          0.03,
+          0.99,
+          0.4,
+          0.3,
+          0.65,
+          0.1
+        ]
+      },
+      "expect": {
+        "normal": 1,
+        "layers": 8,
+        "area": 176173640,
+        "edges": [
+          2712053022,
+          2338371698,
+          1981904936,
+          1716508126,
+          1485358676,
+          1262970199,
+          1027386372,
+          738368918,
+          0
+        ]
+      }
+    },
+    {
+      "id": "exponential-four",
+      "why": "the exponential curve in four layers",
+      "input": {
+        "shape": "exponential",
+        "layers": 4,
+        "uniforms": [
+          0,
+          0.99,
+          0.5,
+          0.4,
+          0.3,
+          0.9,
+          0.98,
+          0.5
+        ]
+      },
+      "expect": {
+        "normal": 0,
+        "layers": 4,
+        "area": 340203772,
+        "edges": [
+          3259910142,
+          2259910142,
+          1366889891,
+          685600871,
+          0
+        ]
+      }
+    },
+    {
+      "id": "exponential-eight",
+      "why": "eight layers of the exponential",
+      "input": {
+        "shape": "exponential",
+        "layers": 8,
+        "uniforms": [
+          0.99,
+          0.999,
+          0.2,
+          0.05,
+          0.5,
+          0.7,
+          0.95,
+          0.6
+        ]
+      },
+      "expect": {
+        "normal": 0,
+        "layers": 8,
+        "area": 152738318,
+        "edges": [
+          4348967663,
+          3348967663,
+          2516667648,
+          1956029067,
+          1516381241,
+          1138714776,
+          788859887,
+          433892987,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tail-refused",
+      "why": "the first number for the tail is refused, the second taken",
+      "input": {
+        "shape": "normal",
+        "layers": 8,
+        "uniforms": [
+          0.03,
+          0.99,
+          0.9999,
+          0.01,
+          0.2,
+          0.5
+        ]
+      },
+      "expect": {
+        "normal": 1,
+        "layers": 8,
+        "area": 176173640,
+        "edges": [
+          2712053022,
+          2338371698,
+          1981904936,
+          1716508126,
+          1485358676,
+          1262970199,
+          1027386372,
+          738368918,
+          0
+        ]
+      }
+    },
+    {
+      "id": "numbers-run-out",
+      "why": "the last try lacks its third number and is dropped",
+      "input": {
+        "shape": "normal",
+        "layers": 8,
+        "uniforms": [
+          0.5,
+          0.2,
+          0.65,
+          0.97
+        ]
+      },
+      "expect": {
+        "normal": 1,
+        "layers": 8,
+        "area": 176173640,
+        "edges": [
+          2712053022,
+          2338371698,
+          1981904936,
+          1716508126,
+          1485358676,
+          1262970199,
+          1027386372,
+          738368918,
+          0
+        ]
+      }
+    },
+    {
+      "id": "no-numbers",
+      "why": "the table alone",
+      "input": {
+        "shape": "exponential",
+        "layers": 12,
+        "uniforms": []
+      },
+      "expect": {
+        "normal": 0,
+        "layers": 12,
+        "area": 96639845,
+        "edges": [
+          4932638107,
+          3932638107,
+          3119806485,
+          2588376356,
+          2184997348,
+          1853378432,
+          1566141957,
+          1307279675,
+          1065720877,
+          832042196,
+          595462611,
+          337431029,
+          0
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "inverse-transform-sampling",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "edges-and-bar-weights",
+          "statement": "edges holds 2 to 1025 numbers within ±1e6, each at least 0.001 above the one before, and weights one fewer, from 0 to 1e9 and not all 0."
+        },
+        {
+          "id": "numbers-to-invert",
+          "statement": "uniforms holds at most 4096 numbers from 0 to just under 1."
+        }
+      ],
+      "oracle": "mass-up-to-the-value",
+      "properties": [
+        "mass-is-the-number",
+        "value-in-a-weighted-bar",
+        "sums-before-each-edge"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "inverted-numbers"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that for every row of bars and every number below the whole area the mass to the left of the place drawn is that number, that this mass never falls from left to right, that therefore a place at or before x comes from a number of at most the mass up to x and one after x from at least that, and that every reference case has the values stated. Nothing proves anything about the source of the numbers, about rounding or the search, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.InverseTransformSampling",
+          "title": "Inverse transform sampling, the reference cases stated to Lean",
+          "statement": "Answers {edges} {weights} {grid} {picks} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let part = u * whole;",
+          "replace": "let part = u;"
+        },
+        "editViolates": "mass-is-the-number",
+        "editLabel": "the stretch to the whole",
+        "stepWord": "Number",
+        "lieViolates": [
+          "value-in-a-weighted-bar"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a steep part of the distribution function catches many numbers.",
+        "Draw values from a few bars by hand.",
+        "Turn the distribution function of the exponential round with pen and paper."
+      ],
+      "misconceptions": [
+        "It is the distribution function that is turned round, not the density.",
+        "The method does not make chance; the same numbers always give the same values.",
+        "A bar without weight does no harm; the function is flat there and the search steps over it."
+      ],
+      "exercises": [
+        {
+          "id": "whole-forgotten",
+          "prompt": "Forget to stretch the number to the whole of the weights, run it and read which property the independent oracle names. All values then come from the first bar.",
+          "input": {
+            "edges": [
+              0,
+              1,
+              2,
+              4
+            ],
+            "weights": [
+              1,
+              5,
+              2
+            ],
+            "uniforms": [
+              0.0625,
+              0.25,
+              0.5,
+              0.75,
+              0.875
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let part = u * whole;",
+              "replace": "let part = u;"
+            }
+          ],
+          "violates": [
+            "mass-is-the-number"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say of every value that it came from the first bar, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "edges": [
+              0,
+              1,
+              2,
+              4
+            ],
+            "weights": [
+              1,
+              5,
+              2
+            ],
+            "uniforms": [
+              0.0625,
+              0.25,
+              0.5,
+              0.75,
+              0.875
+            ]
+          },
+          "mutations": [
+            {
+              "find": "bar: low, within",
+              "replace": "bar: 0, within"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "value-in-a-weighted-bar"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) to add up n bars, O(log n) for every value"
+  },
+  "declarations_digest": "sha256:ef65980cc1621af39c5bde99c6bd897f590d926f618d6d5a83294d20045d12ec",
+  "sources": {
+    "entry": "sha256:bd953f969b5cccf74d147f4c44eada65a9ed1652f8d253e8759a732feafd02b5",
+    "rhai": "sha256:c08610774598c36518e318c5d6755f0d2ec7e700f365ec4923bcb60ea5bfbcab",
+    "cases": "sha256:6d90ee79aa94df2b8fc830c80a2cb1b2ec4f634ecafb44abbc41b6071ed0f9cd",
+    "readme": "sha256:bd953f969b5cccf74d147f4c44eada65a9ed1652f8d253e8759a732feafd02b5",
+    "lean": "sha256:46c261dfd434b724f1e77296da40f6783e6e228520f0215dd28d78a18c141b7c"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:adfcf0786f11b0e4e07ea804cfcb6056e2d5e8316cf414417e913fae9b32dc0c"
+    }
+  },
+  "registry": {
+    "validators": [
+      "edges-and-bar-weights",
+      "numbers-to-invert"
+    ],
+    "oracle": "mass-up-to-the-value",
+    "properties": [
+      "mass-is-the-number",
+      "value-in-a-weighted-bar",
+      "sums-before-each-edge"
+    ],
+    "adapter": "inverted-numbers"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/inverse-transform-sampling/algorithm.lean",
+      "digest": "sha256:46c261dfd434b724f1e77296da40f6783e6e228520f0215dd28d78a18c141b7c",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:ef65980cc1621af39c5bde99c6bd897f590d926f618d6d5a83294d20045d12ec"
+    }
+  ],
+  "digest": "sha256:4f27ef93f67da4b0749f0b799e3ecf9478a2ae877900a18afa59a82e31bb4cb0"
+}

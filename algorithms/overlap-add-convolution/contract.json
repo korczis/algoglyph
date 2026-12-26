@@ -1,0 +1,196 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "overlap-add-convolution",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-to-convolve",
+          "statement": "samples holds 1 to 2048 numbers within ±1e6."
+        },
+        {
+          "id": "taps-with-room-in-the-transform",
+          "statement": "taps holds 1 to 512 numbers within ±1e6 and size is a power of two from 2 to 1024, at least twice as many."
+        }
+      ],
+      "oracle": "convolution-from-the-definition",
+      "properties": [
+        "values-of-the-whole-convolution",
+        "blocks-with-their-tails"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "convolved-blocks"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over whole numbers, that the convolution of pieces put together is the sum of their convolutions, each moved to its place, so that for every filter and every way to cut a signal the added blocks are the convolution of the whole, and that every reference case has the values stated. Nothing proves that the FFT convolves a block, that the transform has room for it, how many products are saved, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.OverlapAddConvolution",
+          "title": "Overlap-add convolution, the reference cases stated to Lean",
+          "statement": "Answers {size} {taps} {samples} {values}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "values[from + i] += y[i] / size;",
+          "replace": "values[from + i] = y[i] / size;"
+        },
+        "editViolates": "values-of-the-whole-convolution",
+        "editLabel": "how a block joins what is there",
+        "stepWord": "Block",
+        "lieViolates": [
+          "blocks-with-their-tails"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a convolution may be cut into blocks at any place.",
+        "Say how long a transform must be for a block and its tail.",
+        "Tell when the way over the frequencies is cheaper than the definition."
+      ],
+      "misconceptions": [
+        "The blocks leave no seam; the added tails give the same values as the whole, but for rounding.",
+        "A longer transform is not always cheaper; past a few times the taps the price rises again.",
+        "A transform as long as the block is too short; the tail would come round and fall on the block's own start."
+      ],
+      "exercises": [
+        {
+          "id": "tail-thrown-away",
+          "prompt": "Let every block write over what the one before left, run it and read which property the independent oracle names. That is the click heard at every seam.",
+          "input": {
+            "samples": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "taps": [
+              1,
+              0,
+              2
+            ],
+            "size": 8
+          },
+          "mutations": [
+            {
+              "find": "values[from + i] += y[i] / size;",
+              "replace": "values[from + i] = y[i] / size;"
+            }
+          ],
+          "violates": [
+            "values-of-the-whole-convolution"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say of every block that it found no tail, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "taps": [
+              1,
+              0,
+              2
+            ],
+            "size": 8
+          },
+          "mutations": [
+            {
+              "find": "tail: values[from]",
+              "replace": "tail: 0.0"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "blocks-with-their-tails"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n log t) for n samples and t taps"
+  },
+  "declarations_digest": "sha256:4008cd2fcd46ecb45fe80659d6ed276d1c5872e0038c990c6ee8863b35f6eeba",
+  "sources": {
+    "entry": "sha256:b6e4a94781219f5ed5fc83d169cdf955d0fb71ad6e28aadafb64298d1da68162",
+    "rhai": "sha256:5604786794506d961e0e7aee40668ac7149cf5258b360beb1e73da9bbf39b603",
+    "cases": "sha256:14df9644051232d1785c65504509b64a73a5ace9561e07f2feafd0d0230e8c83",
+    "readme": "sha256:b6e4a94781219f5ed5fc83d169cdf955d0fb71ad6e28aadafb64298d1da68162",
+    "lean": "sha256:593b452860073c5aa47af8cc299fb7143be189e338ebf2bb5699ac0a2a52ffe7"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:ee899c27dc0c70b72e0fa4b85630d1d4f94391e4bcb6cac7fd192975bb81c2ad"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-to-convolve",
+      "taps-with-room-in-the-transform"
+    ],
+    "oracle": "convolution-from-the-definition",
+    "properties": [
+      "values-of-the-whole-convolution",
+      "blocks-with-their-tails"
+    ],
+    "adapter": "convolved-blocks"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/overlap-add-convolution/algorithm.lean",
+      "digest": "sha256:593b452860073c5aa47af8cc299fb7143be189e338ebf2bb5699ac0a2a52ffe7",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:4008cd2fcd46ecb45fe80659d6ed276d1c5872e0038c990c6ee8863b35f6eeba"
+    }
+  ],
+  "digest": "sha256:aa3f94956508b408b14dc05b4055896c4129075f3f5dec27d6cea7d5481b8b39"
+}

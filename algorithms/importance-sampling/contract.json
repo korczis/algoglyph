@@ -1,0 +1,217 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "importance-sampling",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "values-target-proposal",
+          "statement": "values holds 1 to 1024 numbers within ±1e6; target and proposal as many from 0 to 1e9, not all 0, the proposal above 0 wherever the target is."
+        },
+        {
+          "id": "a-number-for-each-draw",
+          "statement": "uniforms holds 1 to 4096 numbers from 0 to just under 1."
+        }
+      ],
+      "oracle": "averages-by-the-counts",
+      "properties": [
+        "drawn-by-the-proposal",
+        "weighed-by-the-ratio",
+        "figures-of-the-draws"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "weighed-draws"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions and finitely many entries, that if every entry the target can give can be drawn, the average of weight times value over the proposal is the average of the value over the target, that the weights average to the sum of the target's chances, that a proposal in proportion to chance times value gives the same number at every draw, that the effective number of draws is at most their number, and that every reference case has the entries and the figures stated. Nothing proves how far an estimate is from the truth, that the normalised one comes near it, anything about rounding or the source of the random numbers, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.ImportanceSampling",
+          "title": "Importance sampling, the reference cases stated to Lean",
+          "statement": "Answers {values} {target} {proposal} {thousandths} {entries} {estimate_of} {normalised_of} {effective_of}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let weight = (input.target[entry] / asked) / (input.proposal[entry] / whole);",
+          "replace": "let weight = (input.proposal[entry] / whole) / (input.target[entry] / asked);"
+        },
+        "editViolates": "weighed-by-the-ratio",
+        "editLabel": "the weight of a draw",
+        "stepWord": "Draw",
+        "lieViolates": [
+          "figures-of-the-draws"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why the weight is the chance asked about over the chance drawn with.",
+        "Choose a distribution to draw from for a rare event.",
+        "Read the effective number of draws and say when it warns."
+      ],
+      "misconceptions": [
+        "Drawing from the wrong distribution does not bias the answer; the weights take it back exactly.",
+        "The best distribution to draw from is not the one asked about.",
+        "A small standard error is no proof; when the heavy draws have not come yet, the error does not know of them."
+      ],
+      "exercises": [
+        {
+          "id": "weight-upside-down",
+          "prompt": "Turn the ratio of the weight round, run it and read which property the independent oracle names. What is drawn too often then counts even more.",
+          "input": {
+            "values": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "target": [
+              50,
+              30,
+              18,
+              2
+            ],
+            "proposal": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "uniforms": [
+              0.1,
+              0.4,
+              0.8,
+              0.9
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let weight = (input.target[entry] / asked) / (input.proposal[entry] / whole);",
+              "replace": "let weight = (input.proposal[entry] / whole) / (input.target[entry] / asked);"
+            }
+          ],
+          "violates": [
+            "weighed-by-the-ratio",
+            "figures-of-the-draws"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Count every draw as worth a whole one in the effective number, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "values": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "target": [
+              50,
+              30,
+              18,
+              2
+            ],
+            "proposal": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "uniforms": [
+              0.1,
+              0.4,
+              0.8,
+              0.9
+            ]
+          },
+          "mutations": [
+            {
+              "find": "effective: if squares > 0.0 { weights * weights / squares } else { 0.0 }",
+              "replace": "effective: draws.to_float()"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "figures-of-the-draws"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · m) for n draws from m entries by a walk along the sums; O(n + m) with a table"
+  },
+  "declarations_digest": "sha256:08c85d732799ee3af4cec7f8c01e6a04f44fff8ef878fa2748a372f7ac4a1b47",
+  "sources": {
+    "entry": "sha256:ea23685b7683ef71e692d1bbb49a29718cc9caec8c526bffe4c5dc77fc2872a7",
+    "rhai": "sha256:b1ba00bf3b4355d462b769118c674f5631d589245ed0a847b837a7beb3c3e968",
+    "cases": "sha256:18356efc1c70f68e76e7e272b9b98b6cf715782d616e063261737f2f9128e0b7",
+    "readme": "sha256:ea23685b7683ef71e692d1bbb49a29718cc9caec8c526bffe4c5dc77fc2872a7",
+    "lean": "sha256:c1ce91416e4d52e1c9ef65c0cf079aade4e01d24258f425ddcb7f854b4b01f9b"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:f27bb3453fa94632e5508811eb7376a5d083cd302e7514aed44be3705f9a7bec"
+    }
+  },
+  "registry": {
+    "validators": [
+      "values-target-proposal",
+      "a-number-for-each-draw"
+    ],
+    "oracle": "averages-by-the-counts",
+    "properties": [
+      "drawn-by-the-proposal",
+      "weighed-by-the-ratio",
+      "figures-of-the-draws"
+    ],
+    "adapter": "weighed-draws"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/importance-sampling/algorithm.lean",
+      "digest": "sha256:c1ce91416e4d52e1c9ef65c0cf079aade4e01d24258f425ddcb7f854b4b01f9b",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:08c85d732799ee3af4cec7f8c01e6a04f44fff8ef878fa2748a372f7ac4a1b47"
+    }
+  ],
+  "digest": "sha256:66b37f3989de012e3bdb577bd44e5e8e4dcc81f10d3329b8799078d3080fe971"
+}

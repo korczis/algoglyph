@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {"id":"longer-above","input":{"above":[1,1],"below":[1],"pull":1},"refused":"the polynomial above must not be longer than the one below"},
+    {"id":"nothing-above","input":{"above":[0],"below":[1,1],"pull":1}},
+    {"id":"highest-order","input":{"above":[1],"below":[1,5.1258308954830115,13.137071184544089,21.846150969207628,25.68835593002721,21.846150969207628,13.137071184544089,5.1258308954830115,1],"pull":0.05}},
+    {"id":"lowest-pull","input":{"above":[1,-2,3],"below":[1,2,3,4],"pull":0.001}},
+    {"id":"highest-pull","input":{"above":[-1e6,1e6],"below":[1e6,0,1e-6],"pull":1000}},
+    {"id":"only-the-highest-power","input":{"above":[1],"below":[0,0,1],"pull":0.5}}
+  ],
+  "lies": [
+    {"id":"a-coefficient-left-out","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/top":[0.3333333333333333]}},
+    {"id":"another-top","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/top/1":0}},
+    {"id":"another-low","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/low/1":0.5}},
+    {"id":"no-trace","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/steps":[]}},
+    {"id":"another-power","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/steps/0/power":0}},
+    {"id":"another-part","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/steps/0/low":2}}
+  ]
+}

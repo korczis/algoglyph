@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {"id":"one-sample","input":{"samples":[2],"gain":0.5,"delay":1}},
+    {"id":"silence","input":{"samples":[0,0,0],"gain":-0.9,"delay":2}},
+    {"id":"near-the-edge","input":{"samples":[1e6,-1e6,1e6,-1e6],"gain":0.999,"delay":1}},
+    {"id":"longest-line","input":{"samples":[1,2,3],"gain":0.25,"delay":1024}}
+  ],
+  "lies": [
+    {"id":"a-sample-left-out","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps/1/n":0}},
+    {"id":"another-value","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps/1/value":0}},
+    {"id":"another-end","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps/1/end":0}},
+    {"id":"another-feed","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps/1/fed":0}},
+    {"id":"nothing-held","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/held":0}}
+  ]
+}

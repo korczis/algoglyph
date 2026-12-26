@@ -1,0 +1,107 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "alias-method"
+title = "Alias method"
+status = "live"
+engine = "stochastic"
+taxonomy = "numerics/random"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "uniforms"
+label = "Uniforms"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "weights"
+label = "Weights"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "alias"
+label = "Alias"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "drawn"
+label = "Drawn"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "keep"
+label = "Keep"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.alias-method"
+tool = "algoglyph_alias-method"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/alias-method/algorithm.rhai"
+digest = "sha256:4a682020962dc536e3c5fee77cb14460da19d5181315f7adc1f7988673fd339d"
+contract_digest = "sha256:1e6f39de354673a64359f7b20560874915feccd9ea149b2f84c8d01b58aa0fea"
+check = true
+
+[[capability.params]]
+default = [0.05, 0.2, 0.3, 0.55, 0.7, 0.95]
+help = "one number from 0 to just under 1 for each draw, at most 4096"
+label = "Uniforms"
+max_items = 4096
+path = "uniforms"
+type = "json"
+
+[[capability.params]]
+default = [1, 2, 3, 4]
+help = "the weight of every entry, 1 to 1024 numbers from 0 to 1e9, not all 0; they need not add up to 1"
+label = "Weights"
+max_items = 1024
+path = "weights"
+type = "json"
+
+[[capability.views]]
+key = "alias"
+kind = "chart"
+
+[[capability.views]]
+key = "drawn"
+kind = "chart"
+
+[[capability.views]]
+key = "keep"
+kind = "chart"
+
+[[capability.views]]
+columns = ["alias", "column", "keep", "left"]
+key = "steps"
+kind = "table"
