@@ -18,7 +18,7 @@ translates:
   property.phases-are-multiples-of-the-word: "sha256:6f1a0bbf230cf303"
   property.addresses-are-the-top-bits: "sha256:23ec6817900536eb"
   property.values-are-the-rounded-sine: "sha256:2cc5448a8f6f3816"
-  property.period-is-the-first-return: "sha256:8c2513e4161ed848"
+  property.register-period-is-the-first-return: "sha256:8c2513e4161ed848"
   property.frequency-follows-from-the-word: "sha256:4086d919d877e7a9"
   formal.scope: "sha256:70de383319303ac2"
   param.accumulator_bits: "sha256:e4028a2fdff29495"
@@ -85,7 +85,7 @@ každá adresa je horních table_bits bitů své fáze
 
 každá hodnota je sinus hostitele na dané adrese, zaokrouhlený na celý krok výstupu
 
-## property.period-is-the-first-return
+## property.register-period-is-the-first-return
 
 perioda je rozsah dělený svým největším společným dělitelem se slovem, první vzorek, při kterém se registr vrátí na začátek
 

@@ -5,9 +5,12 @@
     {"id":"one-number-asked-for","input":{"a":5,"c":3,"m":16,"seed":7,"count":1},"refused":"2 to 65,536 numbers from a seed of at least 0"},
     {"id":"odd-start-would-reach-the-modulus","input":{"a":2,"c":0,"m":3,"seed":2,"count":4}},
     {"id":"multiplicative-with-a-power-of-two-modulus","input":{"a":5,"c":0,"m":16,"seed":7,"count":8}},
-    {"id":"identity-map-never-varies","input":{"a":1,"c":0,"m":7,"seed":3,"count":4}}
+    {"id":"identity-map-never-varies","input":{"a":1,"c":0,"m":7,"seed":3,"count":4}},
+    {"id":"two-numbers-have-no-correlation","input":{"a":5,"c":3,"m":16,"seed":7,"count":2}},
+    {"id":"a-constant-stream-has-no-correlation","input":{"a":1,"c":0,"m":10,"seed":1,"count":4096}}
   ],
   "lies": [
+    {"id":"correlation-of-a-constant-stream","input":{"a":1,"c":0,"m":10,"seed":1,"count":4096},"set":{"/serial_correlation":1.0}},
     {"id":"triple-not-orthogonal","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/normal/1":2}},
     {"id":"pair-length-off-by-one","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/nu2_squared":275}},
     {"id":"period-one-too-long","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/period":257}},

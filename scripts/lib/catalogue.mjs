@@ -455,19 +455,23 @@ export function readCapabilities(file, errors, needed) {
 }
 
 /**
- * An entry names a capability by id; the manifest the runtime writes (`just capabilities`) must
- * hold it and list the entry back, and every entry the manifest lists must name it.
+ * An entry names the capability its plate computes with, and in `also_calls` any other the plate
+ * calls. The manifest the runtime writes (`just capabilities`) must hold each and list the entry
+ * back, and every entry the manifest lists must name it.
  */
 export function checkCapabilities(entries, capabilities, errors) {
+  const named = (e) => [e.capability, ...(e.also_calls ?? [])].filter(Boolean);
   for (const e of entries) {
-    if (!e.capability) continue;
-    const c = capabilities.get(e.capability);
-    if (!c) errors.push(`${e.file}: capability ${e.capability} is not in ${CAPABILITIES}; run \`just capabilities\``);
-    else if (!(c.catalogue ?? []).includes(e.id)) errors.push(`${e.file}: ${CAPABILITIES} does not list ${e.id} under ${e.capability}`);
+    if (e.also_calls?.length && !e.capability) errors.push(`${e.file}: also_calls needs a capability to stand beside`);
+    for (const id of named(e)) {
+      const c = capabilities.get(id);
+      if (!c) errors.push(`${e.file}: capability ${id} is not in ${CAPABILITIES}; run \`just capabilities\``);
+      else if (!(c.catalogue ?? []).includes(e.id)) errors.push(`${e.file}: ${CAPABILITIES} does not list ${e.id} under ${id}`);
+    }
   }
   for (const [id, c] of capabilities) {
     for (const listed of c.catalogue ?? []) {
-      if (!entries.some((e) => e.id === listed && e.capability === id)) {
+      if (!entries.some((e) => e.id === listed && named(e).includes(id))) {
         errors.push(`${CAPABILITIES}: ${id} lists ${listed}, whose entry does not name it as its capability`);
       }
     }
@@ -563,6 +567,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       tags: fm.tags ?? [], complexity: fm.complexity ?? '', interaction: fm.interaction ?? '',
       motivation: fm.motivation ?? '', order: Number.isFinite(fm.order) ? fm.order : null,
       capability: fm.capability ?? null,
+      ...(fm.also_calls ? { also_calls: fm.also_calls } : {}),
       aliases: fm.aliases ?? [], pedagogy: fm.pedagogy ?? null, algorithm: fm.algorithm ?? null,
       bounds: fm.bounds ?? null, experiments: fm.experiments ?? [], claims: fm.claims ?? [], data: fm.data ?? [],
       declared: [
@@ -800,7 +805,7 @@ export function loadCatalogue(root, { code = true } = {}) {
   for (const e of entries) {
     const implemented = Boolean(e.implemented);
     const harness = e.engine !== 'custom' && existsSync(join(testDir, `kernels-${e.engine}.test.ts`));
-    const unit = testText.includes(`plates/${e.id}/`) || testText.includes(`kernels/${e.engine}/${e.id}`)
+    const unit = testText.includes(`algorithms/${e.id}/plate/`) || testText.includes(`plates/${e.id}/`) || testText.includes(`kernels/${e.engine}/${e.id}`)
       || new RegExp(`describe\\(['"\`]${e.id}[:'"\` ]`).test(testText)
       || sharedTested(e.id) || folderTested(e.id);
     e.evidence = { implemented, tested: implemented && (harness || unit) ? (harness ? 'harness' : 'unit') : null };
@@ -812,7 +817,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     // 2026-11-12: every experiment standalone and tested, validated, verified, enforced)
     // (a live entry with no code is already refused as such; its missing test is the same gap)
     if (e.status === 'live' && implemented && !e.evidence.tested) {
-      errors.push(`${e.file}: live, but no test names it (a test in algorithms/${e.id}/tests, a describe('${e.id}'), an import of plates/${e.id}/ or kernels/${e.engine}/${e.id}, or the engine harness test/kernels-${e.engine}.test.ts)`);
+      errors.push(`${e.file}: live, but no test names it (a test in algorithms/${e.id}/tests, a describe('${e.id}'), an import of algorithms/${e.id}/plate/, plates/${e.id}/ or kernels/${e.engine}/${e.id}, or the engine harness test/kernels-${e.engine}.test.ts)`);
     }
     // maturity: each profile needs the ones before it; the first one missing is the next gap
     const documented = documentedGaps(e).length === 0;

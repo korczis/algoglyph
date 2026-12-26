@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/gray-scott/grayscott.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/gray-scott/plate/grayscott.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 // The Gray-Scott reaction-diffusion model on a torus, explicit Euler with dt = 1:
 //   u' = Du ∇²u − u v² + f (1 − u)

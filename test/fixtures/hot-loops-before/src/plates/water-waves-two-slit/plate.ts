@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/water-waves-two-slit/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/water-waves-two-slit/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { count } from '../../../../../../src/core/format';
 import { Pacer, paceParam } from '../../../../../../src/core/pace';

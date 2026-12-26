@@ -48,7 +48,7 @@ const AVERAGE: usize = 4;
 const DELAY: f64 = 0.5 + (AVERAGE - 1) as f64;
 /// Frames mixed again from before the one that opened a burst.
 const BEFORE: usize = 2;
-/// A bin this far under the frame's strongest is that one's own splatter.
+/// A bin this far under the strongest that stands out in the frame is that one's own splatter.
 const SPLATTER: f32 = 1e-3;
 /// The bins about 0 Hz that hold the radio's own DC.
 const DC_BINS: usize = 2;
@@ -351,14 +351,18 @@ impl BurstReceiver {
     /// Open a burst wherever a bin stands out that no open one explains.
     fn find(&mut self) {
         let (size, apart) = (self.window.len(), self.bins(APART_HZ));
-        let strongest = self.power.iter().fold(0f32, |a, &b| a.max(b));
+        // what is known as noise splatters steadily, and its splatter is known as noise with it
+        let out = |k: usize| {
+            k.abs_diff(size / 2) > DC_BINS && self.power[k] > self.opens * self.noise[k]
+        };
+        let strongest = (0..size).filter(|&k| out(k)).fold(0f32, |a, k| a.max(self.power[k]));
         while self.open.len() < AT_ONCE {
             let mut best: Option<usize> = None;
             for k in 0..size {
                 let p = self.power[k];
                 if p > self.opens * self.noise[k]
-                    && p > SPLATTER * strongest
                     && k.abs_diff(size / 2) > DC_BINS
+                    && p > SPLATTER * strongest
                     && best.is_none_or(|b| p > self.power[b])
                     && self.open.iter().all(|o| self.bin(o.hz).abs_diff(k) > apart)
                 {
@@ -796,6 +800,37 @@ mod tests {
         let got = receive(RATE, &iq);
         assert_eq!(got.len(), 1);
         assert!((got[0].hz + 3e5).abs() < 60.0);
+    }
+
+    /// Both stand 35 dB over the burst, more than a burst's own splatter may be under it.
+    #[test]
+    fn neither_the_radios_dc_nor_a_carrier_known_as_noise_hides_a_weak_burst() {
+        let sent = contact(350.0);
+        let mut iq = band(RATE, vec![keyer(3e5, -45.0, 0.1, sent.clone())], -60.0, 0.4, 3);
+        for v in &mut iq {
+            v.re += 0.316;
+        }
+        let got = receive(RATE, &iq);
+        assert_eq!(got.len(), 1, "beside the DC: {got:?}");
+        assert!(worst(&got[0], &sent).unwrap() < 25.0, "{:?}", worst(&got[0], &sent));
+
+        // the noise under a carrier doubles in a second: after 20 s this one is known
+        // (450 kHz away, where the amplitude's filter keeps it out as well)
+        let rate = 1_000_000;
+        let carrier = keyer(-3e5, -10.0, 0.0, vec![30e6]);
+        let iq = band(rate, vec![carrier, keyer(1.5e5, -45.0, 20.0, sent.clone())], -60.0, 20.4, 3);
+        let got: Vec<Burst> = receive(rate, &iq).into_iter().filter(|b| b.hz > 0.0).collect();
+        assert_eq!(got.len(), 1, "beside the carrier: {got:?}");
+        assert!(worst(&got[0], &sent).unwrap() < 25.0, "{:?}", worst(&got[0], &sent));
+    }
+
+    /// A strong burst's keying spreads over the band; that is still not taken for others.
+    #[test]
+    fn a_strong_burst_opens_its_own_place_alone() {
+        let iq = band(RATE, vec![keyer(3e5, -10.0, 0.1, contact(350.0))], -50.0, 0.4, 3);
+        let mut r = BurstReceiver::new(RATE).unwrap();
+        assert_eq!(r.process(&iq).len(), 1);
+        assert_eq!(r.counts().opened, 1);
     }
 
     #[test]

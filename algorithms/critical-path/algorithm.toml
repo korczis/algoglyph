@@ -1,0 +1,82 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "critical-path"
+title = "Critical path"
+status = "live"
+engine = "graph"
+taxonomy = "systems/scheduling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.critical-path"
+tool = "algoglyph_critical-path"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/critical-path/algorithm.rhai"
+digest = "sha256:6206e2635792fac76f17990661ef471f661b62f9944a0cafade0dc825ec556c5"
+contract_digest = "sha256:2beb67e4a48f9f3515668c0275eacf52181274879ca790927061521c6d6de539"
+check = true
+
+[[capability.params]]
+default = [3, 2, 4, 1, 5, 2, 3]
+help = "how long each task takes, 0 to 1,000,000; the tasks are numbered from 0"
+label = "Durations"
+max_items = 300
+path = "durations"
+type = "json"
+
+[[capability.params]]
+default = [[0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [4, 6], [5, 6]]
+help = "[a, b]: task b waits for task a; no cycle"
+label = "Edges"
+max_items = 3000
+path = "edges"
+type = "json"
+
+[[capability.views]]
+keys = ["length", "tasks"]
+kind = "readouts"
+
+[[capability.views]]
+key = "critical"
+kind = "chart"
+
+[[capability.views]]
+key = "earliest"
+kind = "chart"
+
+[[capability.views]]
+key = "latest"
+kind = "chart"
+
+[[capability.views]]
+key = "path"
+kind = "chart"
+
+[[capability.views]]
+key = "slack"
+kind = "chart"
+
+[[capability.views]]
+columns = ["finish", "pass", "start", "task"]
+key = "steps"
+kind = "table"

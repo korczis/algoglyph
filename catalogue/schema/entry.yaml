@@ -28,6 +28,7 @@ fields:
   interaction: { type: string, doc: "What a reader sees each input change, in this plate's own words. The inputs themselves are derived by running the plate (catalogue/inputs.json, `npm run inputs`), and a sentence that disagrees with them is refused." }
   motivation: { type: string, doc: Why it is in the collection, generic and public. }
   capability: { type: string, doc: "The id of the runtime capability the plate computes with (public/capabilities.json, crates/algoglyph-runtime); the manifest must list this entry back." }
+  also_calls: { type: list, unique: true, of: { type: string }, doc: "Other runtime capabilities the plate calls beside `capability`; the manifest must list this entry under each." }
   order: { type: integer, doc: Position within its shelf. }
   related: { type: list, unique: true, of: { type: entry }, doc: "v1 form of relations: each id reads as related_to." }
   relations:

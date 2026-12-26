@@ -72,7 +72,7 @@ describe('direct-digital-synthesis (algorithm.rhai)', () => {
       ['phase = (phase + input.tuning_word) % range;', 'phase = (phase + input.tuning_word) % range / cut * cut;', 'phases-are-multiples-of-the-word'],
       ['let address = phase / cut;', 'let address = (phase + cut - 1) / cut % (range / cut);', 'addresses-are-the-top-bits'],
       ['(top * sine + 0.5)', '(top * sine)', 'values-are-the-rounded-sine'],
-      ['while word % 2 == 0 {', 'while false {', 'period-is-the-first-return'],
+      ['while word % 2 == 0 {', 'while false {', 'register-period-is-the-first-return'],
       ['resolution: rate / range', 'resolution: rate / range / 2', 'frequency-follows-from-the-word'],
       ['frequency: input.tuning_word *', 'frequency: 2 * input.tuning_word *', 'frequency-follows-from-the-word'],
     ];

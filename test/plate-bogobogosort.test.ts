@@ -3,8 +3,8 @@
 // headless at every extreme setting.
 import { describe, expect, it } from 'vitest';
 import { calm } from '../src/core/pace';
-import plate from '../src/plates/bogobogosort/plate';
-import { bbsRun, expectedShuffles, KERNEL_SHUFFLES } from '../src/plates/bogobogosort/bogobogosort';
+import plate from '../algorithms/bogobogosort/plate/plate';
+import { bbsRun, expectedShuffles, KERNEL_SHUFFLES } from '../algorithms/bogobogosort/plate/bogobogosort';
 import { input, isSorted, runSeed } from '../src/plates/_shared/sort-input/input';
 import { factorial } from '../src/plates/_shared/theory/combinatorics';
 import { extremes, headless, kernelRun, lead } from './support/esoteric';

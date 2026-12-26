@@ -1,5 +1,5 @@
 //! Every public interface of every capability against its one committed reference: the native
-//! outputs in crates/algoglyph-kernels/fixtures/, which test/pathfinding-compare.test.ts and
+//! outputs in crates/algoglyph-kernels/fixtures/, which algorithms/pathfinding-compare/tests/pathfinding-compare.test.ts and
 //! algorithms/one-euro-filter/tests/one-euro-filter.test.ts (and test/capability-host.test.ts for the radio's
 //! dsp capabilities) also hold the wasm build to, byte for byte. Here the real binary is run as a client would run
 //! it: `invoke`, a Rhai script, the HTTP host over a raw socket and the MCP server over stdio. The
@@ -147,7 +147,7 @@ fn dsp(dir: &str) -> (Value, Value) {
 
 #[test]
 fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
-    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design"), ("algoglyph.dsp.spectrum", "dsp-spectrum"), ("algoglyph.dsp.mode-s", "dsp-mode-s"), ("algoglyph.dsp.ook-bursts", "dsp-ook-bursts")];
+    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design"), ("algoglyph.dsp.spectrum", "dsp-spectrum"), ("algoglyph.dsp.mode-s", "dsp-mode-s"), ("algoglyph.dsp.ook-bursts", "dsp-ook-bursts"), ("algoglyph.dsp.modulations", "dsp-modulations"), ("algoglyph.dsp.modem-symbols", "dsp-modem-symbols"), ("algoglyph.dsp.modem-audio", "dsp-modem-audio"), ("algoglyph.dsp.modem-echo", "dsp-modem-echo")];
     let mut lines = String::new();
     for (k, (id, dir)) in cases.iter().enumerate() {
         let (request, want) = dsp(dir);
@@ -185,6 +185,35 @@ fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
     assert_eq!(v["sinad_db"]["clean"], station["left"]["sinad_db"]);
     assert_eq!((&v["noise_costs_sinad"], &v["station"]), (&json!(true), &station["rds"]["ps"]));
     assert_eq!(v["audio_filter_taps"], dsp("dsp-fir-design").1["taps"]);
+    // a script overrules the noise floor: the station under its raised half is gone, the other stays
+    let (code, out) = algoglyph(
+        &["capabilities", "rhai", "examples/dsp/a-floor-of-your-own.rhai", "--input", "crates/algoglyph-kernels/fixtures/dsp-spectrum/reference.json"],
+        "",
+    );
+    assert_eq!(code, 0, "{out}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v, json!({ "measured": [101_281_250.0, 97_906_250.0], "mine": [97_906_250.0], "overruled": 1 }));
+}
+
+#[test]
+fn the_modulation_examples_run_over_the_registry() {
+    let run = |name: &str| -> Value {
+        let (code, out) = algoglyph(&["capabilities", "rhai", &format!("examples/dsp/{name}.rhai")], "");
+        assert_eq!(code, 0, "{name}: {out}");
+        serde_json::from_str(&out).unwrap()
+    };
+    let sixteen = run("how-much-noise-a-modulation-stands");
+    let ids: Vec<&str> = sixteen["best_first"].as_array().unwrap().iter().map(|r| r["id"].as_str().unwrap()).collect();
+    let at = |id: &str| ids.iter().position(|x| *x == id).unwrap_or_else(|| panic!("{id} in {ids:?}"));
+    assert!(at("qam-16") < at("psk-16") && at("psk-16") < at("ask-16"), "{ids:?}");
+    let heard = run("one-tone-by-every-analogue-modulation");
+    assert_eq!(heard.as_object().unwrap().len(), 14);
+    assert!(heard["wfm"].as_f64() > heard["am"].as_f64(), "{heard}");
+    let seen = run("what-a-radar-tells");
+    for (id, r) in seen.as_object().unwrap() {
+        assert!((r["metres"].as_f64().unwrap() - 60.0).abs() <= r["apart_m"].as_f64().unwrap(), "{id}: {r}");
+    }
+    assert_eq!((&seen["fmcw"]["tells_speed"], &seen["chirp"]["tells_speed"]), (&json!(true), &json!(false)));
 }
 
 #[test]

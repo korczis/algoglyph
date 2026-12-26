@@ -1,5 +1,5 @@
 // src/kernels/signal/hilbert-analytic.ts as it stood before its second pass (slice 30), kept so the
-// default run can be shown unchanged within the test run (test/hilbert-analytic.test.ts). Not served.
+// default run can be shown unchanged within the test run (algorithms/hilbert-analytic/tests/hilbert-analytic.test.ts). Not served.
 import { mulberry32 } from '../../../src/engines/signal/input';
 import { chartPoints, MUL, type Meter, type SignalKernel, type View } from '../../../src/engines/signal/trace';
 import { fft, nextPow2 } from '../../../src/kernels/signal/_fft';

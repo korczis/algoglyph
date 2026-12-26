@@ -56,7 +56,7 @@ that patches a value in place, a node that re-implements a kernel "just for the 
   and every command of `scripts/flow.mjs` is in its help and in docs/ARCHITECTURE.md.
 - A kernel reads a caller's data only through a form it declares (a graph kernel the graph form,
   a grid kernel `fromData`, any other a `DataForm` of `src/core/solve.ts`, a custom plate the
-  `DataForm` its `src/plates/<id>/data.ts` exports): the kernel validates
+  `DataForm` its `algorithms/<id>/plate/data.ts` exports): the kernel validates
   the data itself, refuses with the field named and answers with the plate's own code. The
   command line finds every form from the kernels; each one owes a reference test.
 

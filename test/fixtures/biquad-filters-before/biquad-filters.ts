@@ -1,5 +1,5 @@
 // src/kernels/signal/biquad-filters.ts as it stood before its second pass (slice 30), kept so the
-// default run can be shown unchanged within the test run (test/biquad-filters.test.ts). Not served.
+// default run can be shown unchanged within the test run (algorithms/biquad-filters/tests/biquad-filters.test.ts). Not served.
 import { str } from '../../../src/core/plate';
 import { chartPoints, MUL, type Meter, type SignalKernel, type View } from '../../../src/engines/signal/trace';
 import { fft } from '../../../src/kernels/signal/_fft';

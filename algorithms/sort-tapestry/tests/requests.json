@@ -5,6 +5,8 @@
     {"id":"negative-key","input":{"keys":[2,-7]},"refused":"a key is negative; the tapestry's radix sort takes keys from 0 up"}
   ],
   "lies": [
+    {"id":"wrong-number-of-keys","input":{"keys":[3,1,2]},"set":{"/n":2}},
+    {"id":"insertion-hides-an-exchange","input":{"keys":[3,1,2]},"set":{"/algorithms/2/writes":2}},
     {"id":"no-algorithm-listed","input":{"keys":[]},"set":{"/algorithms":[]}},
     {"id":"bubble-listed-twice","input":{"keys":[]},"set":{"/algorithms/1/algorithm":"bubble"}},
     {"id":"radix-sort-compares","input":{"keys":[]},"set":{"/algorithms/9/comparisons":1}},

@@ -1,0 +1,418 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "ach-matrix",
+  "note": "Reference cases written apart from algorithm.rhai: every score is an integer sum in half units and every ranking a sort of the columns. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "one-item",
+      "why": "a single item against one of two hypotheses",
+      "input": {
+        "weights": [
+          1
+        ],
+        "cells": [
+          [
+            0,
+            -1
+          ]
+        ]
+      },
+      "expect": {
+        "hypotheses": 2,
+        "half_weights": [
+          2
+        ],
+        "half_scores": [
+          0,
+          2
+        ],
+        "ranking": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "twice-for-very",
+      "why": "II counts twice as much as I",
+      "input": {
+        "weights": [
+          1,
+          1
+        ],
+        "cells": [
+          [
+            -2,
+            0
+          ],
+          [
+            0,
+            -1
+          ]
+        ]
+      },
+      "expect": {
+        "hypotheses": 2,
+        "half_weights": [
+          2,
+          2
+        ],
+        "half_scores": [
+          4,
+          2
+        ],
+        "ranking": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "fit-is-not-counted",
+      "why": "the hypothesis with the most evidence in favour is the most contradicted",
+      "input": {
+        "weights": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "cells": [
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            -1
+          ],
+          [
+            0,
+            -2,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "hypotheses": 3,
+        "half_weights": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "half_scores": [
+          0,
+          4,
+          2
+        ],
+        "ranking": [
+          0,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "all-alike",
+      "why": "items rated alike rank nothing: every hypothesis ties in column order",
+      "input": {
+        "weights": [
+          1,
+          1.5,
+          0.5
+        ],
+        "cells": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "hypotheses": 3,
+        "half_weights": [
+          2,
+          3,
+          1
+        ],
+        "half_scores": [
+          0,
+          0,
+          0
+        ],
+        "ranking": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "all-against-alike",
+      "why": "an item against everybody raises every score and changes no place",
+      "input": {
+        "weights": [
+          2,
+          1
+        ],
+        "cells": [
+          [
+            -2,
+            -2,
+            -2
+          ],
+          [
+            -1,
+            0,
+            -1
+          ]
+        ]
+      },
+      "expect": {
+        "hypotheses": 3,
+        "half_weights": [
+          4,
+          2
+        ],
+        "half_scores": [
+          10,
+          8,
+          10
+        ],
+        "ranking": [
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "tie-behind-the-leader",
+      "why": "two runners-up share the second place",
+      "input": {
+        "weights": [
+          1,
+          0.5
+        ],
+        "cells": [
+          [
+            -1,
+            0,
+            -1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "hypotheses": 3,
+        "half_weights": [
+          2,
+          1
+        ],
+        "half_scores": [
+          2,
+          0,
+          2
+        ],
+        "ranking": [
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "weight-turns-it",
+      "why": "one credible item outweighs three weak ones",
+      "input": {
+        "weights": [
+          0.5,
+          0.5,
+          0.5,
+          2
+        ],
+        "cells": [
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "expect": {
+        "hypotheses": 2,
+        "half_weights": [
+          1,
+          1,
+          1,
+          4
+        ],
+        "half_scores": [
+          3,
+          4
+        ],
+        "ranking": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "twelve-items",
+      "why": "the reference request",
+      "input": {
+        "weights": [
+          0.5,
+          1,
+          1.5,
+          0.5,
+          1,
+          1.5,
+          1,
+          1.5,
+          1.5,
+          0.5,
+          1.5,
+          0.5
+        ],
+        "cells": [
+          [
+            0,
+            1,
+            0,
+            -1
+          ],
+          [
+            1,
+            1,
+            2,
+            -1
+          ],
+          [
+            -1,
+            0,
+            -1,
+            -1
+          ],
+          [
+            -2,
+            -1,
+            1,
+            0
+          ],
+          [
+            -1,
+            -2,
+            0,
+            0
+          ],
+          [
+            1,
+            -2,
+            0,
+            -1
+          ],
+          [
+            -1,
+            1,
+            2,
+            -1
+          ],
+          [
+            -2,
+            -1,
+            0,
+            1
+          ],
+          [
+            -1,
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            -1,
+            2,
+            -1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "hypotheses": 4,
+        "half_weights": [
+          1,
+          2,
+          3,
+          1,
+          2,
+          3,
+          2,
+          3,
+          3,
+          1,
+          3,
+          1
+        ],
+        "half_scores": [
+          18,
+          15,
+          3,
+          12
+        ],
+        "ranking": [
+          2,
+          3,
+          1,
+          0
+        ]
+      }
+    }
+  ]
+}

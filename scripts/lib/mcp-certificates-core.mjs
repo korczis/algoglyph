@@ -1143,6 +1143,50 @@ export function predictSynthesis(req) {
   return values;
 }
 
+/** A message of whole symbols for a square table of any size, and a push inside, over or far past half the distance. */
+export function randomModem(seed) {
+  const r = rng(seed), bits_per_axis = 1 + Math.floor(r() * 5), reach = [99, 400, 6400][Math.floor(r() * 3)];
+  const push = () => Math.floor(r() * (2 * reach + 1)) - reach;
+  return { bits_per_axis, bits: Array.from({ length: 2 * bits_per_axis * (1 + Math.floor(r() * 12)) }, () => Math.floor(r() * 2)), push_i: push(), push_q: push() };
+}
+
+/**
+ * Every point sent and read is taken back to its label by n xor half of n and held against the bits,
+ * every decision against all the levels in whole numbers, and the energy summed over the table.
+ * Certifies algoglyph.modulation-and-demodulation.
+ */
+export function certifyModem(req, ans) {
+  const k = req.bits_per_axis, L = 2 ** k, reasons = [], at = (l) => 2 * l - L + 1;
+  const name = (c) => { const l = (c + L - 1) / 2; return Number.isInteger(l) && l >= 0 && l < L ? (l ^ (l >> 1)).toString(2).padStart(k, '0') : `no level ${c}`; };
+  if (!Array.isArray(ans.steps) || ans.steps.length * 2 * k !== req.bits.length) return { ok: false, reasons: [`${ans.steps?.length} steps for ${req.bits.length} bits`] };
+  ans.steps.forEach((s, n) => {
+    const from = 2 * k * n, part = (list, a) => list.slice(from + a * k, from + (a + 1) * k).join('');
+    if (s.n !== n) reasons.push(`step ${n} is numbered ${s.n}`);
+    [[s.i, s.read_i, req.push_i], [s.q, s.read_q, req.push_q]].forEach(([sent, read, push], a) => {
+      if (name(sent) !== part(req.bits, a)) reasons.push(`symbol ${n}: the point ${sent} does not stand for ${part(req.bits, a)}`);
+      if (name(read) !== part(ans.received ?? [], a)) reasons.push(`symbol ${n}: the point read ${read} is not written as ${part(ans.received ?? [], a)}`);
+      for (let l = 0; l < L; l++) if (Math.abs(100 * (sent - at(l)) + push) < Math.abs(100 * (sent - read) + push)) { reasons.push(`symbol ${n}: ${at(l)} is nearer than ${read}`); break; }
+    });
+  });
+  if (ans.received?.length !== req.bits.length) reasons.push(`${ans.received?.length} bits received of ${req.bits.length}`);
+  const wrong = req.bits.filter((b, j) => b !== ans.received?.[j]).length;
+  if (ans.bit_errors !== wrong) reasons.push(`bit_errors ${ans.bit_errors}, ${wrong} bits differ`);
+  let energy = 0;
+  for (let l = 0; l < L; l++) energy += 2 * at(l) ** 2;
+  if (ans.levels !== L || ans.mean_energy * L !== energy) reasons.push(`${ans.levels} levels of mean energy ${ans.mean_energy}, the table has ${L} of ${energy / L}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** The points read, by the package's rounding: a value between two levels goes up, one past the edge to the edge. */
+export function predictModem(req) {
+  const k = req.bits_per_axis, L = 2 ** k, gray = new Map(Array.from({ length: L }, (_, l) => [(l ^ (l >> 1)).toString(2).padStart(k, '0'), l])), read = [];
+  for (let j = 0; j < req.bits.length; j += k) {
+    const push = (j / k) % 2 ? req.push_q : req.push_i;
+    read.push(2 * Math.max(0, Math.min(L - 1, Math.floor((100 * (2 * gray.get(req.bits.slice(j, j + k).join('')) - L + 1) + push + 100 * L) / 200))) - L + 1);
+  }
+  return read;
+}
+
 /** A block of 2 to 80 samples asked at a frequency anywhere below half the rate, on a bin or not. */
 export function randomToneQuestion(seed) {
   const r = rng(seed), N = 2 + Math.floor(r() * 79), fs = [8000, 44100, 48000][Math.floor(r() * 3)];
@@ -1678,6 +1722,20 @@ export const CERTIFIED = {
       'the first value two more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 2 })) },
     }),
   },
+  'algoglyph_modulation-and-demodulation': {
+    gen: randomModem,
+    certify: certifyModem,
+    predict: (req, a) => `${predictModem(req)}` === `${a.steps.flatMap((s) => [s.read_i, s.read_q])}`,
+    mutants: (a) => ({
+      'one more wrong bit': { ...a, bit_errors: a.bit_errors + 1 },
+      'the energy doubled': { ...a, mean_energy: 2 * a.mean_energy },
+      'one level more': { ...a, levels: a.levels + 1 },
+      'the last symbol left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the first bit flipped': { ...a, received: a.received.map((b, j) => (j ? b : 1 - b)) },
+      'the first point moved': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, i: s.i + 2 })) },
+      'the first decision moved': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, read_i: s.read_i > 0 ? s.read_i - 2 : s.read_i + 2 })) },
+    }),
+  },
   'algoglyph_goertzel-algorithm': {
     gen: randomToneQuestion,
     certify: certifyGoertzel,
@@ -1747,10 +1805,23 @@ export const UNCERTIFIED = {
   'algoglyph_simple-closed-path': { status: 'candidate', certificate: 'the path visits every point once, and no two edges share a point but neighbours at their common vertex, each pair solved exactly' },
   'algoglyph_gift-wrapping': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; h(n − 2) tests' },
   'algoglyph_graham-scan': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; n − h pops' },
+  'algoglyph_transitive-closure': { status: 'candidate', certificate: 'the pairs are those a breadth-first search from every vertex reaches; the contract oracle already judges them so' },
+  'algoglyph_dag-shortest-paths': { status: 'candidate', certificate: 'each distance is the tail\'s plus the weight of an edge into its vertex and none is above such an offer, over an order every edge follows; the contract oracle already judges them' },
+  'algoglyph_critical-path': { status: 'candidate', certificate: 'every start waits for its predecessors, and a chain of waiting tasks is as long as the schedule, so none is shorter; the contract oracle already judges both' },
+  'algoglyph_bipartite-matching': { status: 'candidate', certificate: 'no two pairs share a vertex, and a vertex cover of the same size proves that no matching is larger (König); the contract oracle already judges both' },
+  'algoglyph_kosaraju-scc': { status: 'candidate', certificate: 'the components are mutual reachability by a breadth-first search from every vertex; certifyStrongComponents already judges them in the contract oracle' },
+  'algoglyph_quick-find': { status: 'candidate', certificate: 'equal ids are exactly the pieces a search along the connections finds; the contract oracle already judges them so' },
+  'algoglyph_quick-union': { status: 'candidate', certificate: 'the trees are exactly the pieces a search along the connections finds; the contract oracle already judges them so' },
+  'algoglyph_weighted-quick-union': { status: 'candidate', certificate: 'the trees are the pieces a search along the connections finds, each no deeper than lg of its counted sites; the contract oracle already judges both' },
+  'algoglyph_union-by-rank': { status: 'candidate', certificate: 'the trees are the pieces a search along the connections finds, each root\'s rank the walked depth of its tree; the contract oracle already judges both' },
+  'algoglyph_path-compression': { status: 'candidate', certificate: 'the trees are the pieces a search along the connections finds, each no deeper than lg of its counted sites; the contract oracle already judges both' },
   'algoglyph_union-find-entity-merge': { status: 'candidate', certificate: 'the clusters are the pieces a breadth-first search finds over the matches, the merges a spanning forest of them, and every other match comes after all the merges on the path between its records' },
   algoglyph_graph_astar: { status: 'candidate', certificate: 'the same LP-dual potentials as Dijkstra: the path cost equals the lower bound' },
   algoglyph_lab_sorting: { status: 'candidate', certificate: 'the one sorted output is ascending and a permutation of the keys, and the counts of the sorts whose cost is a closed form (insertion, selection, bubble) are that form; scripts/lib/lab-oracle.mjs already judges both' },
   'algoglyph_lab_graph-search': { status: 'candidate', certificate: 'both paths step through open cells from start to goal, the breadth-first one as long as an independent search says, the depth-first one the recursive walk in the stated order; scripts/lib/lab-oracle.mjs already judges both' },
+  'algoglyph_lab_shortest-paths': { status: 'candidate', certificate: 'every run gives the same distances, each the tail\'s plus the weight of an edge into its vertex and none above such an offer; scripts/lib/lab-oracle.mjs already judges them by a recursion against the edges' },
+  'algoglyph_lab_strong-components': { status: 'candidate', certificate: 'both runs list the same components, those of mutual reachability by a breadth-first search from every vertex; scripts/lib/lab-oracle.mjs already judges them so' },
+  'algoglyph_lab_union-find': { status: 'candidate', certificate: 'all five runs list the same sets, those a search along the connections finds, and each made the reads and writes of its documented run; scripts/lib/lab-oracle.mjs already judges them so' },
   algoglyph_pathfinding_compare: { status: 'candidate', certificate: 'grid paths checked against a breadth-first search in scripts/mcp-proof.mjs; not yet seeded' },
   'algoglyph_binary-search': { status: 'candidate', certificate: 'an index holding the key, or two neighbours that bracket it in the ascending list' },
   'algoglyph_geofence-margin': { status: 'candidate', certificate: 'the point of the nearest edge that attains the margin, no edge nearer, and for a polygon the winding number over integers whose parity is the sign; the contract oracle already judges all three' },
@@ -1776,6 +1847,10 @@ export const UNCERTIFIED = {
   algoglyph_dsp_spectrum: { status: 'none', reason: 'a transform: every level is a sum over all the samples, so a check would re-run it; the kernel tests hold it to a numpy implementation and to tones of known level and frequency' },
   'algoglyph_dsp_mode-s': { status: 'none', reason: 'a receiver: its frames carry their own parity, which the kernel already checks, and a check would re-run it; the kernel tests hold it to published frames and to the aircraft it was sent' },
   'algoglyph_dsp_ook-bursts': { status: 'none', reason: 'a receiver: a check of its runs would be the receiver again; the kernel tests hold it to the pulses and gaps that were sent, at 12 dB over the noise too' },
+  algoglyph_dsp_modulations: { status: 'none', reason: 'lists the registry of modulations compiled into the kernel; the kernel tests run every row it lists' },
+  'algoglyph_dsp_modem-symbols': { status: 'none', reason: 'a simulation: symbols sent, disturbed and received; the kernel tests hold every row to the error rate of theory, and a check would re-run it' },
+  'algoglyph_dsp_modem-audio': { status: 'none', reason: 'a simulation: a tone sent and heard; the kernel tests hold each modulation to its spectrum and its SINAD, and a check would re-run it' },
+  'algoglyph_dsp_modem-echo': { status: 'none', reason: 'an estimate from a simulated echo: the kernel tests hold it to the target it was given, within the resolution it states' },
   algoglyph_workflow_search: { status: 'none', reason: 'lists the registry; checked against public/capabilities.json in test/webmcp.test.ts' },
   algoglyph_workflow_interpret: { status: 'none', reason: 'reads a sentence into an intent: language understanding has no certificate' },
   algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },

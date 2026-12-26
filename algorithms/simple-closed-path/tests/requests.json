@@ -10,6 +10,8 @@
     {"id":"several-points-on-the-last-ray","input":{"points":[[6,0],[1,1],[3,4],[7,0],[3,0],[-1,2],[3,2],[5,0],[1,3]]}}
   ],
   "lies": [
+    {"id":"simple-but-not-by-angle","input":{"points":[[0,0],[4,0],[4,4],[2,1],[0,4]]},"set":{"/order":[0,1,2,3,4],"/path":[[0,0],[4,0],[4,4],[2,1],[0,4]]}},
+    {"id":"two-rays-told-as-one","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/steps/2/ray":1}},
     {"id":"no-order","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/order":[]}},
     {"id":"path-and-order-disagree","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/order/1":2}},
     {"id":"point-visited-twice","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/order/1":0}},

@@ -8,6 +8,7 @@
     {"id":"all-on-one-line","input":{"points":[[0,0],[1,1],[2,2]]}}
   ],
   "lies": [
+    {"id":"edge-to-the-wrong-corner","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/steps/0/next":2}},
     {"id":"no-corners","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/hull":[]}},
     {"id":"corner-moved","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/hull/1/0":3}},
     {"id":"corner-used-twice","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/indices/1":0}},

@@ -12,17 +12,25 @@
 //! - [`nco`]: a phase-continuous numerically controlled oscillator and mixer.
 //! - [`fm`]: the polar discriminator, de-emphasis, and [`fm::WfmReceiver`], a broadcast FM
 //!   receiver from wideband IQ to 48 kHz audio, planned in stages for the input rate.
+//! - [`dc`]: takes the constant a carrier beside the dial leaves out of the sound.
 //! - [`blend`]: high blend, the treble cut a weak FM station's noise asks for.
 //! - [`stereo`]: the pilot's phase-locked loop, the L-R channel and how much of it to mix in.
 //! - [`rds`]: the Radio Data System: biphase BPSK at 1187.5 bit/s, blocks, station name, text.
 //! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
+//! - [`afc`]: a carrier's offset, and a channel that follows it by rules or a [`afc::Tuner`];
+//! - [`ctcss`]: the low tone under a voice that names whom it calls;
+//! - [`squelch`]: silence while nobody transmits, by the noise above the voice, with a
+//!   [`squelch::Gate`] anyone may replace.
 //! - [`mode_s`]: a receiver of the squitters aircraft send on 1090 MHz, and [`squitter`]: what they
 //!   say (address, callsign, altitude, position, velocity) and the parity that guards it.
 //! - [`burst`]: on-off keyed bursts anywhere in a band, as remotes and thermometers send them: where
 //!   each lies and the lengths of its pulses and gaps.
+//! - [`modem`]: modulation and demodulation as parametric families over shared layers.
 //! - [`fft`]: the planned in-place FFT, in `f32` or `f64`.
 //! - [`spectrum`]: [`spectrum::SpectrumAnalyzer`], a stream's averaged power spectrum in dBFS at a
 //!   display's bins, its noise floor and its peaks.
+//! - [`floor`]: the noise floor as a curve along the band ([`floor::LocalFloor`]), the level noise
+//!   exceeds with a chosen probability, and [`floor::Floor`], the place to plug in another.
 //! - [`measure`]: tone power and SINAD.
 //! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM, and
 //!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise), and
@@ -34,19 +42,25 @@
 //!
 //! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
 
+pub mod afc;
 pub mod blend;
 pub mod burst;
+pub mod ctcss;
+pub mod dc;
 pub mod decim;
 pub mod fft;
 pub mod fir;
+pub mod floor;
 pub mod fm;
 pub mod measure;
 pub mod mode_s;
+pub mod modem;
 pub mod narrow;
 pub mod nco;
 pub mod rds;
 pub mod resample;
 pub mod spectrum;
+pub mod squelch;
 pub mod squitter;
 pub mod stereo;
 pub mod synth;

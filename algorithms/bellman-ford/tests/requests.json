@@ -5,6 +5,9 @@
     {"id":"weight-too-large","input":{"edges":[[0,1,1000001]],"source":0,"vertices":2},"refused":"an edge weight lies in −1,000,000 to 1,000,000"}
   ],
   "lies": [
+    {"id":"cycle-not-along-the-parents","input":{"edges":[[0,1,1],[1,0,-2],[0,2,1]],"source":0,"vertices":3},"set":{"/parent/1":1}},
+    {"id":"reached-without-a-parent","input":{"edges":[[0,1,1],[1,0,-2],[0,2,1]],"source":0,"vertices":3},"set":{"/parent/2":-1}},
+    {"id":"parent-without-an-edge","input":{"edges":[[0,1,1],[1,0,-2],[0,2,1]],"source":0,"vertices":3},"set":{"/parent/2":1}},
     {"id":"reached-vertex-without-a-distance","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":3},"set":{"/dist/1":null}},
     {"id":"parent-not-reached","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":3},"set":{"/parent/1":2}},
     {"id":"source-not-at-zero","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":3},"set":{"/dist/0":1}},

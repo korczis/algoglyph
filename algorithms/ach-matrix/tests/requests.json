@@ -8,6 +8,8 @@
     {"id":"refused-a-rating-is-an-integer-from-2-ii-to-2-cc","input":{"cells":[[-7,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"refused":"a rating is an integer from -2 (II) to 2 (CC)"}
   ],
   "lies": [
+    {"id":"no-steps","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/steps":[]}},
+    {"id":"wrong-leader-after-an-item","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/steps/1/leader":2}},
     {"id":"wrong-diagnosticity","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/diagnosticity":[]}},
     {"id":"wrong-lead","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/lead":1}},
     {"id":"wrong-lead-2","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/lead":-1}},

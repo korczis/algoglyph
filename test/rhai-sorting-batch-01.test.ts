@@ -3,13 +3,11 @@
 // WebAssembly runtime every interface shares, ADR 0015), run on its own reference request and on
 // every plate input shape, and held to the entry's kernel traced through the array engine: the
 // same keys out, and the same Comparisons, Array writes and Auxiliary writes the plate reads out
-// (an exchange is two writes). Sort Tapestry's package is held to the tapestry's own generators,
-// row by row. Every run also passes the package's own `fn check`.
+// (an exchange is two writes). Every run also passes the package's own `fn check`.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { input, SHAPES, trace, type ArrayKernel } from '../src/engines/array/trace';
 import { sidecarKernel } from '../src/kernels/sorting-wasm/_adapter';
-import { ALGORITHMS, type Counter } from '../src/plates/sort-tapestry/algorithms';
 import { testClient } from './support/lab';
 
 const files = import.meta.glob<ArrayKernel>('../src/kernels/array/[!_]*.ts',
@@ -73,27 +71,4 @@ describe('IR-sorting-01: each Rhai package agrees with its plate', () => {
       }
     });
   }
-
-  it('sort-tapestry: every row agrees with the tapestry generator of its algorithm', async () => {
-    const example = await install('sort-tapestry');
-    const rows = (keys: number[]) => Object.entries(ALGORITHMS).map(([algorithm, algo]) => {
-      const a = keys.slice();
-      const c: Counter = { cmp: 0, wr: 0 };
-      for (const _ of algo.run(a, c)) { /* drain */ }
-      return { algorithm, comparisons: c.cmp, writes: c.wr, sorted: a };
-    });
-    for (const keys of requests(example.keys)) {
-      const out = await invoke<{ n: number; algorithms: unknown[] }>('sort-tapestry', { keys });
-      expect(out.n).toBe(keys.length);
-      expect(out.algorithms).toEqual(rows(keys));
-    }
-  });
-
-  it('sort-tapestry refuses a negative key, which its radix sort cannot place', async () => {
-    await install('sort-tapestry');
-    const env = await lab.ask({
-      op: 'invoke', id: 'user.batch-sort-tapestry', input: { keys: [3, -1, 2] },
-    });
-    expect(env.ok).toBe(false);
-  });
 });

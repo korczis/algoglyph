@@ -355,7 +355,7 @@ export const CONTROLS = [
   { name: 'run() is missing', refuses: () => /has no fn run\(\)/,
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/algorithm.rhai`, 'fn run(', 'fn runx(') },
   { name: 'the contract changed without a version bump', refuses: () => /changed without a version bump/, applies: (d) => d.hasObjectives,
-    edit: (r, id) => subRe(r, entryPathOf(r, id), /\n {2}objectives:\n/, '\n  objectives:\n  - A tampered declaration that the version did not follow.\n') },
+    edit: (r, id) => subRe(r, entryPathOf(r, id), /\n {2}objectives:\n( *)- /, '\n  objectives:\n$1- A tampered declaration that the version did not follow.\n$1- ') },
   { name: 'an unknown adapter id', refuses: (d) => new RegExp(`unknown adapter id "${esc(d.adapter)}-nope"`),
     edit: (r, id, d) => subRe(r, entryPathOf(r, id), new RegExp(`adapter: ${esc(d.adapter)}\\b`), `adapter: ${d.adapter}-nope`) },
   { name: 'an unknown validator id', refuses: (d) => new RegExp(`unknown validator id "${esc(d.validator)}-nope"`),

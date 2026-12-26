@@ -85,15 +85,15 @@ not_applicable:
 # column, the reason says why the rest are open, and the same list is printed on every run. Lower a
 # ceiling in the change that closes a gap; a new row or a new gap past the ceiling fails the gate.
 ceilings:
-  tests: { max: 18, reason: "labs no test file names; the matrix counts each until it has one" }
-  docs: { max: 19, reason: "labs documented by their summary only; docs/ARCHITECTURE.md describes the callable ones" }
+  tests: { max: 16, reason: "labs no test file names; the matrix counts each until it has one" }
+  docs: { max: 17, reason: "labs documented by their summary only; docs/ARCHITECTURE.md describes the callable ones" }
   route: { max: 10, reason: "capabilities whose catalogue entry is not live yet (planned plates; algoglyph.dsp.spectrum until its entry welch-psd goes live (plan issue IC-signals-signal-07)), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate" }
   ui: { max: 10, reason: "capabilities with no plate to drive: algoglyph.dsp.spectrum until its entry welch-psd goes live (plan issue IC-signals-signal-07), the universal contract, the four workflow tools, graph import, graph A* and the Sources tools (sources_list, sources_get)" }
-  mcp: { max: 19, reason: "labs with an entry that exists only in TypeScript; each has its line in config/lab-mcp-reasons.txt, which names those entries, and a lab leaves the list when a capability runs all of them (issue #68, ADR 0038)" }
-  api: { max: 19, reason: "labs have no JSON API: same cause as mcp" }
+  mcp: { max: 16, reason: "labs with an entry that exists only in TypeScript; each has its line in config/lab-mcp-reasons.txt, which names those entries, and a lab leaves the list when a capability runs all of them (issue #68, ADR 0038)" }
+  api: { max: 16, reason: "labs have no JSON API: same cause as mcp" }
   perf: { max: 9, reason: "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite" }
   landing: { max: 10, reason: "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate, and algoglyph.dsp.spectrum until its entry welch-psd goes live (plan issue IC-signals-signal-07)" }
-  mcp-tool: { max: 68, reason: "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel; batch 1 of the folder migration adds ten existing algorithms as rows, 59 to 69, whose gap was there before the move and only now is measured); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)" }
+  mcp-tool: { max: 368, reason: "folders with no Rhai package or Rust kernel. Every live algorithm has a folder now, so the gap that only the folders showed (68) was measured over all of them; no tool was lost. A folder has its line in config/algorithm-mcp-reasons.txt or owes its package in config/algorithm-completeness.yaml, which only shrinks (issue #92)" }
 
 # Every live plate, not only those with a capability: how many entries do not yet say what their
 # inputs change (`interaction`). What a plate takes is derived for all of them (catalogue/inputs.json,

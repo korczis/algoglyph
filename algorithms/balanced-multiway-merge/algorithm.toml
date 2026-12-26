@@ -1,0 +1,27 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "balanced-multiway-merge"
+title = "Balanced multiway merge"
+status = "live"
+engine = "custom"
+taxonomy = "sorting/external"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = false
+benches = true
+
+[flow]
+block = false
+reason = "no capability computes it"

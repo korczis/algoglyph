@@ -12,13 +12,13 @@ scope:
   - algorithms/n-body
   - algorithms/n-body/README.md
   - algorithms/quantum-tunnelling
-  - catalogue/entries/quantum-tunnelling.md
+  - algorithms/quantum-tunnelling/README.md
   - algorithms/ripple-tank
   - algorithms/ripple-tank/README.md
   - algorithms/water-waves-two-slit
-  - catalogue/entries/water-waves-two-slit.md
+  - algorithms/water-waves-two-slit/README.md
   - algorithms/bound-electron-medium
-  - catalogue/entries/bound-electron-medium.md
+  - algorithms/bound-electron-medium/README.md
   - algorithms/colour-matching
   - algorithms/colour-matching/README.md
   - algorithms/compound-eye

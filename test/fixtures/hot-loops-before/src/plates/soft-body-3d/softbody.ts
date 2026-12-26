@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/soft-body-3d/softbody.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/soft-body-3d/plate/softbody.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 // A mass-spring soft body. Point masses joined by damped Hookean springs, an optional ideal gas
 // enclosed by the body's surface (the pressure model of Matyka & Ollila, SIGRAD 2003), gravity

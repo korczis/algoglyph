@@ -138,6 +138,11 @@ install() {
     || die "claude mcp add failed; run it yourself: claude mcp add -s user $NAME -- $RUN_NODE $host"
   status="$(claude mcp get "$NAME" </dev/null 2>&1 || true)"
   case "$status" in
+    # the handshake alone is not enough: Claude Code says "Connected · tools fetch failed" of a
+    # server that answered it and then not tools/list in time, and offers none of its tools
+    *'tools fetch failed'*)
+      printf '%s\n' "$status" >&2
+      die "registered, but Claude Code could not fetch the tools of $NAME; when the machine is less busy, ask again: claude mcp get $NAME" ;;
     *Connected*) say "registered in Claude Code for this user (scope user): $NAME is connected" ;;
     *) printf '%s\n' "$status" >&2; die "registered, but Claude Code does not report $NAME as connected" ;;
   esac

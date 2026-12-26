@@ -9,6 +9,8 @@
 //! crossing lies right of the point is one orientation test. `inside` is the answer for each
 //! point and `crossings` its count; a point on the boundary gets whatever this rule gives it.
 //! `edges_examined` is m per point for m edges, and `orientation_tests` one per spanning edge.
+//! `steps` has one row per point: the edges at its height, how many of them lie right of it, and
+//! the answer.
 
 fn example() {
     #{
@@ -67,7 +69,9 @@ fn run(input) {
     let examined = 0;
     let tests = 0;
     let count_inside = 0;
+    let steps = [];
     for p in pts {
+        let before = tests;
         let odd = false;
         let hits = 0;
         let j = m - 1;
@@ -90,6 +94,7 @@ fn run(input) {
         }
         inside.push(odd);
         crossings.push(hits);
+        steps.push(#{ x: p[0], y: p[1], spanning: tests - before, crossings: hits, outcome: if odd { "inside" } else { "outside" } });
         if odd {
             count_inside += 1;
         }
@@ -100,6 +105,7 @@ fn run(input) {
         count_inside: count_inside,
         edges_examined: examined,
         orientation_tests: tests,
+        steps: steps,
     }
 }
 
@@ -115,7 +121,7 @@ fn check(input, output) {
     let pts = input.points;
     let m = poly.len();
     let q = pts.len();
-    if output.inside.len() != q || output.crossings.len() != q || output.edges_examined != m * q {
+    if output.inside.len() != q || output.crossings.len() != q || output.edges_examined != m * q || output.steps.len() != q {
         return false;
     }
     let tally = 0;
@@ -130,6 +136,7 @@ fn check(input, output) {
             tally += 1;
         }
         let boundary = false;
+        let earlier = spanning;
         let above = 0;
         let j = m - 1;
         for i in 0..m {
@@ -154,6 +161,10 @@ fn check(input, output) {
             }
         }
         if !boundary && (above % 2 == 1) != odd {
+            return false;
+        }
+        let told = #{ x: p[0], y: p[1], spanning: spanning - earlier, crossings: output.crossings[k], outcome: if odd { "inside" } else { "outside" } };
+        if output.steps[k] != told {
             return false;
         }
     }

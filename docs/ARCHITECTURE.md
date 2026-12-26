@@ -112,7 +112,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 |--------|-------|---------------|
 | an algorithm of an existing family | `src/kernels/<engine>/<id>.ts` exporting `kernel` + its entry | path; the engine's harness test runs it |
 | a family (an engine) | `src/engines/<engine>/index.ts` exporting `engine: Engine` and a harness `test/kernels-<engine>.test.ts` | path; `ENGINES` in `scripts/lib/catalogue.mjs` names it |
-| a one-off visualisation | `src/plates/<id>/plate.ts` with a default `PlateCode` + its entry (`engine: custom`) | path |
+| a one-off visualisation | `algorithms/<id>/plate/plate.ts` with a default `PlateCode` + its entry (`engine: custom`) | path |
 | code shared by bespoke plates | `src/plates/_shared/<name>/` (no `plate.ts`, so never a plate) | imported |
 | a bound on per-frame work | `cellWithin` / `stepsWithin` / `bounded` from `src/core/budget.ts` | `test/budget/` |
 | a plate's pace | `pace` on the `PlateCode` and a `Pacer` from `src/core/pace.ts` (an engine's plates have both); the numbers are `config/pacing.yaml` | `test/pacing.test.ts`, `test/pacing/` |
@@ -137,7 +137,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a figure of a cited work | a figure in `catalogue/figures/<coll>-<vol>-<ch>.yaml` naming a live entry's plate and a `setup` of its parameters (ADR 0009) | routed once the chapter has a `review` and the plate is live and tested; `test/figures.test.ts` checks the setup; its `claims` (an entry claim's form) run in `test/claims.test.ts` with the setup under each claim's own |
 | a node of the flow editor | for a whole engine: an `Adapter` in `src/flow/adapters.ts` added to `ADAPTERS`, with a test that its node reports the engine's own measurement (`test/flow-derive.test.ts`); for one helper: a `NodeDef` in `src/flow/nodes.ts` naming its entry, with a reference test in `test/flow-runtime.test.ts` (ADR 0011, rule `project.typed-flow`) | derived from the catalogue: an entry going live under an adapted engine needs no edit; the palette and the coverage panel list it |
 | a runtime capability (ADR 0013) | the contract and engine in `crates/algoglyph-kernels/src/<capability>/`, an `impl Capability` in `crates/algoglyph-runtime/src/`, one `register` in `Registry::builtin`, a reference request and its native outputs under `crates/algoglyph-kernels/fixtures/`, and `capability:` on the entry it serves (rule `project.capability-contract`) | the registry: `public/capabilities.json`, HTTP, MCP `tools/list` and Rhai derive from it; `capabilities export --check` refuses a stale manifest |
-| a guess before a run | `predict: Question[]` on the `PlateCode` and `ctx.outcome({ answers, lines })` once the run ends, the answers derived from the run (`src/plates/pathfinding-compare/explain.ts`) | the shell renders the questions, the run controls and the verdicts; the browser gate walks every entry tagged `experiment`, and refuses a plate that asks without the tag |
+| a guess before a run | `predict: Question[]` on the `PlateCode` and `ctx.outcome({ answers, lines })` once the run ends, the answers derived from the run (`algorithms/pathfinding-compare/plate/explain.ts`) | the shell renders the questions, the run controls and the verdicts; the browser gate walks every entry tagged `experiment`, and refuses a plate that asks without the tag |
 | a task | a recipe in `justfile` with `[group]` and `[doc]` | `just --list` |
 
 ### Engine and kernel
@@ -192,8 +192,11 @@ when they finish, and measures each one's work for n = 16 … 512, one size per 
 growth exponent by least squares on a log–log scale.
 
 Some labs can also be called (ADR 0038), as `algoglyph.lab.sorting` (the Sorting lab: up to 512 keys,
-any of its entries) and `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
-cells, a start and a goal). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
+any of its entries), `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
+cells, a start and a goal), `algoglyph.lab.shortest-paths` (the Shortest paths lab: a directed
+graph without a cycle, up to 40 vertices, and a source), `algoglyph.lab.strong-components` (the
+Strong components lab: a directed graph of up to 300 vertices) and `algoglyph.lab.union-find` (the
+Union-find lab: connections between up to 300 sites). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
 already compiles, or the entries' own Rhai packages, and answers one envelope: a run per entry with
 its status, work and measures, and the ranking by work. A run whose kernel counts otherwise than the
 plate's says so (`counts_as_plate`, `differs`). `scripts/labs.mjs` derives which kernel stands for
@@ -254,7 +257,7 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
 (304 to 398 KB gzipped).
 
 The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
-wasm) is served as five capabilities behind the `dsp-capability` feature
+wasm) is served as nine capabilities behind the `dsp-capability` feature
 (`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
 broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
 RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
@@ -266,7 +269,11 @@ taps, beta, ripple, worst stopband and magnitude response. `algoglyph.dsp.spectr
 (`contract_version: 1`) averages the power spectra of IQ, given or described as tones and noise,
 through `spectrum::SpectrumAnalyzer` (Welch's method without overlap, a Blackman-Harris window)
 and answers dBFS per bin, the median floor and the peaks, each with its bin's middle and its
-frequency between bins; a radio streams the same analyser through the C ABI (`ag_dsp_spectrum_*`
+frequency between bins; with `local_floor` it measures the floor as a curve along the band
+(`floor::LocalFloor`, an ordered statistic of the levels around each place) and holds the peaks
+against that. The floor is a place to plug in: anything that implements `floor::Floor`, a closure
+included, replaces, wraps or corrects it, and a host writes its own through
+`ag_dsp_spectrum_floor_data`; a radio streams the same analyser through the C ABI (`ag_dsp_spectrum_*`
 in `crates/algoglyph-kernels/src/dsp/abi.rs`, fed floats, 16-bit or 8-bit IQ), its numbers held to
 numpy's own answers (`fixtures/dsp-spectrum/numpy.txt`; the script that wrote them was removed with
 the last Python here and is in the history at `0af877f8`).
@@ -289,13 +296,28 @@ sine, cosine, arctangent and logarithm, which may differ in the last bit between
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
 fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `fixtures/dsp-spectrum/`,
-`fixtures/dsp-mode-s/`, `fixtures/dsp-ook-bursts/`, `just dsp-fixtures`) are
-compared as JSON values. Three of them drive a live plate (`#/p/fm-quadrature-demodulation`,
-`#/p/window-method-fir` and `#/p/on-off-keyed-bursts`, in `algorithms/<id>/plate/`). No such plate has a wasm ABI of its own: a
+`fixtures/dsp-mode-s/`, `fixtures/dsp-ook-bursts/`, `fixtures/dsp-mod*/`, `just dsp-fixtures`) are
+compared as JSON values. Some drive a live plate (`#/p/fm-quadrature-demodulation`,
+`#/p/window-method-fir`, `#/p/on-off-keyed-bursts` and `#/p/modulation-and-demodulation`, in `algorithms/<id>/plate/`). None has a wasm ABI of its own: a
 run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
 the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one
 request at a time with only the latest waiting, and draws the last answer meanwhile; a gallery
 thumbnail asks for none.
+
+Modulation is one modem (`crates/algoglyph-kernels/src/dsp/modem/`, ADR 0044). `variants.rs` holds a
+row for each modulation and waveform: its names, family, source and recipe. The mechanisms are
+layers under it, each using only those before it, which a test reads from the sources. `trial.rs`
+sends, disturbs and receives any row and sets the measured symbol error rate beside the one
+`theory.rs` expects. `algoglyph.dsp.modulations` lists the rows and names the capability that runs
+each, by what its receiver answers: `algoglyph.dsp.modem-symbols` (symbols read, their errors,
+theory, lock), `algoglyph.dsp.modem-audio` (a tone heard and its SINAD) or
+`algoglyph.dsp.modem-echo` (a target's distance and speed). All are `contract_version: 1`. A row says
+whether the C ABI receives it from a stream (`live`) and what that receiver may be told
+(`settings`), both from `live.rs`. `stream.rs` is that receiver, `ag_dsp_modem_*` in the C ABI:
+wideband IQ in, sound (AM, SSB, narrow and wide FM) or symbols (PSK, differential PSK, QAM to 64,
+APSK to 32) out. A setting is told by its id and a number, a refusal has a code and changes nothing,
+and a test holds every setting to changing what comes out. A new live row is a line in `live.rs`.
+`just dsp-bench` times each direction, every row and the live receivers.
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
   `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the
@@ -347,7 +369,7 @@ thumbnail asks for none.
   (`examples/pathfinding/mcp-client.mjs`) does too. `fixtures/one-euro/` holds the filter's
   reference recording and its native output (`just one-euro-fixtures`), held the same way;
   `fixtures/maze/` a 12-by-8 Wilson maze in each of the four formats (`just maze-fixtures`),
-  held byte for byte by `test/maze-runner.test.ts`.
+  held byte for byte by `algorithms/maze-runner/tests/maze-runner.test.ts`.
 
 - **Algorithm packages** (ADR 0015, rule `project.algorithm-package`): `algorithms/<name>/algorithm.rhai`
   is a capability `algoglyph.<name>`, found by its path (`crates/algoglyph-runtime/build.rs`) and
@@ -408,14 +430,21 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
   `${XDG_DATA_HOME:-~/.local/share}/algoglyph/<revision>/`, switches the link `current` with one
   rename and removes older revisions, then `claude mcp remove`/`add -s user algoglyph -- <node>
   <dir>/current/algoglyph-mcp.mjs` and refuses to finish unless `claude mcp get algoglyph` reports
-  it connected. A version manager's shim is replaced by the executable it resolves to. Without
+  it connected with its tools: "Connected · tools fetch failed" is a refusal. A version manager's shim is replaced by the executable it resolves to. Without
   `claude` it prints the `mcpServers` entry to add by hand. Any failure before registering leaves
   nothing installed or registered. Running it again is the update; `--uninstall` removes both.
+- **Listed in time**: Claude Code asks for `tools/list` as soon as it connects and gives up after a
+  few seconds. A package's output schema comes from running its examples, so the runtime's build
+  script embeds the one `public/capabilities.json` records for the same source digest
+  (`script::recorded_output`), and listing runs none. A package whose source changed since runs its
+  examples as before; `capabilities export` and its `--check` always run them all
+  (`Registry::computed`), so a stale record is refused and never confirms itself. Proved over a model in
+  `proofs/recorded-output/proof.lean`; timed, recorded against computed, by `just describe-bench`.
 - **Checked**: `test/capability-host.test.ts` (the published tools; the fixtures; the native
   binary line for line on one session that calls every capability), `test/install-channel.test.ts`
   (the build's functions, the host's self-test, and the line end to end against a local server:
   `scripts/install-check.mjs` in a fresh HOME with a stand-in `claude` that connects to what is
-  registered, the official MCP SDK through `examples/*/mcp-client.mjs`, the update, the uninstall;
+  registered and lists its tools within Claude Code's limit, the official MCP SDK through `examples/*/mcp-client.mjs`, the update, the uninstall;
   a tampered file, a failing self-test, a wrong manifest, no `claude`, no Node), the browser gate's
   `install` section (the line and both copy buttons in a real browser, the served files against
   their manifest), and after every deploy `verify.yml` runs `install-check.mjs` against production
@@ -830,6 +859,9 @@ the algorithm and theorems about it, under a header that lists what is proved an
   `set_option warn.sorry false in` in its file and named in its "Not proved" list. The gate prints
   them on every run, lets `sorryAx` stand behind them alone, and refuses an entry once its theorem
   is proved, so the list only shrinks.
+- **The runtime's proofs** are `proofs/<subject>/proof.lean`, under the same gate.
+  `proofs/recorded-output/proof.lean`: a package described from its record is described as its
+  examples would describe it, and a changed source is always computed anew.
 - **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.
@@ -1285,9 +1317,11 @@ the network may already serve a newer deploy's to a page the offline cache answe
 asks the lab. The badge beside the lab's digest says whether the lab is starting, ready, stopped or
 did not start, a cell with no result says the same, and a lab that did not start leaves the document
 readable and is started again by the next evaluation. A cell's time does not count the lab's start.
-The start itself is short because a package loads (compiles, and runs its examples) when it is first
-asked for (`script::Packaged`), not when the registry is built; what asks for every descriptor
-(`manifest`, MCP `tools/list`) still loads them all.
+The start itself is short because a package loads (compiles) when it is first asked for
+(`script::Packaged`), not when the registry is built, and takes its output schema from the build's
+record instead of running its examples; what asks for every descriptor (`manifest`, MCP
+`tools/list`) loads them all, and `manifest` also runs the reference
+request of each package that names no views of its own.
 
 Everything below the page runs without a DOM. A cell's fingerprint hashes its definition, its
 capability pin, the lab digest and the fingerprints of what it reads; a change makes exactly that
@@ -1476,7 +1510,7 @@ just verify                        # everything CI runs, in CI's order
 | `project.algorithm-complete` | `scripts/algo.mjs complete` (eight parts of every live algorithm, every line of a Rhai package run, `config/algorithm-completeness.yaml` only shrinks) and its `--negative-control`; `crates/algoglyph-rhai-coverage/tests`; `test/algo-complete.test.ts`, `test/bench-harness.test.ts` | verify, CI |
 | `project.rhai-is-formatted` | `crates/algoglyph-cli/tests/fmt.rs` (every script formatted, its program unchanged, time growing with the text), `proofs/rhai-format.lean`, `test/rhai-assist.test.ts`; the editor walk of the browser gate's contract section | verify, CI |
 | `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `--callable`: no fewer live entries with a served tool of their own than at the commit the change starts from (`scripts/lib/callable.mjs`); `test/capability-matrix-algorithms.test.ts`, `test/callable.test.ts` | verify, CI |
-| `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
+| `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `algorithms/pathfinding-compare/tests/pathfinding-compare.test.ts` and `algorithms/maze-runner/tests/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | `project.plate-code-and-docs` | `test/ide-*.test.ts` (the derivation on a fixture tree and the repository, the wasm reader, the grammars, the bar, the linker, the renderer), the build's refusal of a tool it did not emit, the browser gate's `ide` section (every Rhai plate and one per wing: the bar, the docs, the bytes, the run) | verify, CI before every deploy, against production with `--url` |

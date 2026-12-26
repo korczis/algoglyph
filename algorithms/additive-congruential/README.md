@@ -32,6 +32,65 @@ claims:
     expect: { range: [-0.04688, 0.04688] }
     setup:
       seeds: [1, 2, 3, 4, 5]
+pedagogy:
+  difficulty: intermediate
+  objectives:
+  - Find each number as the sum of the words 24 and 55 places back, and say when 2^30 is taken off.
+  - Explain why a circular table of 55 words is enough, and why the oldest word is the one to overwrite.
+  - Say why the lowest bits form a sequence of their own that no carry ever reaches.
+  prerequisites:
+  - linear-congruential
+  misconceptions:
+  - The seed is the first number; it only fills the table, and the first number is the sum of two of its words.
+  - Passing χ² and the correlation test makes the numbers random; the next one follows from the last 55, and nothing secret may come from them.
+  - Every bit is as good as the others; the lowest one obeys an exact rule that uses two earlier bits only.
+  exercises:
+  - id: wrong-lag
+    prompt: Read the second word 25 places back instead of 24, then run it and read which properties the independent oracle names. The statistics still look good.
+    input: { seed: 7, count: 64 }
+    mutations:
+    - { find: 'let sum = t[j] + t[(j + 31) % 55];', replace: 'let sum = t[j] + t[(j + 30) % 55];' }
+    violates: [numbers-are-lagged-sums, lowest-bit-relation-counted, lagged-trace-replays]
+  - id: even-first-word
+    prompt: Leave the first word of the table as drawn, for a seed that draws it even. Which properties notice the one changed bit?
+    input: { seed: 1, count: 64 }
+    mutations:
+    - { find: 't[0] = t[0] | 1;', replace: 't[0] = t[0];' }
+    violates: [table-from-the-seed, numbers-are-lagged-sums, lagged-trace-replays]
+  - id: check-lies
+    prompt: The wrong lag again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { seed: 7, count: 64 }
+    mutations:
+    - { find: 'let sum = t[j] + t[(j + 31) % 55];', replace: 'let sum = t[j] + t[(j + 30) % 55];' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [numbers-are-lagged-sums, lowest-bit-relation-counted, lagged-trace-replays]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: lagged-request-in-range, statement: 'seed is an integer from 0 to 2^31 - 1 and count one from 2 to 65,536.' }
+  oracle: lagged-reference
+  properties:
+  - table-from-the-seed
+  - numbers-are-lagged-sums
+  - lowest-bit-relation-counted
+  - lagged-statistics
+  - lagged-trace-replays
+  trace:
+    path: steps
+    adapter: lagged-sums
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for its own sequence, that every number lies below 2^30, that the lowest bit is the exclusive or of the two lagged ones, and that the circular table computes the sequence; the table's seeding, the statistics and the reference cases are not stated to Lean, and nothing proves that algorithm.rhai computes that model.
+  cases: cases.json
+  walk:
+    edit: { find: 'let sum = t[j] + t[(j + 31) % 55];', replace: 'let sum = t[j] + t[(j + 30) % 55];' }
+    editViolates: numbers-are-lagged-sums
+    editLabel: the lag of 24
+    stepWord: Number
+    lieViolates: [numbers-are-lagged-sums]
 ---
 
 Each number the sum of two earlier ones in a shift register, with a very long period.
@@ -58,6 +117,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `bit_relation_held` | 4096 |
 | `chi_square` | 20.28125 |
 | `serial_correlation` | 0.014825040904047328 |
+| `steps` | [{"back_24":387791221,"back_55":587021241,"outcome":"fits","value":974812462}, {"back_24":134021376,"back_55":299153909,"outcome":"fits","value":433175285}, {"back_24":917328636,"back_55":999908026,"outcome":"wraps","value":843494838}, {"back_24":86026303,"back_55":544625976,"outcome":"fits","value":630652279}, … 24 items] |
 | `table` | [587021241, 299153909, 999908026, 544625976, … 55 items] |
 | `values` | [974812462, 433175285, 843494838, 630652279, … 4096 items] |
 
@@ -68,6 +128,7 @@ The package's own `fn check(input, output)`, computed apart from `run`, holds on
 Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `bit_relation_held`, `chi_square`, `serial_correlation`
+- a table of `steps` (["back_24", "back_55", "outcome", "value"])
 - a chart of `table`
 - a chart of `values`
 

@@ -10,15 +10,15 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: simh
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/simhash
-  - catalogue/entries/simhash.md
+  - algorithms/simhash/README.md
   - algorithms/source-family
-  - catalogue/entries/source-family.md
+  - algorithms/source-family/README.md
   - algorithms/trigram-similarity
-  - catalogue/entries/trigram-similarity.md
+  - algorithms/trigram-similarity/README.md
   - algorithms/diff3-merge
-  - catalogue/entries/diff3-merge.md
+  - algorithms/diff3-merge/README.md
   - algorithms/myers-diff
-  - catalogue/entries/myers-diff.md
+  - algorithms/myers-diff/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

@@ -43,6 +43,70 @@ claims:
     expect: { value: 10.8628, tolerance: 0.005 }
     setup:
       params: { generator: randu }
+pedagogy:
+  difficulty: introductory
+  objectives:
+  - Draw the next number by one multiplication, one addition and one remainder, and read in each row how often the modulus was taken off.
+  - Tell from the multiplier, the increment and the modulus whether every residue comes before the first repeats.
+  - Read the spectral test as the distance between the lines and planes that all pairs and triples lie on.
+  misconceptions:
+  - A large modulus gives a long period; a multiplier of small order repeats after 331 numbers even modulo 2^31 - 1.
+  - A full period makes the numbers good; RANDU's triples lie on a few planes although each number alone looks uniform.
+  - A stream that never changes is perfectly correlated; it does not vary, so its correlation is not defined.
+  exercises:
+  - id: forget-the-increment
+    prompt: Leave the increment out of the draw, then run it and read which properties the independent oracle names.
+    input: { a: 137, c: 187, m: 256, seed: 4242, count: 256 }
+    mutations:
+    - { find: 'let y = a * x + c;', replace: 'let y = a * x;' }
+    violates: [numbers-follow-the-recurrence, draw-trace-replays]
+  - id: correlation-of-a-constant
+    prompt: Take away the guard for a stream that never changes. Rounding then makes up a correlation of 1 where there is none; which property refuses it?
+    input: { a: 1, c: 0, m: 10, seed: 1, count: 4096 }
+    mutations:
+    - { find: 'if values[0] == values[1] { () } else { serial(values, m) }', replace: 'serial(values, m)' }
+    violates: [congruential-statistics]
+  - id: check-lies
+    prompt: The increment left out again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { a: 137, c: 187, m: 256, seed: 4242, count: 256 }
+    mutations:
+    - { find: 'let y = a * x + c;', replace: 'let y = a * x;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [numbers-follow-the-recurrence, draw-trace-replays]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: congruential-request-in-range, statement: 'm is an integer from 2 to 2^31, a one from 1 to m - 1 that is prime to m, c one from 0 to m - 1, seed one from 0 to 2^31 - 1 and count one from 2 to 65,536.' }
+  oracle: congruential-reference
+  properties:
+  - numbers-follow-the-recurrence
+  - period-is-the-first-return
+  - pair-vector-is-shortest
+  - triple-vector-is-shortest
+  - congruential-statistics
+  - draw-trace-replays
+  trace:
+    path: steps
+    adapter: congruential-draws
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for its own step on the naturals, that every number lies below the modulus, that the toy generator has its full period of 256 and that RANDU's triples lie on planes, and states the numbers of each reference case to Lean; the periods, spectral lengths and statistics of the cases are not stated to it, and nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.LinearCongruential
+      title: Linear congruential generator, the numbers of the reference cases stated to Lean
+      statement: 'orbit {a} {c} {m} {count} (step {a} {c} {m} {start}) = {values}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'let y = a * x + c;', replace: 'let y = a * x;' }
+    editViolates: numbers-follow-the-recurrence
+    editLabel: the increment
+    stepWord: Draw
+    lieViolates: [numbers-follow-the-recurrence]
 ---
 
 x ← (ax + c) mod m, and the lattice its consecutive pairs fall on.
@@ -77,6 +141,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `period` | 65536 |
 | `serial_correlation` | 0.004479495750583165 |
 | `start` | 4242 |
+| `steps` | [{"before":4242,"taken_off":88,"value":23163}, {"before":23163,"taken_off":482,"value":29144}, {"before":29144,"taken_off":607,"value":1209}, {"before":1209,"taken_off":25,"value":11886}, … 24 items] |
 | `test_modulus` | 65536 |
 | `values` | [23163, 29144, 1209, 11886, … 4096 items] |
 
@@ -89,6 +154,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 - readouts of `chi_square`, `nu2_squared`, `nu3_squared`, `period`, `serial_correlation`, `start`, `test_modulus`
 - a chart of `normal`
 - a chart of `pair_vector`
+- a table of `steps` (["before", "taken_off", "value"])
 - a chart of `values`
 
 ## Run it

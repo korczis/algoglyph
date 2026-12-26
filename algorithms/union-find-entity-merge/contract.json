@@ -1,0 +1,252 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "union-find-entity-merge",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "records-with-scored-pairs",
+          "statement": "entities holds 1 to 200 integers, pairs up to 4,000 pairs of two different records, similarity one number from 0 to 1 for each pair, and threshold is a number from 0 to 1; two numbers closer than 2^-52 count as equal."
+        }
+      ],
+      "oracle": "entity-merge-reference",
+      "properties": [
+        "clusters-are-the-pieces",
+        "merges-most-similar-first",
+        "matches-and-scores-counted",
+        "merge-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "candidate-pairs"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that uniting the clusters of each match in turn, in any order, joins exactly the records linked by a chain of matches, and states the number of clusters of each reference case to Lean from its list of matches; the choice of the matches by similarity, the order of the merges and the scores are not stated to it, and nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "UnionFindEntityMerge",
+          "title": "Merging duplicates, the cluster counts of the reference cases stated to Lean",
+          "statement": "resolved {records} (matchesOf {matched}) = {resolved}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if similarity[i] < th {",
+          "replace": "if similarity[i] < th + 0.1 {"
+        },
+        "editViolates": "matches-and-scores-counted",
+        "editLabel": "the threshold",
+        "stepWord": "Pair",
+        "lieViolates": [
+          "matches-and-scores-counted"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Take candidate pairs from the most similar down, a match at or above the threshold becoming a union.",
+        "Read the components as the resolved entities.",
+        "See a lower threshold raise recall and tend to lower precision, as noisy names chain entities together."
+      ],
+      "misconceptions": [
+        "Two records in one cluster are alike; they are joined by a chain of matches, and the two ends may have nothing in common.",
+        "The order of the pairs decides who ends up together; it decides only which matches count as merges, the clusters are the same in any order.",
+        "Precision 1 means every duplicate was found; it says only that nothing was joined wrongly, and recall tells what was missed."
+      ],
+      "exercises": [
+        {
+          "id": "miss-the-threshold",
+          "prompt": "Refuse a pair that is exactly as similar as the threshold, then run it and read which properties the independent oracle names.",
+          "input": {
+            "entities": [
+              0,
+              0,
+              1
+            ],
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "similarity": [
+              0.5,
+              0.2
+            ],
+            "threshold": 0.5
+          },
+          "mutations": [
+            {
+              "find": "if similarity[i] < th {",
+              "replace": "if similarity[i] <= th {"
+            }
+          ],
+          "violates": [
+            "clusters-are-the-pieces",
+            "merges-most-similar-first",
+            "matches-and-scores-counted",
+            "merge-trace-replays"
+          ]
+        },
+        {
+          "id": "take-pairs-as-listed",
+          "prompt": "Take the pairs in the order they are listed instead of by similarity. The clusters stay right; which properties notice?",
+          "input": {
+            "entities": [
+              0,
+              0,
+              0
+            ],
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "similarity": [
+              0.5,
+              0.8,
+              0.9
+            ],
+            "threshold": 0.4
+          },
+          "mutations": [
+            {
+              "find": "x > y || (x == y && i < j)",
+              "replace": "i < j"
+            }
+          ],
+          "violates": [
+            "merges-most-similar-first",
+            "merge-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The missed threshold again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "entities": [
+              0,
+              0,
+              1
+            ],
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "similarity": [
+              0.5,
+              0.2
+            ],
+            "threshold": 0.5
+          },
+          "mutations": [
+            {
+              "find": "if similarity[i] < th {",
+              "replace": "if similarity[i] <= th {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "clusters-are-the-pieces",
+            "merges-most-similar-first",
+            "matches-and-scores-counted",
+            "merge-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(m log m) to sort the m candidate pairs, then near-constant time per union"
+  },
+  "declarations_digest": "sha256:da38c5bfe42b60a3ebee69de6ac956358a7f18e1a8beda1883a6a8a51e107747",
+  "sources": {
+    "entry": "sha256:a2a9bf8ec58976bf548b057977395bbeb935594e268051f87a4ed63716dfa764",
+    "rhai": "sha256:07eeef8575cd8999a925b2f23f76343a3e43a53caf2be3144b575007c0fa9147",
+    "cases": "sha256:a86d6d13d1ebe935655d456bf6326aa59ad3f4b38edadc1de0379e6a1530c0e7",
+    "readme": "sha256:a2a9bf8ec58976bf548b057977395bbeb935594e268051f87a4ed63716dfa764",
+    "lean": "sha256:1bd5ac1ebcea28a81501663ff21dd5ae314072a154481e45af0c292bc5074550"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:0a8e5e068dabea60be8b1fdd1018b1d2d7ddf05d809e36851aba4dad9f63ac94"
+    }
+  },
+  "registry": {
+    "validators": [
+      "records-with-scored-pairs"
+    ],
+    "oracle": "entity-merge-reference",
+    "properties": [
+      "clusters-are-the-pieces",
+      "merges-most-similar-first",
+      "matches-and-scores-counted",
+      "merge-trace-replays"
+    ],
+    "adapter": "candidate-pairs"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/union-find-entity-merge/algorithm.lean",
+      "digest": "sha256:1bd5ac1ebcea28a81501663ff21dd5ae314072a154481e45af0c292bc5074550",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:da38c5bfe42b60a3ebee69de6ac956358a7f18e1a8beda1883a6a8a51e107747"
+    }
+  ],
+  "digest": "sha256:76206fac3ab51dd565bbafd16426a2ef35d139c0938c59eff89fd336713061db"
+}

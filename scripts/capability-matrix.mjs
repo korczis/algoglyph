@@ -17,10 +17,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { entryTools, folderTools, judgeFolders, overCeilings, parseReasons, toolName } from './lib/algorithm-tools.mjs';
+import { entryTools, folderTools, judgeFolders, overCeilings, parseReasons, toolName, withOwed } from './lib/algorithm-tools.mjs';
+import { readOwed } from './lib/algo-complete.mjs';
 import { callableAt, callableOf, callableRefusal, defaultBase } from './lib/callable.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { judgeLabs, labTools, typescriptOnly } from './lib/lab-tools.mjs';
+import { authoredText, loadConfig } from './lib/trunk-derived.mjs';
 import { silent } from './lib/inputs.mjs';
 import { folderGlobs, shippedBytes, shippedFiles } from './lib/shipped-bytes.mjs';
 
@@ -46,11 +48,13 @@ const spellings = (slug) => [slug, slug.replaceAll('-', '_'), slug.replace(/-(\w
 
 /** Named corpora of files a `mentions` column searches. */
 function corpora() {
+  // the README's derived regions are written from this matrix: as evidence they would be a circle
+  const derived = loadConfig(ROOT);
   const tests = [...files('test', (p) => /\.(ts|mjs)$/.test(p)), ...files('crates', (p) => /\.rs$|fixture\.json$/.test(p)),
     ...files('algorithms', (p) => /test/.test(p))].map((p) => ({ p: rel(p), t: read(p) }))
     .filter((f) => !f.p.endsWith('.rs') || /#\[(cfg\()?test/.test(f.t));
   const docs = [join(ROOT, 'README.md'), ...files('docs', (p) => p.endsWith('.md')), ...files('algorithms', (p) => p.endsWith('.md'))]
-    .filter((p) => !p.endsWith('COVERAGE.md')).map((p) => ({ p: rel(p), t: read(p) }));
+    .filter((p) => !p.endsWith('COVERAGE.md')).map((p) => ({ p: rel(p), t: authoredText(derived, rel(p), read(p)) }));
   return { tests, docs };
 }
 
@@ -69,8 +73,9 @@ function folderModel(model, capabilities) {
   const { tools, errors } = folderTools(folders, capabilities, declared);
   const file = Object.values(cfg.columns).find((c) => c.source.kind === 'folder-tool')?.source.reasons;
   const parsed = file ? parseReasons(read(join(ROOT, file))) : { reasons: new Map(), errors: [] };
-  return { folders, tools, errors: [...errors, ...parsed.errors.map((e) => `${file} ${e}`)], reasons: parsed.reasons, reasonsFile: file,
-    ...judgeFolders(folders, tools, parsed.reasons) };
+  const reasons = withOwed(parsed.reasons, folders, tools, readOwed(ROOT)?.owed ?? {});
+  return { folders, tools, errors: [...errors, ...parsed.errors.map((e) => `${file} ${e}`)], reasons, reasonsFile: file,
+    ...judgeFolders(folders, tools, reasons) };
 }
 
 /**
@@ -226,7 +231,7 @@ export function markdown({ rows, gaps, applicable, plates, folders }) {
     const na = (cfg.not_applicable ?? []).filter((n) => n.rows.includes(kind))
       .map((n) => `Not applicable to these rows: ${n.columns.join(', ')}, because ${n.reason}.`).join('\n\n');
     const lead = kind === 'algorithm'
-      ? `${folders.covered.length} of ${folders.folders.length} folders can be tried over MCP; the other ${folders.uncovered.length} each carry a reason in \`${folders.reasonsFile}\`.\n\n` : '';
+      ? `${folders.covered.length} of ${folders.folders.length} folders can be tried over MCP; the other ${folders.uncovered.length} each carry a reason, written in \`${folders.reasonsFile}\` or read from \`config/algorithm-completeness.yaml\`.\n\n` : '';
     const head = `| row | ${cols.map((c) => `${c} (${cfg.columns[c].state})`).join(' | ')} |\n|---|${cols.map(() => '---').join('|')}|`;
     const body = of.map((r) => `| \`${r.id}\` | ${cols.map((c) => text(r.cells[c], c)).join(' | ')} |`).join('\n');
     return `## ${HEADINGS[kind]} (${of.length})\n\n${lead}${na ? `${na}\n\n` : ''}${head}\n${body}\n`;

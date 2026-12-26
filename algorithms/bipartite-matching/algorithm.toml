@@ -1,0 +1,84 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "bipartite-matching"
+title = "Bipartite matching"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/flows"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.bipartite-matching"
+tool = "algoglyph_bipartite-matching"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/bipartite-matching/algorithm.rhai"
+digest = "sha256:a91bef592263ca42d07a77aea31604fc1961b81d1b85d2f24772b363c49614f1"
+contract_digest = "sha256:837f5b75aef93060f604bd6a5f762076512518ea1ae66625f4f95097ee62bec8"
+check = true
+
+[[capability.params]]
+default = [[0, 0], [0, 1], [1, 0], [2, 1], [2, 2], [3, 2], [3, 4], [4, 4], [4, 3], [5, 0], [5, 1]]
+help = "edges [left vertex, right vertex]"
+label = "Edges"
+max_items = 2000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 6
+help = "the left vertices are 0 to left − 1"
+label = "Left"
+max = 100
+min = 1
+path = "left"
+type = "integer"
+
+[[capability.params]]
+default = 6
+help = "the right vertices are 0 to right − 1"
+label = "Right"
+max = 100
+min = 1
+path = "right"
+type = "integer"
+
+[[capability.views]]
+keys = ["edge_checks", "size"]
+kind = "readouts"
+
+[[capability.views]]
+key = "cover_left"
+kind = "chart"
+
+[[capability.views]]
+key = "cover_right"
+kind = "chart"
+
+[[capability.views]]
+key = "pairs"
+kind = "points"
+
+[[capability.views]]
+columns = ["examined", "left", "path", "size"]
+key = "searches"
+kind = "table"

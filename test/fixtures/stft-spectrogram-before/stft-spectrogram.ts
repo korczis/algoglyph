@@ -1,5 +1,5 @@
 // src/kernels/signal/stft-spectrogram.ts as it stood before its second pass (slice 30), kept so the
-// default run can be shown unchanged within the test run (test/stft-spectrogram.test.ts). Not served.
+// default run can be shown unchanged within the test run (algorithms/stft-spectrogram/tests/stft-spectrogram.test.ts). Not served.
 import { str } from '../../../src/core/plate';
 import { addNoise, chirp, chirpFreq, mulberry32, tones } from '../../../src/engines/signal/input';
 import { chartPoints, FRAME, fmtHz, MUL, type Meter, type SignalKernel, type View } from '../../../src/engines/signal/trace';

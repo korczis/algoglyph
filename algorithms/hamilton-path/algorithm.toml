@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_hamilton-path"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/hamilton-path/algorithm.rhai"
-digest = "sha256:07d436e6ddf150fa7e98472c229effb2bb6ceb069240393ea359533f3ec89342"
-contract_digest = "sha256:f0617fce663ee83ef123bbedc7f246d656d5ef62000d9ac2a681193e1209d34a"
+digest = "sha256:534d469d0bf971370794de8f95aacce11f9927ed7b4cfaecac05338ed9ec5472"
+contract_digest = "sha256:9aacabfbaefccd2506131c8b65912f89247a22179b1144032d86258ec9743aa4"
 check = true
 
 [[capability.params]]
@@ -76,6 +76,11 @@ kind = "readouts"
 [[capability.views]]
 key = "edges"
 kind = "chart"
+
+[[capability.views]]
+columns = ["action", "length", "vertex"]
+key = "moves"
+kind = "table"
 
 [[capability.views]]
 key = "path"

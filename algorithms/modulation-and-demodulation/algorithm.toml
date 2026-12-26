@@ -1,0 +1,132 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "modulation-and-demodulation"
+title = "Modulation and demodulation"
+status = "live"
+engine = "custom"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "bits"
+label = "Bits"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["bit_errors", "levels", "mean_energy"]
+
+[[flow.outputs]]
+id = "received"
+label = "Received"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "bits_per_axis"
+label = "Bits per axis"
+kind = "range"
+min = 1
+max = 5
+step = 1
+value = 2
+
+[[flow.params]]
+key = "push_i"
+label = "Push i"
+kind = "range"
+min = -6400
+max = 6400
+step = 1
+value = 60
+
+[[flow.params]]
+key = "push_q"
+label = "Push q"
+kind = "range"
+min = -6400
+max = 6400
+step = 1
+value = -80
+
+[capability]
+id = "algoglyph.modulation-and-demodulation"
+tool = "algoglyph_modulation-and-demodulation"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/modulation-and-demodulation/algorithm.rhai"
+digest = "sha256:4966e011c406f889f9b150f30c8e1e5ecd0a26359c42fcb5b625fd7a5cd444ac"
+contract_digest = "sha256:5ed93336d78cd6a17d7e564de89892f424bc8500bbf009f0877b112d8d1e87a8"
+check = true
+
+[[capability.params]]
+default = [0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0]
+help = "the message, zeros and ones, in whole symbols"
+label = "Bits"
+max_items = 640
+path = "bits"
+type = "json"
+
+[[capability.params]]
+default = 2
+help = "bits in each half of a symbol: 1 is QPSK, 2 is 16-QAM, 5 is 1024-QAM"
+label = "Bits per axis"
+max = 5
+min = 1
+path = "bits_per_axis"
+type = "integer"
+
+[[capability.params]]
+default = 60
+help = "what the channel adds across, in hundredths of half the distance between two levels"
+label = "Push i"
+max = 6400
+min = -6400
+path = "push_i"
+type = "integer"
+
+[[capability.params]]
+default = -80
+help = "what the channel adds upwards, in the same hundredths"
+label = "Push q"
+max = 6400
+min = -6400
+path = "push_q"
+type = "integer"
+
+[[capability.views]]
+keys = ["bit_errors", "levels", "mean_energy"]
+kind = "readouts"
+
+[[capability.views]]
+key = "received"
+kind = "chart"
+
+[[capability.views]]
+columns = ["i", "n", "q", "read_i", "read_q"]
+key = "steps"
+kind = "table"

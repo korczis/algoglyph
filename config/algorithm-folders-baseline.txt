@@ -201,7 +201,6 @@ mandelbrot-julia
 map-projections
 mapreduce-sort
 matrix-chain
-maze-runner
 mc-verdict-stability
 mergesort-bottom-up
 mergesort-natural
@@ -237,7 +236,6 @@ parallel-samplesort
 pareto-front
 particle-swarm
 path-compression
-pathfinding-compare
 patience-sorting
 patricia-trie
 pca-svd
@@ -314,7 +312,6 @@ slowsort
 smoothsort
 sobol-indices
 soft-body-3d
-sort-tapestry
 source-family
 spaghetti-sort
 spin-precession

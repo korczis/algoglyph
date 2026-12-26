@@ -83,7 +83,7 @@ pub fn run(action: &Action) -> Result<ExitCode, String> {
             None => return Err(algoglyph_runtime::InvokeError::unknown(id).to_string()),
         },
         Action::Export { check, out } => {
-            let want = manifest_text(&reg);
+            let want = manifest_text(&Registry::computed());
             if *check {
                 let have = std::fs::read_to_string(out).unwrap_or_default();
                 if let Err(e) = algoglyph_runtime::read_manifest(&have) {

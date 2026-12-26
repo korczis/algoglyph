@@ -67,6 +67,10 @@ node examples/output-schema/mcp-client.mjs target/debug/algoglyph
 node scripts/mcp-contract.mjs target/debug/algoglyph
 node scripts/mcp-contract.mjs --negative-control
 
+step "Rust coverage of the modem (a line no test ran is refused; planted gaps refused)"
+node scripts/rust-coverage.mjs --negative-control
+node scripts/rust-coverage.mjs
+
 step "typecheck"
 npx tsc --noEmit
 

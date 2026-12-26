@@ -54,7 +54,7 @@ describe('capability host', () => {
     expect(euro.structuredContent).toEqual(native('one-euro', 'reference.result').result);
     // and the radio's: a station received and measured, a low-pass designed, a spectrum taken, aircraft and remotes received, rounded to the steps
     // their contracts name, so the wasm build reads as the native one
-    for (const [id, dir] of [['algoglyph.dsp.fm-receive', 'dsp-fm-receive'], ['algoglyph.dsp.fir-design', 'dsp-fir-design'], ['algoglyph.dsp.spectrum', 'dsp-spectrum'], ['algoglyph.dsp.mode-s', 'dsp-mode-s'], ['algoglyph.dsp.ook-bursts', 'dsp-ook-bursts']]) {
+    for (const [id, dir] of [['algoglyph.dsp.fm-receive', 'dsp-fm-receive'], ['algoglyph.dsp.fir-design', 'dsp-fir-design'], ['algoglyph.dsp.spectrum', 'dsp-spectrum'], ['algoglyph.dsp.mode-s', 'dsp-mode-s'], ['algoglyph.dsp.ook-bursts', 'dsp-ook-bursts'], ['algoglyph.dsp.modulations', 'dsp-modulations'], ['algoglyph.dsp.modem-symbols', 'dsp-modem-symbols'], ['algoglyph.dsp.modem-audio', 'dsp-modem-audio'], ['algoglyph.dsp.modem-echo', 'dsp-modem-echo']]) {
       const r = host.call(id.replaceAll('.', '_'), example(id));
       expect(r.isError).toBe(false);
       expect(r.structuredContent).toEqual(native(dir, 'reference.result').result);

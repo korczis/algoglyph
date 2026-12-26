@@ -107,7 +107,7 @@ claims:
     setup:
       params: { word: 331 }
 contract:
-  version: 2
+  version: 3
   runtime:
     mode: live
   preconditions:
@@ -118,7 +118,7 @@ contract:
   - phases-are-multiples-of-the-word
   - addresses-are-the-top-bits
   - values-are-the-rounded-sine
-  - period-is-the-first-return
+  - register-period-is-the-first-return
   - frequency-follows-from-the-word
   trace:
     path: steps

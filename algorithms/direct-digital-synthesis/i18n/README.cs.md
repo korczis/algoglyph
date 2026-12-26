@@ -102,7 +102,7 @@ každém vzorku přesně o 3.
 - `phases-are-multiples-of-the-word`: na každý vzorek připadá jeden krok, v pořadí, a fáze vzorku n je n krát ladicí slovo, modulo rozsah registru
 - `addresses-are-the-top-bits`: každá adresa je horních table_bits bitů své fáze
 - `values-are-the-rounded-sine`: každá hodnota je sinus hostitele na dané adrese, zaokrouhlený na celý krok výstupu
-- `period-is-the-first-return`: perioda je rozsah dělený svým největším společným dělitelem se slovem, první vzorek, při kterém se registr vrátí na začátek
+- `register-period-is-the-first-return`: perioda je rozsah dělený svým největším společným dělitelem se slovem, první vzorek, při kterém se registr vrátí na začátek
 - `frequency-follows-from-the-word`: rozlišení je vzorkovací frekvence dělená rozsahem a frekvence je slovo krát toto rozlišení
 
 ## Formální ověření
@@ -144,7 +144,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:e5708b4f214b6dec649296351341c008ad0c4892cd43cd2329ec9244dca31a7a` |
+| Kontrakt | verze 3, `sha256:961b0846c953790cffb6b76187333c1b649170cccadfc7efb7b756929dfd2ceb` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/direct-digital-synthesis/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

@@ -10,7 +10,7 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: bowy
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/bowyer-watson-delaunay
-  - catalogue/entries/bowyer-watson-delaunay.md
+  - algorithms/bowyer-watson-delaunay/README.md
   - algorithms/voronoi-relax
   - algorithms/voronoi-relax/README.md
 depends_on: []
