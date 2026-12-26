@@ -430,7 +430,8 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
   `${XDG_DATA_HOME:-~/.local/share}/algoglyph/<revision>/`, switches the link `current` with one
   rename and removes older revisions, then `claude mcp remove`/`add -s user algoglyph -- <node>
   <dir>/current/algoglyph-mcp.mjs` and refuses to finish unless `claude mcp get algoglyph` reports
-  it connected with its tools: "Connected · tools fetch failed" is a refusal. A version manager's shim is replaced by the executable it resolves to. Without
+  it connected with its tools: "Connected · tools fetch failed" is a refusal. In a folder Claude
+  Code does not trust it checks no server, and the line says so instead of calling it connected. A version manager's shim is replaced by the executable it resolves to. Without
   `claude` it prints the `mcpServers` entry to add by hand. Any failure before registering leaves
   nothing installed or registered. Running it again is the update; `--uninstall` removes both.
 - **Listed in time**: Claude Code asks for `tools/list` as soon as it connects and gives up after a

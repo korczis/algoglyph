@@ -143,6 +143,11 @@ install() {
     *'tools fetch failed'*)
       printf '%s\n' "$status" >&2
       die "registered, but Claude Code could not fetch the tools of $NAME; when the machine is less busy, ask again: claude mcp get $NAME" ;;
+    # Claude Code starts no server from a folder it was not told to trust, so it says nothing about
+    # this one; the self-test above started the same host and compared its answers
+    *'Not checked'*)
+      say "registered in Claude Code for this user (scope user): $NAME passed its self-test"
+      say "Claude Code did not check the connection, because it does not trust this folder; in one it trusts: claude mcp get $NAME" ;;
     *Connected*) say "registered in Claude Code for this user (scope user): $NAME is connected" ;;
     *) printf '%s\n' "$status" >&2; die "registered, but Claude Code does not report $NAME as connected" ;;
   esac
