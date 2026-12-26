@@ -7,6 +7,8 @@
 #   geo        the signed margin to a geofence (meant for Grand Finale)
 #   civil      days from a civil date and back (meant for Grand Finale)
 #   cover      does a union of intervals cover a window (meant for Grand Finale)
+#   prototypes the nearest known pattern by cosine similarity, or a refusal
+#   evidence   what a measured result is worth: intervals, false discovery, ranking, calibration
 #   dsp        the radio's signal processing (waveglass takes it); dsp-abi exports only ag_dsp_*
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -41,6 +43,8 @@ check geo ""
 check dominators ""
 check path-labels ""
 check segments ""
+check prototypes ""
+check evidence ""
 check civil ""
 check cover ""
 check dsp ""
