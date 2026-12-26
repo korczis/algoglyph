@@ -24,6 +24,61 @@ pedagogy:
     - Sort the points by angle around the lowest point with orientation tests, one cross product ordering two points exactly on integer coordinates, nearer first along a common ray.
     - Keep a stack and pop the top while the last three points make a right turn or no turn at all, so the stack is a convex chain at every step.
     - Explain why the scan is linear, each point pushed once and popped at most once, so the angular sort sets the cost.
+  misconceptions:
+    - Sorting by angle needs the angles; one orientation test orders two points around the lowest one, exactly on integers.
+    - A popped point may be needed later; it lies inside a triangle of points that stay, so no later point can make it a corner.
+    - The scan is quadratic because it pops in a loop; a point is pushed once and popped at most once, so all the pops together are fewer than the points.
+  exercises:
+    - id: keep-straight-points
+      prompt: Stop popping when the last three points lie on one line, then run it and read which properties the independent oracle names.
+      input: { points: [[0, 0], [2, 0], [4, 0], [4, 4], [0, 4]] }
+      mutations:
+        - { find: 'if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) > 0 {', replace: 'if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) >= 0 {' }
+      violates: [hull-by-monotone-chain, scan-cost-counted, scan-trace-replays]
+    - id: farthest-first
+      prompt: Order the points on one ray from the farthest to the nearest. Which corner does the scan throw away?
+      input: { points: [[0, 0], [2, 0], [4, 0], [4, 4], [0, 4]] }
+      mutations:
+        - { find: 'dist2(pts[o], pts[x]) < dist2(pts[o], pts[y])', replace: 'dist2(pts[o], pts[x]) > dist2(pts[o], pts[y])' }
+      violates: [hull-by-monotone-chain, scan-trace-replays]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { points: [[0, 0], [2, 0], [4, 0], [4, 4], [0, 4]] }
+      mutations:
+        - { find: 'if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) > 0 {', replace: 'if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) >= 0 {' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [hull-by-monotone-chain, scan-cost-counted, scan-trace-replays]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: distinct-points-on-the-grid, statement: 'points holds 3 to 1,000 different points [x, y] with integers of at most 100,000,000 in size.' }
+  oracle: graham-scan-reference
+  properties:
+  - hull-by-monotone-chain
+  - scan-cost-counted
+  - scan-trace-replays
+  trace:
+    path: steps
+    adapter: stack-pushes
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that the stack turns strictly left at every step, whatever the order of the points, and that it holds only points it was given, and states the hull of each reference case to Lean for its own sort and scan; that no point is left outside is not proved in general, and nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: GrahamScan
+      title: Graham scan, the hulls of the reference cases stated to Lean
+      statement: 'graham (List.map pointOf {points}) = List.map pointOf {hull}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) > 0 {', replace: 'if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) >= 0 {' }
+    editViolates: hull-by-monotone-chain
+    editLabel: the strict left turn
+    stepWord: Point
+    lieViolates: [hull-by-monotone-chain]
 bounds:
   model: orientation tests, the angular sort's comparisons included
   worst: 'O(n log n), set by the angular sort; the scan itself pops n − h points and makes at most 2(n − 2) orientation tests, each point pushed once and popped at most once'
@@ -77,6 +132,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `indices` | [1, 3, 4, 6, 8] |
 | `pops` | 8 |
 | `scan_tests` | 18 |
+| `steps` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 12 items] |
 | `vertices` | 5 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.

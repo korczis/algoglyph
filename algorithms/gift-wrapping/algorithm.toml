@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_gift-wrapping"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/gift-wrapping/algorithm.rhai"
-digest = "sha256:441e44eb0b25f35ebdb142b11b3725bb2f1fb016fec0fbe8b61ac1b29627b0bc"
-contract_digest = "sha256:882c3bf3b4020694b758dc986eed20ea6bcedcc0be6e24fefb957fc70b7a8b46"
+digest = "sha256:a2baf41baee6c259ac7f56311a79bf629c75d5ebef1b6960be71a6773b6d613d"
+contract_digest = "sha256:b5ad920d9e0aef170033979ddc4dbc64e5176227fe463a15d6a277951a040258"
 check = true
 
 [[capability.params]]

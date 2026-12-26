@@ -30,7 +30,9 @@ import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
+import * as m_gift_wrapping from './gift-wrapping.mjs';
 import * as m_gnome_sort from './gnome-sort.mjs';
+import * as m_graham_scan from './graham-scan.mjs';
 import * as m_heapsort from './heapsort.mjs';
 import * as m_horner_evaluation from './horner-evaluation.mjs';
 import * as m_insertion_sort from './insertion-sort.mjs';
@@ -95,7 +97,9 @@ export const MODULES = {
   'euler-tour.mjs': m_euler_tour,
   'exchange-sort.mjs': m_exchange_sort,
   'geofence-margin.mjs': m_geofence_margin,
+  'gift-wrapping.mjs': m_gift_wrapping,
   'gnome-sort.mjs': m_gnome_sort,
+  'graham-scan.mjs': m_graham_scan,
   'heapsort.mjs': m_heapsort,
   'horner-evaluation.mjs': m_horner_evaluation,
   'insertion-sort.mjs': m_insertion_sort,
