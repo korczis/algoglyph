@@ -282,7 +282,9 @@ track there, emergency, flight status, alert, ident, altitude and heading select
 `ag_dsp_mode_s_status_columns` answers and whose later columns are only ever appended. A value a
 frame does not say is NaN in both, never 0; the header of `dsp/abi.rs` lists the columns and the
 number codes. `ag_dsp_mode_s_reference` tells the receiver where it stands; that place only goes in:
-no call gives it back and `Debug` withholds it. The capability's contract stays narrower than
+no call gives it back and `Debug` withholds it. `cargo run -p algoglyph-kernels --example mode-s --
+<hex> ...` reads frames from the command line, and `just dsp-bench` times the receiver in a crowded
+sky and the reading of one message, each against a bound. The capability's contract stays narrower than
 `Message`: of a report from the ground it gives no position. The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
