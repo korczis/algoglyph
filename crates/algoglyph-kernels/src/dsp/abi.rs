@@ -13,6 +13,16 @@
 //!   ag_dsp_set_width(h, width)                  a receiver's channel filter width Hz wide from now
 //!                                               on, the rest of its state kept; 0 if refused or
 //!                                               not a receiver
+//!   ag_dsp_squelch(h, open_db, close_db, hang_s) -> u32
+//!                                               a squelch in an NFM or AM receiver: open at that
+//!                                               much quieting, shut below the other, after a hang
+//!                                               (6, 4, 0.25 are usual for NFM, 3.5, 2.5, 0.25
+//!                                               for AM; 0, 0, 0 takes it out); 0, and nothing changes, if refused
+//!   ag_dsp_squelch_force(h, how) -> u32         1 shut or 2 open whatever its rules say, 0 by its
+//!                                               rules again; 0 without a squelch
+//!   ag_dsp_squelch_open(h) -> u32               whether it is open now
+//!   ag_dsp_squelch_noise(h) -> f32              the noise it last read, dB from an empty
+//!                                               channel's; NaN without a squelch
 //!   ag_dsp_wfm_blend(h, on)                     a WFM receiver's high blend on or off; 0 if not WFM
 //!   ag_dsp_snr(h)                               a WFM receiver's audio SNR, dB; NaN if not WFM
 //!   ag_dsp_cutoff(h)                            its high blend's cutoff, Hz; NaN if not WFM
@@ -149,6 +159,7 @@ use super::mode_s::{self, ModeSReceiver};
 use super::narrow::{AmReceiver, NfmReceiver};
 use super::floor::{FloorRules, LocalFloor};
 use super::spectrum::{PeakRules, SpectrumAnalyzer};
+use super::squelch::{Squelch, SquelchRules};
 use super::squitter::LONG;
 use super::synth::{rds_bits, Aircraft, Keyer, Keyers, Modulation, Squitters, Transmitter};
 use super::C32;
@@ -343,6 +354,43 @@ pub extern "C" fn ag_dsp_set_width(h: u32, width: f64) -> u32 {
         _ => false,
     })
     .map_or(0, u32::from)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_squelch(h: u32, open_db: f32, close_db: f32, hang_s: f32) -> u32 {
+    let off = (open_db, close_db, hang_s) == (0.0, 0.0, 0.0);
+    let rules = (!off).then_some(SquelchRules { open_db, close_db, hang_s });
+    with(h, |s| match &mut s.block {
+        Block::Nfm(r) => r.set_squelch(rules),
+        Block::Am(r) => r.set_squelch(rules),
+        _ => false,
+    })
+    .map_or(0, u32::from)
+}
+
+fn squelch<R>(h: u32, f: impl FnOnce(&mut Squelch) -> R) -> Option<R> {
+    with(h, |s| match &mut s.block {
+        Block::Nfm(r) => r.squelch_mut().map(f),
+        Block::Am(r) => r.squelch_mut().map(f),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_squelch_force(h: u32, how: u32) -> u32 {
+    let forced = [None, Some(false), Some(true)].get(how as usize).copied();
+    forced.and_then(|to| squelch(h, |s| s.forced = to)).map_or(0, |()| 1)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_squelch_open(h: u32) -> u32 {
+    squelch(h, |s| u32::from(s.heard().open)).unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_squelch_noise(h: u32) -> f32 {
+    squelch(h, |s| s.heard().noise_db).unwrap_or(f32::NAN)
 }
 
 fn wfm<R>(h: u32, f: impl FnOnce(&mut WfmReceiver) -> R) -> Option<R> {
@@ -1030,6 +1078,44 @@ mod tests {
             ),
             0
         );
+    }
+
+    #[test]
+    fn a_squelch_through_the_abi() {
+        let mut hiss = vec![C32::default(); 200_000];
+        crate::dsp::synth::add_noise(&mut hiss, -50.0, 1);
+        let nfm = ag_dsp_nfm_new(2_000_000, 0.0, 6_000.0, 2_500.0, 3_500.0);
+        let am = ag_dsp_am_new(2_000_000, 0.0, 10_000.0);
+        for h in [nfm, am] {
+            let loudest = || {
+                write_f32(h, &hiss);
+                let n = ag_dsp_run(h, hiss.len()) as usize;
+                // SAFETY: the output holds n values until the next run on h.
+                let y = unsafe { core::slice::from_raw_parts(ag_dsp_output(h), n) };
+                y[n / 2..].iter().fold(0.0f32, |a, v| a.max(v.abs()))
+            };
+            assert!(ag_dsp_squelch_noise(h).is_nan() && ag_dsp_squelch_force(h, 1) == 0);
+            assert!(loudest() > 0.1);
+            assert_eq!(ag_dsp_squelch(h, 6.0, 4.0, 0.25), 1);
+            assert!(loudest() < 1e-3 && ag_dsp_squelch_open(h) == 0);
+            assert!(ag_dsp_squelch_noise(h).abs() < 4.0);
+            assert_eq!(ag_dsp_squelch(h, 4.0, 6.0, 0.25), 0, "it would close above where it opens");
+            assert_eq!((ag_dsp_squelch_force(h, 3), ag_dsp_squelch_force(h, 2)), (0, 1));
+            assert!(loudest() > 0.1 && ag_dsp_squelch_open(h) == 1);
+            assert_eq!(ag_dsp_squelch_force(h, 1), 1);
+            loudest();
+            loudest();
+            loudest();
+            assert!(loudest() == 0.0 && ag_dsp_squelch_open(h) == 0);
+            assert_eq!(ag_dsp_squelch(h, 0.0, 0.0, 0.0), 1);
+            assert!(loudest() > 0.1 && ag_dsp_squelch_noise(h).is_nan());
+            ag_dsp_free(h);
+        }
+        let w = ag_dsp_wfm_new(2_000_000, 0.0, 50.0, 110_000.0, 170_000.0);
+        for other in [w, 9_999] {
+            assert_eq!((ag_dsp_squelch(other, 6.0, 4.0, 0.25), ag_dsp_squelch_open(other)), (0, 0));
+        }
+        ag_dsp_free(w);
     }
 
     #[test]

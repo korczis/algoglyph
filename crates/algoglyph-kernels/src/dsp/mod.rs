@@ -16,6 +16,8 @@
 //! - [`stereo`]: the pilot's phase-locked loop, the L-R channel and how much of it to mix in.
 //! - [`rds`]: the Radio Data System: biphase BPSK at 1187.5 bit/s, blocks, station name, text.
 //! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
+//! - [`squelch`]: silence while nobody transmits, by the noise above the voice, with a
+//!   [`squelch::Gate`] anyone may replace.
 //! - [`mode_s`]: a receiver of the squitters aircraft send on 1090 MHz, and [`squitter`]: what they
 //!   say (address, callsign, altitude, position, velocity) and the parity that guards it.
 //! - [`burst`]: on-off keyed bursts anywhere in a band, as remotes and thermometers send them: where
@@ -50,6 +52,7 @@ pub mod nco;
 pub mod rds;
 pub mod resample;
 pub mod spectrum;
+pub mod squelch;
 pub mod squitter;
 pub mod stereo;
 pub mod synth;

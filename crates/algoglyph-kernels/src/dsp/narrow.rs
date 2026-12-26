@@ -7,6 +7,7 @@ use super::decim::Decimator;
 use super::fir::lowpass;
 use super::fm::{Channelizer, Discriminator, PlanError, AUDIO_RATE, COMPOSITE_RATE};
 use super::resample::Resampler;
+use super::squelch::{Gate, Own, Squelch, SquelchRules};
 use super::C32;
 
 /// The rate a narrow channel is filtered and detected at.
@@ -78,11 +79,15 @@ pub struct NfmReceiver {
     narrow: Decimator<C32>,
     channel: Decimator<C32>,
     disc: Discriminator,
+    pass: f64,
+    deviation: f64,
     resampler: Resampler<f32>,
     comp: Vec<C32>,
     nb: Vec<C32>,
     chan: Vec<C32>,
     base: Vec<f32>,
+    squelch: Option<Squelch>,
+    gated: Vec<f32>,
     /// The channel's power after the channel filter, dBFS.
     pub level_db: f32,
 }
@@ -106,11 +111,15 @@ impl NfmReceiver {
             narrow,
             channel: nfm_channel(channel_pass),
             disc: Discriminator::new(nr, deviation),
+            pass: channel_pass,
+            deviation,
             resampler: audio_resampler(audio_cut, audio_cut * 1.4),
             comp: Vec::new(),
             nb: Vec::new(),
             chan: Vec::new(),
             base: Vec::new(),
+            squelch: None,
+            gated: Vec::new(),
             level_db: -120.0,
         })
     }
@@ -122,11 +131,50 @@ impl NfmReceiver {
             return Err(PlanError::Offset);
         }
         self.channel = nfm_channel(width / 2.0);
+        self.pass = width / 2.0;
+        if let Some((rules, forced)) = self.squelch.as_ref().map(|s| (s.rules, s.forced)) {
+            self.set_squelch(Some(rules));
+            self.squelch.iter_mut().for_each(|s| s.forced = forced);
+        }
         Ok(())
     }
 
-    /// Demodulate `iq` and append the audio to `out`.
+    /// Put a squelch in, take it out (`None`) or give it other rules; it then starts shut. False,
+    /// and nothing changes, for rules out of range.
+    pub fn set_squelch(&mut self, rules: Option<SquelchRules>) -> bool {
+        let Some(rules) = rules else {
+            self.squelch = None;
+            return true;
+        };
+        let mut disc = Discriminator::new(NARROW_RATE as f64, self.deviation);
+        let made = Squelch::new(rules, self.pass, false, nfm_channel(self.pass), |noise| {
+            let mut base = Vec::new();
+            disc.process(noise, &mut base);
+            base
+        });
+        let fits = made.is_some();
+        self.squelch = made.or(self.squelch.take());
+        fits
+    }
+    /// The squelch, when there is one: its rules and what it last heard.
+    pub fn squelch(&self) -> Option<&Squelch> {
+        self.squelch.as_ref()
+    }
+
+    /// The same to change, [`Squelch::forced`] above all.
+    pub fn squelch_mut(&mut self) -> Option<&mut Squelch> {
+        self.squelch.as_mut()
+    }
+
+    /// Demodulate `iq` and append the audio to `out`; with a squelch, silence where it is shut.
     pub fn process(&mut self, iq: &[C32], out: &mut Vec<f32>) {
+        let own = self.squelch.as_ref().map(|s| Own { rules: s.rules, forced: s.forced });
+        self.process_by(iq, out, &mut own.unwrap_or_default());
+    }
+
+    /// [`Self::process`] with `gate` in the place of the squelch's own rules; without a squelch
+    /// nobody asks it.
+    pub fn process_by(&mut self, iq: &[C32], out: &mut Vec<f32>, gate: &mut dyn Gate) {
         self.comp.clear();
         self.front.process(iq, &mut self.comp);
         self.nb.clear();
@@ -138,7 +186,15 @@ impl NfmReceiver {
         }
         self.base.clear();
         self.disc.process(&self.chan, &mut self.base);
-        self.resampler.process(&self.base, out);
+        let sound = match &mut self.squelch {
+            Some(s) => {
+                self.gated.clear();
+                s.process(&self.chan, &self.base, &self.base, gate, &mut self.gated);
+                &self.gated
+            }
+            None => &self.base,
+        };
+        self.resampler.process(sound, out);
     }
 }
 
@@ -158,7 +214,10 @@ pub struct AmReceiver {
     comp: Vec<C32>,
     nb: Vec<C32>,
     chan: Vec<C32>,
+    env: Vec<f32>,
     base: Vec<f32>,
+    squelch: Option<Squelch>,
+    gated: Vec<f32>,
     /// The channel's power after the channel filter, dBFS.
     pub level_db: f32,
 }
@@ -182,7 +241,10 @@ impl AmReceiver {
             comp: Vec::new(),
             nb: Vec::new(),
             chan: Vec::new(),
+            env: Vec::new(),
             base: Vec::new(),
+            squelch: None,
+            gated: Vec::new(),
             level_db: -120.0,
         })
     }
@@ -200,11 +262,47 @@ impl AmReceiver {
             self.resampler = resampler;
         }
         self.bandwidth = width;
+        if let Some((rules, forced)) = self.squelch.as_ref().map(|s| (s.rules, s.forced)) {
+            self.set_squelch(Some(rules));
+            self.squelch.iter_mut().for_each(|s| s.forced = forced);
+        }
         Ok(())
     }
 
-    /// Demodulate `iq` and append the audio to `out`.
+    /// Put a squelch in, take it out (`None`) or give it other rules; it then starts shut. False,
+    /// and nothing changes, for rules out of range.
+    pub fn set_squelch(&mut self, rules: Option<SquelchRules>) -> bool {
+        let Some(rules) = rules else {
+            self.squelch = None;
+            return true;
+        };
+        let (channel, _) = am_channel(self.bandwidth);
+        let made = Squelch::new(rules, self.bandwidth / 2.0, true, channel, |noise| {
+            noise.iter().map(|v| v.norm_sqr().sqrt()).collect()
+        });
+        let fits = made.is_some();
+        self.squelch = made.or(self.squelch.take());
+        fits
+    }
+    /// The squelch, when there is one: its rules and what it last heard.
+    pub fn squelch(&self) -> Option<&Squelch> {
+        self.squelch.as_ref()
+    }
+
+    /// The same to change, [`Squelch::forced`] above all.
+    pub fn squelch_mut(&mut self) -> Option<&mut Squelch> {
+        self.squelch.as_mut()
+    }
+
+    /// Demodulate `iq` and append the audio to `out`; with a squelch, silence where it is shut.
     pub fn process(&mut self, iq: &[C32], out: &mut Vec<f32>) {
+        let own = self.squelch.as_ref().map(|s| Own { rules: s.rules, forced: s.forced });
+        self.process_by(iq, out, &mut own.unwrap_or_default());
+    }
+
+    /// [`Self::process`] with `gate` in the place of the squelch's own rules; without a squelch
+    /// nobody asks it.
+    pub fn process_by(&mut self, iq: &[C32], out: &mut Vec<f32>, gate: &mut dyn Gate) {
         self.comp.clear();
         self.front.process(iq, &mut self.comp);
         self.nb.clear();
@@ -215,16 +313,26 @@ impl AmReceiver {
             self.level_db = db;
         }
         self.base.clear();
-        for v in &self.chan {
-            let env = v.norm_sqr().sqrt();
-            if self.carrier == 0.0 {
+        self.env.clear();
+        self.env.extend(self.chan.iter().map(|v| v.norm_sqr().sqrt()));
+        for &env in &self.env {
+            // full modulation reaches twice the carrier: four times is another one, there at once
+            if self.carrier == 0.0 || env > 4.0 * self.carrier {
                 self.carrier = env;
             }
             self.carrier += self.k * (env - self.carrier);
             self.base
                 .push(0.5 * (env - self.carrier) / self.carrier.max(1e-9));
         }
-        self.resampler.process(&self.base, out);
+        let sound = match &mut self.squelch {
+            Some(s) => {
+                self.gated.clear();
+                s.process(&self.chan, &self.env, &self.base, gate, &mut self.gated);
+                &self.gated
+            }
+            None => &self.base,
+        };
+        self.resampler.process(sound, out);
     }
 }
 
