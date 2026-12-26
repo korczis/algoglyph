@@ -23,6 +23,15 @@
 //!   ag_dsp_squelch_open(h) -> u32               whether it is open now
 //!   ag_dsp_squelch_noise(h) -> f32              the noise it last read, dB from an empty
 //!                                               channel's; NaN without a squelch
+//!   ag_dsp_offset(h) -> f32                     how far the carrier lies from where an NFM or AM
+//!                                               receiver was tuned, Hz; NaN for another block
+//!   ag_dsp_afc(h, reach_hz, time_s) -> u32      follow it that far (2500, 0.2 are usual; needs a
+//!                                               squelch; 0, 0 stays where it is); 0 if refused
+//!   ag_dsp_correct(h, hz) -> u32                move the channel there, for a host that decides
+//!                                               by itself
+//!   ag_dsp_correction(h) -> f32                 where it is moved to; NaN for another block
+//!   ag_dsp_ctcss(h, on) -> u32                  look for the usual CTCSS tones in an NFM receiver
+//!   ag_dsp_ctcss_hz(h) -> f32                   the tone that is there; 0 without one
 //!   ag_dsp_wfm_blend(h, on)                     a WFM receiver's high blend on or off; 0 if not WFM
 //!   ag_dsp_snr(h)                               a WFM receiver's audio SNR, dB; NaN if not WFM
 //!   ag_dsp_cutoff(h)                            its high blend's cutoff, Hz; NaN if not WFM
@@ -120,6 +129,8 @@
 //! sees none of them.
 use super::fm::{Channelizer, WfmReceiver};
 use super::mode_s::{self, ModeSReceiver};
+use super::afc::{Afc, AfcRules};
+use super::ctcss::{Ctcss, TONES};
 use super::narrow::{AmReceiver, NfmReceiver};
 use super::spectrum::{PeakRules, SpectrumAnalyzer};
 use super::squelch::{Squelch, SquelchRules};
@@ -335,6 +346,59 @@ pub extern "C" fn ag_dsp_squelch_open(h: u32) -> u32 {
 #[no_mangle]
 pub extern "C" fn ag_dsp_squelch_noise(h: u32) -> f32 {
     squelch(h, |s| s.heard().noise_db).unwrap_or(f32::NAN)
+}
+
+fn afc<R>(h: u32, f: impl FnOnce(&mut Afc) -> R) -> Option<R> {
+    with(h, |s| match &mut s.block {
+        Block::Nfm(r) => Some(f(r.afc_mut())),
+        Block::Am(r) => Some(f(r.afc_mut())),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_offset(h: u32) -> f32 {
+    afc(h, |a| a.offset_hz() as f32).unwrap_or(f32::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_afc(h: u32, reach_hz: f64, time_s: f64) -> u32 {
+    let off = (reach_hz, time_s) == (0.0, 0.0);
+    let rules = (!off).then_some(AfcRules { reach_hz, time_s });
+    afc(h, |a| a.set_rules(rules)).map_or(0, u32::from)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_correct(h: u32, hz: f64) -> u32 {
+    afc(h, |a| a.correct(hz)).map_or(0, |()| 1)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_correction(h: u32) -> f32 {
+    afc(h, |a| a.correction_hz() as f32).unwrap_or(f32::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_ctcss(h: u32, on: u32) -> u32 {
+    with(h, |s| match &mut s.block {
+        Block::Nfm(r) => {
+            r.set_ctcss((on != 0).then(|| Ctcss::new(&TONES)).flatten());
+            true
+        }
+        _ => false,
+    })
+    .map_or(0, u32::from)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_ctcss_hz(h: u32) -> f32 {
+    with(h, |s| match &s.block {
+        Block::Nfm(r) => r.tone_hz(),
+        _ => None,
+    })
+    .flatten()
+    .unwrap_or(0.0)
 }
 
 fn wfm<R>(h: u32, f: impl FnOnce(&mut WfmReceiver) -> R) -> Option<R> {
@@ -929,6 +993,26 @@ mod tests {
             ),
             0
         );
+    }
+
+    #[test]
+    fn an_offset_and_a_tone_through_the_abi() {
+        use crate::dsp::synth;
+        let sound = synth::tones(&[88.5], 0.3, 4e5, 480_000);
+        let iq = synth::fm(&sound, 4e5, 800.0, 2_500.0, -30.0);
+        let h = ag_dsp_nfm_new(400_000, 0.0, 6_000.0, 2_500.0, 3_500.0);
+        assert_eq!((ag_dsp_squelch(h, 6.0, 4.0, 0.25), ag_dsp_afc(h, 2_500.0, 0.2), ag_dsp_ctcss(h, 1)), (1, 1, 1));
+        write_f32(h, &iq);
+        ag_dsp_run(h, iq.len());
+        assert!((ag_dsp_offset(h) - 800.0).abs() < 30.0 && (ag_dsp_correction(h) - 800.0).abs() < 30.0);
+        assert_eq!(ag_dsp_ctcss_hz(h), 88.5);
+        assert_eq!((ag_dsp_afc(h, 9_999.0, 0.2), ag_dsp_afc(h, 0.0, 0.0), ag_dsp_ctcss(h, 0)), (0, 1, 1));
+        assert_eq!((ag_dsp_correct(h, -200.0), ag_dsp_correction(h), ag_dsp_ctcss_hz(h)), (1, -200.0, 0.0));
+        ag_dsp_free(h);
+        let w = ag_dsp_wfm_new(2_000_000, 0.0, 50.0, 110_000.0, 170_000.0);
+        assert!(ag_dsp_offset(w).is_nan() && ag_dsp_correction(w).is_nan());
+        assert_eq!((ag_dsp_afc(w, 1.0, 1.0), ag_dsp_correct(w, 1.0), ag_dsp_ctcss(w, 1)), (0, 0, 0));
+        ag_dsp_free(w);
     }
 
     #[test]
