@@ -5,6 +5,7 @@ import type p5 from 'p5';
 import { ramp, rampInto, type RGB } from '../../core/palette';
 import type { PlateContext } from '../../core/plate';
 import { Raster } from '../../core/raster';
+import { LEADING, wrapLines } from '../../core/wrap';
 import type { ButterflyPanel, LanesPanel, Mark, Panel, PlanePanel, Series, SpectrumPanel, TextPanel,
   WaterfallPanel, WavePanel, XYPanel } from './trace';
 
@@ -62,8 +63,11 @@ export class Painter {
     this.ink(190);
     p.textSize(fs);
     p.textAlign(p.LEFT, p.TOP);
-    p.text(title, b.x + 6, b.y + 4);
-    const top = fs + 8;
+    // beside another panel on a phone a title is longer than its panel: it takes the lines it needs
+    const step = Math.round(fs * LEADING);
+    const lines = wrapLines(title, b.w - 12, (s) => p.textWidth(s));
+    lines.forEach((line, i) => p.text(line, b.x + 6, b.y + 4 + i * step));
+    const top = fs + 8 + (lines.length - 1) * step;
     return { x: b.x + 6, y: b.y + top, w: b.w - 12, h: b.h - top - fs - 6 };
   }
 

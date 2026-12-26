@@ -8,10 +8,12 @@ import { ENTRIES } from '../src/core/catalogue';
 import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import type { Params, PlateContext, Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
+import { layout, Painter } from '../src/engines/signal/draw';
 import { engine, SETTLE_FRAMES, STEPS_PER_FRAME } from '../src/engines/signal';
-import type { Run, SignalKernel } from '../src/engines/signal/trace';
+import { Meter, type Run, type SignalKernel } from '../src/engines/signal/trace';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
 import { kernelOf } from './support/signal-kernels';
+import { textRecorder } from './support/text-recorder';
 
 installBrowserStubs();
 
@@ -103,6 +105,37 @@ describe('signal engine: recording off the frame path', () => {
         // a raw frame budget here failed the deploy of d40a563 at 42.2 ms on a loaded runner
         void worst;
       }
+    });
+  }
+});
+
+describe('signal engine: a panel\'s title on a phone', () => {
+  // at 358 px, the canvas of a 390 px phone, a panel in a row of two is 173 px wide and a title of
+  // direct-digital-synthesis ran over the panel beside it
+  for (const e of live) {
+    it(`${e.id}: stays inside its panel, on as many lines as it needs`, () => {
+      const kernel = kernelOf(e.id);
+      const params: Params = Object.fromEntries((kernel.params ?? []).map((d) => [d.key, d.value]));
+      let view = null;
+      for (const v of kernel.run(params, 4242, new Meter())) if (v) { view = v; break; }
+      expect(view).not.toBeNull();
+      const [W, H] = [358, Math.round(358 / (kernel.aspect ?? 16 / 9))];
+      const { p, written } = textRecorder();
+      const painter = new Painter(p, { width: W, height: H, thumbnail: false, bg: GROUNDS.dark.bg, fg: GROUNDS.dark.fg,
+        palette: () => lookupPalette('spectral') } as unknown as PlateContext);
+      const boxes = layout(view!.panels.length, W, H, view!.layout);
+      view!.panels.forEach((panel, i) => {
+        written.length = 0;
+        painter.draw(panel, boxes[i]);
+        const words = panel.title.split(' ');
+        const lines: typeof written = [];
+        for (let n = 0; n < words.length; n += lines.at(-1)!.text.split(' ').length) lines.push(written[lines.length]);
+        expect(lines.map((l) => l.text).join(' ')).toBe(panel.title);
+        for (const l of lines) {
+          expect(l.right, `"${l.text}"`).toBeLessThanOrEqual(boxes[i].x + boxes[i].w);
+          expect(l.y + l.size).toBeLessThan(boxes[i].y + boxes[i].h / 2);
+        }
+      });
     });
   }
 });
