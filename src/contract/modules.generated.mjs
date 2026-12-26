@@ -60,6 +60,7 @@ import * as m_point_in_polygon from './point-in-polygon.mjs';
 import * as m_poisson_grid from './poisson-grid.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
+import * as m_roots_and_logarithms from './roots-and-logarithms.mjs';
 import * as m_selection_sort from './selection-sort.mjs';
 import * as m_selection from './selection.mjs';
 import * as m_shaker_sort from './shaker-sort.mjs';
@@ -67,6 +68,7 @@ import * as m_shellsort_knuth from './shellsort-knuth.mjs';
 import * as m_shellsort_sedgewick from './shellsort-sedgewick.mjs';
 import * as m_sieve_of_eratosthenes from './sieve-of-eratosthenes.mjs';
 import * as m_simple_closed_path from './simple-closed-path.mjs';
+import * as m_sort_tapestry from './sort-tapestry.mjs';
 import * as m_stooge_sort from './stooge-sort.mjs';
 import * as m_strassen from './strassen.mjs';
 import * as m_tarjan_scc from './tarjan-scc.mjs';
@@ -135,6 +137,7 @@ export const MODULES = {
   'poisson-grid.mjs': m_poisson_grid,
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
+  'roots-and-logarithms.mjs': m_roots_and_logarithms,
   'selection-sort.mjs': m_selection_sort,
   'selection.mjs': m_selection,
   'shaker-sort.mjs': m_shaker_sort,
@@ -142,6 +145,7 @@ export const MODULES = {
   'shellsort-sedgewick.mjs': m_shellsort_sedgewick,
   'sieve-of-eratosthenes.mjs': m_sieve_of_eratosthenes,
   'simple-closed-path.mjs': m_simple_closed_path,
+  'sort-tapestry.mjs': m_sort_tapestry,
   'stooge-sort.mjs': m_stooge_sort,
   'strassen.mjs': m_strassen,
   'tarjan-scc.mjs': m_tarjan_scc,

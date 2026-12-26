@@ -21,6 +21,59 @@ pedagogy:
   - 'Choose Selection at 96 values per row: 4,560 comparisons / row, n(n − 1)/2 on every row, and at most 2(n − 1) writes.'
   misconceptions:
   - 'Every sort compares keys; radix sort sorts every row with no comparison at all, only writes.'
+  - 'The sort with fewer comparisons is the faster one; an exchange costs two writes, and selection sort, the hungriest for comparisons, writes less than any other here on a shuffled row.'
+  - 'A cost belongs to an algorithm alone; it belongs to an algorithm and an input, and insertion sort on a sorted row needs only n − 1 comparisons.'
+  exercises:
+  - id: largest-first
+    prompt: Let selection sort pick the largest key instead of the smallest, then run it and read which properties the independent oracle names. What does its row look like now, and did its comparisons change?
+    input: { keys: [2, 3, 1] }
+    mutations:
+    - { find: 'if a[j] < a[m] {', replace: 'if a[j] > a[m] {' }
+    violates: [rows-hold-the-sorted-keys, costs-recounted-per-method]
+  - id: skip-a-digit
+    prompt: Let radix sort jump over every second base-4 digit. Which keys end up in the wrong order, and why not all?
+    input: { keys: [7, 2, 5, 1] }
+    mutations:
+    - { find: 'exp *= 4;', replace: 'exp *= 16;' }
+    violates: [rows-hold-the-sorted-keys, costs-recounted-per-method]
+  - id: check-lies
+    prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { keys: [2, 3, 1] }
+    mutations:
+    - { find: 'if a[j] < a[m] {', replace: 'if a[j] > a[m] {' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [rows-hold-the-sorted-keys, costs-recounted-per-method]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: keys-from-zero-up, statement: 'keys is a list of at most 192 integers, none of them negative.' }
+  oracle: sort-tapestry-reference
+  properties:
+  - rows-hold-the-sorted-keys
+  - neighbour-exchanges-count-inversions
+  - costs-recounted-per-method
+  trace:
+    path: algorithms
+    adapter: sorts-side-by-side
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that the check accepts a row exactly when it is ascending and holds every key as often as the input, that no input has two such rows, and states the row of each reference case; nothing proves that any of the methods sorts, or that algorithm.rhai computes this check.
+    case_theorems:
+      file: cases.lean
+      namespace: SortTapestry
+      title: Sort Tapestry, the rows of the reference cases stated to Lean
+      statement: 'Only {keys} {sorted}'
+      proof: 'accepted_alone (by decide +kernel)'
+  cases: cases.json
+  walk:
+    edit: { find: 'if a[j] < a[m] {', replace: 'if a[j] > a[m] {' }
+    editViolates: rows-hold-the-sorted-keys
+    editLabel: which key selection sort picks
+    stepWord: Method
+    lieViolates: [rows-hold-the-sorted-keys]
 claims:
   - id: radix-writes-one-pass-per-digit
     statement: >-

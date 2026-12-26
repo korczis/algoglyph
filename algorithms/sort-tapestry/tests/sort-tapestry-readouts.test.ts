@@ -5,10 +5,10 @@
 // plate itself headless until every row is sorted. That every generator sorts every permutation it
 // is given is test/algorithms.test.ts ("sorting generators").
 import { describe, expect, it } from 'vitest';
-import plate from '../algorithms/sort-tapestry/plate/plate';
-import { ALGORITHMS, type Counter } from '../algorithms/sort-tapestry/plate/algorithms';
-import { mulberry32, shuffle } from '../src/core/random';
-import { headless } from './support/esoteric';
+import plate from '../plate/plate';
+import { ALGORITHMS, type Counter } from '../plate/algorithms';
+import { mulberry32, shuffle } from '../../../src/core/random';
+import { headless } from '../../../test/support/esoteric';
 
 /** The slider's sizes: 16 to 192 values per row in steps of 8. */
 const NS = Array.from({ length: 23 }, (_, i) => 16 + 8 * i);

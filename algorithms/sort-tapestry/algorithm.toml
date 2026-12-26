@@ -13,13 +13,13 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = true
 rust = false
-tests = false
+tests = true
 benches = true
 
 [flow]
@@ -46,7 +46,7 @@ tool = "algoglyph_sort-tapestry"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/sort-tapestry/algorithm.rhai"
-digest = "sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098"
+digest = "sha256:b95328a2b96d70ef7b3eb12faecf9d590da0dedee2ab52c17f7e4a05bacb0691"
 contract_digest = "sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6"
 check = true
 

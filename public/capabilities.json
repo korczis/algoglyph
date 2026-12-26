@@ -23859,10 +23859,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:c61870230997df82c0a6aab0ea58954b11ff19b41dba16df335970219b8d6c2d",
+        "contract_digest": "sha256:1df6484eaff01210d4117b3cc668936660274eb474fc1881944c285e699fa926",
         "origin": {
           "check": true,
-          "digest": "sha256:2c87e1a9e43a73e9226e30de4edf97ccf7b4d4346fdb63db615754a979858fb8",
+          "digest": "sha256:41012d86717160fcee6329a3050ce7f345e9a885434a80284666c481794c2acb",
           "entry": "roots-and-logarithms",
           "kind": "rhai",
           "package": "roots-and-logarithms",
@@ -23983,6 +23983,17 @@
           {
             "key": "secant",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "k",
+              "newton",
+              "newton_digits",
+              "secant",
+              "secant_digits"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -24078,6 +24089,16 @@
         },
         {
           "input": {
+            "a": 2,
+            "digits": 2,
+            "iterations": 1,
+            "rungs": 2,
+            "steps": 1
+          },
+          "name": "least"
+        },
+        {
+          "input": {
             "a": 7,
             "digits": 8,
             "iterations": 14,
@@ -24164,10 +24185,16 @@
             ]
           },
           "bits_rate": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "corrected_rate": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "digits_bisection": {
             "items": {
@@ -24260,7 +24287,37 @@
             },
             "type": "array"
           },
-          "secant_ratio": {}
+          "secant_ratio": {},
+          "steps": {
+            "items": {
+              "properties": {
+                "k": {
+                  "type": "integer"
+                },
+                "newton": {
+                  "type": "integer"
+                },
+                "newton_digits": {
+                  "type": "number"
+                },
+                "secant": {
+                  "type": "integer"
+                },
+                "secant_digits": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "k",
+                "newton",
+                "newton_digits",
+                "secant",
+                "secant_digits"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
         },
         "required": [
           "bisection",
@@ -24286,7 +24343,8 @@
           "reference_holds",
           "scale",
           "secant",
-          "secant_ratio"
+          "secant_ratio",
+          "steps"
         ],
         "title": "Roots and Logarithms by Hand result",
         "type": "object"
@@ -25908,7 +25966,7 @@
         "contract_digest": "sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6",
         "origin": {
           "check": true,
-          "digest": "sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098",
+          "digest": "sha256:b95328a2b96d70ef7b3eb12faecf9d590da0dedee2ab52c17f7e4a05bacb0691",
           "entry": "sort-tapestry",
           "kind": "rhai",
           "package": "sort-tapestry",

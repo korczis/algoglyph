@@ -1,0 +1,653 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "sort-tapestry",
+  "note": "Reference cases written apart from algorithm.rhai: the keys come from the platform sort and the costs from the ten methods written again over a counting array. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each row to Lean.",
+  "cases": [
+    {
+      "id": "no-keys",
+      "why": "an empty row costs nothing",
+      "input": {
+        "keys": []
+      },
+      "expect": {
+        "sorted": [],
+        "costs": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "one-key",
+      "why": "one key: only radix sort writes, a pass per digit",
+      "input": {
+        "keys": [
+          7
+        ]
+      },
+      "expect": {
+        "sorted": [
+          7
+        ],
+        "costs": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two-in-order",
+      "why": "one comparison settles it, except where a method looks twice",
+      "input": {
+        "keys": [
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2
+        ],
+        "costs": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two-swapped",
+      "why": "one exchange",
+      "input": {
+        "keys": [
+          2,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          1,
+          2
+        ],
+        "costs": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sorted",
+      "why": "an ordered row: insertion sort needs n − 1 comparisons",
+      "input": {
+        "keys": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "expect": {
+        "sorted": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "costs": [
+          [
+            7,
+            0
+          ],
+          [
+            13,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            28,
+            0
+          ],
+          [
+            11,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          [
+            28,
+            0
+          ],
+          [
+            27,
+            44
+          ],
+          [
+            12,
+            24
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      }
+    },
+    {
+      "id": "reversed",
+      "why": "every pair stands the wrong way round",
+      "input": {
+        "keys": [
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      "expect": {
+        "sorted": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "costs": [
+          [
+            28,
+            56
+          ],
+          [
+            28,
+            56
+          ],
+          [
+            28,
+            56
+          ],
+          [
+            28,
+            8
+          ],
+          [
+            20,
+            32
+          ],
+          [
+            31,
+            12
+          ],
+          [
+            28,
+            8
+          ],
+          [
+            24,
+            32
+          ],
+          [
+            12,
+            24
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      }
+    },
+    {
+      "id": "all-equal",
+      "why": "equal keys are never exchanged by a neighbour",
+      "input": {
+        "keys": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "expect": {
+        "sorted": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "costs": [
+          [
+            4,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            8,
+            13
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "all-zero",
+      "why": "the largest key has no digit, so radix sort makes no pass",
+      "input": {
+        "keys": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expect": {
+        "sorted": [
+          0,
+          0,
+          0
+        ],
+        "costs": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "few-values",
+      "why": "many ties",
+      "input": {
+        "keys": [
+          2,
+          0,
+          2,
+          1,
+          0,
+          1,
+          2,
+          0,
+          1
+        ]
+      },
+      "expect": {
+        "sorted": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "costs": [
+          [
+            33,
+            32
+          ],
+          [
+            33,
+            32
+          ],
+          [
+            23,
+            32
+          ],
+          [
+            36,
+            10
+          ],
+          [
+            19,
+            16
+          ],
+          [
+            37,
+            10
+          ],
+          [
+            19,
+            18
+          ],
+          [
+            31,
+            36
+          ],
+          [
+            23,
+            33
+          ],
+          [
+            0,
+            9
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sixteen-shuffled",
+      "why": "the reference request",
+      "input": {
+        "keys": [
+          9,
+          3,
+          14,
+          0,
+          11,
+          6,
+          15,
+          1,
+          12,
+          7,
+          4,
+          13,
+          2,
+          10,
+          5,
+          8
+        ]
+      },
+      "expect": {
+        "sorted": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "costs": [
+          [
+            110,
+            122
+          ],
+          [
+            114,
+            122
+          ],
+          [
+            74,
+            122
+          ],
+          [
+            120,
+            26
+          ],
+          [
+            56,
+            58
+          ],
+          [
+            90,
+            34
+          ],
+          [
+            41,
+            46
+          ],
+          [
+            79,
+            106
+          ],
+          [
+            47,
+            64
+          ],
+          [
+            0,
+            32
+          ]
+        ]
+      }
+    }
+  ]
+}
