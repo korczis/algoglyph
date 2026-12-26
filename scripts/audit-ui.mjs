@@ -553,7 +553,7 @@ try {
         reducedMotion: 'no-preference',
         serviceWorkers: 'block',
       });
-      await context.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+      await context.addInitScript((t) => { if (location.protocol !== 'about:') localStorage.setItem('color-theme', t); }, theme);
       // every off-screen thumbnail render appends one host to <body> (src/core/stage.ts thumbnail)
       await context.addInitScript(() => {
         window.__thumbStarts = 0;
@@ -1206,9 +1206,12 @@ try {
       if (alone('book', label)) {
         const where = `${label} book`;
         log(where);
+        // the main page still draws the last lab, all through this section: on a hosted runner that held
+        // the load of a lesson past 30 s (the book took 814 s), so it is parked until the flow editor
+        await p.goto('about:blank');
         // its own context: it goes offline and keeps IndexedDB, and neither may touch the other pages
         const bc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
-        await bc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        await bc.addInitScript((t) => { if (location.protocol !== 'about:') localStorage.setItem('color-theme', t); }, theme);
         const bp = await page(bc, where);
         const status = (id) => bp.evaluate((c) => document.querySelector(`[data-cell="${c}"]`)?.dataset.status ?? '', id);
         const until = (fn, arg, timeout = 120000) => bp.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
@@ -1304,7 +1307,7 @@ try {
           if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6, null, 30000))) fail(where, 'the index lists no Smart Cells');
           await axe(bp, `${where} index`);
           // the lessons derived from the contracts, in a page of its own: it edits a script
-          const lp = await bp.context().newPage();
+          const lp = await page(bc, where);
           for (const f of await auditLessons({ page: lp, base, lessons: loadLessons(process.cwd()).lessons, axe: (q, w) => axe(q, `${where} ${w}`) })) fail(where, `lessons: ${f}`);
           await lp.close();
           // every Academy topic leads to a working example: its document opens and its section exists
