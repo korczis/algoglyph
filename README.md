@@ -5451,8 +5451,10 @@ original's flags and `algoglyph maze -r` serving its REST host. The radio's kern
 the noise of the band), receives it and answers its SINAD, stereo separation, pilot and what RDS
 decoded, `algoglyph.dsp.fir-design` designs a Kaiser-window low-pass and measures its
 response, `algoglyph.dsp.spectrum` averages the spectrum of IQ samples and names its noise
-floor and its peaks, and `algoglyph.dsp.mode-s` receives aircraft on 1090 MHz (Mode S, ADS-B) or
-reads their frames; all four are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
+floor and its peaks, `algoglyph.dsp.mode-s` receives aircraft on 1090 MHz (Mode S, ADS-B) or
+reads their frames, and `algoglyph.dsp.modulations` lists every modulation and waveform the modem
+knows (AM to 4096-QAM, OFDM, spread spectrum, radar), each sent, disturbed and received by
+`algoglyph.dsp.modem-symbols`, `algoglyph.dsp.modem-audio` or `algoglyph.dsp.modem-echo`; all are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
 **An MCP server in the page.** In a browser that offers WebMCP, the site registers every tool

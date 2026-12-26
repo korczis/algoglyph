@@ -8,6 +8,8 @@
 //! - [`mode_s`]: `algoglyph.dsp.mode-s`, aircraft on 1090 MHz put on the air by
 //!   [`super::synth::Squitters`] and received by [`super::mode_s::ModeSReceiver`], or their frames
 //!   read as they stand.
+//! - [`modulation`]: `algoglyph.dsp.modulations`, every modulation and waveform of [`super::modem`], and
+//!   `algoglyph.dsp.modem-symbols`, `-audio` and `-echo`, which send, disturb and receive any of them.
 //! - [`spectrum`]: `algoglyph.dsp.spectrum`, the averaged spectrum of IQ, its noise floor and its
 //!   peaks, by [`super::spectrum::SpectrumAnalyzer`].
 //!
@@ -18,6 +20,7 @@
 pub mod fir_design;
 pub mod fm_receive;
 pub mod mode_s;
+pub mod modulation;
 pub mod spectrum;
 
 /// `x` to the nearest multiple of `1/per`: `round(x, 100.0)` keeps two decimals. The value is

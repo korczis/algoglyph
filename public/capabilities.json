@@ -35547,6 +35547,1774 @@
       "title": "Aircraft on 1090 MHz, received and read (Mode S, ADS-B)"
     },
     {
+      "catalogue": [
+        "modulation-and-demodulation"
+      ],
+      "cell": {
+        "contract_digest": "sha256:5c9b37997330e6a4ef75d967cbcfc97e9345966eb7adcc491db43a299afc52e1",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "contract_version"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "answers",
+              "capability",
+              "family",
+              "family_name",
+              "id",
+              "live",
+              "name",
+              "order",
+              "source",
+              "waveform"
+            ],
+            "key": "modulations",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_modulation",
+                "description": "No row has this id, name or other name.",
+                "type": "string"
+              },
+              {
+                "const": "other_capability",
+                "description": "The row answers something else: another capability runs it.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range.",
+                "type": "string"
+              },
+              {
+                "const": "too_much",
+                "description": "More symbols, samples or shown points than allowed.",
+                "type": "string"
+              },
+              {
+                "const": "not_followed",
+                "description": "This row's receiver is given its carrier and clock, so neither may be off.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_modulation"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "other_capability"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_much"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_followed"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "contract_version": 1
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "modulation": "J3E"
+          },
+          "name": "by-emission"
+        }
+      ],
+      "id": "algoglyph.dsp.modulations",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.modulations`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "modulation": {
+            "description": "Only this row, by its id, name or another name (`J3E`, `8-DPSK`); all of them when absent.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "ListRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$defs": {
+          "Answers": {
+            "description": "What a receiver of a row answers, and so which capability runs it.",
+            "enum": [
+              "symbols",
+              "audio",
+              "echo"
+            ],
+            "type": "string"
+          },
+          "Control": {
+            "description": "A setting of a live receiver. Every value is a number; a switch is 0 or 1.",
+            "properties": {
+              "about": {
+                "description": "What it does, in a sentence.",
+                "type": "string"
+              },
+              "default": {
+                "format": "double",
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "$ref": "#/$defs/ControlKind"
+              },
+              "label": {
+                "type": "string"
+              },
+              "max": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "min": {
+                "description": "The ends and the step of a range; null for the other kinds.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "options": {
+                "description": "The values of a choice; empty for the other kinds.",
+                "items": {
+                  "$ref": "#/$defs/ControlOption"
+                },
+                "type": "array"
+              },
+              "step": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unit": {
+                "description": "Empty for a plain number.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "about",
+              "unit",
+              "kind",
+              "options",
+              "default"
+            ],
+            "type": "object"
+          },
+          "ControlKind": {
+            "description": "How a setting is chosen.",
+            "enum": [
+              "range",
+              "choice",
+              "switch"
+            ],
+            "type": "string"
+          },
+          "ControlOption": {
+            "description": "A value of a choice.",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ],
+            "type": "object"
+          },
+          "Row": {
+            "description": "A modulation or a waveform.",
+            "properties": {
+              "aliases": {
+                "description": "Other names that lead here.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "answers": {
+                "$ref": "#/$defs/Answers",
+                "description": "What its receiver answers, and the capability that runs it."
+              },
+              "capability": {
+                "type": "string"
+              },
+              "family": {
+                "description": "The family's id, for a machine, and its name.",
+                "type": "string"
+              },
+              "family_name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "live": {
+                "description": "Whether the C ABI receives it from a stream.",
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              },
+              "order": {
+                "description": "How many symbols there are; 0 where there are none.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "settings": {
+                "description": "What that receiver may be told; none for a row that is not live.",
+                "items": {
+                  "$ref": "#/$defs/Control"
+                },
+                "type": "array"
+              },
+              "source": {
+                "description": "Where its definition stands.",
+                "type": "string"
+              },
+              "waveform": {
+                "description": "A waveform is made of modulations; it is not one itself.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "family",
+              "family_name",
+              "waveform",
+              "aliases",
+              "answers",
+              "capability",
+              "order",
+              "source",
+              "live",
+              "settings"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.modulations`.",
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "modulations": {
+            "items": {
+              "$ref": "#/$defs/Row"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "modulations"
+        ],
+        "title": "ListResult",
+        "type": "object"
+      },
+      "rules": {
+        "bits": "the first bit of a symbol is its most significant; a constellation has mean energy 1",
+        "expected": "exact: the symbol error rate of theory; near: the rate as noise grows weak; at-most: a union bound; unknown: no closed form, with the reason; all for a carrier and a clock that are known",
+        "locked": "true when the word before the message was found and the same word after it stands in its place, three of its four symbols right; null for a receiver that was given its carrier and clock; a message that did not arrive counts as wrong in every symbol",
+        "noise": "white Gaussian noise from the seed; for symbols noise_db is Es/N0, the energy of a symbol over the noise's density (a cyclic prefix not counted; for pulses the energy of a frame at height 1); for audio and echoes it is the signal's power over the noise's in the whole sampled band",
+        "precision": "signals and points to 1e-3, levels to 0.1 dB, distances and speeds to 1e-2, rates to six digits",
+        "receiver": "with offset_turns and clock_ppm 0 the receiver is given carrier and symbol clock; else it finds both, and the level, on 3000 symbols sent before the message, and a known word of 64 settles the turn",
+        "scope": "a synthetic signal in memory: nothing is sent to a radio, and no whole system (DMR, DAB+, LoRa) is decoded"
+      },
+      "summary": "List the 83 modulations and waveforms this build sends and receives, or find one by any of its names: family, number of symbols, source, and the capability that runs it.",
+      "title": "Every modulation and waveform that can be sent and received"
+    },
+    {
+      "catalogue": [
+        "modulation-and-demodulation"
+      ],
+      "cell": {
+        "contract_digest": "sha256:3a944a192c9ef92784ab06d676cbb60f75c767910e312efdfa9cc085d7eabb6c",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": 20,
+            "help": "The receiver's clock slow by so many parts in a million, from -500 to 500.",
+            "label": "Clock ppm",
+            "path": "clock_ppm",
+            "type": "number"
+          },
+          {
+            "default": "qam-16",
+            "help": "A row of `algoglyph.dsp.modulations` that answers symbols, by its id, name or another name.",
+            "label": "Modulation",
+            "path": "modulation",
+            "type": "string"
+          },
+          {
+            "default": 16,
+            "help": "Es/N0 in dB, from -30 to 100; no noise when absent.",
+            "label": "Noise db",
+            "path": "noise_db",
+            "type": "integer"
+          },
+          {
+            "default": 0.002,
+            "help": "The carrier off by so many turns a symbol, from -0.25 to 0.25.",
+            "label": "Offset turns",
+            "path": "offset_turns",
+            "type": "number"
+          },
+          {
+            "default": 7,
+            "help": "Where the message and the noise start from, to 2^53 - 1; 1 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": 128,
+            "help": "The most points, symbols and samples to give back, to 4096; 256 when absent.",
+            "label": "Show",
+            "min": 0,
+            "path": "show",
+            "type": "integer"
+          },
+          {
+            "default": 4000,
+            "help": "How many symbols to send, from 1 to 20000; 2000 when absent.",
+            "label": "Symbols",
+            "min": 0,
+            "path": "symbols",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "fields": [
+              "high",
+              "low",
+              "of",
+              "rate",
+              "wrong"
+            ],
+            "kind": "compare",
+            "of": [
+              "bit_errors",
+              "symbol_errors"
+            ]
+          },
+          {
+            "keys": [
+              "bits_per_symbol",
+              "capability",
+              "contract_version",
+              "expected.kind",
+              "expected.rate",
+              "expected.why",
+              "locked",
+              "modulation",
+              "samples_per_symbol"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "points",
+            "kind": "points"
+          },
+          {
+            "key": "received",
+            "kind": "chart"
+          },
+          {
+            "key": "sent",
+            "kind": "chart"
+          },
+          {
+            "key": "signal",
+            "kind": "points"
+          },
+          {
+            "key": "table",
+            "kind": "points"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_modulation",
+                "description": "No row has this id, name or other name.",
+                "type": "string"
+              },
+              {
+                "const": "other_capability",
+                "description": "The row answers something else: another capability runs it.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range.",
+                "type": "string"
+              },
+              {
+                "const": "too_much",
+                "description": "More symbols, samples or shown points than allowed.",
+                "type": "string"
+              },
+              {
+                "const": "not_followed",
+                "description": "This row's receiver is given its carrier and clock, so neither may be off.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_modulation"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "other_capability"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_much"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_followed"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "clock_ppm": 20,
+            "contract_version": 1,
+            "modulation": "qam-16",
+            "noise_db": 16,
+            "offset_turns": 0.002,
+            "seed": 7,
+            "show": 128,
+            "symbols": 4000
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "modulation": "msk",
+            "noise_db": 6,
+            "show": 32,
+            "symbols": 5000
+          },
+          "name": "minimum-shift"
+        }
+      ],
+      "id": "algoglyph.dsp.modem-symbols",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.modem-symbols`.",
+        "properties": {
+          "clock_ppm": {
+            "default": 0.0,
+            "description": "The receiver's clock slow by so many parts in a million, from -500 to 500.",
+            "format": "double",
+            "type": "number"
+          },
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "modulation": {
+            "description": "A row of `algoglyph.dsp.modulations` that answers symbols, by its id, name or another name.",
+            "type": "string"
+          },
+          "noise_db": {
+            "description": "Es/N0 in dB, from -30 to 100; no noise when absent.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "offset_turns": {
+            "default": 0.0,
+            "description": "The carrier off by so many turns a symbol, from -0.25 to 0.25.",
+            "format": "double",
+            "type": "number"
+          },
+          "seed": {
+            "default": 1,
+            "description": "Where the message and the noise start from, to 2^53 - 1; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "show": {
+            "default": 256,
+            "description": "The most points, symbols and samples to give back, to 4096; 256 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "symbols": {
+            "default": 2000,
+            "description": "How many symbols to send, from 1 to 20000; 2000 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "modulation"
+        ],
+        "title": "SymbolsRequest",
+        "type": "object"
+      },
+      "limits": {
+        "clock_ppm": [
+          -500.0,
+          500.0
+        ],
+        "max_request_bytes": 1048576,
+        "max_samples": 2097152,
+        "max_seed": 9007199254740991,
+        "max_show": 4096,
+        "noise_db": [
+          -30.0,
+          100.0
+        ],
+        "offset_turns": [
+          -0.25,
+          0.25
+        ],
+        "symbols": [
+          1,
+          20000
+        ]
+      },
+      "output_schema": {
+        "$defs": {
+          "Count": {
+            "description": "Wrong ones of so many.",
+            "properties": {
+              "high": {
+                "format": "double",
+                "type": "number"
+              },
+              "low": {
+                "description": "The rate lies between these with 95 % confidence (Wilson).",
+                "format": "double",
+                "type": "number"
+              },
+              "of": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rate": {
+                "format": "double",
+                "type": "number"
+              },
+              "wrong": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "wrong",
+              "of",
+              "rate",
+              "low",
+              "high"
+            ],
+            "type": "object"
+          },
+          "Kind": {
+            "description": "How theory's rate is meant.",
+            "enum": [
+              "exact",
+              "near",
+              "at-most",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "Theory": {
+            "description": "The symbol error rate of theory.",
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/Kind"
+              },
+              "rate": {
+                "description": "Null without noise, and when unknown.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "why": {
+                "description": "Why there is none, when unknown.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.modem-symbols`. A point is `[I, Q]`.",
+        "properties": {
+          "bit_errors": {
+            "$ref": "#/$defs/Count"
+          },
+          "bits_per_symbol": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expected": {
+            "$ref": "#/$defs/Theory"
+          },
+          "locked": {
+            "description": "Whether the receiver holds carrier and clock; null when it was given both.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "modulation": {
+            "description": "The row's id.",
+            "type": "string"
+          },
+          "points": {
+            "description": "The first points decided on; empty where a receiver decides on no point.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "received": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "samples_per_symbol": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sent": {
+            "description": "The first symbols sent and read.",
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "signal": {
+            "description": "The first samples received.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "symbol_errors": {
+            "$ref": "#/$defs/Count"
+          },
+          "table": {
+            "description": "The table, by label; empty likewise, and left out above `show`.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "modulation",
+          "bits_per_symbol",
+          "samples_per_symbol",
+          "symbol_errors",
+          "bit_errors",
+          "expected",
+          "sent",
+          "received",
+          "signal",
+          "points",
+          "table"
+        ],
+        "title": "SymbolsResult",
+        "type": "object"
+      },
+      "rules": {
+        "bits": "the first bit of a symbol is its most significant; a constellation has mean energy 1",
+        "expected": "exact: the symbol error rate of theory; near: the rate as noise grows weak; at-most: a union bound; unknown: no closed form, with the reason; all for a carrier and a clock that are known",
+        "locked": "true when the word before the message was found and the same word after it stands in its place, three of its four symbols right; null for a receiver that was given its carrier and clock; a message that did not arrive counts as wrong in every symbol",
+        "noise": "white Gaussian noise from the seed; for symbols noise_db is Es/N0, the energy of a symbol over the noise's density (a cyclic prefix not counted; for pulses the energy of a frame at height 1); for audio and echoes it is the signal's power over the noise's in the whole sampled band",
+        "precision": "signals and points to 1e-3, levels to 0.1 dB, distances and speeds to 1e-2, rates to six digits",
+        "receiver": "with offset_turns and clock_ppm 0 the receiver is given carrier and symbol clock; else it finds both, and the level, on 3000 symbols sent before the message, and a known word of 64 settles the turn",
+        "scope": "a synthetic signal in memory: nothing is sent to a radio, and no whole system (DMR, DAB+, LoRa) is decoded"
+      },
+      "summary": "Send up to 20000 seeded symbols by any digital modulation or waveform of algoglyph.dsp.modulations, add noise, a carrier offset and a clock error, receive them, and answer the symbol and bit error rates with their confidence interval, the rate theory expects, whether the receiver holds the carrier, and the points it decided on.",
+      "title": "A digital modulation sent, disturbed, received and held against theory"
+    },
+    {
+      "catalogue": [
+        "modulation-and-demodulation"
+      ],
+      "cell": {
+        "contract_digest": "sha256:f9998de61b3223bd9e34ed6f4f50df65834abe5c4d34e06879894418005db024",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": "isb",
+            "help": "A row of `algoglyph.dsp.modulations` that answers audio, by its id, name or another name.",
+            "label": "Modulation",
+            "path": "modulation",
+            "type": "string"
+          },
+          {
+            "default": 30,
+            "help": "The signal's power over the noise's in the whole sampled band, dB, from -30 to 100; no noise\nwhen absent.",
+            "label": "Noise db",
+            "path": "noise_db",
+            "type": "integer"
+          },
+          {
+            "default": 7,
+            "help": "Where the noise starts from, to 2^53 - 1; 1 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": 96,
+            "help": "The most samples to give back, to 4096; 256 when absent.",
+            "label": "Show",
+            "min": 0,
+            "path": "show",
+            "type": "integer"
+          },
+          {
+            "default": 1000,
+            "help": "The tone to send, from 400 to 5000 Hz; 1000 when absent.",
+            "label": "Tone hz",
+            "path": "tone_hz",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "fields": [
+              "sinad_db",
+              "tone_hz"
+            ],
+            "kind": "compare",
+            "of": [
+              "heard",
+              "heard_below"
+            ]
+          },
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "modulation",
+              "rate_hz"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "heard.audio",
+            "kind": "chart"
+          },
+          {
+            "key": "heard_below.audio",
+            "kind": "chart"
+          },
+          {
+            "key": "signal",
+            "kind": "points"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_modulation",
+                "description": "No row has this id, name or other name.",
+                "type": "string"
+              },
+              {
+                "const": "other_capability",
+                "description": "The row answers something else: another capability runs it.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range.",
+                "type": "string"
+              },
+              {
+                "const": "too_much",
+                "description": "More symbols, samples or shown points than allowed.",
+                "type": "string"
+              },
+              {
+                "const": "not_followed",
+                "description": "This row's receiver is given its carrier and clock, so neither may be off.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_modulation"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "other_capability"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_much"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_followed"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "contract_version": 1,
+            "modulation": "isb",
+            "noise_db": 30,
+            "seed": 7,
+            "show": 96,
+            "tone_hz": 1000
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "modulation": "usb",
+            "noise_db": 12,
+            "show": 64
+          },
+          "name": "single-sideband"
+        }
+      ],
+      "id": "algoglyph.dsp.modem-audio",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.modem-audio`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "modulation": {
+            "description": "A row of `algoglyph.dsp.modulations` that answers audio, by its id, name or another name.",
+            "type": "string"
+          },
+          "noise_db": {
+            "description": "The signal's power over the noise's in the whole sampled band, dB, from -30 to 100; no noise\nwhen absent.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "seed": {
+            "default": 1,
+            "description": "Where the noise starts from, to 2^53 - 1; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "show": {
+            "default": 256,
+            "description": "The most samples to give back, to 4096; 256 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tone_hz": {
+            "default": 1000.0,
+            "description": "The tone to send, from 400 to 5000 Hz; 1000 when absent.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "modulation"
+        ],
+        "title": "AudioRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_request_bytes": 1048576,
+        "max_seed": 9007199254740991,
+        "max_show": 4096,
+        "noise_db": [
+          -30.0,
+          100.0
+        ],
+        "tone_hz": [
+          400.0,
+          5000.0
+        ]
+      },
+      "output_schema": {
+        "$defs": {
+          "Heard": {
+            "description": "A tone as it was heard.",
+            "properties": {
+              "audio": {
+                "description": "The first samples after the filters have settled.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "sinad_db": {
+                "description": "The tone over all else from 20 Hz to 6 kHz, dB.",
+                "format": "double",
+                "type": "number"
+              },
+              "tone_hz": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "tone_hz",
+              "sinad_db",
+              "audio"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.modem-audio`.",
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "heard": {
+            "$ref": "#/$defs/Heard"
+          },
+          "heard_below": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Heard"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The tone below the carrier, for independent sidebands."
+          },
+          "modulation": {
+            "description": "The row's id.",
+            "type": "string"
+          },
+          "rate_hz": {
+            "format": "double",
+            "type": "number"
+          },
+          "signal": {
+            "description": "Samples received, `[I, Q]`, from the same instant.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "modulation",
+          "rate_hz",
+          "heard",
+          "signal"
+        ],
+        "title": "AudioResult",
+        "type": "object"
+      },
+      "rules": {
+        "bits": "the first bit of a symbol is its most significant; a constellation has mean energy 1",
+        "expected": "exact: the symbol error rate of theory; near: the rate as noise grows weak; at-most: a union bound; unknown: no closed form, with the reason; all for a carrier and a clock that are known",
+        "locked": "true when the word before the message was found and the same word after it stands in its place, three of its four symbols right; null for a receiver that was given its carrier and clock; a message that did not arrive counts as wrong in every symbol",
+        "noise": "white Gaussian noise from the seed; for symbols noise_db is Es/N0, the energy of a symbol over the noise's density (a cyclic prefix not counted; for pulses the energy of a frame at height 1); for audio and echoes it is the signal's power over the noise's in the whole sampled band",
+        "precision": "signals and points to 1e-3, levels to 0.1 dB, distances and speeds to 1e-2, rates to six digits",
+        "receiver": "with offset_turns and clock_ppm 0 the receiver is given carrier and symbol clock; else it finds both, and the level, on 3000 symbols sent before the message, and a known word of 64 settles the turn",
+        "scope": "a synthetic signal in memory: nothing is sent to a radio, and no whole system (DMR, DAB+, LoRa) is decoded"
+      },
+      "summary": "Send a tone by any analogue modulation of algoglyph.dsp.modulations (AM, SSB, ISB, VSB, FM, PM), add noise, receive it, and answer what was heard and how far the tone stands over everything else.",
+      "title": "An analogue modulation sent, received and heard"
+    },
+    {
+      "catalogue": [
+        "modulation-and-demodulation"
+      ],
+      "cell": {
+        "contract_digest": "sha256:b29fec832ac5f8cc020fb1467d3673b3a23d0c15ff81a901dc5078eafeb9b4c1",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": 62.5,
+            "help": "How far the target is, from 0 to 100000 m.",
+            "label": "Metres",
+            "path": "metres",
+            "type": "number"
+          },
+          {
+            "default": "fmcw",
+            "help": "A row of `algoglyph.dsp.modulations` that answers an echo, by its id, name or another name.",
+            "label": "Modulation",
+            "path": "modulation",
+            "type": "string"
+          },
+          {
+            "default": -10,
+            "help": "The echo's power over the noise's in each sample, dB, from -30 to 100; no noise when absent.",
+            "label": "Noise db",
+            "path": "noise_db",
+            "type": "integer"
+          },
+          {
+            "default": 7,
+            "help": "Where the noise starts from, to 2^53 - 1; 1 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": 96,
+            "help": "The most samples to give back, to 4096; 256 when absent.",
+            "label": "Show",
+            "min": 0,
+            "path": "show",
+            "type": "integer"
+          },
+          {
+            "default": 13.9,
+            "help": "How fast it goes away, from -1000 to 1000 m/s; 0 when absent.",
+            "label": "Speed",
+            "path": "speed",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "farthest_m",
+              "fastest",
+              "metres",
+              "metres_apart",
+              "modulation",
+              "rate_hz",
+              "seen",
+              "speed",
+              "speed_apart"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "signal",
+            "kind": "points"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "unknown_modulation",
+                "description": "No row has this id, name or other name.",
+                "type": "string"
+              },
+              {
+                "const": "other_capability",
+                "description": "The row answers something else: another capability runs it.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range.",
+                "type": "string"
+              },
+              {
+                "const": "too_much",
+                "description": "More symbols, samples or shown points than allowed.",
+                "type": "string"
+              },
+              {
+                "const": "not_followed",
+                "description": "This row's receiver is given its carrier and clock, so neither may be off.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_modulation"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "other_capability"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_much"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_followed"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "contract_version": 1,
+            "metres": 62.5,
+            "modulation": "fmcw",
+            "noise_db": -10,
+            "seed": 7,
+            "show": 96,
+            "speed": 13.9
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "metres": 7000,
+            "modulation": "pulse-train",
+            "show": 64
+          },
+          "name": "beyond-its-reach"
+        }
+      ],
+      "id": "algoglyph.dsp.modem-echo",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.modem-echo`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "metres": {
+            "description": "How far the target is, from 0 to 100000 m.",
+            "format": "double",
+            "type": "number"
+          },
+          "modulation": {
+            "description": "A row of `algoglyph.dsp.modulations` that answers an echo, by its id, name or another name.",
+            "type": "string"
+          },
+          "noise_db": {
+            "description": "The echo's power over the noise's in each sample, dB, from -30 to 100; no noise when absent.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "seed": {
+            "default": 1,
+            "description": "Where the noise starts from, to 2^53 - 1; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "show": {
+            "default": 256,
+            "description": "The most samples to give back, to 4096; 256 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "speed": {
+            "default": 0.0,
+            "description": "How fast it goes away, from -1000 to 1000 m/s; 0 when absent.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "modulation",
+          "metres"
+        ],
+        "title": "EchoRequest",
+        "type": "object"
+      },
+      "limits": {
+        "max_request_bytes": 1048576,
+        "max_seed": 9007199254740991,
+        "max_show": 4096,
+        "metres": [
+          0,
+          100000.0
+        ],
+        "noise_db": [
+          -30.0,
+          100.0
+        ],
+        "speed": [
+          -1000.0,
+          1000.0
+        ]
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.modem-echo`.",
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "farthest_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "fastest": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "metres": {
+            "description": "Where it was seen, m, and how fast, m/s; null when it was not, or the waveform tells no speed.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "metres_apart": {
+            "description": "Two targets nearer than this are one, m; one farther than `farthest_m` shows elsewhere.",
+            "format": "double",
+            "type": "number"
+          },
+          "modulation": {
+            "description": "The row's id.",
+            "type": "string"
+          },
+          "rate_hz": {
+            "format": "double",
+            "type": "number"
+          },
+          "seen": {
+            "description": "Whether anything stood out of the noise.",
+            "type": "boolean"
+          },
+          "signal": {
+            "description": "The first samples received, `[I, Q]`.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "speed": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "speed_apart": {
+            "description": "The same for speeds, m/s; null for a waveform that tells none.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "modulation",
+          "rate_hz",
+          "seen",
+          "metres_apart",
+          "farthest_m",
+          "signal"
+        ],
+        "title": "EchoResult",
+        "type": "object"
+      },
+      "rules": {
+        "bits": "the first bit of a symbol is its most significant; a constellation has mean energy 1",
+        "expected": "exact: the symbol error rate of theory; near: the rate as noise grows weak; at-most: a union bound; unknown: no closed form, with the reason; all for a carrier and a clock that are known",
+        "locked": "true when the word before the message was found and the same word after it stands in its place, three of its four symbols right; null for a receiver that was given its carrier and clock; a message that did not arrive counts as wrong in every symbol",
+        "noise": "white Gaussian noise from the seed; for symbols noise_db is Es/N0, the energy of a symbol over the noise's density (a cyclic prefix not counted; for pulses the energy of a frame at height 1); for audio and echoes it is the signal's power over the noise's in the whole sampled band",
+        "precision": "signals and points to 1e-3, levels to 0.1 dB, distances and speeds to 1e-2, rates to six digits",
+        "receiver": "with offset_turns and clock_ppm 0 the receiver is given carrier and symbol clock; else it finds both, and the level, on 3000 symbols sent before the message, and a known word of 64 settles the turn",
+        "scope": "a synthetic signal in memory: nothing is sent to a radio, and no whole system (DMR, DAB+, LoRa) is decoded"
+      },
+      "summary": "Put a target at a distance and a speed before a radar of algoglyph.dsp.modulations (FMCW, a chirp, a pulse train), add noise, and answer where it was seen, how finely the waveform tells targets apart and from where on it is wrong.",
+      "title": "A target seen by a radar waveform"
+    },
+    {
       "catalogue": [],
       "cell": {
         "contract_digest": "sha256:7c8fbe577fe4cc71ec7b0cb4ea8c179c9059512b7161600c856950274ced2846",

@@ -427,19 +427,23 @@ export function readCapabilities(file, errors, needed) {
 }
 
 /**
- * An entry names a capability by id; the manifest the runtime writes (`just capabilities`) must
- * hold it and list the entry back, and every entry the manifest lists must name it.
+ * An entry names the capability its plate computes with, and in `also_calls` any other the plate
+ * calls. The manifest the runtime writes (`just capabilities`) must hold each and list the entry
+ * back, and every entry the manifest lists must name it.
  */
 export function checkCapabilities(entries, capabilities, errors) {
+  const named = (e) => [e.capability, ...(e.also_calls ?? [])].filter(Boolean);
   for (const e of entries) {
-    if (!e.capability) continue;
-    const c = capabilities.get(e.capability);
-    if (!c) errors.push(`${e.file}: capability ${e.capability} is not in ${CAPABILITIES}; run \`just capabilities\``);
-    else if (!(c.catalogue ?? []).includes(e.id)) errors.push(`${e.file}: ${CAPABILITIES} does not list ${e.id} under ${e.capability}`);
+    if (e.also_calls?.length && !e.capability) errors.push(`${e.file}: also_calls needs a capability to stand beside`);
+    for (const id of named(e)) {
+      const c = capabilities.get(id);
+      if (!c) errors.push(`${e.file}: capability ${id} is not in ${CAPABILITIES}; run \`just capabilities\``);
+      else if (!(c.catalogue ?? []).includes(e.id)) errors.push(`${e.file}: ${CAPABILITIES} does not list ${e.id} under ${id}`);
+    }
   }
   for (const [id, c] of capabilities) {
     for (const listed of c.catalogue ?? []) {
-      if (!entries.some((e) => e.id === listed && e.capability === id)) {
+      if (!entries.some((e) => e.id === listed && named(e).includes(id))) {
         errors.push(`${CAPABILITIES}: ${id} lists ${listed}, whose entry does not name it as its capability`);
       }
     }
@@ -535,6 +539,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       tags: fm.tags ?? [], complexity: fm.complexity ?? '', interaction: fm.interaction ?? '',
       motivation: fm.motivation ?? '', order: Number.isFinite(fm.order) ? fm.order : null,
       capability: fm.capability ?? null,
+      ...(fm.also_calls ? { also_calls: fm.also_calls } : {}),
       aliases: fm.aliases ?? [], pedagogy: fm.pedagogy ?? null, algorithm: fm.algorithm ?? null,
       bounds: fm.bounds ?? null, experiments: fm.experiments ?? [], claims: fm.claims ?? [], data: fm.data ?? [],
       declared: [

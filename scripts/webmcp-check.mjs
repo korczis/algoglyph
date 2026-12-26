@@ -300,6 +300,7 @@ try {
     ['algoglyph_dsp_fir-design', fixture('dsp-fir-design/reference.json'), fixture('dsp-fir-design/reference.result.json')],
     ['algoglyph_dsp_spectrum', fixture('dsp-spectrum/reference.json'), fixture('dsp-spectrum/reference.result.json')],
     ['algoglyph_dsp_mode-s', fixture('dsp-mode-s/reference.json'), fixture('dsp-mode-s/reference.result.json')],
+    ...['modulations', 'modem-symbols', 'modem-audio', 'modem-echo'].map((n) => [`algoglyph_dsp_${n}`, fixture(`dsp-${n}/reference.json`), fixture(`dsp-${n}/reference.result.json`)]),
   ];
   for (const [name, request, envelope] of reference) {
     const got = await call(name, request, `${name} reference`);
