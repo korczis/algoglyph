@@ -210,6 +210,7 @@ requests.push(
   ['fir-design reference', rpc(id++, 'tools/call', { name: 'algoglyph_dsp_fir-design', arguments: fixture('dsp-fir-design/reference.json') })],
   ['spectrum reference', rpc(id++, 'tools/call', { name: 'algoglyph_dsp_spectrum', arguments: fixture('dsp-spectrum/reference.json') })],
   ['mode-s reference', rpc(id++, 'tools/call', { name: 'algoglyph_dsp_mode-s', arguments: fixture('dsp-mode-s/reference.json') })],
+  ...['modulations', 'modem-symbols', 'modem-audio', 'modem-echo'].map((n) => [` reference`, rpc(id++, 'tools/call', { name: `algoglyph_dsp_`, arguments: fixture(`dsp-/reference.json`) })]),
   ['an invalid request', rpc(id++, 'tools/call', { name: 'algoglyph_pathfinding_compare', arguments: { grid: 'x' } })],
   ['an unknown tool', rpc(id++, 'tools/call', { name: 'algoglyph_no_such_tool', arguments: {} })],
   ['a parse error', 'not json'],

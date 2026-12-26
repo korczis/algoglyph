@@ -57,6 +57,26 @@ pub struct LinearReceiver {
     step: f64,
     turn: f64,
     error: f64,
+    /// Under this mean square error the points are called held.
+    held: f64,
+}
+
+/// The mean square distance to the nearest point of a table whose carrier turns freely, without noise.
+fn unheld(table: &Constellation) -> f64 {
+    const TURNS: usize = 64;
+    let points = table.points();
+    // enough of a large table, spread over it
+    let some = points.iter().step_by(points.len().div_ceil(256));
+    let (mut sum, mut n) = (0.0, 0.0);
+    for &p in some {
+        for k in 0..TURNS {
+            let (s, c) = (TAU * (k as f64 + 0.5) / TURNS as f64).sin_cos();
+            let z = p * C32::new(c as f32, s as f32);
+            sum += f64::from((z - table.point(table.nearest(z))).norm_sqr());
+            n += 1.0;
+        }
+    }
+    sum / n
 }
 
 /// How far the symbol rate may lie from the nominal, as a share.
@@ -96,6 +116,9 @@ impl LinearReceiver {
             step: 0.0,
             turn: spec.turn / TAU,
             error: 1.0,
+            // half of what a freely turning table shows, and for a dense one a third of what a point
+            // anywhere between its neighbours has
+            held: (0.5 * unheld(&spec.constellation)).min(0.35 / (spec.constellation.points().len() as f64 - 1.0).max(2.0)),
         })
     }
 
@@ -114,13 +137,12 @@ impl LinearReceiver {
         self.error.sqrt()
     }
 
-    /// Whether the points lie by the table closer than chance would put them: the error is under
-    /// half of what a point anywhere between its neighbours has. Not a proof: a wrong turn by the
-    /// table's own symmetry looks the same.
+    /// Whether the points lie by the table much closer than chance would put them. It rather says no:
+    /// in noise that makes a symbol in a hundred wrong, a receiver that holds may be told it does not.
+    /// Nor is it a proof: a wrong turn by the table's own symmetry looks the same. A known word in the
+    /// message settles both.
     pub fn locked(&self) -> bool {
-        // the mean square error of a uniform phase or place, against the mean square distance
-        let m = self.table.points().len() as f64;
-        self.error < 0.35 / (m - 1.0).max(2.0)
+        self.error < self.held
     }
 
     /// Append a point for each symbol, at the level and turn of the table.
@@ -189,7 +211,7 @@ pub enum SyncError {
 }
 
 /// The third-degree curve through four samples, `t` of the way from the second to the third.
-fn cubic(x: &[C32], t: f32) -> C32 {
+pub(super) fn cubic(x: &[C32], t: f32) -> C32 {
     let w = [
         -t * (t - 1.0) * (t - 2.0) / 6.0,
         (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0,
@@ -330,6 +352,23 @@ mod tests {
         assert!(out.is_empty() && !rx.locked());
         rx.process(&[C32::new(f32::NAN, 1.0); 400], &mut out);
         assert!(!rx.locked());
+    }
+
+    #[test]
+    fn a_table_that_turns_freely_is_not_called_locked() {
+        for table in [Constellation::psk(8, 0.0), Constellation::psk(16, 0.0), Constellation::psk(64, 0.0), Constellation::qam(16)] {
+            let table = table.unwrap();
+            let m = table.points().len() as u32;
+            let spec = Linear::new(table, RRC, 8);
+            // so far off that the loop cannot catch it, and no noise to give it away
+            let x = received(&spec, &labels(8000, m), 0.11, 1.0, 0.0, 1.0, 80.0);
+            let (mut held, mut rx) = (0, LinearReceiver::new(&spec, Loops::default()).unwrap());
+            for c in x.chunks(800).skip(10) {
+                rx.process(c, &mut Vec::new());
+                held += u32::from(rx.locked());
+            }
+            assert_eq!(held, 0, "{m} points");
+        }
     }
 
     #[test]

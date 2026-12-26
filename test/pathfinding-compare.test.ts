@@ -368,7 +368,7 @@ describe('pathfinding-compare: the plate', () => {
 });
 
 describe('pathfinding-compare: the catalogue and the manifest name each other', () => {
-  type E = { id: string; file: string; capability: string | null };
+  type E = { id: string; file: string; capability: string | null; also_calls?: string[] };
   const entry: E = { id: 'pathfinding-compare', file: 'catalogue/entries/pathfinding-compare.md', capability: 'algoglyph.pathfinding.compare' };
   const listing = (catalogue: string[]) => new Map([['algoglyph.pathfinding.compare', { id: 'algoglyph.pathfinding.compare', contract_version: 1, catalogue }]]);
   const check = (entries: E[], caps: Map<string, unknown>) => { const errors: string[] = []; checkCapabilities(entries, caps, errors); return errors; };
@@ -386,6 +386,15 @@ describe('pathfinding-compare: the catalogue and the manifest name each other', 
     expect(check([entry], listing([]))).toEqual([expect.stringMatching(/does not list pathfinding-compare/)]);
     expect(check([{ ...entry, capability: null }], listing(['pathfinding-compare'])))
       .toEqual([expect.stringMatching(/whose entry does not name it/)]);
+  });
+
+  it('holds the other capabilities a plate calls to the same rule', () => {
+    const both = (second: string[]) => new Map([...listing(['pathfinding-compare']), ['algoglyph.second', { id: 'algoglyph.second', contract_version: 1, catalogue: second }]]);
+    const calls = { ...entry, also_calls: ['algoglyph.second'] };
+    expect(check([calls], both(['pathfinding-compare']))).toEqual([]);
+    expect(check([calls], both([]))).toEqual([expect.stringMatching(/does not list pathfinding-compare under algoglyph.second/)]);
+    expect(check([entry], both(['pathfinding-compare']))).toEqual([expect.stringMatching(/algoglyph.second lists pathfinding-compare/)]);
+    expect(check([{ ...calls, capability: null }], both(['pathfinding-compare']))[0]).toMatch(/needs a capability to stand beside/);
   });
 
   it('refuses a missing, malformed or foreign manifest by name', () => {

@@ -255,6 +255,12 @@ impl Constellation {
         }
     }
 
+    /// How near the two nearest points lie.
+    pub fn least_distance(&self) -> f64 {
+        let to_others = |(i, &p): (usize, &C32)| self.points[..i].iter().map(move |&o| (p - o).norm_sqr()).fold(f32::INFINITY, f32::min);
+        f64::from(self.points.iter().enumerate().map(to_others).fold(f32::INFINITY, f32::min)).sqrt()
+    }
+
     /// Over all pairs of points at the least distance: how many bits differ, on average and at most.
     /// (1.0, 1) is a Gray labelling.
     pub fn neighbour_bits(&self) -> (f64, u32) {

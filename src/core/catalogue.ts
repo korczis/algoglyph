@@ -34,6 +34,8 @@ export interface Entry {
   motivation: string;
   /** The runtime capability the plate computes with (crates/algoglyph-runtime), or null. */
   capability: string | null;
+  /** The other capabilities the plate calls; absent when there are none. */
+  also_calls?: string[];
   summary: string;
   notes: string[];
   /** Entries this one names as related, and the entries that name it (derived). */

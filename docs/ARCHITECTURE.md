@@ -244,7 +244,7 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
 (304 to 398 KB gzipped).
 
 The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
-wasm) is served as four capabilities behind the `dsp-capability` feature
+wasm) is served as eight capabilities behind the `dsp-capability` feature
 (`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
 broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
 RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
@@ -270,13 +270,25 @@ sine, cosine, arctangent and logarithm, which may differ in the last bit between
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
 fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `fixtures/dsp-spectrum/`,
-`fixtures/dsp-mode-s/`, `just dsp-fixtures`) are
-compared as JSON values. The first two each drive a live plate (`#/p/fm-quadrature-demodulation`,
-`#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
+`fixtures/dsp-mode-s/`, `fixtures/dsp-mod*/`, `just dsp-fixtures`) are
+compared as JSON values. Some drive a live plate (`#/p/fm-quadrature-demodulation`,
+`#/p/window-method-fir` and `#/p/modulation-and-demodulation`, in `algorithms/<id>/plate/`). None has a wasm ABI of its own: a
 run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
 the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one
 request at a time with only the latest waiting, and draws the last answer meanwhile; a gallery
 thumbnail asks for none.
+
+Modulation is one modem (`crates/algoglyph-kernels/src/dsp/modem/`, ADR 0044). `variants.rs` holds a
+row for each modulation and waveform: its names, family, source and recipe. The mechanisms are
+layers under it, each using only those before it, which a test reads from the sources. `trial.rs`
+sends, disturbs and receives any row and sets the measured symbol error rate beside the one
+`theory.rs` expects. `algoglyph.dsp.modulations` lists the rows and names the capability that runs
+each, by what its receiver answers: `algoglyph.dsp.modem-symbols` (symbols read, their errors,
+theory, lock), `algoglyph.dsp.modem-audio` (a tone heard and its SINAD) or
+`algoglyph.dsp.modem-echo` (a target's distance and speed). All are `contract_version: 1`. A row says
+whether the C ABI receives it from a stream (`live`) and what that receiver may be told
+(`settings`), both from `live.rs`; no row is live yet. `just dsp-bench` times each direction and
+every row.
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
   `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the
