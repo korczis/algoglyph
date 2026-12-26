@@ -4,7 +4,8 @@
 // the schema it is given (src/ui/schema-model.ts); no tool and no field is named here. It advises
 // and never stops a call: the tool itself is the judge, and its own refusal is shown where the
 // answer is. A schema that says nothing about the arguments leaves the editor plain, and it says so.
-// Used by #/mcp (src/mcp-routes/page.ts) and #/workflow (src/workflow/screen.ts), loaded with them.
+// Mounted by src/ui/schema-field.ts, the field of #/mcp and #/workflow, which loads this file when
+// the reader comes to it.
 import { autocompletion, completionStatus, startCompletion, type Completion, type CompletionContext } from '@codemirror/autocomplete';
 import { RangeSetBuilder, StateEffect, StateField, type EditorState } from '@codemirror/state';
 import { Decoration, EditorView } from '@codemirror/view';
@@ -67,7 +68,7 @@ const REACH = {
   write: (list: HTMLElement | null) => { if (list) list.tabIndex = 0; },
 };
 
-export interface SchemaEditorOptions extends Pick<JsonViewOptions, 'title' | 'text' | 'contentAttrs' | 'maxHeight' | 'onRun'> {
+export interface SchemaEditorOptions extends Pick<JsonViewOptions, 'title' | 'text' | 'contentAttrs' | 'maxHeight' | 'mode' | 'onRun'> {
   /** The reader changed the document (never the page's own set). */
   onEdit?(): void;
 }
@@ -81,6 +82,8 @@ export class SchemaEditor {
   private writing = false;
   private shown = '';
   private readonly status = h('p', { id: `schema-status-${++ids}`, class: 'min-w-0 text-sm text-gray-600 dark:text-gray-400', role: 'status', 'data-schema-status': 'plain' });
+  // Tab indents here, as in every code editor: a reader on the keyboard is told how to leave
+  private readonly keys = h('p', { id: `schema-keys-${ids}`, class: 'sr-only' }, 'Ctrl-Space suggests names and values. Tab indents: press Escape, then Tab, to leave the editor.');
   private readonly list = h('ul', { class: 'mt-2 space-y-1', 'data-schema-problems': '' });
   private readonly suggest = h('button', { type: 'button', class: `${BTN} min-h-11 shrink-0`, 'data-schema-suggest': '', title: 'Ctrl-Space in the editor', onclick: () => this.offer() }, 'Suggest');
 
@@ -89,7 +92,7 @@ export class SchemaEditor {
       ...o, editable: true,
       extensions: [
         judged, autocompletion({ override: [complete], icons: false }),
-        EditorView.contentAttributes.of((v) => ({ 'aria-describedby': this.status.id, 'aria-invalid': String(this.refused(v.state)) })),
+        EditorView.contentAttributes.of((v) => ({ 'aria-describedby': `${this.status.id} ${this.keys.id}`, 'aria-invalid': String(this.refused(v.state)) })),
         EditorView.updateListener.of((u) => {
           if (u.docChanged || u.transactions.some((t) => t.effects.some((e) => e.is(setSchema)))) this.say(u.state);
           // a list longer than its box scrolls, so the keyboard may reach it (as the JSON view's scroller)
@@ -100,7 +103,7 @@ export class SchemaEditor {
     });
     this.shown = this.text();
     this.root = h('div', { class: 'min-w-0', 'data-schema-editor': '' }, this.json.root,
-      h('div', { class: 'flex flex-wrap items-center gap-3 mt-2' }, this.suggest, this.status), this.list);
+      h('div', { class: 'flex flex-wrap items-center gap-3 mt-2' }, this.suggest, this.status), this.list, this.keys);
     this.say(this.json.view.state);
   }
 
@@ -115,10 +118,11 @@ export class SchemaEditor {
     try { this.json.set(value); } finally { this.writing = false; }
   }
   text(): string { return this.json.text(); }
-  /** The value, when the document is JSON the schema does not refuse; undefined otherwise. */
-  accepted(): unknown {
-    const p = parseJson(this.text());
-    return p.ok && !this.refused(this.json.view.state) ? p.value : undefined;
+  /** Take the focus with this selection of the document, as the textarea it replaces had them. */
+  focusAt(from: number, to: number): void {
+    const end = this.json.view.state.doc.length;
+    this.json.view.dispatch({ selection: { anchor: Math.min(from, end), head: Math.min(to, end) } });
+    this.json.view.focus();
   }
   destroy(): void { this.json.destroy(); }
 

@@ -12,7 +12,8 @@ import { createClient, type Client } from './client';
 import { copyText, installCard, siteBase } from '../mcp/card';
 import { toolFile } from '../mcp-routes/routes';
 import { JsonView } from '../ui/json-view';
-import type { SchemaEditor } from '../ui/schema-editor';
+import { parseJson } from '../ui/json-model';
+import { SchemaField } from '../ui/schema-field';
 import { codeBlock, setCode } from '../ui/shell';
 import {
   activeExample, bindingKey, exportDoc, formInput, graphModel, inspect, linkQuery, readQuery, REQUEST_INPUT, requestOf, resultView,
@@ -79,10 +80,10 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   let examples: { id: string; intent: Interpretation['intent'] }[] = [];
   let mode: Mode = 'auto';
   let endpoints: 'text' | 'fields' = 'text';
-  // the planner's request as the reader edited it: null while the form writes it, 'refused' while
-  // what is typed is no request
-  let own: Requests['plan'] | 'refused' | null = null;
-  let request: SchemaEditor | null = null;
+  // the planner's request as the reader edited it: null while the form writes it, 'unread' while
+  // what is typed is not a JSON object
+  let own: Requests['plan'] | 'unread' | null = null;
+  let request: SchemaField | null = null;
   // the input the form has no field for, kept while the form is edited beside it
   let written: InputSource | null = null;
   let selected = '';
@@ -111,7 +112,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   const target = h('input', { id: 'wf-target', class: INPUT, autocomplete: 'off', oninput: () => { endpoints = 'fields'; schedule(); } });
   const facts = h('div', { class: 'flex flex-wrap gap-1.5 mt-3', role: 'group', 'data-wf-facts': true, 'aria-label': 'Facts read from the data' });
   const requestHost = h('div', { class: 'mt-2 min-w-0', 'data-wf-request-host': true });
-  const requestBox = h('details', { class: 'mt-4 min-w-0', 'data-wf-request': true, ontoggle: () => void openRequest().catch(crashed) },
+  const requestBox = h('details', { class: 'mt-4 min-w-0', 'data-wf-request': true, ontoggle: () => void openRequest() },
     h('summary', { class: 'py-2 text-sm font-medium cursor-pointer text-primary-700 dark:text-primary-400' }, 'Edit the request as JSON'),
     h('p', { class: `${MUTED} mt-1` }, 'What the form above asks the planner, as the MCP tool ', h('code', { class: 'font-mono text-xs break-all' }, toolOf('plan')),
       ' takes it. An edit here is planned as it stands, and fills the form where the form can say it; Ctrl/Cmd-Enter runs it. The page\'s link carries the form\'s fields, never this JSON.'),
@@ -289,16 +290,14 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   }
 
   // ---- the request as JSON -------------------------------------------------------------------
-  /** The editor, loaded when the reader first opens it, held to the plan tool's own input schema. */
+  /** The field, made when the reader first opens it, held to the plan tool's own input schema. */
   async function openRequest(): Promise<void> {
     if (request || !requestBox.open) return;
-    const { mountSchemaEditor } = await import('../ui/schema-editor');
-    if (disposed || request) return;
-    const editor = mountSchemaEditor(requestHost, { title: 'Request', text: '{}', contentAttrs: { 'data-wf-request-json': '' }, onEdit: edited, onRun: () => void runNow().catch(crashed) });
-    request = editor;
+    const field = new SchemaField(requestHost, { title: 'Request', text: '{}', contentAttrs: { 'data-wf-request-json': '' }, onEdit: edited, onRun: () => void runNow().catch(crashed) });
+    request = field;
     writeRequest();
     const file = await fetch(`${siteBase()}${toolFile(toolOf('plan'))}`).then((r) => r.json()).catch(() => null) as { tool?: { inputSchema?: unknown } } | null;
-    if (!disposed) editor.setSchema(file?.tool?.inputSchema, toolOf('plan'));
+    if (!disposed) field.setSchema(file?.tool?.inputSchema, toolOf('plan'));
   }
 
   /** The request the form makes, shown in the editor; without an intent it says what is missing. */
@@ -307,20 +306,22 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     request?.set({ ...(interp?.intent ? { intent: interp.intent } : {}), input: currentSource() });
   }
 
-  /** The reader's edit: the form follows it where it can, and the request is planned as written. */
+  /** The reader's edit, planned as written: the planner judges it, not the schema's marks. */
   function edited(): void {
-    const r = requestOf(request?.accepted());
-    if (r && cat) {
-      mode = r.intent.compare_expansions ? 'compare_expansions' : 'shortest_path';
-      endpoints = 'fields';
-      start.value = r.intent.start;
-      target.value = r.intent.target;
-      inputSel.value = formInput(r.input, cat);
-      if (r.input.kind === 'csv') csv.value = r.input.text;
-      written = r.input;
-      showCsv();
-    }
-    schedule(200, r ?? 'refused');
+    const p = parseJson(request?.text() ?? '');
+    schedule(200, (p.ok && requestOf(p.value)) || 'unread');
+  }
+
+  /** The form follows a request the planner took: its intent as the planner read it, and its input. */
+  function follow(intent: Plan['intent'], input: InputSource): void {
+    mode = intent.compare_expansions ? 'compare_expansions' : 'shortest_path';
+    endpoints = 'fields';
+    start.value = intent.start;
+    target.value = intent.target;
+    inputSel.value = formInput(input, cat as Catalogue);
+    if (input.kind === 'csv') csv.value = input.text;
+    written = input;
+    showCsv();
   }
 
   /** Ctrl/Cmd-Enter in the request: plan what is written now, then run it. */
@@ -335,8 +336,8 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     if (!cat) return;
     const gen = tickets.generation;
     fail(null);
-    if (own === 'refused') {
-      const message = 'The request (JSON) is not one the planner takes; the note under it says why.';
+    const mine = own;
+    const refused = (message: string) => {
       interp = { status: 'incomplete', intent: null, matched: [], missing: [], options: [], message };
       showUnderstood({ ok: true, result: interp });
       plan = null;
@@ -345,11 +346,18 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
       phase('error');
       drawPlan();
       say(`No plan. ${message}`);
+    };
+    if (mine === 'unread') { refused('The request is not a JSON object yet, so the planner was not asked.'); return; }
+    const taken = mine && await client.call('plan', mine);
+    if (disposed || !tickets.current(gen)) return;
+    if (mine && taken && !taken.ok) {
+      fail(envError(taken));
+      refused(`The planner refuses the request (JSON): ${envError(taken)}`);
       return;
     }
-    const mine = own;
-    const ir: Envelope<Interpretation> = mine
-      ? { ok: true, result: { status: 'understood', intent: mine.intent, matched: [], missing: [], options: [], message: 'Taken from the request (JSON) as you edited it.' } }
+    if (mine && taken?.ok) follow(taken.result.intent, mine.input);
+    const ir: Envelope<Interpretation> = taken?.ok
+      ? { ok: true, result: { status: 'understood', intent: taken.result.intent, matched: [], missing: [], options: [], message: 'Taken from the request (JSON) as you edited it.' } }
       : await client.call('interpret', { text: text.value, mode, start: start.value, target: target.value });
     if (disposed || !tickets.current(gen)) return;
     interp = ir.ok ? ir.result : null;
@@ -375,7 +383,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
       return;
     }
     const src = mine ? mine.input : currentSource();
-    const pr = await client.call('plan', { intent: interp.intent, input: src });
+    const pr = taken ?? await client.call('plan', { intent: interp.intent, input: src });
     if (disposed || !tickets.current(gen)) return;
     if (!pr.ok) {
       phase('error');

@@ -430,7 +430,8 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
   `${XDG_DATA_HOME:-~/.local/share}/algoglyph/<revision>/`, switches the link `current` with one
   rename and removes older revisions, then `claude mcp remove`/`add -s user algoglyph -- <node>
   <dir>/current/algoglyph-mcp.mjs` and refuses to finish unless `claude mcp get algoglyph` reports
-  it connected with its tools: "Connected · tools fetch failed" is a refusal. A version manager's shim is replaced by the executable it resolves to. Without
+  it connected with its tools: "Connected · tools fetch failed" is a refusal. In a folder Claude
+  Code does not trust it checks no server, and the line says so instead of calling it connected. A version manager's shim is replaced by the executable it resolves to. Without
   `claude` it prints the `mcpServers` entry to add by hand. Any failure before registering leaves
   nothing installed or registered. Running it again is the update; `--uninstall` removes both.
 - **Listed in time**: Claude Code asks for `tools/list` as soon as it connects and gives up after a
@@ -803,7 +804,7 @@ and its sources, and every link and badge on the way is derived when the site is
   module's bytes by `src/ide/wasm-abi.ts` and written as a WAT listing), its Rhai package, its
   docs (the package README, else the catalogue entry) and the MCP tool files the bundle holds
   for it. It emits `sources/manifest.json`, `sources/plates/<id>.json` (what the IDE reads),
-  `sources/names.json` (the ADRs and rules a document may link) and the repository's bytes under
+  `sources/names.json` (the ADRs, rules and MCP tools a document may link) and the repository's bytes under
   `sources/files/`, and fails the build when a plate names a tool it did not emit. The
   `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`).
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
@@ -827,12 +828,15 @@ and its sources, and every link and badge on the way is derived when the site is
   (`nameIndex`, `linker`). A Mermaid fence is a diagram (`diagramHtml`), drawn by Mermaid in
   `src/ide/diagrams.ts` (imported only when a document has one, `securityLevel: 'strict'`, in
   the page's theme); the docs show the plate's relations as a derived figure (`relationsDiagram`)
-  whose nodes link to the related plates.
+  whose nodes link to the related plates. A livebook's prose goes through the same renderer
+  (`src/livebook/prose.ts`) as `untrusted`, since anyone may have written it: a link leads only to
+  http(s) or a route of the site, and an image is its alternative text, never fetched.
 - **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
   and runs against production with `--url`. Each document it opens is judged by
-  `scripts/lib/audit-docs.mjs` (no raw Markdown, every diagram drawn, every plate, ADR and rule
-  named linked), whose negative control refuses a planted page for each check.
+  `scripts/lib/audit-docs.mjs` (no raw Markdown, every diagram drawn, every plate, MCP tool,
+  ADR and rule named linked), whose negative control refuses a planted page for each check. The
+  `book` section judges the prose of every shipped livebook the same way.
 
 ### Proofs
 
@@ -958,19 +962,24 @@ mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Le
   JSON parameters; the IDE's JSON files (JSON view or Source, the bytes) and Run input. Nothing is
   cut for display any more: a large value is shown whole, CodeMirror and the tree render lazily.
 - **Arguments by the tool's own schema.** The `#/mcp` arguments and the `#/workflow` request are that
-  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). The
+  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). Both pages
+  mount `src/ui/schema-field.ts`: a textarea that the editor replaces, text, focus and caret kept,
+  when the reader comes near it, so its code is not part of either page's load; where that code does
+  not load the textarea stays, says so, and calls and runs the same. The
   schema is the server's: `tools/list` gives it on `#/mcp`, `mcp/tools/algoglyph_workflow_plan.json`
   on `#/workflow`. Typing, Ctrl-Space or the Suggest button offers the names an object may still
   have (what tells a union apart first, then the required ones), and the default and the constants
   of a value; a name is written with its colon, its commas and a start (its default, or an empty
   text, object or list with the caret inside). What the schema refuses is underlined at its place
   and listed below in words, each entry leading to it. The editor advises and never stops a call:
-  the tool judges, and a refusal beyond the schema (an unknown vertex) is the tool's own answer. A
+  the tool judges, its refusal is shown in its own words, and `#/workflow` plans a marked request the
+  planner takes. On a phone the text is 16 px and every control 44 px. A
   tool with no usable schema gets the plain editor, which says so. `test/schema-model.test.ts` sends
   thousands of changed requests over every published schema to the lab module and refuses a mark on
   a request the tool takes, or a request refused for its shape that the editor leaves unmarked; it
   also refuses a schema keyword the editor does not read. `scripts/lib/audit-schema-editor.mjs`
-  drives both editors by keyboard and by touch, and proves each check on a page without a schema.
+  drives both editors by keyboard and by touch, proves each check on a page without a schema, and
+  drives the textarea on a page whose editor code is broken.
 - **The palette** is the shell's (`.ag-json` shares `.ag-shell`'s variables), so a view follows
   the theme of the shell or page around it.
 - **Enforced.** `test/ui-shell-boundary.test.ts` refuses JSON shown as a static block
@@ -1287,7 +1296,7 @@ client.ts   a worker per lane; cancel ends it           store.ts    IndexedDB: r
 gist.ts     gist import pinned by revision and digest               drafts
 flow.ts     a flow cell's reference (ADR 0043)          flow-run.ts the workflow it names, run by src/flow
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
-views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
+views.ts    outputs from inferred views, maps and       prose.ts    prose by the one renderer
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
 view.ts     the pages, a projection of the session      manifest.ts the build's manifest, read before
                                                                    the lab has started

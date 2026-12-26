@@ -26,6 +26,14 @@ export interface RenderOptions {
   linker?: Linker;
   /** Where a heading's anchor leads (the IDE's route with the heading), by the heading's id. */
   anchorHref?: (id: string) => string;
+  /**
+   * The document may come from anyone (an imported livebook): a link leads only to http(s) or to a
+   * route of this site, and an image is its alternative text, since fetching it would tell its host
+   * who reads.
+   */
+  untrusted?: boolean;
+  /** What every heading's id starts with, where a page shows several documents. */
+  idPrefix?: string;
 }
 
 /** A heading's id: lower case, words joined by dashes, unique within the document. */
@@ -59,7 +67,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
     renderer: {
       heading(this: { parser: { parseInline(t: unknown[]): string } }, { tokens, depth }: Tokens.Heading) {
         const text = plain(tokens as Tokens.Generic[]);
-        const id = slug(text);
+        const id = `${opts.idPrefix ?? ''}${slug(text)}`;
         headings.push({ depth, text, id });
         const link = opts.anchorHref
           ? ` <a class="ag-anchor" href="${escapeHtml(opts.anchorHref(id))}" data-heading-link="${id}" aria-label="Link to ${escapeHtml(text)}">#</a>` : '';
@@ -76,10 +84,16 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
         return n ? anchor(n, code) : code;
       },
       link(this: { parser: { parseInline(t: unknown[]): string } }, { href, title, tokens }: Tokens.Link) {
+        if (opts.untrusted && !/^(https?:\/\/|#\/)/i.test(href)) return this.parser.parseInline(tokens);
         const to = resolveDocLink(href, opts.path);
         const t = title ? ` title="${escapeHtml(title)}"` : '';
         const ext = to.external ? ' target="_blank" rel="noopener"' : '';
         return `<a href="${escapeHtml(to.href)}"${t}${ext} data-doc-link>${this.parser.parseInline(tokens)}</a>`;
+      },
+      image({ href, title, text }: Tokens.Image) {
+        // marked's own image, except that no address in a document from anyone is fetched
+        return opts.untrusted ? escapeHtml(text)
+          : `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}"${title ? ` title="${escapeHtml(title)}"` : ''}>`;
       },
       text(this: { parser: { parseInline(t: unknown[]): string } }, token: Tokens.Text | Tokens.Escape) {
         if ('tokens' in token && token.tokens) return this.parser.parseInline(token.tokens);

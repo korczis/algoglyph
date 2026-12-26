@@ -35,12 +35,12 @@ link to nothing. Each is named here as a defect.
   dynamic and Lean 4 ("no proof yet" when there is none) are decided by the derivation alone.
 - **No dangling tool.** The build fails when a plate's record names a tool whose file it did
   not emit.
-- **Rendered, drawn and linked** (korczis/algoglyph#55). A document the IDE shows is HTML from
-  the one renderer: no heading, fence, link or strong span left as Markdown text; every Mermaid
+- **Rendered, drawn and linked** (korczis/algoglyph#55). A document the IDE shows, and a livebook's
+  prose, is HTML from the one renderer: no heading, fence, link or strong span left as Markdown text; every Mermaid
   fence, and the plate's relations as a derived figure, drawn by Mermaid (`src/ide/diagrams.ts`,
   `securityLevel: 'strict'`), a related plate's node a link to its page, a diagram that does not
-  parse kept as its source with a note; and every plate, ADR and rule the prose names linked to
-  its page at least once.
+  parse kept as its source with a note; and every plate, MCP tool, ADR and rule the prose names
+  linked to its page at least once.
 
 # Failure behaviour
 
@@ -62,7 +62,7 @@ a document with raw Markdown, an undrawn Mermaid figure or a name without its li
 - Negative control: the same section on a copy of `dist/` with one source byte changed and one
   tool file removed fails on both (`--dist <copy> --ide-sample quicksort,heapsort`).
 - Negative control of the document judge, on every run of the dark desktop pass
-  (`scripts/lib/audit-docs.mjs` `negativeControl`): a planted page with raw Markdown, one with an
-  undrawn diagram and one naming a plate without a link are each refused by their check, and a
+  (`scripts/lib/audit-docs.mjs` `negativeControl`): planted pages with raw Markdown, one with an
+  undrawn diagram, one naming a plate and one naming a tool in code without a link are each refused by their check, and a
   clean page by none; in the IDE a planted diagram that does not parse is reported as unparsed,
   and the theme toggle draws the figures again in each theme.

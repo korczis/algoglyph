@@ -95,3 +95,9 @@ could only be learned by reading the repository.
   (ADR 0024) with completion and marks derived from the tool's published `inputSchema`
   (`src/ui/schema-editor.ts`). No library was added: CodeMirror's completion was already here, and a
   mark is a decoration of its view. The editor advises and the tool stays the only judge.
+- 2026-12-23 (#55): the document judge knows every published MCP tool (`sources/names.json` lists
+  them) and refuses a tool or a rule alone in a code span that is no link. A livebook's prose is
+  rendered by the one renderer, as a document from anyone, and judged by the same judge; its own
+  Markdown parser is gone, and `test/ui-shell-boundary.test.ts` refuses another. The arguments field
+  (`src/ui/schema-field.ts`) loads the schema editor when the reader comes to it and is a textarea
+  where that code does not load; `#/workflow` plans what the planner takes, marked or not.
