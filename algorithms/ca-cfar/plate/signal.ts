@@ -5,7 +5,9 @@ import { mulberry32 } from '../../../src/engines/signal/input';
 import { MUL, type Meter, type SignalKernel, type View } from '../../../src/engines/signal/trace';
 
 const SHOWN = 240;
-const COUNTED = 400000;
+/** The cells the false alarms are counted over, a part to a frame: all at once would hold the page. */
+const PARTS = 8;
+const PART = 50000;
 const VIEWS = 40;
 /** The targets' cells: far enough apart not to stand among each other's neighbours. */
 const TARGETS = [40, 100, 170, 220];
@@ -45,11 +47,13 @@ export const kernel: SignalKernel = {
     const line = thresholds(x, guard, train, rate, meter);
     const fixed = -Math.log(rate);
     yield null;
-    const steady = Float64Array.from({ length: COUNTED }, quiet);
-    yield null;
-    const over = thresholds(steady, guard, train, rate);
-    const alarms = steady.reduce((s, v, n) => s + (v > over[n] ? 1 : 0), 0) / COUNTED;
-    yield null;
+    let alarms = 0;
+    for (let part = 0; part < PARTS; part++) {
+      const steady = Float64Array.from({ length: PART }, quiet);
+      const over = thresholds(steady, guard, train, rate);
+      for (let n = 0; n < PART; n++) if (steady[n] > over[n]) alarms += 1 / (PARTS * PART);
+      yield null;
+    }
     const hits = [...x.keys()].filter((n) => x[n] > line[n]);
     const isTarget = (n: number): boolean => TARGETS.some((t) => Math.abs(n - t) <= 1);
     const drowned = [...x.keys()].filter((n) => x[n] > fixed && !isTarget(n)).length;
@@ -60,7 +64,7 @@ export const kernel: SignalKernel = {
       yield {
         panels: [{
           kind: 'xy', title: 'the power of every cell, the threshold that follows it (strong) and a fixed one (level)', range: [0, SHOWN, -20, top], xLabel: 'cell', yLabel: 'dB',
-          lines: [{ pts: curve(x, SHOWN), tone: -1, alpha: 0.7 }, { pts: [0, db(fixed), SHOWN, db(fixed)], tone: 0.4, alpha: 0.7 }, { pts: curve(line, upto), tone: 0.75, weight: 2 }],
+          lines: [{ pts: curve(x, SHOWN), tone: -1, alpha: 179 }, { pts: [0, db(fixed), SHOWN, db(fixed)], tone: 0.4, alpha: 179 }, { pts: curve(line, upto), tone: 0.75, weight: 2 }],
           dots: hits.filter((n) => n < upto).map((n) => ({ x: n, y: db(x[n]), tone: isTarget(n) ? 0.75 : 0.1, r: 4 })),
         }],
         stats: [

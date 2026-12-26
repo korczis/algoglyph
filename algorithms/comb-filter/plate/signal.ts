@@ -66,7 +66,7 @@ export const kernel: SignalKernel = {
       yield {
         layout: [[0], [1]],
         panels: [
-          { kind: 'xy', title: 'what one click becomes', range: [-1, long, -1.7, 1.7], xLabel: 'samples', yLabel: '', lines: [{ pts: [-1, 0, long, 0], tone: -1, alpha: 0.4 }, ...stems] },
+          { kind: 'xy', title: 'what one click becomes', range: [-1, long, -1.7, 1.7], xLabel: 'samples', yLabel: '', lines: [{ pts: [-1, 0, long, 0], tone: -1, alpha: 102 }, ...stems] },
           { kind: 'xy', title: 'how strong every tone comes out, and the tones as measured', range: [0, 0.5, 0, top * 1.1], xLabel: 'share of the rate', yLabel: 'times', lines: [{ pts: curve.flat(), tone: 0.4, weight: 1.5 }], dots: [...dots] },
         ],
         stats: [

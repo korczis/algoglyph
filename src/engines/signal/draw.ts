@@ -358,7 +358,10 @@ export class Painter {
   }
 
   private xy(g: XYPanel, b: Box): void {
-    const a = this.frame(b, g.title);
+    const whole = this.frame(b, g.title);
+    // the word of the upright axis has a line of its own: on the plot it lay over a curve that starts at the top
+    const row = g.yLabel && !this.ctx.thumbnail ? this.fs : 0;
+    const a = { ...whole, y: whole.y + row, h: whole.h - row };
     const { X, Y } = this.square(a, g.range, Boolean(g.equal));
     const { p } = this;
     // data outside the range stays inside the panel
@@ -397,7 +400,7 @@ export class Painter {
     for (const t of g.labels ?? []) this.small(t.text, X(t.x) + 4, Y(t.y) - 2, 'left', 'bottom');
     dc.restore();
     if (g.xLabel) this.small(g.xLabel, a.x + a.w, a.y + a.h + 2, 'right', 'top');
-    if (g.yLabel) this.small(g.yLabel, a.x + 2, a.y + 1, 'left', 'top');
+    if (g.yLabel) this.small(g.yLabel, a.x + 2, whole.y - 1, 'left', 'top');
   }
 
   private butterfly(bf: ButterflyPanel, b: Box): void {

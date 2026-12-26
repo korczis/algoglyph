@@ -55,7 +55,7 @@ export const kernel: SignalKernel = {
       yield {
         layout: [[0], [1]],
         panels: [
-          { kind: 'xy', title: 'what one click becomes', range: [-1, long, -1.05, 1.05], xLabel: 'samples', yLabel: '', lines: [{ pts: [-1, 0, long, 0], tone: -1, alpha: 0.4 }, ...stems] },
+          { kind: 'xy', title: 'what one click becomes', range: [-1, long, -1.05, 1.05], xLabel: 'samples', yLabel: '', lines: [{ pts: [-1, 0, long, 0], tone: -1, alpha: 102 }, ...stems] },
           { kind: 'xy', title: 'how late every frequency is, and the burst as measured', range: [0, 0.5, 0, span * 1.1], xLabel: 'share of the rate', yLabel: 'samples', lines: [{ pts: curve.slice(0, Math.ceil((401 * v) / VIEWS)).flat(), tone: 0.4, weight: 1.5 }], dots: v === VIEWS ? [{ x: tone, y: moved, tone: 0.75, r: 5 }] : [] },
         ],
         stats: [

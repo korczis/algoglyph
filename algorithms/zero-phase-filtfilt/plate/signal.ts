@@ -79,13 +79,13 @@ export const kernel: SignalKernel = {
     const pts = (y: number[], from: number, to: number): number[] => y.slice(from, to).flatMap((v, i) => [from + i, v]);
     for (let i = 1; i <= FRAMES; i++) {
       const done = Math.round((2 * SIZE * i) / FRAMES);
-      const lines = [{ pts: pts(x, 0, SIZE), tone: -1, alpha: 0.5 }, { pts: pts(once, 0, Math.min(done, SIZE)), tone: 0.4, weight: 1.5 }];
+      const lines = [{ pts: pts(x, 0, SIZE), tone: -1, alpha: 128 }, { pts: pts(once, 0, Math.min(done, SIZE)), tone: 0.4, weight: 1.5 }];
       if (done > SIZE) lines.push({ pts: pts(both, 2 * SIZE - done, SIZE), tone: 0.75, weight: 2 });
       yield {
         layout: [[0], [1]],
         panels: [
           { kind: 'xy', title: 'the recording (pale), after the pass from its start, and after the pass from its end', range: [0, SIZE, -0.2, 2.4], xLabel: 'sample', yLabel: 'value', lines },
-          { kind: 'xy', title: 'how strongly a tone passes: once, and both ways', range: [0, 0.5, -80, 5], xLabel: 'share of the rate', yLabel: 'dB', lines: [{ pts: grid.flatMap((f) => [f, db(gain(f))]), tone: 0.4, weight: 1.5 }, { pts: grid.flatMap((f) => [f, db(gain(f) ** 2)]), tone: 0.75, weight: 2 }, { pts: [edge, -80, edge, 5], tone: -1, alpha: 0.4 }] },
+          { kind: 'xy', title: 'how strongly a tone passes: once, and both ways', range: [0, 0.5, -80, 5], xLabel: 'share of the rate', yLabel: 'dB', lines: [{ pts: grid.flatMap((f) => [f, db(gain(f))]), tone: 0.4, weight: 1.5 }, { pts: grid.flatMap((f) => [f, db(gain(f) ** 2)]), tone: 0.75, weight: 2 }, { pts: [edge, -80, edge, 5], tone: -1, alpha: 102 }] },
         ],
         stats: [
           { label: 'A bump comes late after one pass', value: `${(middle(alone.once) - 800).toFixed(2)} samples` },

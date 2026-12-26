@@ -71,8 +71,8 @@ export const kernel: SignalKernel = {
       yield {
         layout: [[0], [1]],
         panels: [
-          { kind: 'xy', title: 'the level coming in, going out (strong), and the threshold', range: [0, end, -45, 5], xLabel: 'ms', yLabel: 'dB', lines: [{ pts: [0, threshold, end, threshold], tone: -1, alpha: 0.5 }, { pts: level(x, upto), tone: 0.4 }, { pts: level(y, upto), tone: 0.75, weight: 2 }] },
-          { kind: 'xy', title: 'the gain in force', range: [0, end, -Math.max(6, goal * 1.2), 2], xLabel: 'ms', yLabel: 'dB', lines: [{ pts: [0, -goal, end, -goal], tone: -1, alpha: 0.5 }, { pts: force, tone: 0.75, weight: 2 }] },
+          { kind: 'xy', title: 'the level coming in, going out (strong), and the threshold', range: [0, end, -45, 5], xLabel: 'ms', yLabel: 'dB', lines: [{ pts: [0, threshold, end, threshold], tone: -1, alpha: 128 }, { pts: level(x, upto), tone: 0.4 }, { pts: level(y, upto), tone: 0.75, weight: 2 }] },
+          { kind: 'xy', title: 'the gain in force', range: [0, end, -Math.max(6, goal * 1.2), 2], xLabel: 'ms', yLabel: 'dB', lines: [{ pts: [0, -goal, end, -goal], tone: -1, alpha: 128 }, { pts: force, tone: 0.75, weight: 2 }] },
         ],
         stats: [
           { label: 'Loud level going out (measured)', value: `${db(Math.abs(y[LOUD_END - 1])).toFixed(2)} dB` },

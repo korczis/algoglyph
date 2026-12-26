@@ -74,8 +74,8 @@ export const kernel: SignalKernel = {
       yield {
         layout: [[0], [1]],
         panels: [
-          { kind: 'xy', title: 'three peaks under noise, smoothed by the polynomial (strong) and by a mean of the same width', range: [0, COUNT, -0.4, 1.5], xLabel: 'sample', yLabel: '', dots, lines: [{ pts: line(m, upto), tone: 0.4, alpha: 0.7 }, { pts: line(y, upto), tone: 0.75, weight: 1.5 }] },
-          { kind: 'xy', title: 'the weights of the window', range: [-half - 1, half + 1, Math.min(-0.05, Math.min(...middle) * 1.2), Math.max(...middle) * 1.2], xLabel: 'samples from the middle', yLabel: '', lines: [{ pts: [-half - 1, 0, half + 1, 0], tone: -1, alpha: 0.4 }], dots: Array.from(middle, (w, i) => ({ x: i - half, y: w, tone: 0.75, r: 3 })) },
+          { kind: 'xy', title: 'three peaks under noise, smoothed by the polynomial (strong) and by a mean of the same width', range: [0, COUNT, -0.4, 1.5], xLabel: 'sample', yLabel: '', dots, lines: [{ pts: line(m, upto), tone: 0.4, alpha: 179 }, { pts: line(y, upto), tone: 0.75, weight: 1.5 }] },
+          { kind: 'xy', title: 'the weights of the window', range: [-half - 1, half + 1, Math.min(-0.05, Math.min(...middle) * 1.2), Math.max(...middle) * 1.2], xLabel: 'samples from the middle', yLabel: '', lines: [{ pts: [-half - 1, 0, half + 1, 0], tone: -1, alpha: 102 }], dots: Array.from(middle, (w, i) => ({ x: i - half, y: w, tone: 0.75, r: 3 })) },
         ],
         stats: [
           { label: 'Window', value: `${2 * half + 1} samples` },

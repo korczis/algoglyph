@@ -2,6 +2,7 @@
 // against the law, and a square wave beside it, to see what the steepness costs in time.
 import { fmtHz, MUL, type Meter, type SignalKernel, type View } from '../../../src/engines/signal/trace';
 import { mulberry32, noise } from '../../../src/engines/signal/input';
+import { fft } from '../../../src/kernels/signal/_fft';
 
 const RATE = 48000;
 const BLOCK = 1024;
@@ -62,13 +63,10 @@ export function spectrum(x: Float64Array): Float64Array {
   const p = new Float64Array(BLOCK / 2);
   const cos = Float64Array.from({ length: BLOCK }, (_, n) => Math.cos((2 * Math.PI * n) / BLOCK));
   for (let b = 0; b + BLOCK <= x.length; b += BLOCK) {
-    const s = x.subarray(b, b + BLOCK).map((v, n) => v * (1 - cos[n]));
-    for (let k = 1; k < p.length; k++) {
-      let re = 0;
-      let im = 0;
-      for (let n = 0, a = 0; n < BLOCK; n++, a = (a + k) % BLOCK) { re += s[n] * cos[a]; im += s[n] * cos[(a + BLOCK / 4) % BLOCK]; }
-      p[k] += re * re + im * im;
-    }
+    const re = Float64Array.from(cos, (c, n) => x[b + n] * (1 - c));
+    const im = new Float64Array(BLOCK);
+    fft(re, im);
+    for (let k = 1; k < p.length; k++) p[k] += re[k] * re[k] + im[k] * im[k];
   }
   return p;
 }

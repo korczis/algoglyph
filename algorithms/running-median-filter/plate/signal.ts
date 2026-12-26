@@ -101,7 +101,7 @@ export const kernel: SignalKernel = {
         layout: [[0], [1]],
         panels: [
           { kind: 'xy', title: 'the signal as it came, with its clicks', range: [0, SHOWN, -2.5, 8.5], xLabel: 'sample', yLabel: '', lines: [{ pts: line(x, SHOWN), tone: -1 }] },
-          { kind: 'xy', title: 'after the median (strong), and after a mean of the same width', range: [0, SHOWN, -2.5, 8.5], xLabel: 'sample', yLabel: '', lines: [{ pts: line(m, upto), tone: 0.4, alpha: 0.7 }, { pts: line(y, upto), tone: 0.75, weight: 1.5 }] },
+          { kind: 'xy', title: 'after the median (strong), and after a mean of the same width', range: [0, SHOWN, -2.5, 8.5], xLabel: 'sample', yLabel: '', lines: [{ pts: line(m, upto), tone: 0.4, alpha: 179 }, { pts: line(y, upto), tone: 0.75, weight: 1.5 }] },
         ],
         stats: [
           { label: 'Window', value: `${fmtInt(2 * h + 1)} samples` },

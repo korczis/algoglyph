@@ -114,7 +114,7 @@ export const kernel: SignalKernel = {
       yield {
         layout: [[0], [1]],
         panels: [
-          { kind: 'xy', title: 'where the notches are through one sweep', range: [0, period, 0, 0.5], xLabel: 'samples', yLabel: 'share of the rate', lines: [...paths.map((pts) => ({ pts, tone: 0.4, weight: 1.5 })), { pts: [now, 0, now, 0.5], tone: 0.75, alpha: 0.7 }] },
+          { kind: 'xy', title: 'where the notches are through one sweep', range: [0, period, 0, 0.5], xLabel: 'samples', yLabel: 'share of the rate', lines: [...paths.map((pts) => ({ pts, tone: 0.4, weight: 1.5 })), { pts: [now, 0, now, 0.5], tone: 0.75, alpha: 179 }] },
           { kind: 'xy', title: 'how strong every tone comes out now, and tones as measured', range: [0, 0.5, 0, (1 + Math.abs(mix)) * 1.1], xLabel: 'share of the rate', yLabel: 'times', lines: [{ pts: curve, tone: 0.4, weight: 1.5 }], dots },
         ],
         stats: [
