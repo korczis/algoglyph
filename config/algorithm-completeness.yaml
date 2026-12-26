@@ -152,7 +152,6 @@ owed:
   haversine-hhi: [tests, rhai, lines, judged, lean, contract, docs]
   hegselmann-krause: [tests, rhai, lines, judged, lean, contract, docs]
   hilbert-analytic: [rhai, lines, judged, lean, contract, docs]
-  huffman-coding: [contract, docs]
   human-pointing: [rhai, lines, judged, lean, contract, docs]
   hurst-dfa: [rhai, lines, judged, lean, contract, docs]
   ico-check-digit: [tests, rhai, lines, judged, lean, contract, docs]
