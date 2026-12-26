@@ -3076,6 +3076,20 @@
    "chapters": []
   },
   {
+   "id": "tierney-rader-gold-1971",
+   "title": "A Digital Frequency Synthesizer (IEEE Transactions on Audio and Electroacoustics 19(1), 48–57)",
+   "author": "Joseph Tierney, Charles M. Rader, Bernard Gold",
+   "publisher": null,
+   "year": 1971,
+   "kind": "paper",
+   "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "lengauer-tarjan-1979",
    "title": "A Fast Algorithm for Finding Dominators in a Flowgraph (ACM Transactions on Programming Languages and Systems 1(1), 121–141)",
    "author": "Thomas Lengauer, Robert Endre Tarjan",

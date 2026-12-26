@@ -862,6 +862,43 @@ export function predictKepler(req) {
   return { iterations, eccentric_anomaly: E };
 }
 
+/** Register, table and output widths at random, and a tuning word below half of the range. */
+export function randomSynthesis(seed) {
+  const r = rng(seed), accumulator_bits = 2 + Math.floor(r() * 31), int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+  return { accumulator_bits, table_bits: int(1, Math.min(12, accumulator_bits)), output_bits: int(2, 16), tuning_word: int(1, 2 ** (accumulator_bits - 1) - 1),
+    sample_rate: [48000, 1e6, 2.4e6][Math.floor(r() * 3)], samples: int(1, 80) };
+}
+
+/**
+ * Every phase from its sample's number in whole numbers of any size, every value from the host's sine,
+ * and the period by the lowest set bit of the word. Certifies algoglyph.direct-digital-synthesis.
+ */
+export function certifySynthesis(req, ans) {
+  const range = 1n << BigInt(req.accumulator_bits), word = BigInt(req.tuning_word), cut = range >> BigInt(req.table_bits), reasons = [];
+  const top = 2 ** (req.output_bits - 1) - 1, near = (a, b) => Math.abs(a - b) <= 1e-12 * b;
+  if (!Array.isArray(ans.steps) || ans.steps.length !== req.samples) return { ok: false, reasons: [`${ans.steps?.length} steps for ${req.samples} samples`] };
+  ans.steps.forEach((s, n) => {
+    const phase = (BigInt(n) * word) % range, address = phase / cut;
+    if (s.n !== n || s.phase !== Number(phase)) reasons.push(`sample ${n}: phase ${s.phase}, not ${phase}`);
+    if (s.address !== Number(address)) reasons.push(`sample ${n}: address ${s.address}, not ${address}`);
+    if (!Number.isInteger(s.value) || !(Math.abs(s.value - top * Math.sin((2 * Math.PI * Number(address)) / 2 ** req.table_bits)) <= 0.5 + 1e-9)) reasons.push(`sample ${n}: value ${s.value} is not the rounded sine`);
+  });
+  const period = Number(range / (word & -word)), step = req.sample_rate / Number(range);
+  if (ans.period !== period) reasons.push(`period ${ans.period}, the register first returns after ${period}`);
+  if (!near(ans.resolution, step)) reasons.push(`resolution ${ans.resolution} is not ${step}`);
+  if (!near(ans.frequency, step * req.tuning_word)) reasons.push(`frequency ${ans.frequency} is not ${step * req.tuning_word}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** The values to the last step, by the package's series and rounding. */
+export function predictSynthesis(req) {
+  const range = 2 ** req.accumulator_bits, cut = range / 2 ** req.table_bits, top = 2 ** (req.output_bits - 1) - 1, values = [];
+  for (let n = 0, phase = 0; n < req.samples; n++, phase = (phase + req.tuning_word) % range) {
+    values.push(Math.floor(top * seriesSinCos((4 * 1.5707963267948966 * Math.floor(phase / cut)) / 2 ** req.table_bits)[0] + 0.5));
+  }
+  return values;
+}
+
 /** A block of 2 to 80 samples asked at a frequency anywhere below half the rate, on a bin or not. */
 export function randomToneQuestion(seed) {
   const r = rng(seed), N = 2 + Math.floor(r() * 79), fs = [8000, 44100, 48000][Math.floor(r() * 3)];
@@ -1290,6 +1327,19 @@ export const CERTIFIED = {
       if (k !== undefined) m['a free node moved'] = { ...a, phi: a.phi.map((row, j) => row.map((v, i) => (j * n + i === k ? v + big : v))) };
       return m;
     },
+  },
+  'algoglyph_direct-digital-synthesis': {
+    gen: randomSynthesis,
+    certify: certifySynthesis,
+    predict: (req, a) => `${predictSynthesis(req)}` === `${a.steps.map((s) => s.value)}`,
+    mutants: (a) => ({
+      'the period doubled': { ...a, period: 2 * a.period },
+      'the frequency doubled': { ...a, frequency: 2 * a.frequency },
+      'the resolution halved': { ...a, resolution: a.resolution / 2 },
+      'the last sample left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the last phase one more': { ...a, steps: a.steps.map((s, n) => (n === a.steps.length - 1 ? { ...s, phase: s.phase + 1 } : s)) },
+      'the first value two more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 2 })) },
+    }),
   },
   'algoglyph_goertzel-algorithm': {
     gen: randomToneQuestion,

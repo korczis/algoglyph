@@ -21,6 +21,7 @@ import * as m_dag_path_labels from './dag-path-labels.mjs';
 import * as m_damerau_levenshtein from './damerau-levenshtein.mjs';
 import * as m_depth_first_search from './depth-first-search.mjs';
 import * as m_dijkstra from './dijkstra.mjs';
+import * as m_direct_digital_synthesis from './direct-digital-synthesis.mjs';
 import * as m_direction_optimizing_bfs from './direction-optimizing-bfs.mjs';
 import * as m_dominator_tree from './dominator-tree.mjs';
 import * as m_double_selection_sort from './double-selection-sort.mjs';
@@ -79,6 +80,7 @@ export const MODULES = {
   'damerau-levenshtein.mjs': m_damerau_levenshtein,
   'depth-first-search.mjs': m_depth_first_search,
   'dijkstra.mjs': m_dijkstra,
+  'direct-digital-synthesis.mjs': m_direct_digital_synthesis,
   'direction-optimizing-bfs.mjs': m_direction_optimizing_bfs,
   'dominator-tree.mjs': m_dominator_tree,
   'double-selection-sort.mjs': m_double_selection_sort,
