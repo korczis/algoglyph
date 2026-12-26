@@ -102,6 +102,11 @@ impl Spectrum {
     }
     /// Have `by` say where the floor stands, from the transform's bins before their reduction.
     /// Called again with another, that one sees the curve the first left.
+    ///
+    /// A [`super::floor::LocalFloor`] gives the mean of the noise; the median is taken after each
+    /// output bin has become the maximum of its group, so it stands higher and the same margin asks
+    /// less of a peak here. With few averages that names noise: take the margin from
+    /// [`super::floor::threshold_db`] instead of a fixed one.
     pub fn refloor(&mut self, by: &mut dyn Floor) {
         by.measure(&self.fine, self.averages, &mut self.floor);
     }
@@ -635,6 +640,50 @@ mod tests {
         assert_eq!(median(&mut [3.0, 1.0, 2.0]), 2.0);
         assert_eq!(median(&mut [4.0, 1.0, 3.0, 2.0]), 2.5);
         assert_eq!(median(&mut [7.0]), 7.0);
+    }
+
+    /// Peaks named in noise alone, a spectrum: against the median, against the local floor with the
+    /// same margin, and against it with the margin [`threshold_db`] gives for `asked` of them.
+    fn false_peaks(size: usize, averages: usize, spectra: usize, asked: f64) -> [f64; 3] {
+        use crate::dsp::floor::{threshold_db, FloorRules, LocalFloor};
+        let mut a = SpectrumAnalyzer::new(size, 1024).unwrap();
+        let mut local = LocalFloor::new(size, FloorRules::default()).unwrap();
+        let usual = PeakRules { count: 1024, min_separation: 1, margin_db: 6.0 };
+        let set = threshold_db(averages as u32, size / 1024, asked / 1024.0) as f32;
+        let mut named = [0usize; 3];
+        for seed in 0..spectra {
+            let mut iq = vec![C32::default(); size * averages];
+            crate::dsp::synth::add_noise(&mut iq, -40.0, seed as u64 + 1);
+            a.process(&iq);
+            let s = a.take().unwrap();
+            s.peaks(usual, |_| named[0] += 1);
+            s.refloor(&mut local);
+            s.peaks(usual, |_| named[1] += 1);
+            s.peaks(PeakRules { margin_db: set, ..usual }, |_| named[2] += 1);
+        }
+        named.map(|n| n as f64 / spectra as f64)
+    }
+
+    #[test]
+    fn noise_alone_names_as_many_peaks_as_the_margin_was_asked_for() {
+        // eight averages, as waveglass takes: 6 dB names nothing in 102 400 bins on either floor
+        let [median, local, set] = false_peaks(4096, 8, 100, 0.5);
+        assert_eq!((median, local), (0.0, 0.0));
+        assert!((0.2..0.8).contains(&set), "asked for 0.5 a spectrum: {set}");
+        // one spectrum alone: 6 dB is too little, and more so on the local floor
+        let [median, local, set] = false_peaks(4096, 1, 100, 0.5);
+        assert!(median > 1.0 && local > median, "{median} {local}");
+        assert!((0.2..0.8).contains(&set), "asked for 0.5 a spectrum: {set}");
+    }
+
+    #[test]
+    #[ignore = "a measurement, not a check"]
+    fn false_peak_rates() {
+        for (size, averages) in [(1024, 8), (2048, 8), (4096, 1), (4096, 4), (4096, 8), (4096, 16), (8192, 8), (16_384, 4)] {
+            let [median, local, set] = false_peaks(size, averages, 200, 0.1);
+            let margin = crate::dsp::floor::threshold_db(averages as u32, size / 1024, 0.1 / 1024.0);
+            println!("{size} x{averages}: median+6 {median:.3}, local+6 {local:.3}, local+{margin:.1} {set:.3} a spectrum");
+        }
     }
 
     #[test]
