@@ -27,6 +27,7 @@ import * as m_dominator_tree from './dominator-tree.mjs';
 import * as m_double_selection_sort from './double-selection-sort.mjs';
 import * as m_dynamic_time_warping from './dynamic-time-warping.mjs';
 import * as m_euclid_gcd from './euclid-gcd.mjs';
+import * as m_euler_tour from './euler-tour.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
 import * as m_gnome_sort from './gnome-sort.mjs';
@@ -89,6 +90,7 @@ export const MODULES = {
   'double-selection-sort.mjs': m_double_selection_sort,
   'dynamic-time-warping.mjs': m_dynamic_time_warping,
   'euclid-gcd.mjs': m_euclid_gcd,
+  'euler-tour.mjs': m_euler_tour,
   'exchange-sort.mjs': m_exchange_sort,
   'geofence-margin.mjs': m_geofence_margin,
   'gnome-sort.mjs': m_gnome_sort,

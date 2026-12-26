@@ -28,6 +28,59 @@ pedagogy:
     - depth-first-search
   misconceptions:
     - A walk that gets stuck has not failed; with every degree even it can only get stuck where its current cycle began, and the edges it has not used are spliced in as further cycles as it backs up.
+  exercises:
+    - id: forget-the-used-mark
+      prompt: Stop marking edges as used, then run it and read which properties the independent oracle names.
+      input: { vertices: 3, start: 0, edges: [[0, 1], [1, 2], [2, 0]] }
+      mutations:
+        - { find: 'used[e] = true;', replace: 'used[e] = false;' }
+      violates: [each-edge-of-the-piece-once, tour-trace-replays]
+    - id: emit-in-list-order
+      prompt: Sort the emitted edges instead of reversing them. Every edge is still there once; which properties refuse the tour?
+      input: { vertices: 7, start: 0, edges: [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2], [4, 5], [5, 6], [6, 4]] }
+      mutations:
+        - { find: 'edges.reverse();', replace: 'edges.sort();' }
+      violates: [trail-exactly-when-possible, tour-trace-replays]
+    - id: check-lies
+      prompt: The used mark forgotten again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { vertices: 3, start: 0, edges: [[0, 1], [1, 2], [2, 0]] }
+      mutations:
+        - { find: 'used[e] = true;', replace: 'used[e] = false;' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [each-edge-of-the-piece-once, tour-trace-replays]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: tour-graph-with-a-start, statement: 'vertices is an integer from 1 to 200, start one of the vertices 0 to vertices - 1, and edges holds up to 2,000 undirected edges [from, to] between them, a third number in an edge being ignored.' }
+  oracle: euler-reference
+  properties:
+  - each-edge-of-the-piece-once
+  - trail-exactly-when-possible
+  - tour-ends-described
+  - degrees-and-scans-counted
+  - tour-trace-replays
+  trace:
+    path: steps
+    adapter: tour-events
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that the degrees of a graph add up to twice its edges and that the number of odd vertices is even, and states the number of odd vertices of each reference case to Lean; no theorem says that the walk closes or covers the start's piece, and nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: EulerTour
+      title: Euler tour, the odd vertices of the reference cases stated to Lean
+      statement: 'total {vertices} (fun v => deg (pairs {edges}) v % 2) = {odd}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'used[e] = true;', replace: 'used[e] = false;' }
+    editViolates: each-edge-of-the-piece-once
+    editLabel: the used mark
+    stepWord: Step
+    lieViolates: [each-edge-of-the-piece-once]
 bounds:
   model: "edges examined: each vertex reads its edge list once, from a pointer that never moves back"
   best: "2m on every input"
@@ -128,6 +181,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `edges` | [0, 1, 3, 4, … 9 items] |
 | `odd` | 0 |
 | `scans` | 18 |
+| `steps` | [{"depth":2,"edge":0,"event":"walk","vertex":1}, {"depth":3,"edge":1,"event":"walk","vertex":2}, {"depth":4,"edge":2,"event":"walk","vertex":0}, {"depth":3,"edge":2,"event":"emit","vertex":0}, … 19 items] |
 | `tour` | [0, 1, 2, 3, … 10 items] |
 | `trail` | true |
 
@@ -139,6 +193,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `closed`, `covers`, `odd`, `scans`, `trail`
 - a chart of `edges`
+- a table of `steps` (["depth", "edge", "event", "vertex"])
 - a chart of `tour`
 
 ## Run it

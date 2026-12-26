@@ -110,7 +110,6 @@ owed:
   entropy-map: [tests, rhai, lines, judged, lean, contract, docs]
   enumeration-sort: [tests, rhai, lines, judged, lean, contract, docs]
   euclidean-mst: [rhai, lines, judged, lean, contract, docs]
-  euler-tour: [contract, docs]
   extendible-hashing: [tests, rhai, lines, judged, lean, contract, docs]
   external-bucket-sort: [tests, rhai, lines, judged, lean, contract, docs]
   external-merge-sort: [tests, rhai, lines, judged, lean, contract, docs]

@@ -11743,10 +11743,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:c91bb6f046dd44a798938a4d8ec2b937eb2c8586c65e11c06daac3a8bbea552a",
+        "contract_digest": "sha256:337386d4504fafc425aff8a1488c34f96dab357aab758509c5f491daa6671554",
         "origin": {
           "check": true,
-          "digest": "sha256:3efdf8ca4b00e46bfea3fa80cd3642aa2e2853bcbcd12900ecd873113ab7740f",
+          "digest": "sha256:e6f994d53520737befa56d0d508ccda4e8a7b0919fa3284e55a45699ad3899ce",
           "entry": "euler-tour",
           "kind": "rhai",
           "package": "euler-tour",
@@ -11831,6 +11831,16 @@
           {
             "key": "edges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "depth",
+              "edge",
+              "event",
+              "vertex"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "tour",
@@ -12065,6 +12075,32 @@
           "scans": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "edge": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "depth",
+                "edge",
+                "event",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "tour": {
             "items": {
               "type": "integer"
@@ -12081,6 +12117,7 @@
           "edges",
           "odd",
           "scans",
+          "steps",
           "tour",
           "trail"
         ],

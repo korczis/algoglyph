@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_euler-tour"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/euler-tour/algorithm.rhai"
-digest = "sha256:3efdf8ca4b00e46bfea3fa80cd3642aa2e2853bcbcd12900ecd873113ab7740f"
-contract_digest = "sha256:c91bb6f046dd44a798938a4d8ec2b937eb2c8586c65e11c06daac3a8bbea552a"
+digest = "sha256:e6f994d53520737befa56d0d508ccda4e8a7b0919fa3284e55a45699ad3899ce"
+contract_digest = "sha256:337386d4504fafc425aff8a1488c34f96dab357aab758509c5f491daa6671554"
 check = true
 
 [[capability.params]]
@@ -69,6 +69,11 @@ kind = "readouts"
 [[capability.views]]
 key = "edges"
 kind = "chart"
+
+[[capability.views]]
+columns = ["depth", "edge", "event", "vertex"]
+key = "steps"
+kind = "table"
 
 [[capability.views]]
 key = "tour"
