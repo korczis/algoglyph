@@ -21,6 +21,7 @@ import { REPO } from '../src/landing/proof.ts';
 import { CERTIFIED, UNCERTIFIED } from './lib/mcp-certificates.mjs';
 import { chainFacts } from './lib/chain-facts.mjs';
 import { evidenceSvg, RESTS_ON as LAB_FILES } from './lib/certified-labs.mjs';
+import { callableFacet, callableOf } from './lib/callable.mjs';
 import { loadLabs } from './lib/certified-labs-data.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,11 +66,15 @@ function countsRegion(model) {
   const planned = model.entries.length - live;
   const wings = model.roots.map((k) => nodeOf(model, k))
     .map((w) => `${w.title} ${w.live}/${w.live + w.planned}`).join(' · ');
+  const callable = callableOf(model);
   return [
     NOTICE.replace('%s', ''),
     `<p align="center"><b>${plural(live, 'live plate')}</b> and ${planned} planned, `
       + `${plural(model.labs.length, 'comparison lab')}, in ${plural(model.roots.length, 'wing')}:<br>`
       + `<sub>${html(wings)}</sub></p>`,
+    '',
+    `<p align="center"><b><a href="${SITE}#/${callableFacet(model).id}">Callable over MCP: ${callable.ids.length} of ${callable.live} live plates</a></b><br>`
+      + '<sub>a served MCP tool answers the plate\'s own computation (its Rhai package, or a compiled kernel that names it; a lab\'s tool does not count)</sub></p>',
   ].join('\n');
 }
 

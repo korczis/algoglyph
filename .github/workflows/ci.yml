@@ -207,6 +207,13 @@ jobs:
           node scripts/labs.mjs --check
           node scripts/capability-matrix.mjs --check
           node scripts/capability-matrix.mjs --negative-control
+      # The floor is the commit this build starts from (HEAD's first parent: main under a pull
+      # request or in the merge queue, the previous main after a merge), never a typed number.
+      - name: Callable over MCP (no fewer live entries with a served tool of their own than at the base)
+        run: |
+          base="$(git cat-file -p HEAD | awk '/^parent /{print $2; exit}')"
+          git fetch --no-tags --depth=1 origin "$base"
+          node scripts/capability-matrix.mjs --callable --base "$base"
       # The CLI's tests include its equivalence with the Node facts gate (needs npm ci, done above).
       # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
       # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the

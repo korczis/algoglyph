@@ -19,9 +19,14 @@
 # (n^2, log^2 n, "unknown"); stable may be "variant" where only some formulations are stable.
 # custom_plate: why an entry cannot be an array-engine plate and needs a bespoke one.
 # options: constants of the kernel its plate tunes, each a slider { name, label, min, max, step,
-# default, unit? }: the name is one the manifest says the kernel reads (its `options`), the
-# default the kernel's own value, so the plate's default run is the kernel's default run. The
-# catalogue gate checks every one; the array engine shows them as controls and a link carries them.
+# default, own?, unit? }: the name is one the manifest says the kernel reads (its `options`), the
+# default the kernel's own value, so the plate's default run is the kernel's default run. Where the
+# full-size constant would hide the method at a size a plate can show, `own` names the kernel's
+# value, the plate opens at another default, and the label must say the own value; labs, growth
+# curves and flows still run the kernel's own. The catalogue gate checks every one; the array
+# engine shows them as controls and a link carries them.
+# aux_scale: own, for a kernel whose auxiliary structures hold no keys (reverse bits, positions in a
+# block): the plate draws that row on its own scale and in the text colour, not as small keys.
 version: 1
 
 entries:
@@ -349,6 +354,9 @@ entries:
     aliases: ["block partitioning quicksort"]
     family: "exchange"
     broader: "quicksort"
+    aux_scale: "own"
+    options:
+      - { name: "k", label: "Block size B (128 in the paper)", min: 4, max: 128, step: 4, default: 8, own: 128, unit: "keys" }
   - id: "pdqsort"
     kernel: "pdqsort"
     atlas_id: "TA-01.16"
@@ -496,6 +504,9 @@ entries:
     aliases: ["weak-heap sort", "WEAK-HEAPSORT"]
     family: "selection"
     broader: "heapsort"
+    aux_scale: "own"
+    options:
+      - { name: "k", label: "Reverse bits redrawn (0: after a phase, 1: at every flip)", min: 0, max: 1, step: 1, default: 1, own: 0 }
   - id: "smoothsort"
     kernel: "smoothsort"
     atlas_id: "TA-02.06"
@@ -1029,6 +1040,8 @@ entries:
     aliases: ["Wiki Sort"]
     family: "merge"
     broader: "block-merge-sort"
+    options:
+      - { name: "k", label: "Cache (512 in WikiSort)", min: 8, max: 512, step: 8, default: 16, own: 512, unit: "keys" }
   - id: "symmerge-based-sort"
     kernel: "symmerge-based-sort"
     atlas_id: "TA-04.10"
@@ -1747,6 +1760,8 @@ entries:
     aliases: ["crum sort"]
     family: "hybrid"
     broader: null
+    options:
+      - { name: "k", label: "Insertion sort up to (64 at full size)", min: 32, max: 64, step: 8, default: 32, own: 64, unit: "keys" }
   - id: "wolfsort"
     kernel: "wolfsort"
     atlas_id: "TA-06.06"
@@ -1768,6 +1783,8 @@ entries:
     aliases: ["wolf sort", "quantumsort", "flowsort", "dripsort"]
     family: "hybrid"
     broader: null
+    options:
+      - { name: "k", label: "Buckets from (256 at full size)", min: 32, max: 256, step: 32, default: 32, own: 256, unit: "keys" }
   - id: "weavesort"
     kernel: "weavesort"
     atlas_id: "TA-06.07"

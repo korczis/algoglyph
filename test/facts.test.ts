@@ -22,8 +22,17 @@ describe('landing-page facts', () => {
 
   it('builds one card per fact with the catalogue values', () => {
     const cards = factCards(f);
-    expect(cards.map((c) => c.key)).toEqual(['live', 'planned', 'wings', 'labs', 'tags']);
+    expect(cards.map((c) => c.key)).toEqual(['live', 'callable', 'planned', 'wings', 'labs', 'tags']);
     expect(cards[0].value).toBe(f.live);
+  });
+
+  it('counts the callable plates as the page that lists them does, and says what the figure means', () => {
+    const page = CATALOGUE.facets.find((x) => x.from === 'served-tools');
+    const card = factCards(f).find((c) => c.key === 'callable');
+    expect(page?.entries.length).toBeGreaterThan(0);
+    expect(card).toMatchObject({ value: page?.entries.length, href: `#/${page?.id}` });
+    expect(card?.detail).toBe(`of ${f.live} live: a served tool answers the plate's own computation`);
+    expect(facts({ ...CATALOGUE, facets: [] }).callable).toBe(0);
   });
 
   it('makes every card a link into what it counts', () => {
