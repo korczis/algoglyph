@@ -1,0 +1,404 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "hamilton-path",
+  "note": "Reference cases written apart from algorithm.rhai: whether a path exists comes from counting walks by inclusion and exclusion, the path from a recursive walk of the documented search. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each verdict to Lean.",
+  "cases": [
+    {
+      "id": "one-vertex",
+      "why": "a single vertex is a path of its own",
+      "input": {
+        "vertices": 1,
+        "prune": true,
+        "max_steps": 1000,
+        "edges": []
+      },
+      "expect": {
+        "status": "found",
+        "exists": true,
+        "path": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "line",
+      "why": "the two ends are the only starts",
+      "input": {
+        "vertices": 4,
+        "prune": true,
+        "max_steps": 1000,
+        "edges": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "status": "found",
+        "exists": true,
+        "path": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "star",
+      "why": "three tips and two ends: none, with no step made",
+      "input": {
+        "vertices": 4,
+        "prune": true,
+        "max_steps": 1000,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "status": "none",
+        "exists": false,
+        "path": []
+      }
+    },
+    {
+      "id": "star-unpruned",
+      "why": "the same graph with every start and branch tried",
+      "input": {
+        "vertices": 4,
+        "prune": false,
+        "max_steps": 1000,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "status": "none",
+        "exists": false,
+        "path": []
+      }
+    },
+    {
+      "id": "two-pieces",
+      "why": "no vertex of degree one, yet two pieces: the reachability cut ends every start",
+      "input": {
+        "vertices": 6,
+        "prune": true,
+        "max_steps": 1000,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "status": "none",
+        "exists": false,
+        "path": []
+      }
+    },
+    {
+      "id": "two-against-four",
+      "why": "a path alternates between the sides, so four against two is one too many",
+      "input": {
+        "vertices": 6,
+        "prune": true,
+        "max_steps": 1000,
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expect": {
+        "status": "none",
+        "exists": false,
+        "path": []
+      }
+    },
+    {
+      "id": "bow-tie",
+      "why": "two triangles that share a vertex: the path crosses it once",
+      "input": {
+        "vertices": 5,
+        "prune": true,
+        "max_steps": 1000,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "status": "found",
+        "exists": true,
+        "path": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "steps-run-out",
+      "why": "a path exists, but the budget ends the search first",
+      "input": {
+        "vertices": 4,
+        "prune": true,
+        "max_steps": 2,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "status": "stopped",
+        "exists": true,
+        "path": []
+      }
+    },
+    {
+      "id": "four-by-four",
+      "why": "the reference request, a grid",
+      "input": {
+        "vertices": 16,
+        "prune": true,
+        "max_steps": 200000,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            7,
+            11
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            8,
+            12
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            9,
+            13
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            11,
+            15
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            15
+          ]
+        ]
+      },
+      "expect": {
+        "status": "found",
+        "exists": true,
+        "path": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          6,
+          5,
+          4,
+          8,
+          12,
+          13,
+          9,
+          10,
+          11,
+          15,
+          14
+        ]
+      }
+    }
+  ]
+}

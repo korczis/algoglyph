@@ -33,6 +33,7 @@ import * as m_geofence_margin from './geofence-margin.mjs';
 import * as m_gift_wrapping from './gift-wrapping.mjs';
 import * as m_gnome_sort from './gnome-sort.mjs';
 import * as m_graham_scan from './graham-scan.mjs';
+import * as m_hamilton_path from './hamilton-path.mjs';
 import * as m_heapsort from './heapsort.mjs';
 import * as m_horner_evaluation from './horner-evaluation.mjs';
 import * as m_huffman_coding from './huffman-coding.mjs';
@@ -48,6 +49,7 @@ import * as m_longest_common_subsequence from './longest-common-subsequence.mjs'
 import * as m_n_queens from './n-queens.mjs';
 import * as m_odd_even_sort from './odd-even-sort.mjs';
 import * as m_one_euro_filter from './one-euro-filter.mjs';
+import * as m_ownership_cycles from './ownership-cycles.mjs';
 import * as m_pair_insertion_sort from './pair-insertion-sort.mjs';
 import * as m_pcg_random from './pcg-random.mjs';
 import * as m_point_in_polygon from './point-in-polygon.mjs';
@@ -102,6 +104,7 @@ export const MODULES = {
   'gift-wrapping.mjs': m_gift_wrapping,
   'gnome-sort.mjs': m_gnome_sort,
   'graham-scan.mjs': m_graham_scan,
+  'hamilton-path.mjs': m_hamilton_path,
   'heapsort.mjs': m_heapsort,
   'horner-evaluation.mjs': m_horner_evaluation,
   'huffman-coding.mjs': m_huffman_coding,
@@ -117,6 +120,7 @@ export const MODULES = {
   'n-queens.mjs': m_n_queens,
   'odd-even-sort.mjs': m_odd_even_sort,
   'one-euro-filter.mjs': m_one_euro_filter,
+  'ownership-cycles.mjs': m_ownership_cycles,
   'pair-insertion-sort.mjs': m_pair_insertion_sort,
   'pcg-random.mjs': m_pcg_random,
   'point-in-polygon.mjs': m_point_in_polygon,

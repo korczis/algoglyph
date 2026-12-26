@@ -25,6 +25,59 @@ pedagogy:
     - depth-first-search
   misconceptions:
     - Pruning does not make the search inexact; both prunings cut only branches that cannot succeed, so with them on or off the search finds a path exactly when one exists.
+    - A graph where every vertex has an edge has such a path; a star of three rays has none, since each ray's tip would have to be an end.
+    - Stopped means none; it means the steps ran out, and a longer search could still find a path.
+  exercises:
+    - id: stop-one-vertex-short
+      prompt: Accept the path one vertex too early, then run it and read which properties the independent oracle names.
+      input: { vertices: 4, prune: true, max_steps: 100, edges: [[0, 1], [1, 2], [2, 3]] }
+      mutations:
+        - { find: 'if path.len() == n {', replace: 'if path.len() == n - 1 {' }
+      violates: [path-visits-every-vertex, search-replayed]
+    - id: forget-to-clear
+      prompt: Leave a vertex marked when the search retreats from it. This graph has a path; why is it now said to have none?
+      input: { vertices: 5, prune: true, max_steps: 1000, edges: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 3], [2, 3], [3, 4]] }
+      mutations:
+        - { find: 'on[v] = false;', replace: 'on[v] = true;' }
+      violates: [verdict-by-counting, search-replayed]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { vertices: 4, prune: true, max_steps: 100, edges: [[0, 1], [1, 2], [2, 3]] }
+      mutations:
+        - { find: 'if path.len() == n {', replace: 'if path.len() == n - 1 {' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [path-visits-every-vertex, search-replayed]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: graph-and-step-budget, statement: 'vertices is 1 to 36, edges holds at most 700 pairs of vertices from 0 to vertices − 1, prune is true or false, and max_steps is 1 to 2,000,000.' }
+  oracle: hamilton-path-reference
+  properties:
+  - path-visits-every-vertex
+  - verdict-by-counting
+  - search-replayed
+  trace:
+    path: moves
+    adapter: path-moves
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that a vertex with one neighbour can only be an end of such a path, and states for each reference case the verdict of its own exhaustive search; that the pruning by reachability loses no path is not proved, and nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: HamiltonPath
+      title: Hamilton path, the verdicts of the reference cases stated to Lean
+      statement: 'hasPath {vertices} (List.map edgeOf {edges}) = {exists}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'if path.len() == n {', replace: 'if path.len() == n - 1 {' }
+    editViolates: path-visits-every-vertex
+    editLabel: when the path is complete
+    stepWord: Move
+    lieViolates: [path-visits-every-vertex]
 algorithm:
   paradigm: backtracking
 bounds:
@@ -188,6 +241,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | Field | Value |
 |---|---|
 | `edges` | [0, 2, 4, 6, … 15 items] |
+| `moves` | [{"action":"start","length":1,"vertex":0}, {"action":"extend","length":2,"vertex":1}, {"action":"extend","length":3,"vertex":2}, {"action":"extend","length":4,"vertex":3}, … 16 items] |
 | `path` | [0, 1, 2, 3, … 16 items] |
 | `status` | "found" |
 | `steps` | 15 |
@@ -200,6 +254,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `status`, `steps`
 - a chart of `edges`
+- a table of `moves` (["action", "length", "vertex"])
 - a chart of `path`
 
 ## Run it

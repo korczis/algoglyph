@@ -27,6 +27,59 @@ pedagogy:
     - depth-first-search
   misconceptions:
     - DFS colouring does not list every cycle of the graph; it reports one cycle per back edge, so cycles that overlap can hide behind one report, and only the strong components group every company that lies on any cycle.
+    - A company met a second time closes a cycle; only a grey one does, for a black one is finished and is merely held by two owners.
+    - One search from the first company is enough; a cycle that no path from it reaches is found only because every white company starts a search.
+  exercises:
+    - id: cycles-through-the-root-only
+      prompt: Let a grey company close a cycle only when the search started there, then run it and read which properties the independent oracle names. Which rings are missed?
+      input: { vertices: 4, edges: [[0, 1], [1, 2], [2, 1], [2, 3]] }
+      mutations:
+        - { find: '} else if colour[v] == 1 {', replace: '} else if colour[v] == 1 && v == root {' }
+      violates: [verdict-by-reachability, holdings-trace-replays]
+    - id: first-company-only
+      prompt: Search from the first company and no other. Which company of this request is never met?
+      input: { vertices: 3, edges: [[1, 2], [2, 1]] }
+      mutations:
+        - { find: 'for root in 0..n {', replace: 'for root in 0..1 {' }
+      violates: [verdict-by-reachability, holdings-trace-replays]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { vertices: 4, edges: [[0, 1], [1, 2], [2, 1], [2, 3]] }
+      mutations:
+        - { find: '} else if colour[v] == 1 {', replace: '} else if colour[v] == 1 && v == root {' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [verdict-by-reachability, holdings-trace-replays]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: holdings-between-companies, statement: 'vertices is 1 to 240, and edges holds at most 2,400 pairs [owner, owned] of companies from 0 to vertices − 1, each with or without a share.' }
+  oracle: ownership-cycles-reference
+  properties:
+  - verdict-by-reachability
+  - cycles-are-closed-walks
+  - holdings-trace-replays
+  trace:
+    path: steps
+    adapter: holdings-examined
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that a ranking rising along every holding and a reported cycle exclude each other, and states for each reference case the verdict of its own peeling and that the cycles listed are chains of holdings; that the search finds a cycle whenever one exists is not proved, and nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: OwnershipCycles
+      title: Ownership cycles, the verdicts and cycles of the reference cases stated to Lean
+      statement: 'acyclic {vertices} (List.map edgeOf {edges}) = {acyclic} ∧ ∀ c ∈ {cycles}, Chain (List.map edgeOf {edges}) (c ++ c.take 1)'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: '} else if colour[v] == 1 {', replace: '} else if colour[v] == 1 && v == root {' }
+    editViolates: verdict-by-reachability
+    editLabel: when a grey company closes a cycle
+    stepWord: Holding
+    lieViolates: [verdict-by-reachability]
 algorithm:
   paradigm: search
 bounds:
@@ -164,6 +217,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `edges` | [[1, 2, 3], [5, 6, 7]] |
 | `on_cycle` | [1, 2, 3, 4, 5, 6] |
 | `scans` | 10 |
+| `steps` | [{"colour":"white","from":0,"holding":0,"to":1}, {"colour":"white","from":1,"holding":1,"to":2}, {"colour":"white","from":2,"holding":2,"to":3}, {"colour":"grey","from":3,"holding":3,"to":1}, … 10 items] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 
@@ -175,6 +229,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 - a grid of `cycles`
 - a grid of `edges`
 - a chart of `on_cycle`
+- a table of `steps` (["colour", "from", "holding", "to"])
 
 ## Run it
 

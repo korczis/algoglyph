@@ -14439,10 +14439,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f0617fce663ee83ef123bbedc7f246d656d5ef62000d9ac2a681193e1209d34a",
+        "contract_digest": "sha256:9aacabfbaefccd2506131c8b65912f89247a22179b1144032d86258ec9743aa4",
         "origin": {
           "check": true,
-          "digest": "sha256:07d436e6ddf150fa7e98472c229effb2bb6ceb069240393ea359533f3ec89342",
+          "digest": "sha256:534d469d0bf971370794de8f95aacce11f9927ed7b4cfaecac05338ed9ec5472",
           "entry": "hamilton-path",
           "kind": "rhai",
           "package": "hamilton-path",
@@ -14591,6 +14591,15 @@
           {
             "key": "edges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "action",
+              "length",
+              "vertex"
+            ],
+            "key": "moves",
+            "kind": "table"
           },
           {
             "key": "path",
@@ -14868,6 +14877,28 @@
             },
             "type": "array"
           },
+          "moves": {
+            "items": {
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "length": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "action",
+                "length",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "path": {
             "items": {
               "type": "integer"
@@ -14883,6 +14914,7 @@
         },
         "required": [
           "edges",
+          "moves",
           "path",
           "status",
           "steps"
@@ -21103,10 +21135,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:e04abe96fbb7d2d482072a4872dc554bd413761be81b63208de8ac66c9099429",
+        "contract_digest": "sha256:616bda8477d1ddac0dd3f13995a06515f05d9c942e83027e750d093ddd41bc06",
         "origin": {
           "check": true,
-          "digest": "sha256:de3a8386d0ddf40897e64c6a0f30836e12a405de5572c371b10e79bd8b3cc155",
+          "digest": "sha256:00653c012b9f6403a03921ac8ce1b25634f403eb095ca7b5ef1de662abb9af60",
           "entry": "ownership-cycles",
           "kind": "rhai",
           "package": "ownership-cycles",
@@ -21192,6 +21224,16 @@
           {
             "key": "on_cycle",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "colour",
+              "from",
+              "holding",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -21427,6 +21469,32 @@
           },
           "scans": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "colour": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "integer"
+                },
+                "holding": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "colour",
+                "from",
+                "holding",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -21435,7 +21503,8 @@
           "cycles",
           "edges",
           "on_cycle",
-          "scans"
+          "scans",
+          "steps"
         ],
         "title": "Ownership cycles result",
         "type": "object"
