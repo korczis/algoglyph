@@ -1,0 +1,360 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "merkle-tree",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "replicas-and-a-log",
+          "statement": "blocks and copy hold the same number of blocks, a power of two up to 64, each six 32-bit words; log holds at least one entry and at most 64, each four 32-bit words; tamper is edit, rewrite or none; and entry numbers one of the entries from 0."
+        }
+      ],
+      "oracle": "merkle-tree-reference",
+      "properties": [
+        "roots-rehashed",
+        "repair-finds-the-differences",
+        "proofs-climb-to-the-root",
+        "audit-finds-the-tampering",
+        "descent-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "digests-compared"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for a pairing without collisions, that the descent reaches exactly the leaves that differ, that a valid proof names the leaf and that anchored heads expose a rewritten log, and states the repair of each reference case with digests that keep the blocks whole; SHA-256 meets that assumption only computationally, and nothing proves that algorithm.rhai computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.MerkleTree",
+          "title": "Merkle tree, the repairs of the reference cases stated to Lean",
+          "statement": "repair {blocks} {copy} {depth} = {transferred} ∧ questions {blocks} {copy} {depth} = {compared}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "below.push(2 * i + 1);",
+          "replace": "below.push(2 * i);"
+        },
+        "editViolates": "repair-finds-the-differences",
+        "editLabel": "which children are asked for",
+        "stepWord": "Digest",
+        "lieViolates": [
+          "repair-finds-the-differences"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Repair a replica by descending two Merkle trees top-down, never into a matching subtree, so that the digests compared grow with the number of differences times the depth, not with the number of blocks.",
+        "State what hashing the first 128 bits of each child costs, collision resistance to about 2^64 work rather than 2^128.",
+        "Tell an entry edited in place, found where the chain's recomputation breaks, from one edited with every later link recomputed, found only by the heads an auditor anchored earlier."
+      ],
+      "misconceptions": [
+        "Two replicas must be compared block by block; equal roots settle it with one digest, and a difference is found by asking only below digests that differ.",
+        "A hash chain alone proves a log untouched; whoever can edit an entry can recompute every later link, and only a digest kept elsewhere shows it.",
+        "Equal digests prove equal blocks; they make unequal ones infeasible to produce, since collisions exist and none is known how to find."
+      ],
+      "exercises": [
+        {
+          "id": "ask-the-left-child-twice",
+          "prompt": "Ask for the left child twice instead of both children, then run it and read which properties the independent oracle names. Which blocks are never repaired?",
+          "input": {
+            "blocks": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "copy": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
+            ],
+            "log": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                0,
+                0,
+                0
+              ]
+            ],
+            "tamper": "edit",
+            "entry": 1
+          },
+          "mutations": [
+            {
+              "find": "below.push(2 * i + 1);",
+              "replace": "below.push(2 * i);"
+            }
+          ],
+          "violates": [
+            "roots-rehashed",
+            "repair-finds-the-differences",
+            "descent-trace-replays"
+          ]
+        },
+        {
+          "id": "audit-without-anchors",
+          "prompt": "Let the auditor ignore the digests kept from earlier. This log was rewritten from entry 1 on; what does the audit say?",
+          "input": {
+            "blocks": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "copy": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
+            ],
+            "log": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                0,
+                0,
+                0
+              ]
+            ],
+            "tamper": "rewrite",
+            "entry": 1
+          },
+          "mutations": [
+            {
+              "find": "if anchors.len() > 0 && anchors[i] != stored[i] {",
+              "replace": "if anchors.len() < 0 && anchors[i] != stored[i] {"
+            }
+          ],
+          "violates": [
+            "audit-finds-the-tampering"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "blocks": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "copy": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9,
+                10,
+                11,
+                0
+              ]
+            ],
+            "log": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                0,
+                0,
+                0
+              ]
+            ],
+            "tamper": "edit",
+            "entry": 1
+          },
+          "mutations": [
+            {
+              "find": "below.push(2 * i + 1);",
+              "replace": "below.push(2 * i);"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "roots-rehashed",
+            "repair-finds-the-differences",
+            "descent-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(d log n) digests to find d differing blocks of n; O(n) to audit a chain of n links"
+  },
+  "declarations_digest": "sha256:43bf365c63e6fa52d72e9fe1ce0888d26e7c8ecdbb55428b68d22fdbcd3149c9",
+  "sources": {
+    "entry": "sha256:5fbe109cd5185f5f18b4687dd4d96e2de22062f6d5692bdd487b752798b1b98a",
+    "rhai": "sha256:d830fd905c74bd08a0570f839a1862eec3681f4046a25cf0a56df6153c6324d9",
+    "cases": "sha256:5d0e1f473bec081c7d6e2a576590a47b230bf58d0d571fc8c57a7b75b27a3673",
+    "readme": "sha256:5fbe109cd5185f5f18b4687dd4d96e2de22062f6d5692bdd487b752798b1b98a",
+    "lean": "sha256:7d724c6f160567e05649311f6491b861a76df72d01f666ae9c21ed59a2cb19ff"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:75e83cb264bc5f6df7a4924b1afa9d74238b34221fee248ba7ee174deba585fd"
+    }
+  },
+  "registry": {
+    "validators": [
+      "replicas-and-a-log"
+    ],
+    "oracle": "merkle-tree-reference",
+    "properties": [
+      "roots-rehashed",
+      "repair-finds-the-differences",
+      "proofs-climb-to-the-root",
+      "audit-finds-the-tampering",
+      "descent-trace-replays"
+    ],
+    "adapter": "digests-compared"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/merkle-tree/algorithm.lean",
+      "digest": "sha256:7d724c6f160567e05649311f6491b861a76df72d01f666ae9c21ed59a2cb19ff",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:43bf365c63e6fa52d72e9fe1ce0888d26e7c8ecdbb55428b68d22fdbcd3149c9"
+    }
+  ],
+  "digest": "sha256:9af273ecb77a39a7b09d8d342ef972b85a75b84c6219e230b878100b85a594e3"
+}

@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -32,8 +32,8 @@ tool = "algoglyph_union-find-entity-merge"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/union-find-entity-merge/algorithm.rhai"
-digest = "sha256:01db29d05981311127c515ab40f653c5f5c42da0a26b752e36af90011bd4e1cc"
-contract_digest = "sha256:9593c95b6a92412ab20991d9204d8a6d64f0ba5daaf3cbefee388349f449ec7b"
+digest = "sha256:07eeef8575cd8999a925b2f23f76343a3e43a53caf2be3144b575007c0fa9147"
+contract_digest = "sha256:0a8e5e068dabea60be8b1fdd1018b1d2d7ddf05d809e36851aba4dad9f63ac94"
 check = true
 
 [[capability.params]]
@@ -81,3 +81,8 @@ kind = "chart"
 [[capability.views]]
 key = "merges"
 kind = "chart"
+
+[[capability.views]]
+columns = ["clusters", "first", "outcome", "pair", "second"]
+key = "steps"
+kind = "table"

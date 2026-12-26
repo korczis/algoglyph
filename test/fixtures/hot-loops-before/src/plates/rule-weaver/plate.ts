@@ -1,9 +1,9 @@
-// Frozen for test/hot-loops: src/plates/rule-weaver/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/rule-weaver/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { paletteParam, ramp } from '../../../../../../src/core/palette';
 import { bool, num, str, type PlateCode } from '../../../../../../src/core/plate';
 import { Raster } from '../../../../../../src/core/raster';
-import { binary, neighbourhoods, next } from '../../../../../../src/plates/rule-weaver/rule';
+import { binary, neighbourhoods, next } from '../../../../../../algorithms/rule-weaver/plate/rule';
 import { Pacer, paceParam } from '../../../../../../src/core/pace';
 import { runsParam, StreamStop } from '../../../../../../src/plates/_shared/settle/settle';
 

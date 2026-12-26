@@ -882,15 +882,16 @@ mod tests {
 
     #[test]
     fn the_examples_of_every_package_show_all_that_its_reference_cases_show() {
-        let mut read = 0;
+        let (mut read, mut hidden) = (0, Vec::new());
         for (name, _) in packages() {
             let path = format!("{}/../../algorithms/{name}/cases.json", env!("CARGO_MANIFEST_DIR"));
             // cases.json is an optional part: a package without one is described by its examples
             let Ok(text) = std::fs::read_to_string(path) else { continue };
             read += 1;
             let more = beyond_examples(&package(name), &serde_json::from_str(&text).unwrap());
-            assert_eq!(more, None, "{name}: this case's output has a null, a type or a field no example shows, so the outputSchema would refuse or miss it; add its request to meta().examples");
+            hidden.extend(more.map(|case| format!("{name}: {case}")));
         }
+        assert!(hidden.is_empty(), "the output of these cases has a null, a type or a field no example shows, so the outputSchema would refuse or miss it; add their requests to meta().examples: {hidden:#?}");
         assert!(read > 0, "no cases.json was found under algorithms/");
         // the check refuses a case that shows a null its examples do not
         let src = "//! # H\n//!\n//! s.\nfn example() { #{ x: 2 } }\nfn run(input) { #{ y: if input.x > 0 { input.x } else { () } } }\n";

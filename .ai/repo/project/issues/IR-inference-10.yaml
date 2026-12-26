@@ -10,23 +10,23 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: demp
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/dempster-shafer
-  - catalogue/entries/dempster-shafer.md
+  - algorithms/dempster-shafer/README.md
   - algorithms/noisy-or
-  - catalogue/entries/noisy-or.md
+  - algorithms/noisy-or/README.md
   - algorithms/isotonic-calibration
-  - catalogue/entries/isotonic-calibration.md
+  - algorithms/isotonic-calibration/README.md
   - algorithms/shapley-values
-  - catalogue/entries/shapley-values.md
+  - algorithms/shapley-values/README.md
   - algorithms/sobol-indices
-  - catalogue/entries/sobol-indices.md
+  - algorithms/sobol-indices/README.md
   - algorithms/tornado-sensitivity
-  - catalogue/entries/tornado-sensitivity.md
+  - algorithms/tornado-sensitivity/README.md
   - algorithms/base-rate-roc
-  - catalogue/entries/base-rate-roc.md
+  - algorithms/base-rate-roc/README.md
   - algorithms/bootstrap-ci
-  - catalogue/entries/bootstrap-ci.md
+  - algorithms/bootstrap-ci/README.md
   - algorithms/conformal-intervals
-  - catalogue/entries/conformal-intervals.md
+  - algorithms/conformal-intervals/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

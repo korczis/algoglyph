@@ -1,9 +1,17 @@
 {
   "requests": [
     {"id":"no-companies","input":{"edges":[],"vertices":0},"refused":"a graph has at least one vertex"},
-    {"id":"holding-outside-the-graph","input":{"edges":[[0,1]],"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"}
+    {"id":"holding-outside-the-graph","input":{"edges":[[0,1]],"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
+    {"id":"company-without-holdings-first","input":{"edges":[[1,2],[2,0]],"vertices":3}},
+    {"id":"no-holdings","input":{"edges":[],"vertices":2}}
   ],
   "lies": [
+    {"id":"no-holding-examined","input":{"edges":[[0,1],[0,2],[1,2]],"vertices":3},"set":{"/steps":[]}},
+    {"id":"company-left-too-early","input":{"edges":[[0,1],[0,2],[1,2]],"vertices":3},"set":{"/steps/1/from":2}},
+    {"id":"search-starts-at-the-wrong-company","input":{"edges":[[0,1],[2,3]],"vertices":4},"set":{"/steps/0/from":2}},
+    {"id":"holding-examined-twice","input":{"edges":[[0,1],[2,3]],"vertices":4},"set":{"/steps/1/from":0}},
+    {"id":"finished-company-called-grey","input":{"edges":[[0,1],[0,2],[1,2]],"vertices":3},"set":{"/steps/2/colour":"grey"}},
+    {"id":"cycle-read-from-the-wrong-company","input":{"edges":[[0,1],[1,0]],"vertices":2},"set":{"/cycles/0":[1,0],"/edges/0":[1,0]}},
     {"id":"chain-called-cyclic","input":{"edges":[[0,1]],"vertices":2},"set":{"/acyclic":false}},
     {"id":"cycle-counted-but-not-listed","input":{"edges":[[0,1]],"vertices":2},"set":{"/count":1}},
     {"id":"cycle-through-the-wrong-company","input":{"edges":[[0,1],[1,0],[2,0]],"vertices":3},"set":{"/cycles/0/0":2}},

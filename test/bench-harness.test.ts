@@ -44,6 +44,11 @@ describe('the sampling', () => {
     const m = await measure(() => new Promise((r) => { setTimeout(r, 2); }), { warmupMs: 0, timeMs: 0 });
     expect(m.minMs).toBeGreaterThan(1);
   });
+  it('is not misled by a stall in the warm-up: a short call still shares its sample', async () => {
+    let calls = 0;
+    const stallsOnce = () => { if (calls++ === 0) { const from = performance.now(); while (performance.now() - from < 8); } };
+    expect((await measure(stallsOnce, { warmupMs: 5, timeMs: 5 })).batch).toBeGreaterThan(1);
+  });
   it('reads its effort from the environment and refuses what is no time', () => {
     vi.stubEnv('BENCH_WARMUP_MS', '0'); vi.stubEnv('BENCH_TIME_MS', '');
     expect(effort()).toEqual({ warmupMs: 0, timeMs: 400 });

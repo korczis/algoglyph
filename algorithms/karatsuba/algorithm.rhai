@@ -11,6 +11,8 @@
 //! s − 1 long sub-products when combining them, 6s − 5 in all, as the plate's meter does. With
 //! decimal digits as coefficients (each 0 to 9) the product, carried, is the product of the two
 //! integers they spell, `integer`, least significant digit first in the lists.
+//! `steps` has one row per depth of the recursion, from the whole factors down to single
+//! coefficients: 3 times as many calls each time, of half the size.
 
 fn example() {
     // the plate's two factors of 8 digits at its default seed
@@ -69,6 +71,7 @@ fn run(input) {
         additions: r.add,
         schoolbook: a.len() * b.len(),
         integer: if digits { carry(product) } else { "" },
+        steps: depth_rows(n, r.calls),
     }
 }
 
@@ -77,7 +80,7 @@ fn run(input) {
 fn kara(x, y) {
     let s = x.len();
     if s == 1 {
-        return #{ out: [x[0] * y[0]], mul: 1, add: 0 };
+        return #{ out: [x[0] * y[0]], mul: 1, add: 0, calls: [1] };
     }
     let h = s / 2;
     let x0 = x.extract(0, h);
@@ -103,7 +106,34 @@ fn kara(x, y) {
         out[i + s] += q2[i];
         out[i + h] += q1[i] - q0[i] - q2[i];
     }
-    #{ out: out, mul: p0.mul + p1.mul + p2.mul, add: p0.add + p1.add + p2.add + 6 * s - 5 }
+    #{ out: out, mul: p0.mul + p1.mul + p2.mul, add: p0.add + p1.add + p2.add + 6 * s - 5,
+        calls: count_calls([p0.calls, p1.calls, p2.calls]) }
+}
+
+// One row per depth of the recursion: the size of its calls, how many there were and what they cost
+// on their own, the multiplication of a single entry or the additions that combine the products.
+fn depth_rows(n, calls) {
+    let rows = [];
+    let s = n;
+    for d in 0..calls.len() {
+        let c = calls[d];
+        rows.push(#{ depth: d, size: s, calls: c, multiplications: if s == 1 { c } else { 0 }, additions: if s == 1 { 0 } else { c * (6 * s - 5) } });
+        s /= 2;
+    }
+    rows
+}
+
+// The calls of `kara` below one call, by depth: itself, then the sums of its calls'.
+fn count_calls(below) {
+    let calls = [1];
+    for d in 0..below[0].len() {
+        let c = 0;
+        for b in below {
+            c += b[d];
+        }
+        calls.push(c);
+    }
+    calls
 }
 
 // Coefficients of powers of ten, lowest first, carried into a decimal string.
@@ -160,6 +190,20 @@ fn check(input, output) {
     }
     if output.multiplications != p3 || 2 * output.additions != 19 * p3 - 24 * n + 5 {
         return false;
+    }
+    let calls = 1;
+    let size = output.n;
+    if output.steps.len() != output.levels + 1 {
+        return false;
+    }
+    for d in 0..output.steps.len() {
+        let row = output.steps[d];
+        let own = if size == 1 { 0 } else { calls * (6 * size - 5) };
+        if row != #{ depth: d, size: size, calls: calls, multiplications: if size == 1 { calls } else { 0 }, additions: own } {
+            return false;
+        }
+        calls *= 3;
+        size /= 2;
     }
     let digits = true;
     for v in a + b {

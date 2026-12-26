@@ -24,8 +24,64 @@ pedagogy:
   - Take candidate pairs from the most similar down, a match at or above the threshold becoming a union.
   - Read the components as the resolved entities.
   - See a lower threshold raise recall and tend to lower precision, as noisy names chain entities together.
+  misconceptions:
+  - Two records in one cluster are alike; they are joined by a chain of matches, and the two ends may have nothing in common.
+  - The order of the pairs decides who ends up together; it decides only which matches count as merges, the clusters are the same in any order.
+  - Precision 1 means every duplicate was found; it says only that nothing was joined wrongly, and recall tells what was missed.
+  exercises:
+  - id: miss-the-threshold
+    prompt: Refuse a pair that is exactly as similar as the threshold, then run it and read which properties the independent oracle names.
+    input: { entities: [0, 0, 1], pairs: [[0, 1], [1, 2]], similarity: [0.5, 0.2], threshold: 0.5 }
+    mutations:
+    - { find: 'if similarity[i] < th {', replace: 'if similarity[i] <= th {' }
+    violates: [clusters-are-the-pieces, merges-most-similar-first, matches-and-scores-counted, merge-trace-replays]
+  - id: take-pairs-as-listed
+    prompt: Take the pairs in the order they are listed instead of by similarity. The clusters stay right; which properties notice?
+    input: { entities: [0, 0, 0], pairs: [[0, 1], [1, 2], [0, 2]], similarity: [0.5, 0.8, 0.9], threshold: 0.4 }
+    mutations:
+    - { find: 'x > y || (x == y && i < j)', replace: 'i < j' }
+    violates: [merges-most-similar-first, merge-trace-replays]
+  - id: check-lies
+    prompt: The missed threshold again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { entities: [0, 0, 1], pairs: [[0, 1], [1, 2]], similarity: [0.5, 0.2], threshold: 0.5 }
+    mutations:
+    - { find: 'if similarity[i] < th {', replace: 'if similarity[i] <= th {' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [clusters-are-the-pieces, merges-most-similar-first, matches-and-scores-counted, merge-trace-replays]
 algorithm:
   paradigm: union-find
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: records-with-scored-pairs, statement: 'entities holds 1 to 200 integers, pairs up to 4,000 pairs of two different records, similarity one number from 0 to 1 for each pair, and threshold is a number from 0 to 1; two numbers closer than 2^-52 count as equal.' }
+  oracle: entity-merge-reference
+  properties:
+  - clusters-are-the-pieces
+  - merges-most-similar-first
+  - matches-and-scores-counted
+  - merge-trace-replays
+  trace:
+    path: steps
+    adapter: candidate-pairs
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that uniting the clusters of each match in turn, in any order, joins exactly the records linked by a chain of matches, and states the number of clusters of each reference case to Lean from its list of matches; the choice of the matches by similarity, the order of the merges and the scores are not stated to it, and nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: UnionFindEntityMerge
+      title: Merging duplicates, the cluster counts of the reference cases stated to Lean
+      statement: 'resolved {records} (matchesOf {matched}) = {resolved}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'if similarity[i] < th {', replace: 'if similarity[i] < th + 0.1 {' }
+    editViolates: matches-and-scores-counted
+    editLabel: the threshold
+    stepWord: Pair
+    lieViolates: [matches-and-scores-counted]
 bounds:
   model: candidate pairs examined and merging matches
   worst: 'each of the m candidate pairs examined once; at most n − 1 merging matches for n records, each joining two clusters into one'
@@ -65,6 +121,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `recall` | 0.85 |
 | `resolved` | 7 |
 | `scans` | 20 |
+| `steps` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 20 items] |
 | `together` | 17 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
@@ -76,6 +133,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 - readouts of `alike`, `both`, `matches`, `precision`, `recall`, `resolved`, `scans`, `together`
 - a chart of `comp`
 - a chart of `merges`
+- a table of `steps` (["clusters", "first", "outcome", "pair", "second"])
 
 ## Run it
 

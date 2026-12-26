@@ -9,9 +9,14 @@
     {"id":"two-separate-triangles","input":{"edges":[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3]],"max_steps":100,"prune":true,"vertices":6}},
     {"id":"two-hubs-and-four-rims-cut-off","input":{"edges":[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5]],"max_steps":1000,"prune":true,"vertices":6}},
     {"id":"out-of-steps","input":{"edges":[[0,1],[1,2]],"max_steps":1,"prune":true,"vertices":3}},
-    {"id":"one-vertex-with-a-loop","input":{"edges":[[0,0]],"max_steps":1,"prune":true,"vertices":1}}
+    {"id":"one-vertex-with-a-loop","input":{"edges":[[0,0]],"max_steps":1,"prune":true,"vertices":1}},
+    {"id":"longer-than-the-trace","input":{"edges":[[0,3],[0,4],[0,5],[0,6],[0,7],[1,3],[1,4],[1,5],[1,6],[1,7],[2,3],[2,4],[2,5],[2,6],[2,7]],"max_steps":2000,"prune":false,"vertices":8}}
   ],
   "lies": [
+    {"id":"move-to-a-vertex-not-joined","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/moves/1/vertex":2}},
+    {"id":"path-shorter-than-told","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/moves/1/length":3}},
+    {"id":"a-move-that-is-none","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/moves/1/action":"jump"}},
+    {"id":"moves-left-out","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/moves":[]}},
     {"id":"unknown-status","input":{"edges":[],"max_steps":10,"prune":true,"vertices":5},"set":{"/status":"maybe"}},
     {"id":"path-without-its-edges","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/edges":[]}},
     {"id":"edge-not-between-its-vertices","input":{"edges":[[0,1],[1,2]],"max_steps":10,"prune":true,"vertices":3},"set":{"/edges/1":0}},

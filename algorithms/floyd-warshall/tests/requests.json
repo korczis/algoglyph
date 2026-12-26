@@ -6,6 +6,8 @@
     {"id":"answered-2","input":{"edges":[[0,1,-7],[0,2,8],[0,4,-4],[1,3,1],[1,4,7],[2,1,4],[3,0,2],[3,2,-5],[4,3,6]],"vertices":5}}
   ],
   "lies": [
+    {"id":"way-to-itself-below-zero","input":{"edges":[[0,1,10],[0,2,4],[2,1,4],[0,3,2],[3,1,3]],"vertices":4},"set":{"/dist/0/0":-1}},
+    {"id":"distance-above-a-detour","input":{"edges":[[0,1,10],[0,2,4],[2,1,4],[0,3,2],[3,1,3]],"vertices":4},"set":{"/dist/0/1":8}},
     {"id":"wrong-negative-cycle","input":{"edges":[[0,1,4],[2,2,-1]],"vertices":3},"set":{"/negative_cycle":false}},
     {"id":"wrong-dist","input":{"edges":[[0,1,4],[1,2,-1]],"vertices":3},"set":{"/dist":[]}},
     {"id":"wrong-dist-0-1","input":{"edges":[[0,1,4],[1,2,-1]],"vertices":3},"set":{"/dist/0/1":0}},

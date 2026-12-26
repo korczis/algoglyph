@@ -800,7 +800,7 @@ export function loadCatalogue(root, { code = true } = {}) {
   for (const e of entries) {
     const implemented = Boolean(e.implemented);
     const harness = e.engine !== 'custom' && existsSync(join(testDir, `kernels-${e.engine}.test.ts`));
-    const unit = testText.includes(`plates/${e.id}/`) || testText.includes(`kernels/${e.engine}/${e.id}`)
+    const unit = testText.includes(`algorithms/${e.id}/plate/`) || testText.includes(`plates/${e.id}/`) || testText.includes(`kernels/${e.engine}/${e.id}`)
       || new RegExp(`describe\\(['"\`]${e.id}[:'"\` ]`).test(testText)
       || sharedTested(e.id) || folderTested(e.id);
     e.evidence = { implemented, tested: implemented && (harness || unit) ? (harness ? 'harness' : 'unit') : null };
@@ -812,7 +812,7 @@ export function loadCatalogue(root, { code = true } = {}) {
     // 2026-11-12: every experiment standalone and tested, validated, verified, enforced)
     // (a live entry with no code is already refused as such; its missing test is the same gap)
     if (e.status === 'live' && implemented && !e.evidence.tested) {
-      errors.push(`${e.file}: live, but no test names it (a test in algorithms/${e.id}/tests, a describe('${e.id}'), an import of plates/${e.id}/ or kernels/${e.engine}/${e.id}, or the engine harness test/kernels-${e.engine}.test.ts)`);
+      errors.push(`${e.file}: live, but no test names it (a test in algorithms/${e.id}/tests, a describe('${e.id}'), an import of algorithms/${e.id}/plate/, plates/${e.id}/ or kernels/${e.engine}/${e.id}, or the engine harness test/kernels-${e.engine}.test.ts)`);
     }
     // maturity: each profile needs the ones before it; the first one missing is the next gap
     const documented = documentedGaps(e).length === 0;

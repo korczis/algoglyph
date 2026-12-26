@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -61,8 +61,8 @@ tool = "algoglyph_karatsuba"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/karatsuba/algorithm.rhai"
-digest = "sha256:3fbfdecc718f3f08789ef36a5e7810352c1aa76fab3dad694fb0e21b67a00c24"
-contract_digest = "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394"
+digest = "sha256:b6d9b6c035a16dacc3a53e93897a92d300a649fd135823e9e1fd4dbfa5a50ab4"
+contract_digest = "sha256:0981bddc2a68848062e2aa459cd38b9660e99b14affb0c6601b1d99b2a2671fd"
 check = true
 
 [[capability.params]]
@@ -88,3 +88,8 @@ kind = "readouts"
 [[capability.views]]
 key = "product"
 kind = "chart"
+
+[[capability.views]]
+columns = ["additions", "calls", "depth", "multiplications", "size"]
+key = "steps"
+kind = "table"

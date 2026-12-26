@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
-import { rk4Lorenz } from '../src/plates/lorenz-attractor/plate';
+import { rk4Lorenz } from '../algorithms/lorenz-attractor/plate/plate';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
 

@@ -1,0 +1,254 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "euler-tour",
+  "note": "Reference cases written apart from algorithm.rhai. A tour is not unique, so a case states what every right one shares: how many edges it walks, whether that is all of them, whether one trail exists and how many vertices are odd. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states the odd vertices to Lean.",
+  "cases": [
+    {
+      "id": "one-vertex",
+      "why": "no edge: the tour is the start alone",
+      "input": {
+        "vertices": 1,
+        "start": 0,
+        "edges": []
+      },
+      "expect": {
+        "edge_count": 0,
+        "covers": true,
+        "trail": true,
+        "odd": 0
+      }
+    },
+    {
+      "id": "triangle",
+      "why": "one closed cycle",
+      "input": {
+        "vertices": 3,
+        "start": 0,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "edge_count": 3,
+        "covers": true,
+        "trail": true,
+        "odd": 0
+      }
+    },
+    {
+      "id": "spliced-cycles",
+      "why": "three triangles in a row: two cycles are spliced in while backing up",
+      "input": {
+        "vertices": 7,
+        "start": 0,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "edge_count": 9,
+        "covers": true,
+        "trail": true,
+        "odd": 0
+      }
+    },
+    {
+      "id": "open-path",
+      "why": "two odd vertices, from one of them: an open trail",
+      "input": {
+        "vertices": 3,
+        "start": 0,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "edge_count": 2,
+        "covers": true,
+        "trail": true,
+        "odd": 2
+      }
+    },
+    {
+      "id": "open-path-from-the-middle",
+      "why": "the same graph from its even vertex: no trail",
+      "input": {
+        "vertices": 3,
+        "start": 1,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "edge_count": 2,
+        "covers": true,
+        "trail": false,
+        "odd": 2
+      }
+    },
+    {
+      "id": "four-odd",
+      "why": "the bridges of Königsberg: all four vertices are odd, so no trail",
+      "input": {
+        "vertices": 4,
+        "start": 0,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "edge_count": 7,
+        "covers": true,
+        "trail": false,
+        "odd": 4
+      }
+    },
+    {
+      "id": "loop-and-double-edge",
+      "why": "a loop counts twice in the degree, and two edges may join the same pair",
+      "input": {
+        "vertices": 2,
+        "start": 0,
+        "edges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "edge_count": 3,
+        "covers": true,
+        "trail": true,
+        "odd": 0
+      }
+    },
+    {
+      "id": "another-piece",
+      "why": "the second piece is never reached, and its odd vertices do not matter to the first",
+      "input": {
+        "vertices": 5,
+        "start": 0,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "edge_count": 3,
+        "covers": false,
+        "trail": true,
+        "odd": 2
+      }
+    }
+  ]
+}

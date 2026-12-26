@@ -1,0 +1,211 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "linear-congruential",
+  "note": "Reference cases written apart from algorithm.rhai: the numbers are stepped over BigInt, the period is the first return, the spectral lengths come from plain searches. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states the numbers to Lean.",
+  "cases": [
+    {
+      "id": "smallest-modulus",
+      "why": "modulo 2 the numbers alternate",
+      "input": {
+        "a": 1,
+        "c": 1,
+        "m": 2,
+        "seed": 0,
+        "count": 4
+      },
+      "expect": {
+        "start": 0,
+        "values": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "period": 2,
+        "nu2_squared": 2,
+        "nu3_squared": 2
+      }
+    },
+    {
+      "id": "full-period",
+      "why": "c is odd and 4 divides a − 1: all 16 residues before the first repeats",
+      "input": {
+        "a": 5,
+        "c": 3,
+        "m": 16,
+        "seed": 7,
+        "count": 16
+      },
+      "expect": {
+        "start": 7,
+        "values": [
+          6,
+          1,
+          8,
+          11,
+          10,
+          5,
+          12,
+          15,
+          14,
+          9,
+          0,
+          3,
+          2,
+          13,
+          4,
+          7
+        ],
+        "period": 16,
+        "nu2_squared": 10,
+        "nu3_squared": 6
+      }
+    },
+    {
+      "id": "toy-of-the-plate",
+      "why": "the first numbers of the toy generator, period 256",
+      "input": {
+        "a": 137,
+        "c": 187,
+        "m": 256,
+        "seed": 4242,
+        "count": 8
+      },
+      "expect": {
+        "start": 146,
+        "values": [
+          221,
+          0,
+          187,
+          206,
+          249,
+          252,
+          151,
+          138
+        ],
+        "period": 256,
+        "nu2_squared": 274,
+        "nu3_squared": 30
+      }
+    },
+    {
+      "id": "constant",
+      "why": "a = 1 and c = 0 never move: no correlation",
+      "input": {
+        "a": 1,
+        "c": 0,
+        "m": 10,
+        "seed": 1,
+        "count": 4
+      },
+      "expect": {
+        "start": 1,
+        "values": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "period": 1,
+        "nu2_squared": 2,
+        "nu3_squared": 2
+      }
+    },
+    {
+      "id": "odd-start",
+      "why": "a multiplicative generator starts odd; here that would reach the modulus, so it starts at 1",
+      "input": {
+        "a": 2,
+        "c": 0,
+        "m": 3,
+        "seed": 2,
+        "count": 4
+      },
+      "expect": {
+        "start": 1,
+        "values": [
+          2,
+          1,
+          2,
+          1
+        ],
+        "period": 2,
+        "nu2_squared": 2,
+        "nu3_squared": 2
+      }
+    },
+    {
+      "id": "quartered-modulus",
+      "why": "no increment and a modulus that is a power of two: the spectral test uses a quarter of it, and so long is the period",
+      "input": {
+        "a": 5,
+        "c": 0,
+        "m": 1024,
+        "seed": 7,
+        "count": 6
+      },
+      "expect": {
+        "start": 7,
+        "values": [
+          35,
+          175,
+          875,
+          279,
+          371,
+          831
+        ],
+        "period": 256,
+        "nu2_squared": 26,
+        "nu3_squared": 26
+      }
+    },
+    {
+      "id": "short-cycle",
+      "why": "the prime modulus 2^31 − 1 with a multiplier of order 331, and no triple vector as short as 40",
+      "input": {
+        "a": 1761855083,
+        "c": 0,
+        "m": 2147483647,
+        "seed": 4242,
+        "count": 6
+      },
+      "expect": {
+        "start": 4243,
+        "values": [
+          160541962,
+          1420875615,
+          1863716558,
+          54059767,
+          1390127551,
+          525422507
+        ],
+        "period": 331,
+        "nu2_squared": 2177082626,
+        "nu3_squared": null
+      }
+    },
+    {
+      "id": "largest-products",
+      "why": "a·x + c close to 2^62",
+      "input": {
+        "a": 2147483647,
+        "c": 2147483647,
+        "m": 2147483648,
+        "seed": 2147483646,
+        "count": 4
+      },
+      "expect": {
+        "start": 2147483646,
+        "values": [
+          1,
+          2147483646,
+          1,
+          2147483646
+        ],
+        "period": 2,
+        "nu2_squared": 2,
+        "nu3_squared": 2
+      }
+    }
+  ]
+}

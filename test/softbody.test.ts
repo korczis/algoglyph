@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../src/core/random';
-import { FRAME_TIME, SETTLE_KE, WORK_PER_FRAME, softBody } from '../src/plates/soft-body-3d/plate';
+import { FRAME_TIME, SETTLE_KE, WORK_PER_FRAME, softBody } from '../algorithms/soft-body-3d/plate/plate';
 import {
   BEND, EnergyBaseline, SHEAR, STRUCTURAL, angularMomentum, energy, forces, framePlan, icosphere,
   lattice, momentum, preset, rates, rayleigh, stableStep, step, stepCost, totalMass, volume,
   type SoftBody, type World,
-} from '../src/plates/soft-body-3d/softbody';
+} from '../algorithms/soft-body-3d/plate/softbody';
 import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import type { Params, PlateContext, Stat } from '../src/core/plate';
 import { p5Stub } from './support/p5-stub';

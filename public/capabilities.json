@@ -1875,10 +1875,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:01a7bee3847373a31a191bc406ee17f9fa49687c84206d18a17f13baf22b353a",
+        "contract_digest": "sha256:1219689f4b8b88f506dccb42ca6ab1a1f2e82c6a83bd634691fbdd7e3547318a",
         "origin": {
           "check": true,
-          "digest": "sha256:ee86c1803c1c1805ce0c991c1865367a860d562754abb8503703c64ea2bf6e7c",
+          "digest": "sha256:a9d8f728f1057f74a4fa04d9b0ec3d23d432c4cd8f342f888b7f9a3413120ae6",
           "entry": "ach-matrix",
           "kind": "rhai",
           "package": "ach-matrix",
@@ -2017,6 +2017,16 @@
           {
             "key": "running",
             "kind": "grid"
+          },
+          {
+            "columns": [
+              "diagnosticity",
+              "item",
+              "lead",
+              "leader"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -2345,6 +2355,32 @@
               "type": "array"
             },
             "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "diagnosticity": {
+                  "type": "integer"
+                },
+                "item": {
+                  "type": "integer"
+                },
+                "lead": {
+                  "type": "number"
+                },
+                "leader": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "diagnosticity",
+                "item",
+                "lead",
+                "leader"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -2357,7 +2393,8 @@
           "place",
           "ranking",
           "rated_alike",
-          "running"
+          "running",
+          "steps"
         ],
         "title": "Analysis of competing hypotheses result",
         "type": "object"
@@ -2375,10 +2412,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:10f6fb96169ac6e500d93976d8fb40f6eb1d4b2f2de736e1c30a2d6d1421aa19",
+        "contract_digest": "sha256:7b60cb0aba7694fe5eefb3c0d4f811d94046332a451ea33b596d439821d743cf",
         "origin": {
           "check": true,
-          "digest": "sha256:24b2ba4525e4e2a7c26e945d7d4f0b089c4746d81651a904c205e60db3c22339",
+          "digest": "sha256:7f32e73563c3e4a9293f8eb5ba294870d9ae02b7dfd2dfc006838173fe0be258",
           "entry": "additive-congruential",
           "kind": "rhai",
           "package": "additive-congruential",
@@ -2412,6 +2449,16 @@
               "serial_correlation"
             ],
             "kind": "readouts"
+          },
+          {
+            "columns": [
+              "back_24",
+              "back_55",
+              "outcome",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "table",
@@ -2523,6 +2570,13 @@
             "seed": 7
           },
           "name": "short"
+        },
+        {
+          "input": {
+            "count": 2,
+            "seed": 7
+          },
+          "name": "two_numbers"
         }
       ],
       "id": "algoglyph.additive-congruential",
@@ -2565,7 +2619,36 @@
             "type": "number"
           },
           "serial_correlation": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "back_24": {
+                  "type": "integer"
+                },
+                "back_55": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "back_24",
+                "back_55",
+                "outcome",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           },
           "table": {
             "items": {
@@ -2584,6 +2667,7 @@
           "bit_relation_held",
           "chi_square",
           "serial_correlation",
+          "steps",
           "table",
           "values"
         ],
@@ -12025,10 +12109,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:c91bb6f046dd44a798938a4d8ec2b937eb2c8586c65e11c06daac3a8bbea552a",
+        "contract_digest": "sha256:337386d4504fafc425aff8a1488c34f96dab357aab758509c5f491daa6671554",
         "origin": {
           "check": true,
-          "digest": "sha256:3efdf8ca4b00e46bfea3fa80cd3642aa2e2853bcbcd12900ecd873113ab7740f",
+          "digest": "sha256:e6f994d53520737befa56d0d508ccda4e8a7b0919fa3284e55a45699ad3899ce",
           "entry": "euler-tour",
           "kind": "rhai",
           "package": "euler-tour",
@@ -12113,6 +12197,16 @@
           {
             "key": "edges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "depth",
+              "edge",
+              "event",
+              "vertex"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "tour",
@@ -12347,6 +12441,32 @@
           "scans": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "edge": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "depth",
+                "edge",
+                "event",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "tour": {
             "items": {
               "type": "integer"
@@ -12363,6 +12483,7 @@
           "edges",
           "odd",
           "scans",
+          "steps",
           "tour",
           "trail"
         ],
@@ -13752,10 +13873,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:882c3bf3b4020694b758dc986eed20ea6bcedcc0be6e24fefb957fc70b7a8b46",
+        "contract_digest": "sha256:b5ad920d9e0aef170033979ddc4dbc64e5176227fe463a15d6a277951a040258",
         "origin": {
           "check": true,
-          "digest": "sha256:441e44eb0b25f35ebdb142b11b3725bb2f1fb016fec0fbe8b61ac1b29627b0bc",
+          "digest": "sha256:a2baf41baee6c259ac7f56311a79bf629c75d5ebef1b6960be71a6773b6d613d",
           "entry": "gift-wrapping",
           "kind": "rhai",
           "package": "gift-wrapping",
@@ -14028,6 +14149,32 @@
           "orientation_tests": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "corner": {
+                  "type": "integer"
+                },
+                "next": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "corner",
+                "next",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "vertices": {
             "type": "integer"
           }
@@ -14036,6 +14183,7 @@
           "hull",
           "indices",
           "orientation_tests",
+          "steps",
           "vertices"
         ],
         "title": "Gift wrapping result",
@@ -14645,7 +14793,7 @@
         "contract_digest": "sha256:2c57479b303e1acda930ab7df07b1bb144c41749dc377500a7402fcf62fb0fb1",
         "origin": {
           "check": true,
-          "digest": "sha256:60f4b4196c4666ada52760e44e7d4f02626813b637f4a6998bc3260222905bc3",
+          "digest": "sha256:0b428a1ce3c4f9705e267c86b8d352332081eca9d32b490e5240a695aa755194",
           "entry": "graham-scan",
           "kind": "rhai",
           "package": "graham-scan",
@@ -14922,6 +15070,36 @@
           "scan_tests": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "point": {
+                  "type": "integer"
+                },
+                "popped": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "depth",
+                "point",
+                "popped",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "vertices": {
             "type": "integer"
           }
@@ -14931,6 +15109,7 @@
           "indices",
           "pops",
           "scan_tests",
+          "steps",
           "vertices"
         ],
         "title": "Graham scan result",
@@ -14949,10 +15128,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f0617fce663ee83ef123bbedc7f246d656d5ef62000d9ac2a681193e1209d34a",
+        "contract_digest": "sha256:9aacabfbaefccd2506131c8b65912f89247a22179b1144032d86258ec9743aa4",
         "origin": {
           "check": true,
-          "digest": "sha256:07d436e6ddf150fa7e98472c229effb2bb6ceb069240393ea359533f3ec89342",
+          "digest": "sha256:534d469d0bf971370794de8f95aacce11f9927ed7b4cfaecac05338ed9ec5472",
           "entry": "hamilton-path",
           "kind": "rhai",
           "package": "hamilton-path",
@@ -15101,6 +15280,15 @@
           {
             "key": "edges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "action",
+              "length",
+              "vertex"
+            ],
+            "key": "moves",
+            "kind": "table"
           },
           {
             "key": "path",
@@ -15378,6 +15566,28 @@
             },
             "type": "array"
           },
+          "moves": {
+            "items": {
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "length": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "action",
+                "length",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "path": {
             "items": {
               "type": "integer"
@@ -15393,6 +15603,7 @@
         },
         "required": [
           "edges",
+          "moves",
           "path",
           "status",
           "steps"
@@ -17867,10 +18078,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394",
+        "contract_digest": "sha256:0981bddc2a68848062e2aa459cd38b9660e99b14affb0c6601b1d99b2a2671fd",
         "origin": {
           "check": true,
-          "digest": "sha256:3fbfdecc718f3f08789ef36a5e7810352c1aa76fab3dad694fb0e21b67a00c24",
+          "digest": "sha256:b6d9b6c035a16dacc3a53e93897a92d300a649fd135823e9e1fd4dbfa5a50ab4",
           "entry": "karatsuba",
           "kind": "rhai",
           "package": "karatsuba",
@@ -17927,6 +18138,17 @@
           {
             "key": "product",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "additions",
+              "calls",
+              "depth",
+              "multiplications",
+              "size"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -18183,6 +18405,36 @@
           },
           "schoolbook": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "additions": {
+                  "type": "integer"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "depth": {
+                  "type": "integer"
+                },
+                "multiplications": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "additions",
+                "calls",
+                "depth",
+                "multiplications",
+                "size"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -18192,7 +18444,8 @@
           "multiplications",
           "n",
           "product",
-          "schoolbook"
+          "schoolbook",
+          "steps"
         ],
         "title": "Polynomial multiplication by divide and conquer result",
         "type": "object"
@@ -19000,10 +19253,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:36ac9c6dc05cdaeeddebd527d78f921ce2aad018fd92e770b92707adb718f03f",
+        "contract_digest": "sha256:2dee5738db8275cc0a2b5e0d5d79b88ff6d6d8ccfed92e6dc90ed975b543fc27",
         "origin": {
           "check": true,
-          "digest": "sha256:0a200efa2ce263340c739d05cd776ed29c484ca314a0f624955485c1e5cfe9d7",
+          "digest": "sha256:34df2d9d3aec40e848be379478cd66d44fabdce66e5a64b3e8c9ff759967b52a",
           "entry": "linear-congruential",
           "kind": "rhai",
           "package": "linear-congruential",
@@ -19075,6 +19328,15 @@
           {
             "key": "pair_vector",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "before",
+              "taken_off",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "values",
@@ -19171,6 +19433,16 @@
             "seed": 4242
           },
           "name": "reference"
+        },
+        {
+          "input": {
+            "a": 1,
+            "c": 0,
+            "count": 4,
+            "m": 10,
+            "seed": 1
+          },
+          "name": "constant"
         },
         {
           "input": {
@@ -19290,10 +19562,35 @@
             ]
           },
           "serial_correlation": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "start": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "before": {
+                  "type": "integer"
+                },
+                "taken_off": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "before",
+                "taken_off",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           },
           "test_modulus": {
             "type": "integer"
@@ -19314,6 +19611,7 @@
           "period",
           "serial_correlation",
           "start",
+          "steps",
           "test_modulus",
           "values"
         ],
@@ -19829,10 +20127,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:91b9192a6285db52798bc9c5f2aecd8f3cd9ea33bccf49b0b77eb132f74e18bc",
+        "contract_digest": "sha256:75e83cb264bc5f6df7a4924b1afa9d74238b34221fee248ba7ee174deba585fd",
         "origin": {
           "check": true,
-          "digest": "sha256:8e414a43e3fdf7af688b5fa1baf17bf7d0c8f3641118afa5563f445b0174602b",
+          "digest": "sha256:d830fd905c74bd08a0570f839a1862eec3681f4046a25cf0a56df6153c6324d9",
           "entry": "merkle-tree",
           "kind": "rhai",
           "package": "merkle-tree",
@@ -20069,6 +20367,17 @@
           {
             "key": "heads",
             "kind": "list"
+          },
+          {
+            "columns": [
+              "a",
+              "b",
+              "found",
+              "level",
+              "node"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "transferred",
@@ -20511,6 +20820,36 @@
           "root": {
             "type": "string"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "a": {
+                  "type": "string"
+                },
+                "b": {
+                  "type": "string"
+                },
+                "found": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "integer"
+                },
+                "node": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "a",
+                "b",
+                "found",
+                "level",
+                "node"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "transferred": {
             "items": {
               "type": "integer"
@@ -20529,6 +20868,7 @@
           "proofs",
           "repaired_root",
           "root",
+          "steps",
           "transferred"
         ],
         "title": "Merkle tree and hash chain result",
@@ -21539,10 +21879,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:e04abe96fbb7d2d482072a4872dc554bd413761be81b63208de8ac66c9099429",
+        "contract_digest": "sha256:616bda8477d1ddac0dd3f13995a06515f05d9c942e83027e750d093ddd41bc06",
         "origin": {
           "check": true,
-          "digest": "sha256:de3a8386d0ddf40897e64c6a0f30836e12a405de5572c371b10e79bd8b3cc155",
+          "digest": "sha256:00653c012b9f6403a03921ac8ce1b25634f403eb095ca7b5ef1de662abb9af60",
           "entry": "ownership-cycles",
           "kind": "rhai",
           "package": "ownership-cycles",
@@ -21628,6 +21968,16 @@
           {
             "key": "on_cycle",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "colour",
+              "from",
+              "holding",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -21863,6 +22213,32 @@
           },
           "scans": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "colour": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "integer"
+                },
+                "holding": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "colour",
+                "from",
+                "holding",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -21871,7 +22247,8 @@
           "cycles",
           "edges",
           "on_cycle",
-          "scans"
+          "scans",
+          "steps"
         ],
         "title": "Ownership cycles result",
         "type": "object"
@@ -22789,10 +23166,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:00a9bf823fc45106cbe0293743cfd8eb650e2c79b74d3684391e65225346e6b7",
+        "contract_digest": "sha256:7eac956c5d6d235ce942e2760dd563ec7870042aab9a003349ada1bd21e99fc0",
         "origin": {
           "check": true,
-          "digest": "sha256:6bc979f17022e1792aea640186f0dcea4494936e12fcec22d23f327ad994b729",
+          "digest": "sha256:05516c6bba7f3aeb3b92c4a404a5f11c222eb1d08c58f9103fb18b7f918e98ef",
           "entry": "point-in-polygon",
           "kind": "rhai",
           "package": "point-in-polygon",
@@ -23108,6 +23485,36 @@
           },
           "orientation_tests": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "crossings": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "spanning": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "crossings",
+                "outcome",
+                "spanning",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -23115,7 +23522,8 @@
           "crossings",
           "edges_examined",
           "inside",
-          "orientation_tests"
+          "orientation_tests",
+          "steps"
         ],
         "title": "Point in polygon result",
         "type": "object"
@@ -24093,10 +24501,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:c61870230997df82c0a6aab0ea58954b11ff19b41dba16df335970219b8d6c2d",
+        "contract_digest": "sha256:1df6484eaff01210d4117b3cc668936660274eb474fc1881944c285e699fa926",
         "origin": {
           "check": true,
-          "digest": "sha256:2c87e1a9e43a73e9226e30de4edf97ccf7b4d4346fdb63db615754a979858fb8",
+          "digest": "sha256:41012d86717160fcee6329a3050ce7f345e9a885434a80284666c481794c2acb",
           "entry": "roots-and-logarithms",
           "kind": "rhai",
           "package": "roots-and-logarithms",
@@ -24217,6 +24625,17 @@
           {
             "key": "secant",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "k",
+              "newton",
+              "newton_digits",
+              "secant",
+              "secant_digits"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -24312,6 +24731,16 @@
         },
         {
           "input": {
+            "a": 2,
+            "digits": 2,
+            "iterations": 1,
+            "rungs": 2,
+            "steps": 1
+          },
+          "name": "least"
+        },
+        {
+          "input": {
             "a": 7,
             "digits": 8,
             "iterations": 14,
@@ -24398,10 +24827,16 @@
             ]
           },
           "bits_rate": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "corrected_rate": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "digits_bisection": {
             "items": {
@@ -24494,7 +24929,37 @@
             },
             "type": "array"
           },
-          "secant_ratio": {}
+          "secant_ratio": {},
+          "steps": {
+            "items": {
+              "properties": {
+                "k": {
+                  "type": "integer"
+                },
+                "newton": {
+                  "type": "integer"
+                },
+                "newton_digits": {
+                  "type": "number"
+                },
+                "secant": {
+                  "type": "integer"
+                },
+                "secant_digits": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "k",
+                "newton",
+                "newton_digits",
+                "secant",
+                "secant_digits"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
         },
         "required": [
           "bisection",
@@ -24520,7 +24985,8 @@
           "reference_holds",
           "scale",
           "secant",
-          "secant_ratio"
+          "secant_ratio",
+          "steps"
         ],
         "title": "Roots and Logarithms by Hand result",
         "type": "object"
@@ -25842,10 +26308,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:d4cc698d3349812eda3602faf3086194065255fb874a0814a4a10a6a2d43a30a",
+        "contract_digest": "sha256:78f188113bad480f96ac11c915138b7fc9df35d55a763981cbea5b2a61572346",
         "origin": {
           "check": true,
-          "digest": "sha256:455d71171b602d25c3b7b001d265c575c6ddb2ff3cdfae2ee64c8585d85ce218",
+          "digest": "sha256:1cd3030bc033f9abcc2bcbf20b7698de2b71700de4ccbf652aa0fb0f5e780492",
           "entry": "simple-closed-path",
           "kind": "rhai",
           "package": "simple-closed-path",
@@ -26086,6 +26552,32 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "ray": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "ray",
+                "vertex",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "vertices": {
             "type": "integer"
           }
@@ -26094,6 +26586,7 @@
           "anchor",
           "order",
           "path",
+          "steps",
           "vertices"
         ],
         "title": "Simple closed path result",
@@ -26115,7 +26608,7 @@
         "contract_digest": "sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6",
         "origin": {
           "check": true,
-          "digest": "sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098",
+          "digest": "sha256:b95328a2b96d70ef7b3eb12faecf9d590da0dedee2ab52c17f7e4a05bacb0691",
           "entry": "sort-tapestry",
           "kind": "rhai",
           "package": "sort-tapestry",
@@ -26617,10 +27110,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:160d0a940158ea9f44b8b54f5cda0d526e3a2f67bffa60104b0b0500b172886e",
+        "contract_digest": "sha256:55c80dec8ff65a8b04c2482197cdbd7eea357035fc205be14b0f5875fb2f2f65",
         "origin": {
           "check": true,
-          "digest": "sha256:e232b8f9b19330ea43d71f708aa892a8d5eee959770f80664c322f8e6fd494c5",
+          "digest": "sha256:d8a52c5094d30bf4d62d10e604c95cab4aaf8e26dc37255810d365e849769b33",
           "entry": "strassen",
           "kind": "rhai",
           "package": "strassen",
@@ -26708,6 +27201,17 @@
           {
             "key": "c",
             "kind": "grid"
+          },
+          {
+            "columns": [
+              "additions",
+              "calls",
+              "depth",
+              "multiplications",
+              "size"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -27109,6 +27613,36 @@
           "n": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "additions": {
+                  "type": "integer"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "depth": {
+                  "type": "integer"
+                },
+                "multiplications": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "additions",
+                "calls",
+                "depth",
+                "multiplications",
+                "size"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "triple_loop": {
             "type": "integer"
           }
@@ -27119,6 +27653,7 @@
           "levels",
           "multiplications",
           "n",
+          "steps",
           "triple_loop"
         ],
         "title": "Strassen's matrix multiplication result",
@@ -28278,10 +28813,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:9593c95b6a92412ab20991d9204d8a6d64f0ba5daaf3cbefee388349f449ec7b",
+        "contract_digest": "sha256:0a8e5e068dabea60be8b1fdd1018b1d2d7ddf05d809e36851aba4dad9f63ac94",
         "origin": {
           "check": true,
-          "digest": "sha256:01db29d05981311127c515ab40f653c5f5c42da0a26b752e36af90011bd4e1cc",
+          "digest": "sha256:07eeef8575cd8999a925b2f23f76343a3e43a53caf2be3144b575007c0fa9147",
           "entry": "union-find-entity-merge",
           "kind": "rhai",
           "package": "union-find-entity-merge",
@@ -28461,6 +28996,17 @@
           {
             "key": "merges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "clusters",
+              "first",
+              "outcome",
+              "pair",
+              "second"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -28791,6 +29337,36 @@
           "scans": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "clusters": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "pair": {
+                  "type": "integer"
+                },
+                "second": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "clusters",
+                "first",
+                "outcome",
+                "pair",
+                "second"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "together": {
             "type": "integer"
           }
@@ -28805,6 +29381,7 @@
           "recall",
           "resolved",
           "scans",
+          "steps",
           "together"
         ],
         "title": "Merging duplicates with union-find result",

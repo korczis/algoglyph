@@ -1,0 +1,460 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "point-in-polygon",
+  "note": "Reference cases written apart from algorithm.rhai: where an edge meets the ray is compared as a fraction over BigInt. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "square",
+      "why": "one point inside, one right and one left of it",
+      "input": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "points": [
+          [
+            1,
+            2
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            -3,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "vertex-on-the-ray",
+      "why": "the ray leaves the centre of a diamond through its right corner: one crossing",
+      "input": {
+        "polygon": [
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "points": [
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "ray-touches-a-tip",
+      "why": "the ray passes a tip that points down (two crossings) and one that points up (none), then the right side",
+      "input": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "points": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            -1,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          3,
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "level-edge-on-the-ray",
+      "why": "an edge lying along the ray never counts",
+      "input": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "on-the-boundary",
+      "why": "the left edge counts as inside, the right one as outside: the rule, not the geometry, decides",
+      "input": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "points": [
+          [
+            0,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "star-in-one-line",
+      "why": "the boundary goes round the centre twice, so by parity it is outside",
+      "input": {
+        "polygon": [
+          [
+            0,
+            10
+          ],
+          [
+            6,
+            -8
+          ],
+          [
+            -10,
+            3
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            -6,
+            -8
+          ]
+        ],
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            7
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "clockwise",
+      "why": "the direction of the polygon does not matter",
+      "input": {
+        "polygon": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "points": [
+          [
+            1,
+            2
+          ],
+          [
+            9,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "largest-coordinates",
+      "why": "products beyond 2^53 decide by a single unit",
+      "input": {
+        "polygon": [
+          [
+            -100000000,
+            -100000000
+          ],
+          [
+            100000000,
+            100000000
+          ],
+          [
+            -100000000,
+            100000000
+          ]
+        ],
+        "points": [
+          [
+            99999998,
+            99999999
+          ],
+          [
+            99999999,
+            99999998
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "u-shape",
+      "why": "the reference request: the ray meets up to four edges",
+      "input": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "points": [
+          [
+            1,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "crossings": [
+          3,
+          2,
+          1,
+          1,
+          0,
+          4,
+          2
+        ]
+      }
+    }
+  ]
+}

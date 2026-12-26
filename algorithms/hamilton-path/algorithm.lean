@@ -20,6 +20,8 @@ Not proved:
   `test/rhai-graphs-batch-01.test.ts` holds the script to the graph engine's kernel, and its own
   `fn check` re-derives a verdict of none by a dynamic programme over vertex sets on graphs of up
   to 14 vertices, which no theorem here states correct.
+- That `hasPath`, the exhaustive search that decides each reference case in `cases.lean`, answers yes
+  exactly when a path in the sense of `Linked` exists.
 - That three vertices of degree one rule a path out (it follows from this theorem and a count of
   a path's two ends, which is not written here), and the step count the result reports.
 -/
@@ -45,6 +47,22 @@ theorem linked_right {es : Edges} (t : List Nat) :
     ∀ l : List Nat, Linked es (l ++ t) → Linked es t
   | [], h => h
   | _ :: l, h => linked_right t l (linked_tail h)
+
+/-- An edge as `cases.json` lists it, `[from, to]`. -/
+def edgeOf (e : List Nat) : Nat × Nat := (e.getD 0 0, e.getD 1 0)
+
+/-- `Adj`, computed. -/
+def joined (es : Edges) (u v : Nat) : Bool := es.any fun e => e == (u, v) || e == (v, u)
+
+/-- Whether the path, its end first, can be extended by `k` more vertices, trying every one. -/
+def grows (n : Nat) (es : Edges) : Nat → List Nat → Bool
+  | 0, _ => true
+  | k + 1, p => (List.range n).any fun v =>
+      !p.contains v && (joined es (p.headD 0) v && grows n es k (v :: p))
+
+/-- Whether some start leads to a path through all n vertices, by trying everything. -/
+def hasPath (n : Nat) (es : Edges) : Bool :=
+  (List.range n).any fun s => grows n es (n - 1) [s]
 
 theorem leaf_not_interior {es : Edges} {v : Nat}
     (hleaf : ∀ a b, Adj es v a → Adj es v b → a = b)

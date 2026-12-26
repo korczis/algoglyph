@@ -23,6 +23,62 @@ pedagogy:
     - Rank rival hypotheses by the weighted evidence that contradicts each, not by the evidence that fits it.
     - Recognise an item rated alike for every hypothesis as evidence with no diagnostic value.
     - Read the least contradicted hypothesis as a candidate to test further, and report equal scores as a tie.
+  misconceptions:
+    - The hypothesis with the most evidence in its favour wins; evidence that fits it may fit its rivals as well, so only what contradicts a hypothesis counts.
+    - Every item of evidence helps; one that is rated alike for every hypothesis changes no place, however credible it is.
+    - The leader is the truth; it is the hypothesis least contradicted so far, and one missing or misleading item can change it.
+  exercises:
+    - id: count-what-fits
+      prompt: Let evidence that fits a hypothesis pay its score back, then run it and read which properties the independent oracle names. Which hypothesis leads now, and what contradicts it?
+      input: { weights: [1, 1, 1, 1], cells: [[0, 2, 0], [0, 2, 0], [0, 2, -1], [0, -2, 0]] }
+      mutations:
+        - { find: 'if r < 0 {', replace: 'if r != 0 {' }
+      violates: [scores-rebuilt-by-column, ranked-by-least-against, running-trace-replays]
+    - id: ties-backwards
+      prompt: Let a hypothesis pass others with an equal score. No score changes; what does the ranking now say about hypotheses nothing tells apart?
+      input: { weights: [1, 1.5], cells: [[1, 1, 1], [0, 0, 0]] }
+      mutations:
+        - { find: 'score[ranking[at - 1]] > score[h]', replace: 'score[ranking[at - 1]] >= score[h]' }
+      violates: [ranked-by-least-against]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { weights: [1, 1, 1, 1], cells: [[0, 2, 0], [0, 2, 0], [0, 2, -1], [0, -2, 0]] }
+      mutations:
+        - { find: 'if r < 0 {', replace: 'if r != 0 {' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [scores-rebuilt-by-column, ranked-by-least-against, running-trace-replays]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: rated-and-weighted-evidence, statement: 'cells holds 1 to 100 rows of the same length, 2 to 12, with integers from −2 to 2, and weights one number per row, 0.5 to 100 in steps of 0.5.' }
+  oracle: ach-matrix-reference
+  properties:
+  - scores-rebuilt-by-column
+  - ranked-by-least-against
+  - evidence-spread-measured
+  - running-trace-replays
+  trace:
+    path: steps
+    adapter: evidence-weighed
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that the order of the evidence and an item rated alike for every hypothesis change no place, and that an item most against a hypothesis never improves it, and states the scores and the ranking of each reference case; nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.AchMatrix
+      title: Analysis of competing hypotheses, the scores and rankings of the reference cases stated to Lean
+      statement: '(List.range {hypotheses}).map (score (List.zipWith item {half_weights} {cells})) = {half_scores} ∧ {ranking}.map (position {hypotheses} (score (List.zipWith item {half_weights} {cells}))) = List.range {hypotheses}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'if r < 0 {', replace: 'if r != 0 {' }
+    editViolates: scores-rebuilt-by-column
+    editLabel: which ratings count
+    stepWord: Item
+    lieViolates: [scores-rebuilt-by-column]
 claims:
   - id: true-hypothesis-ranks-first-without-misleading-evidence
     statement: >-
@@ -95,6 +151,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `ranking` | [2, 3, 1, 0] |
 | `rated_alike` | 1 |
 | `running` | [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.5], [0.0, 0.0, 0.0, 1.5], [1.5, 0.0, 1.5, 3.0], … 13 items] |
+| `steps` | [{"diagnosticity":2,"item":0,"lead":0.0,"leader":0}, {"diagnosticity":3,"item":1,"lead":0.0,"leader":0}, {"diagnosticity":1,"item":2,"lead":1.5,"leader":1}, {"diagnosticity":3,"item":3,"lead":1.0,"leader":1}, … 12 items] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 
@@ -108,6 +165,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 - a chart of `place`
 - a chart of `ranking`
 - a grid of `running`
+- a table of `steps` (["diagnosticity", "item", "lead", "leader"])
 
 ## Run it
 

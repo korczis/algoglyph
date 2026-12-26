@@ -14,7 +14,8 @@
 //! the root and, below every digest that differs, the two children: `compared` counts those
 //! digests, against `all_digests` in the whole tree. `transferred` lists the blocks the descent
 //! reaches, and `repaired_root` is B's root once they are replaced by A's. `proofs[i]` lists the
-//! sibling digests of block i from its leaf up to the root.
+//! sibling digests of block i from its leaf up to the root. `steps` has one row per digest compared:
+//! the level above the leaves, the node, the first eight digits of both digests and what was found.
 //!
 //! `heads` are the chain's digests as the auditor anchored them, before one bit of the first word
 //! of entry `entry` is flipped. `tamper` "edit" leaves the stored digests alone, "rewrite"
@@ -239,10 +240,12 @@ fn run(input) {
     let compared = 0;
     let level = depth;
     let transferred = [];
+    let steps = [];
     while level >= 0 {
         let below = [];
         for i in ask {
             compared += 1;
+            steps.push(told(level, i, a[level][i], b[level][i]));
             if a[level][i] != b[level][i] {
                 if level == 0 {
                     transferred.push(i);
@@ -300,6 +303,18 @@ fn run(input) {
         heads: anchors.map(|d| hex(d)),
         found_alone: audit(k, log, stored, []),
         found: audit(k, log, stored, anchors),
+        steps: steps,
+    }
+}
+
+// One row of the trace: two digests compared at a node.
+fn told(level, node, a, b) {
+    #{
+        level: level,
+        node: node,
+        a: hex(a).sub_string(0, 8),
+        b: hex(b).sub_string(0, 8),
+        found: if a == b { "equal" } else { "differs" },
     }
 }
 
@@ -326,7 +341,9 @@ fn head_words(s) {
 // recursion from the leaves; the blocks transferred are those that differ word by word, with no
 // digest read; the digests compared are 1 plus 2 for each distinct ancestor of a differing
 // block; every proof is climbed from its block to the root, and its siblings are the digests
-// their own blocks climb to; each head is checked from the head before it; and where each audit stops is known from the kind of tampering.
+// their own blocks climb to; each head is checked from the head before it; where each audit stops is
+// known from the kind of tampering; and the rows of the trace are the root and, level by level, the
+// nodes whose parent stands above a block that differs.
 fn check(input, output) {
     let k = round_constants();
     let n = input.blocks.len();
@@ -414,5 +431,16 @@ fn check(input, output) {
     }
     let alone = if input.tamper == "edit" { input.entry } else { -1 };
     let anchored = if input.tamper == "none" { -1 } else { input.entry };
-    output.found_alone == alone && output.found == anchored
+    let ours = build(k, input.blocks);
+    let theirs = build(k, input.copy);
+    let rows = [];
+    for up in 0..=depth {
+        let level = depth - up;
+        for node in 0..(n >> level) {
+            if up == 0 || differing.some(|i| i >> (level + 1) == node / 2) {
+                rows.push(told(level, node, ours[level][node], theirs[level][node]));
+            }
+        }
+    }
+    output.found_alone == alone && output.found == anchored && output.steps == rows
 }

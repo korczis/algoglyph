@@ -5,6 +5,15 @@
     {"id":"no-iterations","input":{"a":3,"digits":4,"iterations":0,"rungs":12,"steps":20},"refused":"1 to 30 iterations and 1 to 400 bisection steps"}
   ],
   "lies": [
+    {"id":"newton-ratio-invented","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/newton_ratio":2}},
+    {"id":"secant-ratio-invented","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/secant_ratio":1.618}},
+    {"id":"bisection-rate-of-one-point","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/bisection_rate":0.301}},
+    {"id":"bisection-rate-too-high","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":40},"set":{"/bisection_rate":0.5}},
+    {"id":"bits-rate-too-high","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/bits_rate":0.6}},
+    {"id":"corrected-rate-too-low","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/corrected_rate":0.1}},
+    {"id":"ln10-errors-do-not-halve","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/ln10_error_ratio":3}},
+    {"id":"no-steps","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/steps":[]}},
+    {"id":"step-with-another-iterate","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/steps/2/secant":1}},
     {"id":"bisection-one-step-short","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/bisection":[10000,15000,15000,16250,16875,17187,17187,17265,17304,17304,17313,17318,17320,17320,17320,17320,17320,17320,17320,17320]}},
     {"id":"ladder-bit-missing","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/ladder_bits":[1,1,1,1,0,1,0,0,0,1,1]}},
     {"id":"ladder-rung-missing","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/ladder_rungs":[17782,13334,11547,10745,10365,10180,10089,10044,10021,10010,10004]}},

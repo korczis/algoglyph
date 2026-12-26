@@ -44,7 +44,7 @@ describe('hilbert-analytic: periodic, "Carrier on a whole bin"', () => {
   });
 
   it('keeps |z| on the envelope to rounding when on, and not when off', async () => {
-    // the rounding bound of the claims: 4.0e-12 at 600 Hz (catalogue/entries/hilbert-analytic.md)
+    // the rounding bound of the claims: 4.0e-12 at 600 Hz (algorithms/hilbert-analytic/README.md)
     expect(await reading('Envelope RMS error', {})).toBeLessThan(4.0e-12);
     expect(await reading('Envelope RMS error', { periodic: false })).toBeGreaterThan(4.0e-12);
   });

@@ -10,7 +10,7 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: char
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/charges-and-field-lines
-  - catalogue/entries/charges-and-field-lines.md
+  - algorithms/charges-and-field-lines/README.md
   - algorithms/self-energy
   - algorithms/self-energy/README.md
   - algorithms/semiconductors
@@ -26,7 +26,7 @@ scope:
   - algorithms/bound-states
   - algorithms/bound-states/README.md
   - algorithms/spin-precession
-  - catalogue/entries/spin-precession.md
+  - algorithms/spin-precession/README.md
   - algorithms/stern-gerlach-analyzers
   - algorithms/stern-gerlach-analyzers/README.md
   - algorithms/tight-binding-chain
@@ -34,11 +34,11 @@ scope:
   - algorithms/two-slit-amplitudes
   - algorithms/two-slit-amplitudes/README.md
   - algorithms/two-slit-classical
-  - catalogue/entries/two-slit-classical.md
+  - algorithms/two-slit-classical/README.md
   - algorithms/curved-spacetime
   - algorithms/curved-spacetime/README.md
   - algorithms/four-vectors
-  - catalogue/entries/four-vectors.md
+  - algorithms/four-vectors/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

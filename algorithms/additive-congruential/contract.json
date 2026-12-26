@@ -1,0 +1,186 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "additive-congruential",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "lagged-request-in-range",
+          "statement": "seed is an integer from 0 to 2^31 - 1 and count one from 2 to 65,536."
+        }
+      ],
+      "oracle": "lagged-reference",
+      "properties": [
+        "table-from-the-seed",
+        "numbers-are-lagged-sums",
+        "lowest-bit-relation-counted",
+        "lagged-statistics",
+        "lagged-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "lagged-sums"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own sequence, that every number lies below 2^30, that the lowest bit is the exclusive or of the two lagged ones, and that the circular table computes the sequence; the table's seeding, the statistics and the reference cases are not stated to Lean, and nothing proves that algorithm.rhai computes that model."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let sum = t[j] + t[(j + 31) % 55];",
+          "replace": "let sum = t[j] + t[(j + 30) % 55];"
+        },
+        "editViolates": "numbers-are-lagged-sums",
+        "editLabel": "the lag of 24",
+        "stepWord": "Number",
+        "lieViolates": [
+          "numbers-are-lagged-sums"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Find each number as the sum of the words 24 and 55 places back, and say when 2^30 is taken off.",
+        "Explain why a circular table of 55 words is enough, and why the oldest word is the one to overwrite.",
+        "Say why the lowest bits form a sequence of their own that no carry ever reaches."
+      ],
+      "misconceptions": [
+        "The seed is the first number; it only fills the table, and the first number is the sum of two of its words.",
+        "Passing χ² and the correlation test makes the numbers random; the next one follows from the last 55, and nothing secret may come from them.",
+        "Every bit is as good as the others; the lowest one obeys an exact rule that uses two earlier bits only."
+      ],
+      "exercises": [
+        {
+          "id": "wrong-lag",
+          "prompt": "Read the second word 25 places back instead of 24, then run it and read which properties the independent oracle names. The statistics still look good.",
+          "input": {
+            "seed": 7,
+            "count": 64
+          },
+          "mutations": [
+            {
+              "find": "let sum = t[j] + t[(j + 31) % 55];",
+              "replace": "let sum = t[j] + t[(j + 30) % 55];"
+            }
+          ],
+          "violates": [
+            "numbers-are-lagged-sums",
+            "lowest-bit-relation-counted",
+            "lagged-trace-replays"
+          ]
+        },
+        {
+          "id": "even-first-word",
+          "prompt": "Leave the first word of the table as drawn, for a seed that draws it even. Which properties notice the one changed bit?",
+          "input": {
+            "seed": 1,
+            "count": 64
+          },
+          "mutations": [
+            {
+              "find": "t[0] = t[0] | 1;",
+              "replace": "t[0] = t[0];"
+            }
+          ],
+          "violates": [
+            "table-from-the-seed",
+            "numbers-are-lagged-sums",
+            "lagged-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The wrong lag again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "seed": 7,
+            "count": 64
+          },
+          "mutations": [
+            {
+              "find": "let sum = t[j] + t[(j + 31) % 55];",
+              "replace": "let sum = t[j] + t[(j + 30) % 55];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "numbers-are-lagged-sums",
+            "lowest-bit-relation-counted",
+            "lagged-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "one addition per number, a table of 55 words"
+  },
+  "declarations_digest": "sha256:166a8c0f48a9e940080a1239d10114bf43bbf6de8bcab0ce58bca0d74fd95f6d",
+  "sources": {
+    "entry": "sha256:51415e6d3ab8db9a3f4371c5dd6f0a7d0e8acb453876827d13b075008c765035",
+    "rhai": "sha256:7f32e73563c3e4a9293f8eb5ba294870d9ae02b7dfd2dfc006838173fe0be258",
+    "cases": "sha256:e5954a8e1a92164872a3d02ae2f5b0298228ba1cc6df93d10208071fd9e85905",
+    "readme": "sha256:51415e6d3ab8db9a3f4371c5dd6f0a7d0e8acb453876827d13b075008c765035",
+    "lean": "sha256:616834f3ffb039012a1a4da5d17305335b551c788754c04b1c5988166b15d25e"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v1",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:7b60cb0aba7694fe5eefb3c0d4f811d94046332a451ea33b596d439821d743cf"
+    }
+  },
+  "registry": {
+    "validators": [
+      "lagged-request-in-range"
+    ],
+    "oracle": "lagged-reference",
+    "properties": [
+      "table-from-the-seed",
+      "numbers-are-lagged-sums",
+      "lowest-bit-relation-counted",
+      "lagged-statistics",
+      "lagged-trace-replays"
+    ],
+    "adapter": "lagged-sums"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/additive-congruential/algorithm.lean",
+      "digest": "sha256:616834f3ffb039012a1a4da5d17305335b551c788754c04b1c5988166b15d25e",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:166a8c0f48a9e940080a1239d10114bf43bbf6de8bcab0ce58bca0d74fd95f6d"
+    }
+  ],
+  "digest": "sha256:7a857bae5103a1bb0f6a8b41bfbe1b2ad23e48a3deef1c38b7e2da47f97d172a"
+}
