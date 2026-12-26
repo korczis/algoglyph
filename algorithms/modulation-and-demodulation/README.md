@@ -15,10 +15,12 @@ also_calls:
   - algoglyph.dsp.spectrum
 sources:
   - id: proakis-salehi-2008
+    ref: "Chapter 3: Digital Modulation Schemes; Chapter 4: Optimum Receivers for AWGN Channels"
     purpose: algorithm-reference
   - id: etsi-en-302-307-2
     purpose: algorithm-reference
   - id: lyons-udsp-2010
+    ref: "Chapter 8: Quadrature Signals"
     purpose: further-reading
 tags:
   - modulation
