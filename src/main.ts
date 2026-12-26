@@ -12,6 +12,7 @@ import {
   defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
 } from './core/plate';
 import { saidInputs, type Said } from './core/inputs';
+import { panelOf, putPanel } from './core/chart-panels';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
@@ -1093,6 +1094,8 @@ Alpine.data('app', () => ({
       this.scenarioKey = '';
       this.stats = [];
       this.resetChart();
+      // panels are named alike on every plate: a table chosen here is not the next plate's choice
+      this.chartViews = {};
       this.defs = [];
       this.error = '';
       plateCode = null;
@@ -1556,22 +1559,21 @@ Alpine.data('app', () => ({
     view.style.setProperty('--stage-top', `${Math.round(top)}px`);
     view.style.setProperty('--stage-h', `${host.clientHeight}px`);
   },
-  /** A chart replaces the panel of its title, or opens the next one. */
+  /** A chart replaces the one in its panel, or opens the next panel. */
   putChart(c: Chart) {
-    const i = this.charts.findIndex((x) => x.title === c.title);
-    if (i < 0) this.charts.push(c); else this.charts[i] = c;
-    const at = i < 0 ? this.charts.length - 1 : i;
+    const { at, added } = putPanel(this.charts, c);
     // a new panel exists only after Alpine renders it
-    if (i < 0) this.$nextTick(() => void this.drawChart(at)); else void this.drawChart(at);
+    if (added) this.$nextTick(() => void this.drawChart(at)); else void this.drawChart(at);
   },
-  chartView(title: string): 'chart' | 'table' { return this.chartViews[title] ?? 'chart'; },
+  panelOf,
+  chartView(c: Chart): 'chart' | 'table' { return this.chartViews[panelOf(c)] ?? 'chart'; },
   /** Render one panel's chart, or every panel's when `only` is left out (a theme change). */
   async drawChart(only?: number) {
     const { renderChart } = await chartModule();
     this.charts.forEach((c, i) => {
       if (only !== undefined && i !== only) return;
       const el = document.getElementById(`chart-${i}`);
-      if (!el || this.chartView(c.title) !== 'chart') return;
+      if (!el || this.chartView(c) !== 'chart') return;
       renderChart(el, JSON.parse(JSON.stringify(c)) as Chart, this.theme);
     });
   },
@@ -1584,7 +1586,7 @@ Alpine.data('app', () => ({
   showChart(i: number, view: 'chart' | 'table') {
     const c = this.charts[i];
     if (!c) return;
-    this.chartViews[c.title] = view;
+    this.chartViews[panelOf(c)] = view;
     if (view === 'chart') this.$nextTick(() => void this.drawChart(i));
   },
   /** At most twelve rows per series, evenly spaced, for the table view. */

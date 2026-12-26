@@ -32,6 +32,9 @@ hand can no longer disagree with the code, and a family of algorithms shares one
   `test/plate-boundaries.test.ts` checks for every file of `algorithms/*/plate/` and `src/plates/`.
 - The directory or file name is the catalogue entry's `id`; `src/registry.ts` joins them and
   numbering comes from the catalogue's taxonomy order, never from code.
+- A chart's panel is its `id`, never its title, which may carry a measured value; a plate's one
+  chart needs none, and a second one shown beside it has one (`src/core/chart-panels.ts`,
+  `test/chart-panels.test.ts`).
 - Randomness comes only from `ctx.rnd` or a `mulberry32` seeded from `ctx.seed`; a URL with
   `?seed=` reproduces the picture.
 - Colours come from `ctx.palette()`, `ctx.bg` and `ctx.fg` (`src/core/palette.ts`).

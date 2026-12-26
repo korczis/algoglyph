@@ -5,6 +5,7 @@ import p5 from './p5';
 import { GROUNDS, palette as lookupPalette } from './palette';
 import type { DataTable } from './data';
 import type { ArmView } from './pose/arm';
+import { panelOf } from './chart-panels';
 import type { Chart, Outcome, Params, Plate, PlateContext, Sim, Stat, Theme } from './plate';
 import { RESET_BURST_FRAMES, shouldRun } from './loop';
 import { mulberry32 } from './random';
@@ -47,7 +48,7 @@ function context(plate: Plate, width: number, height: number, params: Params, se
   const ground = GROUNDS[theme];
   const fallback = String(plate.params.find((d) => d.key === 'palette')?.value ?? 'ember');
   let last = 0;
-  // each chart is throttled on its own title, so a plate's second chart is never dropped
+  // each chart is throttled on its own panel, so a plate's second chart is never dropped
   const chartReady = keyedThrottle(CHART_EVERY_MS);
   return {
     width,
@@ -72,7 +73,7 @@ function context(plate: Plate, width: number, height: number, params: Params, se
     },
     chart(c: Chart) {
       if (thumbnail) return;
-      if (!chartReady(c.title)) return;
+      if (!chartReady(panelOf(c))) return;
       onChart(c);
     },
   };

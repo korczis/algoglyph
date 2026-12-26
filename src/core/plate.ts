@@ -79,6 +79,9 @@ export interface Outcome {
 
 /** A declarative chart of measured values (rendered with ECharts, one y-axis, ADR 0004). */
 export interface Chart {
+  /** The panel it is drawn in (src/core/chart-panels.ts); only a plate's second chart needs one. */
+  id?: string;
+  /** Free to change from one publication to the next: the panel stays the same. */
   title: string;
   x: { label: string; log?: boolean };
   y: { label: string; log?: boolean };

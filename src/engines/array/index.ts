@@ -509,6 +509,7 @@ function plate(info: KernelInfo, kernel: ArrayKernel): PlateCode {
           });
           if (apart) {
             ctx.chart({
+              id: 'rounds',
               title: `${unit} so far`,
               x: { label: 'operations replayed' },
               y: { label: unit.toLowerCase() },
@@ -715,6 +716,7 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
           const counted = curves.filter((cv) => cv.rounds.length);
           if (counted.length) {
             ctx.chart({
+              id: 'rounds',
               title: 'Measured rounds as n grows',
               x: { label: 'keys n', log: true },
               y: { label: "rounds, layers or passes (each kernel's own count)", log: true },
