@@ -156,6 +156,19 @@ mod tests {
     }
 
     #[test]
+    fn a_pair_across_a_change_of_zones_or_past_a_pole_gives_no_position() {
+        // 59 zones of longitude end at 10.47 degrees: the even report south of it, the odd north
+        let across = [from_the_ground(10.4704, 20.0, false), from_the_ground(10.4706, 20.0, true)];
+        assert_eq!((longitude_zones(10.4704), longitude_zones(10.4706)), (59, 58));
+        for newest_odd in [false, true] {
+            assert_eq!(surface_position(across[0], across[1], newest_odd, (10.0, 20.0)), None);
+            // zone 30 of 60 begins at 180 degrees
+            let [even, odd] = [(false, 0), (true, 1 << 16)].map(|(odd, lat)| Cpr { odd, lat, lon: 0 });
+            assert_eq!(position(even, odd, newest_odd), None);
+        }
+    }
+
+    #[test]
     fn airfields_all_over_earth_are_found_from_afar_and_from_nearby() {
         let mut seen = 0;
         for k in 0..20_000 {
@@ -174,10 +187,9 @@ mod tests {
                 let one = surface_position_near(reports[usize::from(newest_odd)], near).unwrap();
                 assert!(off(one) < 1e-5, "{lat} {lon} {near:?} {one:?}");
                 // none across a change of zones
-                if let Some(p) = surface_position(reports[0], reports[1], newest_odd, far) {
-                    assert!(off(p) < 1e-5, "{lat} {lon} {far:?} {p:?}");
-                    seen += 1;
-                }
+                let pair = surface_position(reports[0], reports[1], newest_odd, far);
+                assert!(pair.is_none_or(|p| off(p) < 1e-5), "{lat} {lon} {far:?} {pair:?}");
+                seen += usize::from(pair.is_some());
             }
         }
         assert!(seen > 39_800, "{seen}");

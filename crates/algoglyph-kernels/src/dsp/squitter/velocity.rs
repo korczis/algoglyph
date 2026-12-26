@@ -91,6 +91,21 @@ mod tests {
     }
 
     #[test]
+    fn supersonic_aircraft_count_in_fours_and_an_airspeed_names_its_kind() {
+        let mut f = hex("8D485020994409940838175B284F");
+        let slow = velocity(&f).unwrap();
+        f[4] += 1;
+        let fast = velocity(&f).unwrap();
+        assert!((fast.speed_kt.unwrap() - 4.0 * slow.speed_kt.unwrap()).abs() < 1e-9);
+        assert_eq!((fast.kind, fast.track_deg), (SpeedKind::Ground, slow.track_deg));
+        let mut f = hex("8DA05F219B06B6AF189400CBC33F");
+        assert_eq!(velocity(&f).map(|v| (v.kind, v.speed_kt)), Some((SpeedKind::True, Some(375.0))));
+        f[4] += 1;
+        f[7] &= 0x7F;
+        assert_eq!(velocity(&f).map(|v| (v.kind, v.speed_kt)), Some((SpeedKind::Indicated, Some(1500.0))));
+    }
+
+    #[test]
     fn a_climb_names_its_source_and_the_two_heights_their_difference() {
         // the two published examples
         let ground = velocity(&hex("8D485020994409940838175B284F")).unwrap();
