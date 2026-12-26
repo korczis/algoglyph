@@ -43,7 +43,10 @@ the same filter, slicer, page and test, and drift apart.
    with the reason. A test holds every row to it at a rate near two in a hundred.
 7. **No capability takes or gives a live stream.** They make a bounded synthetic clip. A stream goes
    through the C ABI. Nothing here sends to a radio.
-8. **The page has no list of its own.** The plate reads the kernel's list, so a new row appears there.
+8. **What a live receiver may be told is data too.** `live.rs` lists each setting with its words,
+   unit, limits and default, every value a number, so a program draws its controls from the list and
+   the C ABI needs no call of its own for each. A row is live only when a stream receives it.
+9. **The page has no list of its own.** The plate reads the kernel's list, so a new row appears there.
 
 ## Alternatives rejected
 

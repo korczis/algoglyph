@@ -135,3 +135,19 @@ fn throughput_of_every_row_there_and_back() {
         println!("{}: {:.2} MS/s, {:.1} ms a trial", v.id, samples as f64 / times[2] / 1e6, times[2] * 1e3);
     }
 }
+
+/// What following a station takes of one core: a live receiver of each kind, from 2 MS/s.
+#[test]
+#[ignore = "a measurement, not a check: just dsp-bench"]
+fn throughput_of_live_receivers() {
+    let mut iq = vec![C32::default(); 400_000];
+    synth::add_noise(&mut iq, -20.0, 1);
+    for id in ["am", "usb", "nfm", "wfm", "qpsk", "qam-64"] {
+        let mut s = super::stream::Stream::new(id, 2_000_000, 250_000.0).unwrap();
+        let mut out = Vec::new();
+        report(&format!("{id} live"), iq.len(), || {
+            out.clear();
+            s.process(&iq, &mut out);
+        });
+    }
+}

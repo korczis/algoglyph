@@ -15,7 +15,7 @@ pub const NARROW_RATE: u32 = 80_000;
 const FRONT_PASS: f64 = 8_000.0;
 const FRONT_STOP: f64 = 40_000.0;
 
-fn front(rate: u32, offset: f64) -> Result<(Channelizer, Decimator<C32>), PlanError> {
+pub(super) fn front(rate: u32, offset: f64) -> Result<(Channelizer, Decimator<C32>), PlanError> {
     let ch = Channelizer::new(rate, offset, FRONT_PASS, FRONT_STOP)?;
     let comp = COMPOSITE_RATE as f64;
     let down = (COMPOSITE_RATE / NARROW_RATE) as usize;
@@ -37,7 +37,7 @@ fn audio_resampler(pass: f64, stop: f64) -> Resampler<f32> {
     )
 }
 
-fn power_db(x: &[C32]) -> Option<f32> {
+pub(super) fn power_db(x: &[C32]) -> Option<f32> {
     (!x.is_empty()).then(|| {
         let p = x.iter().map(|v| v.norm_sqr() as f64).sum::<f64>() / x.len() as f64;
         (10.0 * (p + 1e-12).log10()) as f32

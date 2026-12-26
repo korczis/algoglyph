@@ -16,7 +16,7 @@
 //! - [`analog`]: AM, SSB, ISB, VSB, FM and PM. [`keying`]: PAM, PWM and PPM.
 //! - [`variants`]: every modulation and waveform, a row each. [`trial`]: send, disturb, receive and
 //!   measure any of them.
-//! - [`live`]: the rows a stream can be received from, and their settings.
+//! - [`live`]: the rows a stream can be received from, and their settings; [`stream`] receives them.
 //!
 //! Conventions, the same in every layer: the first bit of a symbol is its most significant; a
 //! constellation has mean energy 1; a soft bit is positive when the bit is more likely 0.
@@ -38,6 +38,7 @@ pub mod ofdm;
 pub mod pulse;
 pub mod radar;
 pub mod spread;
+pub mod stream;
 pub mod subcarrier;
 pub mod sync;
 pub mod theory;
@@ -47,7 +48,7 @@ pub mod variants;
 #[cfg(test)]
 mod tests {
     /// From the lowest: a file uses only files that stand before it.
-    const LAYERS: [(&str, &str); 21] = [
+    const LAYERS: [(&str, &str); 22] = [
         ("bits", include_str!("bits.rs")),
         ("map", include_str!("map.rs")),
         ("dvb", include_str!("dvb.rs")),
@@ -68,6 +69,7 @@ mod tests {
         ("variants", include_str!("variants.rs")),
         ("trial", include_str!("trial.rs")),
         ("live", include_str!("live.rs")),
+        ("stream", include_str!("stream.rs")),
         ("mod", include_str!("mod.rs")),
     ];
 
@@ -95,7 +97,7 @@ mod tests {
         assert_eq!(used("use super::trial::Channel;\n"), ["trial"]);
         assert_eq!(used("// super::trial::x\nuse super::super::map::X;\n#[cfg(test)]\nuse super::trial::X;"), [""; 0]);
         // and every file is in the list
-        let files = LAYERS[20].1.lines().filter_map(|l| l.strip_prefix("pub mod ")?.strip_suffix(';'));
+        let files = LAYERS[21].1.lines().filter_map(|l| l.strip_prefix("pub mod ")?.strip_suffix(';'));
         for f in files {
             assert!(LAYERS.iter().any(|x| x.0 == f), "{f} has no layer");
         }

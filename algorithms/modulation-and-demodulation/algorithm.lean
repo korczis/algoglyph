@@ -33,6 +33,8 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
   circular convolution, over any commutative ring.
 - `unpack_pack`: the bits of a group, most significant first, are read back from its number, for
   every length.
+- `set_refused` and `set_sound`: a live receiver's setting that is refused changes nothing, and after
+  any sequence of requests every setting still has a value it takes.
 - `pack_lt`: a group of k bits is a number below 2 ^ k, so it indexes a table of 2 ^ k points.
 
 Not proved:
@@ -269,5 +271,29 @@ theorem prefix_circular {α : Type} [Lean.Grind.CommRing α] (N L k : Nat) (x h 
   have : j < L + 1 := List.mem_range.mp hj
   unfold prefixed
   rw [show L + k - j + (N - L) = k + N - j by omega]
+
+/-- A setting told to a live receiver (`Stream::set`): taken if it may be, else all stays. -/
+def set (takes : Nat → Int → Bool) (now : Nat → Int) (request : Nat × Int) : Nat → Int :=
+  if takes request.1 request.2 then fun i => if i = request.1 then request.2 else now i else now
+
+theorem set_refused (takes : Nat → Int → Bool) (now : Nat → Int) (r : Nat × Int)
+    (h : takes r.1 r.2 = false) : set takes now r = now := by
+  simp [set, h]
+
+theorem set_sound (takes : Nat → Int → Bool) (requests : List (Nat × Int)) :
+    ∀ now : Nat → Int, (∀ i, takes i (now i) = true) →
+      ∀ i, takes i (requests.foldl (set takes) now i) = true := by
+  induction requests with
+  | nil => intro now h i; exact h i
+  | cons r rest ih =>
+    intro now h
+    refine ih (set takes now r) fun i => ?_
+    unfold set
+    split
+    · next ok =>
+      by_cases e : i = r.1
+      · simp only [e, ite_true]; exact ok
+      · simp only [e, ite_false]; exact h i
+    · exact h i
 
 end Algoglyph.Modulation

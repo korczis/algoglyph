@@ -44,8 +44,63 @@ pub struct Live {
     pub settings: &'static [Setting],
 }
 
+const fn range(min: f64, max: f64, step: f64) -> Choice {
+    Choice::Range { min, max, step }
+}
+const fn setting(id: &'static str, label: &'static str, about: &'static str, unit: &'static str, choice: Choice, default: f64) -> Setting {
+    Setting { id, label, about, unit, choice, default }
+}
+const fn width(min: f64, max: f64, step: f64, default: f64) -> Setting {
+    setting("width", "Channel width", "How much of the band is let in: narrower keeps a neighbour out, wider keeps the sound whole.", "Hz", range(min, max, step), default)
+}
+
+const WFM: &[Setting] = &[
+    width(120_000.0, 260_000.0, 10_000.0, 220_000.0),
+    setting("deemphasis", "De-emphasis", "Takes back the treble the station raised: 50 us in Europe, 75 us in America and Korea.", "us",
+        Choice::Of(&[(50.0, "50 us"), (75.0, "75 us")]), 50.0),
+    setting("stereo", "Stereo", "Left and right apart while the station sends its pilot.", "", Choice::Switch, 0.0),
+    setting("blend", "Quieter treble", "Takes treble away from a weak station, and its hiss with it.", "", Choice::Switch, 1.0),
+];
+const NFM: &[Setting] = &[
+    width(5_000.0, 16_000.0, 500.0, 12_000.0),
+    setting("deviation", "Deviation", "How far the loudest sound moves the carrier; the wrong one sounds too quiet or too loud.", "Hz",
+        Choice::Of(&[(2_500.0, "2.5 kHz"), (5_000.0, "5 kHz")]), 2_500.0),
+    setting("audio", "Highest tone", "Sound above it is cut, and the hiss there with it.", "Hz", range(2_000.0, 5_000.0, 100.0), 3_000.0),
+];
+const AM: &[Setting] = &[width(4_000.0, 16_000.0, 500.0, 8_000.0)];
+const SSB: &[Setting] = &[width(1_200.0, 4_000.0, 100.0, 2_800.0)];
+const POINTS: &[Setting] = &[
+    setting("symbol-rate", "Symbol rate", "Symbols a second, as the sender has it; the receiver follows one per cent either way.", "Bd",
+        range(1_000.0, 40_000.0, 1.0), 4_800.0),
+    setting("rolloff", "Roll-off", "How much wider than its symbol rate the signal is; the sender's own gives the cleanest points.", "",
+        range(0.1, 0.5, 0.01), 0.35),
+    setting("carrier-loop", "Carrier loop", "How fast the carrier is followed: wide finds it sooner, narrow lets less noise through.", "%",
+        range(0.2, 5.0, 0.1), 1.0),
+];
+
 /// Every row with a live receiver.
-pub const LIVE: &[Live] = &[];
+pub const LIVE: &[Live] = &[
+    Live { id: "am", settings: AM },
+    Live { id: "usb", settings: SSB },
+    Live { id: "lsb", settings: SSB },
+    Live { id: "nfm", settings: NFM },
+    Live { id: "wfm", settings: WFM },
+    Live { id: "bpsk", settings: POINTS },
+    Live { id: "bpsk-pi2", settings: POINTS },
+    Live { id: "qpsk", settings: POINTS },
+    Live { id: "psk-8", settings: POINTS },
+    Live { id: "psk-8-3pi8", settings: POINTS },
+    Live { id: "dbpsk", settings: POINTS },
+    Live { id: "dqpsk", settings: POINTS },
+    Live { id: "dqpsk-pi4", settings: POINTS },
+    Live { id: "d8psk", settings: POINTS },
+    Live { id: "qam-4", settings: POINTS },
+    Live { id: "qam-16", settings: POINTS },
+    Live { id: "qam-32", settings: POINTS },
+    Live { id: "qam-64", settings: POINTS },
+    Live { id: "apsk-16", settings: POINTS },
+    Live { id: "apsk-32", settings: POINTS },
+];
 
 /// The live receiver of a row.
 pub fn find(id: &str) -> Option<&'static Live> {
@@ -111,5 +166,13 @@ mod tests {
         }
         assert!(fault(&[am(GOOD), am(GOOD)], &rows).unwrap().contains("twice"));
         assert!(fault(&[Live { id: "none", settings: &[] }], &rows).is_some());
+    }
+
+    /// The list is built when the program is; here its makers run.
+    #[test]
+    fn the_makers_of_settings_make_what_they_say() {
+        let am = find("am").unwrap().settings[0];
+        assert_eq!(width(4_000.0, 16_000.0, 500.0, 8_000.0), am);
+        assert_eq!(setting(am.id, am.label, am.about, am.unit, range(4_000.0, 16_000.0, 500.0), am.default), am);
     }
 }
